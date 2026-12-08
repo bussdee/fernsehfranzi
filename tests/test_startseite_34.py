@@ -16,6 +16,7 @@ from fernsehfranzi import web  # noqa: E402
 from test_hoerbuch import hoerbuch_app, medientaste, starte_attrappe  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -26,7 +27,7 @@ FOTOS = os.path.join(REPO, ".local", "bildschirm")
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class Startseite34(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -37,7 +38,7 @@ class Startseite34(unittest.TestCase):
         apps = [a for a in cls.hub.eltern_daten()["apps"] if a["id"] != "gute-nacht"] + [hoerbuch_app(cls.link)]
         cls.hub.katalog_aendern(apps)
         cls.server = web.baue_server(web.KioskHandler, cls.hub, os.path.join(REPO, "web"),
-                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", 8765))
+                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", PORT))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.pw = sync_playwright().start()
         cls.browser = cls.pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
@@ -62,7 +63,7 @@ class Startseite34(unittest.TestCase):
         self.fehler = []
         seite.on("pageerror", lambda e: self.fehler.append(str(e)))
         seite.add_init_script("window.__ffHoerbuch = { schwarzS: 2, minuteMs: 3000 };")
-        seite.goto("http://127.0.0.1:8765/" + anker)
+        seite.goto(URL + "/" + anker)
         seite.wait_for_selector(".kachel", state="attached")   # 6.8.12: hinter offenem Fenster ausgeblendet
         return seite
 
@@ -71,7 +72,7 @@ class Startseite34(unittest.TestCase):
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('plex')")
         plex = seite.locator(".kachel[data-id=plex]")
         self.assertIn("gesperrt", plex.get_attribute("class"))
-        self.assertEqual(plex.locator(".sperr-symbol").inner_text(), "🌙")         # Nachtsperre geht vor
+        self.assertTrue(plex.locator(".sperr-symbol img").get_attribute("src").endswith("/1f319.png"))   # 🌙 (8.0.50: als Bild)         # Nachtsperre geht vor
         self.assertEqual(plex.locator(".grund").inner_text(), "Nachtruhe", "6.0: kurzer Grund auf der Kachel")
         # 6.0: gesperrte Kacheln stehen am Ende des Rasters
         ids = seite.evaluate("[...document.querySelectorAll('.zeile-kacheln .kachel')].map(k => k.dataset.id + (k.classList.contains('gesperrt') ? '!' : ''))")
@@ -79,7 +80,7 @@ class Startseite34(unittest.TestCase):
         self.assertEqual(gesperrt, sorted(gesperrt), "erst freie, dann gesperrte: %s" % ids)
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-snake')")
         snake = seite.locator(".kachel[data-id=spiel-snake]")
-        self.assertEqual(snake.locator(".sperr-symbol").inner_text(), "🌙")
+        self.assertTrue(snake.locator(".sperr-symbol img").get_attribute("src").endswith("/1f319.png"))
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('gute-nacht')")
         self.assertNotIn("gesperrt", seite.locator(".kachel[data-id=gute-nacht]").get_attribute("class"))
         seite.screenshot(path=os.path.join(FOTOS, "start34-kacheln.png"))
@@ -142,8 +143,8 @@ class Startseite34(unittest.TestCase):
     def test_sonnenaufgang_wird_heller(self):
         seite = self.seite("#sonne-1")                                           # 1 Minute (Test)
         seite.wait_for_selector(".overlay.sonne")
-        hell = lambda: seite.evaluate("""() => { const m = getComputedStyle(document.querySelector('.overlay.sonne'))
-            .backgroundImage.match(/rgb\\((\\d+), (\\d+), (\\d+)\\)/); return m ? +m[1] + +m[2] + +m[3] : 0; }""")
+        # 8.0.30: das Szenenbild bleibt, ein dunkler Schleier (.sa-dunkel) wird durchsichtiger = heller
+        hell = lambda: seite.evaluate("1 - +getComputedStyle(document.querySelector('.overlay.sonne .sa-dunkel')).opacity")
         anfang = hell()
         seite.wait_for_timeout(8500)
         self.assertGreater(hell(), anfang, "wird heller")
@@ -157,14 +158,14 @@ class Startseite34(unittest.TestCase):
         seite.click(".kachel[data-id=spiel-gestalten]")
         seite.wait_for_selector(".gestalten-zeile.thema")
         seite.keyboard.press("ArrowRight")                                       # 6.0: Farbe Blau -> Grün
-        seite.wait_for_function("() => document.body.dataset.thema === 'gruen'")
+        seite.wait_for_function("() => document.body.dataset.thema === 'ostsee'")
         for _ in range(40):                                                      # bis Snake gewählt ist, dann ⭐
             seite.keyboard.press("ArrowDown")
             if seite.inner_text(".gestalten-zeile.gewaehlt span") == "Snake":
                 break
         seite.keyboard.press("Enter")
         seite.wait_for_timeout(400)
-        self.assertEqual(self.hub.einstellungen["startseite"], {"lieblinge": ["spiel-snake"], "thema": "gruen", "ansicht": "konsole"})   # 5.0: + Ansicht
+        self.assertEqual(self.hub.einstellungen["startseite"], {"lieblinge": ["spiel-snake"], "thema": "ostsee", "ansicht": "konsole"})   # 5.0: + Ansicht
         seite.keyboard.press("Escape")                                           # Gestalten zu
         seite.keyboard.press("Escape")                                           # 6.0: zurück nach „Zuhause“
         seite.wait_for_selector(".zeile-kacheln.lieblinge .kachel[data-id=spiel-snake]")

@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import meintag  # noqa: E402
 from test_62 import LISTE, MORGEN  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 
 class ImHub(unittest.TestCase):
@@ -29,7 +30,7 @@ class ImHub(unittest.TestCase):
         alt = self.hub.familie.nachricht
         self.hub.familie.nachricht = lambda text, **k: (self.texte.append(text), alt(text, **k))
         self.eltern = []
-        self.hub.telegram.melde_eltern = lambda art, text: self.eltern.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.eltern.append((art, text))
 
     def takt_bis(self, minuten):
         for _ in range(minuten * 2):                           # Takt alle 30 Sekunden
@@ -85,14 +86,14 @@ class AmFernseher(unittest.TestCase):
             self.skipTest("kein Playwright")
         from fernsehfranzi import web
         from test_spiele_wie_am_geraet import port_frei
-        if not port_frei(8765):
-            self.skipTest("Port 8765 belegt")
+        if not port_frei(PORT):
+            self.skipTest("Port %d belegt" % PORT)
         ordner = tempfile.mkdtemp(prefix="ff-6958w-")
         self.addCleanup(shutil.rmtree, ordner, True)
         uhr = Uhr(datetime(2026, 11, 18, 6, 50))
         hub = neuer_hub(ordner, uhr)
         hub.einstellungen_aendern({"meintag": copy.deepcopy(LISTE)})
-        srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
@@ -101,7 +102,7 @@ class AmFernseher(unittest.TestCase):
             s = b.new_page(viewport={"width": 1280, "height": 720})
             fehler = []
             s.on("pageerror", lambda e: fehler.append(str(e)))
-            s.goto("http://127.0.0.1:8765/")
+            s.goto(URL + "/")
             s.wait_for_selector(".overlay .mt-kopf, .overlay h2:has-text('Morgen'), .overlay:has-text('Anziehen')", timeout=15000)
             s.keyboard.press("Escape")
             s.wait_for_selector('.kachel.routine-jetzt .kachel-hinweis.routine:has-text("Morgen · 2")')   # Kachel oder ihr Ordner

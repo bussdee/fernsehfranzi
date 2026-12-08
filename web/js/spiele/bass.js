@@ -142,13 +142,14 @@ export default {
       const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Was möchtest du heute machen?" }));
       inhalt.replaceChildren(spalte);
       modus = menue(spalte, [
+        /* 8.0.19: Song-Archiv (Tabs & Akkorde) vorn - die Lern-Videos („Meine Songs“, YouTube) nur, wo YouTube flüssig läuft */
+        { text: "🔎 Song-Archiv (Tabs & Akkorde)", aktion: () => songSuche(k) },
         { text: "🎸 Bass", aktion: bassMenue },
         { text: "🪕 Gitarre", aktion: () => gitarre(k) },
         { text: "🎹 Keyboard", aktion: () => keyboard(k) },
         { text: "🎤 Singen", aktion: () => singen(k) },
         { text: "🎙️ Aufnehmen", aktion: () => aufnehmen(k) },
-        { text: "🔎 Song suchen", aktion: () => songSuche(k) },
-        { text: "📺 Meine Songs", aktion: songs },
+        ...(window.__ffLeistung === "pi3" ? [] : [{ text: "📺 Meine Songs (Videos)", aktion: songs }]),
         { text: "📒 Mein Übungs-Tagebuch", aktion: tagebuch },
       ]);
       modus.unter = false;

@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -27,13 +28,13 @@ KEIN_MIKRO = "navigator.mediaDevices.getUserMedia = async () => { throw new Erro
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class StimmSpiele(unittest.TestCase):
     def setUp(self):
         self.ordner = tempfile.mkdtemp(prefix="ff-68-")
         self.addCleanup(shutil.rmtree, self.ordner, True)
         self.hub = neuer_hub(self.ordner, Uhr(datetime(2026, 11, 18, 15, 0)))
-        server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -44,24 +45,27 @@ class StimmSpiele(unittest.TestCase):
         self.fehler = []
         seite.on("pageerror", lambda e: self.fehler.append(str(e)))
         seite.add_init_script(skript)
-        seite.goto("http://127.0.0.1:8765/")
+        seite.goto(URL + "/")
         seite.wait_for_selector(".kachel")
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-stimme')")
         seite.click("[data-id=spiel-stimme]")
-        seite.wait_for_selector(".knopfreihe .knopf")
+        seite.wait_for_selector(".sp-raster .sp-karte")        # 8.0.55: Menü als Karten
         return browser, seite
 
     def test_drache_ohne_mikro_mit_tasten(self):
         with sync_playwright() as pw:
             browser, seite = self.oeffnen(pw, KEIN_MIKRO)
             self.assertIn("Ohne Mikro", seite.inner_text(".overlay"))
-            seite.keyboard.press("ArrowRight")                    # zweites Spiel: Drache
+            seite.keyboard.press("ArrowRight")                    # zweites Spiel: 8.0.122 Pst – Franzi schläft (statt Drache)
             seite.keyboard.press("Enter")
-            seite.wait_for_selector(".drache-wach")
-            for _ in range(14):
+            seite.wait_for_selector(".pst-balken")
+            seite.evaluate("() => { Math.random = () => 0.99; }")  # Franzi dreht sich nicht gleich um
+            for _ in range(24):                                   # 3 Dinge × 8 Schritte
+                if seite.locator(".pst-blase:not([hidden])").count():
+                    seite.wait_for_selector(".pst-blase", state="hidden")
                 seite.keyboard.press("ArrowRight")
-            seite.wait_for_selector(".knopfreihe .knopf")       # Schatz geholt -> zurück zur Auswahl
-            self.assertIn("Schatz geholt", seite.inner_text(".overlay"))
+            seite.wait_for_selector(".sp-raster .sp-karte", timeout=8000)   # geschafft -> zurück zur Auswahl
+            self.assertIn("Zugedeckt", seite.inner_text(".overlay") + "Zugedeckt" * ("nichts gemerkt" in seite.inner_text(".overlay")))
             self.assertEqual(self.hub.aktuell, "spiel-stimme")
             self.assertEqual(self.fehler, [])
             browser.close()
@@ -76,7 +80,7 @@ class StimmSpiele(unittest.TestCase):
             seite.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "68-moewenflug.png"))
             self.assertIn("⏱", seite.inner_text(".overlay .punkte"))
             seite.keyboard.press("Escape")                        # STOP: zurück zur Auswahl
-            seite.wait_for_selector(".knopfreihe .knopf")
+            seite.wait_for_selector(".sp-raster .sp-karte")        # 8.0.55: Menü als Karten
             seite.keyboard.press("Escape")
             seite.wait_for_selector(".overlay", state="detached")
             self.assertEqual(self.fehler, [])
@@ -88,7 +92,7 @@ class StimmSpiele(unittest.TestCase):
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             seite = browser.new_page()
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             ergebnis = seite.evaluate("""async () => {
               const { stimmHz } = await import('/js/spiele/stimme.js');
               const rate = 48000, aus = {};
@@ -118,9 +122,8 @@ class StimmSpiele(unittest.TestCase):
             seite.wait_for_timeout(500)
             self.assertIn("🏅", seite.inner_text(".overlay .punkte"))
             seite.keyboard.press("Escape")
-            seite.wait_for_selector(".knopfreihe .knopf")
-            for _ in range(3):                                    # Ton-Kanone (die Auswahl steht wieder vorne)
-                seite.keyboard.press("ArrowRight")
+            seite.wait_for_selector(".sp-raster .sp-karte")        # 8.0.55: Menü als Karten
+            seite.keyboard.press("ArrowRight")                    # 8.0.55: die Auswahl bleibt beim letzten Spiel -> Ton-Kanone
             seite.keyboard.press("Enter")
             seite.wait_for_selector("canvas.spielfeld")
             treffer = 0

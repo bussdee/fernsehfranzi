@@ -22,6 +22,7 @@ Zustand dazu: "ranzen": {"fuer": "JJJJ-MM-TT", "erledigt": ["Turnbeutel"]} (gilt
 6.4: Belohnung - "verdient" (alle je verdienten Sterne, bestimmt das Level), "sterne" (Kontostand, sinkt beim Tausch),
 "franzi": {"farbe", "hut", "brille", "extra"} (was Franzi trägt), "listen_tage" (geschaffte Listen je Tag, Wochenrückblick),
 "getauscht": {"JJJJ-MM-TT": Minuten}. Sterne gibt es für bestätigte Aufgaben, jede geschaffte Liste und den gepackten Ranzen.
+8.0.69: Listen bringen nur bis „fertig um“ Sterne (2); danach abgehakt = keine Belohnung.
 Einstellung "tausch": {"aktiv": false, "minuten": 5, "max_tag": 30} - Sterne gegen Spielzeit, ab Werk aus.
 
 6.5: Lesen üben - Einstellung "lesen": {"aktiv": false, "ziel_min": 10}. Beim Vorlesen misst die Startseite nur den Pegel des
@@ -36,10 +37,11 @@ VORGABE = {"aktiv": False, "routinen": [], "ranzen": {}, "aufgaben": [], "tausch
 LESEN_VORGABE = {"aktiv": False, "ziel_min": 10}
 LESEPASS_TAGE = 60
 LESEN_MAX_S = 2 * 60 * 60                  # eine Meldung höchstens 2 Stunden
-RANZEN_VORGABE = {"aktiv": False, "immer": [], "faecher": []}
+RANZEN_VORGABE = {"aktiv": False, "immer": [], "faecher": [], "tage": [0, 1, 2, 3, 4, 5, 6]}   # 8.0.13: Wochentage, an denen gepackt wird
 AUFGABEN_MAX = 12
 STERNE_TAGE = 21
-TAUSCH_VORGABE = {"aktiv": False, "minuten": 5, "max_tag": 30}
+PROTOKOLL_TAGE, PROTOKOLL_MAX = 60, 500          # 8.0.70: Sterne-Liste der Eltern
+TAUSCH_VORGABE = {"aktiv": False, "minuten": 5, "max_tag": 30, "bildschirm": True}   # 8.0.120: auch gegen Bildschirmzeit
 LEVEL_STERNE = 10                        # alle 10 verdienten Sterne ein Level
 # (Level, Art, Kennung, Name) - die Bilder zeichnet gemeinsam.js (franzi)
 # 6.9.37: Level schalten nur bei Level 2-4 Sachen frei (danach gibt es neue Räume bei Franzi, alles andere im Shop)
@@ -50,7 +52,7 @@ SCHRITTE_MAX = 12
 TIMER_WAHL = (0, 30, 60, 90, 120, 180, 300, 600, 900)   # Sekunden; 120 = Zahnputz-Timer, 6.8.9: 10 und 15 min (Abendbrot)
 WANN = ("immer", "schule", "ferien")
 ROUTINE_FELDER = {"nr", "name", "symbol", "zeit", "fertig", "tage", "wann", "erinnern", "klang", "schritte", "musik",   # 6.8.10: musik
-                  "oeffnen"}                                                                                  # 6.9.58
+                  "oeffnen", "reihenfolge"}                                                                   # 8.0.8                                                                                  # 6.9.58
 # 6.9.58: Routinen deutlicher auslösen - Erinnerung zu Beginn und danach alle WIEDER_MIN Minuten, bis die Liste geschafft ist
 # (höchstens WIEDER_MAX-mal); zur Uhrzeit „fertig“ einmal an die Eltern, wenn sie nicht geschafft wurde.
 WIEDER_MIN, WIEDER_MAX = 10, 4
@@ -73,9 +75,18 @@ def einstellungen(gespeichert):
     m = dict(VORGABE)
     m.update(gespeichert or {})
     m["routinen"] = [dict(r, schritte=[dict(s) for s in r.get("schritte") or []]) for r in m.get("routinen") or []]
+    for r in m["routinen"]:
+        # 8.0.32: keine gemeinsame „Musik beim Timer“ mehr - jeder Timer wählt selbst (ohne Wahl: eigenes Lied).
+        # War die Liste bewusst stumm, bleiben ihre Timer stumm.
+        alt = r.pop("musik", None)
+        if alt == "stumm":
+            for s in r["schritte"]:
+                if s.get("timer") and not s.get("lied"):
+                    s["lied"] = "stumm"
     ranzen = dict(RANZEN_VORGABE)
     ranzen.update(m.get("ranzen") or {})
     ranzen["immer"] = list(ranzen.get("immer") or [])
+    ranzen["tage"] = list(ranzen["tage"]) if isinstance(ranzen.get("tage"), list) else list(RANZEN_VORGABE["tage"])
     ranzen["faecher"] = [dict(f, sachen=list(f.get("sachen") or [])) for f in ranzen.get("faecher") or [] if isinstance(f, dict)]
     m["ranzen"] = ranzen
     m["aufgaben"] = [dict(a) for a in m.get("aufgaben") or []]
@@ -103,13 +114,17 @@ def _pruefe_extra(m):
     if set(le) - set(LESEN_VORGABE) or not isinstance(le["aktiv"], bool) or not _zahl(le["ziel_min"], 2, 60):
         raise ValueError("Lesen üben: an/aus und Ziel 2 bis 60 Minuten.")
     t = m["tausch"]
-    if set(t) - set(TAUSCH_VORGABE) or not isinstance(t["aktiv"], bool) or not _zahl(t["minuten"], 1, 30) \
+    if set(t) - set(TAUSCH_VORGABE) or not isinstance(t["aktiv"], bool) or not isinstance(t["bildschirm"], bool) \
+            or not _zahl(t["minuten"], 1, 30) \
             or not _zahl(t["max_tag"], 0, 240):
         raise ValueError("Sterne tauschen: an/aus, 1 bis 30 Minuten je Stern, höchstens 0 bis 240 Minuten am Tag.")
     r = m["ranzen"]
     if set(r) - set(RANZEN_VORGABE) or not isinstance(r["aktiv"], bool):
         raise ValueError("Ranzen-Check: unbekannte Felder.")
     r["immer"] = _sachen(r["immer"], "Ranzen: immer dabei")
+    if len(r["tage"]) > 7 or not all(isinstance(t, int) and not isinstance(t, bool) and 0 <= t <= 6 for t in r["tage"]):
+        raise ValueError("Ranzen-Check: ungültige Wochentage.")
+    r["tage"] = sorted(set(r["tage"]))
     if len(r["faecher"]) > 20:
         raise ValueError("Ranzen-Check: höchstens 20 Fächer.")
     for f in r["faecher"]:
@@ -166,18 +181,23 @@ def pruefe(m):
             raise ValueError("%s: immer, nicht in den Ferien oder nur in den Ferien." % wo)
         if not isinstance(r.get("erinnern", False), bool):
             raise ValueError("%s: Erinnerung ja/nein." % wo)
+        if not isinstance(r.get("reihenfolge", True), bool):
+            raise ValueError("%s: Reihenfolge ja/nein." % wo)
         if not isinstance(r.get("oeffnen", True), bool):
             raise ValueError("%s: von selbst öffnen ja/nein." % wo)
         klaenge.pruefe(r.get("klang"), wo)
-        klaenge.pruefe(r.get("musik"), wo + ", Musik beim Timer")      # 6.8.10: leer = Zahnputz-Lied, „stumm“ = ohne
+        if "musik" in r:                                              # 8.0.32: alte Listen-Musik (einstellungen() wandelt sie um)
+            lied_pruefen(r.get("musik"), wo + ", Musik beim Timer")
         schritte = r.get("schritte")
         if not isinstance(schritte, list) or not 0 < len(schritte) <= SCHRITTE_MAX:
             raise ValueError("%s: 1 bis %d Schritte." % (wo, SCHRITTE_MAX))
         for s in schritte:
-            if not isinstance(s, dict) or set(s) - {"text", "symbol", "timer"}:
+            if not isinstance(s, dict) or set(s) - {"text", "symbol", "timer", "lied"}:
                 raise ValueError("%s: unbekannte Felder in einem Schritt." % wo)
             s["text"] = _kurz(s.get("text"), 60, wo + ", Schritt")
             s["symbol"] = _kurz(s.get("symbol", "") or "", 8, "Symbol", pflicht=False)
+            if s.get("lied"):
+                lied_pruefen(s["lied"], wo + ", Lied beim Schritt")
             if s.get("timer", 0) not in TIMER_WAHL or isinstance(s.get("timer", 0), bool):
                 raise ValueError("%s: Timer 0, ½, 1, 1½, 2, 3, 5, 10 oder 15 Minuten." % wo)
     _pruefe_extra(m)
@@ -191,6 +211,19 @@ def gilt_heute(r, tag, ferien):
     return wann == "immer" or (wann == "ferien") == bool(ferien)
 
 
+LIEDER = ("zaehne", "aufraeumen", "anziehen", "waschen", "ruhig", "huepfen", "marsch", "eisenbahn", "tropfen", "sterne", "tanz",
+          "zufall")      # 8.0.4: eingebaute Timer-Lieder (kern.js LIEDER); 8.0.32: sechs neue
+
+
+def lied_pruefen(wert, wo):
+    """Musik beim Timer: leer, „stumm“, ein eingebautes Lied („lied:aufraeumen“) oder ein Klang (Archiv/eigener Ordner)."""
+    if isinstance(wert, str) and wert.startswith("lied:"):
+        if wert[5:] not in LIEDER:
+            raise ValueError("%s: unbekanntes Lied." % wo)
+        return
+    klaenge.pruefe(wert, wo)
+
+
 def zustand_fuer(zustand, tag):
     """Neuer Tag = leere Liste (abgehakt wird jeden Tag neu)."""
     """Ranzen (gilt bis zum Schultag) und Sterne überleben den Tageswechsel."""
@@ -201,9 +234,13 @@ def zustand_fuer(zustand, tag):
                    "verdient": int(alt.get("verdient", alt.get("sterne", 0)) or 0), "franzi": dict(alt.get("franzi") or {}),
                    "listen_tage": dict(alt.get("listen_tage") or {}), "getauscht": dict(alt.get("getauscht") or {}),
                    "lesepass": dict(alt.get("lesepass") or {}), "sammeltage": alt.get("sammeltage"),
+                   "verlauf": dict(alt.get("verlauf") or {}),                          # 8.0.8: Zeiten der letzten Wochen
+                   "protokoll": list(alt.get("protokoll") or []),                      # 8.0.70: Sterne-Liste für die Eltern
                    "ranzen": alt.get("ranzen") if (alt.get("ranzen") or {}).get("fuer", "") >= tag.isoformat() else {}}
+    zustand.setdefault("zeiten", {})
+    zustand.setdefault("verlauf", {})
     for k, v in (("erledigt", {}), ("geschafft", {}), ("aufgaben", {}), ("sterne", 0), ("sterne_tage", {}), ("ranzen", {}),
-                 ("franzi", {}), ("listen_tage", {}), ("getauscht", {}), ("lesepass", {})):
+                 ("franzi", {}), ("listen_tage", {}), ("getauscht", {}), ("lesepass", {}), ("protokoll", [])):
         zustand.setdefault(k, v)
     zustand.setdefault("verdient", int(zustand["sterne"]))
     # 6.9.44: Tage, an denen das Kind Sterne gesammelt hat (für Räume, die nicht an einem Tag freizuschalten sind).
@@ -218,8 +255,19 @@ def _alte_weg(tage):
         del tage[alt]
 
 
-def sterne_geben(z, jetzt, anzahl):
-    """6.4: verdiente Sterne - Kontostand, Level und Tagesliste."""
+def protokoll(z, jetzt, anzahl, grund):
+    """8.0.70: jede Sternen-Bewegung mit Grund (für die Eltern-Liste; Verdientes lässt sich dort zurücknehmen)."""
+    liste = z.setdefault("protokoll", [])
+    nr = max((int(e.get("nr", 0)) for e in liste), default=0) + 1
+    liste.append({"nr": nr, "zeit": jetzt.isoformat(timespec="seconds"), "anzahl": int(anzahl), "grund": str(grund or "")[:120]})
+    grenze = (jetzt.date() - timedelta(days=PROTOKOLL_TAGE)).isoformat()
+    z["protokoll"] = [e for e in liste if e["zeit"][:10] >= grenze][-PROTOKOLL_MAX:]
+
+
+def sterne_geben(z, jetzt, anzahl, grund=""):
+    """6.4: verdiente Sterne - Kontostand, Level und Tagesliste (8.0.70: mit Grund ins Protokoll)."""
+    if anzahl > 0:
+        protokoll(z, jetzt, anzahl, grund)
     tag = jetzt.date().isoformat()
     z["sterne"] = int(z["sterne"]) + anzahl
     z["verdient"] = int(z["verdient"]) + anzahl
@@ -229,6 +277,31 @@ def sterne_geben(z, jetzt, anzahl):
     _alte_weg(z["sterne_tage"])
     if anzahl > 0:
         z["letzter_stern"] = jetzt.isoformat(timespec="seconds")      # 6.9.59: Franzi freut sich (Herzaugen im Menü)
+
+
+def sterne_ausgeben(z, jetzt, anzahl, grund=""):
+    """8.0.70: Sterne ausgeben (Shop, Tausch, Tipp) - nur Kontostand, steht als Info im Protokoll."""
+    z["sterne"] = int(z["sterne"]) - anzahl
+    if anzahl > 0:
+        protokoll(z, jetzt, -anzahl, grund)
+
+
+def sterne_zuruecknehmen(z, jetzt, nr):
+    """8.0.70: Die Eltern nehmen verdiente Sterne zurück (erschummelt). Kontostand nie unter 0; Level und Tagesliste sinken mit.
+    Rückgabe: der Eintrag. Schon Gekauftes bleibt (nur die Sterne gehen weg)."""
+    e = next((e for e in z.get("protokoll") or [] if e.get("nr") == nr), None)
+    if e is None or e["anzahl"] <= 0:
+        raise ValueError("Diesen Eintrag gibt es nicht (oder er ist keine Belohnung).")
+    if e.get("zurueck"):
+        raise ValueError("Diese Sterne sind schon zurückgenommen.")
+    n = e["anzahl"]
+    z["sterne"] = max(0, int(z["sterne"]) - n)
+    z["verdient"] = max(0, int(z["verdient"]) - n)
+    tag = e["zeit"][:10]
+    if tag in z["sterne_tage"]:
+        z["sterne_tage"][tag] = max(0, z["sterne_tage"][tag] - n)
+    e["zurueck"] = jetzt.isoformat(timespec="seconds")
+    return e
 
 
 def level(verdient):
@@ -264,7 +337,7 @@ def lesen_melden(m, jetzt, zustand, sekunden):
         del z["lesepass"][alt]
     ziel = m["lesen"]["ziel_min"]
     if vorher < ziel <= jetzt_min:
-        sterne_geben(z, jetzt, 1)
+        sterne_geben(z, jetzt, 1, "📖 Lesepass: Tagesziel geschafft")
         return z, True
     return z, False
 
@@ -279,9 +352,12 @@ def lesepass(m, jetzt, z):
                      for t in tage]}
 
 
-def tauschen(m, jetzt, zustand):
-    """Ein Stern gegen Spielzeit (nur wenn die Eltern es eingeschaltet haben). Rückgabe (zustand, minuten)."""
+def tauschen(m, jetzt, zustand, art="spiel"):
+    """Ein Stern gegen Spielzeit (nur wenn die Eltern es eingeschaltet haben). Rückgabe (zustand, minuten).
+    8.0.120: art "bildschirm" = gegen Bildschirmzeit (Filme, Musik …), wenn die Eltern es erlauben; gleiches Tageslimit."""
     t = m["tausch"]
+    if art not in ("spiel", "bildschirm") or (art == "bildschirm" and not t.get("bildschirm", True)):
+        raise ValueError("Gegen Bildschirmzeit tauschen ist ausgeschaltet.")
     z = zustand_fuer(zustand, jetzt.date())
     if not m["aktiv"] or not t["aktiv"]:
         raise ValueError("Sterne tauschen ist gerade ausgeschaltet.")
@@ -291,15 +367,18 @@ def tauschen(m, jetzt, zustand):
     schon = z["getauscht"].get(tag, 0)
     if schon + t["minuten"] > t["max_tag"]:
         raise ValueError("Für heute ist genug getauscht – morgen wieder!")
-    z["sterne"] -= 1
+    sterne_ausgeben(z, jetzt, 1, "⏱ Gegen %d Minuten %s getauscht" % (t["minuten"], "Bildschirmzeit" if art == "bildschirm" else "Spielzeit"))
     z["getauscht"][tag] = schon + t["minuten"]
     _alte_weg(z["getauscht"])
     return z, t["minuten"]
 
 
-def packliste(m, morgen):
-    """6.3: Sachen für den nächsten Schultag. morgen = Schule-Stand „morgen“ ({datum, name, stunden, frei}) oder None."""
+def packliste(m, morgen, tag=None):
+    """6.3: Sachen für den nächsten Schultag. morgen = Schule-Stand „morgen“ ({datum, name, stunden, frei}) oder None.
+    8.0.13: tag = heutiges Datum; an Wochentagen, die nicht in ranzen["tage"] stehen, gibt es keinen Ranzen-Check."""
     r = m["ranzen"]
+    if tag is not None and tag.weekday() not in r.get("tage", RANZEN_VORGABE["tage"]):
+        return None
     if not m["aktiv"] or not r["aktiv"] or not isinstance(morgen, dict) or not morgen.get("datum") or morgen.get("frei"):
         return None
     faecher = []
@@ -335,8 +414,11 @@ def heute(m, jetzt, ferien, zustand, morgen=None):
         erledigt = sorted(i for i in z["erledigt"].get(str(r["nr"]), []) if 0 <= i < len(r["schritte"]))
         rest = int((fertig - jetzt).total_seconds())
         liste.append({"nr": r["nr"], "name": r["name"], "symbol": r.get("symbol", ""), "zeit": r["zeit"], "fertig": r["fertig"],
-                      "musik": r.get("musik") or "",
-                      "schritte": [dict(s, erledigt=i in erledigt) for i, s in enumerate(r["schritte"])],
+                      "schritte": [dict(s, erledigt=i in erledigt,                       # 8.0.8: Reihenfolge und Zeit
+                                        gesperrt=reihenfolge(r) and i not in erledigt and any(j not in erledigt for j in range(i)),
+                                        dauer_s=((z["zeiten"].get(str(r["nr"])) or {}).get("schritte", {}).get(str(i)) or {}).get("dauer_s"))
+                                   for i, s in enumerate(r["schritte"])],
+                      "reihenfolge": reihenfolge(r),
                       "anzahl": len(r["schritte"]), "erledigt": len(erledigt),
                       "geschafft": z["geschafft"].get(str(r["nr"])),
                       "puenktlich": bool(z.get("puenktlich", {}).get(str(r["nr"]))),
@@ -347,7 +429,7 @@ def heute(m, jetzt, ferien, zustand, morgen=None):
     aktuell = next((r["nr"] for r in liste if r["laeuft"]), None) or \
         next((r["nr"] for r in liste if not r["vorbei"] and not r["geschafft"]), None) or \
         (liste[-1]["nr"] if liste else None)
-    ranzen = packliste(m, morgen)
+    ranzen = packliste(m, morgen, jetzt.date())
     if ranzen:
         gepackt = set(z["ranzen"].get("erledigt", [])) if z["ranzen"].get("fuer") == ranzen["fuer"] else set()
         for x in ranzen["sachen"]:
@@ -370,11 +452,12 @@ def heute(m, jetzt, ferien, zustand, morgen=None):
                        for lv, art, k, n in SACHEN],
             "franzi": dict(z["franzi"]), "woche": woche,
             "lesen": lesepass(m, jetzt, z) if m["lesen"]["aktiv"] else None,
-            "tausch": {"minuten": t["minuten"], "rest_min": max(0, t["max_tag"] - z["getauscht"].get(tag, 0))} if t["aktiv"] else None}
+            "tausch": {"minuten": t["minuten"], "rest_min": max(0, t["max_tag"] - z["getauscht"].get(tag, 0)),
+                       "bildschirm": t.get("bildschirm", True)} if t["aktiv"] else None}
 
 
 def ranzen_abhaken(m, jetzt, zustand, morgen, nr, an):
-    liste = packliste(m, morgen)
+    liste = packliste(m, morgen, jetzt.date())
     if not liste or not isinstance(nr, int) or isinstance(nr, bool) or not 0 <= nr < len(liste["sachen"]):
         raise ValueError("Diese Sache gibt es auf der Packliste nicht.")
     z = zustand_fuer(zustand, jetzt.date())
@@ -387,7 +470,7 @@ def ranzen_abhaken(m, jetzt, zustand, morgen, nr, an):
     fertig = all(x["text"] in erledigt for x in liste["sachen"])
     if fertig and an and not z["ranzen"].get("stern"):
         z["ranzen"]["stern"] = True                     # 6.4: gepackter Ranzen = ein Stern (einmal je Schultag)
-        sterne_geben(z, jetzt, 1)
+        sterne_geben(z, jetzt, 1, "🎒 Ranzen gepackt")
     return z, fertig and an
 
 
@@ -411,12 +494,30 @@ def aufgabe_bestaetigen(m, jetzt, zustand, nr, ja):
         raise ValueError("Zu dieser Aufgabe wartet gerade keine Meldung.")
     z["aufgaben"][str(nr)] = {"stand": "ja" if ja else "nein", "zeit": jetzt.strftime("%H:%M")}
     if ja:
-        sterne_geben(z, jetzt, int(a.get("sterne", 1)))
+        sterne_geben(z, jetzt, int(a.get("sterne", 1)), "%s Aufgabe „%s“ (bestätigt)" % (a.get("symbol") or "✅", a["text"]))
     return z, a
 
 
+VERLAUF_TAGE = 60
+
+
+def reihenfolge(r):
+    """8.0.8: Schritte nur der Reihe nach abhaken (Vorgabe: ja)."""
+    return r.get("reihenfolge", True) is not False
+
+
+def starten(m, jetzt, ferien, zustand, nr):
+    """8.0.8: Die Liste wird am Fernseher geöffnet - ab hier läuft die Zeit für den ersten Schritt (einmal je Tag)."""
+    r = next((r for r in m["routinen"] if r["nr"] == nr), None) if m["aktiv"] else None
+    z = zustand_fuer(zustand, jetzt.date())
+    if r is not None and gilt_heute(r, jetzt.date(), ferien) and str(nr) not in z["zeiten"] and not z["geschafft"].get(str(nr)):
+        z["zeiten"][str(nr)] = {"start": jetzt.isoformat(timespec="seconds"), "schritte": {}}
+    return z
+
+
 def abhaken(m, jetzt, ferien, zustand, nr, schritt, an):
-    """Rückgabe (zustand, geschafft_jetzt: Routine oder None). Wirft ValueError bei falschen Angaben."""
+    """Rückgabe (zustand, geschafft_jetzt: Routine oder None). Wirft ValueError bei falschen Angaben.
+    8.0.8: in fester Reihenfolge (wenn eingestellt) und mit Zeit je Schritt (vom Ende des vorigen bis zum Abhaken)."""
     r = next((r for r in m["routinen"] if r["nr"] == nr), None) if m["aktiv"] else None
     if r is None or not gilt_heute(r, jetzt.date(), ferien):
         raise ValueError("Diese Liste gibt es heute nicht.")
@@ -425,22 +526,57 @@ def abhaken(m, jetzt, ferien, zustand, nr, schritt, an):
     z = zustand_fuer(zustand, jetzt.date())
     erledigt = set(z["erledigt"].get(str(nr), []))
     vorher_fertig = len(erledigt) >= len(r["schritte"])
-    if an:
+    if reihenfolge(r):
+        offen = [i for i in range(len(r["schritte"])) if i not in erledigt]
+        if an and schritt not in erledigt and offen and schritt != offen[0]:
+            raise ValueError("Schritt für Schritt: erst „%s“!" % r["schritte"][offen[0]]["text"])
+        if not an and schritt in erledigt and schritt != max(erledigt):
+            raise ValueError("Nur der zuletzt abgehakte Schritt lässt sich zurücknehmen.")
+    zeiten = z["zeiten"].setdefault(str(nr), {"start": None, "schritte": {}})
+    if not zeiten.get("start"):                          # nicht am Fernseher geöffnet: ab Beginn der Liste (höchstens jetzt)
+        beginn = datetime.combine(jetzt.date(), _uhr(r["zeit"], "ab"))
+        zeiten["start"] = min(beginn, jetzt).isoformat(timespec="seconds")
+    if an and schritt not in erledigt:
+        vorige = [datetime.fromisoformat(v["fertig"]) for k, v in zeiten["schritte"].items() if int(k) in erledigt]
+        ab = max(vorige) if vorige else datetime.fromisoformat(zeiten["start"])
+        zeiten["schritte"][str(schritt)] = {"fertig": jetzt.isoformat(timespec="seconds"), "dauer_s": max(0, int((jetzt - ab).total_seconds()))}
         erledigt.add(schritt)
-    else:
+    elif not an:
         erledigt.discard(schritt)
+        zeiten["schritte"].pop(str(schritt), None)
     z["erledigt"][str(nr)] = sorted(erledigt)
     jetzt_fertig = len(erledigt) >= len(r["schritte"])
     if jetzt_fertig and not vorher_fertig and str(nr) not in z["geschafft"]:
         z["geschafft"][str(nr)] = jetzt.strftime("%H:%M")
         tag = jetzt.date().isoformat()
-        z["listen_tage"][tag] = z["listen_tage"].get(tag, 0) + 1
-        _alte_weg(z["listen_tage"])
         puenktlich = jetzt <= datetime.combine(jetzt.date(), _uhr(r["fertig"], "fertig"))
-        sterne_geben(z, jetzt, 2 if puenktlich else 1)  # 6.4: geschaffte Liste = ein Stern; 6.8.9: bis „fertig um“ +1 Bonus
+        # 8.0.69: nach „fertig um“ gibt es keine Belohnung mehr (vorher 1 Stern) - abhaken geht, zählt aber nicht als geschafft
+        # für Sterne, Wochenrückblick, Franzi und Tagesaufgaben; die Eltern sehen die Zeit trotzdem im Bericht.
+        if puenktlich:
+            z["listen_tage"][tag] = z["listen_tage"].get(tag, 0) + 1
+            _alte_weg(z["listen_tage"])
+            sterne_geben(z, jetzt, 2, "%s Liste „%s“ pünktlich geschafft" % (r.get("symbol") or "📋", r["name"]))   # 6.4 + 6.8.9 Bonus
         z.setdefault("puenktlich", {})[str(nr)] = puenktlich
+        z["verlauf"].setdefault(tag, {})[str(nr)] = bericht(r, zeiten, jetzt, puenktlich)
+        for alt in sorted(z["verlauf"])[:-VERLAUF_TAGE]:
+            del z["verlauf"][alt]
         return z, r
     return z, None
+
+
+def bericht(r, zeiten, jetzt, puenktlich):
+    """8.0.8: Zeiten einer geschafften Liste - für Telegram und die Statistik."""
+    schritte = [{"text": s["text"], "symbol": s.get("symbol", ""), "dauer_s": (zeiten["schritte"].get(str(i)) or {}).get("dauer_s"),
+                 "timer_s": s.get("timer") or 0} for i, s in enumerate(r["schritte"])]
+    start = datetime.fromisoformat(zeiten["start"]) if zeiten.get("start") else jetzt
+    return {"name": r["name"], "symbol": r.get("symbol", ""), "start": start.strftime("%H:%M"), "fertig": jetzt.strftime("%H:%M"),
+            "dauer_s": max(0, int((jetzt - start).total_seconds())), "puenktlich": bool(puenktlich), "schritte": schritte}
+
+
+def dauer_text(sek):
+    if sek is None:
+        return "–"
+    return "%d:%02d" % (sek // 60, sek % 60) if sek >= 60 else "%d s" % sek
 
 
 def erinnerungen_faellig(m, jetzt, ferien, erledigt, zustand=None):

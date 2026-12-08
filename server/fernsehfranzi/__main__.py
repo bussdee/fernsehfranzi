@@ -1,5 +1,6 @@
 """Start: ``python3 -m fernsehfranzi`` (systemd-Unit fernsehfranzi-server.service, Kiosk-Benutzer)."""
 import logging
+import logging.handlers
 import os
 import threading
 import time
@@ -21,7 +22,7 @@ def main():
     ordner = daten.datenordner()
     os.makedirs(os.path.join(ordner, "logs"), exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s",
-                        handlers=[logging.FileHandler(os.path.join(ordner, "logs", "server.log")),
+                        handlers=[logging.handlers.RotatingFileHandler(os.path.join(ordner, "logs", "server.log"), maxBytes=5_000_000, backupCount=3, encoding="utf-8"),
                                   logging.StreamHandler()])
     log = logging.getLogger("fernsehfranzi")
     hub = kern.Hub(ordner, system.System(), version=lies_version())

@@ -116,6 +116,8 @@ class Spiele(unittest.TestCase):
         for _ in range(40):                                       # bis zum Ende durchlaufen lassen
             uhr.weiter(30)
             r.tick()
+            if not r.spiel:
+                break                                             # 8.0.131: das Ergebnis steht nur 12 s
         self.assertIsNone(r.spiel)
         self.assertEqual(r.zustand_fuer(a)["ansicht"], "ergebnis")
 

@@ -21,7 +21,7 @@ class Modul(unittest.TestCase):
         """6.9.59: Level bringen nur Räume (2-7) und die goldene Franzi, die bei 10 und 20 wächst."""
         self.assertEqual(franzi.LEVEL_BELOHNUNG, [(2, "raum-hell"), (3, "raum-probe"), (4, "raum-garten"), (5, "raum-kueche"),
                                                   (6, "raum-spiel"), (7, "raum-bad"), (10, "kleid-gold"),
-                                                  (10, "franzi-wachsen-1"), (20, "franzi-wachsen-2")])
+                                                  (25, "franzi-wachsen-1")])     # 8.0.94: nur einmal, Level 25
 
     def test_level_belohnen_einmal(self):
         z = franzi.neu(MITTAG)
@@ -34,11 +34,14 @@ class Modul(unittest.TestCase):
         self.assertEqual(neu, [])                                    # nichts doppelt
         z["besitz"].append("raum-kueche")                           # z. B. geschenkt
         z, neu = franzi.level_belohnen(z, MITTAG, 10)
-        self.assertEqual(neu, ["Proberaum", "Garten", "Spielzimmer", "Badezimmer", "Goldene Franzi", "Franzi wächst"])
+        self.assertEqual(neu, ["Proberaum", "Garten", "Spielzimmer", "Badezimmer", "Goldene Franzi"])
+        z, neu = franzi.level_belohnen(z, MITTAG, 24)
+        self.assertEqual(neu, [])
+        z, neu = franzi.level_belohnen(z, MITTAG, 25)                # 8.0.94: Wachsen nur einmal, bei Level 25
+        self.assertEqual(neu, ["Franzi wächst"])
         self.assertIn("franzi-wachsen-1", z["angezogen"])            # Wachsen gilt sofort
-        z, neu = franzi.level_belohnen(z, MITTAG, 20)
-        self.assertEqual(neu, ["Franzi wächst weiter"])
-        self.assertEqual([x for x in z["angezogen"] if x.startswith("franzi-wachsen")], ["franzi-wachsen-2"])
+        z, neu = franzi.level_belohnen(z, MITTAG, 40)
+        self.assertEqual(neu, [])                                    # kein zweites Wachsen
 
     def test_level_dinge_nicht_kaeuflich(self):
         z = franzi.neu(MITTAG)
@@ -113,7 +116,7 @@ class Hub(unittest.TestCase):
             self.hub.franzi_kaufen("raum-kueche")
         h = self.hub.meintag_heute()
         self.assertTrue(all(x["belohnung"] for x in h["sachen"]))
-        self.assertEqual([x["frei"] for x in h["sachen"]], [True, False, False, False, False, False, False, False, False])   # 4 Sammeltage: nur das Sonnenzimmer
+        self.assertEqual([x["frei"] for x in h["sachen"]], [True, False, False, False, False, False, False, False])   # 4 Sammeltage: nur das Sonnenzimmer
 
     def test_ohne_haustier_bleibt_mein_tag_schrank(self):
         self.verdienen(10)

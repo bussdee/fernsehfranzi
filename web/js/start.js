@@ -6,57 +6,61 @@
  */
 import { hole, sende, el, pause, bild, mitBild, franzi, setzeFranzi, kleidungZuSachen, BEREICHE, bereichVon } from "./gemeinsam.js";
 import { oeffneElternbereich } from "./eltern.js";
-import { oeffneHoerbuch } from "./hoerbuch.js";
-import { oeffneMusik } from "./musik.js";
 import { starte as sternenhimmel } from "./sternenhimmel.js";
-import { starte as weckklang } from "./weckklang.js";
-import { oeffneYoutube } from "./youtube.js";
-import { oeffneVideo } from "./video.js";
+import { starte as weckklang, melodie as weckmelodie } from "./weckklang.js";
 import { ton, setzeKlaenge } from "./spiele/kern.js";
-import snake from "./spiele/snake.js";
-import memory from "./spiele/memory.js";
-import drei from "./spiele/drei.js";
-import echo from "./spiele/echo.js";
-import malen from "./spiele/malen.js";
-import witz from "./spiele/witz.js";
-import bass from "./spiele/bass.js";
-import duell from "./spiele/duell.js";
-import sticker from "./spiele/sticker.js";
-import lernen from "./spiele/lernen.js";
-import gutschein from "./spiele/gutschein.js";
-import wecker from "./spiele/wecker.js";
-import nachrichten from "./spiele/nachrichten.js";
-import gestalten, { designZeigen } from "./spiele/gestalten.js";
-import handys from "./spiele/handys.js";
-import fotoalbum from "./spiele/fotoalbum.js";
-import karaoke from "./spiele/karaoke.js";
-import wetter from "./spiele/wetter.js";
-import schule from "./spiele/schule.js";
-import kinderwelten from "./spiele/kinderwelten.js";
-import news from "./spiele/news.js";
-import meintag from "./spiele/meintag.js";
-import stimmspiele from "./spiele/stimmspiele.js";
-import steine from "./spiele/steine.js";
-import labyrinth from "./spiele/labyrinth.js";
-import huepfen from "./spiele/huepfen.js";
-import hilfe from "./spiele/hilfe.js";
-import franziHaus from "./spiele/franzi.js";
+import { designZeigen } from "./spiele/gestalten.js";
+import { nachtwacheStarten } from "./nachtwache.js";
 
-const SPIELE = { "spiel-snake": snake, "spiel-memory": memory, "spiel-drei": drei,
-                 "spiel-echo": echo, "spiel-malen": malen, "spiel-witz": witz, "spiel-bass": bass,
-                 "spiel-duell": duell, "spiel-sticker": sticker, "spiel-lernen": lernen, "spiel-gutschein": gutschein, "spiel-wecker": wecker,
-                 "spiel-nachrichten": nachrichten, "spiel-gestalten": gestalten, "spiel-handys": handys, "spiel-fotoalbum": fotoalbum, "spiel-karaoke": karaoke,
-                 "spiel-wetter": wetter, "spiel-schule": schule, "spiel-kinderwelten": kinderwelten, "spiel-news": news,
-                 "spiel-meintag": meintag, "spiel-stimme": stimmspiele,
-                 "spiel-steine": steine, "spiel-labyrinth": labyrinth, "spiel-huepfen": huepfen,
-                 "spiel-hilfe": hilfe, "spiel-franzi": franziHaus };
+/* 8.0.73: Spiele und Player werden erst beim Öffnen geladen (vorher alle ~40 Module bei jedem Chromium-Start, auch
+   nach jedem Retro-Spiel). Symbol und Ladeweg stehen hier, damit die Kacheln ohne Laden gezeichnet werden; ein Test
+   vergleicht die Symbole mit den Modulen. Lieblinge und „Weiter, wo du warst“ werden im Leerlauf vorgeladen. */
+const SPIEL_INFO = {
+  "spiel-snake": ["🐍", "snake"], "spiel-memory": ["🧠", "memory"], "spiel-drei": ["⭐", "drei"],
+  "spiel-echo": ["🔴", "echo"], "spiel-malen": ["🎨", "malen"], "spiel-witz": ["😄", "witz"], "spiel-bass": ["🎼", "bass"],
+  "spiel-duell": ["🤝", "duell"], "spiel-sticker": ["🏅", "sticker"], "spiel-lernen": ["🎓", "lernen"],
+  "spiel-gutschein": ["🎟️", "gutschein"], "spiel-wecker": ["⏰", "wecker"], "spiel-nachrichten": ["🔔", "nachrichten"],
+  "spiel-gestalten": ["🎨", "gestalten"], "spiel-handys": ["📱", "handys"], "spiel-fotoalbum": ["🖼️", "fotoalbum"],
+  "spiel-karaoke": ["🎤", "karaoke"], "spiel-wetter": ["🌤️", "wetter"], "spiel-schule": ["🏫", "schule"],
+  "spiel-kinderwelten": ["📖", "kinderwelten"], "spiel-news": ["📰", "news"], "spiel-meintag": ["📋", "meintag"],
+  "spiel-stimme": ["🎤", "stimmspiele"], "spiel-steine": ["🧱", "steine"], "spiel-labyrinth": ["🏰", "labyrinth"],
+  "spiel-huepfen": ["🦘", "huepfen"], "spiel-hilfe": ["🆘", "hilfe"], "spiel-franzi": ["🐾", "franzi"],
+  "spiel-konto": ["📊", "konto"], "spiel-browser": ["🌐", "browser"], "spiel-aufgaben": ["⭐", "aufgaben"],
+  "spiel-lieder": ["🎹", "liedbastler"],                                                             /* 8.0.129 */
+};
+const geladen = new Map();          // Pfad -> Promise des Moduls
+function lade(pfad) {
+  if (!geladen.has(pfad)) geladen.set(pfad, import(pfad).catch((fehler) => { geladen.delete(pfad); throw fehler; }));
+  return geladen.get(pfad);
+}
+const spielModul = (id) => lade(`./spiele/${SPIEL_INFO[id][1]}.js`).then((m) => m.default);
+const symbolVon = (id) => SPIEL_INFO[id]?.[0];
+
+/* im Leerlauf nacheinander vorladen (ein Modul je Leerlauf), erst 10 s nach dem Start und nie, während etwas offen ist */
+let vorladenListe = [], vorladenLaeuft = false;
+function vorladenMerken(ids) { vorladenListe = ids.filter((id) => SPIEL_INFO[id]); }
+function vorladen() {
+  if (vorladenLaeuft) return;
+  vorladenLaeuft = true;
+  const naechstes = () => {
+    const id = vorladenListe.find((i) => !geladen.has(`./spiele/${SPIEL_INFO[i][1]}.js`));
+    if (!id) { vorladenLaeuft = false; return; }
+    const warte = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    warte(() => {
+      if (zustand.overlay) { setTimeout(naechstes, 5000); return; }
+      spielModul(id).catch(() => {}).finally(naechstes);
+    });
+  };
+  naechstes();
+}
+
 const SYMBOLE = { video: "▶️", film: "🎬", spiel: "🕹️", haus: "🏠", buch: "📚", lernen: "🎓", musik: "🎵",
                   malen: "🎨", web: "🌐", stern: "⭐", mond: "🌙", tier: "🐾", ball: "⚽" };
 const FARBEN = { "spiel-snake": "#1d7a5e", "spiel-memory": "#8a3b8a", "spiel-drei": "#a8791c",
                  "spiel-echo": "#2a6b9e", "spiel-malen": "#6d3fa8", "spiel-witz": "#b06520",
                  "spiel-bass": "#8d2f2f", "spiel-duell": "#2f6d8d", "spiel-sticker": "#8d7a2f", "spiel-lernen": "#00897b", "spiel-handys": "#2f5fa8", "spiel-fotoalbum": "#2f7a8d", "spiel-karaoke": "#a8326b",
                  "spiel-gutschein": "#c2453a", "spiel-wecker": "#d0782a", "spiel-nachrichten": "#c99a1e", "spiel-gestalten": "#8a4fc2",
-                 "spiel-wetter": "#2f86c9", "spiel-schule": "#3a7d44", "spiel-kinderwelten": "#e07b1a", "spiel-news": "#6b4fb3", "spiel-meintag": "#e0a020", "spiel-stimme": "#2f8ab0", "spiel-steine": "#b0472f", "spiel-labyrinth": "#6b5a2f", "spiel-huepfen": "#3f9a4f", "spiel-hilfe": "#c62f3e", "spiel-franzi": "#ff7a59",
+                 "spiel-wetter": "#2f86c9", "spiel-schule": "#3a7d44", "spiel-kinderwelten": "#e07b1a", "spiel-news": "#6b4fb3", "spiel-meintag": "#e0a020", "spiel-stimme": "#2f8ab0", "spiel-steine": "#b0472f", "spiel-labyrinth": "#6b5a2f", "spiel-huepfen": "#3f9a4f", "spiel-hilfe": "#c62f3e", "spiel-franzi": "#ff7a59", "spiel-konto": "#2f7a5e", "spiel-browser": "#2f6db5", "spiel-aufgaben": "#e0a020", "spiel-lieder": "#c2477a",
                  "archiv-video": "#b23a3a", "archiv-musik": "#a8326b",
                  "gute-nacht": "#2b2f6b", "retro": "#4a2b6b" };
 const TON_NAMEN = { hdmi: "Fernseher (HDMI)", klinke: "Klinke (Kopfhörer / Anlage)", kopfhoerer: "🎧 Bluetooth-Kopfhörer" };
@@ -81,41 +85,45 @@ export function hinweis(text, ms = 3500) {
 }
 
 /* ------------------------------------------------------------ Uhr und Gruß */
+/* 8.0.74: Text nur schreiben, wenn er sich ändert - jede Änderung zwingt Chromium zum Neuzeichnen (am Pi 3 teuer) */
+function setzeText(id, text) {
+  const knoten = typeof id === "string" ? document.getElementById(id) : id;
+  if (knoten && knoten.textContent !== text) knoten.textContent = text;
+}
+
 function uhrStellen() {
   const jetzt = new Date();
-  document.getElementById("uhr").textContent =
-    jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-  document.getElementById("datum").textContent =
-    jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  setzeText("uhr", jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+  setzeText("datum", jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }));
 }
 
 function gruessen(name) {
   const h = new Date().getHours();
   const gruss = h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend";
-  document.getElementById("gruss").textContent = name ? `${gruss}, ${name}!` : `${gruss}!`;
+  setzeText("gruss", name ? `${gruss}, ${name}!` : `${gruss}!`);
 }
 
 /* ------------------------------------------------------------ Kacheln */
 /* 6.0: Startseite „Zuhause + Ordner“ - auf „Zuhause“ die Lieblinge, „Weiter, wo du warst“ und je eine Kachel pro Bereich;
    OK auf einen Bereich öffnet sein Raster, STOP geht zurück. Freie Kacheln zuerst, gesperrte am Ende mit Grund. */
-const SPERR_SYMBOL = { zeit: "⏳", nacht: "🌙", schule: "🏫", sperrzeit: "🚫", eltern: "🔒", uhr: "🕐" };
-const SPERR_KURZ = { zeit: "Zeit um", nacht: "Nachtruhe", schule: "Schulzeit", sperrzeit: "Sperrzeit", eltern: "gesperrt", uhr: "gleich" };
+const SPERR_SYMBOL = { lernen: "📚", zeit: "⏳", nacht: "🌙", schule: "🏫", sperrzeit: "🚫", eltern: "🔒", uhr: "🕐" };
+const SPERR_KURZ = { lernen: "erst lernen", zeit: "Zeit um", nacht: "Nachtruhe", schule: "Schulzeit", sperrzeit: "Sperrzeit", eltern: "gesperrt", uhr: "gleich" };
 function baueKachel(app, nummer) {
   const istSpiel = app.typ === "spiel";
   const farbe = app.farbe || FARBEN[app.id] || "#2a3550";
-  const symbol = app.ordnerSymbol || SYMBOLE[app.symbol] || (istSpiel && SPIELE[app.id]?.symbol) || "⭐";
+  const symbol = app.ordnerSymbol || SYMBOLE[app.symbol] || (istSpiel && symbolVon(app.id)) || "⭐";
   const knoten = el("button", { class: "kachel" + (app.frei === false ? " gesperrt" : "") + (app.ordner ? " ordner-kachel" : ""),
                                 type: "button", tabindex: "-1", "data-id": app.ordner ? "ordner-" + app.ordner : app.id },
     el("div", { class: "bg", style: `--farbe: ${farbe}; background: linear-gradient(130deg, var(--kachel-anfang), ${farbe})` }),
     nummer ? el("span", { class: "taste", text: nummer }) : null,
-    el("div", { class: "symbol" }, bild(symbol)),
+    app.franziBild ? el("div", { class: "symbol franzi-symbol" }, franzi(franziGesicht(), "", null)) : el("div", { class: "symbol" }, bild(symbol)),
     el("div", { class: "unten" },
       el("div", { class: "name", text: app.name }),
       app.zusatz ? el("div", { class: "zusatz", text: app.zusatz }) : null));
   const symbolSperre = app.frei === false ? (SPERR_SYMBOL[app.sperre] || "🔒") : app.eingerichtet === false ? "⚙️" : "";
   if (symbolSperre) {
     knoten.classList.add("gesperrt");
-    knoten.append(el("div", { class: "sperr-symbol", text: symbolSperre }),
+    knoten.append(el("div", { class: "sperr-symbol" }, bild(symbolSperre)),     /* 8.0.50: als Bild - am TV fehlte ⏳ in der Schrift (▯) */
       el("div", { class: "grund", text: app.frei === false ? (SPERR_KURZ[app.sperre] || "geht gerade nicht") : "nicht eingerichtet" }));
   }
   if (app.hinweis) knoten.append(el("div", { class: "kachel-hinweis", text: app.hinweis }));
@@ -128,7 +136,7 @@ const BESCHREIBUNG = { "gute-nacht": "Hörbuch zum Einschlafen", "spiel-wecker":
                        "spiel-bass": "Bass, Gitarre, Keyboard, Singen", youtube: "Deine Videos", games: "Alle Retro-Spiele",
                        "spiel-wetter": "Wann kann ich raus?", "spiel-schule": "Stundenplan und Hausaufgaben",
                        "spiel-kinderwelten": "Geschichten lesen, Rätsel, Draußen-Spiele", "spiel-news": "Nachrichten für Kinder", "spiel-meintag": "Deine Listen für heute", "spiel-franzi": "Dein Haustier – pflegen, spielen, Shop", "archiv-video": "Filme von Mama und Papa", "archiv-musik": "Deine Musik", "spiel-stimme": "Möwenflug und Drache – mit der Stimme",
-                       "spiel-steine": "Bilder aus Steinen abräumen", "spiel-labyrinth": "Finde den Schatz in 3D", "spiel-huepfen": "Laufen, springen, Sterne sammeln",
+                       "spiel-steine": "Bilder aus Steinen abräumen", "spiel-labyrinth": "Finde den Schatz in 3D", "spiel-huepfen": "Laufen, springen, Sterne sammeln", "spiel-konto": "Meine Zeit, mein Bonus, meine Sterne", "spiel-browser": "Seiten, die Mama und Papa erlauben", "spiel-aufgaben": "Heute für dich, Schatztruhe, Lern-Sticker", "spiel-lieder": "Eigene Lieder aus Klängen bauen",
                        "spiel-hilfe": "Mama und Papa sofort Bescheid sagen",
                        "spiel-gestalten": "Lieblinge und Farben aussuchen", "spiel-fotoalbum": "Deine Bilder und die Diashow" };
 const LIEBLINGE_MAX = 6, ZULETZT_MAX = 4, SPALTEN = 6;
@@ -149,7 +157,7 @@ async function ladeKacheln() {
   const gamesFrei = apps.find((a) => a.id === "games");
   const alle = apps.concat(retro.map((spiel) => ({ id: "retro", typ: "retro", name: spiel.name, symbol: spiel.favorit ? "stern" : "spiel",
     frei: gamesFrei ? gamesFrei.frei : true, grund: gamesFrei?.grund, sperre: gamesFrei?.sperre, zaehlt: true, spiel })));
-  let gestaltung = { lieblinge: [], thema: "blau", zuletzt: [] };
+  let gestaltung = { lieblinge: [], thema: "huegel", zuletzt: [] };
   try { gestaltung = await hole("/api/startseite"); } catch (_) { /* Vorgabe */ }
   designZeigen(gestaltung.design?.jetzt || gestaltung.thema, gestaltung.design?.hell);   /* 6.0: Farbe (abends dunkel) */
   document.documentElement.dataset.animation = gestaltung.design?.animation || "sparsam";   /* 6.8.12: aus/sparsam/hoch */
@@ -184,8 +192,9 @@ function baueSeite(fokusId) {
     if (!eintraege.length) return;
     const zeile = el("div", { class: "zeile-kacheln" + (art ? " " + art : "") });
     const reihe = [];
-    eintraege.forEach((app, i) => {
-      const taste = i < 9 ? String(i + 1) : "";
+    let z = 0;
+    eintraege.forEach((app) => {
+      const taste = app.ohneTaste ? "" : (z < 9 ? String(++z) : "");          /* 8.0.78: Franzi-Kachel ohne Ziffer */
       const knoten = baueKachel(app, taste);
       knoten.style.setProperty("--i", String(Math.min(nr++, 14)));
       zeile.append(knoten);
@@ -200,19 +209,25 @@ function baueSeite(fokusId) {
   document.getElementById("reihen-fenster").classList.toggle("im-ordner", Boolean(zustand.ordner));
   if (!zustand.ordner) {
     pfad.textContent = "";
-    const lieb = (st.lieblinge || []).map((id) => alle.find((a) => a.id === id)).filter(Boolean).slice(0, LIEBLINGE_MAX);
-    neueReihe("⭐ Meine Lieblinge", lieb.length ? lieb : [{ id: "spiel-gestalten-hinweis", name: "Lieblinge aussuchen", ordnerSymbol: "⭐",
-      zusatz: "unter Gestalten", farbe: "#a8791c", frei: true, verweis: "spiel-gestalten" }], "lieblinge");
+    /* 8.0.78: Ist Franzi zu sehen, steht sie vorne in der Reihe (zählt nicht zu den 6 Lieblingen, keine Ziffer) */
+    const franziApp = franziZuSehen() ? alle.find((a) => a.id === "spiel-franzi") : null;
+    const franziKachel = franziApp ? { ...franziApp, name: "Franzi", zusatz: franziZusatz(), ohneTaste: true, franziBild: true } : null;
+    const lieb = (st.lieblinge || []).filter((id) => !(franziKachel && id === "spiel-franzi"))
+      .map((id) => alle.find((a) => a.id === id)).filter(Boolean).slice(0, LIEBLINGE_MAX);
+    neueReihe("⭐ Meine Lieblinge", [franziKachel].concat(lieb.length ? lieb : [{ id: "spiel-gestalten-hinweis", name: "Lieblinge aussuchen", ordnerSymbol: "⭐",
+      zusatz: "unter Gestalten", farbe: "#a8791c", frei: true, verweis: "spiel-gestalten" }]).filter(Boolean), "lieblinge");
     const zuletzt = (st.zuletzt || []).map((id) => alle.find((a) => a.id === id)).filter((a) => a && a.frei !== false)
       .filter((a) => !lieb.includes(a)).slice(0, ZULETZT_MAX);
     neueReihe("▶ Weiter, wo du warst", zuletzt, "zuletzt");
+    vorladenMerken([...lieb, ...zuletzt].map((a) => a.id));                       /* 8.0.73 */
     const neu = (zustand.meldungenAnzahl || 0);
     neueReihe("Bereiche", BEREICHE.map((b) => {
       const drin = alle.filter((a) => bereichVon(a) === b.id);
       if (!drin.length) return null;
       const frei = drin.filter((a) => a.frei !== false).length;
       return { id: "ordner-" + b.id, ordner: b.id, name: b.name, ordnerSymbol: b.symbol, farbe: b.farbe, frei: true,
-               zusatz: frei === drin.length ? "" : `${frei} von ${drin.length} frei`,
+               zusatz: frei === drin.length ? "" : drin.some((a) => a.sperre === "lernen") ? `📚 erst lernen · ${frei} von ${drin.length} frei`   /* 8.0.49 */
+                 : `${frei} von ${drin.length} frei`,
                hinweis: b.id === "zimmer" && neu ? `🔔 ${neu} neu` : "" };
     }).filter(Boolean), "bereiche");
   } else {
@@ -224,7 +239,7 @@ function baueSeite(fokusId) {
     const drin = freiZuerst(alle.filter((a) => bereichVon(a) === b.id).map((a, i) => [a, i])
       .sort((x, y) => rang(x[0]) - rang(y[0]) || x[1] - y[1]).map(([a]) => a));
     for (let i = 0; i < drin.length; i += SPALTEN) neueReihe("", drin.slice(i, i + SPALTEN), "raster");
-    if (!drin.length) reihenBox.append(el("div", { class: "seite-leer" }, franzi("staunen", "franzi-leer"), el("div", { text: "Hier ist gerade nichts." })));
+    if (!drin.length) reihenBox.append(el("div", { class: "seite-leer" }, franzi("traurig", "franzi-leer"), el("div", { text: "Hier ist gerade nichts." })));
   }
   /* Fokus: dieselbe Kachel wie vorher, sonst die erste */
   let z = 0, s = 0;
@@ -345,9 +360,8 @@ async function oeffne(app) {
   }
 }
 
-function oeffneSpiel(app) {
-  const spiel = SPIELE[app.id];
-  if (!spiel) return;
+async function oeffneSpiel(app) {
+  if (!SPIEL_INFO[app.id]) return;
   /* Sofort öffnen (Tasten direkt danach gehören schon dem Spiel), anmelden im Hintergrund */
   sende("/api/start", { id: app.id }).catch((fehler) => {
     if (zustand.overlay?.id === app.id) { schliesseOverlay(); hinweis(fehler.message); ton("fehler"); }
@@ -355,9 +369,27 @@ function oeffneSpiel(app) {
   const wurzel = document.getElementById("overlay-wurzel");
   const box = el("section", { class: "overlay" });
   wurzel.replaceChildren(box);
+  /* 8.0.73: solange das Modul lädt, steht schon der Rahmen da; STOP schließt auch jetzt */
+  const name = (zustand.alle || []).find((a) => a.id === app.id)?.name || "";
+  box.append(el("div", { class: "overlay-kopf" }, el("h2", {}, ...mitBild(`${symbolVon(app.id)} ${name}`.trim(), "icon kopf-icon"))),
+    el("div", { class: "overlay-inhalt laedt" }, el("p", { class: "leise", text: "Einen Moment …" })));
+  /* Tasten während des Ladens merken und danach dem Spiel geben (wie früher: Tasten gehören sofort dem Spiel) */
+  const gepuffert = [];
+  const platzhalter = { id: app.id, laedt: true,
+                        taste: (t) => { if (t === "Escape" || t === "Backspace") return false; if (gepuffert.length < 10) gepuffert.push(t); return true; } };
+  zustand.overlay = platzhalter;
+  let spiel;
+  try { spiel = await spielModul(app.id); } catch (fehler) {
+    console.error("Spiel lädt nicht:", app.id, fehler);
+    if (zustand.overlay === platzhalter) { schliesseOverlay(); hinweis("Das Spiel konnte nicht starten. Bitte noch einmal versuchen."); ton("fehler"); }
+    return;
+  }
+  if (zustand.overlay !== platzhalter) return;          /* inzwischen geschlossen oder etwas anderes geöffnet */
+  box.replaceChildren();
   const steuerung = spiel.oeffne(box, { hinweis, sende, hole, schliessen: schliesseOverlay,
                                        diashow: () => { schliesseOverlay(); schonerPruefen(true); } });   /* 6.0 */
   zustand.overlay = { ...steuerung, id: app.id };
+  for (const t of gepuffert) { if (zustand.overlay?.id !== app.id) break; try { zustand.overlay.taste?.(t); } catch (e) { console.error(e); } }
   /* 6.0: jede Überschrift mit dem Symbol des Spiels (einheitlich) */
   const titel = box.querySelector(".overlay-kopf h2");
   if (titel && spiel.symbol && !titel.querySelector(".icon") && !/^\p{Extended_Pictographic}/u.test(titel.textContent))
@@ -374,6 +406,7 @@ async function oeffneHoerbuecher(app, opt = {}) {
   } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
+  const { oeffneHoerbuch } = await lade("./hoerbuch.js");                 /* 8.0.73: erst jetzt laden */
   zustand.overlay = { ...oeffneHoerbuch(box, { hinweis, sende, hole }, app, opt), id: app.id };
   if (!opt.automatisch) ton("ok");
 }
@@ -384,6 +417,7 @@ async function oeffneMusikSeite(app) {
   try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
+  const { oeffneMusik } = await lade("./musik.js");                 /* 8.0.73: erst jetzt laden */
   zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole }, app), id: app.id };
   ton("ok");
 }
@@ -394,6 +428,7 @@ async function oeffneYoutubeBereich(app) {
   try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
+  const { oeffneYoutube } = await lade("./youtube.js");                 /* 8.0.73: erst jetzt laden */
   zustand.overlay = { ...oeffneYoutube(box, { hinweis, sende, hole }), id: app.id };
   ton("ok");
 }
@@ -404,6 +439,7 @@ async function oeffneVideoBereich(app) {
   try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
+  const { oeffneVideo } = await lade("./video.js");                 /* 8.0.73: erst jetzt laden */
   zustand.overlay = { ...oeffneVideo(box, { hinweis, sende, hole }, app), id: app.id };
   ton("ok");
 }
@@ -418,16 +454,26 @@ async function guteNachtOeffnen(automatisch) {
 
 /* 3.4: Beginn der Nachtruhe ohne automatische Gute Nacht - 15 s Countdown mit drei Knöpfen */
 /* 6.9.21: Nachtszene hinter der Nachtruhe-Frage (fester Inhalt) - Sterne funkeln nur in der Stufe „hoch“ */
-const NACHT_SZENE = '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
-  '<defs><linearGradient id="nfh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1f"/><stop offset="1" stop-color="#1c2552"/></linearGradient></defs>' +
-  '<rect width="1600" height="900" fill="url(#nfh)"/>' +
-  Array.from({ length: 60 }, (_, i) => `<circle class="fzs-funkeln" style="animation-delay:${(i % 7) * 0.4}s" cx="${(i * 263) % 1600}" cy="${(i * 137) % 560}" r="${1 + (i % 3) * 0.6}" fill="#fff" opacity="${0.35 + (i % 4) * 0.15}"/>`).join("") +
-  '<mask id="nfm"><rect width="1600" height="900" fill="#fff"/><circle cx="1326" cy="132" r="56" fill="#000"/></mask>' +
-  '<circle cx="1300" cy="150" r="60" fill="#fff4cf" mask="url(#nfm)"/>' +
-  '<path d="M0 700 C 300 600 600 640 900 690 S 1400 610 1600 660 V900 H0Z" fill="#141c3e"/>' +
-  '<path d="M0 790 C 400 730 800 760 1200 780 S 1500 750 1600 770 V900 H0Z" fill="#0c1230"/>' +
-  '<path d="M1330 676 h110 v-60 l-55 -44 l-55 44 Z" fill="#0c1230"/><rect x="1352" y="628" width="22" height="22" rx="3" fill="#ffd27a"/>' +
-  '<rect x="1396" y="628" width="22" height="22" rx="3" fill="#ffd27a" opacity=".6"/></svg>';
+/* 8.0.31: ein paar Sterne, die ab und zu kurz aufleuchten (Nachtruhe, Sperre, Auszeit, Schoner) */
+export function funkeln() {
+  /* 8.0.87: statt sieben Dauer-Animationen (liefen ununterbrochen, auch in „sparsam“ - der Schoner brauchte am Pi 3 fast die
+     Hälfte der Rechenzeit) leuchtet alle 2,4 s genau ein Stern einmal kurz auf (0,9 s); dazwischen steht alles still.
+     Endet von selbst, sobald die Sterne nicht mehr auf der Seite sind. */
+  const sterne = [[8, 18], [21, 9], [34, 26], [52, 12], [66, 30], [79, 8], [91, 22]]
+    .map(([x, y]) => el("i", { style: `left:${x}%;top:${y * 2}%` }));
+  const box = el("div", { class: "funkeln", "aria-hidden": "true" }, ...sterne);
+  let nr = 0, gestartet = false;
+  const uhr = setInterval(() => {
+    if (!box.isConnected) { if (gestartet) clearInterval(uhr); return; }
+    gestartet = true;
+    if (document.hidden || document.documentElement.dataset.animation === "aus") return;
+    if (box.checkVisibility && !box.checkVisibility()) return;     /* z. B. Sperr-Bild gerade ausgeblendet */
+    nr = (nr + 3) % sterne.length;                                  /* springt über den Himmel, nicht der Reihe nach */
+    sterne[nr].animate?.([{ opacity: 0.12, transform: "scale(.8)" }, { opacity: 1, transform: "scale(1.6)" }, { opacity: 0.12, transform: "scale(.8)" }],
+                         { duration: 900, easing: "ease-in-out" });
+  }, 2400);
+  return box;
+}
 
 function nachtFrage() {
   if (zustand.overlay) schliesseOverlay();
@@ -436,12 +482,10 @@ function nachtFrage() {
   const wahl = [["aus", "📴 Fernseher aus"], ["an", "📺 Fernseher an"], ["gute-nacht", "🌙 Gute Nacht"]];
   const knoepfe = wahl.map(([w, t]) => { const k = el("button", { class: "knopf", type: "button", tabindex: "-1", text: t });
     k.addEventListener("click", () => fertig(w)); return k; });
-  const szene = el("div", { class: "nf-szene" });
-  szene.innerHTML = NACHT_SZENE;                                          /* fester Inhalt aus diesem Modul */
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   ring.setAttribute("viewBox", "0 0 100 100"); ring.setAttribute("class", "nf-ring");
   ring.innerHTML = '<circle cx="50" cy="50" r="44" class="nf-ring-grund"/><circle cx="50" cy="50" r="44" class="nf-ring-rest" pathLength="100" transform="rotate(-90 50 50)"/>';
-  box.append(szene, el("div", { class: "nf-inhalt" }, franzi("schlaf", "nf-franzi"), el("h2", { text: "Jetzt ist Nachtruhe" }),
+  box.append(funkeln(), el("div", { class: "nf-inhalt" }, franzi("schlaf", "nf-franzi"), el("h2", { text: "Jetzt ist Nachtruhe" }),
     el("div", { class: "nf-uhr" }, ring, zahl), el("div", { class: "knopfreihe" }, ...knoepfe)));
   document.getElementById("overlay-wurzel").replaceChildren(box);
   let i = 2, rest = 15;
@@ -475,25 +519,25 @@ function nachtFrage() {
 /* 3.5: Wecker klingelt - große Uhr, Ton wird langsam lauter. OK = schlummern (5 min), STOP = aus. */
 function weckerKlingelt(info) {
   if (zustand.overlay?.id === "wecker-klingelt") return;
+  meldungBoxWeg();                                                  /* 8.0.93: der Wecker geht vor */
   if (zustand.overlay) schliesseOverlay();
   nachtSchwarzWeg();
   if (zustand.schoner) schonerAus();
   const box = el("section", { class: "overlay wecker-klingelt" });
   const uhr = el("div", { class: "wecker-uhr" });
-  /* 6.9.33: Morgenszene - Hügel unten, Sonne hinter einer jubelnden Franzi */
-  const szene = el("div", { class: "wecker-szene" });
-  szene.innerHTML = '<svg viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true">' +
-    '<path d="M0 150 C 250 60 450 80 700 140 S 1200 60 1600 120 V300 H0Z" fill="#7cc070"/>' +
-    '<path d="M0 220 C 300 150 600 170 900 210 S 1400 150 1600 190 V300 H0Z" fill="#5aa85a"/></svg>';     /* fester Inhalt */
-  box.append(szene, el("div", { class: "wecker-kopf" }, el("div", { class: "wecker-sonne" }), franzi("jubel", "wecker-franzi")), uhr, el("h2", { text: "Guten Morgen!" }),
+  /* 8.0.30: gezeichnete Morgenszene des Weckers als Hintergrund, nichts bewegt sich */
+  box.style.backgroundImage = `url("/bilder/themes/${SZENEN.includes(info.szene) ? info.szene : "huegel"}.jpg")`;
+  box.append(el("div", { class: "wecker-kopf" }, franzi("jubel", "wecker-franzi")), uhr, el("h2", { text: "Guten Morgen!" }),
     el("div", { class: "knopfreihe wecker-knoepfe" }, el("div", { class: "knopf gewaehlt", "data-aktion": "schlummern", text: "😴 Noch 5 Minuten" }),
       el("div", { class: "knopf", "data-aktion": "aus", text: "⏹ Wecker aus" })),
     el("div", { class: "leise", text: "◀ ▶ wählen · OK bestätigen · STOP = aus" }));
   document.getElementById("overlay-wurzel").replaceChildren(box);
   const stellen = () => { uhr.textContent = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); };
   stellen();
-  let lautstaerke = 0.15, audio = null, sanft = null;
-  if (info.ton) {
+  let lautstaerke = 0.15, audio = null, sanft = null, szeneKlang = null, mel = null;
+  if (info.klang === "szene") szeneKlang = weckklang(SZENEN.includes(info.szene) ? info.szene : "huegel", 30000, "", 0.8);   /* 8.0.30 */
+  else if (String(info.klang || "").startsWith("melodie-")) { mel = weckmelodie(info.klang.slice(8)); mel?.lauter(lautstaerke); }
+  else if (info.ton) {
     audio = new Audio(`/api/wecker/ton?pfad=${encodeURIComponent(info.ton)}`);
     audio.loop = true;
     audio.volume = lautstaerke;
@@ -502,19 +546,21 @@ function weckerKlingelt(info) {
   const lauter = setInterval(() => {                            /* in 30 s auf volle Lautstärke (die Höhe setzt der Server) */
     lautstaerke = Math.min(1, lautstaerke + 0.03);
     if (audio) audio.volume = lautstaerke;
+    mel?.lauter(lautstaerke);
     stellen();
   }, 1000);
   const vonSelbstAus = setTimeout(() => fertig("aus"), 15 * 60 * 1000);
   function fertig(aktion) {
     clearInterval(lauter); clearInterval(sanft); clearTimeout(vonSelbstAus);
     if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); }
+    szeneKlang?.(); mel?.stopp();
     zustand.overlay = null;
     box.remove();
     sende("/api/wecker/aktion", { aktion }).catch(() => {});
     hinweis(aktion === "schlummern" ? "😴 Noch 5 Minuten …" : "☀️ Einen schönen Tag!");
     ladeKacheln();
   }
-  zustand.overlay = { id: "wecker-klingelt", schliesse: () => { clearInterval(lauter); clearInterval(sanft); clearTimeout(vonSelbstAus); audio?.pause(); },
+  zustand.overlay = { id: "wecker-klingelt", schliesse: () => { clearInterval(lauter); clearInterval(sanft); clearTimeout(vonSelbstAus); audio?.pause(); szeneKlang?.(); mel?.stopp(); },
     /* 4.4: Pfeile wählen zwischen den Knöpfen (Pfeile = immer Navigation), OK bestätigt die Auswahl, STOP = aus.
        Vorher war jede Taste „Schlummern“ - auch die Pfeile, mit denen man „Aus“ wählen wollte. */
     taste(t) {
@@ -534,110 +580,28 @@ function weckerKlingelt(info) {
     } };
 }
 
-/* 4.0: Sonnenaufgang - der Bildschirm wird über einige Minuten von schwarz über dunkelrot und orange zu warmweiß
-   (das Zimmer wird langsam hell). Eine Taste beendet ihn; der Wecker klingelt trotzdem zur Weckzeit.
-   6.1: als kleine Szene - Sterne verblassen, die Sonne steigt hinter Hügeln auf, Himmel und Hügel färben sich, am Ende
-   ziehen Vögel vorbei. Alle 2 s neue Werte, dazwischen gleitet CSS (transform/opacity/Farben). */
-const SONNE_HIMMEL = [   /* Anteil, Farbe oben, Farbe am Horizont */
-  [0, [0, 0, 0], [5, 2, 8]], [0.25, [11, 8, 32], [60, 12, 8]], [0.5, [42, 26, 64], [168, 53, 12]],
-  [0.75, [90, 122, 176], [240, 144, 58]], [1, [188, 216, 245], [255, 233, 200]]];
-const SONNE_KUGEL = [[0, [255, 58, 16]], [0.5, [255, 120, 40]], [1, [255, 244, 208]]];
-const SONNE_HUEGEL = [[0, [0, 0, 0]], [0.4, [20, 12, 14]], [1, [61, 107, 58]]];
-function mische(liste, p, feld = 1) {
-  let i = 0;
-  while (i < liste.length - 2 && p > liste[i + 1][0]) i++;
-  const a = liste[i], b = liste[i + 1], t = Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0])));
-  return `rgb(${a[feld].map((x, k) => Math.round(x + (b[feld][k] - x) * t)).join(",")})`;
-}
-/* 6.6: Weckszenen - Vordergrund je Szene (fester Inhalt), gefärbt wie die Hügel; Ostsee und Wald mit eigenen Geräuschen */
-const SONNE_MEER = [[0, [0, 0, 0]], [0.4, [10, 18, 40]], [1, [40, 110, 170]]];
-const SONNE_SAND = [[0, [0, 0, 0]], [0.4, [40, 30, 20]], [1, [230, 205, 150]]];
-function tannen(y, hoehe, abstand, versatz) {
-  let d = "";
-  for (let x = versatz; x < 1640; x += abstand) {
-    const h = hoehe * (0.75 + ((x * 37) % 50) / 100);
-    d += `M${x - h * 0.32} ${y} L${x} ${y - h} L${x + h * 0.32} ${y}Z`;
-  }
-  return d + `M0 ${y} H1600 V300 H0Z`;
-}
-/* 6.9.20: Szenen mit mehr Tiefe (blasse Hügel weit hinten) und kleinen Dingen, die mit dem Morgen wechseln */
-const SA_FERN = '<path class="sa-h0" d="M0 110 C 200 70 380 90 560 100 S 900 50 1100 80 S 1400 60 1600 90 V300 H0Z"/>';
-const SA_HAUS = '<g class="sa-haus"><path class="sa-hf" d="M1180 112 h70 v-38 l-35 -28 l-35 28 Z"/><rect class="sa-hf" x="1232" y="44" width="9" height="20"/>' +
-  '<rect class="sa-fenster" x="1197" y="84" width="14" height="14" rx="2"/><rect class="sa-fenster" x="1220" y="84" width="14" height="14" rx="2"/></g>' +
-  '<g class="sa-hf"><circle cx="420" cy="92" r="22"/><rect x="416" y="100" width="8" height="30"/><circle cx="470" cy="100" r="16"/><rect x="467" y="106" width="6" height="24"/></g>';
-const SA_TURM = '<path class="sa-turm" d="M1330 70 l10 -120 h24 l10 120 Z"/><path class="sa-turm-band" d="M1335 10 h34 l1.5 18 h-37 Z M1339 -30 h26 l1.5 16 h-29 Z"/>' +
-  '<rect class="sa-turm-band" x="1336" y="-62" width="32" height="14" rx="3"/>' +
-  '<path class="sa-strahl" d="M1352 -55 L1600 -110 L1600 0 Z M1352 -55 L1100 -110 L1100 0 Z"/>' +
-  '<g class="sa-glitzer"><path d="M760 90h80M740 120h120M720 155h160M700 195h200M690 235h220"/></g>';
-const SA_NEBEL = '<rect class="sa-nebel" x="0" y="150" width="1600" height="90"/>';
-const SZENE_BILD = {
-  huegel: '<svg viewBox="0 0 1600 300" preserveAspectRatio="none">' + SA_FERN +
-    '<path class="sa-h1" d="M0 150 C 250 60 450 80 700 140 S 1200 60 1600 120 V300 H0Z"/>' + SA_HAUS +
-    '<path class="sa-h2" d="M0 220 C 300 150 600 170 900 210 S 1400 150 1600 190 V300 H0Z"/></svg>',
-  ostsee: '<svg viewBox="0 -120 1600 420" preserveAspectRatio="none"><path class="sa-h1 sa-meer" d="M0 70 H1600 V300 H0Z"/>' + SA_TURM +
-    '<g class="sa-wellen"><path d="M100 120h180M520 150h240M980 115h160M1250 165h220M300 200h260M820 215h200"/></g>' +
-    '<path class="sa-h2 sa-sand" d="M0 245 C 400 215 900 235 1600 220 V300 H0Z"/></svg>',
-  wald: '<svg viewBox="0 0 1600 300" preserveAspectRatio="none">' + SA_FERN +
-    `<path class="sa-h1" d="${tannen(200, 170, 70, 10)}"/>` + SA_NEBEL + `<path class="sa-h2" d="${tannen(300, 190, 95, 40)}"/></svg>`,
-};
-const SA_TURM_WEISS = [[0, [0, 0, 0]], [0.4, [40, 30, 36]], [1, [245, 244, 240]]];
-const SA_TURM_ROT = [[0, [0, 0, 0]], [0.4, [60, 20, 24]], [1, [214, 64, 60]]];
-const SA_WOLKE = [[0, [40, 30, 50]], [0.45, [255, 150, 140]], [0.75, [255, 220, 200]], [1, [255, 255, 255]]];
-const SA_WOLKEN = '<svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid slice">' +
-  [[260, 120, 1.3], [820, 70, 1], [1260, 150, 1.6]].map(([x, y, s]) => `<g class="sa-wolke"><g transform="translate(${x} ${y}) scale(${s})">` +
-    '<ellipse cx="0" cy="0" rx="90" ry="26"/><circle cx="-40" cy="-14" r="34"/><circle cx="20" cy="-26" r="44"/><circle cx="70" cy="-8" r="26"/></g></g>').join("") + "</svg>";
-
+/* 4.0: Sonnenaufgang - der Bildschirm wird über einige Minuten hell, eine Taste beendet ihn; der Wecker klingelt trotzdem.
+   8.0.30 (abgestimmt): gezeichnete Szene (web/bilder/themes/<szene>.jpg), die NUR heller wird - ein dunkler Schleier wird
+   über die Aufwach-Zeit durchsichtig. Sonst bewegt sich nichts. Alle 2 s ein neuer Wert, dazwischen gleitet CSS (opacity). */
+const SZENEN = ["huegel", "ostsee", "wald"];
+function meldungBoxWeg() { if (zustand.meldungen) { zustand.meldungen.box.remove(); zustand.meldungen = null; } }   /* 8.0.93 */
 function sonnenaufgang(minuten, szene = "huegel") {
+  meldungBoxWeg();
   if (zustand.overlay) schliesseOverlay();
   nachtSchwarzWeg();
   if (zustand.schoner) schonerAus();
-  const sterne = el("div", { class: "sa-sterne" });
-  const sonne = el("div", { class: "sa-sonne" });
-  const huegel = el("div", { class: "sa-huegel" });
-  if (!SZENE_BILD[szene]) szene = "huegel";
-  huegel.innerHTML = SZENE_BILD[szene];                                 /* fester Inhalt aus diesem Modul */
-  const wolken = el("div", { class: "sa-wolken" });
-  wolken.innerHTML = SA_WOLKEN;                                           /* fester Inhalt aus diesem Modul */
-  const strahlen = el("div", { class: "sa-strahlen" });                   /* nur Stufe „hoch“ sichtbar (CSS) */
-  const voegel = el("div", { class: "sa-voegel" });
-  voegel.innerHTML = '<svg viewBox="0 0 160 40"><path d="M5 20q8-8 16 0q8-8 16 0M60 10q7-7 14 0q7-7 14 0M110 26q6-6 12 0q6-6 12 0" ' +
-    'fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';            /* fester Inhalt */
-  const box = el("section", { class: "overlay sonne szene-" + szene }, sterne, strahlen, sonne, wolken, huegel, voegel);
+  if (!SZENEN.includes(szene)) szene = "huegel";
+  const dunkel = el("div", { class: "sa-dunkel" });
+  const box = el("section", { class: "overlay sonne szene-" + szene, style: `background-image: url("/bilder/themes/${szene}.jpg")` }, dunkel);
   document.getElementById("overlay-wurzel").replaceChildren(box);
   const start = Date.now(), dauer = minuten * 60000;
-  const schritt = () => {
-    const p = Math.min(1, (Date.now() - start) / dauer);
-    box.style.background = `linear-gradient(180deg, ${mische(SONNE_HIMMEL, p, 1)} 0%, ${mische(SONNE_HIMMEL, Math.min(1, p * 1.1), 2)} 78%)`;
-    sterne.style.opacity = String(Math.max(0, 1 - p * 2.2));
-    sonne.style.transform = `translate(-50%, ${Math.round(70 - p * 95)}vh) scale(${(1.25 - p * 0.35).toFixed(2)})`;
-    sonne.style.background = `radial-gradient(circle, #fff8e0 0, ${mische(SONNE_KUGEL, p)} 45%, rgba(255,140,60,0) 72%)`;
-    sonne.style.opacity = String(Math.min(1, p * 3));
-    huegel.querySelector(".sa-h1").style.fill = mische(szene === "ostsee" ? SONNE_MEER : SONNE_HUEGEL, p * 0.85);
-    const vorn = mische(SONNE_HUEGEL, p * 0.8);
-    huegel.querySelectorAll(".sa-hf, .sa-hf *").forEach((t) => { t.style.fill = vorn; });
-    huegel.querySelectorAll(".sa-turm").forEach((t) => { t.style.fill = mische(SA_TURM_WEISS, p); });
-    huegel.querySelectorAll(".sa-turm-band").forEach((t) => { t.style.fill = mische(SA_TURM_ROT, p); });
-    const fern = huegel.querySelector(".sa-h0");
-    if (fern) fern.style.fill = mische(SONNE_HIMMEL, Math.min(1, p * 1.1), 2);
-    huegel.querySelectorAll(".sa-fenster").forEach((t) => { t.style.opacity = String(Math.max(0, 1 - p * 2.2)); });
-    const strahl = huegel.querySelector(".sa-strahl");
-    if (strahl) strahl.style.opacity = String(Math.max(0, 0.5 - p * 0.9));
-    const glitzer = huegel.querySelector(".sa-glitzer");
-    if (glitzer) glitzer.style.opacity = String(Math.max(0, Math.min(1, p * 1.6 - 0.4)));
-    const nebel = huegel.querySelector(".sa-nebel");
-    if (nebel) nebel.style.opacity = String(Math.max(0.05, 0.75 - p * 0.8));
-    wolken.style.fill = mische(SA_WOLKE, p);
-    wolken.style.opacity = String(Math.min(0.9, 0.35 + p));
-    strahlen.style.opacity = String(Math.max(0, Math.min(0.5, (p - 0.3) * 1.2)));
-    huegel.querySelector(".sa-h2").style.fill = mische(szene === "ostsee" ? SONNE_SAND : SONNE_HUEGEL, p * (szene === "wald" ? 0.55 : 0.7));
-    voegel.classList.toggle("an", p > 0.65);
-    const wellen = huegel.querySelector(".sa-wellen");
-    if (wellen) wellen.style.opacity = String(Math.max(0, p * 1.4 - 0.3));
-  };
+  /* 8.0.39: startet fast schwarz (Schleier 96 %), zur Weckzeit ganz sichtbar */
+  const schritt = () => { dunkel.style.opacity = (0.96 * (1 - Math.min(1, (Date.now() - start) / dauer))).toFixed(3); };
   schritt();
   const timer = setInterval(schritt, 2000);
-  const geraeusch = weckklang(szene, dauer);
-  zustand.overlay = { id: "sonne", schliesse: () => { clearInterval(timer); geraeusch?.(); }, taste() { schliesseOverlay(); return true; } };
+  let geraeusch = null, aus = false;                               /* 8.0.30: eigener Klang der Eltern, sonst erzeugt */
+  hole("/api/status").then((st) => st.sonne_ton || "").catch(() => "").then((eigen) => { if (!aus) geraeusch = weckklang(szene, dauer, eigen); });
+  zustand.overlay = { id: "sonne", schliesse: () => { aus = true; clearInterval(timer); geraeusch?.(); }, taste() { schliesseOverlay(); return true; } };
 }
 
 /* Fernseher aus: zusätzlich schwarzes Bild (falls der Fernseher CEC nicht befolgt); eine Taste weckt */
@@ -660,9 +624,26 @@ function zeigeMeldungen(liste) {
     if (zustand.meldungen) { zustand.meldungen.box.remove(); zustand.meldungen = null; }
     return;
   }
+  /* 8.0.93: Sonnenaufgang und Weckbildschirm gehen vor - offene Nachrichten (z. B. aus der Nacht) warten, bis der Wecker
+     aus ist oder schlummert (vorher stand morgens nur die Nachricht da, der Wecker war verdeckt) */
+  if (zustand.overlay?.id === "sonne" || zustand.overlay?.id === "wecker-klingelt") {
+    if (zustand.meldungen) { zustand.meldungen.box.remove(); zustand.meldungen = null; }
+    return;
+  }
   if (zustand.meldungen?.nummern === nummern) return;
+  /* 8.0.39: Nachrichten „als Franzi“ sagt Franzi selbst in ihrer Sprechblase oben (eine Minute lang), statt in der Box */
+  const vonFranzi = franziZuSehen() && !zustand.overlay ? liste.filter((m) => m.quelle === "Franzi" && !m.medium) : [];
+  if (vonFranzi.length && document.getElementById("franzi-kopf")) {
+    spruchJetzt = { text: vonFranzi.map((m) => m.text).join("  ·  "), gesicht: "hallo", bis: Date.now() + 60000 };
+    spruchZuletzt = Date.now();
+    kopfFranzi();
+    sende("/api/meldungen/gesehen", { nummern: vonFranzi.map((m) => m.nr) }).catch(() => {});
+    ton("ok");
+    liste = liste.filter((m) => !vonFranzi.includes(m));
+    if (!liste.length) { zustand.meldungen?.box.remove(); zustand.meldungen = null; return; }
+  }
   /* 6.9.1: Ist Franzis Zimmer offen, sagt sie die Meldung selbst (in der Sprechblase) - dann gilt sie als gesehen */
-  if (zustand.overlay?.sagen && liste.every((m) => !m.medium) && zustand.overlay.sagen(liste.map((m) => (m.quelle ? m.quelle + ": " : "") + m.text).join("  ·  "))) {
+  if (zustand.overlay?.sagen && liste.every((m) => !m.medium) && zustand.overlay.sagen(liste.map((m) => (m.quelle && m.quelle !== "Franzi" ? m.quelle + ": " : "") + m.text).join("  ·  "))) {
     zustand.meldungen?.box.remove();
     zustand.meldungen = null;
     sende("/api/meldungen/gesehen", { nummern: liste.map((m) => m.nr) }).catch(() => {});
@@ -799,12 +780,21 @@ document.addEventListener("keydown", (event) => {
 }, true);
 
 /* ------------------------------------------------------------ Status (alle 2 s) */
-function zeigeRestzeit(rest, budget) {
+let restzeitStand = "";
+function zeigeRestzeit(rest, budget, bonus = 0, erstDann = null) {
   const box = document.getElementById("restzeit");
-  if (rest === null || rest === undefined) { box.hidden = true; return; }
+  const stand = JSON.stringify([rest, budget, bonus, erstDann]);         /* 8.0.74: nur bei Änderung neu zeichnen */
+  if (stand === restzeitStand && box.childElementCount) return;
+  restzeitStand = stand;
+  if ((rest === null || rest === undefined) && !erstDann) { box.hidden = true; return; }
   box.hidden = false;
-  box.replaceChildren(el("span", { text: rest <= 0 ? "Spielzeit für heute vorbei" : `Noch ${rest} ${rest === 1 ? "Minute" : "Minuten"}` }),
-    el("span", { class: "balken" }, el("span", { style: `width: ${budget ? Math.max(0, Math.min(100, Math.round((100 * rest) / budget))) : 100}%` })));
+  box.replaceChildren(...[rest === null || rest === undefined ? null :
+    el("span", { text: rest <= 0 ? "Spielzeit für heute vorbei" : `Noch ${rest} ${rest === 1 ? "Minute" : "Minuten"}` },
+      bonus > 0 ? el("small", { class: "rest-bonus", text: ` · 🎁 +${bonus} Bonus` }) : null),
+    rest === null || rest === undefined ? null :
+    el("span", { class: "balken" }, el("span", { style: `width: ${budget ? Math.max(0, Math.min(100, Math.round((100 * rest) / budget))) : 100}%` })),
+    /* 8.0.49: Erst-dann - das Kind sieht, dass die Spiele nach dem Lernen gehen (nicht „Zeit um“) */
+    erstDann ? el("span", { class: "rest-erst", text: "📚 " + erstDann }) : null].filter(Boolean));
   box.className = rest <= 0 ? "aus" : rest <= 10 ? "knapp" : "";
 }
 
@@ -823,10 +813,12 @@ async function wetterKopf() {
 async function statusAbfrage() {
   let s;
   try { s = await hole("/api/status"); } catch (_) { return; }
-  document.getElementById("version").textContent = "FERNSEHFRANZI · V" + s.version;
-  if (s.untertitel) document.getElementById("untertitel").textContent = s.untertitel;
+  setzeText("version", "FERNSEHFRANZI · V" + s.version);
+  window.__ffYoutubeMax = s.youtube_max || 720;            /* 8.0.19 */
+  window.__ffLeistung = s.leistung || "pc";
+  if (s.untertitel) setzeText("untertitel", s.untertitel);
   gruessen(s.name);
-  zeigeRestzeit(s.rest_min, s.budget_min);
+  zeigeRestzeit(s.rest_min, s.budget_min, s.bonus_min, s.erst_dann);
 
   if (zustand.meldungNr !== null && s.meldung.nr !== zustand.meldungNr && s.meldung.text) {
     if (!zustand.overlay?.sagen?.(s.meldung.text)) hinweis(s.meldung.text, 6000);    /* 6.9.7: bei Franzi in der Sprechblase */
@@ -863,7 +855,7 @@ async function statusAbfrage() {
   zeigeMeldungen(s.meldungen || []);
   /* 3.5: Glocke oben mit Zahl der neuen Nachrichten (und auf der Kachel) */
   /* 4.4: Nachrichten von Freunden in der Sperrzeit zählen nur mit (lesen erst danach) */
-  const anzahl = (s.meldungen || []).length + (s.freunde_spaeter || 0);
+  const anzahl = (s.meldungen || []).length + (s.freunde_spaeter || 0) + (s.freunde_neu || 0);     /* 8.0.18: + Freunde ungelesen */
   if (anzahl !== (zustand.meldungenAnzahl || 0)) {          /* 6.0: „🔔 2 neu“ auf der Kachel „Mein Zimmer“ */
     zustand.meldungenAnzahl = anzahl;
     const z = document.querySelector('.kachel[data-id="ordner-zimmer"]');
@@ -912,7 +904,7 @@ function routineJetzt(s) {
     if (alt && alt.textContent !== text) alt.remove();
     if (r && (!alt || alt.textContent !== text)) kachel.append(el("div", { class: "kachel-hinweis routine", text }));
   }
-  if (!r || !r.oeffnen || !SPIELE["spiel-meintag"]) return;
+  if (!r || !r.oeffnen || !SPIEL_INFO["spiel-meintag"]) return;
   const runde = `${r.schluessel}-${r.runde}`;
   if (routineGeoeffnet.has(runde)) return;
   /* Sperrzeit (auch nachts) hält Mein Tag nicht auf - es kostet keine Zeit; nur Nachtruhe/Still, Spiel, Player, Auszeit */
@@ -1058,17 +1050,17 @@ async function schonerPruefen(sofort = false) {
 function franziSchoner() {
   const box = el("div", { id: "schoner", class: "franzi-schoner" });
   const wandern = el("div", { class: "fs-wandern" });
-  const figur = el("div", { class: "fs-franzi" }, franzi("muede"));
+  const figur = el("div", { class: "fs-franzi" }, franzi("muede", "fs-figur"));
   const uhr = el("div", { class: "schoner-uhr fs-uhr" });
   wandern.append(figur, uhr);
-  box.append(wandern);
+  box.append(funkeln(), wandern);
   document.body.append(box);
   const seit = Date.now();
   const takt = () => {
     const jetzt = new Date();
     uhr.replaceChildren(el("b", { text: jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) }),
       el("small", { text: jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) }));
-    if (Date.now() - seit > 2 * 60 * 1000 && !figur.dataset.schlaeft) { figur.dataset.schlaeft = "1"; figur.replaceChildren(franzi("schlaf")); }
+    if (Date.now() - seit > 2 * 60 * 1000 && !figur.dataset.schlaeft) { figur.dataset.schlaeft = "1"; figur.replaceChildren(franzi("schlaf", "fs-figur")); }
     const x = Math.round((Math.random() - 0.5) * 36), y = Math.round((Math.random() - 0.5) * 30);
     wandern.style.transform = `translate(${x}vw, ${y}vh)`;
   };
@@ -1149,6 +1141,7 @@ function hashPruefen() {
   if (location.hash === "#eltern") oeffneEltern();
   const gn = location.hash.match(/^#gute-nacht(-auto)?$/);
   if (gn) { history.replaceState(null, "", location.pathname); guteNachtOeffnen(Boolean(gn[1])); }
+  if (location.hash === "#schoner") { history.replaceState(null, "", location.pathname); setTimeout(franziSchoner, 800); }   /* 8.0.42: Test-Seite */
   if (location.hash === "#nacht") { history.replaceState(null, "", location.pathname); nachtFrage(); }
   const sonne = location.hash.match(/^#sonne-(\d+)(?:-(huegel|ostsee|wald))?$/);
   if (sonne) { history.replaceState(null, "", location.pathname); sonnenaufgang(Math.min(60, Math.max(1, +sonne[1])), sonne[2] || "huegel"); }
@@ -1158,7 +1151,7 @@ function hashPruefen() {
   if (pause) { history.replaceState(null, "", location.pathname); bewegungspause(Math.min(900, +pause[1])); }
   /* 6.9.8: ein Spiel direkt öffnen (#spiel-franzi) - der Server prüft beim Start, ob es gerade erlaubt ist */
   const spiel = location.hash.match(/^#(spiel-[a-z]+)$/);
-  if (spiel && SPIELE[spiel[1]]) { history.replaceState(null, "", location.pathname); oeffneSpiel({ id: spiel[1] }); }
+  if (spiel && SPIEL_INFO[spiel[1]]) { history.replaceState(null, "", location.pathname); oeffneSpiel({ id: spiel[1] }); }
 }
 
 /* 6.4: was Franzi trägt (aus „Mein Tag“) - danach den Kopf neu zeichnen */
@@ -1169,18 +1162,47 @@ export async function franziAnziehen() {
 
 /* 6.9.32: Franzi oben im Kopf passt zur Tageszeit (nachts schläft sie, früh staunt sie). Ist Franzi als Haustier an,
    zeigt sie ihre echte Stimmung und Kleidung. Abfrage nur alle 15 Minuten. */
-const KOPF_GESICHT = { muede: "muede", schlaefrig: "schlaf", vertraeumt: "schlaf", hungrig: "staunen", gelangweilt: "staunen",
-                       anhaenglich: "verliebt", trotzig: "grummelig", genervt: "genervt", grummelig: "grummelig" };
+const KOPF_GESICHT = { muede: "muede", schlaefrig: "schlaf", vertraeumt: "schlaf", hungrig: "traurig", gelangweilt: "traurig", schmutzig: "traurig",   /* 8.0.38 */
+                       anhaenglich: "verliebt", trotzig: "grummelig", genervt: "genervt", grummelig: "grummelig",
+                       stolz: "jubel", neugierig: "froh", gestresst: "schwindelig", krank: "muede", aufgedreht: "frech",   /* 8.0.27 */
+                       verschlafen: "muede", kuschelig: "verliebt" };   /* 8.0.36 */
 const WETTER_GESICHT = { sonne: "jubel", schnee: "staunen", regen: "muede", kalt: "grummelig" };
 if (typeof window !== "undefined" && !window.__ffKopf) window.__ffKopf = setInterval(() => { if (!document.hidden && !zustand.overlay) kopfFranzi(); }, 30000);
+/* 8.0.78: Was Franzi gerade braucht - für die Franzi-Kachel auf „Zuhause“ (Text ohne Emoji, ruhiges Bild) */
+const FRANZI_BRAUCHT = { hungrig: "hat Hunger", schmutzig: "möchte baden", gelangweilt: "langweilt sich", muede: "ist müde",
+                         schlaefrig: "ist müde", verschlafen: "ist noch müde", gestresst: "braucht Ruhe", krank: "ist krank", genervt: "braucht Ruhe",
+                         grummelig: "ist grummelig", trotzig: "ist trotzig", stolz: "ist stolz", kuschelig: "will kuscheln" };
+function franziZusatz() {
+  const f = zustand.franziLage;
+  if (!f?.aktiv) return "Dein Haustier";
+  if (FRANZI_BRAUCHT[f.stimmung]) return FRANZI_BRAUCHT[f.stimmung];
+  if (f.wunsch?.item) return "wünscht sich etwas";
+  return "freut sich auf dich";
+}
+function franziGesicht() {
+  const f = zustand.franziLage, stunde = new Date().getHours();
+  if (stunde >= 21 || stunde < 6) return "schlaf";
+  return (f?.aktiv && (KOPF_GESICHT[f.stimmung] || (f.lob ? "verliebt" : ""))) || "froh";
+}
+function franziKachelAktualisieren() {
+  const k = document.querySelector('.zeile-kacheln.lieblinge .kachel[data-id="spiel-franzi"]');
+  if (!k) return;
+  setzeText(k.querySelector(".zusatz"), franziZusatz());
+  const bildBox = k.querySelector(".franzi-symbol"), gesicht = franziGesicht();
+  if (bildBox && bildBox.dataset.gesicht !== gesicht) { bildBox.dataset.gesicht = gesicht; bildBox.replaceChildren(franzi(gesicht, "", null)); }
+}
+
 async function kopfFranzi() {
   const stunde = new Date().getHours();
-  let gesicht = stunde >= 21 || stunde < 6 ? "schlaf" : stunde < 8 ? "staunen" : "froh", sachen = null, f = null;
+  let gesicht = stunde >= 21 || stunde < 6 ? "schlaf" : stunde < 8 ? "muede" : "froh", sachen = null, f = null;
   try {
     f = await hole("/api/franzi");
+    zustand.franziLage = f;                                       /* 8.0.78: für die Franzi-Kachel */
+    franziKachelAktualisieren();
     /* 6.9.59: Reihenfolge - Schlafenszeit, Lob (Stern in den letzten 45 Min. = Herzaugen), was Franzi braucht, Wetter, Uhrzeit */
     if (f?.aktiv && !f.abenteuer) {
       sachen = { ...kleidungZuSachen(f.angezogen) };
+      setzeFranzi(sachen);                                        /* 8.0.94: auch Schoner, Mein Tag, Weckbild tragen das */
       if (gesicht !== "schlaf") gesicht = f.lob ? "verliebt" : KOPF_GESICHT[f.stimmung] || WETTER_GESICHT[f.wetter] || gesicht;
     }
   } catch (_) { /* dann eben nach der Uhr */ }
@@ -1194,6 +1216,19 @@ async function kopfFranzi() {
     ...(blase ? [el("div", { class: "kopf-blase" + (neu ? "" : " ruhig"), text: blase.text })] : []));
   if (blase) { clearTimeout(kopfFranzi.blaseWeg); kopfFranzi.blaseWeg = setTimeout(() => kopf?.querySelector(".kopf-blase")?.classList.add("weg"), blase.bis - Date.now()); }
 }
+/* 8.0.39: Franzi aus, Kachel ausgeblendet oder auf Reise = überall unsichtbar (html[data-franzi="aus"] in start.css).
+   Ab Start versteckt, bis der Server Bescheid gibt; danach jede Minute nachfragen. */
+async function franziSichtbarPruefen() {
+  let neu;
+  try { neu = (await hole("/api/franzi/sichtbar")).sichtbar ? "an" : "aus"; } catch (_) { return; /* bleibt */ }
+  const vorher = document.documentElement.dataset.franzi;
+  document.documentElement.dataset.franzi = neu;
+  /* 8.0.78: Franzi-Kachel auf „Zuhause“ erscheint/verschwindet sofort (nicht erst beim Nachladen jede Minute) */
+  if (vorher !== neu && zustand.alle && !zustand.ordner && !zustand.overlay)
+    baueSeite(zustand.reihen[zustand.zeile]?.[zustand.spalte]?.knoten?.dataset.id);
+}
+const franziZuSehen = () => document.documentElement.dataset.franzi === "an";
+if (typeof window !== "undefined" && !window.__ffSichtbar) window.__ffSichtbar = setInterval(() => { if (!document.hidden) franziSichtbarPruefen(); }, 60000);
 let spruchJetzt = null;
 const SPRUCH_ABSTAND_MS = 3 * 60 * 1000, SPRUCH_SICHTBAR_MS = 12000;
 let spruchZuletzt = Date.now() - SPRUCH_ABSTAND_MS + 20000;      /* erster Satz kurz nach dem Start */
@@ -1225,20 +1260,32 @@ function musikPruefen() {
 }
 
 async function start() {
+  franziSichtbarPruefen();
   /* 6.0: feste Symbole der Seite als 3D-Bilder */
   document.querySelectorAll("#wartung .gross, #sperre .gross").forEach((g) => g.replaceChildren(bild(g.textContent.trim())));
   document.getElementById("franzi-kopf").replaceChildren(franzi("hallo"));    /* 6.0: Maskottchen winkt zur Begrüßung (6.9.45: danach Arme unten) */
   uhrStellen();
+  document.getElementById("sperre")?.prepend(funkeln());            /* 8.0.31: Sterne auch bei Sperre/Auszeit */
+  /* 8.0.19: Ist ein Overlay (App, Spiel, Video) offen, ruht die Startseite dahinter: kein Sternenhimmel, keine Franzi-
+     Bewegung, die Reihen sind unsichtbar - die volle Leistung gehört der App. */
+  new MutationObserver(() => {
+    const offen = document.getElementById("overlay-wurzel").childElementCount > 0;
+    if (offen) document.documentElement.dataset.app = "1"; else delete document.documentElement.dataset.app;
+  }).observe(document.getElementById("overlay-wurzel"), { childList: true });
   setInterval(uhrStellen, 10000);
   setInterval(musikPruefen, 2000);                                  /* 6.9.40: billig, nur ein Vergleich */
+  nachtwacheStarten();                                              /* 8.0.123: Lärm, während Franzi schläft (fragt alle 5 min) */
   document.addEventListener("visibilitychange", musikPruefen);
   gruessen("");
   while (!(await ladeKacheln())) await pause(2000);
+  window.FernsehFranzi.startMs = Math.round(performance.now());   /* 8.0.73: Zeit bis zu den ersten Kacheln (Leistung messen) */
+  setTimeout(vorladen, 10000);
   franziAnziehen();
   setTimeout(kopfFranzi, 5000);                                    /* 6.9.45: nach dem Winken Arme runter (Stimmung/Tageszeit) */
   setInterval(kopfFranzi, 15 * 60 * 1000);
   await statusAbfrage();
-  setInterval(() => { if (!document.hidden) statusAbfrage(); }, 2000);
+  let statusZaehler = 0;                                           /* 8.0.19: läuft eine App, nur alle 6 s */
+  setInterval(() => { if (!document.hidden && (!document.documentElement.dataset.app || ++statusZaehler % 3 === 0)) statusAbfrage(); }, 2000);
   setInterval(() => { if (!document.hidden && !zustand.overlay) ladeKacheln(); }, 60000);
   wetterKopf();
   setInterval(() => { if (!document.hidden) wetterKopf(); }, 5 * 60 * 1000);

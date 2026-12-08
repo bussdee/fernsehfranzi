@@ -11,10 +11,12 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 
 from fernsehfranzi import daten, katalog, pin, whitelist, zeitkonto  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from testport import PORT, URL  # noqa: E402
 
 SPIEL = {"id": "games", "name": "Games", "typ": "konsole", "start": "fernsehfranzi-retropie.service",
          "zeit": "zaehlt", "limit_min": {"schultag": 45, "frei": 75}, "eingabe": "tasten", "domains": [], "aktiv": True}
-SNAKE = {"id": "snake", "name": "Snake", "typ": "web", "start": "http://127.0.0.1:8765/spiele/snake",
+SNAKE = {"id": "snake", "name": "Snake", "typ": "web", "start": URL + "/spiele/snake",
          "zeit": "zaehlt"}
 PLEX = {"id": "plex", "name": "Plex", "typ": "web", "start": "", "zeit": "frei"}
 GUTE_NACHT = {"id": "gute-nacht", "name": "Gute Nacht", "typ": "hoerbuch", "start": "", "zeit": "frei", "sperr_erlaubt": "alle"}

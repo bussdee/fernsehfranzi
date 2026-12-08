@@ -8,24 +8,26 @@ import re
 
 # (Kennung, Name, hell?, Schwester) - 6.0
 DESIGNS = (
-    ("blau", "🔵 Blau", False, "hellblau"), ("gruen", "🟢 Grün", False, "mint"), ("lila", "🟣 Lila", False, "rosa"),
-    ("rot", "🔴 Rot", False, "gelb"), ("schwarz", "⚫ Schwarz", False, "weiss"),
-    ("hellblau", "🌤️ Hellblau", True, "blau"), ("mint", "🍃 Mint", True, "gruen"), ("rosa", "🌸 Rosa", True, "lila"),
-    ("gelb", "🌞 Sonnengelb", True, "rot"), ("weiss", "⚪ Weiß", True, "schwarz"),
-    # 6.7: Welten - Farbe, Hintergrund, Bewegung und Franzi-Ausstattung in einem Paket (dunkel, bleiben auch abends)
-    ("rock", "🎸 Rock", False, "rock"), ("unterwasser", "🐠 Unterwasser", False, "unterwasser"),
-    ("raumstation", "🚀 Raumstation", False, "raumstation"),
-    # 6.9.46: gezeichnete Hintergründe (Bilder in web/hintergrund/*.jpg), dunkel, bleiben auch abends
-    ("berge", "🏔️ Berge", False, "berge"), ("liebe", "❤️ Liebe", False, "liebe"),
-    ("system", "💻 System", False, "system"), ("weltraum", "🌌 Weltraum", False, "weltraum"),
+    # 8.0.41: die schlichten Farben (Blau, Grün, Lila, Rot, Schwarz, Hellblau, Mint, Rosa, Sonnengelb, Weiß) sind entfernt -
+    # es gibt nur noch die gezeichneten Themes. Eine frühere Farbwahl wird zu „Hügel“ (ALT).
+    # 8.0.31: Themes - eigene Zeichnungen (web/bilder/themes/<id>.jpg), dunkel genug für Schrift, bleiben auch abends.
+    # Nachtruhe, Sperre, Auszeit und Schoner nehmen die Nacht-Version des Themes (<id>-nacht.jpg bzw. abgedunkelt).
+    ("huegel", "🌄 Hügel", False, "huegel"), ("ostsee", "🌊 Ostsee", False, "ostsee"), ("wald", "🌲 Wald", False, "wald"),
+    ("rockband", "🎸 Rockband", False, "rockband"), ("cyber", "💠 Cyber", False, "cyber"), ("werkstatt", "🔧 Werkstatt", False, "werkstatt"),
 )
-WELTEN = ("rock", "unterwasser", "raumstation")
-BILD_DESIGNS = ("berge", "liebe", "system", "weltraum")
+WELTEN = ("rockband",)                        # Themes, die Franzi passend anziehen (Sonnenbrille)
+BILD_DESIGNS = ("huegel", "ostsee", "wald", "rockband", "cyber", "werkstatt")
 KENNUNGEN = tuple(k for k, _, _, _ in DESIGNS)
 SCHWESTER = {k: sw for k, _, _, sw in DESIGNS}
 # Namen bis 5.3 -> 6.0 (einmalig umgezogen; alte Werte werden auch beim Lesen noch verstanden)
-ALT = {"weltall": "blau", "ozean": "blau", "wald": "gruen", "sonne": "rot", "bonbon": "lila", "nacht": "schwarz",
-       "himmel": "hellblau", "zuckerwatte": "rosa", "wiese": "mint", "regenbogen": "gelb"}
+ALT = {"weltall": "blau", "ozean": "blau", "sonne": "rot",   # 8.0.31: „wald“ ist jetzt ein Theme (5.3-Name längst umgezogen)
+       "bonbon": "lila", "nacht": "schwarz",
+       "himmel": "hellblau", "zuckerwatte": "rosa", "wiese": "mint", "regenbogen": "gelb",
+       # 8.0.31: alte Welten und Bild-Hintergründe -> neue Themes
+       "rock": "rockband", "unterwasser": "ostsee", "raumstation": "cyber", "berge": "huegel", "liebe": "rosa",
+       "system": "cyber", "weltraum": "cyber"}
+ALT.update({k: "huegel" for k in ("blau", "gruen", "lila", "rot", "schwarz", "hellblau", "mint", "rosa", "gelb", "weiss")})
+ALT.update({k: "huegel" for k, v in list(ALT.items()) if v not in BILD_DESIGNS})     # alte Namen, die auf Farben zeigten
 ANSICHTEN = (("konsole", "🎮 Konsole"), ("seitenleiste", "📋 Seitenleiste"), ("karussell", "🎠 Karussell"))
 ANSICHT_IDS = tuple(k for k, _ in ANSICHTEN)
 HELL = frozenset(k for k, _, h, _ in DESIGNS if h)
@@ -48,6 +50,8 @@ def einstellungen(roh):
     d = dict(VORGABE, **{k: v for k, v in (roh or {}).items() if k in VORGABE})
     if isinstance(d["erlaubt"], list):
         d["erlaubt"] = list(dict.fromkeys(neu(x) for x in d["erlaubt"]))
+    if isinstance(d["hintergruende"], dict):                  # 8.0.41: eigene Bilder zu gelöschten Farben fallen weg
+        d["hintergruende"] = {k: v for k, v in d["hintergruende"].items() if k in KENNUNGEN}
     return d
 
 
@@ -60,18 +64,21 @@ def migriere(einst):
         geaendert = True
     d = einst.get("design")
     if isinstance(d, dict):
+        if isinstance(d.get("hintergruende"), dict) and any(k in ALT for k in d["hintergruende"]):     # 8.0.41
+            d["hintergruende"] = {k: v for k, v in d["hintergruende"].items() if k in KENNUNGEN}
+            geaendert = True
         if isinstance(d.get("erlaubt"), list) and any(x in ALT for x in d["erlaubt"]):
             d["erlaubt"] = list(dict.fromkeys(neu(x) for x in d["erlaubt"]))
             geaendert = True
         if "abend_design" in d:
             del d["abend_design"]
             geaendert = True
-        # 6.9.46: die neuen gezeichneten Hintergründe einmalig zu einer gespeicherten Auswahl dazunehmen
-        if isinstance(d.get("erlaubt"), list) and not einst.get("migration_6946"):
+        # 8.0.31: die neuen Themes einmalig zu einer gespeicherten Auswahl dazunehmen (vorher 6.9.46 mit den alten Bildern)
+        if isinstance(d.get("erlaubt"), list) and not einst.get("migration_8031"):
             d["erlaubt"] = list(dict.fromkeys(d["erlaubt"] + list(BILD_DESIGNS)))
             geaendert = True
-    if not einst.get("migration_6946"):              # nur einmal (danach entscheiden die Eltern)
-        einst["migration_6946"] = True
+    if not einst.get("migration_8031"):              # nur einmal (danach entscheiden die Eltern)
+        einst["migration_8031"] = True
         geaendert = True
     return geaendert
 
@@ -79,6 +86,8 @@ def migriere(einst):
 def pruefe(roh):
     if not isinstance(roh, dict) or set(roh) - FELDER:
         raise ValueError("Design: unbekannte Felder.")
+    if isinstance(roh.get("hintergruende"), dict) and any(k not in KENNUNGEN for k in roh["hintergruende"]):
+        raise ValueError("Design: eigener Hintergrund ungültig.")
     d = einstellungen(roh)
     if not isinstance(d["erlaubt"], list) or not d["erlaubt"] or any(x not in KENNUNGEN for x in d["erlaubt"]) \
             or len(set(d["erlaubt"])) != len(d["erlaubt"]):
@@ -128,7 +137,7 @@ def jetzt_ansicht(roh, gewaehlt):
 
 def fuer_startseite(roh, startseite, jetzt):
     d = einstellungen(roh)
-    gewaehlt = neu((startseite or {}).get("thema", "blau"))
+    gewaehlt = neu((startseite or {}).get("thema", "huegel"))
     aktuell = jetzt_design(d, gewaehlt, jetzt)
     return {"designs": [{"id": k, "name": n, "hell": h, "abends": SCHWESTER[k] if h else k}
                         for k, n, h, _ in DESIGNS if k in d["erlaubt"]],

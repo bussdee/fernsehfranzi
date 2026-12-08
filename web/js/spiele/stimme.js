@@ -26,11 +26,21 @@ export function pegel(puffer) {
     so hoch ist wie der beste - so rät sie bei hohen Kinderstimmen nicht eine Oktave zu tief (tonhoehe() in bass.js kann
     nur bis 400 Hz). Rechnet auf höchstens 2048 Werten, etwa 12-mal je Sekunde (Pi 3). */
 export function stimmHz(puffer, rate) {
-  const n = Math.min(2048, puffer.length);
+  /* 8.0.80: bei 44,1/48 kHz erst auf die halbe Rate (Mittel aus je zwei Werten) und ein gleich langes Zeitfenster -
+     viermal weniger Rechnen (Karaoke rief das bei jedem Bild auf und brachte den Pi 3 ins Stocken). Stimmen bis
+     1000 Hz bleiben genau, die Parabel unten gleicht die gröbere Auflösung aus. */
+  let grenze = 2048;
+  if (rate > 32000 && puffer.length >= 512) {
+    const halb = new Float32Array(puffer.length >> 1);
+    for (let i = 0; i < halb.length; i++) halb[i] = 0.5 * (puffer[2 * i] + puffer[2 * i + 1]);
+    puffer = halb; rate /= 2; grenze = 1024;
+  }
+  const n = Math.min(grenze, puffer.length);
   const summe = new Float64Array(n + 1);                          /* laufende Energie für die Normierung je Ausschnitt */
   for (let i = 0; i < n; i++) summe[i + 1] = summe[i] + puffer[i] * puffer[i];
   if (Math.sqrt(summe[n] / n) < 0.01) return null;
-  const min = Math.floor(rate / 1000), max = Math.min(Math.floor(rate / 80), Math.floor(n / 2));
+  /* 8.0.80: bei halber Rate zwei Schritte Spielraum, sonst fällt ein Ton knapp unter 1000 Hz eine Oktave tiefer */
+  const min = Math.floor(rate / 1000) - (grenze === 1024 ? 2 : 0), max = Math.min(Math.floor(rate / 80), Math.floor(n / 2));
   const werte = new Float32Array(max + 2);
   let bester = 0;
   for (let lag = min; lag <= max + 1; lag++) {

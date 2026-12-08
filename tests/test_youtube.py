@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web, youtube  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -122,7 +123,7 @@ class Hub(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class PlayerImBrowser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -133,7 +134,7 @@ class PlayerImBrowser(unittest.TestCase):
             {"art": "video", "id": "bbbbbbbbbbb", "titel": "Zweites Lied"},
             {"art": "playlist", "id": "PLabcdefghijk", "titel": "Liste", "videos": ["ccccccccccc", "ddddddddddd"]}]}]}})
         cls.server = web.baue_server(web.KioskHandler, cls.hub, os.path.join(REPO, "web"),
-                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", 8765))
+                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", PORT))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.pw = sync_playwright().start()
         cls.browser = cls.pw.chromium.launch()
@@ -151,10 +152,10 @@ class PlayerImBrowser(unittest.TestCase):
         fehler = []
         seite.on("pageerror", lambda e: fehler.append(str(e)))
         seite.route("https://www.youtube.com/iframe_api", lambda r: r.fulfill(body=YT_ATTRAPPE, content_type="text/javascript"))
-        with urllib.request.urlopen("http://127.0.0.1:8765/") as a:
+        with urllib.request.urlopen(URL + "/") as a:
             csp = a.headers["Content-Security-Policy"]
         self.assertIn("frame-src https://www.youtube-nocookie.com", csp)
-        seite.goto("http://127.0.0.1:8765/")
+        seite.goto(URL + "/")
         seite.wait_for_selector(".kachel")                                # echte Sicherheitsrichtlinie: kein Warten per Skript
         seite.evaluate("FernsehFranzi.zeige('youtube')")
         seite.click(".kachel[data-id=youtube]")
@@ -211,7 +212,7 @@ class PlayerImBrowser(unittest.TestCase):
         fehler = []
         seite.on("pageerror", lambda e: fehler.append(str(e)))
         seite.route("https://www.youtube.com/iframe_api", lambda r: r.fulfill(body=attrappe, content_type="text/javascript"))
-        seite.goto("http://127.0.0.1:8765/")
+        seite.goto(URL + "/")
         seite.evaluate("localStorage.clear()")
         seite.wait_for_selector(".kachel")
         seite.evaluate("FernsehFranzi.zeige('youtube')")
@@ -225,7 +226,7 @@ class PlayerImBrowser(unittest.TestCase):
         nachrichten_vorher = len(seite.evaluate("window.__yt.befehle"))
 
         self.hub.familie.pause_bis = self.hub.uhr() + timedelta(seconds=3)
-        seite.wait_for_selector(".pause-ebene", timeout=5000)
+        seite.wait_for_selector(".pause-ebene", timeout=10000)        # 8.0.19: mit offener App Status nur alle 6 s
         self.hub.familie.pause_bis = None                              # Testuhr steht - sonst käme die Pause erneut
         befehle = seite.evaluate("window.__yt.befehle")[nachrichten_vorher:]
         self.assertIn("pause", befehle)
@@ -253,11 +254,11 @@ class PlayerImBrowser(unittest.TestCase):
         from datetime import timedelta
         seite = self.browser.new_page(viewport={"width": 1600, "height": 900})
         self.addCleanup(seite.close)
-        seite.goto("http://127.0.0.1:8765/")
+        seite.goto(URL + "/")
         seite.wait_for_selector(".kachel")
         self.hub.familie.pause_bis = self.hub.uhr() + timedelta(seconds=60)
         self.addCleanup(setattr, self.hub.familie, "pause_bis", None)
-        seite.wait_for_selector(".pause-ebene", timeout=5000)
+        seite.wait_for_selector(".pause-ebene", timeout=10000)        # 8.0.19: mit offener App Status nur alle 6 s
         text = seite.inner_text(".pause-ebene")
         self.assertIn("Bewegungspause", text)
         self.assertNotIn("null", text)

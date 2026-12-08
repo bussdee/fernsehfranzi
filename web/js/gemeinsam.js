@@ -7,6 +7,8 @@ export function setzeElternToken(token) { elternToken = token || ""; }
 export function hatElternToken() { return Boolean(elternToken); }
 export function leseElternToken() { return elternToken; }
 
+/* 8.0.105: auch für Datei-Uploads (Sprachnachricht, Sicherung) - ohne X-FF-Token antwortet der Server am Fernseher „Token fehlt“ */
+export function anfrageKopf(json) { return kopf(json); }
 function kopf(json) {
   const k = {};
   if (json) k["Content-Type"] = "application/json";
@@ -52,6 +54,26 @@ export function el(tag, eigenschaften = {}, ...kinder) {
 }
 
 export const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** 8.0.49: Gewähltes Element sichtbar machen - nur innerhalb seiner Liste/Reihe scrollen, nie die ganze Seite
+ *  (scrollIntoView schob sonst den ganzen Bildschirm samt Kopfzeile nach oben). */
+export function sichtbarMachen(knoten, rand = 12) {
+  let p = knoten?.parentElement;
+  while (p && p !== document.body && p !== document.documentElement) {
+    const st = getComputedStyle(p);
+    const r = knoten.getBoundingClientRect(), q = p.getBoundingClientRect();
+    if (/(auto|scroll)/.test(st.overflowY) && p.scrollHeight > p.clientHeight + 1) {
+      if (r.top < q.top + rand) p.scrollTop -= q.top + rand - r.top;
+      else if (r.bottom > q.bottom - rand) p.scrollTop += r.bottom - q.bottom + rand;
+    }
+    if (/(auto|scroll)/.test(st.overflowX) && p.scrollWidth > p.clientWidth + 1) {
+      if (r.left < q.left + rand) p.scrollLeft -= q.left + rand - r.left;
+      else if (r.right > q.right - rand) p.scrollLeft += r.right - q.right + rand;
+    }
+    p = p.parentElement;
+  }
+  if (window.scrollY || window.scrollX) window.scrollTo(0, 0);          /* die Seite selbst bleibt oben */
+}
 /** 6.9.15: Animations-Stufe aus dem Elternbereich - "aus" (still), "sparsam" (Pi 3, Vorgabe), "hoch" (Pi 4/5, darf den Pi 3 fordern) */
 export function stufe() {
   const s = (typeof document !== "undefined" && document.documentElement.dataset.animation) || "sparsam";
@@ -92,7 +114,13 @@ const FRANZI_TEILE = {
   schwindelig: { arme: ["rechts-unten", "links-oben"], augen: "dizzy", mund: "grimmig" },
   grummelig: { arme: ["rechts-unten", "links-unten"], augen: "muede", mund: "grimmig" },
   genervt: { arme: ["rechts-unten", "links-unten"], augen: "sauer", mund: "sauer" },
+  /* 8.0.38: traurig statt erschreckt, wenn Franzi etwas braucht - müde Augen, Lächeln umgedreht (bis Sebastian einen
+     eigenen Mund zeichnet: mund-traurig.png) */
+  traurig: { arme: ["rechts-unten", "links-unten"], augen: "muede", mund: "laecheln", umdrehen: true },
 };
+const MUND_MITTE_Y = 331;
+export const FRANZI_STIMMUNGEN = Object.keys(FRANZI_TEILE);      /* 8.0.43: für die Franzi-Testumgebung der Eltern */
+export const FRANZI_FARBEN_LISTE = ["grau", "orange", "blau", "gruen", "lila", "gold"];      /* Mitte von mund-laecheln.png auf der 512er-Schablone (zum Umdrehen) */
 /* Level 1 ist grau; Farben gibt es über Level/Sterne-Shop (eingefärbt von werkzeuge/franzi_bilder.py) */
 const FRANZI_FARBEN = ["grau", "orange", "blau", "gruen", "lila", "gold"];
 /* Hüte, Brillen und Schmuck sind im alten Maß (120 × 124) gezeichnet: so sitzen sie auf der 512er-Schablone
@@ -113,7 +141,7 @@ const FRANZI_BRILLE = {
 /* 6.7: Welten ziehen Franzi passend an - nur was das Kind nicht selbst gewählt hat */
 FRANZI_HUT.helm = '<circle cx="60" cy="58" r="58" fill="rgba(200,230,255,.16)" stroke="#c9d3e3" stroke-width="4"/>' +
                   '<rect x="52" y="-2" width="16" height="6" rx="3" fill="#c9d3e3"/>';
-const WELT_FRANZI = { rock: { brille: "sonne" }, unterwasser: { brille: "taucher" }, raumstation: { hut: "helm" } };
+const WELT_FRANZI = { rockband: { brille: "sonne" } };     /* 8.0.31: Themes statt Welten */
 const FRANZI_EXTRA = {
   schleife: '<g transform="translate(97 27)"><path d="M0 0L-12 -8V8ZM0 0L12 -8V8Z" fill="#ff5fa2"/><circle r="4" fill="#ff8fc0"/></g>',
   stern: '<path d="M18 26l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd54f" stroke="#c99a1e" stroke-width="1"/>',
@@ -177,6 +205,37 @@ const FRANZI_GITARRE = (bildTeil) => '<g class="f-gitarre">' + bildTeil("gitarre
   bildTeil("gitarre-ab", "fg-ab") + bildTeil("gitarre-auf", "fg-auf") +
   [1, 2, 3, 4].map((n) => bildTeil(`gitarre-bund-${n}`, `fg-bund fg-bund-${n}`)).join("") + "</g>";
 
+/* 8.0.14: Franzi wächst (8.0.94: einmal, bei Level 25) - Körper v2 mit Armen und Beinen aus Einzelteilen (Schablone 512 × 815, der Kopf
+   bleibt an seiner Stelle), steht in der Ausgangsposition. Posen je Gefühl kommen als eigene Bilder (BILDERLISTE). */
+const FRANZI_V2 = { "oberarm-links": [69, 220, 56, 139], "unterarm-links": [46, 331, 54, 142], "hand-links": [24, 450, 91, 116],
+  "oberarm-rechts": [386, 220, 55, 139], "unterarm-rechts": [410, 331, 55, 142], "hand-rechts": [396, 450, 91, 116],
+  "oberschenkel-links": [160, 387, 61, 178], "unterschenkel-links": [164, 540, 56, 166], "fuss-links": [107, 689, 117, 69],
+  "oberschenkel-rechts": [289, 387, 61, 178], "unterschenkel-rechts": [291, 539, 55, 166], "fuss-rechts": [286, 689, 117, 68] };
+const v2Teil = (n) => { const [x, y, b, h] = FRANZI_V2[n]; return `<image href="/bilder/franzi-v2/${n}.png" x="${x}" y="${y}" width="${b}" height="${h}"/>`; };
+/* 8.0.115: Ebenen und Drehpunkte nach Sebastians Schablone (rote Kreuze, Ebene „Malebene 7“): Arme unten→oben Oberarm,
+   Unterarm, Hand; Beine Unterschenkel, Fuß, Oberschenkel ganz oben. Jedes Glied dreht an seinem Gelenk (CSS .f2-*). */
+const v2Arm = (s) => `<g class="f2-oberarm-${s}">${v2Teil(`oberarm-${s}`)}<g class="f2-unterarm-${s}">${v2Teil(`unterarm-${s}`)}` +
+  `<g class="f2-hand-${s}">${v2Teil(`hand-${s}`)}</g></g></g>`;
+const v2Bein = (s) => `<g class="f2-oberschenkel-${s}"><g class="f2-unterschenkel-${s}">${v2Teil(`unterschenkel-${s}`)}` +
+  `<g class="f2-fuss-${s}">${v2Teil(`fuss-${s}`)}</g></g>${v2Teil(`oberschenkel-${s}`)}</g>`;
+const FRANZI_V2_ARME = v2Arm("links") + v2Arm("rechts");
+const FRANZI_V2_BEINE = v2Bein("links") + v2Bein("rechts");
+/* Nur wo Platz ist, steht Franzi in voller Größe (im Kopf der Startseite und in der Ecke bleibt sie klein) */
+const FRANZI_GROSS_PLATZ = ["fz-figur", "mt-franzi-gross", "wecker-franzi", "nf-franzi", "franzi-sperre", "franzi-konfetti", "fs-figur"];
+
+/* 8.0.66: Franzis Bild-Ebenen (512er-PNGs) einer Stimmung - zum Stempeln auf eine Leinwand (Malen-Sticker).
+   Rückgabe: [{src, umdrehen}] in Zeichen-Reihenfolge; Antennen grün (rot bei müden Stimmungen), ohne Kleidung. */
+export function franziEbenen(stimmung = "froh") {
+  const t = FRANZI_TEILE[stimmung] || FRANZI_TEILE.froh;
+  const farbe = FRANZI_FARBEN.includes(franziSachen.farbe) ? franziSachen.farbe : "grau";
+  const licht = ["genervt", "grummelig", "muede", "traurig"].includes(stimmung) ? "rot" : "gruen";
+  const p = (name) => ({ src: `${FRANZI_PFAD}${name}.png`, umdrehen: false });
+  return [...t.arme.map((a) => p(`arm-${a}-${farbe}`)), ...(t.winken ? [p(`arm-${t.winken}-${farbe}`)] : []), p(`koerper-${farbe}`),
+          ...(stimmung === "schlaf" ? [] : [p(`antenne-${licht}-a-${farbe}`)]), p(`augen-${t.augen}`),
+          { src: `${FRANZI_PFAD}mund-${t.mund}.png`, umdrehen: Boolean(t.umdrehen) }];
+}
+export { MUND_MITTE_Y as FRANZI_MUND_MITTE_Y };
+
 export function franzi(stimmung = "froh", klasse = "", eigene = null) {
   const s = FRANZI_TEILE[stimmung] ? stimmung : "froh";
   const welt = WELT_FRANZI[document.body?.dataset.thema] || {};
@@ -184,19 +243,22 @@ export function franzi(stimmung = "froh", klasse = "", eigene = null) {
   const farbe = FRANZI_FARBEN.includes(sachen.farbe) ? sachen.farbe : "grau";
   const t = FRANZI_TEILE[s];
   /* 6.9.53: Antennen blinken - grün = alles gut, rot = Franzi braucht etwas oder will Ruhe; im Schlaf aus */
-  const licht = s === "schlaf" ? "" : ["genervt", "grummelig", "muede", "staunen"].includes(s) ? "rot" : "gruen";
+  const licht = s === "schlaf" ? "" : ["genervt", "grummelig", "muede", "traurig"].includes(s) ? "rot" : "gruen";
   const bildTeil = (name, klasse_ = "") => `<image${klasse_ ? ` class="${klasse_}"` : ""} href="${FRANZI_PFAD}${name}.png" width="512" height="512"/>`;
   const blink = Date.now() < blinkBis ? ` f-blink-${blinkFarbe}` : "";
-  const knoten = el("span", { class: `franzi franzi-${s}${licht ? ` f-licht-${licht}` : ""}${blink} ${klasse}`.trim(), "aria-hidden": "true" });
-  knoten.innerHTML = '<svg viewBox="67 93 378 391" xmlns="http://www.w3.org/2000/svg">' +   /* fester Inhalt aus diesem Modul */
+  const gross = (sachen.groesse === "1" || sachen.groesse === "2") && FRANZI_GROSS_PLATZ.some((k) => klasse.split(" ").includes(k));
+  const knoten = el("span", { class: `franzi franzi-${s}${licht ? ` f-licht-${licht}` : ""}${blink}${gross ? ` f-gross f-gross-${sachen.groesse}${t.winken && !sachen.gitarre ? " f2-winkt" : ""}` : ""} ${klasse}`.trim(), "aria-hidden": "true" });
+  knoten.innerHTML = `<svg viewBox="67 93 378 ${gross ? 673 : 391}" xmlns="http://www.w3.org/2000/svg">` +   /* fester Inhalt aus diesem Modul */
+    (gross ? `<g class="f2-beine">${FRANZI_V2_BEINE}</g>` : "") +
     '<g class="f-koerper">' +
-    (sachen.gitarre ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join("")) +
-    (t.winken && !sachen.gitarre ? `<g class="f-winken">${bildTeil(`arm-${t.winken}-${farbe}`)}</g>` : "") +
+    (gross ? (sachen.gitarre ? "" : `<g class="f2-arme">${FRANZI_V2_ARME}</g>`) : (sachen.gitarre ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join("")) +
+    (t.winken && !sachen.gitarre ? `<g class="f-winken">${bildTeil(`arm-${t.winken}-${farbe}`)}</g>` : "")) +
     bildTeil(`koerper-${farbe}`) +
     (OHNE_ANTENNE.has(sachen.hut) ? "" : '<g class="f-antenne">' + ["gruen", "rot"].map((l) => bildTeil(`antenne-${l}-a-${farbe}`, `f-ant-a f-ant-${l}`) +
       bildTeil(`antenne-${l}-b-${farbe}`, `f-ant-b f-ant-${l}`)).join("") + "</g>") +
-    (farbe === "gold" ? FRANZI_GLANZ_VERLAUF + franziGlanz(bildTeil(`koerper-${farbe}`) + t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join("")) : "") +
-    `<g class="f-augen">${bildTeil(`augen-${t.augen}`)}</g>` + bildTeil(`mund-${t.mund}`) +
+    (farbe === "gold" ? FRANZI_GLANZ_VERLAUF + franziGlanz(bildTeil(`koerper-${farbe}`) + (gross ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join(""))) : "") +
+    `<g class="f-augen">${bildTeil(`augen-${t.augen}`)}</g>` +
+    (t.umdrehen ? `<g transform="translate(0 ${MUND_MITTE_Y * 2}) scale(1 -1)">${bildTeil(`mund-${t.mund}`)}</g>` : bildTeil(`mund-${t.mund}`)) +
     (s === "schlaf" ? '<g class="f-zzz" fill="#fff" stroke="#1e2a4a" stroke-width="3" paint-order="stroke" font-family="sans-serif" font-weight="800">' +
       '<text x="405" y="150" font-size="44">z</text><text x="440" y="112" font-size="30">z</text></g>' : "") +
     /* 6.9.59: gezeichnete Kleidung (512er-Ebenen wie Franzi); was noch nicht gezeichnet ist, bleibt die alte Zeichnung */
@@ -240,8 +302,8 @@ export const BEREICHE = [
   { id: "retro", name: "Retro", symbol: "🕹️", farbe: "#5a3d8a" },
 ];
 const BEREICH_ALT = { start: "zimmer", medien: "filme" };
-const ZIMMER_IDS = ["spiel-nachrichten", "spiel-wecker", "spiel-gutschein", "familie", "spiel-gestalten", "spiel-fotoalbum",
-                    "spiel-sticker", "spiel-wetter", "spiel-news", "spiel-meintag", "spiel-hilfe", "spiel-franzi"];
+const ZIMMER_IDS = ["spiel-nachrichten", "spiel-konto", "spiel-wecker", "spiel-gutschein", "familie", "spiel-gestalten", "spiel-fotoalbum",
+                    "spiel-sticker", "spiel-wetter", "spiel-news", "spiel-meintag", "spiel-hilfe", "spiel-franzi", "spiel-aufgaben"];
 export function bereichVon(app) {
   const eigen = BEREICH_ALT[app.bereich] || app.bereich;
   if (eigen && BEREICHE.some((b) => b.id === eigen)) return eigen;

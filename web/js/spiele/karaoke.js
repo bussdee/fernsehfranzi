@@ -112,9 +112,11 @@ export default {
       }
       mikroStarten();
       const start = performance.now();
-      let zuletzt = start, eigeneZeit = 0;
+      let zuletzt = start, eigeneZeit = 0, stimmeZuletzt = 0, sterneVorher = "";
       const schritt = (jetzt) => {
         if (!z.lied) return;
+        /* 8.0.80: höchstens 30 Bilder je Sekunde (Pi 3) - vorher jedes Bild mit Layout und Tonhöhe */
+        if (jetzt - zuletzt < 30) { z.takt = requestAnimationFrame(schritt); return; }
         const dt = Math.min(0.1, (jetzt - zuletzt) / 1000);
         zuletzt = jetzt;
         const a = z.audio, dauer = (a && isFinite(a.duration) && a.duration) || l.dauer || Math.max(60, l.text.length / 12);
@@ -129,17 +131,25 @@ export default {
           }
           const ziel = absatz[Math.max(0, dran)];
           const soll = ziel ? ziel.offsetTop - fenster.clientHeight / 2 + ziel.offsetHeight / 2 + z.versatz : 0;
-          fenster.scrollTop += (Math.max(0, soll) - fenster.scrollTop) * Math.min(1, dt * 6);   /* weich nachziehen */
+          const schritt_ = (Math.max(0, soll) - fenster.scrollTop) * Math.min(1, dt * 6);   /* weich nachziehen */
+          if (Math.abs(schritt_) >= 0.5) fenster.scrollTop += schritt_;          /* 8.0.80: ruhig, wenn angekommen */
         } else {
           const strecke = Math.max(0, text.scrollHeight - fenster.clientHeight * 0.5);
           fenster.scrollTop = Math.max(0, zeit / dauer * strecke + z.versatz);
         }
-        balken.firstChild.style.width = `${Math.min(100, zeit / dauer * 100)}%`;
+        const breite = `${Math.min(100, zeit / dauer * 100).toFixed(1)}%`;
+        if (balken.firstChild.style.width !== breite) balken.firstChild.style.width = breite;
         if (laeuft && z.mikro) {
-          z.mikro.analyse.getFloatTimeDomainData(z.mikro.puffer);
           z.gehoert += dt;
-          if (stimmHz(z.mikro.puffer, ctx().sampleRate)) z.gesungen += dt;
-          sterne.textContent = "🎤 " + "⭐".repeat(sternZahl());
+          /* 8.0.80: Mitsingen 8-mal je Sekunde prüfen reicht für die Sterne (vorher bei jedem Bild) */
+          const seit = (jetzt - stimmeZuletzt) / 1000;
+          if (seit >= 0.125) {
+            z.mikro.analyse.getFloatTimeDomainData(z.mikro.puffer);
+            if (stimmHz(z.mikro.puffer, ctx().sampleRate)) z.gesungen += Math.min(0.25, seit);
+            stimmeZuletzt = jetzt;
+            const text = "🎤 " + "⭐".repeat(sternZahl());
+            if (text !== sterneVorher) { sterne.textContent = text; sterneVorher = text; }
+          }
         }
         if (!a && eigeneZeit >= dauer) return ende();
         z.takt = requestAnimationFrame(schritt);

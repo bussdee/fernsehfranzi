@@ -42,8 +42,8 @@ class Modul(unittest.TestCase):
             bilder.pruefe_hintergrund(png(5000, 4000))            # zu viele Pixel
 
     def test_design_pruefe(self):
-        design.pruefe({"hintergruende": {"blau": "hg-0123456789ab.png"}})
-        for falsch in ({"hintergruende": {"quatsch": "hg-0123456789ab.png"}}, {"hintergruende": {"blau": "../x.png"}}):
+        design.pruefe({"hintergruende": {"wald": "hg-0123456789ab.png"}})
+        for falsch in ({"hintergruende": {"quatsch": "hg-0123456789ab.png"}}, {"hintergruende": {"wald": "../x.png"}}):
             with self.assertRaises(ValueError):
                 design.pruefe(falsch)
 
@@ -58,9 +58,9 @@ class Hub(unittest.TestCase):
         name = self.hub.hintergrund_speichern(png(1920, 1080))
         self.assertEqual(self.hub.hintergruende(), [name])
         with self.assertRaises(ValueError):
-            self.hub.einstellungen_aendern({"design": {"hintergruende": {"blau": "hg-000000000000.png"}}})   # gibt es nicht
-        self.hub.einstellungen_aendern({"design": {"hintergruende": {"blau": name}}})
-        self.hub.einstellungen["startseite"] = {"lieblinge": [], "thema": "blau"}
+            self.hub.einstellungen_aendern({"design": {"hintergruende": {"wald": "hg-000000000000.png"}}})   # gibt es nicht
+        self.hub.einstellungen_aendern({"design": {"hintergruende": {"wald": name}}})
+        self.hub.einstellungen["startseite"] = {"lieblinge": [], "thema": "wald"}
         self.assertEqual(self.hub.startseite_anzeige()["design"]["bild"], "/api/hintergrund?datei=" + name)
         self.hub.einstellungen["startseite"] = {"lieblinge": [], "thema": "gruen"}
         self.assertIsNone(self.hub.startseite_anzeige()["design"]["bild"])

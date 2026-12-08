@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import meintag, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -58,13 +59,13 @@ class Logik(unittest.TestCase):
         hub.einstellungen_aendern({"meintag": EINST})
         self.assertIn("spiel-meintag", [k["id"] for k in hub.kacheln()])
         gemeldet = []
-        hub.telegram.melde_eltern = lambda art, text: gemeldet.append(text)
+        hub.telegram.melde_eltern = lambda art, text, ausser=None: gemeldet.append(text)
         self.assertTrue(hub.lesen_melden(130)["neuer_stempel"])
         self.assertEqual(gemeldet, ["📖 Heute 2 Minuten vorgelesen – Stempel im Lesepass!"])
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class AmFernseher(unittest.TestCase):
     def test_vorlesen_mit_test_mikro(self):
         ordner = tempfile.mkdtemp(prefix="ff-65w-")
@@ -73,8 +74,8 @@ class AmFernseher(unittest.TestCase):
         hub.einstellungen_aendern({"meintag": EINST})
         hub.meintag_zustand = meintag.zustand_fuer({}, HEUTE.date())
         hub.meintag_zustand["lesepass"]["2026-11-18"] = 1.95          # noch 3 Sekunden bis zum Ziel
-        hub.telegram.melde_eltern = lambda art, text: None
-        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        hub.telegram.melde_eltern = lambda art, text, ausser=None: None
+        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -87,7 +88,7 @@ class AmFernseher(unittest.TestCase):
                 g.gain.value = 0.5; o.connect(g).connect(ziel); o.start(); return ziel.stream; };""")
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_selector(".kachel")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-meintag')")
             seite.click("[data-id=spiel-meintag]")

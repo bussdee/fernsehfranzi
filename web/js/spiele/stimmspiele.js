@@ -1,10 +1,13 @@
 /* FernsehFranzi 6.8 - Stimm-Spiele: Spiele, die man mit der Stimme steuert (USB-Mikro am Fernseher).
  *
  *   🐦 Möwenflug   Je höher der Ton, desto höher fliegt die Möwe über die Ostsee. Fische sammeln, Gewitterwolken ausweichen.
- *   🐉 Pst!        Leise am schlafenden Drachen vorbei zum Schatz schleichen (→ ein Schritt). Wird es laut, wacht er auf.
+ *   😴 Pst – Franzi schläft (8.0.122, statt Drache): leise Teddy, Nachtlicht und Decke bringen (franzi-mini.js).
+ *   8.0.124: 🥁 Klatsch-Trommel · 🌼 Pusteblume · 🦇 Echo-Höhle (mikrospiele.js); Klatscher kommen aus dem Audio-Faden.
  *   👏 Klatsch-Läufer (6.8.1)  Franzi rennt, Klatschen = springen (ohne Mikro: OK oder ↑).
  *   🎈 Ton-Kanone (6.8.1)      Luftballons mit Tönen steigen auf - den Ton singen (Oktave egal), dann platzt er
  *                              (ohne Mikro: ← → Ton wählen, OK feuern).
+ *   8.0.24: 🤫 Leise-Spiel (still sein, bis Franzi schläft) · 🎵 Ton halten (Ballon aufblasen) · 📣 Lauter-Leiser (im
+ *           Zielbereich bleiben) · 🎚️ Mikro testen (Pegel und Tonhöhe live - zeigt, ob das Mikro hört).
  *
  * Ohne Mikro geht beides auch mit den Pfeilen (Grundsatz 3): Möwe mit ↑ ↓, beim Drachen öffnet er ab und zu ein Auge -
  * wer dann einen Schritt macht, weckt ihn. Das Mikro misst nur Tonhöhe und Pegel, nichts wird aufgenommen.
@@ -12,25 +15,21 @@
  */
 import { el, stufe } from "../gemeinsam.js";
 import { kopf, ton, menue, takt, canvasScharf, konfetti } from "./kern.js";
-import { pegel, stimmHz } from "./stimme.js";
+import { stimmHz } from "./stimme.js";
+import { pstSpiel } from "./franzi-mini.js";                 /* 8.0.122 */
 import { naechsterTon } from "./bass.js";
+import { mikroOeffnen, einmessen, einsatzHoerer } from "./mikro.js";
+import { klatschTrommel, pusteblume, echoHoehle, franziRakete, tierQuiz } from "./mikrospiele.js";   /* 8.0.124, 8.0.132 */
 
 const RUNDE_S = 60;
 
-async function mikro() {
-  try {
-    const strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const ac = new AudioContext(), analyse = ac.createAnalyser();
-    analyse.fftSize = 2048;
-    ac.createMediaStreamSource(strom).connect(analyse);
-    if (ac.state === "suspended") ac.resume().catch(() => {});
-    const puffer = new Float32Array(analyse.fftSize);
-    return {
-      lies() { analyse.getFloatTimeDomainData(puffer); return { laut: pegel(puffer), hz: stimmHz(puffer, ac.sampleRate) }; },
-      stopp() { strom.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {}); },
-    };
-  } catch (_) { return null; }
-}
+/* 8.0.5: Das Mikro hört viel besser hin:
+   - Verstärkung (×4) vor der Auswertung - leise USB-Mikros kamen vorher kaum über die Schwellen
+   - „laut“ ist relativ: der Grundpegel des Zimmers wird laufend gemessen (Rauschen zählt nicht), 1 = so laut wie zuletzt
+     am lautesten (sinkt langsam wieder) - so passt es zu jedem Mikro und jeder Stimme
+   - der Tonbereich wächst mit: bequem eine Oktave um die Stimme des Kindes, tiefer/höher gesungen erweitert ihn */
+/* 8.0.102: gemeinsames Mikro (mikro.js) - startet mit der eingemessenen Stille/Sprechlautstärke */
+const mikro = mikroOeffnen;
 
 /* ------------------------------------------------------------ Möwenflug */
 function moewenflug(box, inhalt, punkte, hilfe, mik, fertig) {
@@ -45,9 +44,9 @@ function moewenflug(box, inhalt, punkte, hilfe, mik, fertig) {
     z.takt++;
     if (mik && z.takt % 3 === 0) {
       const { laut, hz } = mik.lies();
-      if (hz && laut > 0.04 && hz > 90 && hz < 1200) {
-        /* 150 Hz (tief) unten bis 600 Hz (hoch) oben - Kinderstimmen liegen meist dazwischen */
-        const t = Math.max(0, Math.min(1, Math.log2(hz / 150) / 2));
+      if (hz && laut > 0.08 && hz > 90 && hz < 1100) {
+        /* 8.0.5: im eigenen Bereich des Kindes (startet bei einer Oktave, wächst mit) - vorher feste 150-600 Hz (2 Oktaven) */
+        const t = mik.hoehe(hz);
         z.ziel = MEER - 30 - t * (MEER - 70);
       } else if (!z.taste) z.ziel = Math.min(MEER - 25, z.ziel + 2.2);            /* still: langsam zum Wasser gleiten */
     }
@@ -156,117 +155,14 @@ function moewenflug(box, inhalt, punkte, hilfe, mik, fertig) {
   };
 }
 
-/* ------------------------------------------------------------ Pst - der Drache schläft */
-function drache(box, inhalt, punkte, hilfe, mik, fertig) {
-  const SCHRITTE = 14;
-  const B = Math.min(1200, Math.round(innerWidth * 0.86)), H = Math.round(B * 0.45);
-  const canvas = el("canvas", { class: "spielfeld" });
-  const wach = el("div", { class: "drache-wach" }, el("span"));
-  inhalt.replaceChildren(el("div", { class: "drache-seite" }, canvas, wach));
-  const g = canvasScharf(canvas, B, H);
-  const z = { schritt: 0, wach: 0, auge: 0, naechstesAuge: 120 + Math.random() * 120, takt: 0, versuche: 1, zzz: 0 };
-  hilfe.textContent = (mik ? "Leise sein! " : "") + "→ ein Schritt · wenn der Drache blinzelt: stillhalten · STOP Ende";
-  function aufwecken() {
-    z.wach = 0; z.schritt = 0; z.versuche++; z.auge = 0;
-    punkte.textContent = "🥱 Der Drache hat sich nur umgedreht – nochmal ganz leise!";
-  }
-  function logik() {
-    z.takt++;
-    if (mik) {
-      const { laut } = mik.lies();
-      z.wach += laut > 0.12 ? laut * 3 : -0.35;                 /* Lärm weckt, Stille beruhigt */
-    } else z.wach -= 0.2;
-    z.wach = Math.max(0, z.wach);
-    if (z.auge > 0) z.auge--;
-    else if (--z.naechstesAuge <= 0) { z.auge = 45; z.naechstesAuge = 90 + Math.random() * 150; }
-    z.zzz = (z.zzz + 1) % 90;
-    wach.firstChild.style.transform = `scaleX(${Math.min(1, z.wach / 100).toFixed(3)})`;
-    if (z.wach >= 100) aufwecken();
-  }
-  /* 6.9.29: Burghalle einmal vorzeichnen - Steinwand, Boden, Fackelhalter, Schatztruhe mit Münzen */
-  const hoch = stufe() === "hoch";
-  const halle = document.createElement("canvas"); halle.width = B; halle.height = H;
-  { const h = halle.getContext("2d");
-    const w = h.createLinearGradient(0, 0, 0, H * 0.78); w.addColorStop(0, "#241c3c"); w.addColorStop(1, "#33284f");
-    h.fillStyle = w; h.fillRect(0, 0, B, H * 0.78);
-    h.strokeStyle = "rgba(0,0,0,.22)"; h.lineWidth = 2;
-    for (let y = 0, r = 0; y < H * 0.78; y += 34, r++) {
-      h.beginPath(); h.moveTo(0, y); h.lineTo(B, y); h.stroke();
-      for (let x = (r % 2) * 40; x < B; x += 80) { h.beginPath(); h.moveTo(x, y); h.lineTo(x, y + 34); h.stroke(); }
-    }
-    const b = h.createLinearGradient(0, H * 0.78, 0, H); b.addColorStop(0, "#3d3160"); b.addColorStop(1, "#231b3a");
-    h.fillStyle = b; h.fillRect(0, H * 0.78, B, H * 0.22);
-    for (const fx of [B * 0.18, B * 0.86]) { h.fillStyle = "#6b5a4a"; h.fillRect(fx - 4, H * 0.3, 8, 30); h.fillRect(fx - 10, H * 0.3, 20, 6); }
-    const tx = B - 112, ty = H * 0.6;
-    h.fillStyle = "#ffcf3a";
-    for (let i = 0; i < 9; i++) { h.beginPath(); h.ellipse(tx + 10 + (i % 5) * 16, ty - 8 - Math.floor(i / 5) * 8, 9, 4, 0, 0, Math.PI * 2); h.fill(); }
-    h.fillStyle = "#8a5a2b"; h.beginPath(); h.roundRect(tx, ty, 84, 52, 6); h.fill();
-    h.fillStyle = "#6e4320"; h.fillRect(tx, ty + 16, 84, 6); h.fillStyle = "#e0b040"; h.fillRect(tx + 36, ty + 12, 12, 16);
-    h.fillStyle = "#a06a34"; h.beginPath(); h.roundRect(tx - 4, ty - 14, 92, 18, [10, 10, 2, 2]); h.fill(); }
-  function zeichne() {
-    g.drawImage(halle, 0, 0);
-    for (const fx of [B * 0.18, B * 0.86]) {                     /* Fackeln - flackern nur in „hoch“ */
-      const fl = hoch ? Math.sin(z.takt * 0.4 + fx) * 3 : 0;
-      const sch = g.createRadialGradient(fx, H * 0.27, 0, fx, H * 0.27, 90); sch.addColorStop(0, "rgba(255,180,80,.25)"); sch.addColorStop(1, "rgba(255,180,80,0)");
-      g.fillStyle = sch; g.fillRect(fx - 90, H * 0.27 - 90, 180, 180);
-      g.fillStyle = "#ff9a3c"; g.beginPath(); g.ellipse(fx, H * 0.27, 9, 16 + fl, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#ffe07a"; g.beginPath(); g.ellipse(fx, H * 0.28, 5, 9 + fl * 0.6, 0, 0, Math.PI * 2); g.fill();
-    }
-    if (hoch && (z.takt + 20) % 40 < 20) {                       /* Münzen blitzen */
-      g.fillStyle = "rgba(255,255,255,.8)"; g.fillRect(B - 84, H * 0.6 - 16, 3, 3); g.fillRect(B - 52, H * 0.6 - 10, 3, 3);
-    }
-    /* Drache in der Mitte */
-    const dx = B * 0.52, dy = H * 0.6, atmen = Math.sin(z.takt * 0.06) * 4;
-    g.fillStyle = "#3fae6a";
-    g.beginPath(); g.ellipse(dx, dy + atmen * 0.3, 150, 62 + atmen, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(dx + 150, dy - 20, 62, 44, -0.2, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#b8e6a0"; g.beginPath(); g.ellipse(dx + 10, dy + 30 + atmen * 0.3, 110, 26, 0, 0, Math.PI * 2); g.fill();    /* Bauch */
-    g.fillStyle = "#2f8a52"; g.beginPath(); g.moveTo(dx - 40, dy - 40); g.quadraticCurveTo(dx - 10, dy - 120 - atmen, dx + 50, dy - 50); g.fill();   /* Flügel */
-    g.fillStyle = "#1e5a36"; g.beginPath(); g.arc(dx + 200, dy - 22, 4, 0, Math.PI * 2); g.fill();                              /* Nüster */
-    g.fillStyle = "#3fae6a"; g.beginPath(); g.moveTo(dx - 140, dy + 10); g.quadraticCurveTo(dx - 230, dy + 40, dx - 200, dy - 10); g.lineTo(dx - 130, dy - 10); g.fill();   /* Schwanz */
-    if (hoch) for (let i = 0; i < 3; i++) {                         /* Rauchkringel aus der Nüster */
-      const p = ((z.takt * 0.6 + i * 30) % 90) / 90;
-      g.fillStyle = `rgba(200,200,220,${(0.35 * (1 - p)).toFixed(2)})`; g.beginPath(); g.arc(dx + 205 + p * 30, dy - 26 - p * 50, 5 + p * 10, 0, Math.PI * 2); g.fill();
-    }
-    g.fillStyle = "#2f8a52";
-    for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(dx - 100 + i * 45, dy - 55); g.lineTo(dx - 80 + i * 45, dy - 95); g.lineTo(dx - 60 + i * 45, dy - 55); g.fill(); }
-    if (z.auge > 0) {
-      g.fillStyle = "#fff"; g.beginPath(); g.arc(dx + 170, dy - 34, 12, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#1e2a4a"; g.beginPath(); g.arc(dx + 166, dy - 34, 6, 0, Math.PI * 2); g.fill();
-    } else {
-      g.strokeStyle = "#1e2a4a"; g.lineWidth = 4;
-      g.beginPath(); g.arc(dx + 170, dy - 38, 10, 0.2, Math.PI - 0.2); g.stroke();
-      g.fillStyle = "rgba(255,255,255,.75)"; g.font = "bold 28px sans-serif";
-      g.globalAlpha = 1 - z.zzz / 90; g.fillText("z", dx + 210 + z.zzz * 0.4, dy - 70 - z.zzz * 0.8); g.globalAlpha = 1;
-    }
-    /* Franzi schleicht auf Zehenspitzen */
-    const fx = 50 + (B - 220) * (z.schritt / SCHRITTE), fy = H * 0.7;
-    g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(fx, fy + 8, 26, 5, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = "#3b4566"; g.lineWidth = 3; g.beginPath(); g.moveTo(fx - 8, fy - 40); g.lineTo(fx - 14, fy - 54); g.moveTo(fx + 8, fy - 40); g.lineTo(fx + 16, fy - 52); g.stroke();
-    g.fillStyle = "#ffd54f"; g.beginPath(); g.arc(fx - 14, fy - 54, 4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#7fdcaa"; g.beginPath(); g.arc(fx + 16, fy - 52, 4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#c94f35"; g.fillRect(fx - 16, fy - 2, 10, 8); g.fillRect(fx + 6, fy - 2, 10, 8);
-    g.fillStyle = "#ff7a59"; g.beginPath(); g.roundRect(fx - 22, fy - 40, 44, 38, 9); g.fill();
-    g.fillStyle = "#1e2a4a"; g.beginPath(); g.roundRect(fx - 16, fy - 34, 32, 24, 6); g.fill();
-    g.fillStyle = "#fff"; g.fillRect(fx - 10, fy - 26, 5, 6); g.fillRect(fx + 5, fy - 26, 5, 6);
-    g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(fx - 4, fy - 16); g.lineTo(fx + 4, fy - 16); g.stroke();   /* ganz leise: Mund zu */
-  }
-  const steuer = takt(1000 / 30, logik, zeichne);
-  return {
-    taste(t, losgelassen) {
-      if (losgelassen) return t === "ArrowRight";
-      if (t === "ArrowRight" || t === "Enter") {
-        if (z.auge > 0) { aufwecken(); punkte.textContent = "👁️ Erwischt! Wenn der Drache blinzelt: stillhalten."; return true; }
-        z.schritt++;
-        z.wach += 4;                                   /* jeder Schritt macht ein bisschen Geräusch */
-        if (z.schritt >= SCHRITTE) fertig(`💰 Schatz geholt – ${z.versuche === 1 ? "beim ersten Versuch!" : `nach ${z.versuche} Versuchen!`}`, 1);
-        else punkte.textContent = `🦶 ${z.schritt} / ${SCHRITTE}`;
-        return true;
-      }
-      return t === "ArrowLeft" || t === "ArrowUp" || t === "ArrowDown";
-    },
-    stopp() { steuer.stopp(); },
-  };
+/* ------------------------------------------------------------ Pst – Franzi schläft (8.0.122: statt des Drachen) */
+function pst(box, inhalt, punkte, hilfe, mik, fertig) {
+  hilfe.textContent = (mik ? "Leise sein! " : "") + "→ ein Schritt · wenn Franzi sich umdreht: stillhalten · STOP Ende";
+  punkte.textContent = "";
+  const flaeche = el("div", { class: "fz-spiel pst-stimm" });
+  inhalt.replaceChildren(flaeche);
+  const s = pstSpiel(flaeche, mik, (e) => fertig(e.versuche === 1 ? "💤 Franzi hat nichts gemerkt – beim ersten Versuch!" : `💤 Zugedeckt nach ${e.versuche} Versuchen!`, 1));
+  return { taste: (t, losgelassen) => (losgelassen ? t === "ArrowRight" : s.taste(t)), stopp: () => s.schliesse() };
 }
 
 /* ------------------------------------------------------------ Klatsch-Läufer (6.8.1) */
@@ -279,13 +175,16 @@ function klatschLaeufer(box, inhalt, punkte, hilfe, mik, fertig) {
   const z = { y: 0, vy: 0, huerden: [], gesprungen: 0, herzen: 3, rest: RUNDE_S * 30, takt: 0, leiseVorher: true, pause: 0, naechste: 60 };
   hilfe.textContent = (mik ? "Klatschen = springen · " : "") + "OK oder ↑ springt auch · STOP Ende";
   const springen = () => { if (z.y === 0) z.vy = 15; };
+  /* 8.0.124: Klatscher aus dem Audio-Faden (schnell und genau); der alte Pegel-Weg nur, wenn das nicht geht */
+  let hoerer = null, aus = false;
+  if (mik?.ac && mik.knoten) einsatzHoerer(mik.ac, mik.knoten, { aufEinsatz: () => springen(), totzeit_ms: 150 }).then((h) => { if (aus) h?.stopp(); else hoerer = h; });
   function logik() {
     z.takt++;
-    if (mik) {
+    if (mik && !hoerer) {
       const { laut } = mik.lies();
       if (z.pause > 0) z.pause--;
-      if (laut > 0.45 && z.leiseVorher && z.pause === 0) { springen(); z.pause = 9; }   /* Klatschen: plötzlich laut */
-      z.leiseVorher = laut < 0.2;
+      if (laut > 0.55 && z.leiseVorher && z.pause === 0) { springen(); z.pause = 9; }   /* Klatschen: plötzlich laut (relativ) */
+      z.leiseVorher = laut < 0.3;
     }
     z.vy -= 0.9; z.y = Math.max(0, z.y + z.vy);
     if (z.y === 0) z.vy = 0;
@@ -343,7 +242,7 @@ function klatschLaeufer(box, inhalt, punkte, hilfe, mik, fertig) {
       if (t === "Enter" || t === " " || t === "ArrowUp") { springen(); return true; }
       return t === "ArrowDown" || t === "ArrowLeft" || t === "ArrowRight";
     },
-    stopp() { steuer.stopp(); },
+    stopp() { aus = true; hoerer?.stopp(); steuer.stopp(); },
   };
 }
 
@@ -371,7 +270,7 @@ function tonKanone(box, inhalt, punkte, hilfe, mik, fertig) {
     z.takt++;
     if (mik && z.takt % 3 === 0) {
       const { laut, hz } = mik.lies();
-      const name = hz && laut > 0.04 ? naechsterTon(hz).name : null;
+      const name = hz && laut > 0.08 ? naechsterTon(hz).name : null;
       if (name && name === z.gehoert) z.gleich++; else { z.gehoert = name; z.gleich = 0; }
       if (name && TON_ANZEIGE[name] && z.gleich === 4) { platzen(name); z.gleich = 0; }    /* ~1/3 Sekunde halten */
     }
@@ -435,6 +334,141 @@ function tonKanone(box, inhalt, punkte, hilfe, mik, fertig) {
   };
 }
 
+/* ------------------------------------------------------------ 8.0.24: Mikro-Test und drei neue Spiele */
+const TON_NAMEN = ["C", "Cis", "D", "Dis", "E", "F", "Fis", "G", "Gis", "A", "B", "H"];
+const tonName = (hz) => TON_NAMEN[((Math.round(12 * Math.log2(hz / 440)) + 69) % 12 + 12) % 12];
+function feld(inhalt, hoehe = 0.45) {
+  const B = Math.min(1200, Math.round(innerWidth * 0.86)), H = Math.round(B * hoehe);
+  const canvas = el("canvas", { class: "spielfeld" });
+  inhalt.replaceChildren(canvas);
+  return { B, H, g: canvasScharf(canvas, B, H) };
+}
+
+/** 🎚️ Mikro-Test: zeigt Pegel, Grundrauschen, Tonhöhe und den eigenen Tonbereich - damit man sieht, ob das Mikro hört */
+function mikroTest(box, inhalt, punkte, hilfe, mik, fertig) {
+  if (!mik) { inhalt.replaceChildren(el("p", { class: "punkte", text: "🎤 Kein Mikro gefunden. Steckt das USB-Mikro am Fernseher? Danach das Spiel neu öffnen." })); return { taste: () => false, stopp() {} }; }
+  const { B, H, g } = feld(inhalt, 0.4);
+  const verlauf = [];
+  const steuer = takt(1000 / 30, () => {
+    const w = mik.lies();
+    verlauf.push(w); if (verlauf.length > 180) verlauf.shift();
+    punkte.textContent = w.hz ? `🎵 ${Math.round(w.hz)} Hz · ${tonName(w.hz)} · Bereich ${Math.round(mik.bereich.tief)}–${Math.round(mik.bereich.hoch)} Hz` : `🔊 Pegel ${Math.round(w.laut * 100)} %`;
+  }, () => {
+    g.fillStyle = "#101826"; g.fillRect(0, 0, B, H);
+    const last = verlauf.at(-1) || { laut: 0 };
+    g.fillStyle = "#1f2a40"; g.fillRect(40, H - 60, B - 80, 30);
+    g.fillStyle = last.laut > 0.7 ? "#ff7a59" : last.laut > 0.3 ? "#ffd34d" : "#5fd38a"; g.fillRect(40, H - 60, (B - 80) * last.laut, 30);
+    g.fillStyle = "#e8edf5"; g.font = "bold 18px sans-serif"; g.fillText("Lautstärke", 40, H - 70);
+    g.strokeStyle = "#7fb0ff"; g.lineWidth = 3; g.beginPath();
+    verlauf.forEach((v, i) => { const x = 40 + i * (B - 80) / 180, y = H - 100 - v.laut * (H - 160); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+    g.fillStyle = "#ffd34d";
+    verlauf.forEach((v, i) => { if (v.hz) { const x = 40 + i * (B - 80) / 180, y = H - 100 - mik.hoehe(v.hz) * (H - 160); g.fillRect(x - 2, y - 2, 4, 4); } });
+    g.fillStyle = "#9aa6b8"; g.font = "16px sans-serif"; g.fillText("blau = Lautstärke · gelb = Tonhöhe (im eigenen Bereich)", 40, 30);
+  });
+  /* 8.0.102: OK = einmessen (2 s still, 3 s sprechen) - gilt dann für alle Stimm-Spiele, Vorlesen und Nachsprechen */
+  let misst = false;
+  const m0 = mik.messung || {};
+  hilfe.textContent = "Sprich, sing oder klatsch · OK einmessen · STOP zurück" + (m0.zeit ? ` · eingemessen ${m0.zeit.slice(8, 10)}.${m0.zeit.slice(5, 7)}.` : " · noch nicht eingemessen");
+  return { taste(t) {
+    if ((t !== "Enter" && t !== " ") || misst) return false;
+    misst = true;
+    einmessen(mik, (text, anteil) => { hilfe.textContent = `${text} ${Math.round(anteil * 100)} %`; })
+      .then(() => { ton("sieg"); hilfe.textContent = "✔ Eingemessen – alle Stimm-Spiele hören jetzt genauer hin · STOP zurück"; })
+      .catch((f) => { ton("fehler"); hilfe.textContent = "⚠ " + f.message + " · OK nochmal"; })
+      .finally(() => { misst = false; });
+    return true;
+  }, stopp: () => steuer.stopp() };
+}
+
+const EBENEN = {};
+const FRANZI_EBENE = (n) => EBENEN[n] || (EBENEN[n] = Object.assign(new Image(), { src: `/bilder/franzi/${n}.png` }));
+/** 🤫 Leise-Spiel: Franzi will einschlafen. Je stiller es ist, desto schneller füllt sich der Mond (ohne Mikro: keine Taste drücken). */
+function leiseSpiel(box, inhalt, punkte, hilfe, mik, fertig) {
+  const { B, H, g } = feld(inhalt, 0.45);
+  const ZIEL = 100;
+  const z = { mond: 0, takt: 0, aus: false, stoerung: 0 };
+  hilfe.textContent = mik ? "Pssst … ganz leise sein, bis Franzi schläft · STOP Ende" : "Keine Taste drücken, bis Franzi schläft · STOP Ende";
+  const steuer = takt(1000 / 30, () => {
+    z.takt++;
+    const laut = mik ? mik.lies().laut : 0;
+    if (laut > 0.25) { z.mond = Math.max(0, z.mond - laut * 2.5); z.stoerung = 20; } else z.mond += mik ? 0.12 : 0.18;
+    if (z.stoerung) z.stoerung--;
+    punkte.textContent = z.stoerung ? "😳 Huch, zu laut!" : `🌙 ${Math.round(z.mond)} %`;
+    if (z.mond >= ZIEL && !z.aus) { z.aus = true; setTimeout(() => fertig("😴 Franzi schläft – so leise warst du!", 1), 600); }
+  }, () => {
+    const t = Math.min(1, z.mond / ZIEL);
+    const v = g.createLinearGradient(0, 0, 0, H); v.addColorStop(0, `rgb(${Math.round(70 - 55 * t)},${Math.round(110 - 85 * t)},${Math.round(190 - 120 * t)})`); v.addColorStop(1, "#0b1020");
+    g.fillStyle = v; g.fillRect(0, 0, B, H);
+    for (let i = 0; i < 40 * t; i++) { g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect((i * 97) % B, (i * 53) % (H * 0.6), 2, 2); }
+    g.fillStyle = "#fff6c8"; g.beginPath(); g.arc(B * 0.8, H * 0.25, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * t); g.lineTo(B * 0.8, H * 0.25); g.fill();
+    g.strokeStyle = "rgba(255,246,200,.5)"; g.lineWidth = 3; g.beginPath(); g.arc(B * 0.8, H * 0.25, 46, 0, Math.PI * 2); g.stroke();
+    /* Franzi aus ihren Ebenen: Augen offen → müde → zu, erschrocken bei Lärm */
+    const augen = t >= 1 ? "zu" : z.stoerung ? "gross" : t > 0.6 ? "muede" : "offen", mund = z.stoerung ? "staunen" : t > 0.6 ? "klein" : "laecheln";
+    const fg = H * 0.8, fx = B * 0.35 - fg / 2, fy = H * 0.18 + Math.sin(z.takt / 25) * 3;
+    for (const n of ["arm-rechts-unten-grau", "arm-links-unten-grau", "koerper-grau", "augen-" + augen, "mund-" + mund]) {
+      const b = FRANZI_EBENE(n); if (b.complete && b.naturalWidth) g.drawImage(b, fx, fy, fg, fg);
+    }
+    if (t > 0.6) { g.font = "bold 34px sans-serif"; g.fillStyle = "rgba(255,255,255,.8)"; g.textAlign = "center"; g.fillText("z", B * 0.47, H * 0.3 - (z.takt % 60) / 2); g.fillText("z", B * 0.5, H * 0.22 - ((z.takt + 30) % 60) / 2); }
+  });
+  return { taste(t) { if (!mik && !["Escape", "Backspace"].includes(t)) { z.mond = Math.max(0, z.mond - 15); z.stoerung = 15; } return true; }, stopp: () => steuer.stopp() };
+}
+
+/** 🎵 Ton halten: einen Ton gleichmäßig singen - solange er ruhig bleibt, bläst sich der Ballon auf (5 Ballons). */
+function tonHalten(box, inhalt, punkte, hilfe, mik, fertig) {
+  if (!mik) { inhalt.replaceChildren(el("p", { class: "punkte", text: "🎤 Dieses Spiel braucht das Mikro am Fernseher." })); return { taste: () => false, stopp() {} }; }
+  const { B, H, g } = feld(inhalt, 0.45);
+  const z = { ballon: 0, fertigB: 0, letzter: null, ruhig: 0, platzt: 0, takt: 0, aus: false };
+  hilfe.textContent = "Einen Ton singen und halten (aaaaa …) · STOP Ende";
+  const steuer = takt(1000 / 30, () => {
+    z.takt++;
+    const { hz, laut } = mik.lies();
+    const halbton = hz ? 12 * Math.log2(hz / 440) : null;
+    if (halbton !== null && laut > 0.1 && (z.letzter === null || Math.abs(halbton - z.letzter) < 1.2)) { z.ruhig++; z.ballon += 0.9; z.letzter = z.letzter === null ? halbton : z.letzter * 0.9 + halbton * 0.1; }
+    else { z.ruhig = 0; z.letzter = halbton !== null && laut > 0.1 ? halbton : null; z.ballon = Math.max(0, z.ballon - 0.6); }
+    if (z.ballon >= 100) { z.fertigB++; z.ballon = 0; z.platzt = 20; ton("punkt"); }
+    if (z.platzt) z.platzt--;
+    punkte.textContent = `🎈 ${z.fertigB} / 5` + (hz && laut > 0.1 ? ` · ${tonName(hz)}` : "");
+    if (z.fertigB >= 5 && !z.aus) { z.aus = true; setTimeout(() => fertig("🎉 Fünf Ballons – du kannst Töne halten!", 1), 500); }
+  }, () => {
+    g.fillStyle = "#cfefff"; g.fillRect(0, 0, B, H);
+    g.fillStyle = "#8fd18f"; g.fillRect(0, H * 0.85, B, H * 0.15);
+    for (let i = 0; i < z.fertigB; i++) { g.font = "40px \"FF Emoji\", sans-serif"; g.fillStyle = "#000"; g.fillText("🎈", 40 + i * 50, 50 + Math.sin(z.takt / 15 + i) * 5); }
+    const r = 20 + z.ballon * 1.1, x = B / 2, y = H * 0.55 - z.ballon * 0.6;
+    if (z.platzt) { g.fillStyle = "#ff7a59"; g.font = "bold 50px sans-serif"; g.textAlign = "center"; g.fillText("PLOPP!", x, H / 2); g.textAlign = "left"; return; }
+    g.strokeStyle = "#555"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + r); g.lineTo(x, H * 0.85); g.stroke();
+    g.fillStyle = z.ruhig > 5 ? "#ff5c8a" : "#ff9db8"; g.beginPath(); g.ellipse(x, y, r * 0.85, r, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.4, r * 0.15, r * 0.25, -0.5, 0, Math.PI * 2); g.fill();
+  });
+  return { taste: () => false, stopp: () => steuer.stopp() };
+}
+
+/** 📣 Lauter-Leiser: Ein Zielbereich wandert hoch und runter - die Stimme (Lautstärke) soll darin bleiben (ohne Mikro: ↑ ↓). */
+function lauterLeiser(box, inhalt, punkte, hilfe, mik, fertig) {
+  const { B, H, g } = feld(inhalt, 0.45);
+  const z = { wert: 0, ziel: 0.5, punkte: 0, takt: 0, aus: false, ende: performance.now() + 45000 };
+  hilfe.textContent = (mik ? "Lauter und leiser summen – im grünen Bereich bleiben" : "↑ ↓ den Punkt im grünen Bereich halten") + " · STOP Ende";
+  const steuer = takt(1000 / 30, () => {
+    z.takt++;
+    if (mik) z.wert = z.wert * 0.7 + mik.lies().laut * 0.3; else z.wert = Math.max(0, z.wert - 0.004);
+    z.ziel = 0.5 + Math.sin(z.takt / 70) * 0.32 + Math.sin(z.takt / 23) * 0.06;
+    if (Math.abs(z.wert - z.ziel) < 0.12) z.punkte++;
+    const rest = Math.max(0, Math.ceil((z.ende - performance.now()) / 1000));
+    punkte.textContent = `⭐ ${Math.floor(z.punkte / 30)} · ${rest} s`;
+    if (!rest && !z.aus) { z.aus = true; const p = Math.floor(z.punkte / 30); fertig(`📣 ${p} Sekunden im grünen Bereich!`, p >= 20 ? 1 : 0); }
+  }, () => {
+    g.fillStyle = "#16203a"; g.fillRect(0, 0, B, H);
+    const yz = H - 20 - z.ziel * (H - 40), hz = 0.24 * (H - 40);
+    g.fillStyle = "rgba(95,211,138,.35)"; g.fillRect(B * 0.3, yz - hz / 2, B * 0.4, hz);
+    const yw = H - 20 - Math.min(1, z.wert) * (H - 40);
+    g.fillStyle = Math.abs(z.wert - z.ziel) < 0.12 ? "#5fd38a" : "#ffd34d";
+    g.beginPath(); g.arc(B / 2, yw, 22, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#9aa6b8"; g.font = "16px sans-serif"; g.fillText("laut", 20, 30); g.fillText("leise", 20, H - 16);
+  });
+  return { taste(t) { if (!mik && (t === "ArrowUp" || t === "ArrowDown")) { z.wert = Math.max(0, Math.min(1, z.wert + (t === "ArrowUp" ? 0.08 : -0.08))); return true; } return t !== "Escape" && t !== "Backspace"; },
+           stopp: () => steuer.stopp() };
+}
+
 export default {
   symbol: "🎤",
   oeffne(box, api) {
@@ -443,24 +477,54 @@ export default {
     const losgelassen = (e) => spiel?.taste(e.key, true);
     window.addEventListener("keyup", losgelassen);
 
+    /* 8.0.55: Menü als große Karten (Symbol, Name, was man tut) im Raster; ← → ↑ ↓ wählen, OK startet */
+    const SPIELE = [
+      ["🐦", "Möwenflug", "Hoch singen = hoch fliegen", moewenflug], ["😴", "Pst – Franzi schläft", "Ganz leise zudecken", pst],
+      ["👏", "Klatsch-Läufer", "Klatschen = springen", klatschLaeufer], ["🎈", "Ton-Kanone", "Den richtigen Ton treffen", tonKanone],
+      ["🤫", "Leise-Spiel", "Wer bleibt am längsten still?", leiseSpiel], ["🎵", "Ton halten", "Einen Ton lange singen", tonHalten],
+      ["📣", "Lauter-Leiser", "Laut und leise wie verlangt", lauterLeiser], ["🥁", "Klatsch-Trommel", "Im Takt klatschen", klatschTrommel],
+      ["🌼", "Pusteblume", "Pusten, bis alles fliegt", pusteblume], ["🦇", "Echo-Höhle", "Rufen – die Höhle antwortet", echoHoehle],
+      ["🚀", "Franzi-Rakete", "Laut = hoch, Sterne sammeln", franziRakete], ["🐮", "Tier-Stimmen", "Mach die Tiere nach", tierQuiz],
+      ["🎚️", "Mikro testen", "Hört mich das Mikro?", mikroTest]];   /* 8.0.124: drei neue Mikro-Spiele */
+    const SPALTEN = 4;
+    let wahl = 0;
     function menueZeigen(text = "Welches Spiel?") {
-      spiel?.stopp(); spiel = null;
-      hilfe.textContent = "← → wählen · OK starten · STOP zurück";
+      spiel?.stopp(); spiel = null; pegelAus();
+      hilfe.textContent = "← → ↑ ↓ wählen · OK starten · STOP zurück";
       punkte.textContent = "";
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text }),
-        el("p", { class: "leise", text: mik ? "🎤 Mikro bereit – es hört nur zu, nichts wird aufgenommen." : "Ohne Mikro: mit den Pfeilen spielen." }));
-      inhalt.replaceChildren(spalte);
-      auswahl = menue(spalte, [
-        { text: "🐦 Möwenflug", aktion: () => starte(moewenflug) },
-        { text: "🐉 Pst – der Drache schläft", aktion: () => starte(drache) },
-        { text: "👏 Klatsch-Läufer", aktion: () => starte(klatschLaeufer) },
-        { text: "🎈 Ton-Kanone", aktion: () => starte(tonKanone) },
-      ]);
+      const karten = SPIELE.map(([sym, name, was], i) => el("div", { class: "sp-karte" + (i === wahl ? " gewaehlt" : "") },
+        el("span", { class: "sp-symbol", text: sym }), el("b", { text: name }), el("small", { text: was })));
+      inhalt.replaceChildren(el("div", { class: "sp-menue" },
+        el("p", { class: "punkte", text }),
+        el("p", { class: "sp-mikro" + (mik ? " an" : ""), text: mik ? "🎤 Mikro bereit – es hört nur zu, nichts wird aufgenommen." : "Ohne Mikro – du spielst mit den Pfeiltasten." }),
+        el("div", { class: "sp-raster" }, ...karten)));
+      auswahl = { taste(t) {
+        const n = SPIELE.length;
+        if (t === "ArrowLeft" || t === "ArrowRight") wahl = (wahl + (t === "ArrowLeft" ? n - 1 : 1)) % n;
+        else if (t === "ArrowUp" || t === "ArrowDown") wahl = (wahl + (t === "ArrowUp" ? n - SPALTEN : SPALTEN)) % n;
+        else if (t === "Enter" || t === " ") { starte(SPIELE[wahl][3]); return true; }
+        else return true;
+        ton("bewegen");
+        karten.forEach((k, i) => k.classList.toggle("gewaehlt", i === wahl));
+        return true;
+      } };
     }
+    /* 8.0.55: Pegel-Anzeige am Rand, solange ein Spiel läuft - das Kind sieht, ob das Mikro es hört */
+    const pegelBalken = el("div", { class: "sp-pegel", hidden: true }, el("i"), el("span", { text: "🎤" }));
+    box.append(pegelBalken);
+    function pegelAus() { pegelBalken.hidden = true; }
+    const mitPegel = (m) => m && { ...m, lies() {
+      const r = m.lies();
+      pegelBalken.firstChild.style.height = `${Math.round(Math.min(1, r.laut) * 100)}%`;
+      pegelBalken.classList.toggle("laut", r.laut > 0.5);
+      return r;
+    } };
     function starte(art) {
       auswahl = null;
-      spiel = art(box, inhalt, punkte, hilfe, mik, (text, wert) => {
-        spiel?.stopp(); spiel = null;
+      box.classList.add("stimm-laeuft");
+      pegelBalken.hidden = !mik;
+      spiel = art(box, inhalt, punkte, hilfe, mitPegel(mik), (text, wert) => {
+        spiel?.stopp(); spiel = null; pegelAus(); box.classList.remove("stimm-laeuft");
         if (wert) { ton("sieg"); konfetti(box); }
         setTimeout(() => menueZeigen(text + " Nochmal?"), 400);
       });
@@ -471,7 +535,7 @@ export default {
     return {
       taste(t) {
         if (t === "Escape" || t === "Backspace") {
-          if (spiel) { menueZeigen(); return true; }
+          if (spiel) { box.classList.remove("stimm-laeuft"); menueZeigen(); return true; }
           return false;
         }
         if (spiel) return spiel.taste(t, false);

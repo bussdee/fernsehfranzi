@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz und Lizenzen – FernsehFranzi</title>
+<style>
+  :root { --text: #1e2533; --leise: #5b6475; --flaeche: #ffffff; --grund: #f2f4f8; --akzent: #2f6db5; }
+  @media (prefers-color-scheme: dark) { :root { --text: #e8edf7; --leise: #9aa6b8; --flaeche: #1b2232; --grund: #0f1420; --akzent: #8bb4ff; } }
+  body { margin: 0; background: var(--grund); color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; } h2 { font-size: 20px; margin: 28px 0 8px; }
+  section { background: var(--flaeche); border-radius: 14px; padding: 14px 18px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; } td, th { text-align: left; padding: 6px 4px; border-top: 1px solid rgba(128,128,128,.25); vertical-align: top; }
+  .leise { color: var(--leise); } a { color: var(--akzent); }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/eltern.html">‹ Zurück zum Elternbereich</a></p>
+<h1>Datenschutz und Lizenzen</h1>
+<p class="leise">FernsehFranzi ist ein Kinderfernseher für zu Hause. Diese Seite erklärt, welche Daten wo liegen und was das Gerät nach außen schickt.</p>
+
+<h2>Wo die Daten liegen</h2>
+<section>
+  <p>Alles bleibt <b>auf dem Fernseh-Pi in eurem Haushalt</b> (Ordner <code>fernsehfranzi-daten</code>): Einstellungen, Zeitkonto, Franzi, Mein Tag, Sterne,
+  Lernstand, Nachrichtenverlauf (30 Tage) und empfangene Fotos/Sprachnachrichten (7 Tage). Es gibt kein Konto bei uns, keine Cloud, keine Werbung,
+  keine Analyse und kein Tracking.</p>
+  <p>Die Eltern-PIN wird nur als gesalzener Hash gespeichert. Die Eltern-Seite ist nur im Heimnetz erreichbar.</p>
+  <p>Das <b>Mikrofon</b> hört nur zu, solange ein Stimm-Spiel, das Vorlesen oder eine Sprachnachricht offen ist – ausgewertet wird am Gerät.
+  Aufgenommen und verschickt wird nur eine Sprachnachricht, die das Kind selbst sendet. Eine Kamera gibt es nicht.</p>
+</section>
+
+<h2>Was nach außen geht (nur, wenn ihr es einschaltet)</h2>
+<section>
+<table>
+  <tr><th>Dienst</th><th>wofür</th><th>was übertragen wird</th></tr>
+  <tr><td>Telegram</td><td>Nachrichten mit Familie und freigegebenen Freunden, Meldungen an die Eltern</td><td>die Nachrichten selbst, an die freigegebenen Kontakte</td></tr>
+  <tr><td>Open-Meteo</td><td>Wetter</td><td>der eingetragene Ort (Koordinaten)</td></tr>
+  <tr><td>TMDB, MusicBrainz</td><td>Cover und Beschreibungen – nur auf Knopfdruck</td><td>Film- und Albumtitel</td></tr>
+  <tr><td>Familienfabrik, Klassenkiste</td><td>Geschichten, Rätsel, Schule</td><td>nur Abrufe; bei der Klassenkiste die eigene Anmeldung</td></tr>
+  <tr><td>Eingetragene Seiten</td><td>Apps, Internet am Fernseher, Kinder-News</td><td>das, was die jeweilige Seite beim Aufruf erhält</td></tr>
+  <tr><td>GitHub</td><td>Prüfen, ob es eine neue Version gibt</td><td>nur die Abfrage der neuesten Versionsnummer</td></tr>
+</table>
+<p class="leise">Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</p>
+</section>
+
+<h2>Lizenz von FernsehFranzi</h2>
+<section>
+  <p>© 2026 Sebastian Blunk. FernsehFranzi (Programm und eigene Zeichnungen, z. B. Franzi, Themes, Räume) darf <b>nur privat</b> im eigenen
+  Haushalt genutzt werden. Weitergabe, Veröffentlichung, Verkauf und gewerbliche Nutzung sind nicht erlaubt. Einzelheiten stehen in der Datei
+  <code>LICENSE</code>. Frühere Versionen bis 8.0.0 wurden unter der MIT-Lizenz veröffentlicht; für sie gilt diese weiter.</p>
+</section>
+
+<h2>Fremde Bestandteile</h2>
+<section>
+  <ul>
+    <li><b>Fluent Emoji</b> (3D-Bilder) – © Microsoft, MIT-Lizenz (<code>web/icons/LIZENZ-fluentui-emoji.txt</code>)</li>
+    <li><b>Noto Color Emoji</b> (Emoji-Schrift) – © Google, SIL Open Font License 1.1 (<code>web/fonts/LIZENZ-Noto-Color-Emoji.txt</code>)</li>
+    <li>Die Grafiken von „Franzi hüpft“ sind selbst gezeichnet. Eigene Bilder laden die Eltern hoch; sie bleiben auf dem Gerät.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

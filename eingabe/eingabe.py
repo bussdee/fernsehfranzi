@@ -12,7 +12,10 @@ Modi (aus GET /api/status des Servers):
 
 Immer:
   EXIT (auf Webseiten schon kurz), EXIT lang (>= 1,5 s) oder Guide-Taste -> Zur Startseite
-  BLAU oder Back+Start lang              -> Elternbereich
+  BLAU                                   -> 8.0.18: Bild vom Fernseher (das Kind kann es im Messenger verschicken)
+  GELB, dann BLAU (innerhalb 3 s) oder Back+Start lang -> Elternbereich (das „lauter“ von GELB wird zurückgenommen)
+  8.0.33: ↑ ↓ ↑ ↓ ← → ← → (innerhalb 5 s)  -> Elternbereich (Ausweg, falls die Farbtasten am Fernseher nicht gehen;
+                                            die Pfeile navigieren dabei ganz normal weiter)
   ROT / GRÜN                             -> Ton Fernseher / Klinke (im Farben-Echo: Farbtasten F9/F10)
   GELB, dann ↑ ↓ (4 s lang)              -> Lautstärke lauter/leiser (seit 3.2.1; die TV-Tasten regeln nur den Fernseher)
   Controller: Back halten + ↑ ↓          -> Lautstärke
@@ -63,6 +66,8 @@ CEC_TASTEN = {
     0x44: "PLAY", 0x45: "ESC", 0x46: "P", 0x48: "REWIND", 0x49: "FASTFORWARD",
 }
 CEC_EXIT, CEC_BLAU, CEC_ROT, CEC_GRUEN, CEC_GELB = 0x0D, 0x71, 0x72, 0x73, 0x74
+ELTERN_FOLGE = (0x01, 0x02, 0x01, 0x02, 0x03, 0x04, 0x03, 0x04)   # 8.0.33: ↑ ↓ ↑ ↓ ← → ← → = Elternbereich
+ELTERN_FOLGE_S = 5
 
 
 class Logik:
@@ -77,8 +82,10 @@ class Logik:
         self.status = {"running": False, "aktuell": None}
         self.cec_nr = None            # zuletzt gesehener CEC-Befehl des Servers
         self.lautstaerke_bis = 0.0    # GELB gedrückt: so lange regeln ↑ ↓ die Lautstärke
+        self.gelb_seit = 0.0          # 8.0.18: GELB gedrückt (für GELB + BLAU = Elternbereich)
         self.exit_seit = None
         self.exit_lang_erledigt = False
+        self.pfeile = []              # 8.0.33: letzte Pfeiltasten mit Zeit (für die Eltern-Tastenfolge)
 
     # ---------------- Lage
     def retro(self):
@@ -97,7 +104,12 @@ class Logik:
             return self.aus(("server", "/api/frage", {}))                    # 6.8.6: gesperrte Seite -> Eltern fragen
         if code in (CEC_ROT, CEC_GRUEN, CEC_GELB, CEC_BLAU) and self.im_echo():
             return self.aus(("taste", {CEC_ROT: "F9", CEC_GRUEN: "F10", CEC_GELB: "F11", CEC_BLAU: "F12"}[code]))
+        if code == CEC_BLAU and self.gelb_seit and self.uhr() - self.gelb_seit <= 3:      # 8.0.18: GELB + BLAU = Eltern
+            self.gelb_seit, self.lautstaerke_bis = 0.0, 0.0
+            self.aus(("server", "/api/lautstaerke", {"richtung": "leiser"}))            # das „lauter“ von GELB zurück
+            return self.aus(("server", "/api/zurueck", {"eltern": True}))
         if code == CEC_GELB:
+            self.gelb_seit = self.uhr()
             self.lautstaerke_bis = self.uhr() + 4
             return self.aus(("server", "/api/lautstaerke", {"richtung": "lauter"}))   # GELB allein: einmal lauter
         if self.lautstaerke_bis > self.uhr() and code in (0x01, 0x02):
@@ -109,12 +121,26 @@ class Logik:
         if code == CEC_GRUEN:
             return self.aus(("server", "/api/audio", {"ziel": "klinke"}))
         if code == CEC_BLAU:
-            return self.aus(("server", "/api/zurueck", {"eltern": True}))
+            if self.retro():
+                return self.aus(("server", "/api/zurueck", {"eltern": True}))          # im Retro-Spiel gibt es kein Foto
+            return self.aus(("server", "/api/kind-foto", {}))
         name = CEC_TASTEN.get(code)
         if name:
             self.aus(("halte", name))
+            self._pfeil_folge(code)
         else:
             log.info("Unbekannte CEC-Taste 0x%02x", code)
+
+    def _pfeil_folge(self, code):
+        """8.0.33: ↑ ↓ ↑ ↓ ← → ← → innerhalb von 5 s öffnet den Elternbereich (PIN) - die Pfeile wirken trotzdem normal."""
+        if code not in (0x01, 0x02, 0x03, 0x04):
+            self.pfeile = []
+            return
+        jetzt = self.uhr()
+        self.pfeile = [(c, z) for c, z in self.pfeile if jetzt - z <= ELTERN_FOLGE_S][-(len(ELTERN_FOLGE) - 1):] + [(code, jetzt)]
+        if tuple(c for c, _ in self.pfeile) == ELTERN_FOLGE:
+            self.pfeile = []
+            self.aus(("server", "/api/zurueck", {"eltern": True}))
 
     def cec_los(self):
         if self.exit_seit is not None:
@@ -154,7 +180,7 @@ class Logik:
             if self.status.get("retroarch"):
                 return self.aus(("retroarch_beenden",))
             return self.zur_startseite()
-        if aktuell in (None, "") or str(aktuell).startswith("spiel-"):
+        if aktuell in (None, "") or (str(aktuell).startswith("spiel-") and self.status.get("aktuell_typ") != "web"):   # 8.0.52
             return self.aus(("taste", "ESC"))          # Startseite/Spielzimmer: Spiel schließen
         return self.zur_startseite()                   # Webseite, Desktop-App: zurück zum Launcher
 
@@ -251,7 +277,7 @@ class Ausgabe:
                 for name in EMULATOREN:
                     subprocess.run(["pkill", "-x", name], check=False)
             elif art == "cec" and aktion[1] == "an" and self.cec_client and self.cec_client.stdin:
-                log.info("CEC: Fernseher an (Wecker).")
+                log.info("CEC: Fernseher an (Wecker/Routine).")
                 threading.Thread(target=self._an_und_lernen, daemon=True).start()
             elif art == "cec" and aktion[1] == "test" and self.cec_client and self.cec_client.stdin:
                 threading.Thread(target=self._cec_test, daemon=True).start()
@@ -295,6 +321,14 @@ class Ausgabe:
             if vorher and "standby" in vorher:
                 time.sleep(CEC_WARTEN_S)
                 nachher = self._strom_fragen()
+                # 8.0.6: Manche Fernseher überhören das erste „an“ im Tiefschlaf - bis zu dreimal nachfassen
+                for versuch in range(3):
+                    if nachher == "on":
+                        break
+                    log.info("CEC: Fernseher noch nicht an (%s) - Versuch %d.", nachher, versuch + 2)
+                    self._an()
+                    time.sleep(CEC_WARTEN_S)
+                    nachher = self._strom_fragen()
                 self.server("/api/geraet/cec-test", {"aus": True, "an": nachher == "on"})
         finally:
             self.cec_pruefung = False
@@ -534,15 +568,30 @@ def tastatur_schleife(logik, ausgabe):
 EMULATOREN = ("retroarch", "amiberry")
 
 
-def emulator_laeuft(lauf=subprocess.run):
-    return any(lauf(["pgrep", "-x", name], capture_output=True).returncode == 0 for name in EMULATOREN)
+def emulator_laeuft(lauf=None, proc="/proc"):
+    """8.0.80: ohne pgrep - die Prozessnamen direkt aus /proc lesen (vorher zwei pgrep je Sekunde)."""
+    if lauf is not None:                       # Tests mit Attrappe wie früher
+        return any(lauf(["pgrep", "-x", name], capture_output=True).returncode == 0 for name in EMULATOREN)
+    try:
+        nummern = [n for n in os.listdir(proc) if n.isdigit()]
+    except OSError:
+        return False
+    for nr in nummern:
+        try:
+            with open(os.path.join(proc, nr, "comm")) as f:
+                if f.read().strip() in EMULATOREN:
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def status_schleife(logik, ausgabe):
     while True:
         status = ausgabe.server("/api/status", methode="GET")
         if status:
-            status["retroarch"] = emulator_laeuft()
+            # 8.0.80: ein Emulator kann nur laufen, wenn RetroPie läuft - sonst gar nicht erst nachsehen
+            status["retroarch"] = emulator_laeuft() if status.get("running") else False
             logik.neuer_status(status)
         for _ in range(10):
             logik.takt()

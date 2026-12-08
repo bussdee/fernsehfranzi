@@ -14,6 +14,21 @@ from fernsehfranzi import franzi  # noqa: E402
 from test_hoerbuch import starte_attrappe  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 
+# 8.0.37: Die Geschichte des Tages öffnet sich als Karte und fängt Tasten ab - diese älteren Tests prüfen anderes.
+from unittest import mock as _mock  # noqa: E402
+from fernsehfranzi import franzi as _franzi_8037  # noqa: E402
+from testport import PORT, URL  # noqa: E402
+_OHNE_GESCHICHTE = _mock.patch.object(_franzi_8037, "geschichte_heute", lambda z, jetzt: False)
+
+
+def setUpModule():
+    _OHNE_GESCHICHTE.start()
+
+
+def tearDownModule():
+    _OHNE_GESCHICHTE.stop()
+
+
 TAG = datetime(2026, 11, 28, 15)
 
 
@@ -36,8 +51,8 @@ class Zimmer(unittest.TestCase):
             self.skipTest("kein Playwright")
         from fernsehfranzi import web
         from test_spiele_wie_am_geraet import port_frei
-        if not port_frei(8765):
-            self.skipTest("Port 8765 belegt")
+        if not port_frei(PORT):
+            self.skipTest("Port %d belegt" % PORT)
         att, link = starte_attrappe()
         self.addCleanup(att.shutdown)
         ordner = tempfile.mkdtemp(prefix="ff-6950-")
@@ -47,7 +62,7 @@ class Zimmer(unittest.TestCase):
         hub.einstellungen_aendern({"archiv": {"musik": {"ordner": link, "freigaben": {"Bibi Blocksberg": {}}}}})
         hub.franzi_stand(besuch=True)
         hub.franzi_zustand["besitz"].append("spielzeug-musikbox")
-        srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
@@ -56,7 +71,7 @@ class Zimmer(unittest.TestCase):
             s = b.new_page(viewport={"width": 1280, "height": 720})
             fehler = []
             s.on("pageerror", lambda e: fehler.append(str(e)))
-            s.goto("http://127.0.0.1:8765/#spiel-franzi")
+            s.goto(URL + "/#spiel-franzi")
             s.wait_for_selector(".fz-raum")
             s.wait_for_timeout(700)
             for _ in range(12):                                            # 6.9.63: danach kommt noch „Etwas anfassen“

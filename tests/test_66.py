@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web, wecker  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -43,13 +44,13 @@ class Szene(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class AmFernseher(unittest.TestCase):
     def test_szenen_zeigen(self):
         ordner = tempfile.mkdtemp(prefix="ff-66w-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(FRUEH))
-        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -60,19 +61,20 @@ class AmFernseher(unittest.TestCase):
             seite.on("pageerror", lambda e: fehler.append(str(e)))
             seite.add_init_script("""window.__klaenge = 0; const A = window.AudioContext;
                 window.AudioContext = class extends A { constructor(...a) { super(...a); window.__klaenge++; } };""")
-            seite.goto("http://127.0.0.1:8765/")                         # erst die Startseite, dann je Szene zählen, wie viele Klang-Kontexte dazukommen
+            seite.goto(URL + "/")                         # erst die Startseite, dann je Szene zählen, wie viele Klang-Kontexte dazukommen
             seite.wait_for_selector(".kachel")
             seite.wait_for_timeout(2500)
-            for szene, merkmal in (("ostsee", ".sa-meer"), ("wald", ".sa-h1"), ("huegel", ".sa-h1")):
+            for szene in ("ostsee", "wald", "huegel"):                   # 8.0.30: gezeichnete Szene als Bild + dunkler Schleier
                 grund = seite.evaluate("window.__klaenge")
-                seite.goto("http://127.0.0.1:8765/#sonne-1-" + szene)
-                seite.wait_for_selector(".overlay.sonne.szene-%s %s" % (szene, merkmal))
+                seite.goto(URL + "/#sonne-1-" + szene)
+                seite.wait_for_selector(".overlay.sonne.szene-%s .sa-dunkel" % szene)
+                self.assertIn("/bilder/themes/%s.jpg" % szene, seite.evaluate("getComputedStyle(document.querySelector('.overlay.sonne')).backgroundImage"))
                 seite.wait_for_timeout(2500)
                 if szene == "ostsee":
                     seite.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "66-ostsee.png"))
                 klaenge = seite.evaluate("window.__klaenge") - grund
-                self.assertEqual(klaenge >= 1, szene != "huegel", szene + ": Geräusche nur bei Ostsee und Wald")
-            seite.goto("http://127.0.0.1:8765/#sonne-1")                 # alte Adresse (vor 6.6) geht weiter
+                self.assertGreaterEqual(klaenge, 1, szene + ": 8.0.30 – jede Szene hat Geräusche (Hügel: Wind und Lerche)")
+            seite.goto(URL + "/#sonne-1")                 # alte Adresse (vor 6.6) geht weiter
             seite.wait_for_selector(".overlay.sonne.szene-huegel")
             self.assertEqual(fehler, [])
             browser.close()

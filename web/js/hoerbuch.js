@@ -67,7 +67,8 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
   };
   /* 6.1: Schlaf-Zeit vorbei - geht der Fernseher in den Standby, hält auch der Sternenhimmel an (der Pi spart Strom);
      bleibt er wegen des Weckers an, läuft der Nachthimmel weiter */
-  const schlafEnde = () => api.sende("/api/hoerbuch/schlaf-ende", {}).then((a) => {
+  /* 8.0.3: Grund mitschicken - das Protokoll zeigt dann, warum der Fernseher ausging */
+  const schlafEnde = (grund = "zeit") => api.sende("/api/hoerbuch/schlaf-ende", { grund }).then((a) => {
     if (a?.standby && himmelStopp) { himmelStopp(); himmelStopp = null; }
   }).catch(() => {});
   const wahlBox = el("div", { class: "hb-wahl", hidden: true });
@@ -175,6 +176,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
   /* ---------------------------------------------------------------- Wiedergabe */
   function spiele(titel, nr, ordner, ab) {
     z.wiedergabe = titel; z.nr = nr; z.ordner = ordner;
+    if (!z.startZeit || nr === 0) z.startZeit = Date.now();
     const t = titel[nr];
     audio.src = `/api/hoerbuch/datei?app=${encodeURIComponent(app.id)}&pfad=${encodeURIComponent(t.pfad)}`;
     audio.volume = 1;
@@ -228,7 +230,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
       if (rest <= 0) {
         z.gestartet = true;                                /* nichts mehr automatisch */
         dunkel(true);
-        schlafEnde();
+        schlafEnde("niemand-gewaehlt");
       }
     }
   }
@@ -242,10 +244,13 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     else {
       /* 6.1: Zu Ende, während das Kind einschläft (Bild dunkel oder Schlaf-Zeit läuft): wie das Ende der Schlaf-Zeit -
          der Fernseher geht aus (der Server lässt ihn an, wenn der Wecker ihn sonst nicht wecken könnte) */
-      const imSchlaf = !schwarz.hidden || Boolean(z.schlafEnde);
+      /* 8.0.3: Nur ein echtes Ende im Einschlafen schaltet aus. Endet ein Titel gleich nach dem Start (kaputte/leere Datei,
+         nichts geladen), bleibt der Fernseher an - vorher ging er dann nach Sekunden aus. */
+      const gespielt = (Date.now() - (z.startZeit || 0)) / 1000;
+      const imSchlaf = (!schwarz.hidden || Boolean(z.schlafEnde)) && gespielt > 60;
       z.schlafEnde = 0; merke(true);
-      if (imSchlaf) { dunkel(true); schlafEnde(); }
-      else api.hinweis("Das Hörbuch ist zu Ende.");
+      if (imSchlaf) { dunkel(true); schlafEnde("ende"); }
+      else { dunkel(false); api.hinweis(gespielt <= 60 ? "Dieses Hörbuch lässt sich gerade nicht abspielen – such dir ein anderes aus." : "Das Hörbuch ist zu Ende."); }
     }
   });
   audio.addEventListener("error", () => { if (audio.src) api.hinweis("Diese Datei lässt sich nicht abspielen."); });

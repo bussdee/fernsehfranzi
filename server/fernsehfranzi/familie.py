@@ -42,7 +42,9 @@ VORGABE = {
 }
 WARN_MIN = (10, 5, 1)
 ERINNERUNG_WANN = ("immer", "schule", "ferien")
-WIEDERHOLEN_S = 5 * 60          # unbestätigte Erinnerungen/Nachrichten (Entscheidung 8.4: alle 5 min, ohne Ende)
+WIEDERHOLEN_S = 5 * 60          # unbestätigte Erinnerungen/Nachrichten (Entscheidung 8.4: alle 5 min)
+WIEDERHOLEN_MAX = 6             # 8.0.89: höchstens 6-mal (eine halbe Stunde) - vorher ohne Ende, am Gerät den ganzen Tag;
+                                # danach bleibt sie still unter 🔔 stehen, bis sie jemand mit OK bestätigt
 MELDUNGEN_MAX = 30
 CHECK_FRIST_S = 90
 CHECK_TASTEN = {"LEFT": "←", "RIGHT": "→", "UP": "↑", "DOWN": "↓"}
@@ -72,6 +74,8 @@ STICKER = [
     ("uhr", "Uhr-Profi", "🕰️", "10 Uhrzeiten richtig gelesen"),
     ("englisch", "English Star", "🇬🇧", "20 englische Wörter richtig"),
 ]
+from .motivation import STICKER as _LERN_STICKER  # noqa: E402  (8.0.65: Lern-Sticker)
+STICKER = STICKER + [s for s in _LERN_STICKER if s[0] not in {x[0] for x in STICKER}]
 STICKER_IDS = {s[0] for s in STICKER}
 # Erfolge, die die Spiele melden: id -> (Schwelle, Sticker-id)
 ERFOLGE = {
@@ -167,12 +171,14 @@ class Familie:
 
     # ------------------------------------------------------------ Nachricht ans TV
     def nachricht(self, text, quelle="Nachricht von Mama oder Papa", bleibt=False, chat=None, symbol=None, medium=None,
-                  klang=None):
+                  klang=None, wecken=False):
         """bleibt=True (Eltern-Nachricht, Erinnerung): steht, bis sie am Fernseher mit OK bestätigt wird, und kommt
         alle 5 Minuten wieder. Sonst ein kurzer Hinweis."""
         text = str(text or "").strip()[:140]
         if not text:
             raise ValueError("Die Nachricht ist leer.")
+        if wecken and getattr(self.hub, "schlafen", False) and not self.hub.still():   # 8.0.63: Standby - erst den Fernseher an
+            self.hub.fernseher_an()
         # ohne Emojis: Plex-Seiten und RetroArch haben auf dem Gerät keine Emoji-Schrift
         voll = "%s: %s" % (quelle, text) if quelle else text
         if bleibt:
@@ -235,9 +241,15 @@ class Familie:
             return
         self._wiederholt = self.hub.monoton()
         offen = self.offene_meldungen()
-        if not offen or self.hub.still():
+        # 8.0.89: nicht, solange der Fernseher schläft (Standby) - beim Aufwachen stehen die Meldungen ohnehin da
+        if not offen or self.hub.still() or getattr(self.hub, "schlafen", False):
             return
-        m = offen[-1]
+        noch = [m for m in offen if int(m.get("wiederholt") or 0) < WIEDERHOLEN_MAX]
+        if not noch:
+            return
+        m = noch[-1]
+        with self.hub.lock:
+            m["wiederholt"] = int(m.get("wiederholt") or 0) + 1
         self._zeigen(("%s: %s" % (m["quelle"], m["text"]) if m["quelle"] else m["text"]) +
                      (" (+%d weitere)" % (len(offen) - 1) if len(offen) > 1 else ""), m.get("klang"))
 
@@ -274,7 +286,7 @@ class Familie:
             zeit = datetime.combine(jetzt.date(), _uhr(er["zeit"]))
             if zeit <= jetzt < zeit + timedelta(minutes=2) and \
                     self._einmal("erinnerung:%s:%s:%s" % (heute, er["zeit"], er["text"])):
-                self.nachricht(er["text"], quelle="Erinnerung", bleibt=True, klang=er.get("klang"))
+                self.nachricht(er["text"], quelle="Erinnerung", bleibt=True, klang=er.get("klang"), wecken=True)
 
     def zeitende(self):
         """Vom Hub, wenn das Tagesbudget aufgebraucht ist (nach dem Speichern und Zurück)."""
@@ -289,6 +301,8 @@ class Familie:
                 self.pause_bis = None
                 self.hub.melde("Pause geschafft – weiter geht's!")
                 self.erfolg("pause", 1)
+                if hasattr(self.hub, "franzi_erlebnis"):
+                    self.hub.franzi_erlebnis("pause")             # 8.0.27: Franzi hat mitgehampelt
             return
         # 4.6: je Angebot einstellbar („bewegung“); ohne Angabe gilt sie für alles, was Zeit kostet
         zaehlt = bool(app) and bool(app.get("bewegung", zeitkonto.zaehlt(app)))
@@ -386,7 +400,7 @@ class Familie:
         neu = verdient - self.zustand["lern_bonus_min"]
         if neu > 0:
             self.zustand["lern_bonus_min"] = verdient
-            self.hub.bonus_minuten(neu, "Super gelernt! +%d Minuten Spielzeit." % neu)
+            self.hub.bonus_minuten(neu, "Super gelernt! +%d Minuten Spielzeit." % neu, "📚 Lernbonus")
 
     def _lernen(self, e, jetzt, app, sekunden, aktiv):
         heute = jetzt.date().isoformat()

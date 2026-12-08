@@ -6,10 +6,14 @@
  * Tasten: Pfeile wählen · OK · PLAY/PAUSE · ⏩/⏭ nächster Titel · ⏪/⏮ vorheriger · STOP zurück/schließen.
  * Der Server liefert nur Freigegebenes (archiv.py); gemerkt werden Stand (Weiterhören) und Lieblingslieder.
  */
-import { el, franziEcke } from "./gemeinsam.js";
+import { el, franziEcke, sichtbarMachen } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
 
 const ohneEndung = (n) => String(n).replace(/\.[^.]+$/, "");
+/* 8.0.13/8.0.17: Pfade aus der 2., 3. … Quelle beginnen mit "@2/" - für Anzeige und Album weglassen */
+const ohneQuelle = (p) => String(p).replace(/^@\d\//, "");
+const alsTitel = (p) => ({ pfad: p, name: ohneEndung(p.split("/").pop()), album: ohneQuelle(p).includes("/") ? ohneQuelle(p).split("/")[0] : "Einzelne Lieder",
+                           albumPfad: p.includes("/") ? p.split("/").slice(0, -1).join("/") : "" });
 const zeit = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const ABSPIELEN = new Set(["MediaPlay", "MediaPlayPause"]);
 const ANHALTEN = new Set(["MediaPause"]);
@@ -27,6 +31,16 @@ export function musikQuelle(api, appId = "archiv-musik") {
     async titel(pfad) {
       const d = await api.hole(`/api/hoerbuch/liste?${q(pfad)}`);
       return d.titel.map((t) => ({ pfad: t.pfad, name: ohneEndung(t.name), album: pfad.split("/").pop() || "Einzelne Lieder", albumPfad: pfad }));
+    },
+    /** 8.0.6: alle Lieder unter einem Ordner (Künstler → Alben → Lieder), höchstens `max` - für „Alle Lieder“/Zufall */
+    async titelTief(pfad, max = 400, tiefe = 3) {
+      const d = await api.hole(`/api/hoerbuch/liste?${q(pfad)}`);
+      const aus = d.titel.map((t) => ({ pfad: t.pfad, name: ohneEndung(t.name), album: pfad.split("/").pop() || "Einzelne Lieder", albumPfad: pfad }));
+      if (tiefe > 0) for (const o of d.ordner) {
+        if (aus.length >= max) break;
+        aus.push(...(await this.titelTief(o.pfad, max - aus.length, tiefe - 1)));
+      }
+      return aus.slice(0, max);
     },
   };
 }
@@ -103,14 +117,17 @@ export function oeffneMusik(box, api, app) {
   box.append(franziEcke("jubel", { tanzt: true }));                  /* 6.9.62: Franzi hört mit (tanzt, wenn Musik läuft) */
   box.append(kopf, flaeche, leiste);
 
-  const z = { ansicht: "start", alben: [], einzeln: [], stand: null, favoriten: [], album: null, titel: [], zeile: 0, spalte: 0, reihen: [] };
+  const z = { ansicht: "start", alben: [], einzeln: [], stand: null, favoriten: [], listen: [], album: null, titel: [], zeile: 0, spalte: 0, reihen: [], wahl: null };
   const spieler = musikSpieler(api, quelle, () => zeigeLeiste());
 
   /* ---------------------------------------------------------------- Laden */
   async function ladeStart() {
     flaeche.replaceChildren(el("div", { class: "leise", text: "Einen Moment …" }));
     try {
-      const [d, f] = await Promise.all([quelle.liste(""), api.hole(`/api/hoerbuch/favoriten?app=${encodeURIComponent(app.id)}`).catch(() => ({ favoriten: [] }))]);
+      const [d, f, pl] = await Promise.all([quelle.liste(""), api.hole(`/api/hoerbuch/favoriten?app=${encodeURIComponent(app.id)}`).catch(() => ({ favoriten: [] })),
+                                            api.hole(`/api/hoerbuch/playlisten?app=${encodeURIComponent(app.id)}`).catch(() => ({ listen: [] }))]);
+      z.listen = pl.listen || [];
+      if (app.id === "archiv-musik") api.hole("/api/metadaten?art=musik").then((m) => { z.meta = m.eintraege || {}; }).catch(() => {});   /* 8.0.25 */
       z.alben = d.ordner.map((o) => ({ pfad: o.pfad, name: o.name }));
       z.einzeln = d.titel.map((t) => ({ pfad: t.pfad, name: ohneEndung(t.name), album: "Einzelne Lieder", albumPfad: "" }));
       z.stand = d.stand; z.favoriten = f.favoriten || [];
@@ -127,6 +144,7 @@ export function oeffneMusik(box, api, app) {
     if (z.stand?.titel) oben.push(knopf(`▶ Weiterhören: ${ohneEndung(z.stand.titel.split("/").pop())}`, weiterhoeren, "breit"));
     oben.push(knopf(`⭐ Lieblingslieder (${z.favoriten.length})`, zeigeFavoriten));
     oben.push(knopf("🔀 Alles zufällig", allesZufaellig));
+    for (const l of z.listen) oben.push(knopf(`${l.symbol || "📋"} ${l.name} (${l.titel.length})`, () => zeigePlaylist(l)));     /* 8.0.17 */
     const karten = z.alben.map((a) => albumKarte(a));
     if (z.einzeln.length) karten.push(albumKarte({ pfad: "", name: "Einzelne Lieder", einzeln: true }));
     const raster = [];
@@ -168,7 +186,10 @@ export function oeffneMusik(box, api, app) {
     zeile.tun = () => { spieler.starte(liste, i, { zufall: false }); ton("ok"); };
     zeile.addEventListener("click", zeile.tun);
     const stern = knopf(fav ? "⭐" : "➕", () => favorit(t, stern), "rund" + (fav ? " an" : ""));
-    return [zeile, stern];
+    if (!z.listen.length) return [zeile, stern];
+    const drin = z.listen.some((l) => l.titel.includes(t.pfad));
+    const plKnopf = knopf("📋", () => listeWaehlen(t, plKnopf), "rund" + (drin ? " an" : ""));            /* 8.0.17: in eine Playlist */
+    return [zeile, stern, plKnopf];
   }
 
   function zeigeAlbum(unter = []) {
@@ -182,9 +203,10 @@ export function oeffneMusik(box, api, app) {
     const unterKnoepfe = unter.map((o) => knopf("📁 " + o.name, () => oeffneAlbum({ pfad: o.pfad, name: o.name })));
     const zeilen = z.titel.map((t, i) => titelZeile(t, i, z.titel));
     flaeche.replaceChildren(el("div", { class: "mu-album" },
-      el("div", { class: "mu-album-links" }, cover, el("h3", { text: a.name }), el("div", { class: "leise", text: `${z.titel.length} Lieder` })),
+      el("div", { class: "mu-album-links" }, cover, el("h3", { text: a.name }), el("div", { class: "leise", text: `${z.titel.length} Lieder` + ((z.meta || {})[a.pfad]?.jahr ? ` · ${z.meta[a.pfad].jahr}` : "") +
+        ((z.meta || {})[a.pfad]?.kuenstler ? ` · ${z.meta[a.pfad].kuenstler}` : "") })),
       el("div", { class: "mu-album-rechts" }, el("div", { class: "mu-oben" }, ...knoepfe, ...unterKnoepfe),
-        el("div", { class: "mu-liste" }, ...zeilen.map(([zl, st]) => el("div", { class: "mu-titel-reihe" }, zl, st))))));
+        el("div", { class: "mu-liste" }, ...zeilen.map((teile) => el("div", { class: "mu-titel-reihe" }, ...teile))))));
     z.reihen = [[...knoepfe, ...unterKnoepfe], ...zeilen];
     z.zeile = zeilen.length ? 1 : 0; z.spalte = 0;
     markiere();
@@ -192,10 +214,37 @@ export function oeffneMusik(box, api, app) {
 
   function zeigeFavoriten() {
     z.album = { name: "⭐ Lieblingslieder", einzeln: true };
-    z.titel = z.favoriten.map((p) => ({ pfad: p, name: ohneEndung(p.split("/").pop()), album: p.includes("/") ? p.split("/")[0] : "Einzelne Lieder",
-                                         albumPfad: p.includes("/") ? p.split("/").slice(0, -1).join("/") : "" }));
+    z.titel = z.favoriten.map(alsTitel);
     if (!z.titel.length) { api.hinweis("Noch keine Lieblingslieder – in einem Album → drücken und ⭐ wählen."); return; }
     zeigeAlbum();
+  }
+
+  /* 8.0.17: Playlist abspielen (wie ein Album) und Lieder hinein-/herausnehmen */
+  function zeigePlaylist(l) {
+    z.album = { name: `${l.symbol || "📋"} ${l.name}`, einzeln: true, liste: l.id };
+    z.titel = l.titel.map(alsTitel);
+    if (!z.titel.length) { api.hinweis("Noch leer – in einem Album beim Lied 📋 drücken und diese Liste wählen."); return; }
+    zeigeAlbum();
+  }
+  function listeWaehlen(t, knopfListe) {
+    const zu = () => { z.wahl = null; wahlBox.remove(); z.spalte = z.spalteVorher ?? 0; markiere(); };
+    const reihe = z.listen.map((l) => {
+      const k = knopf(`${l.titel.includes(t.pfad) ? "✔ " : ""}${l.symbol || "📋"} ${l.name}`, async () => {
+        const an = !l.titel.includes(t.pfad);
+        try {
+          z.listen = (await api.sende("/api/hoerbuch/playlist", { app: app.id, liste: l.id, pfad: t.pfad, an })).listen;
+          knopfListe.classList.toggle("an", z.listen.some((x) => x.titel.includes(t.pfad)));
+          ton(an ? "ok" : "bewegen"); api.hinweis(an ? `In „${l.name}“ ✔` : `Aus „${l.name}“ genommen`);
+          if (z.album?.liste === l.id) { const neu = z.listen.find((x) => x.id === l.id); zu(); zeigePlaylist(neu); return; }
+        } catch (f) { api.hinweis(f.message); }
+        zu();
+      });
+      return k;
+    });
+    const wahlBox = el("div", { class: "mu-wahl" }, el("h3", { text: `„${t.name}“ in welche Liste?` }), el("div", { class: "mu-oben" }, ...reihe),
+      el("div", { class: "leise", text: "OK wählen · STOP abbrechen" }));
+    box.append(wahlBox);
+    z.wahl = { reihe, zu }; z.spalteVorher = z.spalte; z.spalte = 0; ton("ok"); markiere();
   }
 
   async function weiterhoeren() {
@@ -254,11 +303,12 @@ export function oeffneMusik(box, api, app) {
   /* ---------------------------------------------------------------- Auswahl */
   function markiere() {
     box.querySelectorAll(".gewaehlt").forEach((k) => k.classList.remove("gewaehlt"));
-    const reihe = z.inLeiste ? z.leiste : z.reihen[z.zeile];
+    const reihe = z.wahl ? z.wahl.reihe : z.inLeiste ? z.leiste : z.reihen[z.zeile];
     const k = reihe?.[Math.min(z.spalte, (reihe?.length || 1) - 1)];
-    if (k) { k.classList.add("gewaehlt"); k.scrollIntoView({ block: "nearest" }); }
+    if (k) { k.classList.add("gewaehlt"); sichtbarMachen(k);   /* 8.0.49 */ }
   }
   function bewege(dz, ds) {
+    if (z.wahl) { if (ds) z.spalte = Math.max(0, Math.min(z.wahl.reihe.length - 1, z.spalte + ds)); ton("bewegen"); markiere(); return; }
     if (z.inLeiste) {
       if (dz < 0) { z.inLeiste = false; z.zeile = z.reihen.length - 1; }
       else if (ds) z.spalte = Math.max(0, Math.min(z.leiste.length - 1, z.spalte + ds));
@@ -285,8 +335,9 @@ export function oeffneMusik(box, api, app) {
       if (t === "ArrowDown") { bewege(1, 0); return true; }
       if (t === "ArrowLeft") { bewege(0, -1); return true; }
       if (t === "ArrowRight") { bewege(0, 1); return true; }
+      if (z.wahl && (t === "Escape" || t === "Backspace")) { z.wahl.zu(); return true; }
       if (t === "Enter" || t === " ") {
-        const reihe = z.inLeiste ? z.leiste : z.reihen[z.zeile];
+        const reihe = z.wahl ? z.wahl.reihe : z.inLeiste ? z.leiste : z.reihen[z.zeile];
         reihe?.[Math.min(z.spalte, reihe.length - 1)]?.tun?.();
         return true;
       }

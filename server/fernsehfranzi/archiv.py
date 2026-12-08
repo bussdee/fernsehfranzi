@@ -46,7 +46,7 @@ def pruefe(e, freigabe_fehler):
         if not isinstance(fr, dict) or len(fr) > FREIGABEN_MAX:
             raise ValueError("Archiv %s: zu viele oder ungültige Freigaben." % name)
         for pfad, v in fr.items():
-            if hoerbuch.sauberer_pfad(pfad) != pfad or "/" in pfad or not pfad:
+            if hoerbuch.sauberer_pfad(pfad) != pfad or not pfad or oberster(pfad) != pfad:
                 raise ValueError("Archiv %s: ungültiger Eintrag „%s“." % (name, pfad))
             if not isinstance(v, dict) or set(v) - set(FLAGGEN) or any(not isinstance(b, bool) for b in v.values()):
                 raise ValueError("Archiv %s: ungültige Angaben zu „%s“." % (name, pfad))
@@ -56,8 +56,9 @@ def pruefe(e, freigabe_fehler):
 
 
 def oberster(pfad):
-    """Oberster Eintrag eines Pfads ("Film A/CD1/x.mp4" -> "Film A")."""
-    return hoerbuch.sauberer_pfad(pfad).split("/", 1)[0]
+    """Oberster Eintrag eines Pfads ("Film A/CD1/x.mp4" -> "Film A"; 8.0.13: "@2/Film B/x.mp4" -> "@2/Film B")."""
+    teile = hoerbuch.sauberer_pfad(pfad).split("/")
+    return "/".join(teile[:2]) if hoerbuch.QUELLE.match(teile[0]) and len(teile) > 1 else teile[0]
 
 
 def als_belohnung(app, flaggen):

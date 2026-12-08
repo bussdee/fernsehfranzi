@@ -189,7 +189,7 @@ export function starte(canvas) {
   window.addEventListener("resize", neu);
   /* 6.8.12: Stufe aus = ein stilles Bild, sparsam = 2, hoch = 10 Bilder pro Sekunde */
   const bps = BILDER_PRO_S_STUFE[STUFE()] ?? BILDER_PRO_S;
-  if (bps) timer = setInterval(() => { if (!document.hidden) zeichne(performance.now()); }, 1000 / bps);
+  if (bps) timer = setInterval(() => { if (!document.hidden && !document.documentElement.dataset.app) zeichne(performance.now()); }, 1000 / bps);   /* 8.0.19 */
   zeichne(performance.now());
   return () => { laeuft = false; clearInterval(timer); window.removeEventListener("resize", neu); };
 }

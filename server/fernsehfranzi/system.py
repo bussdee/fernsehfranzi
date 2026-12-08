@@ -77,8 +77,37 @@ class System:
             return subprocess.CompletedProcess(befehl, 127, "", str(fehler))
 
     # ------------------------------------------------------------ RetroPie
+    UNITS = "/run/systemd/units"        # systemd legt hier je aktiver Unit „invocation:<unit>“ an (Ziel = Aufruf-ID)
+    ZUSTAND_GUELTIG_S = 2.0
+
     def retropie_zustand(self):
-        """(laeuft, startmarke) - Startmarke wechselt bei jedem Start."""
+        """(laeuft, startmarke) - Startmarke wechselt bei jedem Start.
+        8.0.93: aus den Zustandsdateien von systemd (/run/systemd/units/invocation:<unit>), ohne Prozessstart.
+        8.0.80 las die cgroup der Unit - die ist bei RetroPie leer, weil PAMName=login die Prozesse in eine eigene
+        Sitzung verschiebt: RetroPie galt als „aus“ (Sperrzeit beendete es nicht, Chromium blieb offen).
+        Die Startmarke ist aus der Aufruf-ID (neu bei jedem Start). Ohne das Verzeichnis: systemctl, 2 s gemerkt."""
+        if os.path.isdir(self.UNITS):
+            laeuft, marke = False, getattr(self, "_marke", 0)
+            for unit in (RETROPIE_UNIT, SPIEL_UNIT):
+                try:
+                    kennung = os.readlink(os.path.join(self.UNITS, "invocation:" + unit))
+                except OSError:
+                    continue
+                laeuft = True
+                try:
+                    marke = int(kennung[:12], 16)
+                except ValueError:
+                    marke = abs(hash(kennung))
+            self._marke = marke
+            return laeuft, marke
+        jetzt = time.monotonic()
+        gemerkt = getattr(self, "_zustand", None)
+        if gemerkt and jetzt - gemerkt[0] < self.ZUSTAND_GUELTIG_S:
+            return gemerkt[1]
+        self._zustand = (jetzt, self._retropie_zustand_systemctl())
+        return self._zustand[1]
+
+    def _retropie_zustand_systemctl(self):
         antwort = self._run([SYSTEMCTL, "show", RETROPIE_UNIT, SPIEL_UNIT, "-p", "ActiveState",
                              "-p", "ActiveEnterTimestampMonotonic"], timeout=5)
         laeuft, marke = False, 0
@@ -152,16 +181,97 @@ class System:
 
     def ton_wache(self, ziel):
         """Liegt der Ton noch auf dem gewählten Ausgang? Sonst still zurückstellen (kein Zweiklang).
-        Grund: Ein angestecktes USB-Gerät (z. B. Mikrofon) darf den Ausgang nie umstellen."""
+        Grund: Ein angestecktes USB-Gerät (z. B. Mikrofon) darf den Ausgang nie umstellen.
+        8.0.3: Auch laufende Töne (Chromium) zurückholen - war der Fernseher aus, verschwand der HDMI-Ausgang, die Töne der
+        Startseite wichen auf die Klinke aus und blieben dort, auch als HDMI wieder da war (kein Ton im Menü)."""
         soll = waehle_ausgang(self.ton_ausgaenge(), ziel)
         if not soll:
             return False
         ist = self.ton_aktuell()
+        geaendert = False
         if ist and ist != soll[0]:
             log.warning("Ton: Standard war %s - zurück auf %s (%s).", ist, soll[0], ziel)
             self._run(["pactl", "set-default-sink", soll[0]], sitzung=True)
-            return True
-        return False
+            geaendert = True
+        return self.toene_verschieben(soll[0]) or geaendert
+
+    PROGRAMM_ORDNER = ("/usr/share/applications", os.path.expanduser("~/.local/share/applications"))
+    PROGRAMM_RAUS = re.compile(r"\s%[fFuUdDnNickvm]")
+
+    def programme(self):
+        """8.0.11: installierte Programme mit Fenster (aus .desktop-Dateien) - für „Programm einbinden“ im Elternbereich.
+        Rückgabe [{"name", "befehl", "datei", "kategorie"}], ohne Terminal-, versteckte und Einstellungs-Programme."""
+        gefunden = {}
+        for ordner in self.PROGRAMM_ORDNER:
+            try:
+                dateien = sorted(os.listdir(ordner))
+            except OSError:
+                continue
+            for datei in dateien:
+                if not datei.endswith(".desktop"):
+                    continue
+                werte, abschnitt = {}, ""
+                try:
+                    with open(os.path.join(ordner, datei), encoding="utf-8", errors="replace") as f:
+                        for zeile in f:
+                            zeile = zeile.strip()
+                            if zeile.startswith("["):
+                                abschnitt = zeile
+                            elif abschnitt == "[Desktop Entry]" and "=" in zeile:
+                                k, v = zeile.split("=", 1)
+                                werte.setdefault(k.strip(), v.strip())
+                except OSError:
+                    continue
+                if werte.get("Type") != "Application" or werte.get("NoDisplay") == "true" or werte.get("Terminal") == "true" \
+                        or werte.get("Hidden") == "true" or not werte.get("Exec") or "Settings" in werte.get("Categories", ""):
+                    continue
+                befehl = self.PROGRAMM_RAUS.sub("", werte["Exec"]).strip()
+                if befehl.startswith("-") or "\n" in befehl:
+                    continue
+                name = werte.get("Name[de]") or werte.get("Name") or datei[:-8]
+                gefunden[name] = {"name": name, "befehl": befehl, "datei": datei, "kategorie": (werte.get("Categories") or "").split(";")[0]}
+        return sorted(gefunden.values(), key=lambda p: p["name"].lower())
+
+    MIKRO_PROZENT = 100
+
+    def mikro_wache(self):
+        """8.0.5: USB-Mikrofone auf volle Lautstärke und nicht stumm (die Stimm-Spiele brauchen ein kräftiges Signal;
+        ab Werk stand das Mikro auf 82 %). Rückgabe: Zahl der nachgestellten Mikros."""
+        quellen = self._run(["pactl", "list", "short", "sources"], timeout=5, sitzung=True)
+        if quellen.returncode != 0:
+            return 0
+        gestellt = 0
+        for zeile in quellen.stdout.splitlines():
+            teile = zeile.split("\t")
+            if len(teile) < 2 or not teile[1].startswith("alsa_input.usb"):
+                continue
+            name = teile[1].strip()
+            stand = self._run(["pactl", "get-source-volume", name], timeout=5, sitzung=True)
+            werte = [int(w) for w in LAUTSTAERKE.findall(stand.stdout)] if stand.returncode == 0 else []
+            if not werte or min(werte) < self.MIKRO_PROZENT:
+                self._run(["pactl", "set-source-volume", name, "%d%%" % self.MIKRO_PROZENT], sitzung=True)
+                self._run(["pactl", "set-source-mute", name, "0"], sitzung=True)
+                log.info("Mikro %s auf %d %% gestellt.", name, self.MIKRO_PROZENT)
+                gestellt += 1
+        return gestellt
+
+    def toene_verschieben(self, name):
+        """Alle laufenden Ton-Ströme auf den Ausgang `name` legen (pactl move-sink-input). Rückgabe: etwas verschoben?"""
+        senken = self._run(["pactl", "list", "short", "sinks"], timeout=5, sitzung=True)
+        nr = next((z.split("\t")[0].strip() for z in senken.stdout.splitlines()
+                   if len(z.split("\t")) >= 2 and z.split("\t")[1].strip() == name), None) if senken.returncode == 0 else None
+        if nr is None:
+            return False
+        stroeme = self._run(["pactl", "list", "short", "sink-inputs"], timeout=5, sitzung=True)
+        verschoben = False
+        for zeile in stroeme.stdout.splitlines() if stroeme.returncode == 0 else []:
+            teile = zeile.split("\t")
+            if len(teile) >= 2 and teile[0].strip().isdigit() and teile[1].strip() != nr:
+                self._run(["pactl", "move-sink-input", teile[0].strip(), name], sitzung=True)
+                verschoben = True
+        if verschoben:
+            log.info("Ton: laufende Töne auf %s zurückgeholt.", name)
+        return verschoben
 
     def ton_setzen(self, ziel):
         """ziel 'hdmi', 'klinke' oder 'kopfhoerer'. Rückgabe (ok, knotenname)."""
@@ -173,6 +283,7 @@ class System:
         name = passend[0]
         if self._run(["pactl", "set-default-sink", name], sitzung=True).returncode != 0:
             return False, name
+        self.toene_verschieben(name)
         self._run(["pactl", "set-sink-mute", name, "0"], sitzung=True)
         antwort = self._run(["pactl", "get-sink-volume", name], sitzung=True)
         werte = [int(w) for w in LAUTSTAERKE.findall(antwort.stdout)]
@@ -278,3 +389,48 @@ class System:
         log.warning("Gerät: %s (vom Elternbereich).", befehl)
         time.sleep(1)
         return self._run(["sudo", "-n", SYSTEMCTL, befehl], timeout=15).returncode == 0
+
+    # 8.0.18: Sprachnachricht vom Fernseher (WebM/Opus aus dem Browser) für Telegram in OGG/Opus umpacken - ohne Umrechnen
+    def als_ogg(self, roh):
+        import shutil
+        import subprocess
+        if not shutil.which("ffmpeg"):
+            return None
+        try:
+            r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-vn", "-c:a", "copy", "-f", "ogg", "pipe:1"],
+                               input=roh, capture_output=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return r.stdout if r.returncode == 0 and r.stdout else None
+
+    def als_m4a(self, quelle, ziel):
+        """8.0.93: Ogg-Opus (Telegram-Sprachnachricht) in AAC/m4a umwandeln - iPhone/Safari spielen kein Ogg-Opus."""
+        import shutil
+        import subprocess
+        if not shutil.which("ffmpeg"):
+            return False
+        try:
+            r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", quelle, "-vn", "-c:a", "aac", "-b:a", "64k",
+                                "-f", "mp4", ziel + ".neu"], capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if r.returncode != 0 or not os.path.isfile(ziel + ".neu"):
+            return False
+        os.replace(ziel + ".neu", ziel)
+        return True
+
+    # 8.0.19: Wie stark ist das Gerät? "pi3" (YouTube ab Werk aus, 480p), "pi4", "pi5", "pc" (alles an)
+    def leistung(self):
+        if getattr(self, "_leistung", None):
+            return self._leistung
+        try:
+            with open("/proc/device-tree/model", "rb") as f:
+                modell = f.read().decode("utf-8", "replace").strip("\x00 ")
+        except OSError:
+            modell = ""
+        m = re.search(r"Raspberry Pi (\d)", modell)
+        self._leistung = ("pi%s" % m.group(1) if m.group(1) in "345" else "pi3") if m else ("pi3" if "Raspberry" in modell else "pc")
+        if m and m.group(1) in "012":
+            self._leistung = "pi3"
+        return self._leistung
+

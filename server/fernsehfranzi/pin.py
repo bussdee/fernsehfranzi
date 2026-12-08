@@ -45,6 +45,10 @@ def pin_stimmt(pin, eintrag):
     return hmac.compare_digest(wert, erwartet)
 
 
+def sperr_meldung(rest):
+    return "Zu viele Versuche. Bitte in %d Minuten noch einmal." % ((rest + 59) // 60)
+
+
 class Sperre:
     """Fehlversuche zählen. Zustand ist ein dict, damit der Server ihn speichern kann
     (ein Neustart hebt die Sperre nicht auf)."""
@@ -60,8 +64,12 @@ class Sperre:
         """Rückgabe (ok, meldung). Während einer Sperre wird die PIN gar nicht geprüft."""
         rest = self.gesperrt_fuer(jetzt)
         if rest:
-            return False, "Zu viele Versuche. Bitte in %d Minuten noch einmal." % ((rest + 59) // 60)
-        if pin_stimmt(pin, eintrag):
+            return False, sperr_meldung(rest)
+        return self.eintragen(pin_stimmt(pin, eintrag), jetzt)
+
+    def eintragen(self, ok, jetzt):
+        """8.0.75: Ergebnis einer (außerhalb gerechneten) Prüfung eintragen. Rückgabe (ok, meldung)."""
+        if ok:
             self.zustand.update(fehler=0, gesperrt_bis=0)
             return True, ""
         self.zustand["fehler"] = self.zustand.get("fehler", 0) + 1

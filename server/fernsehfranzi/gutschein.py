@@ -1,8 +1,12 @@
 """FernsehFranzi 3.5 - Gutschein-Codes.
 
 Die Eltern legen 6-stellige Codes an und drucken sie aus; das Kind löst sie am Fernseher ein.
-- "normal":    +X Minuten auf den allgemeinen Timer, nur außerhalb von Sperrzeiten einlösbar
+- "normal":    +X Minuten Spielzeit (Bildschirm- und Gaming-Zeit), nur außerhalb von Sperrzeiten einlösbar
+- "bildschirm": +X Minuten nur Bildschirmzeit (Filme, Musik … - nicht für Spiele mit Gaming-Zeit), 8.0.4
 - "besonders": X Minuten lang gehen alle Apps (auch in Sperrzeiten) und nichts zählt
+- "nachrichten": 8.0.18 VIP - heute X Nachrichten mehr im Messenger
+- "vip":        8.0.18 VIP - X Minuten lang mit Freunden schreiben und lesen, auch in Sperrzeiten
+                8.0.49: dazu optional "nachrichten" = so viele Nachrichten mehr (Anzahl & Zeit)
 Jeder Code gilt einmal. Gegen Raten: nach 5 falschen Codes 10 Minuten Pause.
 Datei: gutscheine.json im Datenordner.
 """
@@ -10,7 +14,7 @@ import secrets
 
 from . import daten
 
-ARTEN = ("normal", "besonders")
+ARTEN = ("normal", "bildschirm", "besonders", "nachrichten", "vip")
 FEHLER_MAX = 5
 PAUSE_S = 10 * 60
 HOECHSTENS = 100            # offene Codes
@@ -30,11 +34,17 @@ class Gutscheine:
     def liste(self):
         return [dict(c) for c in self.daten["codes"]]
 
-    def erstellen(self, art, minuten, anzahl, jetzt):
+    def erstellen(self, art, minuten, anzahl, jetzt, nachrichten=0):
         if art not in ARTEN:
-            raise ValueError("Art muss normal oder besonders sein.")
-        if not isinstance(minuten, int) or isinstance(minuten, bool) or not 5 <= minuten <= 240:
+            raise ValueError("Art: Spielzeit, Bildschirmzeit, besonders, Nachrichten oder VIP.")
+        ganz = lambda x: isinstance(x, int) and not isinstance(x, bool)
+        if art == "nachrichten":                      # 8.0.49: „minuten“ ist hier die Zahl der Nachrichten
+            if not ganz(minuten) or not 1 <= minuten <= 100:
+                raise ValueError("Nachrichten: 1 bis 100.")
+        elif not ganz(minuten) or not 5 <= minuten <= 240:
             raise ValueError("Minuten: 5 bis 240.")
+        if art == "vip" and (not ganz(nachrichten) or not 0 <= nachrichten <= 100):
+            raise ValueError("Nachrichten: 0 bis 100.")
         if not isinstance(anzahl, int) or not 1 <= anzahl <= 20:
             raise ValueError("Anzahl: 1 bis 20.")
         offen = [c for c in self.daten["codes"] if not c.get("eingeloest")]
@@ -47,8 +57,11 @@ class Gutscheine:
             if code in vorhanden or len(set(code)) == 1:          # keine Wiederholung, kein 000000
                 continue
             vorhanden.add(code)
-            neu.append({"code": code, "art": art, "minuten": minuten,
-                        "erstellt": jetzt.isoformat(timespec="seconds"), "eingeloest": None})
+            eintrag = {"code": code, "art": art, "minuten": minuten,
+                       "erstellt": jetzt.isoformat(timespec="seconds"), "eingeloest": None}
+            if art == "vip" and nachrichten:
+                eintrag["nachrichten"] = nachrichten
+            neu.append(eintrag)
         self.daten["codes"].extend(neu)
         self._speichern()
         return neu

@@ -16,7 +16,22 @@ VORGABE = {"aktiv": True, "fruehestens": "06:00", "max_laut": 60, "toene": "", "
 HOECHSTENS = 5
 SCHLUMMERN_MIN = 5
 SONNE_WAHL = (0, 5, 10, 15, 20, 30)          # 4.0: Minuten Sonnenaufgang vor dem Wecken (0 = aus)
-SZENEN = ("huegel", "ostsee", "wald")          # 6.6: Weckszene (Ostsee und Wald mit selbst erzeugten Geräuschen)
+SZENEN = ("huegel", "ostsee", "wald")          # 6.6: Weckszene (8.0.30: alle drei mit selbst erzeugten Geräuschen)
+# 8.0.30: was zur Weckzeit klingt - "" = Weckton/sanfter Ton, "szene" = Szenen-Geräusche lauter, "melodie-…" = eingebaute Melodie
+KLAENGE = ("", "szene", "melodie-spieluhr", "melodie-glocken", "melodie-fanfare", "melodie-vogel")
+# 8.0.90: an welchen Tagen - "immer" (wie bisher), "schule" (nicht in Ferien/an Feiertagen), "frei" (nur Ferien/Feiertage);
+# "aus_am": ein Datum (JJJJ-MM-TT), an dem dieser Wecker einmal nicht klingelt (z. B. krank, Ausflug)
+WANN = ("immer", "schule", "frei")
+
+
+def gilt_am(e, tag, frei_am=None):
+    """8.0.90: Klingelt dieser Wecker an diesem Tag? frei_am(tag) -> True in Ferien/an Feiertagen (vom Hub)."""
+    if tag.weekday() not in e.get("tage", []) or e.get("aus_am") == tag.isoformat():
+        return False
+    wann = e.get("wann", "immer")
+    if wann == "immer" or frei_am is None:
+        return True
+    return (wann == "frei") == bool(frei_am(tag))
 
 
 def _uhr(text, wo):
@@ -49,7 +64,7 @@ def pruefe(w):
         raise ValueError("Höchstens %d Wecker." % HOECHSTENS)
     nummern = set()
     for e in w["liste"]:
-        if not isinstance(e, dict) or set(e) - {"nr", "zeit", "tage", "ton", "laut", "an", "sonne", "szene"}:
+        if not isinstance(e, dict) or set(e) - {"nr", "zeit", "tage", "ton", "laut", "an", "sonne", "szene", "klang", "szene_ton", "wann", "aus_am"}:
             raise ValueError("Wecker: unbekannte Felder.")
         nr = e.get("nr")
         if not isinstance(nr, int) or nr in nummern or not 0 < nr < 1000:
@@ -69,20 +84,33 @@ def pruefe(w):
             raise ValueError("Wecker %s: Lautstärke 5 bis 100 %%." % e["zeit"])
         if e.get("sonne", 0) not in SONNE_WAHL:
             raise ValueError("Wecker %s: Sonnenaufgang 0, 5, 10, 15, 20 oder 30 Minuten." % e["zeit"])
+        if e.get("klang", "") not in KLAENGE:
+            raise ValueError("Wecker %s: unbekannter Weckklang." % e["zeit"])
+        if e.get("szene_ton"):                                             # 8.0.30: eigener Klang beim Sonnenaufgang
+            hoerbuch.sauberer_pfad(e["szene_ton"])
+            if not e["szene_ton"].lower().endswith(hoerbuch.AUDIO):
+                raise ValueError("Klang beim Sonnenaufgang muss eine Audiodatei sein.")
         if e.get("szene", "huegel") not in SZENEN:
             raise ValueError("Wecker %s: Szene Hügel, Ostsee oder Wald." % e["zeit"])
         if not isinstance(e.get("an", True), bool):
             raise ValueError("Wecker: an/aus muss ja/nein sein.")
+        if e.get("wann", "immer") not in WANN:
+            raise ValueError("Wecker %s: immer, nur an Schultagen oder nur an freien Tagen." % e["zeit"])
+        if e.get("aus_am"):
+            try:
+                datetime.strptime(str(e["aus_am"]), "%Y-%m-%d")
+            except ValueError:
+                raise ValueError("Wecker %s: „einmal nicht“ braucht ein Datum." % e["zeit"]) from None
     return w
 
 
-def faellig(w, jetzt, erledigt):
+def faellig(w, jetzt, erledigt, frei_am=None):
     """Wecker, die jetzt klingeln sollen (innerhalb von 2 Minuten nach der Weckzeit, je Tag einmal)."""
     if not w["aktiv"]:
         return []
     ergebnis = []
     for e in w["liste"]:
-        if not e.get("an", True) or jetzt.weekday() not in e.get("tage", []):
+        if not e.get("an", True) or not gilt_am(e, jetzt.date(), frei_am):
             continue
         zeit = datetime.combine(jetzt.date(), _uhr(e["zeit"], "Wecker"))
         schluessel = "wecker:%s:%d:%s" % (jetzt.date().isoformat(), e["nr"], e["zeit"])
@@ -92,7 +120,7 @@ def faellig(w, jetzt, erledigt):
     return ergebnis
 
 
-def sonnenaufgang_faellig(w, jetzt, erledigt):
+def sonnenaufgang_faellig(w, jetzt, erledigt, frei_am=None):
     """Wecker, deren Sonnenaufgang jetzt beginnt (Weckzeit minus „sonne“ Minuten)."""
     if not w["aktiv"]:
         return []
@@ -103,7 +131,7 @@ def sonnenaufgang_faellig(w, jetzt, erledigt):
             continue
         weck = datetime.combine(jetzt.date(), _uhr(e["zeit"], "Wecker"))
         beginn = weck - timedelta(minutes=minuten)
-        if weck.weekday() not in e.get("tage", []):
+        if not gilt_am(e, weck.date(), frei_am):
             continue
         schluessel = "sonne:%s:%d:%s" % (weck.date().isoformat(), e["nr"], e["zeit"])
         if beginn <= jetzt < beginn + timedelta(minutes=2) and schluessel not in erledigt:
@@ -112,7 +140,7 @@ def sonnenaufgang_faellig(w, jetzt, erledigt):
     return ergebnis
 
 
-def naechster(w, jetzt, tage=7):
+def naechster(w, jetzt, tage=7, frei_am=None):
     """6.1: Wann der Fernseher als Nächstes für einen Wecker angehen muss (Weckzeit minus Sonnenaufgang) - oder None."""
     if not w["aktiv"]:
         return None
@@ -122,11 +150,31 @@ def naechster(w, jetzt, tage=7):
             continue
         for plus in range(tage + 1):
             tag = jetzt.date() + timedelta(days=plus)
-            if tag.weekday() not in e.get("tage", []):
+            if not gilt_am(e, tag, frei_am):
                 continue
             beginn = datetime.combine(tag, _uhr(e["zeit"], "Wecker")) - timedelta(minutes=int(e.get("sonne", 0) or 0))
             if beginn > jetzt:
                 beste = beginn if beste is None or beginn < beste else beste
+                break
+    return beste
+
+
+def naechster_eintrag(w, jetzt, frei_am=None, tage=14):
+    """8.0.90: (Weckzeit, Eintrag) des nächsten Weckers - für die Eltern-Seite („Nächster Wecker: Do 06:50“)."""
+    if not w["aktiv"]:
+        return None
+    beste = None
+    for e in w["liste"]:
+        if not e.get("an", True):
+            continue
+        for plus in range(tage + 1):
+            tag = jetzt.date() + timedelta(days=plus)
+            if not gilt_am(e, tag, frei_am):
+                continue
+            zeit = datetime.combine(tag, _uhr(e["zeit"], "Wecker"))
+            if zeit > jetzt:
+                if beste is None or zeit < beste[0]:
+                    beste = (zeit, e)
                 break
     return beste
 

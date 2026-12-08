@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -51,7 +52,7 @@ class Inhalte(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class NachrichtenKachel(unittest.TestCase):
     def test_glocke_und_verlauf(self):
         ordner = tempfile.mkdtemp(prefix="ff-x-")
@@ -60,7 +61,7 @@ class NachrichtenKachel(unittest.TestCase):
         hub.familie.nachricht("Alte Nachricht", bleibt=True)
         hub.familie.meldungen_gesehen([1])
         hub.familie.nachricht("Essen ist fertig!", bleibt=True)
-        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -69,17 +70,20 @@ class NachrichtenKachel(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_selector("#glocke:not([hidden])")
             self.assertEqual(seite.inner_text("#glocke"), "🔔 1")
             seite.keyboard.press("Escape")                              # Meldungs-Fenster wegdrücken (= gesehen)
             seite.wait_for_selector("#meldungen", state="detached")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
             seite.click(".kachel[data-id=spiel-nachrichten]")
+            seite.wait_for_selector(".ms-zeile.gewaehlt")                # 8.0.18: erst „Mitteilungen“ öffnen
+            self.assertIn("Mitteilungen", seite.inner_text(".ms-liste"))
+            seite.keyboard.press("Enter")
             seite.wait_for_selector(".nachricht")
             texte = seite.locator(".nachricht-text").all_inner_texts()
             self.assertEqual(texte, ["Essen ist fertig!", "Alte Nachricht"], "neueste zuerst, alte bleiben")
-            seite.wait_for_function("() => document.getElementById('glocke').hidden", timeout=5000)
+            seite.wait_for_function("() => document.getElementById('glocke').hidden", timeout=10000)   # 8.0.19: Status alle 6 s, solange ein Overlay offen ist
             self.assertEqual(fehler, [])
             browser.close()
 
@@ -142,7 +146,7 @@ class PlexProfil(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class MemoryEigeneBilder(unittest.TestCase):
     def test_memory_mit_meinen_bildern(self):
         from test_hoerbuch import PNG
@@ -154,7 +158,7 @@ class MemoryEigeneBilder(unittest.TestCase):
             with open(os.path.join(zeichnungen, "zeichnung-20261121-1200%02d.png" % i), "wb") as f:
                 f.write(PNG)
         hub = neuer_hub(ordner, Uhr(NACHMITTAG))
-        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), zeichnungen, ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), zeichnungen, ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -163,7 +167,7 @@ class MemoryEigeneBilder(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-memory')")
             seite.click(".kachel[data-id=spiel-memory]")
             seite.wait_for_selector("text=Mit meinen Bildern")

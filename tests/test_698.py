@@ -12,9 +12,25 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 
+from fernsehfranzi import franzi as franzi_mod  # noqa: E402
 from fernsehfranzi import meintag, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+
+# 8.0.37: Die Geschichte des Tages öffnet sich als Karte und fängt Tasten ab - diese älteren Tests prüfen anderes.
+from unittest import mock as _mock  # noqa: E402
+from fernsehfranzi import franzi as _franzi_8037  # noqa: E402
+from testport import PORT, URL  # noqa: E402
+_OHNE_GESCHICHTE = _mock.patch.object(_franzi_8037, "geschichte_heute", lambda z, jetzt: False)
+
+
+def setUpModule():
+    _OHNE_GESCHICHTE.start()
+
+
+def tearDownModule():
+    _OHNE_GESCHICHTE.stop()
+
 
 try:
     from playwright.sync_api import sync_playwright
@@ -25,7 +41,7 @@ FOTOS = os.path.join(REPO, ".local", "bildschirm")
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class FranziZimmer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -33,7 +49,7 @@ class FranziZimmer(unittest.TestCase):
         cls.uhr = Uhr(datetime(2026, 11, 28, 15, 0))             # Samstag 15:00, keine Sperrzeit
         cls.hub = neuer_hub(cls.ordner, cls.uhr)
         cls.server = web.baue_server(web.KioskHandler, cls.hub, os.path.join(REPO, "web"),
-                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", 8765))
+                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", PORT))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.pw = sync_playwright().start()
         cls.browser = cls.pw.chromium.launch()
@@ -50,7 +66,8 @@ class FranziZimmer(unittest.TestCase):
     def setUp(self):
         self.hub.einstellungen["franzi"] = {"aktiv": True, "abenteuer_tage": 4, "preise": {}, "angebote": [
             {"nr": 1, "name": "20 Minuten extra", "symbol": "⏰", "art": "minuten", "minuten": 20, "preis": 3, "pro_woche": 1}]}
-        self.hub.franzi_zustand = {}
+        self.hub.franzi_zustand = franzi_mod._vollstaendig({}, self.uhr())
+        self.hub.franzi_zustand["wunsch"] = {"tag": self.uhr().date().isoformat()}   # 8.0.36: kein Wunsch oben im Shop
         z = meintag.zustand_fuer(self.hub.meintag_zustand, self.uhr().date())
         z["sterne"] = 20
         self.hub.meintag_zustand = z
@@ -60,7 +77,7 @@ class FranziZimmer(unittest.TestCase):
         self.addCleanup(seite.close)
         self.fehler = []
         seite.on("pageerror", lambda e: self.fehler.append(str(e)))
-        seite.goto("http://127.0.0.1:8765/#spiel-franzi")
+        seite.goto(URL + "/#spiel-franzi")
         seite.wait_for_selector(".fz-raum .fz-figur")
         seite.wait_for_timeout(600)                               # Sperre gegen das Öffnungs-OK
         return seite
@@ -72,8 +89,10 @@ class FranziZimmer(unittest.TestCase):
         seite = self.seite()
         self.assertIn("20", seite.inner_text(".overlay-kopf .punkte"))
         self.assertEqual(seite.locator(".fz-ding").count(), 2)    # Bett und Ball
-        seite.keyboard.press("Enter")                            # Füttern
-        seite.wait_for_function("() => document.querySelector('.fz-blase').textContent.includes('lecker')")
+        seite.keyboard.press("Enter")                            # Füttern: 8.0.7 ein Minispiel
+        seite.wait_for_selector(".fz-spiel canvas.spielfeld")
+        seite.keyboard.press("Escape")                           # sofort zurück - nichts gegessen
+        seite.wait_for_function("() => document.querySelector('.fz-blase').textContent.includes('Hunger')")
         seite.screenshot(path=os.path.join(FOTOS, "franzi-zimmer.png"))
         self.assertEqual(self.fehler, [])
 

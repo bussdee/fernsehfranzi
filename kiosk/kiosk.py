@@ -12,6 +12,7 @@ Besitzer von Chromium und Desktop-Apps (docs/ENTWICKLUNG.md, „Wer besitzt was�
 import collections
 import json
 import logging
+import logging.handlers
 import os
 import shlex
 import signal
@@ -27,9 +28,54 @@ SERVER = "http://127.0.0.1:8765"
 START = SERVER + "/"
 RETRO_SEITE = SERVER + "/retro.html"     # 4.1: leichte Seite, solange ein Retro-Spiel läuft
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 8.0.72: Chromium-Cache auf der SD-Karte begrenzen (am Gerät waren es 1,2 GB). Anmeldungen liegen nicht im Cache.
+CACHE_MAX = 100 * 1024 * 1024
+CACHE_AUFRAEUMEN_AB = 200 * 1024 * 1024
 DESKTOP_MAX_S = 20 * 60
+# 8.0.42: Anker, die die Test-Seite im Elternbereich am Fernseher öffnen darf (nichts anderes)
+ANKER_ZURUECK = ("#spiel-kinderwelten",)       # 8.0.52: nach STOP zurück in diese Seite statt nach „Zuhause“
+ANKER_TEST = ("#sonne-1-huegel", "#sonne-1-ostsee", "#sonne-1-wald", "#nacht", "#gute-nacht", "#pause-60", "#schoner",
+              "#spiel-franzi")
+LABWC_RC = os.path.expanduser("~/.config/labwc/rc.xml")
+REGEL_ANFANG, REGEL_ENDE = "<!-- KIOSK-PROGRAMM ANFANG -->", "<!-- KIOSK-PROGRAMM ENDE -->"
 
 log = logging.getLogger("kiosk")
+
+
+def programm_kennungen(befehl):
+    """8.0.34: Fenster-Kennungen (app_id), unter denen ein Kiosk-Programm in labwc erscheint: Programmname ohne Pfad,
+    bei „flatpak run …“ die Flatpak-Kennung. Leer, wenn nichts Sinnvolles zu finden ist."""
+    try:
+        teile = [t for t in shlex.split(befehl or "") if "=" not in t.split("/")[0] or t.startswith("-")]
+    except ValueError:
+        return []
+    if teile and os.path.basename(teile[0]) == "env":
+        teile = teile[1:]
+    if not teile:
+        return []
+    name = os.path.basename(teile[0])
+    if name == "flatpak" and "run" in teile:
+        rest = [t for t in teile[teile.index("run") + 1:] if not t.startswith("-")]
+        return rest[:1]
+    kennungen = [name]
+    if name.endswith("-browser"):
+        kennungen.append(name[:-len("-browser")])
+    return [k for k in kennungen if k and all(z.isalnum() or z in "._-" for z in k)]
+
+
+def rc_mit_regeln(text, kennungen):
+    """rc.xml mit (kennungen) oder ohne (leer) Fensterregel für Kiosk-Programme: Vollbild-groß und ohne Titelleiste.
+    Nur diese Programme, nur solange sie laufen - der Eltern-Desktop bleibt unberührt. Idempotent."""
+    if REGEL_ANFANG in text and REGEL_ENDE in text:
+        vor, rest = text.split(REGEL_ANFANG, 1)
+        text = vor.rstrip(" ") + rest.split(REGEL_ENDE, 1)[1].lstrip("\n")
+    if not kennungen:
+        return text
+    regeln = "".join('    <windowRule identifier="%s" serverDecoration="no" skipTaskbar="yes">\n'
+                     '      <action name="Maximize" />\n      <action name="Focus" />\n    </windowRule>\n' % k
+                     for k in kennungen)
+    block = "  %s\n  <windowRules>\n%s  </windowRules>\n  %s\n" % (REGEL_ANFANG, regeln, REGEL_ENDE)
+    return text.replace("</openbox_config>", block + "</openbox_config>", 1)
 
 
 class Pipe:
@@ -150,6 +196,7 @@ class Kiosk:
         self.desktop_app = None
         self.desktop_modus = []     # Prozesse im Eltern-Desktop
         self.desktop_seit = 0.0
+        self.regel_aktiv = True      # beim Start einmal aufräumen (Rest nach einem Absturz)
         self.letzter_auftrag = 0
         # 3.2: welche Hosts Chromium lädt bzw. die Whitelist blockiert (für die Eltern-Seite)
         self.domains = collections.defaultdict(lambda: {"anzahl": 0, "blockiert": 0})
@@ -183,8 +230,69 @@ class Kiosk:
                 "--enable-spatial-navigation", "--remote-debugging-pipe",
                 # Videos (Bass-Ecke, Hörspiele) starten ohne extra Tastendruck - sonst bleibt der Player stumm stehen
                 "--autoplay-policy=no-user-gesture-required",
+                "--disk-cache-size=%d" % CACHE_MAX,                                # 8.0.72
                 "--load-extension=" + os.path.join(CODE, "fernbedienung"),
-                "--user-data-dir=" + os.path.join(self.daten, "chromium-profil"), START + self.start_anker]
+                "--user-data-dir=" + os.path.join(self.daten, "chromium-profil")] + self.zusatz_schalter() + [START + self.start_anker]
+
+    def chromium_einstellungen(self):
+        """8.0.74: Schalter der Eltern (Erweiterte Einstellungen) aus einstellungen.json - nur lesen."""
+        try:
+            with open(os.path.join(self.daten, "einstellungen.json"), encoding="utf-8") as f:
+                wert = json.load(f).get("chromium") or {}
+            return wert if isinstance(wert, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def aufloesung_soll(self):
+        wahl = self.chromium_einstellungen().get("aufloesung", "720p")
+        return wahl if wahl in AUFLOESUNGEN else "720p"
+
+    def bildschirm_einstellen(self, lauf=subprocess.run):
+        """8.0.81: Ausgabe auf die gewählte Auflösung stellen (wlr-randr, nur wenn sie abweicht). Rückgabe: geändert?"""
+        try:
+            r = lauf(["wlr-randr"], capture_output=True, text=True, timeout=10)
+        except (OSError, subprocess.SubprocessError) as fehler:
+            log.warning("Bildschirm: wlr-randr nicht nutzbar (%s).", fehler)
+            return False
+        if r.returncode != 0:
+            return False
+        ausgang, aktuell, modi = randr_lesen(r.stdout)
+        ziel = AUFLOESUNGEN[self.aufloesung_soll()]
+        if not ausgang or not aktuell or aktuell == ziel:
+            return False
+        if ziel not in modi:
+            log.warning("Bildschirm: %s bietet %s nicht an - bleibt bei %s.", ausgang, ziel, aktuell)
+            return False
+        befehl = ["wlr-randr", "--output", ausgang, "--mode", ziel + "@60"] if ziel != "1920x1080" else \
+                 ["wlr-randr", "--output", ausgang, "--preferred"]
+        try:
+            ok = lauf(befehl, capture_output=True, text=True, timeout=10).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            ok = False
+        log.info("Bildschirm: %s von %s auf %s %s.", ausgang, aktuell, ziel, "gestellt" if ok else "NICHT gestellt (Fehler)")
+        return ok
+
+    def bildschirm_wache(self):
+        while True:
+            time.sleep(BILDSCHIRM_PRUEFEN_S)
+            if not self.retro_pause.is_set():
+                try:
+                    self.bildschirm_einstellen()
+                except Exception:   # noqa: BLE001 - darf den Kiosk nie stören
+                    log.exception("Bildschirm-Wache")
+
+    def zusatz_schalter(self):
+        """8.0.74: Raspberry Pi OS setzt in /etc/chromium.d --force-renderer-accessibility (Verdacht: hohe Leerlauf-CPU).
+        Mit dem Schalter der Eltern wird es für den Kiosk aufgehoben."""
+        # 8.0.80: ab Werk aus (der Kinder-Fernseher braucht keinen Bildschirmleser); nur ein ausdrückliches false schaltet sie ein
+        schalter = []
+        if self.chromium_einstellungen().get("barrierefreiheit_aus", True) is not False:
+            schalter.append("--disable-renderer-accessibility")
+        # 8.0.91: Bei 720p ordnet Chromium die Seiten weiter wie bei 1920x1080 an (Faktor 2/3) und zeichnet nur 1280x720
+        # Pixel. Ohne das wirkten Seiten mit festen Größen (Plex, Kavita, Lernseiten, eigene Seiten) „hineingezoomt“.
+        if self.aufloesung_soll() == "720p":
+            schalter.append("--force-device-scale-factor=0.6667")
+        return schalter
 
     def starte_chromium(self):
         befehl_r, befehl_w = os.pipe()       # wir schreiben -> Chromium liest (fd 3)
@@ -313,6 +421,7 @@ class Kiosk:
         self.beende_desktop()
         teile = shlex.split(befehl)
         log.info("Desktop-App: %s", teile)
+        self.fensterregel(programm_kennungen(befehl))
         self.desktop_app = subprocess.Popen(teile, start_new_session=True,
                                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.fenster("minimized")
@@ -325,6 +434,30 @@ class Kiosk:
                 except OSError:
                     pass
         self.desktop_app, self.desktop_modus = None, []
+        self.fensterregel([])
+
+    def fensterregel(self, kennungen):
+        """8.0.34: Kiosk-Programme im Vollbild (labwc-Fensterregel, nur für das laufende Programm). Fehler werden geloggt,
+        das Programm startet trotzdem (dann eben im normalen Fenster)."""
+        if not kennungen and not self.regel_aktiv:
+            return
+        try:
+            with open(LABWC_RC, encoding="utf-8") as f:
+                alt = f.read()
+            neu = rc_mit_regeln(alt, kennungen)
+            if neu != alt:
+                with open(LABWC_RC + ".neu", "w", encoding="utf-8") as f:
+                    f.write(neu)
+                os.replace(LABWC_RC + ".neu", LABWC_RC)
+                pid = int(os.environ.get("LABWC_PID") or 0)
+                if pid <= 0:
+                    raise OSError("LABWC_PID fehlt - labwc lädt die Regel erst beim nächsten Start")
+                os.kill(pid, signal.SIGHUP)
+            self.regel_aktiv = bool(kennungen)
+            if kennungen:
+                log.info("Vollbild-Regel für %s gesetzt.", ", ".join(kennungen))
+        except (OSError, ValueError) as fehler:
+            log.warning("Vollbild-Regel (%s) nicht gesetzt: %s", ", ".join(kennungen) or "entfernen", fehler)
 
     def eltern_desktop(self):
         try:
@@ -390,13 +523,19 @@ class Kiosk:
             self.oeffne(a["url"])
             if a.get("profil"):
                 threading.Thread(target=self.profil_waehlen, args=(a["profil"],), daemon=True).start()
+        elif art == "schlafseite":        # 8.0.12: Fernseher aus - schwarze Seite, die (fast) nichts tut
+            self.beende_desktop()
+            self.oeffne(SERVER + "/schlaf.html")
         elif art == "startseite":
-            self.zur_startseite(bool(a.get("eltern")), int(a.get("pause") or 0))
+            anker = a.get("anker") if a.get("anker") in ANKER_ZURUECK else ""          # 8.0.52: zurück in die Seite
+            self.zur_startseite(bool(a.get("eltern")), int(a.get("pause") or 0), anker=anker)
         elif art == "gute_nacht":         # 3.4: Gute-Nacht-Player auf der Startseite (automatisch = mit Alarmen)
             self.zur_startseite(anker="#gute-nacht-auto" if a.get("automatisch") else "#gute-nacht")
         elif art == "sonne":              # 4.0: Sonnenaufgang vor dem Wecken
             szene = a.get("szene") if a.get("szene") in ("huegel", "ostsee", "wald") else "huegel"     # 6.6: Weckszene
             self.zur_startseite(anker="#sonne-%d-%s" % (int(a.get("minuten") or 10), szene))
+        elif art == "anker" and a.get("anker") in ANKER_TEST:      # 8.0.42: Test-Seite der Eltern
+            self.zur_startseite(anker=a["anker"])
         elif art == "wecker":             # 3.5: Weckbildschirm
             self.zur_startseite(anker="#wecker")
         elif art == "nacht":              # 3.4: Countdown zu Beginn der Nachtruhe
@@ -411,8 +550,65 @@ class Kiosk:
             self.eltern_desktop()
         elif art == "kk_anmeldung":       # 4.4: Karaoke mit den Liedern der Klassenkiste
             threading.Thread(target=self.kk_anmeldung, args=(int(a.get("kk") or 0), str(a.get("adresse") or "")), daemon=True).start()
+        elif art == "neu_starten":        # 8.0.74: Chromium mit geänderten Schaltern neu starten (Startseite kommt wieder)
+            if not self.retro_pause.is_set() and not self.desktop_modus and not self.desktop_app:
+                try:
+                    self.pipe.senden("Browser.close", {}, warten=5)
+                except (RuntimeError, TimeoutError, OSError, AttributeError) as fehler:
+                    log.warning("Chromium-Neustart ging nicht: %s", fehler)
+        elif art == "leistung":           # 8.0.74: Leistung messen (Test-Seite der Eltern)
+            threading.Thread(target=self.leistung_messen, args=(int(a.get("sekunden") or 30),), daemon=True).start()
         elif art == "foto":               # 4.1: Bildschirmfoto für die Eltern-Seite
             threading.Thread(target=self.foto, args=(int(a.get("foto") or 0),), daemon=True).start()
+
+    def seiten_metriken(self):
+        werte = self.pipe.senden("Performance.getMetrics", {}, sitzung=self.sitzung).get("metrics", [])
+        return {m["name"]: m["value"] for m in werte if isinstance(m, dict) and "name" in m}
+
+    def leistung_messen(self, sekunden=30):
+        """8.0.74: CPU je Chromium-Prozess (aus /proc), dazu Layout-, Stil- und Skriptzeit der Seite über die Pipe."""
+        sekunden = max(5, min(120, sekunden))
+        ergebnis = {"sekunden": sekunden, "adresse": self.adresse[:200],
+                    "barrierefreiheit_aus": "--disable-renderer-accessibility" in self.zusatz_schalter()}
+        vorher_seite, vorher_cpu = {}, {}
+        try:
+            self.pipe.senden("Performance.enable", {}, sitzung=self.sitzung)
+            vorher_seite = self.seiten_metriken()
+        except (RuntimeError, TimeoutError, AttributeError) as fehler:
+            ergebnis["fehler"] = "Seitenwerte nicht lesbar (%s)" % fehler
+        pid = self.chromium.pid if self.chromium else 0
+        vorher_cpu = prozess_ticks(pid)
+        time.sleep(sekunden)
+        nachher_cpu = prozess_ticks(pid)
+        ticks = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
+        ergebnis["cpu"] = {art: round(100.0 * (nachher_cpu.get(art, 0) - vorher_cpu.get(art, 0)) / (ticks * sekunden), 1)
+                           for art in nachher_cpu}
+        if vorher_seite:
+            try:
+                nachher = self.seiten_metriken()
+                ergebnis["seite"] = {k: round(nachher.get(k, 0) - vorher_seite.get(k, 0), 3) for k in
+                                     ("TaskDuration", "ScriptDuration", "LayoutDuration", "RecalcStyleDuration",
+                                      "LayoutCount", "RecalcStyleCount")}
+                start = self.pipe.senden("Runtime.evaluate", {"expression": "window.FernsehFranzi && FernsehFranzi.startMs || null",
+                                                              "returnByValue": True}, sitzung=self.sitzung)
+                ergebnis["start_ms"] = start.get("result", {}).get("value")
+            except (RuntimeError, TimeoutError, AttributeError) as fehler:
+                ergebnis["fehler"] = "Seitenwerte nicht lesbar (%s)" % fehler
+        try:
+            ergebnis["last"] = [float(x) for x in open("/proc/loadavg").read().split()[:3]]
+        except (OSError, ValueError):
+            ergebnis["last"] = []
+        try:
+            ergebnis["temperatur"] = round(int(open("/sys/class/thermal/thermal_zone0/temp").read()) / 1000, 1)
+        except (OSError, ValueError):
+            ergebnis["temperatur"] = None
+        if not isinstance(ergebnis.get("start_ms"), (int, float)):
+            ergebnis["start_ms"] = None
+        try:
+            self.server("/api/kiosk/leistung", ergebnis)
+        except (urllib.error.URLError, OSError, ValueError) as fehler:
+            log.warning("Leistung nicht gemeldet: %s", fehler)
+        return ergebnis
 
     def auftrags_schleife(self):
         try:
@@ -497,6 +693,7 @@ class Kiosk:
             time.sleep(1)
             if self.desktop_app and self.desktop_app.poll() is not None:
                 self.desktop_app = None
+                self.fensterregel([])
                 try:
                     self.server("/api/ort", {"app": None})
                 except (urllib.error.URLError, OSError, ValueError):
@@ -508,12 +705,16 @@ class Kiosk:
 
     def laufen(self):
         stand = os.path.getmtime(os.path.abspath(__file__))
+        cache_aufraeumen(os.path.join(self.daten, "chromium-profil"))
+        self.fensterregel([])
         threading.Thread(target=self.auftrags_schleife, daemon=True).start()
         threading.Thread(target=self.aufpassen, daemon=True).start()
         threading.Thread(target=self.domains_melden, daemon=True).start()
         threading.Thread(target=self.retro_wache, daemon=True).start()
+        threading.Thread(target=self.bildschirm_wache, daemon=True).start()          # 8.0.81
         while True:
             try:
+                self.bildschirm_einstellen()
                 self.starte_chromium()
                 self.chromium.wait()
                 log.warning("Chromium beendet (Code %s).", self.chromium.returncode)
@@ -529,11 +730,90 @@ class Kiosk:
             time.sleep(2)
 
 
+# 8.0.81: Bildausgabe. Am Pi 3 zeichnet Chromium in 1920x1080 jedes Bild mit gut 2 Millionen Pixeln - das war in den
+# Messungen der größte Posten (Zeichnen, Grafik, labwc). In 1280x720 sind es 2,25-mal weniger; der Fernseher skaliert hoch.
+AUFLOESUNGEN = {"720p": "1280x720", "1080p": "1920x1080"}
+BILDSCHIRM_PRUEFEN_S = 60       # kanshi stellt nach dem Aus-/Einschalten des Fernsehers wieder seine Vorgabe ein
+
+
+def randr_lesen(text):
+    """wlr-randr-Ausgabe -> (Ausgang, aktueller Modus "BxH", angebotene Modi {"BxH"})."""
+    ausgang, aktuell, modi = "", "", set()
+    for zeile in text.splitlines():
+        if zeile and not zeile.startswith(" "):
+            if ausgang:
+                break                                   # nur der erste Ausgang (der Fernseher)
+            ausgang = zeile.split()[0]
+            continue
+        teile = zeile.split()
+        if len(teile) >= 2 and teile[1].startswith("px") and "x" in teile[0]:
+            modi.add(teile[0])
+            if "current" in zeile:
+                aktuell = teile[0]
+    return ausgang, aktuell, modi
+
+
+def prozess_ticks(wurzel, proc="/proc"):
+    """8.0.74: CPU-Zeit (utime+stime in Ticks) aller Prozesse unter `wurzel`, nach Art (browser, renderer, gpu, andere)."""
+    eltern, zeiten, arten = {}, {}, {}
+    try:
+        namen = [n for n in os.listdir(proc) if n.isdigit()]
+    except OSError:
+        return {}
+    for name in namen:
+        try:
+            with open(os.path.join(proc, name, "stat")) as f:
+                rest = f.read().rsplit(")", 1)[1].split()
+            with open(os.path.join(proc, name, "cmdline"), "rb") as f:
+                befehl = f.read().replace(b"\0", b" ").decode("utf-8", "replace")
+        except (OSError, IndexError):
+            continue
+        pid = int(name)
+        eltern[pid] = int(rest[1])
+        zeiten[pid] = int(rest[11]) + int(rest[12])
+        arten[pid] = ("renderer" if "--type=renderer" in befehl else "gpu" if "--type=gpu-process" in befehl
+                      else "andere" if "--type=" in befehl else "browser")
+    summe = {}
+    for pid in zeiten:
+        p, tiefe = pid, 0
+        while p and p != wurzel and tiefe < 20:
+            p, tiefe = eltern.get(p, 0), tiefe + 1
+        if p == wurzel and wurzel:
+            summe[arten[pid]] = summe.get(arten[pid], 0) + zeiten[pid]
+    return summe
+
+
+def ordner_groesse(pfad):
+    gesamt = 0
+    for wurzel, _ordner, dateien in os.walk(pfad):
+        for name in dateien:
+            try:
+                gesamt += os.path.getsize(os.path.join(wurzel, name))
+            except OSError:
+                pass
+    return gesamt
+
+
+def cache_aufraeumen(profil, grenze=CACHE_AUFRAEUMEN_AB):
+    """8.0.72: Vor dem Chromium-Start nur den HTTP-Cache leeren, wenn er zu groß ist.
+    Nie das Profil selbst (Anmeldungen, Cookies, Local Storage), nie Code Cache oder Service Worker."""
+    cache = os.path.join(profil, "Default", "Cache")
+    if not os.path.isdir(cache):
+        return False
+    groesse = ordner_groesse(cache)
+    if groesse <= grenze:
+        return False
+    import shutil
+    shutil.rmtree(cache, ignore_errors=True)
+    log.info("Chromium-Cache geleert (%d MB).", groesse // (1024 * 1024))
+    return True
+
+
 def main():
     daten = os.environ.get("FERNSEHFRANZI_DATEN") or os.path.expanduser("~/fernsehfranzi-daten")
     os.makedirs(os.path.join(daten, "logs"), exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
-                        handlers=[logging.FileHandler(os.path.join(daten, "logs", "kiosk.log"))])
+                        handlers=[logging.handlers.RotatingFileHandler(os.path.join(daten, "logs", "kiosk.log"), maxBytes=2_000_000, backupCount=2, encoding="utf-8")])
     Kiosk(daten).laufen()
 
 

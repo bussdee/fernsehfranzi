@@ -10,7 +10,7 @@ export default {
     let gesendet = false;
     const text = el("p", { class: "hilfe-text", text: "Brauchst du Hilfe? Drück OK – dann bekommen Mama und Papa sofort eine Nachricht." });
     const knopf = el("button", { class: "knopf hilfe-knopf gewaehlt", type: "button", tabindex: "-1", text: "🆘 Hilfe holen" });
-    const figur = el("div", { class: "hilfe-franzi" }, franzi("staunen", "franzi-leer"));
+    const figur = el("div", { class: "hilfe-franzi" }, franzi("froh", "franzi-leer"));
     inhalt.replaceChildren(el("div", { class: "hilfe-seite" }, figur, text, knopf));
     async function senden() {
       if (gesendet) return;

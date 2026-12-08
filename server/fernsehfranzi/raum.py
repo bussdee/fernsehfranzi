@@ -26,6 +26,7 @@ FARBEN = ["#e4574b", "#3f8de0", "#3bb36b", "#f2b630", "#a259d9", "#e0739f", "#2b
 CODE_ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 RAUM_MAX_S = 2 * 3600
 WEG_S = 30
+ERGEBNIS_S = 12                     # 8.0.131: so lange steht das Ergebnis, dann geht es von selbst zur Auswahl
 SPIELE = {"buzzer": "Buzzer-Runde", "quiz": "Familien-Quizrennen", "malen": "Malen & Raten",
           "raumschiff": "Raumschiff-Rettung", "ton": "Ton-Treffer", "rakete": "Lautstärke-Rakete",
           "klatsch": "Klatsch-Rhythmus"}
@@ -103,6 +104,7 @@ class Raum:
                               if isinstance(q, dict) and q.get("frage") and q.get("richtig") and len(q.get("falsch", [])) == 3]
         self.spiel = None
         self.letztes = None                 # Ergebnis des letzten Spiels (Rangliste)
+        self.ergebnis_bis = 0
         self.version = 0
 
     def jetzt(self):
@@ -173,18 +175,25 @@ class Raum:
 
     def zur_lobby(self):
         self.spiel = None
+        self.letztes = None                 # 8.0.120: sonst bleibt der Fernseher im Ergebnis hängen (OK/STOP wirkten nicht)
         self.geaendert()
 
     def beenden(self):
         rangliste = sorted((self.oeffentlich(s) for s in self.alle()), key=lambda s: -s["punkte"])
         self.letztes = {"spiel": self.spiel.NAME if self.spiel else "", "rangliste": rangliste,
                         "text": getattr(self.spiel, "schluss", "") if self.spiel else ""}
+        self.ergebnis_bis = self.jetzt() + ERGEBNIS_S
         self.spiel = None
         self.geaendert()
+
+    def ergebnis_rest(self):
+        return max(0, int(round(self.ergebnis_bis - self.jetzt())))
 
     def tick(self):
         if self.spiel:
             self.spiel.tick()
+        elif self.letztes and self.jetzt() >= self.ergebnis_bis:
+            self.zur_lobby()                # 8.0.131: Ergebnis → nach 12 s von selbst zurück zur Auswahl
 
     # ---------------------------------------------------------- Ansichten
     def zustand_fuer(self, sid):
@@ -192,11 +201,11 @@ class Raum:
         basis = {"version": self.version, "ich": self.oeffentlich(s), "raum": self.code}
         if self.spiel:
             ansicht = self.spiel.fuer_spieler(sid)
-            basis.update(spiel=self.spiel.NAME, **ansicht)
+            basis.update(spiel=self.spiel.NAME, spiel_id=self.spiel.ID, **ansicht)
         elif self.letztes:
             platz = next((i + 1 for i, r in enumerate(self.letztes["rangliste"]) if r["id"] == sid), None)
             basis.update(ansicht="ergebnis", titel=self.letztes["spiel"], platz=platz,
-                         rangliste=self.letztes["rangliste"], text=self.letztes["text"])
+                         rangliste=self.letztes["rangliste"], text=self.letztes["text"], rest=self.ergebnis_rest())
         else:
             basis.update(ansicht="warten", titel="Du bist dabei!", text="Gleich geht's los – schau auf den Fernseher.")
         return basis
@@ -210,7 +219,7 @@ class Raum:
             z.update(spiel=self.spiel.ID, titel=self.spiel.NAME, tv=self.spiel.fuer_tv(),
                      tv_spieler=self.spiel.fuer_spieler("tv"))
         elif self.letztes:
-            z.update(ergebnis=self.letztes)
+            z.update(ergebnis=dict(self.letztes, rest=self.ergebnis_rest()))
         return z
 
     def aktion(self, sid, daten):

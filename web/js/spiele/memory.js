@@ -1,4 +1,6 @@
-/* Memory: Größen 3×4 / 4×4 / 4×6, allein oder zu zweit. */
+/* Memory: Größen 3×4 / 4×4 / 4×6, allein oder zu zweit.
+ * 8.0.20: Holztisch als Hintergrund; „👪 Familien-Memory“ mit eigenen Bildern aus web/bilder/privat/memory/ (01..16.jpg) -
+ * die Bilder sind privat (nicht im Repository) und nur auf dem eigenen Gerät; ohne sie gibt es den Eintrag nicht. */
 import { el } from "../gemeinsam.js";
 import { kopf, ton, menue, konfetti } from "./kern.js";
 
@@ -9,7 +11,11 @@ export default {
   symbol: "🧠",
   oeffne(box, api) {
     const { inhalt, punkte, hilfe } = kopf(box, "Memory", "Pfeile Wählen · OK Umdrehen · STOP Zurück");
-    let modus = null, spiel = null, spieler = 1, groesse = 0;
+    box.classList.add("memory-tisch");
+    const FAMILIE = Array.from({ length: 16 }, (_, i) => `bild:/bilder/privat/memory/${String(i + 1).padStart(2, "0")}.jpg`);
+    let familie = false;
+    { const probe = new Image(); probe.onload = () => { familie = true; if (!spiel) auswahl(); }; probe.src = FAMILIE[15].slice(5); }
+    let modus = null, spiel = null, spieler = 1, groesse = 0, z_bilder = false;
 
     let eigene = [];                                   /* 4.0: Adressen der eigenen Zeichnungen */
     api?.hole("/api/zeichnungen").then((d) => { eigene = (d.zeichnungen || []).map((z_) => z_.url); if (!spiel) auswahl(); }).catch(() => {});
@@ -26,6 +32,7 @@ export default {
       });
       /* 4.0: mit den eigenen Bildern aus „Malen“ (ab 6 Bildern) */
       if (eigene.length >= 6) eintraege.push({ text: "🎨 Mit meinen Bildern", aktion: () => starte(0, 1, true) });
+      if (familie) GROESSEN.forEach((g, i) => eintraege.push({ text: `👪 Familien-Memory · ${g.name}`, aktion: () => starte(i, 1, "familie") }));
       modus = menue(spalte, eintraege);
       punkte.textContent = "";
     }
@@ -35,7 +42,8 @@ export default {
       groesse = g;
       spieler = anzahl;
       const { z, s } = GROESSEN[g];
-      const quelle = mitBildern ? eigene.map((u) => "bild:" + u) : BILDER;
+      const quelle = mitBildern === "familie" ? FAMILIE : mitBildern ? eigene.map((u) => "bild:" + u) : BILDER;
+      z_bilder = mitBildern;
       const paare = quelle.slice().sort(() => Math.random() - 0.5).slice(0, (z * s) / 2);
       const karten = paare.concat(paare).sort(() => Math.random() - 0.5)
         .map((bild) => ({ bild, offen: false, gefunden: false }));
@@ -103,7 +111,7 @@ export default {
       const ende = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text }));
       inhalt.replaceChildren(ende);
       spiel = null;
-      modus = menue(ende, [{ text: "Nochmal", aktion: () => starte(groesse, spieler) }, { text: "Andere Größe", aktion: auswahl }]);
+      modus = menue(ende, [{ text: "Nochmal", aktion: () => starte(groesse, spieler, z_bilder) }, { text: "Andere Größe", aktion: auswahl }]);
     }
 
     auswahl();

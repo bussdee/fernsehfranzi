@@ -22,7 +22,7 @@ class Anleitung(unittest.TestCase):
         self.assertGreaterEqual(inhalt.count('"/anleitung.pdf"'), 2)
         self.assertIn('"/kinder-anleitung.pdf"', inhalt)
         with open(os.path.join(REPO, "server", "fernsehfranzi", "web.py"), encoding="utf-8") as f:
-            self.assertIn('("/anleitung.pdf", "/kinder-anleitung.pdf", "/handbuch.pdf", "/kurzanleitung.pdf")', f.read())
+            self.assertIn('("/anleitung.pdf", "/kinder-anleitung.pdf", "/handbuch.pdf", "/kurzanleitung.pdf", "/level-anleitung.html", "/datenschutz.html")', f.read())   # 8.0.58
         self.assertIn('"/handbuch.pdf"', inhalt)
         self.assertIn('"/kurzanleitung.pdf"', inhalt)
 

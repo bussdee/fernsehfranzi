@@ -8,24 +8,30 @@
  * - speichert von selbst (kurz nach der Eingabe) und zeigt „Gespeichert ✔“; Fehler stehen am Feld
  * Die PIN prüft der Server; alle Änderungen gehen über dieselben /api/eltern/...-Aufrufe wie bisher.
  */
-import { hole, sende, el, setzeElternToken, leseElternToken, BEREICHE, bereichVon } from "./gemeinsam.js";
+import { hole, sende, el, setzeElternToken, leseElternToken, BEREICHE, bereichVon,
+         franzi as franziFigur, FRANZI_STIMMUNGEN, FRANZI_FARBEN_LISTE, FRANZI_KLEIDUNG, anfrageKopf } from "./gemeinsam.js";
 
+const GUTSCHEIN_ART = { normal: "🎟️ Spielzeit", bildschirm: "📺 Bildschirmzeit", besonders: "⭐ besonders",          /* 8.0.4 */
+                        nachrichten: "💬 Nachrichten", vip: "💎 VIP-Freunde" };                                       /* 8.0.18 */
 const TAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const SYMBOL_WAHL = [["film", "🎬 Film"], ["musik", "🎵 Musik"], ["lernen", "🎓 Lernen"], ["buch", "📚 Buch"],
                      ["haus", "🏠 Haus"], ["spiel", "🕹️ Spiel"], ["stern", "⭐ Stern"], ["web", "🌐 Internet"],
                      ["malen", "🎨 Malen"], ["tier", "🐾 Tiere"], ["ball", "⚽ Sport"], ["mond", "🌙 Mond"], ["video", "▶️ Video"]];
 /* 4.6: Wovon geht die Zeit ab? Bildschirmzeit · Gaming-Zeit (Teil der Bildschirmzeit) · nur ein eigenes Limit · kein Limit.
  * Optional zusätzlich „höchstens X min“ je App. Sperrzeiten gelten für alle Apps. */
-const ZEIT_WAHL = [["zaehlt", "Bildschirmzeit"], ["gaming", "Gaming-Zeit"], ["limit", "Nur eigenes Limit"], ["frei", "Kein Limit"]];
-const ZEIT_KURZ = { zaehlt: "Bildschirmzeit", gaming: "Gaming-Zeit", limit: "eigenes Limit", frei: "kein Limit" };
+const ZEIT_WAHL = [["zaehlt", "Bildschirmzeit"], ["gaming", "Gaming-Zeit"], ["internet", "Internet-Zeit"], ["multimedia", "Multimedia-Zeit"],
+                   ["limit", "Nur eigenes Limit"], ["frei", "Kein Limit"]];      /* 8.0.10: Internet und Multimedia */
+const ZEIT_KURZ = { zaehlt: "Bildschirmzeit", gaming: "Gaming-Zeit", internet: "Internet-Zeit", multimedia: "Multimedia-Zeit", limit: "eigenes Limit", frei: "kein Limit" };
 const ZEIT_ERKLAERT = {
   zaehlt: "Zieht von der Bildschirmzeit ab (Zeit → Spielzeit & Sperrzeiten).",
   gaming: "Zieht von der Bildschirmzeit UND von der Gaming-Zeit ab – Spiele sind ein Teil der Bildschirmzeit.",
+  internet: "Zieht von der Bildschirmzeit UND von der Internet-Zeit ab (z. B. Kinder-Browser, Webseiten).",
+  multimedia: "Zieht von der Bildschirmzeit UND von der Multimedia-Zeit ab (Filme, YouTube, Plex …).",
   limit: "Kostet keine Bildschirmzeit, hat aber eine eigene Höchstgrenze am Tag (unten eintragen).",
   frei: "Kostet keine Zeit – nur die Sperrzeiten gelten.",
 };
 const hatLimit = (app) => { const l = app.limit_min; return typeof l === "number" ? l > 0 : Boolean(l && (l.schultag || l.frei)); };
-const zeitart = (app) => (["zaehlt", "gaming"].includes(app.zeit) ? app.zeit : hatLimit(app) ? "limit" : "frei");
+const zeitart = (app) => (["zaehlt", "gaming", "internet", "multimedia"].includes(app.zeit) ? app.zeit : hatLimit(app) ? "limit" : "frei");
 const BUNDESLAND_HINWEIS = "Die Ferien stammen aus den amtlichen Tabellen der Kultusministerkonferenz und kommen mit den Updates – abgefragt wird kein fremder Dienst.";
 const TYP_NAME = { web: "Webseite", hoerbuch: "Hörbücher", konsole: "Retro-Spiele", desktop: "Programm", youtube: "YouTube", video: "Videos" };
 /* Symbole für eigene Sticker - nur solche, die die Emoji-Schrift am Fernseher sicher hat (sie steht in dieser Datei) */
@@ -34,18 +40,28 @@ const STICKER_SYMBOLE = ["🦄", "🌟", "🏆", "🥇", "💎", "👑", "🚀",
 /* 6.0: Reiter unten statt Menü - jeder Reiter zeigt seine Bereiche als kurze Zeilen, ein Tipp klappt einen auf.
  * 6.9.38: sechs Reiter (Heute · Regeln · Apps · Franzi · Aussehen · Mehr). „Apps“ ist eine eigene Seite: Übersicht nach
  * Bereichen der Startseite, je App eine Detailseite mit allem, was zu ihr gehört (#apps/<id>). */
-const LEISTE = [["heute", "🏠", "Heute"], ["regeln", "⏰", "Regeln"], ["apps", "🧩", "Apps"], ["franzi", "⭐", "Franzi"],
-                ["aussehen", "🎨", "Aussehen"], ["mehr", "⚙️", "Mehr"]];
+/* 8.0.8: „Mein Tag“ und „Statistik“ sind eigene Reiter (vorher in Franzi bzw. versteckt unter Heute) */
+/* 8.0.21: aufgeräumt - neun Kategorien (Familie eigene Kategorie, „Mehr“ heißt „Gerät & Hilfe“). Am PC links mit
+   einklappbaren Unterpunkten, am Handy unten nur die fünf häufigsten + „📂 Menü“ (alle Kategorien, einklappbar). */
+const LEISTE = [["heute", "🏠", "Heute"], ["regeln", "⏰", "Regeln"], ["apps", "🧩", "Apps"], ["meintag", "📋", "Mein Tag"],
+                ["franzi", "⭐", "Franzi"], ["familie", "💬", "Familie"], ["statistik", "📊", "Statistik"], ["huepfen", "🦘", "Franzi hüpft"], ["aussehen", "🎨", "Aussehen"],
+                ["mehr", "⚙️", "Gerät & Hilfe"]];
+const HANDY_LEISTE = ["heute", "regeln", "apps", "meintag"];
 const REITER = {
   regeln: { titel: "Zeit und Regeln", bereiche: ["zeit", "abend", "erinnerungen", "internet"] },
-  franzi: { titel: "Franzi & Mein Tag", bereiche: ["meintag", "sterne", "franzi", "shop"] },
-  aussehen: { titel: "Aussehen und Klang", bereiche: ["design", "bildplaetze", "klaenge"] },
-  mehr: { titel: "Familie, Gerät und Hilfe", bereiche: ["telegram", "bilder", "geraet", "hilfe"] },
+  meintag: { titel: "Mein Tag", bereiche: ["motivation", "meintag", "mt_zeiten", "aufgaben", "ranzen", "lesen", "sterne"] },   /* 8.0.65 */
+  franzi: { titel: "Franzi", bereiche: ["franzi", "shop", "franzitest"] },   /* 8.0.59: Franzi testen gehört hierher */
+  familie: { titel: "Familie und Nachrichten", bereiche: ["telegram", "bilder"] },
+  huepfen: { titel: "Franzi hüpft", bereiche: ["huepfen_level", "huepfen_sets", "huepfen"] },   /* 8.0.120: eigener Reiter (Level testen war unter Aussehen versteckt) */
+  aussehen: { titel: "Aussehen", bereiche: ["design", "bildplaetze"] },
+  mehr: { titel: "Gerät, Klang, Ordner und Hilfe", bereiche: ["geraet", "klaenge", "ordner", "testen", "hilfe"] },   /* 8.0.60: Klänge hierher */
 };
 /* Lesezeichen von früher führen weiter (auch die Reiter und Bereiche bis 6.9.37) */
-const ALTE_SEITEN = { menue: "regeln", mehr_alt: "mehr", technik: "mehr", familie: "mehr", inhalte: "apps", statistik: "heute/statistik",
+const ALTE_SEITEN = { menue: "regeln", mehr_alt: "mehr", technik: "mehr", familie: "mehr", inhalte: "apps",
                       bass: "apps/spiel-bass", musik: "apps/spiel-bass", youtube: "apps/youtube", spiele: "apps",
                       wetter: "apps/spiel-wetter", schule: "apps/spiel-schule", kinderwelten: "apps/spiel-kinderwelten" };
+/* 8.0.33: Bereiche nur für „Erweiterte Einstellungen“ (Gerät → 🛠️) - für den normalen Alltag nicht nötig */
+const ERWEITERT = new Set(["bildplaetze", "testen", "franzitest"]);   /* 8.0.43: Franzi-Testumgebung */      /* 8.0.42: Test-Seite */
 const reiterVon = (bereich) => Object.keys(REITER).find((r) => REITER[r].bereiche.includes(bereich));
 
 export function elternHandy(wurzel) {
@@ -54,6 +70,7 @@ export function elternHandy(wurzel) {
   function ausAdresse() {
     const s = decodeURIComponent((location.hash || "#heute").slice(1)) || "heute";
     let [r, b] = s.split("/");
+    if (r === "menue") return { r, b: null };                        /* 8.0.21: Handy-Menü */
     if (!LEISTE.some(([id]) => id === r)) {
       const ziel = (b && ALTE_SEITEN[b]) || ALTE_SEITEN[r];
       if (ziel) [r, b] = ziel.split("/");
@@ -69,8 +86,7 @@ export function elternHandy(wurzel) {
     seite = ziel; offen = bereich;
     history.pushState(null, "", "#" + ziel + (bereich ? "/" + bereich : ""));
     zeichne();
-    if (bereich && ziel !== "apps") requestAnimationFrame(() => document.querySelector(`.eh-abschnitt[data-bereich="${bereich}"]`)?.scrollIntoView({ block: "start" }));
-    else scrollTo(0, 0);
+    scrollTo(0, 0);
   }
 
   /* ---------------------------------------------------------------- Rückmeldung */
@@ -100,6 +116,9 @@ export function elternHandy(wurzel) {
       }
     }, sofort ? 0 : 700));
   }
+  const erweitert = () => Boolean(d.einstellungen.eltern_ansicht?.erweitert);
+  const sichtbar = (r) => (REITER[r]?.bereiche || []).filter((b) => erweitert() || !ERWEITERT.has(b));
+  const nurErweitert = (x) => (erweitert() ? x : null);
   const einstellung = (feld, wert, opt) => speichere("e:" + feld, () => sende("/api/eltern/einstellungen", { einstellungen: { [feld]: wert } }), opt);
   const familie = (opt) => speichere("familie", () => sende("/api/eltern/einstellungen", { einstellungen: { familie: d.familie } }), opt);
   const regeln = (opt) => speichere("zeit", () => sende("/api/eltern/einstellungen", { einstellungen: { zeit: d.regeln } }), opt);
@@ -116,11 +135,18 @@ export function elternHandy(wurzel) {
     k.addEventListener("click", () => aktion(k, tun, danach));
     return k;
   };
-  const karte = (titel, ...inhalt) => el("section", { class: "eh-karte" }, titel ? el("h3", { text: titel }) : null, ...inhalt);
+  /* 8.0.2: Erklärtexte (hilfe) stehen nicht mehr überall im Weg - eine Karte sammelt sie hinter „ⓘ“ in ihrem Kopf */
+  const karte = (titel, ...inhalt) => {
+    const teile = inhalt.flat().filter(Boolean);
+    const texte = teile.filter((x) => x?.classList?.contains("eh-hilfe-block"));
+    const rest = teile.filter((x) => !texte.includes(x));
+    const info = texte.length ? el("details", { class: "eh-info" }, el("summary", { title: "Erklärung", text: "ⓘ" }),
+      ...texte.map((t) => el("p", { class: "eh-hilfe", text: t.textContent }))) : null;
+    return el("section", { class: "eh-karte" }, titel || info ? el("div", { class: "eh-karte-kopf" }, titel ? el("h3", { text: titel }) : el("span"), info) : null, ...rest);
+  };
   /* 6.0: lange Erklärungen klappen ein („ℹ️ Mehr dazu“), damit die Seiten kurz bleiben */
-  const hilfe = (text) => (String(text).length <= 120 ? el("p", { class: "eh-hilfe", text })
-    : el("details", { class: "eh-info" }, el("summary", { text: "ℹ️ " + String(text).split(/(?<=[.!?:])\s/)[0].slice(0, 90) + (String(text).length > 90 ? " …" : "") }),
-      el("p", { class: "eh-hilfe", text })));
+  /* 8.0.2: als direkter Teil einer Karte wandert der Text hinter „ⓘ“; sonst bleibt er eine kleine Zeile */
+  const hilfe = (text) => el("p", { class: "eh-hilfe eh-hilfe-block", text });
   /* 4.2: lange Sammlungen nach n Einträgen einklappen („… weitere anzeigen“), sonst werden die Seiten endlos */
   const kurzliste = (elemente, n = 5) => elemente.length <= n + 1 ? elemente : [...elemente.slice(0, n),
     el("details", { class: "eh-mehr" }, el("summary", { text: `${elemente.length - n} weitere anzeigen` }), ...elemente.slice(n))];
@@ -205,6 +231,20 @@ export function elternHandy(wurzel) {
     tv.title = "Am Fernseher anhören";
     return el("span", { class: "eh-klang" }, s, hoeren, tv);
   }
+  /* 8.0.4: Lied für Timer - eingebaute Lieder, ohne Lied, zufällig oder ein Klang (Archiv/eigener Ordner) */
+  const MT_LIEDER = [["lied:zaehne", "🦷 Zahnputz-Lied"], ["lied:aufraeumen", "🧹 Aufräum-Lied"], ["lied:anziehen", "👕 Anzieh-Lied"],
+                     ["lied:waschen", "🫧 Wasch-Lied"], ["lied:ruhig", "🌙 Ruhiges Lied"], ["lied:huepfen", "🐰 Hüpf-Lied"],
+                     ["lied:marsch", "🥁 Marsch-Lied"], ["lied:eisenbahn", "🚂 Eisenbahn-Lied"], ["lied:tropfen", "💧 Tropfen-Lied"],
+                     ["lied:sterne", "⭐ Sternen-Lied"], ["lied:tanz", "💃 Tanz-Lied"], ["lied:zufall", "🎲 Zufällig"], ["stumm", "🔇 Ohne Lied"]];
+  function liedWahl(wert, bei, leer) {
+    /* 8.0.85: auch der Ordner „Timer- & Routine-Musik“ (vorher nur der allgemeine Klang-Ordner) */
+    const w = klangWahl(wert && !String(wert).startsWith("lied:") && wert !== "stumm" ? wert : "", bei, { leer, leerId: "", art: "timer" });
+    const sel = w.querySelector("select");
+    const g = el("optgroup", { label: "Eingebaute Lieder" }, ...MT_LIEDER.map(([v, t]) => { const o = el("option", { value: v, text: t }); o.selected = v === wert; return o; }));
+    sel.insertBefore(g, sel.children[1] || null);
+    if (wert === "stumm" || String(wert || "").startsWith("lied:")) sel.value = wert;
+    return w;
+  }
   function tageWahl(tage, bei) {
     const gewaehlt = new Set(tage && tage.length ? tage : [0, 1, 2, 3, 4, 5, 6]);
     const box = el("div", { class: "eh-tage" });
@@ -243,22 +283,76 @@ export function elternHandy(wurzel) {
   }
 
   function zeichne() {
-    const inhalt = el("main", { class: "eh-inhalt" });
-    if (!LEISTE.some(([id]) => id === seite)) seite = "heute";
+    const inhalt = el("main", { class: `eh-inhalt seite-${seite}${offen ? " mit-bereich" : ""}` });
+    if (seite !== "menue" && !LEISTE.some(([id]) => id === seite)) seite = "heute";
     const aktiv = seite;
-    const leiste = el("nav", { class: "eh-leiste" }, ...LEISTE.map(([id, symbol, name]) => {
-      const a = el("a", { href: "#" + id, class: id === aktiv ? "an" : "" }, el("span", { text: symbol }), el("small", { text: name }));
+    /* 8.0.2: unten (Handy) bzw. links (PC). 8.0.21: am PC Unterpunkte je Kategorie einklappbar (gemerkt), die aktive offen */
+    const alleB = bereiche();
+    const auf = offeneGruppen();
+    const leiste = el("nav", { class: "eh-leiste" }, ...LEISTE.flatMap(([id, symbol, name]) => {
+      const hatUnter = Boolean(sichtbar(id).length);
+      const zu = hatUnter && !(auf.has(id) || id === aktiv);
+      const a = el("a", { href: "#" + id, class: "eh-reiter" + (id === aktiv && !offen ? " an" : id === aktiv ? " an halb" : "") +
+                          (HANDY_LEISTE.includes(id) ? " eh-handy" : "") + (hatUnter ? " eh-hat-unter" : "") },
+        el("span", { text: symbol }), el("small", { text: name }));
       a.addEventListener("click", (e) => { e.preventDefault(); geheZu(id); });
-      return a;
+      if (hatUnter) {
+        const pfeil = el("button", { type: "button", class: "eh-klapp" + (zu ? "" : " auf"), "aria-label": `${name} ${zu ? "aufklappen" : "zuklappen"}`, text: "›" });
+        pfeil.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); gruppeUmschalten(id, zu); zeichne(); });
+        a.append(pfeil);
+      }
+      const unter = zu ? [] : sichtbar(id).map((b) => {
+        const u = el("a", { href: `#${id}/${b}`, class: "eh-unter" + (id === aktiv && offen === b ? " an" : "") },
+          el("span", { text: alleB[b].symbol }), el("small", { text: alleB[b].titel }));
+        u.addEventListener("click", (e) => { e.preventDefault(); geheZu(id, b); });
+        return u;
+      });
+      return [a, ...unter];
     }));
+    const menueKnopf = el("a", { href: "#menue", class: "eh-reiter eh-handy eh-nur-handy" + (aktiv === "menue" || !HANDY_LEISTE.includes(aktiv) ? " an" : "") },
+      el("span", { text: "📂" }), el("small", { text: "Menü" }));
+    menueKnopf.addEventListener("click", (e) => { e.preventDefault(); geheZu("menue"); });
+    leiste.append(menueKnopf);
     const h = d.heute;
     const kopf = el("header", { class: "eh-kopf" }, el("b", { text: "📺 FernsehFranzi" }),
       el("span", { class: "eh-chip" + (d.gesperrt ? " rot" : ""), text: d.gesperrt ? "gesperrt" : h.ohne_limit ? "ohne Limit" : `${h.rest_min ?? "–"} min übrig` }));
-    if (seite === "heute") inhalt.append(...seiteHeute(), abschnitt("heute", "statistik", { symbol: "📊", titel: "Statistik",
-      text: "Was wann wie lange lief", inhalt: () => seiteStatistik() }));
+    if (seite === "heute") inhalt.append(...seiteHeute());
+    else if (seite === "menue") inhalt.append(...seiteMenue(alleB));
+    else if (seite === "statistik") inhalt.append(el("h2", { class: "eh-reiter-titel", text: "Statistik" }), ...seiteStatistik(), karteMeinTagZeiten(14));
     else if (seite === "apps") inhalt.append(...seiteApps());
     else inhalt.append(...seiteReiter(seite));
-    wurzel.replaceChildren(kopf, inhalt, leiste, meldung);
+    wurzel.replaceChildren(kopf, leiste, inhalt, meldung);
+  }
+
+  /* 8.0.21: einklappbare Gruppen (am PC gemerkt) und das Handy-Menü */
+  function offeneGruppen() {
+    try { return new Set(JSON.parse(localStorage.getItem("eh-gruppen") || "[]")); } catch (_) { return new Set(); }
+  }
+  function gruppeUmschalten(id, auf) {
+    const g = offeneGruppen();
+    if (auf) g.add(id); else g.delete(id);
+    try { localStorage.setItem("eh-gruppen", JSON.stringify([...g])); } catch (_) { /* egal */ }
+  }
+  function seiteMenue(alleB) {
+    const auf = offeneGruppen();
+    return [el("h2", { class: "eh-reiter-titel", text: "Menü" }),
+      ...LEISTE.map(([id, symbol, name]) => {
+        const unter = sichtbar(id);
+        const kopfLink = el("a", { href: "#" + id, class: "eh-menue-kopf" }, el("span", { text: symbol }), el("b", { text: name }));
+        kopfLink.addEventListener("click", (e) => { e.preventDefault(); geheZu(id); });
+        if (!unter.length) return el("div", { class: "eh-karte eh-menue-gruppe" }, kopfLink);
+        const det = el("details", { class: "eh-karte eh-menue-gruppe" }, el("summary", {}, el("span", { text: symbol }), el("b", { text: name }),
+          el("small", { text: `${unter.length}` })),
+          ...unter.map((b) => {
+            const a = el("a", { href: `#${id}/${b}`, class: "eh-menue-punkt" }, el("span", { text: alleB[b].symbol }),
+              el("div", {}, el("b", { text: alleB[b].titel }), el("small", { text: alleB[b].status || alleB[b].text })));
+            a.addEventListener("click", (e) => { e.preventDefault(); geheZu(id, b); });
+            return a;
+          }));
+        det.open = auf.has(id);
+        det.addEventListener("toggle", () => gruppeUmschalten(id, det.open));
+        return det;
+      })];
   }
 
   /* ================================================================ 4.5: Menü und Bereiche */
@@ -275,62 +369,105 @@ export function elternHandy(wurzel) {
       erinnerungen: { symbol: "🔔", titel: "Erinnerungen & Pausen", text: "Erinnerungen zur Uhrzeit, Bewegungspause, Lernen bringt Spielzeit.",
                       status: `${(d.familie.erinnerungen || []).length} Erinnerungen`, inhalt: () => { const x = r(); return [x.erinnerungen, x.bewegung, x.lernbonus]; } },
       /* 6.2 */
-      meintag: { symbol: "📋", titel: "Mein Tag (Routinen)", text: "Listen zum Abhaken, Zahnputz-Timer, Aufgaben mit Sternen, Ranzen-Check, Lesepass.",
+      meintag: { symbol: "📋", titel: "Listen (Routinen)", text: "Morgen- und Abend-Listen zum Abhaken, Timer, Lieder, Erinnerungen.",
                  status: d.meintag.aktiv ? `${d.meintag.routinen.length} Listen · ${d.meintag.aufgaben.length} Aufgaben`
                    : d.meintag.routinen.length || d.meintag.aufgaben.length ? "angelegt, aber aus" : "aus",
                  warn: !d.meintag.aktiv && Boolean(d.meintag.routinen.length || d.meintag.aufgaben.length),
-                 inhalt: () => [karteMeinTag(), karteAufgaben(), karteRanzen(), karteLesen()] },
+                 inhalt: () => [karteMeinTag()] },
+      /* 8.0.8: Mein Tag als eigener Reiter - jede Sache eine Seite, dazu die Zeiten je Schritt */
+      mt_zeiten: { symbol: "⏱️", titel: "Zeiten & Verlauf", text: "Wie lange jeder Schritt gedauert hat – Tag für Tag.",
+                   status: (() => { const n = Object.keys(d.meintag_verlauf || {}).length; return n ? `${n} ${n === 1 ? "Tag" : "Tage"}` : ""; })(),
+                   inhalt: () => [karteMeinTagZeiten(30)] },
+      aufgaben: { symbol: "⭐", titel: "Ämter & Aufgaben", text: "Aufgaben an bestimmten Tagen, die Eltern bestätigen.",
+                  status: d.meintag.aufgaben.length ? `${d.meintag.aufgaben.length} Aufgaben` : "", inhalt: () => [karteAufgaben()] },
+      ranzen: { symbol: "🎒", titel: "Ranzen-Check", text: "Packliste aus dem Stundenplan.", status: d.meintag.ranzen?.aktiv ? "an" : "aus",
+                inhalt: () => [karteRanzen()] },
+      lesen: { symbol: "📖", titel: "Lesen üben", text: "Vorlesen mit Lesepass und Tagesziel.", status: d.meintag.lesen?.aktiv ? "an" : "aus",
+               inhalt: () => [karteLesen()] },
       /* 6.9.38 */
       sterne: { symbol: "🌟", titel: "Sterne & Level", text: "Wofür es Sterne gibt, was die Level bringen, Tausch gegen Spielzeit.",
-                status: d.meintag.aktiv ? `⭐ ${d.meintag_heute?.sterne ?? 0} · Level ${d.meintag_heute?.level ?? 1}` : "", inhalt: () => [karteSterne()] },
+                status: d.meintag.aktiv ? `⭐ ${d.meintag_heute?.sterne ?? 0} · Level ${d.meintag_heute?.level ?? 1}` : "", inhalt: () => [karteSterne(), karteSterneListe()] },
       /* 6.9 */
       franzi: { symbol: "🐾", titel: "Franzi als Haustier", text: "Ein- und ausschalten, Abenteuer-Pause, Geburtstag, Zeit bei Franzi.",
-                status: d.franzi.aktiv ? "an" : "aus", inhalt: () => [karteFranzi(), karteSprueche()] },
+                status: d.franzi.aktiv ? "an" : "aus", inhalt: () => [karteFranzi(), karteFranziLaerm(), karteSprueche()] },   /* 8.0.123: Lärm-Wache */
       shop: { symbol: "🛍️", titel: "Sterne-Shop", text: "Eure Angebote (Spielzeit …), Preise für Spiele, Kleidung, Möbel; schenken.",
               status: d.franzi.aktiv ? `${d.franzi.angebote.length} Angebote` : "Franzi aus", inhalt: () => [karteShop()] },
+      /* 8.0.65 */
+      motivation: { symbol: "⭐", titel: "Franzis Aufgaben & Schatztruhe", text: "Tägliche kleine Aufgaben, Serie, Schatztruhe der Woche, Lern-Sticker.",
+                    status: d.einstellungen.motivation?.aktiv ? `Ziel ${d.einstellungen.motivation.ziel ?? 20} Punkte` : "aus", inhalt: () => [karteMotivation()] },
+      /* 8.0.42 */
+      testen: { symbol: "🧪", titel: "Am Fernseher testen", text: "Sonnenaufgang, Nachtruhe, Schoner, Pause, TV an/aus … per Knopf ausprobieren.",
+                status: "", inhalt: () => [karteTesten()] },
+      franzitest: { symbol: "🐾", titel: "Franzi ansehen und testen", text: "Franzi in jeder Stimmung, Farbe und Kleidung ansehen – ändert nichts an der echten Franzi.",
+                    status: "", inhalt: () => [karteFranziTest()] },
+      /* 8.0.105: eigene Level als eigene Karte unter Aussehen (vorher fälschlich bei Bilder & Fotoalbum) */
+      huepfen_level: { symbol: "🦘", titel: "Franzi hüpft: Level", text: "Eigene Level malen, als Farbkarte hochladen, testen, sortieren und verknüpfen.",
+                       status: "", inhalt: () => [karteHuepfenLevel()] },   /* 8.0.136: Kachel-Baukasten wohnt jetzt bei den Texturen */
+      /* 8.0.125: Kachel-Sets (eigene Bilder) und je Level das Set */
+      huepfen_sets: { symbol: "🗂️", titel: "Franzi hüpft: Figuren & Kachel-Sets", text: "Eigene Spielfigur und eigene Welten (Frühling, Wolken, Höhle …) aus selbst gezeichneten Bildern, je Level ein Set wählen.",
+                      status: "", inhalt: () => [karteHuepfenFiguren(), karteHuepfenSets()] },   /* 8.0.127: Spielfigur */
+      /* 8.0.68 */
+      huepfen: { symbol: "🎨", titel: "Franzi hüpft: Texturen & Kacheln", text: "Das ganze Level aus eigenen Bildern: Hintergrund, Boden, Gegenstände, Gegner, Ziel, Türen, Deko – und eigene Kacheln.",
+                 status: (() => { const n = (d.bildplaetze || []).filter((b) => b.eigen && b.gruppe === "Franzi hüpft").length; return n ? `${n} eigene` : "Beispiele"; })(),
+                 inhalt: () => [...karteHuepfenTexturen(), karteHuepfenKacheln()] },   /* 8.0.136: Untergruppen, darunter der Kachel-Baukasten */
       /* 6.9.52 */
       bildplaetze: { symbol: "🧩", titel: "Bild-Plätze", text: "Räume, Postkarten, Briefmarken, Franzis Augen und Münder durch eigene Bilder ersetzen.",
                      status: (() => { const n = (d.bildplaetze || []).filter((b) => b.eigen).length; return n ? `${n} eigene` : ""; })(),
                      inhalt: () => karteBildplaetze() },
-      klaenge: { symbol: "🎵", titel: "Klänge & Lautstärke", text: "Lautstärke, Klang je Ereignis, Klang-Ordner je Art, Hintergrundmusik.",
+      klaenge: { symbol: "🎵", titel: "Klänge & Lautstärke", text: "Lautstärke, Klang je Ereignis, Ordner für eigene Klänge, Hintergrundmusik.",
                  status: Object.values(d.einstellungen.klaenge?.ereignisse || {}).some(Boolean) ? "eigene Auswahl" : "",
-                 inhalt: () => { const x = r(); return [x.lautstaerke, karteKlangEreignisse(), x.klaengeEigen, karteMusik()]; } },
+                 /* 8.0.60: die Ordner für eigene Klänge stehen direkt hier (nicht mehr nur hinter „Erweitert“) */
+                 inhalt: () => { const x = r(); return [x.lautstaerke, karteKlangEreignisse(), karteEigeneKlaenge(), karteMusik()]; } },
+      /* 8.0.9: alle Ordner (FileBrowser-Freigaben) an EINER Stelle - in den einzelnen Einstellungen steht nur der Stand */
+      ordner: { symbol: "📁", titel: "Ordner & Quellen", text: "Alle freigegebenen Ordner: Filme, Musik, Hörbücher, Fotos, Wecktöne, Hintergründe, Klänge.",
+                status: (() => { const n = ordnerListe().filter((o) => o.wert).length; return `${n} von ${ordnerListe().length} eingetragen`; })(),
+                inhalt: () => [karteOrdner(), karteEigeneKlaenge()] },
       telegram: { symbol: "💬", titel: "Telegram & Kontakte", text: "Nachrichten und Fotos ans Handy, Freunde freigeben, mitlesen.",
                   status: tg.aktiv ? `${(tg.chats || []).length} Kontakte` : "aus", inhalt: () => [m().telegram, karteHilfe()] },
-      bilder: { symbol: "🖼️", titel: "Bilder & Fotoalbum", text: "Gemalte Bilder ansehen, Fotoalbum und Speicherplatz.",
-                status: d.speicher ? `${d.speicher.belegt_mb} von ${d.speicher.limit_mb} MB` + (d.speicher.voll ? " – voll" : "") : "", warn: Boolean(d.speicher?.voll), inhalt: () => { const x = m(); return [x.fotoalbum, x.bilder]; } },
+      bilder: { symbol: "🖼️", titel: "Bilder & Fotoalbum", text: "Gemalte Bilder ansehen, Ausmalbilder hochladen, Fotoalbum und Speicherplatz.",
+                status: d.speicher ? `${d.speicher.belegt_mb} von ${d.speicher.limit_mb} MB` + (d.speicher.voll ? " – voll" : "") : "", warn: Boolean(d.speicher?.voll), inhalt: () => { const x = m(); return [x.fotoalbum, x.bilder, karteAusmalbilder()]; } },
       /* 5.0 */
-      design: { symbol: "🎨", titel: "Farben & Animationen", text: "Farben der Startseite, abends automatisch dunkel, wie viel sich bewegt.",
-                status: `${d.design.erlaubt.length} Farben` + (d.design.abend_aktiv ? ` · abends ab ${d.design.abend_ab} dunkel` : ""),
+      design: { symbol: "🎨", titel: "Farben & Animationen", text: "Themes der Startseite und wie viel sich bewegt.",
+                status: `${d.design.erlaubt.length} Themes`,
                 inhalt: () => [karteDesign(), karteHintergruende()] },
       internet: { symbol: "🌐", titel: "Internetseiten", text: "Welche Seiten der Fernseher laden darf.",
-                  status: blockiert ? `${blockiert} blockiert` : "", warn: blockiert > 0, inhalt: () => { const x = m(); return [karteFragen(), x.internet, x.zusatz]; } },
-      geraet: { symbol: "🔧", titel: "Gerät", text: "Name, Bildschirmschoner, Standby, Bluetooth, Retro-Bilder, Sicherung, Neustart.",
-                status: `Version ${d.version || ""}`, inhalt: () => { const x = m(); return [x.geraet, karteBildschirm(), x.bluetooth, x.scraper, x.sicherung]; } },
+                  status: blockiert ? `${blockiert} blockiert` : "", warn: blockiert > 0, inhalt: () => { const x = m(); return [karteBrowser(), karteFragen(), x.internet, x.zusatz]; } },
+      geraet: { symbol: "🔧", titel: "Gerät", text: "Name, Updates, Bildschirmschoner, Standby, Bluetooth, Retro-Bilder, Sicherung, Neustart.",
+                status: `Version ${d.version || ""}` + (d.update?.neu ? ` · 🆕 ${d.update.version} verfügbar` : ""), warn: Boolean(d.update?.neu),
+                inhalt: () => { const x = m(); return [karteUpdate(), x.geraet, karteBildschirm(), x.bluetooth, nurErweitert(x.scraper), x.sicherung, karteErweitert()]; } },
       hilfe: { symbol: "📖", titel: "Hilfe & Anleitungen", text: "Handbuch, Kurzanleitung zum Ausdrucken, Anleitung für Kinder.",
                status: "", inhalt: () => [m().anleitungen, karte("So funktioniert diese Seite",
-                 hilfe("Unten: „Heute“ für das Wichtigste (Zeit, Nachricht, Ton, Statistik), „Regeln“ für Zeit und Internet, „Apps“ für jede Kachel mit allem, was dazugehört, „Franzi“ für Mein Tag, Sterne und Shop, „Aussehen“ für Farben und Klänge, „Mehr“ für Familie, Gerät und Hilfe."),
+                 hilfe("Am Handy unten: Heute, Regeln, Apps, Mein Tag und „📂 Menü“ mit allen Kategorien (antippen klappt auf). Am PC links alle Kategorien – der Pfeil klappt die Unterpunkte auf und zu."),
                  hilfe("Es gibt keine Speichern-Knöpfe: Jede Änderung wird kurz nach der Eingabe gespeichert, unten erscheint „Gespeichert ✔“."),
                  hilfe("Die Seite geht nur im Heimnetz. Von unterwegs steuert ihr den Fernseher über Telegram (/status, /zeit 30 …)."))] },
     };
   }
 
   /* 6.0: ein Reiter = Liste seiner Bereiche; der aufgeklappte zeigt seine Einstellungen */
+  /* 8.0.2: Ein Reiter ist eine ruhige Liste seiner Bereiche; ein Bereich öffnet sich als EIGENE Seite (mit „‹ Zurück“),
+     statt in der Liste aufzuklappen - keine Karte-in-Karte-in-Kachel mehr. */
   function seiteReiter(r) {
     const alle = bereiche();
+    if (offen && REITER[r].bereiche.includes(offen)) return [abschnitt(r, offen, alle[offen])];
     return [el("h2", { class: "eh-reiter-titel", text: REITER[r].titel }),
-            ...REITER[r].bereiche.map((id) => abschnitt(r, id, alle[id]))];
+            el("div", { class: "eh-gruppe" }, ...sichtbar(r).map((id) => abschnitt(r, id, alle[id])))];
   }
   function abschnitt(r, id, b) {
     const auf = offen === id;
-    const kopf = el("button", { type: "button", class: "eh-abschnitt-kopf", "aria-expanded": String(auf) },
+    if (auf) {
+      const zurueck = el("button", { type: "button", class: "eh-zurueck", text: "‹ " + (REITER[r]?.titel || "Zurück") });
+      zurueck.addEventListener("click", () => geheZu(r));
+      return el("section", { class: "eh-abschnitt offen", "data-bereich": id }, zurueck,
+        el("div", { class: "eh-seitenkopf" }, el("span", { class: "eh-kachel-symbol", text: b.symbol }),
+          el("div", {}, el("h2", { text: b.titel }), el("small", { text: b.text }))),
+        el("div", { class: "eh-abschnitt-inhalt" }, ...b.inhalt().filter(Boolean)));
+    }
+    const kopf = el("button", { type: "button", class: "eh-abschnitt-kopf", "aria-expanded": "false" },
       el("span", { class: "eh-kachel-symbol", text: b.symbol }),
-      el("span", { class: "eh-kachel-text" }, el("b", { text: b.titel }), el("small", { text: b.text })),
-      b.status ? el("span", { class: "eh-kachel-status" + (b.warn ? " warn" : ""), text: b.status }) : null,
-      el("span", { class: "eh-pfeil", text: auf ? "▾" : "▸" }));
-    kopf.addEventListener("click", () => (auf ? geheZu(r) : geheZu(r, id)));
-    return el("section", { class: "eh-abschnitt" + (auf ? " offen" : ""), "data-bereich": id }, kopf,
-      auf ? el("div", { class: "eh-abschnitt-inhalt" }, ...b.inhalt().filter(Boolean)) : null);
+      el("span", { class: "eh-kachel-text" }, el("b", { text: b.titel }), b.status ? el("small", { class: b.warn ? "warn" : "", text: b.status }) : null),
+      el("span", { class: "eh-pfeil", text: "›" }));
+    kopf.addEventListener("click", () => geheZu(r, id));
+    return el("section", { class: "eh-abschnitt", "data-bereich": id }, kopf);
   }
 
   /* ================================================================ Heute */
@@ -341,12 +478,13 @@ export function elternHandy(wurzel) {
     const elternKontakte = (d.einstellungen.telegram?.chats || []).filter((c) => c.eltern !== false && Number.isInteger(c.id));
     let von = "";
     try { von = localStorage.getItem("ff-eltern-von") || ""; } catch (_) { /* ohne */ }
-    if (!elternKontakte.some((c) => String(c.id) === von)) von = "";
-    const vonWahl = elternKontakte.length ? zeile("Von", auswahl([["", "Mama oder Papa"],
+    if (von !== "franzi" && !elternKontakte.some((c) => String(c.id) === von)) von = "";
+    /* 8.0.4: auch „als Franzi“ schreiben - z. B. „Trink mal was!“ kommt dann von Franzi */
+    const vonWahl = zeile("Von", auswahl([["", "Mama oder Papa"], ["franzi", "📺 Franzi"],
       ...elternKontakte.map((c) => [String(c.id), `${c.symbol || "💬"} ${c.name}`])], von, (v) => {
         von = v; try { localStorage.setItem("ff-eltern-von", v); } catch (_) { /* ohne */ }
-      })) : null;
-    const senden = async (text) => { await sende("/api/eltern/nachricht", { text, von: von ? Number(von) : null }); nachricht.value = ""; };
+      }));
+    const senden = async (text) => { await sende("/api/eltern/nachricht", { text, von: von === "franzi" ? "franzi" : von ? Number(von) : null }); nachricht.value = ""; };
     const sendenKnopf = el("button", { class: "eh-knopf haupt", type: "submit", text: "Senden" });
     const form = el("form", { class: "eh-reihe eng" }, nachricht, sendenKnopf);
     form.addEventListener("submit", (e) => {
@@ -362,26 +500,44 @@ export function elternHandy(wurzel) {
         el("div", { class: "eh-reihe" }, knopf("Zu den Regeln", () => { geheZu("regeln", "zeit"); return Promise.resolve(); }, "haupt", ""),
           knopf("✔ Gesehen", () => sende("/api/eltern/einstellungen", { einstellungen: { zeit: d.einstellungen.zeit } }).then(() => { d.zeit_pruefen = false; zeichne(); }), "leise", ""))) : null,   /* 6.9.65 */
       (d.sperrzeiten_jetzt || []).length ? karte("", el("div", { text: `🌙 Gerade Sperrzeit: ${d.sperrzeiten_jetzt.join(", ")}` })) : null,
-      karte("", el("div", { class: "eh-gross", text: d.gesperrt?.auszeit ? `⏳ Auszeit bis ${d.gesperrt.bis_uhr}`
+      /* 8.0.75: falsche PIN-Versuche heute (Fernseher / Eltern-Seite) */
+      (d.pin_fehler_heute?.tv || d.pin_fehler_heute?.lan) ? karte("", el("div", { text: "🔐 Heute falsche PIN-Versuche: " +
+        [d.pin_fehler_heute.tv ? `${d.pin_fehler_heute.tv}× am Fernseher` : "", d.pin_fehler_heute.lan ? `${d.pin_fehler_heute.lan}× auf der Eltern-Seite` : ""]
+          .filter(Boolean).join(", ") })) : null,
+      d.update?.neu ? karte("", el("b", { text: `🆕 FernsehFranzi ${d.update.version} ist da (ihr habt ${d.update.eigene})` }),   /* 8.0.29 */
+        el("div", { class: "eh-reihe" }, knopf("Was ist neu? So geht das Update ›", () => { geheZu("mehr", "geraet"); return Promise.resolve(); }, "haupt", ""))) : null,
+      /* 8.0.2: oben der Stand, darunter große Schnell-Knöpfe für den Alltag, dann Schnellzugriff auf die Einstellungen */
+      el("section", { class: "eh-karte eh-stand" },
+        el("div", { class: "eh-gross", text: d.gesperrt?.auszeit ? `⏳ bis ${d.gesperrt.bis_uhr}`
                                                     : d.gesperrt ? "🔒 gesperrt" : h.ohne_limit ? "ohne Limit" : `${h.rest_min ?? "–"} min` }),
-        el("div", { class: "eh-hilfe", text: `übrig heute (${h.tagesart === "frei" ? "freier Tag" : "Schultag"}) · gespielt ${h.genutzt_min} min` +
-                                           (h.gaming_rest_min != null ? ` · davon Gaming ${h.gaming_min ?? 0} min (noch ${h.gaming_rest_min} min)` : "") +
-                                           (h.bonus_min ? ` · Bonus ${h.bonus_min} min` : "") }),
-        el("div", { class: "eh-reihe" },
-          knopf("+15 min", () => sende("/api/eltern/bonus", { art: "15" }).then(laden)),
-          knopf("+30 min", () => sende("/api/eltern/bonus", { art: "30" }).then(laden)),
-          knopf("ohne Limit", () => sende("/api/eltern/bonus", { art: "ohne_limit" }).then(laden))),
-        /* 6.0: Sperren und Auszeit nebeneinander; die Auszeit-Minuten klappen erst beim Antippen auf */
-        d.gesperrt ? el("div", { class: "eh-reihe" }, knopf(d.gesperrt.auszeit ? "🔓 Auszeit beenden" : "🔓 Fernseher freigeben",
-                           () => sende("/api/eltern/sperre", { frei: true }).then(laden), "haupt"),
-                           d.gesperrt.auszeit ? auszeitSchalter("⏳ Verlängern") : null)
-                   : el("div", { class: "eh-reihe" },
-                       knopf("🔒 Sperren", () => sende("/api/eltern/sperre", { text: "Der Fernseher macht jetzt Pause." }).then(laden), "gefahr"),
-                       auszeitSchalter("⏳ Auszeit …")),
-        auszeitAuf ? karteAuszeit() : null),
+        el("div", { class: "eh-stand-text" }, el("b", { text: d.gesperrt ? "Der Fernseher ist gesperrt" : "übrig heute" }),
+          el("small", { text: `${h.tagesart === "frei" ? "freier Tag" : "Schultag"} · gespielt ${h.genutzt_min} min` +
+                              (h.gaming_rest_min != null ? ` · Gaming noch ${h.gaming_rest_min} min` : "") +
+                              (h.teile_rest_min?.internet != null ? ` · Internet noch ${h.teile_rest_min.internet} min` : "") +
+                              (h.teile_rest_min?.multimedia != null ? ` · Filme noch ${h.teile_rest_min.multimedia} min` : "") +
+                              (h.bonus_min ? ` · Bonus ${h.bonus_min} min` : "") }))),
+      el("div", { class: "eh-schnell" },
+        knopf("➕ 15 min", () => sende("/api/eltern/bonus", { art: "15" }).then(laden), "schnell"),
+        knopf("➕ 30 min", () => sende("/api/eltern/bonus", { art: "30" }).then(laden), "schnell"),
+        knopf("♾️ ohne Limit", () => sende("/api/eltern/bonus", { art: "ohne_limit" }).then(laden), "schnell"),
+        d.gesperrt ? knopf(d.gesperrt.auszeit ? "🔓 Auszeit beenden" : "🔓 Freigeben", () => sende("/api/eltern/sperre", { frei: true }).then(laden), "schnell haupt")
+                   : knopf("🔒 Sperren", () => sende("/api/eltern/sperre", { text: "Der Fernseher macht jetzt Pause." }).then(laden), "schnell gefahr"),
+        auszeitSchalter(d.gesperrt?.auszeit ? "⏳ Verlängern" : "⏳ Auszeit …"),
+        knopf("🌙 Gute Nacht", () => sende("/api/eltern/gute-nacht"), "schnell", "Gute Nacht läuft ✔"),
+        knopf("📺 TV an", () => sende("/api/eltern/fernseher-an"), "schnell", "TV geht an ✔"),        /* 8.0.40 */
+        knopf("📴 TV aus", () => sende("/api/eltern/fernseher-aus"), "schnell gefahr")),
+      auszeitAuf ? karteAuszeit() : null,
       karte("Nachricht", vonWahl, form,
         el("div", { class: "eh-chips" }, ...["Essen ist fertig!", "Bitte Zähne putzen!", "In 5 Minuten ausschalten, bitte.", "Komm mal kurz zu mir"]
           .map((t) => knopf(t, () => senden(t), "chip", "Gesendet ✔")))),
+      karteNachrichtenHeute(),                                                                      /* 8.0.26 */
+      karteLernwoche(),                                                                             /* 8.0.54 */
+      karte("Schnellzugriff", el("div", { class: "eh-sprung" }, ...[["regeln", "zeit", "⏰", "Spielzeit"], ["meintag", null, "📋", "Mein Tag"],
+        ["apps", null, "🧩", "Apps"], ["franzi", "shop", "🛍️", "Sterne-Shop"], ["franzi", "franzi", "🐾", "Franzi"], ["mehr", "klaenge", "🎵", "Klänge"],
+        ["familie", "telegram", "💬", "Telegram"], ["statistik", null, "📊", "Statistik"], ["mehr", "ordner", "📁", "Ordner"],
+        ["apps", "spiel-lernen", "🏫", "Lernen"], ["apps", "spiel-gutschein", "🎟️", "Gutscheine"], ["regeln", "internet", "🌐", "Internet"]]
+        .map(([r, b, sym, t]) => { const k = el("button", { type: "button", class: "eh-sprung-knopf" }, el("span", { text: sym }), el("small", { text: t }));
+          k.addEventListener("click", () => geheZu(r, b)); return k; }))),
       karte("Fernseher",
         zeile("Ton", segment([["hdmi", "Fernseher"], ["klinke", "Klinke"], ...(d.kopfhoerer ? [["kopfhoerer", "🎧 Kopfhörer"]] : [])], ton,
           (z) => speichere("ton", async () => {
@@ -391,10 +547,7 @@ export function elternHandy(wurzel) {
           }, { sofort: true }))),
         zeile("Lautstärke", knopf("–", () => sende("/api/eltern/lautstaerke", { richtung: "leiser" }), "rund", ""),
           knopf("+", () => sende("/api/eltern/lautstaerke", { richtung: "lauter" }), "rund", "")),
-        fotoBereich(),
-        el("div", { class: "eh-reihe" },
-          knopf("🌙 Gute Nacht starten", () => sende("/api/eltern/gute-nacht"), "", "Gute Nacht läuft ✔"),
-          knopf("📴 Fernseher aus", () => sende("/api/eltern/fernseher-aus"), "gefahr"))),
+        fotoBereich()),
       (d.meldungen || []).length ? karte("Nachrichten und Erinnerungen", ...kurzliste(d.meldungen.map((m) => el("div", { class: "eh-eintrag" },
         el("div", { class: "eh-app-name" }, el("b", { text: m.text }),
           el("small", { text: `${m.quelle ? m.quelle + " · " : ""}${m.zeit.slice(11, 16)} Uhr` })),
@@ -405,7 +558,7 @@ export function elternHandy(wurzel) {
         hilfe("Minuten Spielzeit pro Tag (nur was zählt)")) : null,
       fragenHeute(),
       meintagHeute(),
-      karte("Lernen und Bass",
+      karte("Lernen & Üben",
         el("div", { text: `Heute gelernt: ${d.lernstand.bestaetigt_min} min bestätigt` + (d.lernstand.offen_min ? `, ${d.lernstand.offen_min} min offen` : "") +
                           (d.lernstand.bonus_min ? ` · Bonus ${d.lernstand.bonus_min} min` : "") }),
         el("div", { text: d.bass_tagebuch.serie ? `🎸 ${d.bass_tagebuch.serie} Tage am Stück geübt · insgesamt ${d.bass_tagebuch.gesamt_min} min`
@@ -413,11 +566,62 @@ export function elternHandy(wurzel) {
     ].filter(Boolean);
   }
 
+  /* 8.0.29: Updates - einmal am Tag bei GitHub nachsehen; aufgespielt wird bewusst vom PC aus (sicher) */
+  function karteUpdate() {
+    const u = d.update || {}, e = d.einstellungen.update = d.einstellungen.update || { aktiv: true };
+    const stand = el("div");
+    const zeigeStand = (x) => stand.replaceChildren(
+      el("div", { text: x.neu ? `🆕 Neue Version ${x.version}: „${x.titel}“` : x.version ? `✔ Aktuell (${x.eigene}; neueste Veröffentlichung ${x.version})` : "Noch nicht nachgesehen." }),
+      x.geprueft ? hilfe(`Zuletzt nachgesehen: ${x.geprueft.slice(8, 10)}.${x.geprueft.slice(5, 7)}. ${x.geprueft.slice(11, 16)} Uhr` + (x.fehler ? ` · ⚠️ ${x.fehler}` : "")) : null,
+      x.neu && x.text ? el("details", { class: "eh-mehr" }, el("summary", { text: "Was ist neu?" }), el("pre", { class: "eh-update-text", text: x.text })) : null,
+      x.neu ? el("details", { class: "eh-hilfe-box", open: true }, el("summary", { text: "So spielt ihr das Update auf" }),
+        el("ol", {},
+          el("li", { text: "Am PC im FernsehFranzi-Ordner die neue Version holen:  git pull" }),
+          el("li", { text: "Aufspielen:  make v3-deploy  (fragt zweimal nach, dann das Admin-Passwort)" }),
+          el("li", { text: "Gerät neu starten und prüfen:  make v3-pruefen" })),
+        hilfe("Ohne PC-Ordner: neu einrichten wie in der Anleitung (Download auf GitHub). Direkt vom Fernseher aus geht es bewusst nicht – so kann niemand über das Netz etwas am Gerät verändern."),
+        el("a", { class: "eh-knopf leise", href: x.url || "https://github.com/bussdee/fernsehfranzi/releases/latest", target: "_blank", rel: "noopener", text: "Auf GitHub ansehen ›" })) : null);
+    zeigeStand(u);
+    return karte("🆕 Updates",
+      zeile("Einmal am Tag nach neuen Versionen sehen", schalter(e.aktiv !== false, (an) => { e.aktiv = an; einstellung("update", e, { sofort: true }); })),
+      hilfe("Fragt nur die öffentliche GitHub-Seite von FernsehFranzi ab – ohne Konto und ohne Daten über euer Gerät."),
+      stand,
+      knopf("Jetzt nachsehen", () => sende("/api/eltern/update-pruefen", {}).then((x) => { d.update = x; zeigeStand(x); return x; }), "leise", "Nachgesehen ✔"));
+  }
+
+  /* 8.0.26: Nachrichten auf einen Blick - ungelesen, verschickt/Grenze, VIP; „+20 heute“ */
+  /* 8.0.54: Lernwoche - was diese Woche geübt wurde (Runden der Lernspiele), Sterne je Thema, was noch schwer fällt */
+  function karteLernwoche() {
+    const w = d.lernwoche;
+    if (!w || !w.aufgaben) return karte("📚 Lernen diese Woche", hilfe("Diese Woche wurde in den Lernspielen noch keine Runde gespielt."));
+    return karte("📚 Lernen diese Woche",
+      el("p", { class: "eh-hilfe", text: `${w.aufgaben} Aufgaben an ${w.tage} ${w.tage === 1 ? "Tag" : "Tagen"}, ${Math.round(100 * w.richtig / w.aufgaben)} % richtig` }),
+      ...w.themen.slice(0, 8).map((t) => zeile(`${t.thema}`, el("small", { text: `${"⭐".repeat(t.sterne) || "–"} · ${t.richtig}/${t.gesamt}` }))),
+      w.schwierig.length ? hilfe("Noch schwierig: " + w.schwierig.join(", ")) : null,
+      hilfe("Sonntags steht diese Übersicht auch im Telegram-Tagesbericht."));
+  }
+  function karteNachrichtenHeute() {
+    const n = d.nachrichten_stand, tg = d.einstellungen.telegram || {};
+    if (!n || !tg.aktiv) return null;
+    return karte("💬 Nachrichten heute",
+      zeile(`Verschickt: ${n.gesendet} von ${n.grenze}` + (n.vip ? ` · 💎 VIP bis ${n.vip}` : ""),
+        knopf("+20 heute", () => sende("/api/eltern/nachrichten-mehr", { anzahl: 20 }).then((a) => { n.gesendet = a.gesendet; n.grenze = a.grenze; zeichne(); }), "leise", "Erhöht ✔")),
+      n.neu ? hilfe(`${n.neu} ungelesene Nachricht${n.neu === 1 ? "" : "en"} von Freunden am Fernseher.`) : null,
+      el("div", { class: "eh-reihe" }, knopf("Kontakte & Mitlesen ›", () => { geheZu("familie", "telegram"); return Promise.resolve(); }, "leise", "")));
+  }
+
   /* ================================================================ Regeln */
   function seiteRegeln() {
     const r = d.regeln, f = d.familie;
     const timer = (art, topf = "budget_min") => zeile(art === "schultag" ? "Schultag" : "Wochenende & Ferien",
       zahl(r[topf][art], 0, 1440, (v, i) => { r[topf][art] = v; regeln({ feld: i }); }), el("small", { text: "min" }));
+    /* 8.0.10: Teil-Limit, das leer bleiben darf (= kein eigenes Limit) */
+    const timerLeer = (art, topf) => {
+      r[topf] = r[topf] || { schultag: null, frei: null };
+      const f = eingabe(r[topf][art] ?? "", (v, i) => { r[topf][art] = v === "" ? null : Math.max(0, Math.min(1440, +v)); regeln({ feld: i }); },
+        { type: "number", min: 0, max: 1440, inputmode: "numeric", class: "eh-zahl", placeholder: "–" });
+      return zeile(art === "schultag" ? "Schultag" : "Wochenende & Ferien", f, el("small", { text: "min" }));
+    };
 
     const sperrBox = el("div", { class: "eh-liste" });
     const zeichneSperren = () => sperrBox.replaceChildren(...r.sperrzeiten.map((s, n) => el("div", { class: "eh-eintrag spalte eh-sperre" },
@@ -473,7 +677,7 @@ export function elternHandy(wurzel) {
       tageWahl(e.tage, (tage) => { e.tage = tage; if (e.text.trim()) familie(); }),
       segment([["immer", "immer"], ["schule", "nicht in den Ferien"], ["ferien", "nur in den Ferien"]], e.wann || "immer",
         (w) => { e.wann = w; if (e.text.trim()) familie({ sofort: true }); }),
-      zeile("Klang", klangWahl(e.klang, (k) => { if (k) e.klang = k; else delete e.klang; if (e.text.trim()) familie({ sofort: true }); })))));
+      zeile("Klang", klangWahl(e.klang, (k) => { if (k) e.klang = k; else delete e.klang; if (e.text.trim()) familie({ sofort: true }); }, { art: "erinnerung" })))));
     zeichneErinnerungen();
 
     const b = f.bewegungspause, l = f.lernbonus;
@@ -482,8 +686,11 @@ export function elternHandy(wurzel) {
       timer: karte("Wie viel Spielzeit am Tag?",
         el("h4", { text: "📺 Bildschirmzeit (alles zusammen)" }), timer("schultag"), timer("frei"),
         el("h4", { text: "🎮 davon höchstens Gaming" }), timer("schultag", "gaming_min"), timer("frei", "gaming_min"),
-        hilfe("Bildschirmzeit gilt für alle Apps mit „Bildschirmzeit“ oder „Gaming-Zeit“. Gaming-Zeit ist ein Teil davon: Ist sie " +
-              "aufgebraucht, gehen Spiele nicht mehr, Filme und Lernen aber schon. Welche App wovon abzieht, steht unter Inhalte → Apps & Kacheln."),
+        el("h4", { text: "🌐 davon höchstens Internet" }), timerLeer("schultag", "internet_min"), timerLeer("frei", "internet_min"),
+        el("h4", { text: "🎬 davon höchstens Filme & Videos" }), timerLeer("schultag", "multimedia_min"), timerLeer("frei", "multimedia_min"),
+        hilfe("Bildschirmzeit gilt für alle Apps, die Zeit kosten. Gaming-, Internet- und Multimedia-Zeit sind Teile davon: Ist ein Teil " +
+              "aufgebraucht, gehen nur diese Apps nicht mehr, alles andere schon. Internet und Multimedia leer lassen = kein eigenes Limit. " +
+              "Welche App wovon abzieht, steht unter Apps (je App „Wovon geht die Zeit ab?“)."),
         zeile("Fernseher aus, wenn der Timer abgelaufen ist", schalter(f.tv_aus_bei_zeitende, (an) => { f.tv_aus_bei_zeitende = an; familie({ sofort: true }); }))),
       sperrzeiten: karte("Sperrzeiten (z. B. Nacht, Schule)", sperrBox,
         hilfe("In einer Sperrzeit sind alle Apps gesperrt – außer die, die sie ausdrücklich erlauben (Inhalte → Apps & Kacheln → „erlaubt in“). 10, 5 und 1 Minute vorher kommt ein Hinweis."),
@@ -510,7 +717,7 @@ export function elternHandy(wurzel) {
       klaengeEigen: karteEigeneKlaenge(),
       erinnerungen: karte("Erinnerungen", erinnerungBox,
         el("div", { class: "eh-feld" }, el("span", { text: "Klang für Nachrichten von Mama oder Papa" }),
-          klangWahl(f.klang_nachricht, (k) => { f.klang_nachricht = k; familie({ sofort: true }); })),
+          klangWahl(f.klang_nachricht, (k) => { f.klang_nachricht = k; familie({ sofort: true }); }, { art: "klingel" })),
         hilfe("Erscheinen zur Uhrzeit am Fernseher (mit ihrem Klang, ▶ zum Anhören) und bleiben stehen, bis sie mit OK bestätigt werden – alle 5 Minuten kommen sie wieder. " +
               "„nicht in den Ferien“: z. B. Sportsachen oder Training – an Ferien und Feiertagen (Zeit → Spielzeit & Sperrzeiten → Ferien) kommt sie dann nicht."),
         knopf("+ Erinnerung", () => { f.erinnerungen.push({ zeit: "19:00", text: "", tage: [0, 1, 2, 3, 4, 5, 6], wann: "immer" }); zeichneErinnerungen(); return Promise.resolve(); }, "leise", "")),
@@ -545,7 +752,7 @@ export function elternHandy(wurzel) {
 
   /* ================================================================ Apps */
   /* 4.6: eingebaute Spiele speichern - je Spiel an/aus, Zeitart, Limit, Sperrzeiten, Bewegungspause */
-  const SPIELZIMMER_FELDER = ["aktiv", "zeit", "limit_min", "sperr_erlaubt", "bewegung"];
+  const SPIELZIMMER_FELDER = ["aktiv", "zeit", "limit_min", "sperr_erlaubt", "bewegung", "erst_lernen"];   /* 8.0.64 */
   const spielzimmer = (opt) => einstellung("spielzimmer", Object.fromEntries((d.spielzimmer || []).map((a) =>
     [a.id, Object.fromEntries(SPIELZIMMER_FELDER.filter((f) => a[f] !== undefined).map((f) => [f, a[f]]))])), opt);
   /* Handy-Spiele und Fotoalbum haben schon einen eigenen Schalter - die Kachel nutzt genau den */
@@ -588,31 +795,63 @@ export function elternHandy(wurzel) {
     (appFilter === "alle" || (appFilter === "aus" && !appAn(e.app)) || (appFilter === "offen" && nichtEingerichtet(e)) ||
      (appFilter === "zeit" && ["zaehlt", "gaming"].includes(zeitart(e.app))));
 
+  /* 8.0.46: Apps neu - Startseite = je Bereich eine Karte mit Zahlen; ein Tipp öffnet die Liste dieses Bereichs
+     (Schalter, Reihenfolge, Zeit für alle). Suche und Filter zeigen die Treffer aus allen Bereichen. */
   function seiteApps() {
     const e = offen && alleApps().find((x) => x.app.id === offen);
     if (e) return appDetail(e);
     const liste = alleApps();
-    const gruppen = el("div", { class: "eh-app-gruppen" });
-    const zeigeGruppen = () => {
-      gruppen.replaceChildren(...BEREICHE.map((b) => {
-        const drin = sortiert(b.id, liste.filter((x) => startBereich(x) === b.id && passt(x)));
+    const bereichOffen = offen && offen.startsWith("bereich-") ? BEREICHE.find((b) => "bereich-" + b.id === offen) : null;
+    if (bereichOffen) return appBereich(bereichOffen, liste);
+    const inhalt = el("div", { class: "eh-app-gruppen" });
+    const zeige_ = () => {
+      if (appSuche || appFilter !== "alle") {                    /* Treffer aus allen Bereichen */
+        inhalt.replaceChildren(...BEREICHE.map((b) => {
+          const drin = sortiert(b.id, liste.filter((x) => startBereich(x) === b.id && passt(x)));
+          return drin.length ? el("section", { class: "eh-karte eh-gruppe", "data-gruppe": b.id },
+            el("h3", { class: "eh-gruppe-kopf" }, el("span", { text: `${b.symbol} ${b.name}` }), el("small", { text: `${drin.length}` })),
+            ...drin.map((x) => appZeile(x))) : null;
+        }).filter(Boolean));
+        if (!inhalt.children.length) inhalt.append(hilfe("Keine App passt zur Suche."));
+        return;
+      }
+      inhalt.replaceChildren(el("div", { class: "eh-bereich-raster" }, ...BEREICHE.map((b) => {
+        const drin = liste.filter((x) => startBereich(x) === b.id);
         if (!drin.length) return null;
-        return el("section", { class: "eh-karte eh-gruppe", "data-gruppe": b.id },
-          el("h3", { class: "eh-gruppe-kopf" }, el("span", { text: `${b.symbol} ${b.name}` }), el("small", { text: `${drin.length}` })),
-          zeitFuerAlle(b, drin), ...drin.map((e, i) => appZeile(e, { bereich: b.id, oben: i === 0, unten: i === drin.length - 1, neu: zeigeGruppen })));
-      }).filter(Boolean));
-      if (!gruppen.children.length) gruppen.append(hilfe("Keine App passt zur Suche."));
+        const an = drin.filter((x) => appAn(x.app)).length, offen_ = drin.filter(nichtEingerichtet).length;
+        const k = el("button", { type: "button", class: "eh-bereich-karte", "data-gruppe": b.id },
+          el("span", { class: "eh-bereich-symbol", text: b.symbol }),
+          el("b", { text: b.name }),
+          el("small", { text: `${an} an` + (drin.length - an ? ` · ${drin.length - an} aus` : "") }),
+          offen_ ? el("small", { class: "eh-warn", text: `⚠️ ${offen_} einrichten` }) : null);
+        k.addEventListener("click", () => geheZu("apps", "bereich-" + b.id));
+        return k;
+      }).filter(Boolean)));
     };
     const suche = el("input", { type: "search", placeholder: "🔍 App suchen …", class: "eh-breit eh-suche", value: appSuche });
-    suche.addEventListener("input", () => { appSuche = suche.value.trim().toLowerCase(); zeigeGruppen(); });
-    const filter = segment(APP_FILTER, appFilter, (w) => { appFilter = w; zeigeGruppen(); });
-    zeigeGruppen();
+    suche.addEventListener("input", () => { appSuche = suche.value.trim().toLowerCase(); zeige_(); });
+    const filter = segment(APP_FILTER, appFilter, (w) => { appFilter = w; zeige_(); });
+    zeige_();
     const offenZahl = liste.filter(nichtEingerichtet).length;
     return [el("h2", { class: "eh-reiter-titel", text: "Apps & Kacheln" }),
-            hilfe("So, wie euer Kind sie auf der Startseite findet. Antippen öffnet die App, der Schalter blendet sie aus."),
+            hilfe("Wie auf der Startseite eures Kindes: je Bereich eine Karte. Antippen zeigt die Apps darin – mit Schalter zum Ausblenden, " +
+                  "Reihenfolge und „Zeit für alle“. Suche und Filter durchsuchen alle Bereiche."),
             el("div", { class: "eh-app-werkzeug" }, suche, filter),
             offenZahl ? el("p", { class: "eh-hinweis-warn", text: `⚠️ ${offenZahl} ${offenZahl === 1 ? "App muss" : "Apps müssen"} noch eingerichtet werden.` }) : null,
-            gruppen, neueApp()].filter(Boolean);
+            inhalt, neueApp()].filter(Boolean);
+  }
+  function appBereich(b, liste) {
+    const box = el("div");
+    const zeige_ = () => {
+      const drin = sortiert(b.id, liste.filter((x) => startBereich(x) === b.id));
+      box.replaceChildren(el("section", { class: "eh-karte eh-gruppe", "data-gruppe": b.id },
+        zeitFuerAlle(b, drin), ...drin.map((x, i) => appZeile(x, { bereich: b.id, oben: i === 0, unten: i === drin.length - 1, neu: zeige_ }))));
+    };
+    zeige_();
+    const zurueck = el("a", { href: "#apps", class: "eh-zurueck", text: "‹ Alle Bereiche" });
+    zurueck.addEventListener("click", (ev) => { ev.preventDefault(); geheZu("apps"); });
+    return [el("div", { class: "eh-detail-kopf" }, zurueck, el("h2", { class: "eh-reiter-titel", text: `${b.symbol} ${b.name}` })),
+            hilfe("↑ ↓ ändert die Reihenfolge auf der Startseite. Antippen öffnet die Einstellungen einer App."), box];
   }
 
   /* 6.9.52: Reihenfolge je Bereich (wie auf der Startseite) */
@@ -645,9 +884,31 @@ export function elternHandy(wurzel) {
         k.addEventListener("click", (ev) => { ev.stopPropagation(); verschiebe(ort.bereich, app.id, s_, ort.neu); });
         return k;
       })) : null;
-    zeile_.append(...[pfeile, name, sichtbarSchalter(e, () => { unter.textContent = appText(e); zeile_.classList.toggle("eh-aus", !appAn(app)); }),
+    zeile_.append(...[pfeile, name, schnellSchalter(e), sichtbarSchalter(e, () => { unter.textContent = appText(e); zeile_.classList.toggle("eh-aus", !appAn(app)); }),
                   el("span", { class: "eh-pfeil", text: "›" })].filter(Boolean));
     return zeile_;
+  }
+
+  /* 8.0.83: „Erst nach dem Lernen“ und „Bewegungspause“ direkt in der Liste (vorher nur auf der Detailseite der App).
+     Gleiche Felder und Vorgaben wie auf der Detailseite; Lern-Apps sind nie „erst nach dem Lernen“. */
+  function schnellSchalter(e) {
+    const { app, eingebaut } = e;
+    const speichern = eingebaut ? spielzimmer : apps;
+    const knopf_ = (text, titel, an, setze) => {
+      const k = el("button", { type: "button", class: "eh-app-chip" + (an ? " an" : ""), "aria-pressed": String(an), title: titel, "aria-label": titel, text });
+      k.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        an = !an; k.classList.toggle("an", an); k.setAttribute("aria-pressed", String(an));
+        setze(an); speichern({ sofort: true });
+      });
+      return k;
+    };
+    const teile = [];
+    if (!app.lernen) teile.push(knopf_("📚 erst lernen", "Erst nach dem Lernen (Erst-dann)", app.erst_lernen ?? zeitart(app) === "gaming",
+                                       (an) => { app.erst_lernen = an; }));
+    teile.push(knopf_("🤸 Pause", "Bewegungspause", app.bewegung ?? ["zaehlt", "gaming", "internet", "multimedia"].includes(app.zeit),
+                      (an) => { app.bewegung = an; }));
+    return el("span", { class: "eh-app-schalter" }, ...teile);
   }
 
   /* 6.9.39: Zeit für alle Apps eines Bereichs auf einmal (eine Sammel-Einstellung, kein neues Datenmodell:
@@ -698,6 +959,7 @@ export function elternHandy(wurzel) {
     const INHALT = {
       youtube: () => [karteYoutube()],
       "spiel-bass": () => seiteBass(),
+      "spiel-lernen": () => [karteLernKlasse(), karteEnglischWoerter()],          /* 8.0.22, 8.0.98 */
       "spiel-witz": () => [m().inhalte],
       "spiel-sticker": () => { const x = m(); return [x.stickerEigen, x.sticker]; },
       "spiel-gutschein": () => [m().gutscheine],
@@ -711,17 +973,99 @@ export function elternHandy(wurzel) {
       "gute-nacht": () => [r().gutenacht],
       "spiel-wecker": () => [r().wecker],
       "spiel-hilfe": () => [karteHilfe()],
-      "spiel-meintag": () => [verweis("franzi", "meintag", "📋 Mein Tag einstellen")],
+      "spiel-lieder": () => [karteLiedBastler(), verweis("mehr", "klaenge", "🥁 Ordner „Samples“ eintragen (Klänge)")],   /* 8.0.129 */
+      "spiel-meintag": () => [verweis("meintag", "meintag", "📋 Mein Tag einstellen")],
       "spiel-franzi": () => [verweis("franzi", "franzi", "🐾 Franzi einstellen"), verweis("franzi", "shop", "🛍️ Sterne-Shop")],
       "spiel-nachrichten": () => [verweis("mehr", "telegram", "💬 Telegram & Kontakte")],
       "spiel-gestalten": () => [verweis("aussehen", "design", "🎨 Farben & Animationen")],
-      "archiv-video": () => [karteArchiv("video")],
-      "archiv-musik": () => [karteArchiv("musik")],
+      "archiv-video": () => [karteArchiv("video"), karteMetadaten("video")],
+      "archiv-musik": () => [karteArchiv("musik"), karteMetadaten("musik"), kartePlaylisten()],
     };
     return (INHALT[id]?.() || []).filter(Boolean);
   }
 
   /* 6.9.41: Archiv-Ordner (Filme, Musik) - Ordner eintragen, Inhalt laden, Einträge einzeln freigeben; Filme als Belohnung */
+  /* 8.0.25: Cover, Beschreibungen und Titellisten per Knopf (MusicBrainz / TMDB mit eigenem Schlüssel) */
+  function karteMetadaten(art) {
+    const film = art === "video";
+    const md = d.einstellungen.metadaten = d.einstellungen.metadaten || {};
+    const stand = el("small", { class: "eh-hilfe" });
+    const zeigeStand = (st) => {
+      const s_ = st || d.metadaten_stand || {};
+      stand.textContent = s_.laeuft ? `⏳ Hole Infos … ${s_.fertig} von ${s_.gesamt || "?"} (gefunden: ${s_.gefunden})`
+        : `${film ? s_.filme ?? 0 : s_.musik ?? 0} ${film ? "Filme/Serien" : "Alben"} mit Infos` + (s_.fehler ? ` · ⚠️ ${s_.fehler}` : "");
+      if (s_.laeuft) setTimeout(() => hole("/api/eltern/metadaten").then((n) => { d.metadaten_stand = n; zeigeStand(n); }).catch(() => {}), 2500);
+    };
+    zeigeStand();
+    const holen = (neu) => sende("/api/eltern/metadaten", { art, neu }).then((n) => { d.metadaten_stand = n; zeigeStand(n); return n; });
+    return karte(film ? "🎞️ Cover & Beschreibungen" : "💿 Cover & Titellisten",
+      hilfe(film ? "Holt für jeden freigegebenen Film und jede Serie Poster, Jahr und eine kurze Beschreibung von TMDB (The Movie Database) – " +
+                   "nur wenn ihr den Knopf drückt, gespeichert auf dem Fernseher. Dafür braucht ihr einen kostenlosen TMDB-Schlüssel."
+                 : "Holt für jedes Album (Künstler-Ordner → Album-Ordner) Cover, Jahr und Titelliste von MusicBrainz – ohne Konto, nur wenn ihr " +
+                   "den Knopf drückt, gespeichert auf dem Fernseher. Eigene Cover im Ordner (cover.jpg) bleiben, wo nichts gefunden wird."),
+      film ? el("div", { class: "eh-feld" }, el("span", { text: "TMDB-Schlüssel (API-Schlüssel v3, wird danach nicht mehr angezeigt)" }),
+        eingabe(md.tmdb || "", (v, i) => { md.tmdb = v.trim(); einstellung("metadaten", md, { feld: i }); },
+          { type: "password", class: "eh-breit", autocomplete: "off", placeholder: "32 Zeichen von themoviedb.org → Einstellungen → API" })) : null,
+      el("div", { class: "eh-reihe" }, knopf("🔎 Infos holen", () => holen(false), "haupt", "Läuft ✔"), knopf("Alles neu holen", () => holen(true), "leise", "Läuft ✔")),
+      stand,
+      film ? filmeVonHand() : null,
+      film ? hilfe("Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.")
+           : hilfe("Daten: MusicBrainz und Cover Art Archive (frei nutzbar)."));
+  }
+
+  /* 8.0.45: Filme einzeln - ohne Cover zuerst; 🔍 sucht bei TMDB, ein Tipp auf ein Poster übernimmt Titel, Beschreibung und Cover */
+  function filmeVonHand() {
+    const box = el("div", { class: "eh-liste" });
+    const auf = el("details", { class: "eh-mehr" }, el("summary", { text: "🔍 Filme einzeln prüfen und von Hand suchen" }), box);
+    const laden = () => hole("/api/eltern/metadaten-filme").then(({ filme }) => {
+      filme.sort((a, b) => a.cover - b.cover || a.name.localeCompare(b.name));
+      const ohne = filme.filter((f) => !f.cover).length;
+      box.replaceChildren(hilfe(`${filme.length} freigegeben, ${ohne} ohne Cover.`), ...filme.map(filmZeile));
+    }).catch((e) => box.replaceChildren(hilfe("⚠️ " + fehlerText(e))));
+    auf.addEventListener("toggle", () => { if (auf.open && !box.childElementCount) laden(); });
+    function filmZeile(f) {
+      const ergebnis = el("div", { class: "eh-film-treffer" });
+      const feld = eingabe(f.suche, () => {}, { type: "text", class: "eh-breit", maxlength: 100 });
+      const suchen = () => sende("/api/eltern/metadaten-suche", { text: feld.value }).then(({ treffer }) => {
+        ergebnis.replaceChildren(...(treffer.length ? treffer.map((t) => {
+          const b = el("button", { class: "eh-film-wahl", type: "button" },
+            t.poster ? el("img", { src: t.poster, alt: "", loading: "lazy" }) : el("div", { class: "eh-film-leer", text: "🎞️" }),
+            el("b", { text: t.titel }), el("small", { text: `${t.jahr || "?"} · ${t.art === "tv" ? "Serie" : "Film"}` }));
+          b.addEventListener("click", () => sende("/api/eltern/metadaten-waehlen", { pfad: f.pfad, id: t.id, art: t.art })
+            .then((e) => { zeige(`Übernommen: ${e.titel}`); laden(); }).catch((e) => zeige(fehlerText(e), true)));
+          return b;
+        }) : [hilfe("Nichts gefunden – anders schreiben, z. B. ohne Untertitel oder auf Englisch.")]));
+        return { treffer };
+      });
+      const zeile_ = el("div", { class: "eh-eintrag spalte" },
+        el("div", { class: "eh-app-name" }, el("b", { text: `${f.cover ? "✔" : "–"} ${f.titel || f.name}` }),
+          el("small", { text: (f.titel ? f.name : "noch keine Infos") + (f.jahr ? ` · ${f.jahr}` : "") + (f.von_hand ? " · von Hand gewählt" : "") })));
+      const such = el("div", { class: "eh-film-suche", hidden: true }, el("div", { class: "eh-reihe eng" }, feld, knopf("Suchen", suchen, "haupt", "")), ergebnis);
+      zeile_.append(knopf("🔍", () => { such.hidden = !such.hidden; return Promise.resolve(); }, "leise rund", ""), such);
+      return zeile_;
+    }
+    return auf;
+  }
+
+  /* 8.0.17: Playlisten - ihr legt Listen an, euer Kind füllt sie am Fernseher (beim Lied 📋) */
+  function kartePlaylisten() {
+    const pl = d.einstellungen.playlisten = d.einstellungen.playlisten || d.playlisten || [];
+    const speichernP = (opt) => einstellung("playlisten", pl.filter((p) => p.name.trim()), opt);
+    const SYMBOLE = ["🎉", "🌙", "🚗", "💃", "🎂", "🎄", "☀️", "🏃", "🧸", "🎵"].map((x) => [x, x]);
+    const box = el("div", { class: "eh-liste" });
+    const zeichne = () => box.replaceChildren(...pl.map((p, n) => el("div", { class: "eh-reihe eng eh-playlist" },
+      auswahl(SYMBOLE, p.symbol || "🎵", (v) => { p.symbol = v; speichernP({ sofort: true }); }),
+      eingabe(p.name, (v, i) => { p.name = v; if (v.trim()) speichernP({ feld: i }); }, { type: "text", maxlength: 30, class: "eh-breit", placeholder: "Name der Liste" }),
+      knopf("×", () => { pl.splice(n, 1); zeichne(); speichernP({ sofort: true }); return Promise.resolve(); }, "rund", ""))));
+    zeichne();
+    return karte("📋 Playlisten",
+      hilfe("Am Fernseher drückt euer Kind in einem Album beim Lied auf 📋 und wählt eine Liste. Die Listen stehen oben auf der Musik-Seite " +
+            "und spielen wie ein Album. Name oder Symbol ändern behält die Lieder; × löscht die Liste."),
+      box,
+      pl.length < 8 ? knopf("+ Liste", () => {
+        let id = "liste-1"; for (let i = 1; pl.some((p) => p.id === id); i++) id = "liste-" + i;
+        pl.push({ id, name: "Neue Liste", symbol: "🎵" }); zeichne(); speichernP({ sofort: true }); return Promise.resolve(); }, "leise", "") : null);
+  }
   function karteArchiv(art) {
     const a = d.archiv = d.archiv || {};
     const x = a[art] = Object.assign({ ordner: "", freigaben: {} }, a[art] || {});
@@ -770,8 +1114,7 @@ export function elternHandy(wurzel) {
       hilfe((film ? "Einen Ordner mit Filmen (am besten .mp4) im FileBrowser freigeben" : "Einen Ordner mit Musik (mp3 …) im FileBrowser freigeben") +
             " (unbefristet, ohne Passwort) und den Link eintragen. Dann jeden Eintrag einzeln freigeben – am Fernseher erscheint nur, was hier an ist." +
             (film ? " Ein Film als Belohnung kann ohne Zeitlimit laufen und/oder auch in Sperrzeiten (z. B. am Wochenende morgens)." : "")),
-      el("div", { class: "eh-feld" }, el("span", { text: "Freigabelink des Ordners" }), feld),
-      hoerbuchHilfe(), stand,
+      ordnerVerweis(film ? "Film-Ordner" : "Musik-Ordner", x.ordner), stand,
       el("div", { class: "eh-reihe" }, alle(true), alle(false), knopf("Neu laden", () => laden_(), "leise", "")),
       liste);
   }
@@ -780,8 +1123,9 @@ export function elternHandy(wurzel) {
     const { app, eingebaut } = e;
     const speichern = eingebaut ? spielzimmer : apps;
     const geaendert = (o) => speichern(o);
-    const zurueck = el("a", { href: "#apps", class: "eh-zurueck", text: "‹ Apps" });
-    zurueck.addEventListener("click", (ev) => { ev.preventDefault(); geheZu("apps"); });
+    const bereich_ = BEREICHE.find((b) => b.id === startBereich(e));             /* 8.0.46: zurück in den Bereich */
+    const zurueck = el("a", { href: "#apps", class: "eh-zurueck", text: `‹ ${bereich_ ? bereich_.name : "Apps"}` });
+    zurueck.addEventListener("click", (ev) => { ev.preventDefault(); geheZu("apps", bereich_ ? "bereich-" + bereich_.id : undefined); });
     const kopf = el("div", { class: "eh-detail-kopf" }, zurueck,
       el("h2", { class: "eh-reiter-titel", text: app.name }),
       zeile("auf der Startseite", sichtbarSchalter(e)),
@@ -812,15 +1156,19 @@ export function elternHandy(wurzel) {
           else app.zeit = w;
           erkl.textContent = ZEIT_ERKLAERT[w]; zeigeLimit(); geaendert({ sofort: true }); })),
       erkl, limitBox, sperrWahl(app, () => geaendert({ sofort: true })),
-      zeile("Bewegungspause", schalter(app.bewegung ?? ["zaehlt", "gaming"].includes(app.zeit), (an) => { app.bewegung = an; geaendert({ sofort: true }); })));
+      zeile("Bewegungspause", schalter(app.bewegung ?? ["zaehlt", "gaming", "internet", "multimedia"].includes(app.zeit), (an) => { app.bewegung = an; geaendert({ sofort: true }); })),
+      /* 8.0.64: Erst-dann je App - ohne eigene Wahl gilt es für Apps mit Gaming-Zeit; Lern-Apps sind nie gesperrt */
+      app.lernen ? null : zeile("📚 Erst nach dem Lernen (Erst-dann)", schalter(app.erst_lernen ?? zeitart(app) === "gaming", (an) => { app.erst_lernen = an; geaendert({ sofort: true }); })),
+      app.lernen || d.erst_dann?.aktiv ? null : hilfe("Wirkt nur, wenn Erst-dann eingeschaltet ist (Regeln → Spielzeit → Erst-dann)."));
     zeigeLimit();
     /* Allgemein (nur eigene Apps haben Adresse, Bereich, Löschen) */
     const allgemein = [];
     if (!eingebaut && app.typ !== "konsole") {
-      const adresse = eingabe(app.start, (v, i) => { app.start = v.trim(); geaendert({ feld: i }); },
-        { type: "url", class: "eh-breit", placeholder: ["hoerbuch", "video"].includes(app.typ) ? "http://…:8080/share/…" : "https://…" });
-      allgemein.push(el("div", { class: "eh-feld" }, el("span", { text: ["hoerbuch", "video"].includes(app.typ) ? "Freigabelink des Ordners" : "Adresse" }), adresse));
-      if (["hoerbuch", "video"].includes(app.typ)) allgemein.push(hoerbuchHilfe());
+      if (["hoerbuch", "video"].includes(app.typ)) allgemein.push(ordnerVerweis("Ordner dieser App", app.start));   /* 8.0.9 */
+      else {
+        const adresse = eingabe(app.start, (v, i) => { app.start = v.trim(); geaendert({ feld: i }); }, { type: "url", class: "eh-breit", placeholder: "https://…" });
+        allgemein.push(el("div", { class: "eh-feld" }, el("span", { text: "Adresse" }), adresse));
+      }
     }
     if (!eingebaut) {
       allgemein.push(zeile("Bereich auf der Startseite", auswahl([["", "automatisch"], ["start", "📨 Mein Zimmer"], ["spiele", "🎮 Spiele"],
@@ -878,6 +1226,82 @@ export function elternHandy(wurzel) {
     return box;
   }
 
+  /* 8.0.9: Ordner & Quellen - jede Freigabe mit klarem Namen, Speichern und Prüfen an einer Stelle */
+  function ordnerListe() {
+    const a = d.archiv = d.archiv || {};
+    const fa = d.einstellungen.fotoalbum = Object.assign({ erlaubt: false, ordner: "", bildschirmschoner: false, auswahl: [] }, d.einstellungen.fotoalbum || {});
+    const ds = d.design || {};
+    const liste = [
+      { id: "archiv-video", symbol: "🎬", titel: "Filme (Film-Archiv)", text: "Ordner mit Filmen und Serien (am besten .mp4).", wert: (a.video || {}).ordner || "",
+        setze: (v) => { a.video = Object.assign({ ordner: "", freigaben: {} }, a.video || {}, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
+        weiter: ["apps", "archiv-video"] },
+      { id: "archiv-musik", symbol: "🎵", titel: "Musik (Musik-Archiv)", text: "Ordner mit Musik – Künstler/Alben/Lieder (mp3 …).", wert: (a.musik || {}).ordner || "",
+        setze: (v) => { a.musik = Object.assign({ ordner: "", freigaben: {} }, a.musik || {}, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
+        weiter: ["apps", "archiv-musik"] },
+      ...(d.apps || []).filter((x) => ["hoerbuch", "video"].includes(x.typ)).map((x) => ({
+        id: "app-" + x.id, symbol: x.typ === "video" ? "📼" : "🎧", titel: `${x.name} (${x.typ === "video" ? "Videos" : "Hörbücher"})`,
+        text: x.id === "gute-nacht" ? "Hörbücher zum Einschlafen." : "Ordner dieser Kachel.", wert: x.start || "",
+        setze: (v) => { x.start = v; return sende("/api/eltern/apps", { apps: d.apps }); }, weiter: ["apps", x.id] })),
+      { id: "fotos", symbol: "🖼️", titel: "Fotos (Fotoalbum)", text: "Familienfotos für das Fotoalbum am Fernseher.", wert: fa.ordner || "",
+        setze: (v) => { fa.ordner = v; return sende("/api/eltern/einstellungen", { einstellungen: { fotoalbum: fa } }); }, weiter: ["mehr", "bilder"] },
+      { id: "wecktoene", symbol: "⏰", titel: "Wecktöne", text: "Lieder/Töne, die das Kind als Weckton wählen kann.", wert: (d.wecker || {}).toene || "",
+        setze: (v) => { d.wecker.toene = v; return sende("/api/eltern/einstellungen", { einstellungen: { wecker: d.wecker } }); }, weiter: ["regeln", "abend"] },
+      { id: "hintergruende", symbol: "🌄", titel: "Hintergründe", text: "Eigene Bilder für die Startseite (1920 × 1080).", wert: ds.hintergrund_ordner || "",
+        setze: (v) => { ds.hintergrund_ordner = v; return sende("/api/eltern/einstellungen", { einstellungen: { design: { erlaubt: ds.erlaubt, ansichten: ds.ansichten,
+          abend_aktiv: ds.abend_aktiv, abend_ab: ds.abend_ab, morgen_ab: ds.morgen_ab, animation: ds.animation || "sparsam",
+          hintergruende: ds.hintergruende || {}, hintergrund_ordner: v } } }); }, weiter: ["aussehen", "design"] },
+    ];
+    return liste;
+  }
+  /** 8.0.13: Eingabe für mehrere Freigabelinks (eine Zeile je Quelle, höchstens 8); bei(text, anzahl, feld) */
+  function quellenFelder(wert, bei) {
+    const felder = el("div", { class: "eh-ordner-felder" });
+    const sichern = (feld) => {
+      const v = [...felder.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
+      bei(v.join("\n"), v.length, feld);
+    };
+    const zeileNeu = (w) => {
+      const feld = eingabe(w, (_, i) => sichern(i), { type: "url", class: "eh-breit", placeholder: "http://server:8080/share/…" });
+      const weg = el("button", { type: "button", class: "eh-knopf leise eh-ordner-weg", title: "Quelle entfernen", "aria-label": "Quelle entfernen", text: "×" });
+      const reihe = el("div", { class: "eh-reihe eng eh-ordner-zeile" }, feld, weg);
+      weg.addEventListener("click", () => { const war = feld.value.trim(); reihe.remove();
+        if (!felder.children.length) felder.append(zeileNeu(""));
+        if (war) sichern(felder.querySelector("input")); });
+      return reihe;
+    };
+    const werte = String(wert || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    (werte.length ? werte : [""]).forEach((w) => felder.append(zeileNeu(w)));
+    const mehr = el("button", { type: "button", class: "eh-knopf leise eh-ordner-mehr", text: "➕ weitere Quelle" });
+    mehr.addEventListener("click", () => { if (felder.children.length >= 8) return; const r = zeileNeu(""); felder.append(r); r.querySelector("input").focus(); });
+    return el("div", { class: "spalte eh-quellen" }, felder, mehr);
+  }
+  function karteOrdner() {
+    const zeilen = ordnerListe().map((o) => {
+      /* 8.0.13: mehrere Quellen je Ordner - eine Zeile je Freigabelink, am Fernseher erscheint alles zusammen */
+      const standText = (n) => n ? (n > 1 ? `✔ ${n} Quellen` : "✔ eingetragen") : "– kein Ordner";
+      const n0 = String(o.wert || "").split("\n").filter((x) => x.trim()).length;
+      const stand = el("small", { class: "eh-ordner-stand " + (n0 ? "gut" : "leer"), text: standText(n0) });
+      const feld = quellenFelder(o.wert, (text, n, i) => speichere("ordner:" + o.id, () => o.setze(text).then(() => { o.wert = text;
+        stand.textContent = standText(n).replace("eingetragen", "gespeichert"); stand.className = "eh-ordner-stand " + (n ? "gut" : "leer"); }), { feld: i }));
+      const hin = el("button", { type: "button", class: "eh-knopf leise", text: "Einstellungen ›" });
+      hin.addEventListener("click", () => geheZu(o.weiter[0], o.weiter[1]));
+      return el("div", { class: "eh-eintrag spalte eh-ordner", "data-ordner": o.id },
+        el("div", { class: "eh-reihe eng" }, el("b", { text: `${o.symbol} ${o.titel}` }), stand),
+        el("small", { class: "eh-hilfe", text: o.text }), feld, el("div", { class: "eh-reihe eng" }, hin));
+    });
+    return karte("📁 Ordner & Quellen",
+      hilfe("Jeden Ordner im FileBrowser freigeben (Teilen → unbefristet, ohne Passwort) und den Link hier eintragen. Mehrere Orte? " +
+            "„➕ weitere Quelle“ – am Fernseher erscheint alles zusammen (bis zu 8 Quellen je Ordner). Was im Ordner angezeigt " +
+            "wird (Freigaben je Eintrag, Belohnungen, Reihenfolge), stellt ihr bei der jeweiligen App ein (Knopf „Einstellungen“)."),
+      hoerbuchHilfe(), ...zeilen);
+  }
+  /** kurzer Stand mit Sprung zur Seite „Ordner & Quellen“ (statt eines Eingabefelds in jeder Einstellung) */
+  function ordnerVerweis(titel, wert) {
+    const k = el("button", { type: "button", class: "eh-knopf leise", text: "📁 Ordner & Quellen ›" });
+    k.addEventListener("click", () => geheZu("mehr", "ordner"));
+    const n = String(wert || "").split("\n").filter((x) => x.trim()).length;
+    return zeile(`${titel}: ${n > 1 ? `✔ ${n} Quellen` : n ? "✔ eingetragen" : "– noch kein Ordner"}`, k);
+  }
   function hoerbuchHilfe() {
     return el("details", { class: "eh-hilfe-box" }, el("summary", { text: "Wie bekomme ich den Freigabelink?" }),
       el("ol", {},
@@ -894,16 +1318,31 @@ export function elternHandy(wurzel) {
     const adresse = eingabe("", (v) => { z.start = v.trim(); }, { type: "url", placeholder: "https://…", class: "eh-breit" });
     const hilfeBox = el("div");
     const lernen = zeile("Lernangebot (Lernbonus, Lern-Check)", schalter(true, (an) => { z.lernen = an; }));
-    const typ = segment([["web", "🌐 Webseite"], ["hoerbuch", "🎧 Hörbuch-Ordner"], ["video", "🎬 Video-Ordner"]], "web", (w) => {
+    /* 8.0.11: installierte Linux-Programme (z. B. Audacity) mit einem Tipp einbinden */
+    const programmBox = el("div", { class: "eh-liste", hidden: true });
+    const programmeZeigen = () => {
+      programmBox.replaceChildren(hilfe("Programme werden gesucht …"));
+      hole("/api/eltern/programme").then((r) => programmBox.replaceChildren(
+        hilfe("Ein installiertes Programm antippen – Name und Befehl werden übernommen. Am Fernseher startet es im Vollbild; die " +
+              "Zurück-/Home-Taste bringt das Kind zur Startseite (das Programm wird dann beendet). Neue Programme installiert ihr wie gewohnt auf dem Pi."),
+        ...(r.programme.length ? r.programme.map((p) => { const k = el("button", { type: "button", class: "eh-knopf leise eh-programm", text: `🖥️ ${p.name}` });
+          k.addEventListener("click", () => { z.name = p.name; name.value = p.name; z.start = p.befehl; adresse.value = p.befehl;
+            programmBox.querySelectorAll(".eh-programm").forEach((x) => x.classList.toggle("an", x === k)); }); return k; })
+          : [hilfe("Keine Programme mit Fenster gefunden.")]))).catch((e) => programmBox.replaceChildren(hilfe("⚠️ " + e.message)));
+    };
+    const typ = segment([["web", "🌐 Webseite"], ["desktop", "🖥️ Programm"], ["hoerbuch", "🎧 Hörbuch-Ordner"], ["video", "🎬 Video-Ordner"]], "web", (w) => {
       z.typ = w;
-      adresse.placeholder = w !== "web" ? "http://…:8080/share/…" : "https://…";
-      hilfeBox.replaceChildren(w !== "web" ? hoerbuchHilfe() : "");
+      adresse.type = w === "desktop" ? "text" : "url";
+      adresse.placeholder = w === "desktop" ? "Befehl, z. B. audacity" : w !== "web" ? "http://…:8080/share/…" : "https://…";
+      hilfeBox.replaceChildren(w === "hoerbuch" || w === "video" ? hoerbuchHilfe() : "");
+      programmBox.hidden = w !== "desktop";
+      if (w === "desktop") { programmeZeigen(); z.zeit = "zaehlt"; z.symbol = "malen"; z.lernen = false; }
       lernen.hidden = w !== "web";
       if (w === "hoerbuch") { z.zeit = "frei"; z.symbol = "musik"; z.lernen = false; }
       if (w === "video") { z.zeit = "zaehlt"; z.symbol = "film"; z.lernen = false; }
     });
     return el("details", { class: "eh-karte eh-neu" }, el("summary", { text: "➕ Neue App anlegen" }),
-      el("div", { class: "eh-feld" }, el("span", { text: "Art" }), typ), name, adresse, hilfeBox,
+      el("div", { class: "eh-feld" }, el("span", { text: "Art" }), typ), programmBox, name, adresse, hilfeBox,
       el("div", { class: "eh-feld" }, el("span", { text: "Symbol" }), auswahl(SYMBOL_WAHL, z.symbol, (v) => { z.symbol = v; })),
       lernen,
       knopf("Anlegen", async () => {
@@ -913,7 +1352,8 @@ export function elternHandy(wurzel) {
         while (d.apps.some((a) => a.id === id)) id += "-2";
         const host = (() => { try { return z.typ === "web" ? new URL(z.start).hostname : ""; } catch (_) { return ""; } })();
         const neu = { id, name: z.name.trim(), typ: z.typ, start: z.start, zeit: z.zeit, lernen: z.typ === "web" && z.lernen, sperr_erlaubt: [],
-                      eingabe: "tasten", domains: host ? [host] : [], aktiv: true, symbol: z.symbol, farbe: z.typ === "hoerbuch" ? "#5e35b1" : z.typ === "video" ? "#b23a3a" : "#3949ab",
+                      eingabe: z.typ === "desktop" ? "maus" : "tasten", domains: host ? [host] : [], aktiv: true, symbol: z.symbol,
+                      farbe: z.typ === "hoerbuch" ? "#5e35b1" : z.typ === "video" ? "#b23a3a" : z.typ === "desktop" ? "#00897b" : "#3949ab",
                       reihenfolge: 100 + d.apps.length };
         await sende("/api/eltern/apps", { apps: d.apps.concat([neu]) });
         await laden();
@@ -996,6 +1436,11 @@ export function elternHandy(wurzel) {
     neuKat.hidden = y.kategorien.length > 0;
     return karte("YouTube-Bereich",
       hilfe("Hier gespeicherte Videos und Playlists sieht das Kind in der Kachel „YouTube“ – nur das Video, ohne YouTube-Seite, ohne Vorschläge und ohne Suche. Zeit: wie jede App (oben bei „YouTube“)."),
+      /* 8.0.19: Pi 3 - YouTube ruckelt; ab Werk aus, mit 480p trotzdem erlaubbar */
+      d.leistung === "pi3" ? el("div", { class: "eh-hinweis-box" },
+        hilfe("⚡ Dieser Fernseher läuft auf einem Raspberry Pi 3 – YouTube ruckelt dort. Darum ist die Kachel ab Werk ausgeblendet. " +
+              "Ab Pi 4 läuft es flüssig (dann von selbst an)."),
+        zeile("Trotzdem zeigen (kleiner, 480p)", schalter(y.auf_pi3 === true, (an) => { y.auf_pi3 = an; speichernY({ sofort: true }); }))) : null,
       katAuswahl, neuKat, link,
       knopf("Hinzufügen", async () => {
         const kategorie = (katWahl || neuKat.value).trim();
@@ -1013,6 +1458,19 @@ export function elternHandy(wurzel) {
   /* ================================================================ Wecker (3.5) */
   function karteWecker() {
     const w = d.wecker;
+    /* 8.0.90: nächster Tag, an dem dieser Wecker klingeln würde (Wochentage; Ferien prüft der Fernseher selbst) */
+    const heuteIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const naechsterTag = (e) => {
+      const jetzt = new Date();
+      for (let plus = 0; plus < 8; plus++) {
+        const t = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() + plus);
+        const [h, m] = e.zeit.split(":").map(Number);
+        if (plus === 0 && (jetzt.getHours() * 60 + jetzt.getMinutes()) >= h * 60 + m) continue;
+        if ((e.tage || []).includes((t.getDay() + 6) % 7))
+          return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+      }
+      return null;
+    };
     const speichernW = (opt) => speichere("wecker", () => sende("/api/eltern/einstellungen", { einstellungen: { wecker: w } }), opt);
     let toene = [""];
     const box = el("div", { class: "eh-liste" });
@@ -1025,21 +1483,41 @@ export function elternHandy(wurzel) {
         el("span", { class: "eh-breit" }),
         knopf("×", () => { w.liste.splice(n, 1); zeichne_(); speichernW({ sofort: true }); return Promise.resolve(); }, "rund", "")),
       tageWahl(e.tage, (tage) => { e.tage = tage; speichernW(); }),
+      /* 8.0.90: Schultage / freie Tage (Ferien und Feiertage aus „Spielzeit & Sperrzeiten“) und einmal auslassen */
+      el("div", { class: "eh-feld" }, el("span", { text: "An welchen Tagen?" }),
+        segment([["immer", "immer"], ["schule", "nur Schultage"], ["frei", "nur Ferien/Feiertage"]], e.wann || "immer",
+          (v) => { e.wann = v; speichernW({ sofort: true }); })),
+      e.aus_am && e.aus_am >= heuteIso() ? zeile(`⏭ Klingelt am ${e.aus_am.slice(8, 10)}.${e.aus_am.slice(5, 7)}. nicht`,
+        knopf("Doch klingeln", () => { delete e.aus_am; zeichne_(); speichernW({ sofort: true }); return Promise.resolve(); }, "leise", ""))
+        : knopf("⏭ Nächstes Mal nicht klingeln", () => {
+            const n = naechsterTag(e);
+            if (!n) { zeige("An keinem der nächsten Tage fällig.", true); return Promise.resolve(); }
+            e.aus_am = n; zeichne_(); speichernW({ sofort: true }); return Promise.resolve(); }, "leise", ""),
       zeile("Ton", tonWahl(e)),
       zeile("Lautstärke", zahl(e.laut ?? w.max_laut, 5, 100, (v, i) => { e.laut = v; speichernW({ feld: i }); }), el("small", { text: "%" })),
       zeile("🌅 Sonnenaufgang vorher", auswahl([[0, "aus"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [20, "20 min"], [30, "30 min"]]
         .map(([v, t]) => [String(v), t]), String(e.sonne || 0), (v) => { e.sonne = +v; speichernW({ sofort: true }); })),
-      zeile("Szene", auswahl([["huegel", "⛰️ Hügel"], ["ostsee", "🌊 Ostsee (Wellen, Möwen)"], ["wald", "🌲 Wald (Vögel)"]], e.szene || "huegel",
-        (v) => { e.szene = v; speichernW({ sofort: true }); })))));
+      zeile("Szene", auswahl([["huegel", "⛰️ Hügel (Wind, Lerchen)"], ["ostsee", "🌊 Ostsee (Wellen, Möwen)"], ["wald", "🌲 Wald (Vögel, Bach)"]], e.szene || "huegel",
+        (v) => { e.szene = v; speichernW({ sofort: true }); })),
+      /* 8.0.30: eigener Klang beim Sonnenaufgang und was zur Weckzeit klingt (falls die Szenen-Töne nicht wecken) */
+      zeile("Klang beim Sonnenaufgang", auswahl([["", "🌄 Geräusche der Szene"], ...toene.filter(Boolean).map((t) => [t, "🎵 " + t.replace(/\.[^.]+$/, "")])],
+        e.szene_ton || "", (v) => { e.szene_ton = v; speichernW({ sofort: true }); })),
+      zeile("Zur Weckzeit", auswahl([["", "⏰ Weckton (oben)"], ["szene", "🌄 Szenen-Töne, lauter"], ["melodie-spieluhr", "🎶 Spieluhr"],
+        ["melodie-glocken", "🔔 Glocken"], ["melodie-fanfare", "🎺 Fanfare"], ["melodie-vogel", "🐦 Vogelkonzert"]], e.klang || "",
+        (v) => { e.klang = v; speichernW({ sofort: true }); })),
+      /* 8.0.60: genau diesen Wecker am Fernseher ausprobieren - Sonnenaufgang im Schnelldurchlauf (1 min), dann der Weckton */
+      knopf("▶ Diesen Wecker jetzt testen", () => sende("/api/eltern/wecker-test", { nr: e.nr }), "leise", "Läuft am Fernseher ✔"))));
     zeichne_();
     if (w.toene) hole("/api/eltern/wecker-toene").then((a) => { toene = ["", ...a.toene]; zeichne_(); }).catch(() => {});
     return karte("Wecker",
-      hilfe("Das Kind stellt seine Wecker selbst am Fernseher ein (Kachel „Wecker“). Hier: Grenzen und dieselben Wecker bearbeiten. Zur Weckzeit geht der Fernseher an und der Ton wird langsam lauter; OK = schlummern, STOP = aus."),
+      hilfe("Das Kind stellt seine Wecker selbst am Fernseher ein (Kachel „Wecker“). Hier: Grenzen und dieselben Wecker bearbeiten. Zur Weckzeit geht der Fernseher an und der Ton wird langsam lauter; OK = schlummern, STOP = aus. " +
+            "Eigene Klänge (für den Sonnenaufgang oder zum Wecken) legt ihr in den Weckton-Ordner."),
+      d.wecker_naechster ? el("p", { class: "eh-hilfe", text: `⏰ Nächster Wecker: ${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][new Date(d.wecker_naechster.zeit).getDay()]} ` +
+        `${d.wecker_naechster.zeit.slice(8, 10)}.${d.wecker_naechster.zeit.slice(5, 7)}. um ${d.wecker_naechster.uhr} Uhr` }) : el("p", { class: "eh-hilfe", text: "⏰ In den nächsten zwei Wochen klingelt kein Wecker." }),
       zeile("Wecker erlaubt", schalter(w.aktiv, (an) => { w.aktiv = an; speichernW({ sofort: true }); })),
       zeile("frühestens", uhr(w.fruehestens, (v, i) => { w.fruehestens = v; speichernW({ feld: i }); })),
       zeile("höchste Lautstärke", zahl(w.max_laut, 10, 100, (v, i) => { w.max_laut = v; speichernW({ feld: i }); }), el("small", { text: "%" })),
-      el("div", { class: "eh-feld" }, el("span", { text: "Weckton-Ordner (FileBrowser-Freigabelink)" }),
-        eingabe(w.toene, (v, i) => { w.toene = v.trim(); speichernW({ feld: i }); }, { type: "url", class: "eh-breit", placeholder: "http://…:8080/share/…" })),
+      ordnerVerweis("Weckton-Ordner", w.toene),
       box,
       w.liste.length < 5 ? knopf("+ Wecker", () => {
         w.liste.push({ nr: Math.max(0, ...w.liste.map((x) => x.nr)) + 1, zeit: w.fruehestens > "07:00" ? w.fruehestens : "07:00",
@@ -1146,7 +1624,7 @@ export function elternHandy(wurzel) {
       if (!f || !confirm(`„${f.name}“ einspielen? Der jetzige Stand wird vorher auf dem Pi gesichert, danach lädt der Fernseher neu.`)) return;
       try {
         const antwort = await fetch("/api/eltern/sicherung-einspielen", { method: "POST", body: f,
-          headers: { "X-FF-Eltern": leseElternToken(), "Content-Type": "application/zip" } });
+          headers: { ...anfrageKopf(false), "Content-Type": "application/zip" } });
         const d_ = await antwort.json();
         if (!antwort.ok) throw new Error(d_.fehler || "Einspielen ging nicht.");
         zeige(d_.meldung);
@@ -1184,7 +1662,9 @@ export function elternHandy(wurzel) {
 
   /* 4.4: Fotos/Sprache/Videos aus dem Verlauf (mit Eltern-Sitzung geholt, als blob angezeigt) */
   async function mediumZeigen(medium) {
-    const a = await fetch("/medien/" + medium.datei, { headers: { "X-FF-Eltern": leseElternToken() } });
+    /* 8.0.93: iPhone/Safari spielen kein Ogg-Opus - dann holt der Server eine m4a-Fassung */
+    const ogg = /\.ogg$/.test(medium.datei || "") && !document.createElement("audio").canPlayType('audio/ogg; codecs="opus"');
+    const a = await fetch("/medien/" + medium.datei + (ogg ? "?format=m4a" : ""), { headers: { "X-FF-Eltern": leseElternToken() } });
     if (!a.ok) throw new Error("Nicht mehr da (nach 7 Tagen gelöscht).");
     const url = URL.createObjectURL(await a.blob());
     const inhalt = medium.art === "foto" ? el("img", { src: url, class: "eh-foto" })
@@ -1202,8 +1682,7 @@ export function elternHandy(wurzel) {
       hilfe(`Zeichnungen und Album-Fotos belegen ${s.belegt_mb} von ${s.limit_mb} MB.` + (s.voll ? " Der Speicher ist voll – das Kind muss erst alte Bilder löschen (Fotoalbum am Fernseher)." : "")),
       zeile("Speicherplatz für das Kind (MB)", zahl(sp.limit_mb, 10, 5000, (v, i) => { sp.limit_mb = v; einstellung("speicher", sp, { feld: i }); })),
       zeile("Fotoalbum erlauben", schalter(fa.erlaubt, (an) => { fa.erlaubt = an; einstellung("fotoalbum", fa, { sofort: true }); })),
-      el("div", { class: "eh-feld" }, el("span", { text: "Foto-Ordner (FileBrowser-Freigabelink, wie bei den Hörbüchern)" }),
-        eingabe(fa.ordner, (v, i) => { fa.ordner = v.trim(); einstellung("fotoalbum", fa, { feld: i }); }, { type: "url", class: "eh-breit", placeholder: "http://server:8080/share/…" })),
+      ordnerVerweis("Foto-Ordner", fa.ordner),
       hilfe("Am Fernseher wählt das Kind in der Kachel „Fotoalbum“ Bilder aus diesem Ordner und aus seinem Album (⭐) und startet mit „▶ Diashow“ " +
             "selbst eine Diashow – z. B. wenn Freunde zu Besuch sind. Seit 6.8.7 startet die Diashow nie mehr von allein (sie hat den Pi zu warm werden lassen)."));
   }
@@ -1221,10 +1700,34 @@ export function elternHandy(wurzel) {
   }
 
   /* ================================================================ Telegram (4.0) */
+  /* 8.0.57: Gruppen (z. B. Oma + Opa) - eine Nachricht des Kindes geht an alle Mitglieder; am Fernseher ein Gespräch */
+  function gruppenBox(t, speichernT) {
+    t.gruppen = t.gruppen || [];
+    const box = el("div", { class: "eh-liste" });
+    const zeichne = () => box.replaceChildren(...t.gruppen.map((gr, n) => el("div", { class: "eh-eintrag spalte" },
+      el("div", { class: "eh-reihe eng" },
+        auswahl([["👪", "👪"], ["👵", "👵"], ["👴", "👴"], ["🏠", "🏠"], ["🎉", "🎉"], ["⚽", "⚽"]], gr.symbol || "👪", (v) => { gr.symbol = v; speichernT({ sofort: true }); }),
+        eingabe(gr.name, (v, i) => { gr.name = v; if (v.trim()) speichernT({ feld: i }); }, { type: "text", maxlength: 30, placeholder: "z. B. Oma und Opa", class: "eh-breit" }),
+        knopf("×", () => { t.gruppen.splice(n, 1); zeichne(); speichernT({ sofort: true }); return Promise.resolve(); }, "rund", "")),
+      el("div", { class: "eh-chips" }, ...t.chats.filter((c) => c.name.trim()).map((c) => {
+        const b = el("button", { class: "eh-chip" + (gr.mitglieder.includes(c.id) ? " an" : ""), type: "button", text: `${c.symbol || "💬"} ${c.name}` });
+        b.addEventListener("click", () => {
+          gr.mitglieder = gr.mitglieder.includes(c.id) ? gr.mitglieder.filter((x) => x !== c.id) : [...gr.mitglieder, c.id];
+          b.classList.toggle("an", gr.mitglieder.includes(c.id));
+          if (gr.mitglieder.length >= 2) speichernT({ sofort: true }); else zeige("Eine Gruppe braucht mindestens zwei Kontakte.", true);
+        });
+        return b;
+      })))));
+    zeichne();
+    return el("div", {}, box,
+      t.gruppen.length < 5 ? knopf("+ Gruppe", () => { t.gruppen.push({ name: "Gruppe " + (t.gruppen.length + 1), symbol: "👪", mitglieder: [] }); zeichne(); return Promise.resolve(); }, "leise", "") : null,
+      hilfe("Kontakte antippen, die zur Gruppe gehören (mindestens zwei). Am Fernseher erscheint die Gruppe als Gespräch: Antworten, Tippen und Sticker gehen an alle, die das Kind anschreiben darf; ihre Nachrichten stehen zusammen."));
+  }
   function karteTelegram() {
     const t = d.einstellungen.telegram = Object.assign({ aktiv: false, token: "", chats: [], antworten: [] }, d.einstellungen.telegram || {});
     const speichernT = (opt) => einstellung("telegram", { ...t, antworten: t.antworten.filter((a) => a.trim()),
-                                                          chats: t.chats.filter((c) => c.name.trim() && Number.isInteger(c.id)) }, opt);
+                                                          chats: t.chats.filter((c) => c.name.trim() && Number.isInteger(c.id)),
+                                                          gruppen: (t.gruppen || []).filter((g) => g.name.trim() && g.mitglieder.length >= 2) }, opt);   /* 8.0.57: nur fertige Gruppen */
     const chatBox = el("div", { class: "eh-liste" });
     /* 4.3: je Kontakt Grenzen und Verlauf. Eltern dürfen alles; neue Kontakte (z. B. Freunde) starten streng. */
     const verlauf = Object.fromEntries((d.telegram_verlauf || []).map((v) => [v.id, v.nachrichten]));
@@ -1233,7 +1736,9 @@ export function elternHandy(wurzel) {
       const nachrichten = (verlauf[c.id] || []).slice().reverse().map((m) => el("div", { class: "eh-verlauf " + m.richtung },
         el("small", { text: `${m.richtung === "rein" ? "⬅" : "➡"} ${m.zeit.slice(8, 10)}.${m.zeit.slice(5, 7)}. ${m.zeit.slice(11, 16)}${m.wartet ? " · wartete bis nach der Sperrzeit" : ""}` }),
         el("div", { text: m.text }),
-        m.medium ? knopf(m.medium.art === "foto" ? "📷 Foto ansehen" : "▶ Abspielen", () => mediumZeigen(m.medium), "chip", "") : null));
+        /* 8.0.93: Sticker als Bild (vorher „▶ Abspielen“ ohne Datei = /medien/undefined), Medien nur mit Datei */
+        m.medium?.art === "sticker" && m.medium.code ? el("img", { src: `/icons/${m.medium.code}.png`, class: "eh-sticker", alt: "Sticker" })
+          : m.medium?.datei ? knopf(m.medium.art === "foto" ? "📷 Foto ansehen" : `▶ Abspielen${m.medium.dauer ? ` (${m.medium.dauer} s)` : ""}`, () => mediumZeigen(m.medium), "chip", "") : null));
       return el("div", { class: "eh-eintrag spalte" },
         el("div", { class: "eh-reihe eng" },
           eingabe(c.symbol, (v, i) => { c.symbol = v.trim() || "💬"; speichernT({ feld: i }); }, { type: "text", maxlength: 8, class: "eh-symbol", "aria-label": "Symbol" }),
@@ -1241,22 +1746,29 @@ export function elternHandy(wurzel) {
           knopf("×", () => { if (!confirm(`${c.name} entfernen?`)) return Promise.resolve(); t.chats.splice(n, 1); zeichneChats(); speichernT({ sofort: true }); return Promise.resolve(); }, "rund", "")),
         el("small", { class: "eh-hilfe", text: `Chat ${c.id}` }),
         schalterZeile("Eltern (darf alles)", "eltern"),
-        zeile("Klang bei Nachrichten", klangWahl(c.klang, (k) => { if (k) c.klang = k; else delete c.klang; speichernT({ sofort: true }); })),
+        zeile("Klang bei Nachrichten", klangWahl(c.klang, (k) => { if (k) c.klang = k; else delete c.klang; speichernT({ sofort: true }); }, { art: "klingel" })),
         c.eltern ? null : schalterZeile("Kind darf schreiben", "darf_schreiben"),
         c.eltern || !c.darf_schreiben ? null : schalterZeile("Eigene Texte (Tastatur) erlaubt", "eigene_texte"),
         c.eltern ? null : schalterZeile("Fotos, Sprachnachrichten und Videos erlaubt", "medien"),
         c.eltern ? null : schalterZeile("In Sperrzeiten nur zählen (lesen und antworten erst danach)", "nur_freizeit"),
+        /* 8.0.18: Mitlesen je Freund - ab Werk aus, beim Einschalten eine Warnung */
+        c.eltern ? null : zeile("👀 Eltern lesen mit (Kopie per Telegram, Verlauf hier)", schalter(c.mitlesen === true, (an, sw) => {
+          if (an && !confirm(`Mitlesen bei ${c.name} einschalten?\n\nIhr bekommt dann jede Nachricht zwischen eurem Kind und ${c.name} als Kopie. ` +
+                             "Das ist ein Eingriff in die Privatsphäre eures Kindes – sprecht vorher mit ihm darüber. Zeitweise stumm: /stumm Name heute.")) { sw.checked = false; return; }
+          c.mitlesen = an; speichernT({ sofort: true }); zeichneChats(); })),
         c.eltern ? el("details", { class: "eh-mehr" }, el("summary", { text: "Meldungen an diesen Elternteil" }),
           ...Object.entries(d.telegram_meldungen || {}).map(([art, text]) => zeile(text, schalter((c.meldungen || {})[art] !== false, (an) => {
             c.meldungen = { ...(c.meldungen || {}), [art]: an }; speichernT({ sofort: true });
           })))) : null,
-        nachrichten.length ? el("details", { class: "eh-mehr" }, el("summary", { text: `Verlauf (${nachrichten.length})` }), ...nachrichten) : null);
+        nachrichten.length ? el("details", { class: "eh-mehr" }, el("summary", { text: `Verlauf (${nachrichten.length})` }), ...nachrichten)
+          : (!c.eltern && !c.mitlesen ? el("small", { class: "eh-hilfe", text: "Verlauf nicht sichtbar – Mitlesen ist aus." }) : null));
     };
     const zeichneChats = () => chatBox.replaceChildren(...t.chats.map(kontaktKarte),
       ...(d.telegram_unbekannt || []).filter((u) => !t.chats.some((c) => c.id === u.id)).map((u) => el("div", { class: "eh-eintrag" },
         el("div", { class: "eh-app-name" }, el("b", { text: `Neu: ${u.name}` }), el("small", { text: `„${u.text}“ · Chat ${u.id}` })),
         knopf("Erlauben", async () => {
-          t.chats.push({ id: u.id, name: u.name, symbol: "💬", eltern: false, darf_schreiben: false, eigene_texte: false, nur_freizeit: true, medien: false });
+          t.chats.push({ id: u.id, name: u.name, symbol: "💬", eltern: false, darf_schreiben: false, eigene_texte: false, nur_freizeit: true, medien: false,
+                         mitlesen: false });
           zeichneChats(); speichernT({ sofort: true });
         }, "chip", ""))));
     zeichneChats();
@@ -1276,14 +1788,45 @@ export function elternHandy(wurzel) {
       zeile("Telegram an", schalter(t.aktiv, (an) => { t.aktiv = an; speichernT({ sofort: true }); })),
       el("div", { class: "eh-feld" }, el("span", { text: "Bot-Token (wird danach nicht mehr angezeigt)" }),
         eingabe(t.token, (v, i) => { t.token = v.trim(); speichernT({ feld: i }); }, { type: "password", class: "eh-breit", autocomplete: "off", placeholder: "123456:ABC…" })),
+      zeile("Nachrichten des Kindes am Tag", zahl(t.senden_pro_tag || 60, 10, 300, (v, i) => { t.senden_pro_tag = v; speichernT({ feld: i }); })),
+      hilfe("Am Fernseher steht „✉️ 12 / 60 heute“. Mehr für heute: /mehr 20 im Chat mit dem Bot."),
       el("h4", { text: "Kontakte" }), chatBox,
       knopf("Neu laden (neue Chats anzeigen)", () => laden(), "leise", ""),
+      el("h4", { text: "Gruppen" }), gruppenBox(t, speichernT),                                          /* 8.0.57 */
       zeile("Eigene Texte erlauben (Tastatur)", schalter(t.eigene_texte !== false, (an) => { t.eigene_texte = an; speichernT({ sofort: true }); })),
       zeile("Nachrichten in Sperrzeiten ohne Ton (Eltern-Nachrichten kommen trotzdem an)", schalter(t.sperrzeit_still !== false, (an) => { t.sperrzeit_still = an; speichernT({ sofort: true }); })),
       zeile("Tagesbericht um", uhr(t.bericht_uhr || "19:30", (v, i) => { t.bericht_uhr = v; speichernT({ feld: i }); })),
-      hilfe("Befehle für Eltern im Chat mit dem Bot: /status, /zeit 15, /zeit 30, /zeit frei, /sperren, /auszeit 15, /freigeben, /gutenacht, /aus, /foto, /bericht"),
+      hilfe("Befehle für Eltern im Chat mit dem Bot: /status, /zeit 15, /zeit 30, /zeit frei, /sperren, /auszeit 15, /freigeben, /gutenacht, /aus, /foto, /bericht, " +
+            "/mehr 20 (mehr Nachrichten heute), /freunde, /stumm Name heute (oder 2h, 30m, immer), /laut Name"),
       el("h4", { text: "Antworten des Kindes" }), antwortBox,
       t.antworten.length < 12 ? knopf("+ Antwort", () => { t.antworten.push(""); zeichneAntworten(); return Promise.resolve(); }, "leise", "") : null);
+  }
+
+  /* 8.0.22: Klasse für die Grundschul-Lernspiele */
+  function karteLernKlasse() {
+    const inh = d.einstellungen.inhalte = d.einstellungen.inhalte || { witze: [], quiz: [] };
+    return karte("🏫 Grundschule",
+      hilfe("Die Lernspiele haben Aufgaben für die Klassen 1 bis 4 (Mathe, Deutsch, Englisch, Sachkunde). Mit der Klasse eures Kindes " +
+            "geht es am Fernseher gleich los – andere Klassen kann es trotzdem wählen. Lernzeit zählt nicht von der Bildschirmzeit ab."),
+      zeile("Klasse", auswahl([["0", "nicht festgelegt"], ["1", "1. Klasse"], ["2", "2. Klasse"], ["3", "3. Klasse"], ["4", "4. Klasse"]], String(inh.klasse || 0),
+        (v) => { inh.klasse = +v; sende("/api/eltern/einstellungen", { einstellungen: { inhalte: { witze: inh.witze || [], quiz: inh.quiz || [], klasse: inh.klasse, englisch: inh.englisch || [] } } })
+          .then(() => zeige("Gespeichert ✔")).catch((f) => zeige(f.message, true)); })));
+  }
+
+  /* 8.0.98: Englisch-Wörter aus der Schule - eine Zeile je Wort „englisch = deutsch“ */
+  function karteEnglischWoerter() {
+    const inh = d.einstellungen.inhalte = d.einstellungen.inhalte || { witze: [], quiz: [] };
+    const text = el("textarea", { rows: 8, class: "eh-breit", maxlength: 12000, placeholder: "dog = Hund\nschool bag = Schulranzen\nI like apples. = Ich mag Äpfel." });
+    text.value = (inh.englisch || []).map((w) => `${w.en} = ${w.de}`).join("\n");
+    const lesen = () => text.value.split("\n").map((z) => z.split("=")).filter((t) => t.length === 2 && t[0].trim() && t[1].trim())
+      .map(([en, de]) => ({ en: en.trim().slice(0, 40), de: de.trim().slice(0, 40) })).slice(0, 300);
+    return karte("🇬🇧 Englisch-Wörter aus der Schule",
+      hilfe("Tragt die Vokabeln aus der Schule ein – eine Zeile je Wort: englisch = deutsch. Am Fernseher erscheinen sie unter " +
+            "Lernspiele → Englisch → „Wörter aus der Schule“. Falsche Wörter kommen in die Wiederholen-Kartei; der Wochenbericht nennt sie."),
+      text,
+      knopf("Speichern", () => { inh.englisch = lesen(); text.value = inh.englisch.map((w) => `${w.en} = ${w.de}`).join("\n");
+        return sende("/api/eltern/einstellungen", { einstellungen: { inhalte: { witze: inh.witze || [], quiz: inh.quiz || [], klasse: inh.klasse || 0, englisch: inh.englisch } } })
+          .then(() => zeige(`${inh.englisch.length} Wörter gespeichert ✔`)); }));
   }
 
   /* ================================================================ Eigene Inhalte (3.5) */
@@ -1295,7 +1838,7 @@ export function elternHandy(wurzel) {
     const fertigeWitze = () => inh.witze.map((w) => ({ zeilen: w.zeilen.map((z) => z.trim()).filter(Boolean).slice(0, 10) }))
       .filter((w) => w.zeilen.length);
     const fertigeQuiz = () => inh.quiz.filter((q) => q.frage.trim() && q.richtig.trim() && q.falsch.every((f) => f.trim()));
-    const speichernI = (opt) => einstellung("inhalte", { witze: fertigeWitze(), quiz: fertigeQuiz() }, opt);
+    const speichernI = (opt) => einstellung("inhalte", { witze: fertigeWitze(), quiz: fertigeQuiz(), klasse: inh.klasse || 0, englisch: inh.englisch || [] }, opt);
     const witzBox = el("div", { class: "eh-liste" }), quizBox = el("div", { class: "eh-liste" });
     const feld = (obj, schluessel, platz, i_ = null) => eingabe(i_ === null ? obj[schluessel] : obj[schluessel][i_], (v, i) => {
       if (i_ === null) obj[schluessel] = v; else obj[schluessel][i_] = v; speichernI({ feld: i }); }, { type: "text", class: "eh-breit", placeholder: platz, maxlength: 120 });
@@ -1350,13 +1893,16 @@ export function elternHandy(wurzel) {
 
   /* ================================================================ Gutscheine (3.5) */
   function karteGutscheine() {
-    const z = { art: "normal", minuten: 15, anzahl: 3 };
+    /* 8.0.49: je Art nur die passenden Felder - Nachrichten: wie viele; VIP: Minuten und Nachrichten; sonst Minuten */
+    const z = { art: "normal", minuten: 15, nachrichten: 10, anzahl: 1 };
+    const felder = el("div");
     const liste = el("div", { class: "eh-liste" });
     const zeichneListe = () => {
       const codes = (d.gutscheine || []).slice().reverse();
       liste.replaceChildren(...(codes.length ? kurzliste(codes.slice(0, 200).map((c) => el("div", { class: "eh-eintrag" },
         el("div", { class: "eh-app-name" }, el("b", { class: "eh-code", text: c.code.replace(/(\d{3})(\d{3})/, "$1 $2") }),
-          el("small", { text: `${c.art === "besonders" ? "⭐ besonders" : "normal"} · ${c.minuten} min` +
+          el("small", { text: `${GUTSCHEIN_ART[c.art] || c.art} · ${c.minuten}${c.art === "nachrichten" ? " Nachrichten" : " min"}` +
+                              (c.nachrichten ? ` + ${c.nachrichten} Nachrichten` : "") +
                               (c.eingeloest ? ` · eingelöst ${c.eingeloest.slice(8, 10)}.${c.eingeloest.slice(5, 7)}. ${c.eingeloest.slice(11, 16)}` : "") })),
         c.eingeloest ? el("small", { class: "eh-gut", text: "✔" }) :
           knopf("×", async () => { await sende("/api/eltern/gutschein-loeschen", { code: c.code });
@@ -1364,6 +1910,18 @@ export function elternHandy(wurzel) {
         : [hilfe("Noch keine Gutscheine.")]));
     };
     zeichneListe();
+    const MINUTEN = [15, 30, 45, 60, 90, 120].map((w) => [String(w), `${w} min`]);
+    const NACHRICHTEN = [5, 10, 15, 20, 30, 50].map((w) => [String(w), `${w} Nachrichten`]);
+    function zeichneFelder() {
+      if (z.art === "nachrichten" && !NACHRICHTEN.some(([w]) => +w === z.minuten)) z.minuten = 10;
+      if (z.art !== "nachrichten" && !MINUTEN.some(([w]) => +w === z.minuten)) z.minuten = 15;
+      felder.replaceChildren(...[
+        z.art === "nachrichten" ? zeile("Nachrichten mehr", auswahl(NACHRICHTEN, String(z.minuten), (v) => { z.minuten = +v; }))
+          : zeile(z.art === "vip" ? "Zeit mit Freunden" : "Minuten", auswahl(MINUTEN, String(z.minuten), (v) => { z.minuten = +v; })),
+        z.art === "vip" ? zeile("Nachrichten mehr", auswahl([["0", "keine"], ...NACHRICHTEN], String(z.nachrichten), (v) => { z.nachrichten = +v; })) : null,
+      ].filter(Boolean));
+    }
+    zeichneFelder();
     const drucken = () => {
       const offen = (d.gutscheine || []).filter((c) => !c.eingeloest);
       if (!offen.length) { zeige("Keine offenen Gutscheine zum Drucken.", true); return; }
@@ -1373,22 +1931,25 @@ export function elternHandy(wurzel) {
         body{font-family:sans-serif;display:grid;grid-template-columns:repeat(2,1fr);gap:8mm;padding:10mm}
         .g{border:2px dashed #888;border-radius:6mm;padding:6mm;text-align:center;break-inside:avoid}
         .c{font-size:30pt;font-weight:800;letter-spacing:4pt;margin:3mm 0}.a{font-size:13pt}</style>` +
-        offen.map((c) => `<div class="g"><div class="a">${c.art === "besonders" ? "⭐ Besonderer Gutschein" : "🎟️ Gutschein"}</div>` +
-          `<div class="c">${c.code.replace(/(\d{3})(\d{3})/, "$1 $2")}</div><div class="a">${c.minuten} Minuten` +
-          `${c.art === "besonders" ? " – geht immer" : " mehr Spielzeit"}</div></div>`).join(""));
+        offen.map((c) => `<div class="g"><div class="a">${c.art === "besonders" ? "⭐ Besonderer Gutschein" : c.art === "bildschirm" ? "📺 Bildschirmzeit-Gutschein"
+          : c.art === "nachrichten" || c.art === "vip" ? "💎 VIP-Gutschein" : "🎟️ Gutschein"}</div>` +
+          `<div class="c">${c.code.replace(/(\d{3})(\d{3})/, "$1 $2")}</div><div class="a">${c.art === "nachrichten" ? `${c.minuten} Nachrichten mehr` : `${c.minuten} Minuten`}` +
+          `${c.art === "besonders" ? " – geht immer" : c.art === "bildschirm" ? " mehr Bildschirmzeit (Filme, Musik)" : c.art === "vip" ? " mit Freunden schreiben, auch in der Pause" + (c.nachrichten ? ` + ${c.nachrichten} Nachrichten` : "")
+          : c.art === "nachrichten" ? " im Messenger" : " mehr Spielzeit"}</div></div>`).join(""));
       fenster.document.close();
       fenster.focus();
       fenster.print();
     };
     return karte("Gutscheine",
-      hilfe("Zum Ausdrucken: Das Kind tippt den Code am Fernseher ein (Kachel „Gutschein“). Normal = mehr Spielzeit, nur außerhalb der Sperrzeiten. Besonders = so viele Minuten geht alles, auch nachts, und nichts zählt."),
-      el("div", { class: "eh-feld" }, el("span", { text: "Art" }), segment([["normal", "🎟️ normal"], ["besonders", "⭐ besonders"]], z.art, (w) => { z.art = w; })),
-      zeile("Minuten", auswahl([[15, "15"], [30, "30"], [45, "45"], [60, "60"], [90, "90"], [120, "120"]].map(([w, t]) => [String(w), t + " min"]),
-        String(z.minuten), (v) => { z.minuten = +v; })),
-      zeile("Anzahl", auswahl([1, 2, 3, 5, 10].map((n) => [String(n), String(n)]), String(z.anzahl), (v) => { z.anzahl = +v; })),
+      hilfe("Zum Ausdrucken: Das Kind tippt den Code am Fernseher ein (Kachel „Gutschein“). Spielzeit = mehr Zeit für alles (auch Spiele), Bildschirmzeit = mehr Zeit nur für Filme, Musik und Co. (nicht für Spiele mit Gaming-Zeit) – beide nur außerhalb der Sperrzeiten. Besonders = so viele Minuten geht alles, auch nachts, und nichts zählt. Eingelöster Bonus steht am Fernseher oben bei der Restzeit."),
+      el("div", { class: "eh-feld" }, el("span", { text: "Art" }), segment([["normal", "🎟️ Spielzeit"], ["bildschirm", "📺 Bildschirmzeit"], ["besonders", "⭐ besonders"],
+        ["nachrichten", "💬 Nachrichten"], ["vip", "💎 VIP-Freunde"]], z.art, (w) => { z.art = w; zeichneFelder(); })),
+      felder,
+      hilfe("💬 Nachrichten = heute so viele Nachrichten mehr im Messenger. 💎 VIP-Freunde = so viele Minuten mit Freunden schreiben und lesen, auch in Sperrzeiten, und so viele Nachrichten mehr."),
+      zeile("Wie viele Gutscheine erstellen?", auswahl([1, 2, 3, 5, 10].map((n) => [String(n), n === 1 ? "1 Gutschein" : `${n} Gutscheine`]), String(z.anzahl), (v) => { z.anzahl = +v; })),
       el("div", { class: "eh-reihe" },
         knopf("Gutscheine erstellen", async () => {
-          const antwort = await sende("/api/eltern/gutscheine", z);
+          const antwort = await sende("/api/eltern/gutscheine", { art: z.art, minuten: z.minuten, anzahl: z.anzahl, nachrichten: z.art === "vip" ? z.nachrichten : 0 });
           d.gutscheine = (d.gutscheine || []).concat(antwort.neu); zeichneListe();
         }, "haupt", "Erstellt ✔"),
         knopf("🖨️ Offene drucken", async () => drucken(), "leise", "")),
@@ -1402,75 +1963,144 @@ export function elternHandy(wurzel) {
     return [box];
   }
 
+  /* 8.0.67: Bereiche der Statistik (vom Server je App zugeordnet) */
+  const ST_BEREICHE = { filme: ["🎬", "Filme & Videos", "#e5a00d"], spiele: ["🎮", "Spiele", "#e4002b"], lernen: ["📚", "Lernen & Lesen", "#00a389"],
+    musik: ["🎵", "Musik & Hörbücher", "#9c4dcc"], kreativ: ["🎨", "Malen & Gestalten", "#f06292"], franzi: ["🐾", "Franzi & Mein Tag", "#ffb300"],
+    familie: ["💬", "Familie & Nachrichten", "#42a5f5"], internet: ["🌐", "Internet", "#78909c"], gutenacht: ["🌙", "Gute Nacht", "#5c6bc0"],
+    sonstiges: ["✨", "Sonstiges", "#9e9e9e"] };
+
   function statistikZeichnen(box, s) {
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const tage = Object.keys(s.tage).sort();
-    const heute = new Date().toISOString().slice(0, 10);
-    let bereich = 7, tagWahl = tage.length ? tage[tage.length - 1] : heute;
-    const name = (id) => s.apps[id]?.name || (id === "games" ? "Retro-Spiele" : id);
+    const heute = iso(new Date());
+    let bereich = 7, tagWahl = tage.includes(heute) ? heute : (tage[tage.length - 1] || heute);
+    const name = (id) => s.apps[id]?.name || id;
     const farbe = (id) => s.apps[id]?.farbe || "#7fa8ff";
+    const bereichVon = (id) => s.apps[id]?.bereich || "sonstiges";
     const min = (sek) => Math.round(sek / 60);
     const dauer = (sek) => { const m = min(sek); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-    const zeichne_ = () => {
-      const auswahl_ = tage.slice(-bereich);
-      const summe = {}, aktiv = {}, stunden = Array.from({ length: 24 }, () => 0);
-      const proTag = {};
-      for (const t of auswahl_) {
-        proTag[t] = 0;
-        for (const [app, h] of Object.entries(s.tage[t])) {
+    /* die n Kalendertage bis „ende“ (einschließlich) */
+    const zeitraum = (n, versatz = 0) => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - versatz - (n - 1 - i)); return iso(d); });
+    function summen(liste) {
+      const r = { summe: {}, aktiv: {}, stunden: Array(24).fill(0), proTag: {}, bereiche: {}, heat: Array.from({ length: 7 }, () => Array(24).fill(0)), gesamt: 0 };
+      for (const t of liste) {
+        r.proTag[t] = 0;
+        const wt = (new Date(t + "T12:00").getDay() + 6) % 7;
+        for (const [app, h] of Object.entries(s.tage[t] || {})) {
           for (const [stunde, [offen, akt]] of Object.entries(h)) {
-            summe[app] = (summe[app] || 0) + offen; aktiv[app] = (aktiv[app] || 0) + akt;
-            stunden[+stunde] += offen; proTag[t] += offen;
+            r.summe[app] = (r.summe[app] || 0) + offen; r.aktiv[app] = (r.aktiv[app] || 0) + akt;
+            r.stunden[+stunde] += offen; r.proTag[t] += offen; r.gesamt += offen;
+            r.heat[wt][+stunde] += offen;
+            r.bereiche[bereichVon(app)] = (r.bereiche[bereichVon(app)] || 0) + offen;
           }
         }
       }
-      const gesamt = Object.values(summe).reduce((a, b) => a + b, 0);
-      const art = (pred) => Object.entries(summe).filter(([id]) => pred(s.apps[id] || {}, id)).reduce((a, [, v]) => a + v, 0);
-      const mitZeit = art((a, id) => a.zeit === "zaehlt" || id === "games");
-      const lernen = art((a, id) => a.lernen || id === "spiel-bass" || id === "spiel-lernen");
-      const guteNacht = summe["gute-nacht"] || 0;
-      const top = Object.entries(summe).sort((a, b) => b[1] - a[1]);
+      return r;
+    }
+    const trend = (jetzt, vorher) => {
+      if (!vorher) return jetzt ? "neu" : "";
+      const p = Math.round((jetzt - vorher) / vorher * 100);
+      return Math.abs(p) < 5 ? "≈ gleich" : p > 0 ? `▲ ${p} %` : `▼ ${-p} %`;
+    };
+    const zeichne_ = () => {
+      const auswahl_ = zeitraum(bereich), davor = zeitraum(bereich, bereich);
+      const r = summen(auswahl_), v = summen(davor);
+      const vorherVoll = davor.some((t) => s.tage[t]);
+      const vergleich = bereich === 1 ? "als gestern" : `als die ${bereich} Tage davor`;
+      const art = (x, pred) => Object.entries(x.summe).filter(([id]) => pred(s.apps[id] || {}, id)).reduce((a, [, w]) => a + w, 0);
+      const mitZeit = art(r, (a, id) => a.zeit === "zaehlt" || id === "games");
+      const top = Object.entries(r.summe).sort((a, b) => b[1] - a[1]);
       const groesste = top[0]?.[1] || 1;
-      const maxStunde = Math.max(1, ...stunden);
-      const maxTag = Math.max(1, ...Object.values(proTag));
+      const maxStunde = Math.max(1, ...r.stunden);
+      const maxTag = Math.max(1, ...Object.values(r.proTag));
+      const maxHeat = Math.max(1, ...r.heat.flat());
+      const bereicheSortiert = Object.entries(r.bereiche).sort((a, b) => b[1] - a[1]);
+      /* Lernen und Sterne im Zeitraum */
+      const ln = s.lernen || { tage: {} }, lz = auswahl_.map((t) => ln.tage[t] || { runden: 0, aufgaben: 0, richtig: 0, lesen: 0 });
+      const lSumme = lz.reduce((a, x) => ({ runden: a.runden + x.runden, aufgaben: a.aufgaben + x.aufgaben, richtig: a.richtig + x.richtig, lesen: a.lesen + x.lesen }),
+                               { runden: 0, aufgaben: 0, richtig: 0, lesen: 0 });
+      const lVorher = davor.reduce((a, t) => a + ((ln.tage[t] || {}).runden || 0), 0);
+      const lernTage = lz.filter((x) => x.runden || x.lesen).length;
+      const maxRunden = Math.max(1, ...lz.map((x) => x.runden + x.lesen));
+      const st = s.sterne || { tage: {}, getauscht: {} };
+      const sterneZ = auswahl_.map((t) => st.tage[t] || 0), sterneSumme = sterneZ.reduce((a, b) => a + b, 0);
+      const getauscht = auswahl_.reduce((a, t) => a + (st.getauscht[t] || 0), 0);
+      const maxSterne = Math.max(1, ...sterneZ);
+      const kurzTag = (t) => bereich <= 7 ? TAGE[(new Date(t + "T12:00").getDay() + 6) % 7] : t.slice(8);
       /* ein Tag im Detail */
       const tag = s.tage[tagWahl] || {};
       const zeitstrahl = Array.from({ length: 24 }, (_, h) => {
         const hh = String(h).padStart(2, "0");
-        const inStunde = Object.entries(tag).map(([app, x]) => [app, (x[hh] || [0])[0]]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-        return { h, apps: inStunde, summe: inStunde.reduce((a, [, v]) => a + v, 0) };
+        const inStunde = Object.entries(tag).map(([app, x]) => [app, (x[hh] || [0])[0]]).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]);
+        return { h, apps: inStunde, summe: inStunde.reduce((a, [, w]) => a + w, 0) };
       });
+      const kachel = (wert, text, zusatz = "") => el("div", {}, el("b", { text: wert }), el("small", { text }), zusatz ? el("small", { class: "st-trend", text: zusatz }) : null);
       box.replaceChildren(...[
         karte("", segment([["1", "Heute"], ["7", "7 Tage"], ["30", "30 Tage"]], String(bereich), (w) => { bereich = +w; zeichne_(); }),
           el("div", { class: "st-kacheln" },
-            el("div", {}, el("b", { text: dauer(gesamt) }), el("small", { text: "insgesamt am Fernseher" })),
-            el("div", {}, el("b", { text: dauer(mitZeit) }), el("small", { text: "mit Spielzeit" })),
-            el("div", {}, el("b", { text: dauer(lernen) }), el("small", { text: "Lernen & Musik" })),
-            el("div", {}, el("b", { text: dauer(guteNacht) }), el("small", { text: "Gute Nacht" })))),
-        karte("Was am meisten", ...(top.length ? top.slice(0, 12).map(([id, v]) => el("div", { class: "st-zeile" },
-          el("div", { class: "st-name" }, el("span", { text: name(id) }), el("small", { text: `${dauer(v)} · davon aktiv ${dauer(aktiv[id] || 0)}` })),
-          el("div", { class: "st-balken" }, el("i", { style: `width:${v / groesste * 100}%;background:${farbe(id)}` }),
-            el("i", { class: "aktiv", style: `width:${(aktiv[id] || 0) / groesste * 100}%` }))))
+            kachel(dauer(r.gesamt), "insgesamt am Fernseher", vorherVoll ? `${trend(r.gesamt, v.gesamt)} ${vergleich}` : ""),
+            bereich > 1 ? kachel(dauer(r.gesamt / bereich), "pro Tag im Schnitt") : kachel(dauer(mitZeit), "mit Spielzeit"),
+            bereich > 1 ? kachel(dauer(mitZeit), "mit Spielzeit", vorherVoll ? `${trend(mitZeit, art(v, (a, id) => a.zeit === "zaehlt" || id === "games"))} ${vergleich}` : "")
+                        : kachel(dauer(r.bereiche.lernen || 0), "Lernen & Lesen"),
+            bereich > 1 ? kachel(dauer(r.bereiche.lernen || 0), "Lernen & Lesen", vorherVoll ? `${trend(r.bereiche.lernen || 0, v.bereiche.lernen || 0)} ${vergleich}` : "")
+                        : kachel(dauer(r.bereiche.gutenacht || 0), "Gute Nacht"))),
+        karte("Nach Bereich", ...(bereicheSortiert.length ? [
+          el("div", { class: "st-stapel" }, ...bereicheSortiert.map(([b, w]) => el("i", { title: `${ST_BEREICHE[b]?.[1] || b}: ${dauer(w)}`,
+            style: `flex:${w};background:${ST_BEREICHE[b]?.[2] || "#9e9e9e"}` }))),
+          ...bereicheSortiert.map(([b, w]) => el("div", { class: "st-bereich" },
+            el("span", { class: "st-punkt", style: `background:${ST_BEREICHE[b]?.[2] || "#9e9e9e"}` }),
+            el("span", { class: "st-b-name", text: `${ST_BEREICHE[b]?.[0] || ""} ${ST_BEREICHE[b]?.[1] || b}` }),
+            el("b", { text: dauer(w) }), el("small", { text: `${Math.round(w / Math.max(1, r.gesamt) * 100)} %` }),
+            el("small", { class: "st-trend", text: vorherVoll ? trend(w, v.bereiche[b] || 0) : "" }))),
+          vorherVoll ? hilfe(`▲/▼ = Vergleich mit ${bereich === 1 ? "gestern" : `den ${bereich} Tagen davor`}.`) : null].filter(Boolean)
           : [hilfe("Noch keine Nutzung in diesem Zeitraum.")])),
-        karte("Wann am Tag", el("div", { class: "st-uhr" }, ...stunden.map((v, h) => el("div", { title: `${h}–${h + 1} Uhr: ${dauer(v)}` },
-          el("i", { style: `height:${v / maxStunde * 100}%` }), el("small", { text: h % 3 === 0 ? String(h) : "" })))),
-          hilfe("Summe je Stunde im gewählten Zeitraum.")),
-        bereich > 1 ? karte("Jeder Tag", el("div", { class: "eh-balken st-tage" }, ...auswahl_.map((t) => el("div", { title: `${t}: ${dauer(proTag[t])}` },
-          el("i", { style: `height:${proTag[t] / maxTag * 100}%` }), el("small", { text: bereich <= 7 ? TAGE[(new Date(t).getDay() + 6) % 7] : t.slice(8) }),
-          el("b", { text: String(min(proTag[t])) }))))) : null,
+        karte("Was am meisten", ...(top.length ? top.slice(0, 12).map(([id, w]) => el("div", { class: "st-zeile" },
+          el("div", { class: "st-name" }, el("span", { text: name(id) }), el("small", { text: `${dauer(w)} · davon aktiv ${dauer(r.aktiv[id] || 0)}` })),
+          el("div", { class: "st-balken" }, el("i", { style: `width:${w / groesste * 100}%;background:${farbe(id)}` }),
+            el("i", { class: "aktiv", style: `width:${(r.aktiv[id] || 0) / groesste * 100}%` }))))
+          : [hilfe("Noch keine Nutzung in diesem Zeitraum.")])),
+        karte("📚 Lernen",
+          el("div", { class: "st-kacheln" },
+            kachel(String(lSumme.runden), lSumme.runden === 1 ? "Lernrunde" : "Lernrunden", vorherVoll || lVorher ? `${trend(lSumme.runden, lVorher)} ${vergleich}` : ""),
+            kachel(lSumme.aufgaben ? `${Math.round(lSumme.richtig / lSumme.aufgaben * 100)} %` : "–", `richtig (${lSumme.aufgaben} Aufgaben)`),
+            kachel(String(lSumme.lesen), "Lesetexte"),
+            kachel(bereich > 1 ? `${lernTage} von ${bereich}` : (lernTage ? "ja" : "nein"), bereich > 1 ? "Tagen gelernt" : "heute gelernt")),
+          bereich > 1 ? el("div", { class: "eh-balken st-tage" }, ...auswahl_.map((t, i) => el("div", { title: `${t}: ${lz[i].runden} Runden, ${lz[i].lesen} Texte` },
+            el("i", { style: `height:${(lz[i].runden + lz[i].lesen) / maxRunden * 100}%;background:#00a389` }), el("small", { text: kurzTag(t) }),
+            el("b", { text: String(lz[i].runden + lz[i].lesen || "") })))) : null,
+          hilfe(`Insgesamt ${ln.runden_gesamt || 0} Lernrunden · ${ln.lerntage_folge || 0} ${ln.lerntage_folge === 1 ? "Tag" : "Tage"} am Stück · ` +
+                `${ln.themen_stern || 0} Themen mit ⭐, ${ln.themen_drei || 0} mit ⭐⭐⭐. Details: Mein Tag → Lernwoche.`)),
+        karte("🌟 Sterne",
+          el("div", { class: "st-kacheln" },
+            kachel(String(sterneSumme), "Sterne verdient"), kachel(`${getauscht} min`, "gegen Zeit getauscht"),
+            kachel(String(st.konto || 0), "Sterne auf dem Konto")),
+          bereich > 1 ? el("div", { class: "eh-balken st-tage" }, ...auswahl_.map((t, i) => el("div", { title: `${t}: ${sterneZ[i]} Sterne` },
+            el("i", { style: `height:${sterneZ[i] / maxSterne * 100}%;background:#ffc107` }), el("small", { text: kurzTag(t) }),
+            el("b", { text: String(sterneZ[i] || "") })))) : null),
+        karte("Wann am Tag", el("div", { class: "st-uhr" }, ...r.stunden.map((w, h) => el("div", { title: `${h}–${h + 1} Uhr: ${dauer(w)}` },
+          el("i", { style: `height:${w / maxStunde * 100}%` }), el("small", { text: h % 3 === 0 ? String(h) : "" })))),
+          hilfe("Summe je Stunde im gewählten Zeitraum."),
+          bereich > 1 ? el("div", { class: "st-heat" }, ...r.heat.flatMap((zeile, wt) => [el("small", { text: TAGE[wt] }),
+            ...zeile.map((w, h) => el("i", { title: `${TAGE[wt]} ${h}–${h + 1} Uhr: ${dauer(w)}`, style: `opacity:${w ? 0.15 + 0.85 * w / maxHeat : 0.06}` }))]),
+            el("small", {}), ...Array.from({ length: 24 }, (_, h) => el("small", { class: "st-heat-h", text: h % 6 === 0 ? String(h) : "" }))) : null,
+          bereich > 1 ? hilfe("Je heller, desto mehr: Wochentag und Uhrzeit.") : null),
+        bereich > 1 ? karte("Jeder Tag", el("div", { class: "eh-balken st-tage" }, ...auswahl_.map((t) => el("div", { title: `${t}: ${dauer(r.proTag[t])}` },
+          el("i", { style: `height:${r.proTag[t] / maxTag * 100}%` }), el("small", { text: kurzTag(t) }),
+          el("b", { text: String(min(r.proTag[t]) || "") }))))) : null,
         karte("Ein Tag im Detail",
           el("div", { class: "eh-reihe eng" },
             knopf("‹", () => { const i = tage.indexOf(tagWahl); if (i > 0) { tagWahl = tage[i - 1]; zeichne_(); } return Promise.resolve(); }, "rund", ""),
-            el("b", { class: "eh-breit st-datum", text: new Date(tagWahl).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) }),
+            el("b", { class: "eh-breit st-datum", text: new Date(tagWahl + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) }),
             knopf("›", () => { const i = tage.indexOf(tagWahl); if (i < tage.length - 1) { tagWahl = tage[i + 1]; zeichne_(); } return Promise.resolve(); }, "rund", "")),
           el("div", { class: "st-strahl" }, ...zeitstrahl.map((z) => el("div", { title: `${z.h} Uhr` },
-            ...z.apps.map(([app, v]) => el("i", { style: `flex:${v};background:${farbe(app)}` })),
+            ...z.apps.map(([app, w]) => el("i", { style: `flex:${w};background:${farbe(app)}` })),
             z.summe < 3600 ? el("i", { class: "leer", style: `flex:${3600 - z.summe}` }) : null))),
           el("div", { class: "st-achse" }, ...[0, 6, 12, 18, 24].map((h) => el("small", { text: `${h}` }))),
           ...kurzliste(zeitstrahl.filter((z) => z.summe).map((z) => el("div", { class: "eh-eintrag" },
             el("b", { class: "st-stunde", text: `${String(z.h).padStart(2, "0")}:00` }),
-            el("div", { class: "eh-app-name" }, ...z.apps.map(([app, v]) => el("small", { text: `${name(app)} · ${dauer(v)}` }))))), 6)),
+            el("div", { class: "eh-app-name" }, ...z.apps.map(([app, w]) => el("small", { text: `${name(app)} · ${dauer(w)}` }))))), 6)),
         (s.gutscheine || []).length ? karte("Eingelöste Gutscheine", ...kurzliste(s.gutscheine.slice(-50).reverse().map((c) =>
-          el("div", { class: "eh-eintrag" }, el("span", { text: `${c.art === "besonders" ? "⭐" : "🎟️"} ${c.minuten} min` }),
+          el("div", { class: "eh-eintrag" }, el("span", { text: `${c.art === "besonders" ? "⭐" : c.art === "bildschirm" ? "📺" : "🎟️"} ${c.minuten} min` }),
             el("small", { text: `${c.eingeloest.slice(8, 10)}.${c.eingeloest.slice(5, 7)}. ${c.eingeloest.slice(11, 16)}` }))), 5)) : null,
       ].filter(Boolean));
     };
@@ -1508,19 +2138,20 @@ export function elternHandy(wurzel) {
         return eigeneLaden(true, art).then((l) => { const f = eigeneFehlerJe.get(art); stand.textContent = f ? "⚠️ " + f : `${l.length} Klänge`; });
       };
       if (ordnerVon(art)) zeigeStand();
-      const feld = eingabe(art ? kl.ordner_arten[art] || "" : kl.ordner, (v, i) => {
-        if (art) kl.ordner_arten = { ...kl.ordner_arten, [art]: v.trim() }; else kl.ordner = v.trim();
+      const feld = quellenFelder(art ? kl.ordner_arten[art] || "" : kl.ordner, (v, _, i) => {      /* 8.0.13: mehrere Quellen */
+        if (art) kl.ordner_arten = { ...kl.ordner_arten, [art]: v }; else kl.ordner = v;
         speichere("klaenge", () => sende("/api/eltern/einstellungen", { einstellungen: { klaenge: kl } }).then(zeigeStand), { feld: i });
-      }, { type: "url", placeholder: "http://server:8080/share/…", class: "eh-breit" });
+      });
       return el("div", { class: "eh-feld eh-klang-ordner", "data-art": art || "allgemein" }, el("span", {}, `${symbol} ${titel} `, stand), feld);
     };
-    const ordnerKarte = karte("📁 Klang-Ordner",
-      hilfe("Je Art einen Ordner mit Klängen (mp3, ogg, wav …) im FileBrowser freigeben (unbefristet, ohne Passwort) und den Link eintragen. " +
-            "Die Klänge erscheinen dann in jeder passenden Klang-Auswahl. Der allgemeine Ordner steht überall zur Wahl (wie bisher). " +
-            "Eigene Klänge spielen so lang wie die Datei (höchstens 10 Minuten, 50 MB)."),
-      ordnerZeile("", "Allgemein", "🎵"),
-      el("details", { class: "eh-mehr" }, el("summary", { text: "Ordner je Art (8)" }),
-        ...(d.klang_arten || []).map((a) => ordnerZeile(a.id, a.name, a.symbol))));
+    /* 8.0.60: klarere Namen - ein Ordner für alles, dazu auf Wunsch eigene Ordner je Zweck */
+    const ordnerKarte = karte("🎵 Ordner für eigene Klänge",
+      hilfe("So geht's: einen Ordner mit Klängen (mp3, ogg, wav …) im FileBrowser freigeben (unbefristet, ohne Passwort) und den Link hier eintragen. " +
+            "Die Klänge erscheinen dann in den Klang-Auswahlen oben (je Ereignis). Der Ordner „für alles“ steht überall zur Wahl; " +
+            "Ordner je Zweck erscheinen nur dort, wo sie passen (z. B. Wecktöne nur beim Wecker). Höchstens 10 Minuten, 50 MB je Klang."),
+      ordnerZeile("", "Ordner für alles", "📁"),
+      el("details", { class: "eh-mehr" }, el("summary", { text: "Eigene Ordner je Zweck (optional)" }),
+        ...(d.klang_arten || []).map((a) => ordnerZeile(a.id, `nur für ${a.name}`, a.symbol))));
     return ordnerKarte;
   }
 
@@ -1580,7 +2211,7 @@ export function elternHandy(wurzel) {
 
   /* ================================================================ 5.1: Auszeit */
   function auszeitSchalter(text) {
-    const k = el("button", { type: "button", class: "eh-knopf" + (auszeitAuf ? " an" : ""), text });
+    const k = el("button", { type: "button", class: "eh-knopf schnell" + (auszeitAuf ? " an" : ""), text });
     k.addEventListener("click", () => { auszeitAuf = !auszeitAuf; zeichne(); });
     return k;
   }
@@ -1609,9 +2240,22 @@ export function elternHandy(wurzel) {
     abend_aktiv: ds.abend_aktiv, abend_ab: ds.abend_ab, morgen_ab: ds.morgen_ab, animation: ds.animation || "sparsam",
     hintergruende: ds.hintergruende || {}, hintergrund_ordner: ds.hintergrund_ordner || "" }, opt); };
 
+  /* 8.0.33: Schalter für selten gebrauchte, technische Einstellungen (Bild-Plätze, Klang-Ordner, Retro-Bilder) */
+  function karteErweitert() {
+    const ea = Object.assign({ erweitert: false }, d.einstellungen.eltern_ansicht || {});
+    return karte("🛠️ Erweiterte Einstellungen",
+      zeile("Erweiterte Einstellungen zeigen", schalter(ea.erweitert, (an) => {
+        d.einstellungen.eltern_ansicht = Object.assign({}, ea, { erweitert: an });
+        einstellung("eltern_ansicht", d.einstellungen.eltern_ansicht, { sofort: true });
+        zeichne();
+      })),
+      hilfe("Für Bastler: Bild-Plätze (eigene Bilder für Räume, Franzis Augen …), Klang-Ordner und Retro-Spiele-Bilder. Für den Alltag nicht nötig."));
+  }
+
   /* 6.9.52: Bild-Plätze - je Platz ein eigenes Bild hochladen oder zurück zur Vorgabe; Schablonen zum Herunterladen */
-  function karteBildplaetze() {
-    const gruppen = [...new Set((d.bildplaetze || []).map((b) => b.gruppe))];
+  function karteBildplaetze(nurGruppe = null) {
+    const HUEPFEN = "Franzi hüpft";                     /* 8.0.68: eigene Seite unter Aussehen */
+    const gruppen = [...new Set((d.bildplaetze || []).map((b) => b.gruppe))].filter((g) => (nurGruppe ? g === nurGruppe : g !== HUEPFEN));
     const stempel = Date.now();
     const zeile_ = (b) => {
       const vorschau = el("img", { class: "eh-bp-bild", alt: "", src: `/bilder/${b.platz}?v=${stempel}` });
@@ -1635,16 +2279,614 @@ export function elternHandy(wurzel) {
       }, "leise", "Zurück zur Vorgabe ✔");
       zurueck.hidden = !b.eigen;
       return el("div", { class: "eh-eintrag eh-bp", "data-platz": b.platz }, vorschau,
-        el("div", { class: "eh-bp-text" }, el("b", { text: b.name }), el("small", { text: `mind. ${b.min[0]} × ${b.min[1]}${b.alpha ? " · PNG durchsichtig" : ""}` }), datei),
+        el("div", { class: "eh-bp-text" }, el("b", { text: b.name }), el("small", { text: `mind. ${b.min[0]} × ${b.min[1]}${b.alpha ? " · PNG durchsichtig" : ""}` }),
+          el("a", { href: `/bilder/${b.platz}?vorgabe=1`, target: "_blank", class: "eh-bp-vorgabe", text: "👁 Vorgabe ansehen" }), datei),   /* 8.0.118 */
         zurueck);
     };
     const SCHABLONEN = [["Franzi (512 × 512)", "franzi-schablone-zeichnen"], ["Raum (1600 × 1320)", "raum-schablone-zeichnen"],
                         ["Postkarte Vorderseite", "postkarte-vorderseite-schablone-beschriftet"], ["Postkarte Rückseite", "postkarte-rueckseite-schablone-beschriftet"],
                         ["Hintergrund (1920 × 1080)", "hintergrund-schablone-zeichnen"], ["Gegenstand (512 × 512)", "gegenstand-schablone-beschriftet"]];
+    if (nurGruppe) {
+      return [karte("🦘 Texturen für „Franzi hüpft“",
+        hilfe("Eigene Bilder für Boden, Blöcke, Wasser und Deko im Jump'n'Run – je Platz hochladen, „Vorgabe“ holt das Beispiel zurück. " +
+              "Am besten kleine quadratische Pixel-Bilder (z. B. 48 × 48 für Boden und Blöcke, 64 × 64 für Deko); Deko, Stacheln und Hügel " +
+              "als PNG mit durchsichtigem Hintergrund. Die Bilder bleiben auf dem Fernseher, auch bei Updates."),
+        el("p", { class: "eh-hilfe", text: "Mitgeliefert sind nur einfache eigene Beispiele." })),
+        ...gruppen.map((g) => karte(g, ...(d.bildplaetze || []).filter((b) => b.gruppe === g).map(zeile_)))];
+    }
     return [karte("🧩 Bild-Plätze",
       hilfe("Eigene Bilder statt der mitgelieferten – je Platz hochladen; „Vorgabe“ holt das Original zurück. Die Bilder bleiben auf dem Fernseher (auch bei Updates). Schablonen helfen beim Zeichnen."),
       el("div", { class: "eh-reihe" }, ...SCHABLONEN.map(([n, f]) => el("a", { class: "eh-knopf leise", href: `/bilder/schablonen/${f}.png`, download: f + ".png", text: "⬇ " + n })))),
       ...gruppen.map((g) => karte(g, ...(d.bildplaetze || []).filter((b) => b.gruppe === g).map(zeile_)))];
+  }
+
+  /* 8.0.136: Texturen für „Franzi hüpft“ - alle Teile eines Levels, in Gruppen, als Kachel-Raster mit Vorschau auf Karo
+     (zeigt die Durchsicht), Status „eigen“/„Vorgabe“, Bild ablegen oder antippen, mehrere auf einmal (Dateiname = Platz),
+     alle Vorlagen als ZIP zum Übermalen, Testen direkt hier. */
+  function karteHuepfenTexturen() {
+    const TEILE = [["hintergrund", "🌄 Hintergrund"], ["boden", "🧱 Boden & Wege"], ["gefahr", "⚠️ Gefahr"], ["sammeln", "⭐ Sammeln & Extras"],
+                   ["gegner", "🐌 Gegner"], ["ablauf", "🏁 Start, Ziel & Türen"], ["deko", "🌳 Deko"]];
+    const NUR_EIGEN_TEXT = "Ohne eigenes Bild zeichnet das Spiel diesen Teil selbst – die Vorgabe zeigt nur Größe und Stil.";
+    const plaetze = () => (d.bildplaetze || []).filter((b) => b.gruppe === "Franzi hüpft");
+    const kurz = (b) => b.platz.replace("spiele/huepfen/", "").replace(/\.png$/, "");
+    const stand = el("p", { class: "eh-tex-stand" });
+    const zeigeStand = () => { const p = plaetze(), n = p.filter((b) => b.eigen).length; stand.textContent = `${n} von ${p.length} Teilen mit eigenem Bild`; };
+    const lies = (f) => new Promise((ok, nein) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = nein; l.readAsDataURL(f); });
+    const kacheln = new Map();
+    async function hochladen(b, f) {
+      if (f.size > 6 * 1024 * 1024) throw new Error(`${f.name}: zu groß (höchstens 6 MB).`);
+      await sende("/api/eltern/bildplatz", { platz: b.platz, daten: await lies(f) });
+      b.eigen = true; kacheln.get(b.platz)?.neu(); zeigeStand();
+    }
+    function kachel(b) {
+      const bild = el("img", { class: "eh-tex-bild" + (kurz(b) === "hintergrund" ? " breit" : ""), alt: "", src: `/bilder/${b.platz}?v=${Date.now()}` });
+      const marke = el("span", { class: "eh-tex-marke" });
+      const datei = el("input", { type: "file", accept: b.alpha ? "image/png" : "image/png,image/jpeg,image/webp", hidden: true });
+      const zurueck = el("button", { type: "button", class: "eh-tex-zurueck", title: "Zurück zur Vorgabe", text: "↩ Vorgabe" });
+      const box = el("div", { class: "eh-tex", tabindex: "0", title: "Antippen oder ein Bild hierher ziehen" },
+        el("div", { class: "eh-tex-karo" }, bild), el("b", { text: b.name }),
+        el("small", { text: `${kurz(b)}.png · ab ${b.min[0]} × ${b.min[1]}${b.alpha ? " · durchsichtig" : ""}` }), marke, zurueck, datei);
+      if (nurEigen.has(kurz(b))) box.title += " – ohne eigenes Bild zeichnet das Spiel ihn selbst";
+      const neu = () => {
+        bild.src = `/bilder/${b.platz}?v=${Date.now()}`;
+        marke.textContent = b.eigen ? "✔ eigenes Bild" : nurEigen.has(kurz(b)) ? "gezeichnet" : "Vorgabe"; marke.classList.toggle("an", b.eigen);
+        box.classList.toggle("eigen", b.eigen); zurueck.hidden = !b.eigen;
+      };
+      kacheln.set(b.platz, { neu });
+      const nimm = async (f) => { if (!f) return; box.classList.add("laedt"); try { await hochladen(b, f); zeige(`${b.name}: gespeichert ✔`); } catch (e) { zeige(fehlerText(e), true); } box.classList.remove("laedt"); };
+      box.addEventListener("click", (e) => { if (e.target !== zurueck) datei.click(); });
+      box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); datei.click(); } });
+      datei.addEventListener("change", () => { nimm(datei.files?.[0]); datei.value = ""; });
+      box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("ziel"); });
+      box.addEventListener("dragleave", () => box.classList.remove("ziel"));
+      box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("ziel"); nimm(e.dataTransfer.files?.[0]); });
+      zurueck.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try { await sende("/api/eltern/bildplatz-zuruecksetzen", { platz: b.platz }); b.eigen = false; neu(); zeigeStand(); zeige("Zurück zur Vorgabe ✔"); }
+        catch (f) { zeige(fehlerText(f), true); }
+      });
+      neu();
+      return box;
+    }
+    /* Mehrere auf einmal: der Dateiname sagt, wohin (stern.png → Stern) */
+    const viele = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", multiple: true, hidden: true });
+    viele.addEventListener("change", async () => {
+      const nachName = new Map(plaetze().map((b) => [kurz(b), b]));
+      let gut = 0; const unbekannt = [];
+      for (const f of [...(viele.files || [])]) {
+        const b = nachName.get(f.name.replace(/\.[a-z0-9]+$/i, "").toLowerCase().trim());
+        if (!b) { unbekannt.push(f.name); continue; }
+        try { await hochladen(b, f); gut++; } catch (e) { zeige(fehlerText(e), true); }
+      }
+      viele.value = "";
+      zeige(`${gut} ${gut === 1 ? "Bild" : "Bilder"} gespeichert ✔` + (unbekannt.length ? ` · unbekannt: ${unbekannt.slice(0, 4).join(", ")}${unbekannt.length > 4 ? " …" : ""}` : ""), Boolean(unbekannt.length && !gut));
+    });
+    const zipLaden = async () => {
+      const antwort = await fetch("/api/eltern/huepfen-vorlagen.zip", { headers: { "X-FF-Eltern": leseElternToken() } });
+      if (!antwort.ok) throw new Error("Die Vorlagen ließen sich nicht laden.");
+      const a = el("a", { href: URL.createObjectURL(await antwort.blob()), download: "franzi-huepft-vorlagen.zip" });
+      document.body.append(a); a.click(); a.remove();
+    };
+    const nurEigen = new Set(["hintergrund", "eis", "feder", "broeckel", "hang-hoch", "hang-runter", "plattform", "leiter", "schwimmwasser", "wind",
+      "stern", "muenze", "herz", "schluessel", "fluegel", "portalkanone", "seifenblase", "magnet", "pilz", "schnecke", "biene", "frosch",
+      "faehnchen", "faehnchen-an", "ziel", "tuer", "schalter", "schalter-an", "tor", "ausgang", "portal-blau", "portal-orange"]);
+    zeigeStand();
+    return [
+      karte("🦘 Texturen für „Franzi hüpft“",
+        hilfe("Jedes Teil eines Levels kann ein eigenes Bild bekommen. Antippen oder ein Bild auf die Kachel ziehen. Boden, Blöcke und Gegenstände " +
+              "am besten quadratisch (z. B. 64 × 64), Gegenstände, Gegner und Deko als PNG mit durchsichtigem Hintergrund. Gegner schauen nach links " +
+              "(das Spiel spiegelt sie). Der Hintergrund ist ein breites Bild (z. B. 1920 × 1080) und läuft langsam mit. Die Bilder bleiben auf dem Fernseher, auch bei Updates. " +
+              "Ein Kachel-Set (Figuren & Kachel-Sets) geht für seine Teile vor."),
+        stand,
+        el("div", { class: "eh-reihe" },
+          knopf("⬇ Alle Vorlagen (ZIP)", zipLaden, "leise", ""),
+          knopf("📤 Mehrere Bilder auf einmal", async () => viele.click(), "", ""),
+          knopf("▶ Testen", async () => levelTesten(null), "leise", ""), viele),
+        el("p", { class: "eh-hilfe", text: "Tipp: ZIP laden, Bilder übermalen, mit gleichem Dateinamen (z. B. stern.png) alle auf einmal wieder hochladen." })),
+      ...TEILE.map(([teil, titel]) => {
+        const liste = plaetze().filter((b) => (b.teil || "deko") === teil);
+        if (!liste.length) return null;
+        const alle = liste.every((b) => nurEigen.has(kurz(b))), manche = !alle && liste.some((b) => nurEigen.has(kurz(b)));
+        return karte(titel, alle ? el("p", { class: "eh-hilfe", text: NUR_EIGEN_TEXT }) : manche ? el("p", { class: "eh-hilfe", text: "Teile mit „gezeichnet“: " + NUR_EIGEN_TEXT }) : null,
+          el("div", { class: "eh-tex-raster" + (teil === "hintergrund" ? " breit" : "") }, ...liste.map(kachel)));
+      }),
+    ];
+  }
+
+  /* 8.0.70: Sterne-Liste - wofür es Sterne gab (und wofür sie ausgegeben wurden); Erschummeltes zurücknehmen */
+  function karteSterneListe() {
+    const box = el("div", {}, hilfe("Lädt …"));
+    const kopf = el("p", { class: "eh-hilfe" });
+    let nurVerdient = false;
+    let stand = null;
+    const zeit = (z) => `${z.slice(8, 10)}.${z.slice(5, 7)}. ${z.slice(11, 16)}`;
+    function zeichne() {
+      if (!stand) return;
+      kopf.textContent = `Auf dem Konto: ${stand.sterne} ⭐ · insgesamt verdient: ${stand.verdient} (Level ${stand.level})`;
+      const liste = stand.eintraege.filter((e) => !nurVerdient || e.anzahl > 0);
+      if (!liste.length) { box.replaceChildren(hilfe("Noch keine Sterne in den letzten 60 Tagen.")); return; }
+      const tage = [];
+      for (const e of liste) {
+        const tag = e.zeit.slice(0, 10);
+        if (!tage.length || tage[tage.length - 1].tag !== tag) tage.push({ tag, eintraege: [] });
+        tage[tage.length - 1].eintraege.push(e);
+      }
+      box.replaceChildren(...kurzliste(tage.map((t) => el("div", { class: "eh-sterne-tag" },
+        el("h4", { text: new Date(t.tag + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) }),
+        ...t.eintraege.map((e) => el("div", { class: "eh-eintrag eh-stern" + (e.zurueck ? " zurueck" : "") + (e.anzahl < 0 ? " aus" : ""), "data-nr": String(e.nr) },
+          el("b", { class: "eh-stern-n", text: e.anzahl > 0 ? `+${e.anzahl} ⭐` : `${e.anzahl} ⭐` }),
+          el("div", { class: "eh-app-name" }, el("span", { text: e.grund || "Sterne" }),
+            el("small", { text: e.zeit.slice(11, 16) + " Uhr" + (e.zurueck ? ` · zurückgenommen am ${zeit(e.zurueck)}` : e.anzahl < 0 ? " · ausgegeben" : "") }),
+          e.anzahl > 0 && !e.zurueck ? knopf("Zurücknehmen", async () => {
+            if (!confirm(`${e.anzahl} ${e.anzahl === 1 ? "Stern" : "Sterne"} für „${e.grund}“ zurücknehmen?\n\nDer Kontostand sinkt (nie unter 0), ` +
+                         "Level und Sternentage zählen sie nicht mehr. Am Fernseher erscheint ein kurzer Hinweis.")) return;
+            stand = await sende("/api/eltern/sterne-zuruecknehmen", { nr: e.nr });
+            zeichne();
+          }, "gefahr leise", "Zurückgenommen ✔") : null))))), 4));
+    }
+    hole("/api/eltern/sterne").then((x) => { stand = x; zeichne(); }).catch((f) => box.replaceChildren(hilfe("⚠️ " + f.message)));
+    return karte("📜 Sterne-Liste",
+      hilfe("Wofür es in den letzten 60 Tagen Sterne gab – und wofür sie ausgegeben wurden. Wurde etwas erschummelt (z. B. Liste abgehakt, " +
+            "aber nicht gemacht), nehmt die Sterne hier zurück."),
+      kopf,
+      el("label", { class: "eh-zeile" }, el("span", { text: "Nur verdiente Sterne zeigen" }),
+        el("span", { class: "eh-rechts" }, schalter(nurVerdient, (an) => { nurVerdient = an; zeichne(); }))),
+      box);
+  }
+
+  /* 8.0.66: eigene Ausmalbilder für „Malen“ am Fernseher */
+  function karteAusmalbilder() {
+    const box = el("div", { class: "eh-hg-galerie" });
+    const laden = () => hole("/api/ausmalbilder").then(({ bilder }) => {
+      box.replaceChildren(...(bilder.length ? bilder.map((b, n) => el("figure", { class: "eh-hg eh-ausmal" },
+        el("img", { src: b.url, alt: `Ausmalbild ${n + 1}`, loading: "lazy" }),
+        el("figcaption", {}, el("span", { text: b.eigen ? `Ausmalbild ${n + 1}` : `Ausmalbild ${n + 1} (mitgeliefert)` }),
+          b.eigen ? knopf("Löschen", async () => {
+            if (!confirm(`Ausmalbild ${n + 1} löschen?`)) return;
+            await sende("/api/eltern/ausmalbild-loeschen", { datei: b.name });
+            await laden();
+          }, "gefahr leise", "Gelöscht ✔") : null)))
+        : [hilfe("Noch keine Ausmalbilder.")]));
+    }).catch((e) => box.replaceChildren(hilfe("⚠️ " + e.message)));
+    laden();
+    const datei = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", multiple: true, class: "eh-datei" });
+    datei.addEventListener("change", async () => {
+      const dateien = [...(datei.files || [])];
+      let fertig = 0;
+      for (const f of dateien) {
+        if (f.size > 6 * 1024 * 1024) { zeige(`${f.name}: zu groß (höchstens 6 MB).`, true); continue; }
+        const daten = await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(f); });
+        try { await sende("/api/eltern/ausmalbild", { daten }); fertig++; } catch (e) { zeige(`${f.name}: ${fehlerText(e)}`, true); }
+      }
+      datei.value = "";
+      if (fertig) zeige(fertig === 1 ? "Ausmalbild hochgeladen ✔" : `${fertig} Ausmalbilder hochgeladen ✔`);
+      await laden();
+    });
+    return karte("🖍️ Ausmalbilder",
+      hilfe("Eigene Bilder zum Ausmalen am Fernseher (Spielzimmer → Malen). Am besten schwarze Linien auf weißem Grund, geschlossene Flächen, " +
+            "PNG oder JPEG, etwa 1600 × 1200 Pixel, höchstens 6 MB. Das Weiß wird durchsichtig; die Linien bleiben beim Malen immer obendrauf, " +
+            "„Füllen“ hält an den Linien an. Mehrere Bilder auf einmal gehen auch."),
+      el("div", { class: "eh-feld" }, el("span", { text: "Bilder hochladen" }), datei),
+      box);
+  }
+
+  /* 8.0.104: eigene Level für „Franzi hüpft“ als Farbkarte - Prüfung zeigt Fehler und Hinweise sofort
+     8.0.126: Level-Editor (malen statt Farbkarte), Liste mit Vorschau, Kopieren, Reihenfolge, an/aus */
+  function karteHuepfenLevel() {
+    const box = el("div", { class: "eh-liste" });
+    const editorOeffnen = async (l) => {
+      const { levelEditor } = await import("./eltern-level-editor.js");
+      try {
+        const level = l ? await hole("/api/eltern/huepfen-level-editor?datei=" + encodeURIComponent(l.datei)) : null;
+        const eigene = (await hole("/api/eltern/huepfen-level")).level;   /* 8.0.128: Ziele für Ausgänge und „weiter“ */
+        const levelZiele = [...EINGEBAUTE_LEVEL.map((n, i) => ["eingebaut-" + i, n]), ...eigene.map((x) => [x.datei, "🎨 " + x.name])];
+        await levelEditor({ hole, sende, zeige, fehlerText, testen: levelTesten, levelZiele }, level, laden);
+      } catch (e) { zeige(fehlerText(e), true); }
+    };
+    const laden = () => Promise.all([hole("/api/eltern/huepfen-level"), hole("/api/eltern/huepfen-kacheln"), import("./eltern-level-editor.js")])
+      .then(([{ level, kind_darf }, { farben, kacheln }, { levelVorschau }]) => {
+        kindSchalter.checked = Boolean(kind_darf);
+        box.replaceChildren(...(level.length ? level.map((l, i) => el("div", { class: "eh-eintrag spalte eh-hl-eintrag" + (l.aus ? " aus" : "") },
+          el("div", { class: "eh-hl-vorschau", title: "Bearbeiten", onclick: () => editorOeffnen(l) }, levelVorschau(l.vorschau, farben, kacheln)),
+          el("div", { class: "eh-reihe eng" },
+            el("span", { class: "eh-breit", text: `${i + 1}. ${l.kind ? "🧒 " : ""}${l.name} · ${l.breite} Felder` + (l.kind ? " · vom Kind gebaut" : "") + (l.fehler.length ? " · ⚠ noch nicht am Fernseher" : l.aus ? " · ausgeblendet" : "") }),
+            knopf("✏️ Bearbeiten", () => editorOeffnen(l), "", ""),
+            l.karte ? knopf("▶ Testen", () => { levelTesten(l); return Promise.resolve(); }, "leise", "") : null),
+          el("div", { class: "eh-reihe eng" },
+            knopf("▲", async () => { await sende("/api/eltern/huepfen-level-verschieben", { datei: l.datei, richtung: -1 }); await laden(); }, "leise", ""),
+            knopf("▼", async () => { await sende("/api/eltern/huepfen-level-verschieben", { datei: l.datei, richtung: 1 }); await laden(); }, "leise", ""),
+            knopf("⧉ Kopieren", async () => { await sende("/api/eltern/huepfen-level-kopieren", { datei: l.datei }); await laden(); }, "leise", "Kopiert ✔"),
+            knopf(l.aus ? "👁 Einblenden" : "🙈 Ausblenden", async () => { await sende("/api/eltern/huepfen-level-aktiv", { datei: l.datei, an: l.aus }); await laden(); }, "leise", "Gespeichert ✔"),
+            knopf("Löschen", async () => {
+              if (!confirm(`Level „${l.name}“ löschen?`)) return;
+              await sende("/api/eltern/huepfen-level-loeschen", { datei: l.datei });
+              await laden();
+            }, "gefahr leise", "Gelöscht ✔")),
+          ...[...l.fehler.map((t) => "⚠ " + t), ...l.hinweise.map((t) => "💡 " + t)].map((t) => el("p", { class: "eh-hilfe", text: t }))))
+          : [hilfe("Noch keine eigenen Level.")]));
+      }).catch((e) => box.replaceChildren(hilfe("⚠️ " + e.message)));
+    /* 8.0.138: das Kind baut am Fernseher eigene Level (Menü von „Franzi hüpft“ → 🛠 Level bauen) */
+    const kindSchalter = schalter(true, async (an, c) => {
+      try { await sende("/api/eltern/huepfen-kind-bauen", { darf: an }); zeige(an ? "Das Kind darf jetzt am Fernseher Level bauen ✔" : "Level bauen am Fernseher ist aus ✔"); }
+      catch (e) { c.checked = !an; zeige(fehlerText(e), true); }
+    });
+    laden();
+    const name = el("input", { type: "text", class: "eh-breit", placeholder: "Name des Levels (z. B. Gruselwald)", maxlength: 40 });
+    const datei = el("input", { type: "file", accept: "image/png", class: "eh-datei" });
+    datei.addEventListener("change", async () => {
+      const f = datei.files?.[0];
+      if (!f) return;
+      if (f.size > 512 * 1024) { zeige("Die Farbkarte ist zu groß (höchstens 512 KB).", true); datei.value = ""; return; }
+      const daten = await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(f); });
+      try {
+        const r = await sende("/api/eltern/huepfen-level", { name: name.value.trim() || f.name.replace(/\.png$/i, ""), daten });
+        zeige("Level übernommen ✔" + (r.hinweise?.length ? " – Hinweise: " + r.hinweise.join(" ") : ""));
+        name.value = "";
+      } catch (e) { zeige(fehlerText(e), true); }
+      datei.value = "";
+      await laden();
+    });
+    /* 8.0.120: Testen ohne eigenes Level - das ganze Spiel mit allen Welten wie am Fernseher */
+    const allesTesten = el("button", { type: "button", class: "eh-knopf eh-hl-test", text: "▶ Spiel hier testen (alle Welten)" });
+    allesTesten.addEventListener("click", () => levelTesten(null));
+    const neuKnopf = el("button", { type: "button", class: "eh-knopf eh-hl-neu", text: "＋ Neues Level malen", onclick: () => editorOeffnen(null) });
+    return karte("🦘 Franzi hüpft – eigene Level", el("div", { class: "eh-reihe eng" }, neuKnopf, allesTesten),
+      hilfe("Am einfachsten malst du ein Level im Level-Editor (am besten am PC: Maus, Strg+Z, Zoom). Alternativ: Ein Level ist eine kleine Farbkarte (PNG, genau 12 Pixel hoch, 1 Pixel = 1 Feld): Schwarz Boden, Braun Plattform, Grau Stein, " +
+            "Rot Stacheln, Blau Wasser, Gelb Stern, Grün Start, Magenta Ziel, Orange Schnecke, Türkis Fähnchen, Weiß Luft – " +
+            "dazu Eis, Steg, Sprungfeder, Bröckelblock, fahrende Plattform, Herz, Flügel (Doppelsprung), Schlüssel und Tür, Münze, Biene und Frosch (Farben in der Anleitung). " +
+            "Die Prüfung meldet Fehler sofort. Mit „▶ Testen“ spielst du ein Level hier am Handy durch (◀ ▶ laufen/anhalten, ⤒ springen; Handy am besten quer halten). Anleitung und Vorlage: Level-Anleitung."),
+      el("p", {}, el("a", { href: "/level-anleitung.html", target: "_blank", text: "📖 Level-Anleitung mit Vorlage" })),
+      el("label", { class: "eh-reihe eng eh-hl-kind" }, kindSchalter, el("span", { class: "eh-breit", text: "🧒 Kind darf am Fernseher Level bauen (Franzi hüpft → 🛠 Level bauen, höchstens 12 eigene). Seine Level stehen hier mit 🧒 – du kannst sie wie jedes Level bearbeiten, ausblenden oder löschen." })),
+      box,
+      el("details", { class: "eh-hl-import" }, el("summary", { text: "Farbkarte (PNG) hochladen" }),
+        el("div", { class: "eh-feld" }, el("span", { text: "Name" }), name),
+        el("div", { class: "eh-feld" }, el("span", { text: "Farbkarte (PNG)" }), datei)));
+  }
+
+  /* 8.0.118: Kachel-Baukasten - alle Farben auf einen Blick (eingebaut + eigene), eigene Kacheln mit Bild, Farbe und Art */
+  function karteHuepfenKacheln() {
+    const box = el("div", { class: "eh-liste" }), eingebaut = el("div", { class: "eh-hk-tabelle" });
+    let arten = [];
+    const artWahl = (wert) => el("select", { class: "eh-breit" }, ...arten.map(([a, , t]) => el("option", { value: a, text: t, selected: a === wert })));
+    const leseBild = (f) => new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(f); });
+    const laden = () => hole("/api/eltern/huepfen-kacheln").then((r) => {
+      arten = r.arten;
+      eingebaut.replaceChildren(...r.farben.map(([hex, zeichen, name, wofuer]) => el("div", { class: "eh-hk-zeile" },
+        el("span", { class: "eh-hk-farbe", style: `background:${hex}` }), el("code", { text: hex }), el("span", { text: `${name}: ${wofuer}` }))));
+      box.replaceChildren(...(r.kacheln.length ? r.kacheln.map((k) => {
+        const name = el("input", { type: "text", value: k.name, maxlength: 30, class: "eh-breit", "aria-label": "Name" });
+        const farbe = el("input", { type: "color", value: k.farbe, "aria-label": "Farbe in der Farbkarte" });
+        const art = artWahl(k.art);
+        const datei = el("input", { type: "file", accept: "image/png", class: "eh-datei" });
+        const bild = el("img", { class: "eh-hk-bild", alt: "", src: `/api/huepfen/kachel?id=${k.id}&v=${k.stand || 0}` });
+        return el("div", { class: "eh-eintrag spalte" },
+          el("div", { class: "eh-reihe eng" }, bild, el("span", { class: "eh-hk-farbe gross", style: `background:${k.farbe}` }), el("code", { text: k.farbe }), name),
+          el("div", { class: "eh-reihe eng" }, farbe, art),
+          el("div", { class: "eh-reihe eng" }, el("small", { text: "Neues Bild:" }), datei,
+            knopf("Speichern", async () => {
+              const f = datei.files?.[0];
+              await sende("/api/eltern/huepfen-kachel", { id: k.id, name: name.value, farbe: farbe.value, art: art.value, daten: f ? await leseBild(f) : "" });
+              await laden();
+            }, "", "Gespeichert ✔"),
+            knopf("Löschen", async () => {
+              if (!confirm(`Kachel „${k.name}“ löschen? Level mit ihrer Farbe zeigen dann „unbekannte Farbe“.`)) return;
+              await sende("/api/eltern/huepfen-kachel-loeschen", { id: k.id }); await laden();
+            }, "gefahr leise", "Gelöscht ✔")));
+      }) : [hilfe("Noch keine eigenen Kacheln.")]));
+      neuArt.replaceChildren(...artWahl("boden").children);
+    }).catch((e) => box.replaceChildren(hilfe("⚠️ " + fehlerText(e))));
+    const neuName = el("input", { type: "text", class: "eh-breit", placeholder: "Name (z. B. Schräger Waldboden)", maxlength: 30 });
+    const neuFarbe = el("input", { type: "color", value: "#c8506e", "aria-label": "Farbe in der Farbkarte" });
+    const neuArt = el("select", { class: "eh-breit" });
+    const neuDatei = el("input", { type: "file", accept: "image/png", class: "eh-datei" });
+    const anlegen = knopf("Kachel anlegen", async () => {
+      const f = neuDatei.files?.[0];
+      if (!f) throw new Error("Bitte ein Bild (PNG) wählen.");
+      if (f.size > 512 * 1024) throw new Error("Das Bild ist zu groß (höchstens 512 KB).");
+      await sende("/api/eltern/huepfen-kachel", { name: neuName.value, farbe: neuFarbe.value, art: neuArt.value, daten: await leseBild(f) });
+      neuName.value = ""; neuDatei.value = "";
+      await laden();
+    }, "", "Angelegt ✔");
+    laden();
+    return karte("🧱 Franzi hüpft – Kachel-Baukasten",
+      hilfe("Eigene Kacheln selbst zeichnen: Bild hochladen (PNG, quadratisch, z. B. 32 × 32 oder 64 × 64, gern mit durchsichtigem Hintergrund), " +
+            "eine eigene Farbe für die Farbkarte wählen und festlegen, was die Kachel kann – Hintergrund, Boden/Wand, Weg (nur von oben), Schräge, " +
+            "Gefahr, Gegenstand (Stern, Münze, Herz, Schlüssel, Flügel …) oder Gegner (läuft, fliegt, hüpft). Gegner zeichnest du nach links schauend. " +
+            "Die Farbe muss sich deutlich von den eingebauten Farben unterscheiden (Liste unten)."),
+      el("div", { class: "eh-feld" }, el("span", { text: "Name" }), neuName),
+      el("div", { class: "eh-feld" }, el("span", { text: "Farbe in der Farbkarte" }), neuFarbe),
+      el("div", { class: "eh-feld" }, el("span", { text: "Was kann sie?" }), neuArt),
+      el("div", { class: "eh-feld" }, el("span", { text: "Bild (PNG)" }), neuDatei),
+      anlegen, box,
+      el("details", { class: "eh-hk-details" }, el("summary", { text: "🎨 Eingebaute Farben (Vorgaben)" }), eingebaut));
+  }
+
+  /* 8.0.125: Kachel-Sets - ZIP hochladen (roh, große Pakete), Bilder den Rollen zuordnen, je Level ein Set */
+  const EINGEBAUTE_LEVEL = ["🌳 Wiese", "🌲 Wald", "🪨 Höhle", "☁️ Wolken"];
+  /* 8.0.129: Lied-Bastler - gespeicherte Lieder und Aufnahmen vom USB-Mikro (anhören, umbenennen, löschen) */
+  function karteLiedBastler() {
+    const box = el("div", { class: "eh-liste" });
+    let spieler = null;
+    const anhoeren = async (id) => {
+      try {
+        const a = await fetch("/api/eltern/lied-aufnahme?id=" + encodeURIComponent(id), { headers: anfrageKopf(false) });
+        if (!a.ok) throw new Error("Aufnahme fehlt.");
+        spieler?.pause(); spieler = new Audio(URL.createObjectURL(await a.blob())); spieler.play();
+      } catch (e) { zeige(fehlerText(e), true); }
+    };
+    const laden = async () => {
+      try {
+        const st = await hole("/api/eltern/lieder");
+        box.replaceChildren(
+          el("h4", { class: "eh-hs-gruppe", text: `🎵 Lieder (${st.lieder.length})` }),
+          ...(st.lieder.length ? st.lieder.slice().reverse().map((l) => el("div", { class: "eh-reihe eng eh-eintrag" },
+            el("span", { class: "eh-breit", text: `${l.name} · Tempo ${l.tempo} · ${l.spuren.length} Spuren · ${String(l.zeit || "").slice(0, 10)}` }),
+            knopf("Löschen", async () => { if (!confirm(`Lied „${l.name}“ löschen?`)) return; await sende("/api/eltern/lied-loeschen", { id: l.id }); await laden(); }, "gefahr leise", "Gelöscht ✔")))
+            : [hilfe("Noch keine Lieder gespeichert.")]),
+          el("h4", { class: "eh-hs-gruppe", text: `🎙 Aufnahmen (${st.aufnahmen.length})` }),
+          ...(st.aufnahmen.length ? st.aufnahmen.slice().reverse().map((a) => {
+            const name = el("input", { type: "text", class: "eh-breit", value: a.name, maxlength: 30, "aria-label": "Name der Aufnahme" });
+            name.addEventListener("change", () => speichere("auf:" + a.id, () => sende("/api/eltern/lied-aufnahme-name", { id: a.id, name: name.value })));
+            return el("div", { class: "eh-reihe eng eh-eintrag" }, name,
+              knopf("▶", () => anhoeren(a.id), "leise", ""),
+              knopf("Löschen", async () => { if (!confirm(`Aufnahme „${a.name}“ löschen?`)) return; await sende("/api/eltern/lied-aufnahme-loeschen", { id: a.id }); await laden(); }, "gefahr leise", "Gelöscht ✔"));
+          }) : [hilfe("Noch keine Aufnahmen.")]),
+          st.samples ? hilfe("✔ Der Ordner „Samples“ ist eingetragen – seine Klänge (Unterordner = Kategorie) stehen im Lied-Bastler zur Auswahl.")
+            : el("p", { class: "eh-hilfe", text: "Tipp: Unter Gerät & Hilfe → Klänge einen Ordner „Samples“ eintragen (kurze mp3/ogg/wav, Unterordner = Kategorie wie Trommeln, Tiere, Stimmen) – dann gibt es mehr Klänge zur Auswahl." }));
+      } catch (e) { box.replaceChildren(hilfe("⚠️ " + e.message)); }
+    };
+    laden();
+    return karte("🎹 Lied-Bastler", hilfe("Am Fernseher baut euer Kind eigene Lieder aus Klängen: 4 Spuren × 16 Schritte, eingebaute Klänge, " +
+      "eigene Aufnahmen (2 Sekunden über das USB-Mikro) und eure Samples. Aufnahmen bleiben auf dem Fernseher; die ältesten werden nach 40 ersetzt."), box);
+  }
+
+  /* 8.0.127: austauschbare Spielfigur - ZIP mit Posen (Bildstreifen oder Einzelbilder), Zuordnung, Größe, Auswahl */
+  function karteHuepfenFiguren() {
+    const box = el("div", { class: "eh-liste" }), kopfBox = el("div");
+    let stand = { figuren: [], posen: [], aktiv: "", kind_waehlt: true };
+    const bildUrl = (f, d) => `/api/huepfen/figur-bild?figur=${f.id}&datei=${d}`;
+    const streifen = (f, d) => { const [b, h] = f.groessen?.[d] || [1, 1]; const n = h ? b / h : 1; return Number.isInteger(n) && n >= 2 && n <= 24 ? n : 1; };
+    /* erstes Bild einer Pose (aus dem Streifen ausgeschnitten) */
+    function posenBild(f, pose, hoehe = 48) {
+      const c = el("canvas", { class: "eh-fig-bild", width: hoehe, height: hoehe });
+      const v = f.posen?.[pose];
+      if (!v) return el("span", { class: "eh-hs-leer", text: "–" });
+      const img = new Image();
+      img.onload = () => { const sb = img.naturalWidth / (v.dateien.length > 1 ? 1 : v.bilder), sh = img.naturalHeight, k = Math.min(hoehe / sb, hoehe / sh);
+        const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, sb, sh, (hoehe - sb * k) / 2, hoehe - sh * k, sb * k, sh * k); };
+      img.src = bildUrl(f, v.dateien[0]);
+      return c;
+    }
+    function posenEditor(f, ziel) {
+      const gitter = el("div", { class: "eh-hs-gitter", hidden: true });
+      const speichern = async (aenderung) => {
+        try { Object.assign(f, (await sende("/api/eltern/huepfen-figur-aendern", { id: f.id, ...aenderung })).figur); zeige("Gespeichert ✔"); zeichneEditor(); }
+        catch (e) { zeige(fehlerText(e), true); }
+      };
+      function gitterOeffnen(pose, dazu) {
+        gitter.hidden = false;
+        gitter.replaceChildren(el("p", { class: "eh-hilfe", text: dazu ? "Weiteres Bild für die Pose antippen:" : "Bild (oder Bildstreifen) für die Pose antippen:" }),
+          ...Object.keys(f.dateien).map((d) => el("button", { type: "button", class: "eh-hs-wahl", title: f.dateien[d], onclick: () => {
+            gitter.hidden = true;
+            const alt = f.posen[pose];
+            const neu = dazu && alt ? { dateien: [...alt.dateien, d], bilder: 1 } : { dateien: [d], bilder: streifen(f, d) };
+            speichern({ posen: { ...f.posen, [pose]: neu } });
+          } }, el("img", { class: "eh-hs-bild", alt: "", loading: "lazy", src: bildUrl(f, d) }))));
+        gitter.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      function zeichneEditor() {
+        const groesse = el("input", { type: "range", min: 0.4, max: 3, step: 0.1, value: f.groesse || 1 });
+        groesse.addEventListener("change", () => speichern({ groesse: Number(groesse.value) }));
+        ziel.replaceChildren(
+          zeile("Größe im Spiel", groesse),
+          ...stand.posen.map(([pose, text]) => {
+            const v = f.posen[pose];
+            const bilder = el("input", { type: "number", min: 1, max: 24, value: v?.bilder || 1, class: "eh-zahl", title: "Bilder im Streifen", disabled: !v || v.dateien.length > 1 });
+            bilder.addEventListener("change", () => speichern({ posen: { ...f.posen, [pose]: { ...v, bilder: Math.max(1, Math.min(24, Number(bilder.value) || 1)) } } }));
+            return el("div", { class: "eh-reihe eng eh-hs-rolle" }, posenBild(f, pose, 40),
+              el("span", { class: "eh-breit", text: text + (v ? ` · ${v.dateien.length > 1 ? v.dateien.length + " Einzelbilder" : v.bilder + " Bild(er) im Streifen"}` : "") }),
+              v && v.dateien.length === 1 ? bilder : null,
+              knopf("wählen", () => { gitterOeffnen(pose, false); return Promise.resolve(); }, "leise", ""),
+              v ? knopf("＋", () => { gitterOeffnen(pose, true); return Promise.resolve(); }, "leise", "") : null,
+              v && pose !== "stehen" ? knopf("✖", () => { const n = { ...f.posen }; delete n[pose]; return speichern({ posen: n }); }, "leise", "") : null);
+          }),
+          gitter);
+      }
+      zeichneEditor();
+    }
+    function zeichne() {
+      kopfBox.replaceChildren(
+        zeile("Im Spiel hüpft", auswahl([["", "🦘 Franzi (eingebaut)"], ...stand.figuren.map((f) => [f.id, f.name])], stand.aktiv, async (v) => {
+          try { Object.assign(stand, await sende("/api/eltern/huepfen-figur-wahl", { aktiv: v })); zeige("Gespeichert ✔"); } catch (e) { zeige(fehlerText(e), true); }
+        })),
+        zeile("Kind darf im Spiel die Figur wechseln", schalter(stand.kind_waehlt, async (an) => {
+          try { Object.assign(stand, await sende("/api/eltern/huepfen-figur-wahl", { kind_waehlt: an })); zeige("Gespeichert ✔"); } catch (e) { zeige(fehlerText(e), true); }
+        })));
+      box.replaceChildren(...(stand.figuren.length ? stand.figuren.map((f) => {
+        const editor = el("div", { class: "eh-hs-editor", hidden: true });
+        return el("div", { class: "eh-eintrag spalte" },
+          el("div", { class: "eh-reihe eng" },
+            el("div", { class: "eh-hs-vorschau" }, ...stand.posen.filter(([p]) => f.posen[p]).map(([p]) => posenBild(f, p))),
+            el("span", { class: "eh-breit", text: `${f.name} · ${Object.keys(f.posen).length} von ${stand.posen.length} Posen` }),
+            knopf("🧩 Posen", () => { editor.hidden = !editor.hidden; if (!editor.hidden) posenEditor(f, editor); return Promise.resolve(); }, "leise", ""),
+            knopf("Löschen", async () => { if (!confirm(`Figur „${f.name}“ löschen?`)) return; await sende("/api/eltern/huepfen-figur-loeschen", { id: f.id }); await laden(); }, "gefahr leise", "Gelöscht ✔")),
+          editor);
+      }) : [hilfe("Noch keine eigene Figur – im Spiel hüpft Franzi.")]));
+    }
+    async function laden() {
+      try { stand = await hole("/api/eltern/huepfen-figuren"); zeichne(); } catch (e) { box.replaceChildren(hilfe("⚠️ " + e.message)); }
+    }
+    const name = el("input", { type: "text", class: "eh-breit", placeholder: "Name (z. B. Ritterin)", maxlength: 30 });
+    const datei = el("input", { type: "file", accept: ".zip,application/zip", class: "eh-datei" });
+    const fortschritt = el("p", { class: "eh-hilfe" });
+    datei.addEventListener("change", async () => {
+      const f = datei.files?.[0];
+      datei.value = "";
+      if (!f) return;
+      if (f.size > 60 * 1024 * 1024) { zeige("Das ZIP ist zu groß (höchstens 60 MB).", true); return; }
+      fortschritt.textContent = `⏳ „${f.name}“ wird hochgeladen …`;
+      try {
+        const antwort = await fetch("/api/eltern/huepfen-figur?name=" + encodeURIComponent(name.value.trim() || f.name.replace(/\.zip$/i, "")), { method: "POST", body: f,
+          headers: { ...anfrageKopf(false), "Content-Type": "application/zip" } });
+        const d_ = await antwort.json();
+        if (!antwort.ok) throw new Error(d_.fehler || "Hochladen ging nicht.");
+        fortschritt.textContent = `✔ „${d_.figur.name}“: ${Object.keys(d_.figur.dateien).length} Bilder, erkannt: ${Object.keys(d_.figur.posen).join(", ")}.`;
+        name.value = "";
+        await laden();
+      } catch (e) { fortschritt.textContent = ""; zeige(fehlerText(e), true); }
+    });
+    laden();
+    return karte("🧸 Spielfigur", kopfBox,
+      hilfe("Statt Franzi kann eine eigene Figur hüpfen. Zeichne sie selbst und lade ein ZIP mit PNG-Bildern hoch: " +
+            "Posen Stehen, Laufen, Springen, Fallen, Jubeln. Bildstreifen (mehrere Bilder nebeneinander, z. B. Run.png) und Einzelbilder (run1.png, run2.png …) " +
+            "werden an den Dateinamen erkannt (idle/stand, run/walk, jump, fall, win/happy) – danach kannst du jede Pose selbst zuordnen. Nur „Stehen“ ist Pflicht."),
+      box,
+      el("div", { class: "eh-feld" }, el("span", { text: "Name" }), name),
+      el("div", { class: "eh-feld" }, el("span", { text: "Figur als ZIP" }), datei),
+      fortschritt);
+  }
+
+  function karteHuepfenSets() {
+    const box = el("div", { class: "eh-liste" }), zuordnung = el("div", { class: "eh-liste" });
+    const setBild = (s, datei) => el("img", { class: "eh-hs-bild", alt: "", loading: "lazy", src: `/api/huepfen/set-bild?set=${s.id}&datei=${datei}` });
+    let stand = { sets: [], rollen: [], level_info: {} }, eigeneLevel = [];
+    function rollenEditor(s, ziel) {
+      const gruppen = { kachel: "Spielfeld", deko: "Deko auf dem Boden", hinten: "Hintergrund" };
+      const auswahlGitter = el("div", { class: "eh-hs-gitter", hidden: true });
+      let offeneRolle = null;
+      const speichern = async (rollen) => {
+        try { const r = await sende("/api/eltern/huepfen-set-aendern", { id: s.id, rollen }); Object.assign(s, r.set); zeige("Gespeichert ✔"); zeichneEditor(); }
+        catch (e) { zeige(fehlerText(e), true); }
+      };
+      function gitterOeffnen(rolle) {
+        offeneRolle = rolle;
+        auswahlGitter.hidden = false;
+        auswahlGitter.replaceChildren(el("p", { class: "eh-hilfe", text: `Bild für „${stand.rollen.find((x) => x[0] === rolle)?.[1]}“ antippen:` }),
+          ...Object.keys(s.dateien).map((d) => { const b = el("button", { type: "button", class: "eh-hs-wahl" + (s.rollen[rolle] === d ? " an" : ""), title: s.dateien[d] }, setBild(s, d));
+            b.addEventListener("click", () => { auswahlGitter.hidden = true; speichern({ ...s.rollen, [offeneRolle]: d }); }); return b; }));
+        auswahlGitter.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      /* 8.0.139: je Rolle ein eigenes, selbst gezeichnetes Bild hochladen */
+      function rollenUpload(rolle) {
+        const f = el("input", { type: "file", accept: "image/png", hidden: true });
+        f.addEventListener("change", async () => {
+          const datei = f.files?.[0]; f.value = "";
+          if (!datei) return;
+          if (datei.size > 1024 * 1024) { zeige("Das Bild ist zu groß (höchstens 1 MB).", true); return; }
+          const daten = await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(datei); });
+          try { Object.assign(s, (await sende("/api/eltern/huepfen-set-rollenbild", { id: s.id, rolle, daten })).set); zeige("Bild übernommen ✔"); zeichneEditor(); }
+          catch (e) { zeige(fehlerText(e), true); }
+        });
+        return el("label", { class: "eh-knopf leise eh-hs-upload" }, "⬆ Eigenes Bild", f);
+      }
+      function zeichneEditor() {
+        const himmel = (i) => { const f = el("input", { type: "color", value: s.himmel[i] });
+          f.addEventListener("change", async () => { const h = [...s.himmel]; h[i] = f.value;
+            try { Object.assign(s, (await sende("/api/eltern/huepfen-set-aendern", { id: s.id, himmel: h })).set); zeige("Gespeichert ✔"); } catch (e) { zeige(fehlerText(e), true); } }); return f; };
+        ziel.replaceChildren(
+          zeile("Himmel oben / unten", himmel(0), himmel(1)),
+          ...Object.entries(gruppen).flatMap(([g, titel]) => [el("h4", { class: "eh-hs-gruppe", text: titel }),
+            ...stand.rollen.filter((x) => x[2] === g).map(([rolle, text]) => el("div", { class: "eh-reihe eng eh-hs-rolle" },
+              s.rollen[rolle] ? setBild(s, s.rollen[rolle]) : el("span", { class: "eh-hs-leer", text: "–" }),
+              el("span", { class: "eh-breit", text }),
+              rollenUpload(rolle),
+              Object.keys(s.dateien).length ? knopf("wählen", () => { gitterOeffnen(rolle); return Promise.resolve(); }, "leise", "") : null,
+              s.rollen[rolle] ? knopf("✖", () => { const n = { ...s.rollen }; delete n[rolle]; return speichern(n); }, "leise", "") : null))]),
+          auswahlGitter);
+      }
+      zeichneEditor();
+    }
+    function zeichne() {
+      box.replaceChildren(...(stand.sets.length ? stand.sets.map((s) => {
+        const editor = el("div", { class: "eh-hs-editor", hidden: true });
+        const vorschau = el("div", { class: "eh-hs-vorschau" }, ...["gras", "erde", "block", "steg", "baum", "busch"].filter((r) => s.rollen[r]).map((r) => setBild(s, s.rollen[r])));
+        return el("div", { class: "eh-eintrag spalte" },
+          el("div", { class: "eh-reihe eng" }, vorschau,
+            el("span", { class: "eh-breit", text: `${s.name} · ${Object.keys(s.dateien).length} Bilder · ${Object.keys(s.rollen).length} zugeordnet`  }),
+            knopf("🧩 Zuordnen", () => { editor.hidden = !editor.hidden; if (!editor.hidden) rollenEditor(s, editor); return Promise.resolve(); }, "leise", ""),
+            knopf("Löschen", async () => { if (!confirm(`Kachel-Set „${s.name}“ löschen?`)) return; await sende("/api/eltern/huepfen-set-loeschen", { id: s.id }); await laden(); }, "gefahr leise", "Gelöscht ✔")),
+          editor);
+      }) : [hilfe("Noch kein Kachel-Set. Leg eins an und lade deine eigenen Bilder hoch.")]));
+      const setWahl = (schluessel) => {
+        const aktuell = stand.level_info[schluessel]?.set || "";
+        const w = auswahl([["", "ohne Set (Vorgaben)"], ...stand.sets.map((s) => [s.id, s.name])], aktuell, async (v) => {
+          try { stand.level_info = (await sende("/api/eltern/huepfen-level-set", { level: schluessel, set: v })).level_info; zeige("Gespeichert ✔"); }
+          catch (e) { zeige(fehlerText(e), true); }
+        });
+        return w;
+      };
+      zuordnung.replaceChildren(
+        ...EINGEBAUTE_LEVEL.map((n, i) => zeile(n, setWahl("eingebaut-" + i))),
+        ...eigeneLevel.map((l) => zeile("🎨 " + l.name, setWahl(l.datei, false))));
+    }
+    async function laden() {
+      try {
+        stand = await hole("/api/eltern/huepfen-sets");
+        eigeneLevel = (await hole("/api/eltern/huepfen-level")).level.filter((l) => l.karte);
+        zeichne();
+      } catch (e) { box.replaceChildren(hilfe("⚠️ " + e.message)); }
+    }
+    const name = el("input", { type: "text", class: "eh-breit", placeholder: "Name der Welt (z. B. Frühling)", maxlength: 40 });
+    const datei = el("input", { type: "file", accept: ".zip,application/zip", class: "eh-datei" });
+    const fortschritt = el("p", { class: "eh-hilfe" });
+    datei.addEventListener("change", async () => {
+      const f = datei.files?.[0];
+      datei.value = "";
+      if (!f) return;
+      if (f.size > 150 * 1024 * 1024) { zeige("Das ZIP ist zu groß (höchstens 150 MB).", true); return; }
+      fortschritt.textContent = `⏳ „${f.name}“ wird hochgeladen und ausgepackt (${Math.round(f.size / 1024 / 1024)} MB) …`;
+      try {
+        const antwort = await fetch("/api/eltern/huepfen-set?name=" + encodeURIComponent(name.value.trim()), { method: "POST", body: f,
+          headers: { ...anfrageKopf(false), "Content-Type": "application/zip" } });
+        const d_ = await antwort.json();
+        if (!antwort.ok) throw new Error(d_.fehler || "Hochladen ging nicht.");
+        fortschritt.textContent = `✔ „${d_.set.name}“: ${Object.keys(d_.set.dateien).length} Bilder` +
+          " – jetzt unter „🧩 Zuordnen“ die Bilder den Rollen zuordnen.";
+        name.value = "";
+        await laden();
+      } catch (e) { fortschritt.textContent = ""; zeige(fehlerText(e), true); }
+    });
+    laden();
+    /* 8.0.139: leeres Set - danach je Rolle ein eigenes Bild */
+    const leerKnopf = knopf("＋ Neue Welt aus eigenen Bildern", async () => {
+      const r = await sende("/api/eltern/huepfen-set-leer", { name: name.value.trim() });
+      name.value = ""; await laden();
+      zeige(`„${r.set.name}“ angelegt – unter „🧩 Zuordnen“ lädst du für jede Rolle dein Bild hoch.`);
+    }, "", "Angelegt ✔");
+    return karte("🗂️ Franzi hüpft – Kachel-Sets",
+      hilfe("Ein Kachel-Set ist das Aussehen einer Welt (Frühling, Wolken, Höhle …) – aus deinen eigenen, selbst gezeichneten Bildern. " +
+            "Leg eine neue Welt an und lade unter „🧩 Zuordnen“ für jede Rolle (Boden, Block, Steg, Baum, Hintergrund …) ein PNG hoch. " +
+            "Hast du viele Bilder, geht auch ein ZIP mit allen PNGs auf einmal; danach tippst du je Rolle das passende Bild an. " +
+            "Die Bilder bleiben auf dem Fernseher. Unten wählst du für jedes Level ein Set – Rollen ohne Bild zeichnet das Spiel selbst."),
+      el("div", { class: "eh-feld" }, el("span", { text: "Name" }), name),
+      el("div", { class: "eh-reihe eng" }, leerKnopf),
+      el("details", { class: "eh-hl-import" }, el("summary", { text: "Viele Bilder auf einmal (ZIP mit PNGs)" }),
+        el("div", { class: "eh-feld" }, el("span", { text: "ZIP-Datei" }), datei)),
+      fortschritt, box,
+      el("h4", { class: "eh-hs-gruppe", text: "Welches Set für welches Level?" }),
+      hilfe("Ohne Set: Wiese und Wald nehmen die Texturen der Texturen-Seite, Höhle und Wolken zeichnen ihre eigene Welt (und nehmen nur deine hochgeladenen Bilder)."),
+      zuordnung);
+  }
+
+  /* 8.0.105: ein Level am Handy/PC durchspielen - dasselbe Spiel wie am Fernseher, Steuerung per Tipp-Knöpfen oder Tastatur */
+  async function levelTesten(l) {   /* 8.0.120: l = null spielt alle Welten */
+    const { default: huepfen } = await import("./spiele/huepfen.js");
+    const box = el("div", { class: "eh-spieltest-box" });
+    const schicht = el("div", { class: "eh-spieltest", role: "dialog", "aria-label": "Level testen" }, box);
+    let spiel = null;
+    const taste = (t) => { if (!spiel?.taste(t) && (t === "Escape" || t === "Backspace")) zu(); };
+    const tasten = (e) => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); taste(e.key); }
+    };
+    function zu() { spiel?.schliesse(); document.removeEventListener("keydown", tasten); schicht.remove(); }
+    const tipp = (text, t, titel) => { const b = el("button", { type: "button", class: "eh-spieltest-knopf", text, title: titel });
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); taste(t); }); return b; };
+    schicht.append(el("div", { class: "eh-spieltest-leiste" },
+      tipp("◀", "ArrowLeft", "nach links / anhalten"), tipp("▶", "ArrowRight", "nach rechts / anhalten"),
+      tipp("⤒", "Enter", "springen / paddeln"), tipp("↑", "ArrowUp", "Leiter hoch (sonst springen)"), tipp("⤓", "ArrowDown", "Leiter runter / Portal schießen"), el("button", { type: "button", class: "eh-spieltest-knopf", text: "Ende", title: "Test beenden", onclick: () => zu() })));   /* 8.0.126: sofort zu (nicht erst ins Welt-Menü) */
+    document.body.append(schicht);
+    document.addEventListener("keydown", tasten);
+    spiel = huepfen.oeffne(box, l ? { testLevel: { name: l.name, karte: l.karte, eigen: l.eigen || {} } } : { hole });
   }
 
   /* 6.9.42: eigene Hintergründe - hochladen oder aus einem FileBrowser-Ordner übernehmen, je Farbe wählen */
@@ -1695,11 +2937,6 @@ export function elternHandy(wurzel) {
         : [hilfe("Im Ordner sind keine Bilder (PNG, JPEG, WebP).")])))
         .catch((e) => ordnerListe.replaceChildren(hilfe("⚠️ " + e.message)));
     };
-    const ordnerFeld = eingabe(ds.hintergrund_ordner || "", (v, i) => { ds.hintergrund_ordner = v.trim();
-      speichere("e:design", () => sende("/api/eltern/einstellungen", { einstellungen: { design: { erlaubt: ds.erlaubt, ansichten: ds.ansichten,
-        abend_aktiv: ds.abend_aktiv, abend_ab: ds.abend_ab, morgen_ab: ds.morgen_ab, animation: ds.animation || "sparsam",
-        hintergruende: ds.hintergruende, hintergrund_ordner: ds.hintergrund_ordner } } }).then(ordnerLaden), { feld: i }); },
-      { type: "url", placeholder: "http://server:8080/share/…", class: "eh-breit" });
     ordnerLaden();
     return karte("🖼️ Eigene Hintergründe",
       hilfe("Eigene Bilder statt des gezeichneten Motivs – je Farbe wählbar. Am besten 1920 × 1080 Pixel (Querformat), höchstens 6 MB. " +
@@ -1707,8 +2944,154 @@ export function elternHandy(wurzel) {
       el("div", { class: "eh-feld" }, el("span", { text: "Bild hochladen" }), datei),
       box,
       el("details", { class: "eh-mehr" }, el("summary", { text: "Aus einem FileBrowser-Ordner übernehmen" }),
-        hilfe("Ordner mit Bildern freigeben (unbefristet, ohne Passwort), Link eintragen, dann einzelne Bilder übernehmen – sie werden auf den Fernseher kopiert."),
-        ordnerFeld, ordnerListe));
+        hilfe("Bilder aus dem Hintergrund-Ordner einzeln übernehmen – sie werden auf den Fernseher kopiert."),
+        ordnerVerweis("Hintergrund-Ordner", ds.hintergrund_ordner), ordnerListe));
+  }
+
+  /* 8.0.42: jede Funktion per Knopf am Fernseher starten (zählt nie zur Zeit; STOP am Fernseher beendet den Test) */
+  function karteTesten() {
+    const t = (was, text) => knopf(text, () => sende("/api/eltern/test", { was }), "schnell", "Läuft am TV ✔");
+    return karte("🧪 Am Fernseher testen",
+      hilfe("Startet die Funktion sofort am Fernseher – zum Ausprobieren, ohne auf die Uhrzeit zu warten. Sonnenaufgänge laufen im " +
+            "Schnelldurchlauf (1 Minute). Eine Taste am Fernseher beendet den Test."),
+      el("h4", { text: "Morgens" }),
+      el("div", { class: "eh-reihe" }, t("sonne-huegel", "🌄 Sonnenaufgang Hügel"), t("sonne-ostsee", "🌊 Sonnenaufgang Ostsee"), t("sonne-wald", "🌲 Sonnenaufgang Wald")),
+      el("h4", { text: "Abends und Ruhe" }),
+      el("div", { class: "eh-reihe" }, t("nacht", "🌙 Nachtruhe-Frage"), t("gute-nacht", "🎧 Gute Nacht"), t("schoner", "😴 Bildschirmschoner"), t("pause", "🤸 Bewegungspause")),
+      el("h4", { text: "Franzi" }),
+      el("div", { class: "eh-reihe" }, t("franzi-reise", "✈️ Franzi auf Reise schicken (Postkarte)")),   /* 8.0.51 */
+      el("h4", { text: "Fernseher" }),
+      el("div", { class: "eh-reihe" }, t("tv-an", "📺 TV an"), t("tv-aus", "📴 TV aus"), t("hinweis", "📣 Test-Hinweis"), t("startseite", "🏠 Zur Startseite")),
+      karteLeistung());
+  }
+
+  /* 8.0.74: Leistung am Gerät messen (CPU je Chromium-Teil, Neuzeichnen der Seite) und Chromium-Schalter zum Gegenprüfen */
+  function karteLeistung() {
+    const box = el("div", { class: "eh-liste" });
+    const zeigen = async () => {
+      let m = [];
+      try { m = (await hole("/api/eltern/leistung")).messungen || []; } catch (_) { /* leer */ }
+      box.replaceChildren(...(m.length ? m.map((x) => {
+        const cpu = x.cpu || {}, sp = x.seite || {};
+        const summe = Object.values(cpu).reduce((a, b) => a + b, 0);
+        return el("div", { class: "eh-eintrag spalte" },
+          el("b", { text: `${(x.zeit || "").replace("T", " ").slice(0, 16)} · Chromium gesamt ${summe.toFixed(0)} % CPU` +
+                          (x.barrierefreiheit_aus ? " · Barrierefreiheit aus" : "") }),
+          el("small", { text: `Seite ${cpu.renderer ?? "–"} % · Grafik ${cpu.gpu ?? "–"} % · Browser ${cpu.browser ?? "–"} % · andere ${cpu.andere ?? "–"} %` }),
+          el("small", { text: `In ${x.sekunden} s: ${sp.LayoutCount ?? "–"}× Layout, ${sp.RecalcStyleCount ?? "–"}× Stil, Skript ${sp.ScriptDuration ?? "–"} s · ` +
+                              `Last ${(x.last || []).join(" / ") || "–"} · ${x.temperatur ?? "–"} °C` + (x.start_ms ? ` · Start ${x.start_ms} ms` : "") }),
+          x.fehler ? el("small", { text: "⚠️ " + x.fehler }) : null,
+          el("small", { class: "leise", text: x.adresse || "" }));
+      }) : [hilfe("Noch keine Messung.")]));
+    };
+    const cr = Object.assign({ barrierefreiheit_aus: true, aufloesung: "720p" }, d.einstellungen.chromium || {});   /* 8.0.80/8.0.81 */
+    zeigen();
+    return karte("📈 Leistung am Fernseher",
+      hilfe("Misst 30 Sekunden lang, wie viel Rechenzeit Chromium am Fernseher braucht – am besten auf der ruhenden Startseite. " +
+            "Ziel: zusammen unter 10 %. Das Ergebnis erscheint hier nach etwa 35 Sekunden."),
+      el("div", { class: "eh-reihe" },
+        knopf("📈 Leistung 30 s messen", () => sende("/api/eltern/test", { was: "leistung" }).then(() => setTimeout(zeigen, 36000)), "schnell", "Misst … ✔"),
+        knopf("Ergebnisse neu laden", () => zeigen(), "leise", "")),
+      zeile("Chromium sparsam: Barrierefreiheit aus (Vorgabe seit 8.0.80)", schalter(cr.barrierefreiheit_aus, (an) => {
+        d.einstellungen.chromium = { ...cr, barrierefreiheit_aus: an };
+        cr.barrierefreiheit_aus = an;
+        einstellung("chromium", d.einstellungen.chromium, { sofort: true });
+      })),
+      /* 8.0.81: Bildausgabe - 720p ist am Pi 3 deutlich flüssiger (2,25-mal weniger Pixel), der Fernseher skaliert hoch */
+      zeile("Bild in 720p ausgeben (flüssiger, Vorgabe seit 8.0.81)", schalter(cr.aufloesung !== "1080p", (an) => {
+        cr.aufloesung = an ? "720p" : "1080p";
+        d.einstellungen.chromium = { ...cr };
+        einstellung("chromium", d.einstellungen.chromium, { sofort: true });
+      })),
+      hilfe("Raspberry Pi OS schaltet in Chromium eine Hilfe für Bildschirmleser fest ein; sie steht im Verdacht, die Startseite " +
+            "am Pi zu bremsen. Der Schalter hebt das für den Fernseher auf – Chromium startet dafür einmal neu (die Startseite ist " +
+            "gleich wieder da). Vorher und nachher messen."),
+      box);
+  }
+
+  /* 8.0.43: Franzi-Testumgebung - nur zum Ansehen (Stimmung, Farbe, Kleidung, Raum, Größe), nichts wird gespeichert */
+  const FT_NAMEN = { froh: "froh", hallo: "winkt", jubel: "jubelt", staunen: "staunt", schlaf: "schläft", muede: "müde", verliebt: "verliebt",
+                     frech: "frech", schwindelig: "schwindelig", grummelig: "grummelig", genervt: "genervt", traurig: "traurig" };
+  const FT_RAEUME = [["raum-1", "Kinderzimmer"], ["raum-2", "Sonnenzimmer"], ["raum-3", "Proberaum"], ["raum-garten", "Garten"],
+                     ["raum-kueche", "Küche"], ["raum-spiel", "Spielzimmer"]];
+  /* 8.0.59: Raum-Kennung am TV -> Bild (wie RAUM_BILDER in franzi-raum.js), Stimmung -> Gesicht (wie GESICHT in franzi.js) */
+  const FT_RAUM_BILD = { "raum-zimmer": "raum-1", "raum-hell": "raum-2", "raum-probe": "raum-3", "raum-garten": "raum-garten", "raum-kueche": "raum-kueche", "raum-spiel": "raum-spiel" };
+  const FT_GESICHT = { froehlich: "froh", anhaenglich: "verliebt", muede: "muede", schlaefrig: "schlaf", vertraeumt: "schlaf", hungrig: "traurig",
+                       schmutzig: "traurig", gelangweilt: "traurig", trotzig: "grummelig", genervt: "genervt", grummelig: "grummelig", stolz: "jubel",
+                       neugierig: "froh", gestresst: "schwindelig", krank: "muede", aufgedreht: "frech", verschlafen: "muede", kuschelig: "verliebt", unterwegs: "froh" };
+  function karteFranziTest() {
+    const z = { stimmung: "froh", farbe: "grau", raum: "raum-1", groesse: "", nacht: false, kleidung: new Set(), zustand: "" };
+    /* 8.0.113: Zustände aus Block 7 zum Ansehen (Schlafen, Wehwehchen, Bedürfnisse, Trick) */
+    const ZUSTAENDE = [["", "normal"], ["schlaf", "schläft"], ["schnupfen", "Schnupfen 🤧"], ["bauchweh", "Bauchweh 🤢"], ["hunger", "Hunger (grrr…)"],
+                       ["schmutz", "schmutzig"], ["muede", "müde (*gähn*)"], ["herzen", "rundum glücklich 💛"], ["trick", "zeigt einen Trick 🤸"]];
+    const ZUSTAND_TEXT = { schnupfen: "🤧 Hatschi!", bauchweh: "🤢 Aua …", hunger: "🍽️ grrr…", muede: "*gähn*", herzen: "💛 💛 💛", trick: "🤸", schlaf: "z z Z" };
+    const buehne = el("div", { class: "eh-ft-buehne" });
+    const zeichne = () => {
+      const sachen = {};
+      for (const id of z.kleidung) { const k = FRANZI_KLEIDUNG[id]; if (k && k[0] !== "farbe" && k[0] !== "groesse") sachen[k[0]] = k[1]; }
+      sachen.farbe = z.farbe;
+      if (z.groesse) sachen.groesse = z.groesse;
+      buehne.style.backgroundImage = `url("/bilder/raeume/${z.raum}.jpg")`;
+      const gesicht = z.zustand === "schlaf" ? "schlaf" : ["schnupfen", "bauchweh", "muede"].includes(z.zustand) ? "muede" : z.zustand === "herzen" ? "verliebt" : z.stimmung;
+      buehne.className = "eh-ft-buehne" + (z.nacht || z.zustand === "schlaf" ? " nacht" : "") + (z.zustand ? " eh-ft-" + z.zustand : "");
+      buehne.replaceChildren(franziFigur(gesicht, "fz-figur eh-ft-figur", z.zustand === "schlaf" ? { farbe: z.farbe } : sachen),
+                             z.zustand === "schmutz" ? el("div", { class: "eh-ft-flecken" }, el("i"), el("i"), el("i")) : null,
+                             ZUSTAND_TEXT[z.zustand] ? el("div", { class: "eh-ft-blase", text: ZUSTAND_TEXT[z.zustand] }) : null);
+    };
+    const kleider = Object.keys(FRANZI_KLEIDUNG).filter((id) => !["farbe", "groesse"].includes(FRANZI_KLEIDUNG[id][0]));
+    zeichne();
+    /* 8.0.59: groß wie am Fernseher - Bühne über die ganze Breite, Vollbild per Knopf; „wie gerade am TV“ übernimmt den echten Stand */
+    const gross = knopf("🖥️ Groß wie am Fernseher", () => (buehne.requestFullscreen ? buehne.requestFullscreen() : Promise.resolve()), "leise", "");
+    const echt = knopf("📺 Wie Franzi gerade am Fernseher ist", () => hole("/api/eltern/franzi-jetzt").then((f) => {
+      z.stimmung = FT_GESICHT[f.stimmung] || "froh"; z.farbe = f.farbe || "grau"; z.raum = FT_RAUM_BILD[f.raum] || z.raum; z.groesse = f.groesse || "";
+      z.kleidung = new Set(f.kleidung || []); zeichne(); zeige(`Franzi ist gerade ${({ froehlich: "fröhlich", anhaenglich: "verschmust", muede: "müde", schlaefrig: "schläfrig", vertraeumt: "verträumt", hungrig: "hungrig", schmutzig: "schmutzig", gelangweilt: "gelangweilt", trotzig: "trotzig", genervt: "genervt", grummelig: "grummelig", stolz: "stolz", neugierig: "neugierig", gestresst: "gestresst", krank: "krank", aufgedreht: "aufgedreht", verschlafen: "verschlafen", kuschelig: "kuschelig", unterwegs: "auf Reise" })[f.stimmung] || f.stimmung}`);
+    }), "leise", "");
+    return karte("🐾 Franzi ansehen und testen",
+      hilfe("So sieht Franzi am Fernseher aus. Hier könnt ihr alles durchprobieren – an der echten Franzi ändert sich nichts."),
+      buehne, el("div", { class: "eh-reihe" }, gross, echt),
+      zeile("Stimmung", auswahl(FRANZI_STIMMUNGEN.map((s) => [s, FT_NAMEN[s] || s]), z.stimmung, (v) => { z.stimmung = v; zeichne(); })),
+      zeile("Farbe", auswahl(FRANZI_FARBEN_LISTE.map((f) => [f, f]), z.farbe, (v) => { z.farbe = v; zeichne(); })),
+      zeile("Raum", auswahl(FT_RAEUME, z.raum, (v) => { z.raum = v; zeichne(); })),
+      zeile("Größe", auswahl([["", "klein (Start)"], ["1", "gewachsen (ab Level 25)"]], z.groesse, (v) => { z.groesse = v; zeichne(); })),
+      zeile("Nacht", schalter(false, (an) => { z.nacht = an; zeichne(); })),
+      zeile("Zustand", auswahl(ZUSTAENDE, "", (v) => { z.zustand = v; zeichne(); })),
+      el("h4", { text: "Kleidung" }),
+      el("div", { class: "eh-chips" }, ...kleider.map((id) => {
+        const b = el("button", { class: "eh-chip", type: "button", text: id.replace(/^kleid-/, "") });
+        b.addEventListener("click", () => { z.kleidung.has(id) ? z.kleidung.delete(id) : z.kleidung.add(id); b.classList.toggle("an", z.kleidung.has(id)); zeichne(); });
+        return b;
+      })));
+  }
+
+  /* 8.0.65: Motivation - Franzis Tagesaufgaben, Schatztruhe der Woche, frühere Erinnerungen, Lern-Sticker */
+  function karteMotivation() {
+    const m = d.einstellungen.motivation = Object.assign({ aktiv: false, ziel: 20, belohnung_min: 30, belohnung_sterne: 0, belohnung_geschenk: false,
+                                                           belohnung_text: "", serie_tage: 0, serie_sterne: 3, serie_min: 0 }, d.einstellungen.motivation || {});
+    const speichernM = (opt) => einstellung("motivation", m, opt);
+    return karte("⭐ Franzis Aufgaben & Schatztruhe",
+      zeile("Einschalten", schalter(m.aktiv, (an) => { m.aktiv = an; speichernM({ sofort: true }); })),
+      zeile("Schatztruhe: Ziel der Woche", zahl(m.ziel, 5, 200, (v, i) => { m.ziel = v; speichernM({ feld: i }); }), el("small", { text: "Punkte" })),
+      /* 8.0.84: was in der Truhe steckt - frei kombinierbar */
+      el("h4", { text: "🧰 In der Truhe" }),
+      zeile("Bonuszeit", zahl(m.belohnung_min, 0, 240, (v, i) => { m.belohnung_min = v; speichernM({ feld: i }); }), el("small", { text: "min" })),
+      zeile("Sterne", zahl(m.belohnung_sterne, 0, 50, (v, i) => { m.belohnung_sterne = v; speichernM({ feld: i }); }), el("small", { text: "⭐" })),
+      d.franzi?.aktiv ? zeile("Überraschung für Franzi (ihr Wunsch, sonst etwas Neues aus dem Shop)",
+        schalter(m.belohnung_geschenk, (an) => { m.belohnung_geschenk = an; speichernM({ sofort: true }); })) : null,
+      el("div", { class: "eh-feld" }, el("span", { text: "Eigene Belohnung (z. B. „Eis essen mit Papa“, „Kinoabend“)" }),
+        eingabe(m.belohnung_text, (v, i) => { m.belohnung_text = v; speichernM({ feld: i }); },
+          { type: "text", maxlength: 60, placeholder: "leer = keine", class: "eh-breit" })),
+      hilfe("Die eigene Belohnung steht am Fernseher in der Truhe; wenn sie aufgeht, bekommt ihr eine Telegram-Nachricht zum Einlösen."),
+      el("h4", { text: "🔥 Serien-Belohnung" }),
+      el("div", { class: "eh-feld" }, el("span", { text: "Alle … Tage am Stück alles geschafft" }),
+        segment([[0, "aus"], [3, "3"], [5, "5"], [7, "7"], [14, "14"]], m.serie_tage, (w) => { m.serie_tage = w; speichernM({ sofort: true }); zeichne(); })),
+      m.serie_tage ? zeile("dafür Sterne", zahl(m.serie_sterne, 0, 20, (v, i) => { m.serie_sterne = v; speichernM({ feld: i }); }), el("small", { text: "⭐" })) : null,
+      m.serie_tage ? zeile("dafür Bonuszeit", zahl(m.serie_min, 0, 60, (v, i) => { m.serie_min = v; speichernM({ feld: i }); }), el("small", { text: "min" })) : null,
+      hilfe("Jeden Tag stellt Franzi bis zu drei kleine Aufgaben – immer eine Lernrunde, dazu z. B. einen Lesetext, eine Mein-Tag-Liste, " +
+            "den Ranzen packen oder Franzi versorgen. Erledigt wird automatisch, sobald es geschafft ist; jede Aufgabe gibt einen Stern, " +
+            "alles geschafft verlängert die Serie 🔥. Den Ranzen bis 18 Uhr gepackt: ein Extra-Stern (Franzi erinnert um 17 Uhr, ans Lernen um 16 Uhr)."),
+      hilfe("Schatztruhe der Woche: Lernrunde und Lesetext zählen je 2 Punkte, jede Aufgabe 1 Punkt. Ist das Ziel erreicht, geht die Truhe " +
+            "am Sonntag (ab 9 Uhr) auf und bringt alles, was ihr oben „In der Truhe“ eingestellt habt. Lern-Sticker im Album zeigen, wie fleißig gelernt wurde (10, 50, 100 Runden, Tage am Stück …). " +
+            "Am Fernseher: Mein Zimmer → „⭐ Franzis Aufgaben“."));
   }
 
   function karteDesign() {
@@ -1721,17 +3104,13 @@ export function elternHandy(wurzel) {
         ds.erlaubt = ds.alle.map((y) => y.id).filter((y) => neu.includes(y));
         speichernD({ sofort: true });
       }))));
-    return karte("🎨 Farben der Startseite",
-      hilfe("Am Fernseher wählt das Kind unter „Gestalten“ die Farbe und bis zu 6 Lieblinge. Hier legt ihr fest, welche Farben es gibt. " +
+    return karte("🎨 Themes der Startseite",
+      hilfe("Am Fernseher wählt das Kind unter „Gestalten“ das Theme und bis zu 6 Lieblinge. Hier legt ihr fest, welche Themes es gibt. " +
             "Spiele, Player und der Elternbereich bleiben immer dunkel."),
-      el("h4", { text: "Farben" }),
+      el("h4", { text: "Themes" }),
       liste,
 
-      el("h4", { text: "Abends automatisch dunkel (helle Farben)" }),
-      zeile("Abend-Automatik", schalter(ds.abend_aktiv, (an) => { ds.abend_aktiv = an; speichernD({ sofort: true }); })),
-      zeile("Dunkel ab", uhr(ds.abend_ab, (v, i) => { ds.abend_ab = v; speichernD({ feld: i }); })),
-      zeile("Wieder hell ab", uhr(ds.morgen_ab, (v, i) => { ds.morgen_ab = v; speichernD({ feld: i }); })),
-      hilfe("Abends wird eine helle Farbe zu ihrer dunklen Schwester (z. B. Hellblau → Blau). Eine dunkle Farbe bleibt, wie sie ist."),
+      /* 8.0.41: ohne helle Farben gibt es keine Abend-Automatik mehr (Themes bleiben abends gleich) */
 
       el("h4", { text: "Animationen" }),
       segment([["aus", "Aus"], ["sparsam", "Sparsam"], ["hoch", "Hoch"]], ds.animation || "sparsam", (w) => { ds.animation = w; speichernD({ sofort: true }); }),
@@ -1783,13 +3162,13 @@ export function elternHandy(wurzel) {
       zeile("Schul-Seite einschalten", schalter(sc.aktiv, (an) => { sc.aktiv = an; speichernS({ sofort: true }); })),
       el("h4", { text: "Was ist neu? (alle 15 Minuten)" }),
       zeile("Hinweis am Fernseher", schalter(sc.tv_hinweis, (an) => { sc.tv_hinweis = an; speichernS({ sofort: true }); })),
-      zeile("Klang", klangWahl(sc.klang, (k) => { sc.klang = k; speichernS({ sofort: true }); })),
+      zeile("Klang", klangWahl(sc.klang, (k) => { sc.klang = k; speichernS({ sofort: true }); }, { art: "erinnerung" })),
       zeile("Telegram an die Eltern", schalter(sc.telegram, (an) => { sc.telegram = an; speichernS({ sofort: true }); })),
       hilfe("Gemeldet werden neue Hausaufgaben, neue Klassennachrichten und Stundenausfälle oder Vertretungen – jeweils einmal."),
       el("h4", { text: "Morgen-Check am Abend" }),
       zeile("Morgen-Check", schalter(sc.morgen_check, (an) => { sc.morgen_check = an; speichernS({ sofort: true }); })),
       zeile("Uhrzeit", uhr(sc.morgen_check_um, (v, i) => { sc.morgen_check_um = v; speichernS({ feld: i }); })),
-      zeile("Klang", klangWahl(sc.klang_morgen, (k) => { sc.klang_morgen = k; speichernS({ sofort: true }); })),
+      zeile("Klang", klangWahl(sc.klang_morgen, (k) => { sc.klang_morgen = k; speichernS({ sofort: true }); }, { art: "erinnerung" })),
       hilfe("Nur am Abend vor einem Schultag: erste Stunde und Hausaufgaben bis morgen."),
       st.stand ? hilfe(`Zuletzt ${st.zeit || ""}: ${st.stand.hausaufgaben.length} offene Hausaufgaben, ${st.stand.nachrichten.length} Nachrichten.` +
                        (st.stand.morgen?.satz ? " " + st.stand.morgen.satz : "") + (st.hinweis ? " (" + st.hinweis + ")" : "")) : st.fehler ? hilfe("⚠️ " + st.fehler) : null,
@@ -1801,7 +3180,7 @@ export function elternHandy(wurzel) {
     const kw = d.kinderwelten;
     const speichernK = () => einstellung("kinderwelten", { ...kw }, { sofort: true });
     const TEIL_NAMEN = [["geschichten", "📖 Geschichten"], ["buecher", "📚 Bücher (frei lesbare, kapitelweise)"], ["news", "📰 News der Familienfabrik"],
-                        ["draussen", "🌳 Spiele für draußen"], ["raetsel", "🧩 Rätsel des Tages"]];
+                        ["draussen", "🌳 Spiele für draußen"], ["raetsel", "🧩 Rätsel des Tages"], ["spiele", "🎲 Abenteuer & Detektivfälle"]];   /* 8.0.52 */
     return karte("📖 Kinderwelten (Familienfabrik)",
       hilfe("Kachel „Geschichten & Rätsel“: Inhalte der Kinderwelten in großer Schrift zum Selberlesen – direkt von familienfabrik.at, " +
             "ohne Anmeldung, nur lesen. Die Kachel „Kinderwelten“ (die ganze App im Browser) bleibt daneben bestehen."),
@@ -1867,7 +3246,10 @@ export function elternHandy(wurzel) {
           knopf("×", () => { if (r.schritte.length < 2) { zeige("Eine Liste braucht mindestens einen Schritt.", true); return Promise.resolve(); }
             r.schritte.splice(i, 1); zeichne(); speichernM({ sofort: true }); return Promise.resolve(); }, "rund", "")),
         zeile("Timer", auswahl(MT_TIMER.map(([w, t]) => [String(w), t]), String(s.timer || 0), (v) => {
-          if (+v) s.timer = +v; else delete s.timer; speichernM({ sofort: true }); })))));
+          if (+v) s.timer = +v; else { delete s.timer; delete s.lied; } speichernM({ sofort: true }); zeichne(); })),
+        /* 8.0.4: eigenes Lied je Timer-Schritt (Zähne putzen = Zahnputz-Lied, Aufräumen = Aufräum-Lied …) */
+        s.timer ? zeile("Lied", liedWahl(s.lied, (k) => { if (k) s.lied = k; else delete s.lied; speichernM({ sofort: true }); },
+          "🎵 Eigenes Lied (automatisch)")) : null)));
       /* 6.9.65: jede Liste als zuklappbare Karte - Kopf mit Name, Uhrzeit und Erinnerung */
       const auf = el("details", { class: "eh-mt-gruppe" }, el("summary", {},
         el("b", { text: `${r.symbol || "📋"} ${r.name || "Neue Liste"}` }),
@@ -1887,11 +3269,12 @@ export function elternHandy(wurzel) {
           (w) => { r.wann = w; speichernM({ sofort: true }); }),
         zeile("Erinnern: zu Beginn und alle 10 Min., bis geschafft (sonst Nachricht an euch)",
           schalter(r.erinnern, (an) => { r.erinnern = an; speichernM({ sofort: true }); })),
+        zeile("Schritt für Schritt (in dieser Reihenfolge abhaken)", schalter(r.reihenfolge !== false, (an) => {   /* 8.0.8 */
+          if (an) delete r.reihenfolge; else r.reihenfolge = false; speichernM({ sofort: true }); })),
         zeile("Mein Tag am Fernseher von selbst öffnen", schalter(r.oeffnen !== false, (an) => {      /* 6.9.58 */
           if (an) delete r.oeffnen; else r.oeffnen = false; speichernM({ sofort: true }); })),
-        zeile("Klang", klangWahl(r.klang, (k) => { if (k) r.klang = k; else delete r.klang; speichernM({ sofort: true }); })),
-        zeile("Musik beim Timer", klangWahl(r.musik, (k) => { if (k) r.musik = k; else delete r.musik; speichernM({ sofort: true }); },
-          { leer: "🎵 Zahnputz-Lied (eingebaut)", leerId: "" })),
+        zeile("Klang", klangWahl(r.klang, (k) => { if (k) r.klang = k; else delete r.klang; speichernM({ sofort: true }); }, { art: "timer" })),
+        el("small", { class: "eh-hilfe", text: "Lieder: Jeder Timer-Schritt wählt sein eigenes Lied. Ohne Wahl spielt jeder Timer ein anderes (passend zum Schritt), „🔇 Ohne Lied“ = Timer ohne Musik." }),
         el("h4", { text: "Schritte" }), schritte,
         r.schritte.length < 12 ? knopf("+ Schritt", () => { r.schritte.push({ text: "", symbol: "" }); zeichne(); return Promise.resolve(); }, "leise", "") : null));
       return auf;
@@ -1935,9 +3318,11 @@ export function elternHandy(wurzel) {
     const faecher = d.meintag_faecher || [];
     return karte("🎒 Ranzen-Check",
       zeile("Ranzen-Check einschalten", schalter(r.aktiv, (an) => { r.aktiv = an; speichernM({ sofort: true }); })),
+      el("div", { class: "eh-feld eh-ranzen-tage" }, el("span", { text: "Packen an diesen Tagen" }),            /* 8.0.13 */
+        tageWahl(r.tage || [0, 1, 2, 3, 4, 5, 6], (tage) => { r.tage = tage; speichernM({ sofort: true }); })),
       hilfe("Aus dem Stundenplan der Klassenkiste (Inhalte → Schule muss an sein) entsteht für den nächsten Schultag eine Packliste: " +
             "was immer mit muss, dazu die Sachen der Fächer, die dran sind. Fällt eine Stunde aus, fehlt auch ihr Fach. Am Fernseher steht sie " +
-            "in „Mein Tag“ unter „🎒 Ranzen“ und gilt bis zum Schultag."),
+            "in „Mein Tag“ unter „🎒 Ranzen“ und gilt bis zum Schultag. An Tagen ohne Haken (z. B. Samstag) erscheint kein Ranzen-Check."),
       el("div", { class: "eh-feld" }, el("span", { text: "Immer dabei" }),
         eingabe(kommaListe(r.immer), (v, i) => { r.immer = ausKomma(v); speichernM({ feld: i }); }, { type: "text", maxlength: 300, placeholder: "Federmäppchen, Hausaufgabenheft, Brotdose", class: "eh-breit" })),
       el("h4", { text: "Fach → Sachen" }), box,
@@ -1955,16 +3340,29 @@ export function elternHandy(wurzel) {
       el("span", { class: "eh-reihe eng" }, knopf("✅ Erlauben", () => antwort(f.nr, true), "haupt", "Erlaubt ✔"),
         knopf("Nein", () => antwort(f.nr, false), "", "Abgelehnt ✔")))));
   }
+  /* 8.0.47: Browser am Fernseher - nur Seiten von der Liste unten, alles andere: Mama/Papa fragen */
+  function karteBrowser() {
+    const b = d.einstellungen.browser = d.einstellungen.browser || { aktiv: false };
+    return karte("🌐 Internet am Fernseher",
+      zeile("Kachel „Internet“ zeigen", schalter(Boolean(b.aktiv), (an) => { b.aktiv = an; einstellung("browser", b, { sofort: true }); })),
+      hilfe("Ab Werk aus. Euer Kind findet im Bereich Lernen die Kachel „Internet“: Kacheln mit allen Seiten, die ihr unten bei den eigenen " +
+            "Seiten eintragt, und „Adresse eingeben“ mit einer Bildschirm-Tastatur. Eine Seite, die nicht auf der Liste steht, öffnet sich nicht – " +
+            "euer Kind kann euch dann fragen (Telegram, wenn „Mama/Papa fragen“ an ist). Die Zeit zählt als Internet-Zeit."));
+  }
   function karteFragen() {
     const fr = d.einstellungen.fragen = d.einstellungen.fragen || { aktiv: false };
     const tg = d.einstellungen.telegram || {};
     const bereit = tg.aktiv && (tg.chats || []).some((c) => c.eltern !== false);
     return karte("❓ Mama/Papa fragen",
       zeile("Bei gesperrten Seiten fragen lassen", schalter(fr.aktiv, (an) => { fr.aktiv = an; einstellung("fragen", fr, { sofort: true }); })),
+      zeile("Um mehr Zeit bitten lassen", schalter(!!fr.zeit, (an) => { fr.zeit = an; einstellung("fragen", fr, { sofort: true }); })),   /* 8.0.35 */
       hilfe("Landet euer Kind auf einer Seite, die nicht auf der Liste steht, zeigt der Fernseher: „Drück ROT, dann fragen wir Mama oder Papa.“ " +
             "(Controller: Y, Tastatur: Suche-Taste.) Ihr bekommt per Telegram die Frage mit der Adresse und antwortet mit /erlauben 2 oder " +
             "/ablehnen 2 – oder hier unter „Heute“. Bei Ja kommt die Seite dauerhaft auf die Liste (unten bei den eigenen Seiten, dort auch wieder löschbar). " +
             "Dieselbe Seite fragt höchstens alle 10 Minuten. Solange keine Seite gesperrt ist, schalten ROT/GRÜN wie gewohnt den Ton."),
+      hilfe("Um mehr Zeit bitten (ab Werk aus): Im Spielzimmer unter „📊 Mein Konto“ kann euer Kind mit OK um Extra-Zeit bitten. Ihr bekommt " +
+            "die Bitte mit der Restzeit per Telegram und antwortet mit /zeit 15, /zeit 30, /zeit frei oder /keinezeit. Höchstens alle 30 Minuten, " +
+            "dreimal am Tag."),
       bereit ? null : hilfe("⚠️ Dafür muss Telegram mit mindestens einem Eltern-Kontakt eingerichtet sein."));
   }
   /* 6.8.5: „Ich brauche Hilfe“ - Knopf am Fernseher, schickt sofort Telegram an die Eltern-Kontakte (ab Werk aus) */
@@ -1996,11 +3394,12 @@ export function elternHandy(wurzel) {
     const speichernM = (opt) => einstellung("meintag", m, opt);
     return karte("🌟 Sterne & Franzi",
       h.aktiv ? el("div", { class: "eh-gross", text: `⭐ ${h.sterne} · Level ${h.level}` }) : null,
-      hilfe("Sterne gibt es für jede geschaffte Liste (1), den gepackten Ranzen (1) und bestätigte Aufgaben (wie eingestellt). " +
+      hilfe("Sterne gibt es für jede bis „fertig um“ geschaffte Liste (2 – später abgehakt gibt es keine), den gepackten Ranzen (1) und bestätigte Aufgaben (wie eingestellt). " +
             "Alle 10 verdienten Sterne steigt Franzi ein Level. Level 2–4 bringen je ein Kleidungsstück (Mütze, Blau, Sonnenbrille), " +
             "ab Level 5 je einen neuen Raum – dafür braucht es außerdem genug Sternentage (Tage mit mindestens einem Stern: Raum 2 ab 4, Raum 3 ab 10). Alles andere gibt es im Sterne-Shop. Ist Franzi als Haustier aus, " +
             "zieht euer Kind die Sachen unter „Mein Tag → 🌟 Franzi“ an. Sonntags zeigt der Fernseher einen Wochenrückblick."),
       zeile("Sterne gegen Spielzeit tauschen", schalter(t.aktiv, (an) => { t.aktiv = an; speichernM({ sofort: true }); })),
+      zeile("… auch gegen Bildschirmzeit (Filme, Musik)", schalter(t.bildschirm !== false, (an) => { t.bildschirm = an; speichernM({ sofort: true }); })),   /* 8.0.120 */
       zeile("Minuten je Stern", zahl(t.minuten, 1, 30, (v, i) => { t.minuten = v; speichernM({ feld: i }); }), el("small", { text: "min" })),
       zeile("höchstens am Tag", zahl(t.max_tag, 0, 240, (v, i) => { t.max_tag = v; speichernM({ feld: i }); }), el("small", { text: "min" })),
       hilfe("Getauschte Zeit kommt als Bonus zur Bildschirmzeit dazu. Beim Tauschen sinkt der Sterne-Stand, das Level bleibt."));
@@ -2014,6 +3413,9 @@ export function elternHandy(wurzel) {
             "Werte nach etwa einem Tag leer (nachts langsamer), Fernsehzeit macht sie zusätzlich müde. Sie stirbt nie und nichts geht verloren. Mit der Zeit bekommt sie eine eigene Persönlichkeit. " +
             "Minispiele bei Franzi geben keine Sterne – Sterne gibt es in „Mein Tag“, ausgeben kann euer Kind sie im Sterne-Shop. " +
             "Wie viel Zeit bei Franzi zählt, stellt ihr unter „Apps & Kacheln“ ein (Kachel „Franzi“)."),
+      hilfe("Neu (8.0.27): Franzi erlebt den Alltag mit. 😌 Ruhe sinkt bei viel Zocken und in vollen, lauten Zimmern (Discokugel, Trommel) " +
+            "und steigt durch Lernen, Vorlesen, Bewegungspausen, Streicheln und ruhige Dinge (Aquarium, Pflanzen, Kuscheltiere). Geschaffte " +
+            "Listen und Aufgaben machen sie stolz, Lernen neugierig, pünktliches Aufstehen wach – mit Satz und Tagebuch-Eintrag."),
       zeile("Franzi ist da", schalter(f.aktiv, (an) => { f.aktiv = an; speichernF({ sofort: true }); })),
       zeile("Abenteuerreise nach", zahl(f.abenteuer_tage, 1, 60, (v, i) => { f.abenteuer_tage = v; speichernF({ feld: i }); }), el("small", { text: "Tagen Pause" })),
       hilfe("War euer Kind so lange nicht bei Franzi, geht sie auf Abenteuerreise und schickt eine Postkarte. Beim nächsten Besuch kommt sie fröhlich zurück – ohne Vorwürfe."),
@@ -2021,13 +3423,54 @@ export function elternHandy(wurzel) {
                                               { type: "text", maxlength: 6, placeholder: "TT.MM.", class: "eh-zahl" })),
       hilfe("Freiwillig: Dann gratuliert Franzi an diesem Tag. Nur Tag und Monat, kein Jahr."));
   }
+  /* 8.0.123: Lärm, während Franzi schläft - Schalter, Empfindlichkeit, Protokoll der letzten Nächte (nur Zahlen) */
+  function karteFranziLaerm() {
+    const f = d.franzi;
+    const speichernF = (opt) => einstellung("franzi", f, opt);
+    const liste = el("div", { class: "eh-liste" });
+    const nachtName = (n) => new Date(n + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
+    hole("/api/eltern/franzi-laerm").then(({ naechte }) => {
+      liste.replaceChildren(...(naechte.length ? naechte.slice(0, 14).map((n) => el("details", { class: "eh-mt-gruppe" },
+        el("summary", {}, el("b", { text: `${nachtName(n.nacht)} → ${n.stoerungen.length ? `⚠️ ${n.stoerungen.length} Störung${n.stoerungen.length > 1 ? "en" : ""}` : "😴 ruhig"}` }),
+          el("small", { text: ` · ${n.laut} laute von ${n.gemessen} Minuten` + (n.stoerungen.length ? ` · um ${n.stoerungen.join(", ")} Uhr` : "") })),
+        el("div", { class: "eh-laerm-stunden" }, ...n.stunden.map((h) => el("div", { class: "eh-laerm-stunde", title: `${h.stunde} Uhr: ${h.laut} von ${h.gemessen} Minuten laut` },
+          el("i", { style: `height:${Math.round(h.laut / Math.max(1, h.gemessen) * 100)}%` }), el("small", { text: h.stunde })))))) :
+        [hilfe(f.laerm ? "Noch keine Nacht gemessen – das Protokoll füllt sich, sobald Franzi schläft." : "Noch nichts gemessen.")]));
+    }).catch((e) => liste.replaceChildren(hilfe("⚠️ " + e.message)));
+    return karte("🌙 Nachtruhe – Lärm, während Franzi schläft",
+      hilfe("Während Franzi schläft, hört das USB-Mikro am Fernseher sparsam mit (5 Messwerte je Sekunde, nichts wird aufgenommen, nur Zahlen bleiben 30 Nächte). " +
+            "Eine Störung ist es erst, wenn es mindestens 5 Minuten innerhalb von 15 Minuten laut ist – ein Krankenwagen, eine Tür oder Husten zählen nicht. " +
+            "Jede Störung kostet Franzi Ruhe, ab 2 Störungen in einer Nacht bekommt sie Schnupfen (harmlos, Doktor-Spiel hilft). Am besten vorher unter Stimm-Spiele → Mikro testen einmessen."),
+      zeile("Lärm-Wache", schalter(f.laerm === true, (an) => { f.laerm = an; speichernF({ sofort: true }); })),
+      zeile("Empfindlichkeit", auswahl([["niedrig", "niedrig (nur sehr lange laut)"], ["mittel", "mittel"], ["hoch", "hoch (auch leiseres Reden)"]],
+                                       f.laerm_stufe || "mittel", (v) => { f.laerm_stufe = v; speichernF({ sofort: true }); })),
+      liste);
+  }
+  /* 8.0.8: Zeiten je Schritt aus dem Verlauf - je Tag und Liste, kurze Schritte (unter 60 % des Timers) markiert */
+  function karteMeinTagZeiten(tage) {
+    const v = d.meintag_verlauf || {};
+    const tageListe = Object.keys(v).sort().reverse().slice(0, tage);
+    const dauer = (sek) => (sek == null ? "–" : sek >= 60 ? `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")}` : `${sek} s`);
+    if (!tageListe.length) return karte("⏱️ Zeiten je Schritt", el("p", { class: "eh-hilfe", text: "Noch keine geschaffte Liste mit Zeiten – sie erscheinen hier nach dem ersten Abhaken." }));
+    return karte("⏱️ Zeiten je Schritt",
+      hilfe("Gemessen wird vom Öffnen der Liste am Fernseher (bzw. vom vorigen Schritt) bis zum Abhaken. ⚠️ = deutlich kürzer als der Timer des Schritts (z. B. nur 45 Sekunden Zähne geputzt bei 2 Minuten Timer)."),
+      ...tageListe.flatMap((tag) => Object.values(v[tag]).map((b) => el("details", { class: "eh-mt-gruppe" },
+        el("summary", {}, el("b", { text: `${new Date(tag).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" })} · ${b.symbol || "📋"} ${b.name}` }),
+          el("small", { text: ` · ${b.start}–${b.fertig} Uhr · ${dauer(b.dauer_s)}${b.puenktlich ? " · ⭐ pünktlich" : ""}` +
+                              (b.schritte.some((s) => s.timer_s && (s.dauer_s || 0) < s.timer_s * 0.6) ? " · ⚠️" : "") })),
+        el("div", { class: "eh-liste", style: "padding:0 14px 12px" }, ...b.schritte.map((s) => zeile(`${s.symbol || "•"} ${s.text}`,
+          el("b", { text: dauer(s.dauer_s) + (s.timer_s && (s.dauer_s || 0) < s.timer_s * 0.6 ? " ⚠️" : "") }),
+          s.timer_s ? el("small", { text: `Timer ${dauer(s.timer_s)}` }) : null)))))));
+  }
+
   /* 6.9.66: Erst-dann - Spiele erst nach Lernen oder einer geschafften Mein-Tag-Liste */
   function karteErstDann() {
     const e = d.erst_dann = Object.assign({ aktiv: false, lernen_min: 15, liste: true }, d.erst_dann || {});
     const speichernE = (opt) => einstellung("erst_dann", e, opt);
     return karte("🎓 Erst-dann (Lernen vor Daddeln)",
-      hilfe("Spiele mit „Gaming-Zeit“ gehen erst, wenn euer Kind heute gelernt oder eine Liste in „Mein Tag“ geschafft hat. " +
-            "Filme, Musik, Lernen und Malen gehen immer. Ab Werk aus."),
+      hilfe("Gesperrte Apps gehen erst, wenn euer Kind heute gelernt oder eine Liste in „Mein Tag“ geschafft hat. Ohne eigene Wahl sind das " +
+            "die Spiele mit „Gaming-Zeit“; bei jeder App (Apps → App antippen) könnt ihr „📚 Erst nach dem Lernen“ ein- oder ausschalten – " +
+            "z. B. auch Filme, YouTube oder Franzi. Lern-Apps gehen immer. Ab Werk aus."),
       zeile("Erst-dann einschalten", schalter(e.aktiv, (an) => { e.aktiv = an; speichernE({ sofort: true }); })),
       zeile("… nach so viel Lernen", auswahl([[0, "– nicht nötig –"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [20, "20 min"], [30, "30 min"],
                                              [45, "45 min"], [60, "60 min"]].map(([w, t]) => [String(w), t]), String(e.lernen_min),
@@ -2062,6 +3505,7 @@ export function elternHandy(wurzel) {
   }
   function karteShop() {
     const f = d.franzi;
+    f.aus = f.aus || []; f.faktor = f.faktor || 100; f.preise = f.preise || {};
     const speichernF = (opt) => einstellung("franzi", f, opt);
     const ARTEN = [["spiel", "🎮 Spiele (bei Franzi)"], ["raum", "🏠 Räume"], ["kleidung", "👗 Kleidung"], ["spielzeug", "🧸 Spielzeug"], ["moebel", "🪴 Möbel"]];
     const preise = el("div", { class: "eh-liste" });
@@ -2072,15 +3516,31 @@ export function elternHandy(wurzel) {
       const auf = el("details", { class: "eh-shop-gruppe" }, el("summary", { text: `${titel} (${alle.length})` }), gruppe);
       preise.append(auf);
       const preiseHaupt = preise;
+      /* 8.0.44: jede Zeile = links Name (darunter Bedingung/Info), rechts die Knöpfe - nichts ragt mehr aus der Karte;
+         Dinge mit besonderen Eigenschaften haben ℹ️ (zeigt, was sie tun) */
+      const eintrag = (k, unten, ...rechts) => {
+        const info = k.info ? el("small", { class: "eh-shop-info", hidden: true, text: "ℹ️ " + k.info }) : null;
+        const infoKnopf = k.info ? el("button", { class: "eh-shop-i", type: "button", text: "ℹ️", title: "Was kann das?", "aria-label": `Was kann ${k.name}?` }) : null;
+        infoKnopf?.addEventListener("click", () => { info.hidden = !info.hidden; infoKnopf.classList.toggle("an", !info.hidden); });
+        return el("div", { class: "eh-shop-eintrag" },
+          el("div", { class: "eh-shop-links" }, el("div", { class: "eh-shop-name" }, el("span", { text: `${k.symbol} ${k.name}` }), infoKnopf),
+            unten ? el("small", { class: "eh-shop-unten", text: unten }) : null, info),
+          el("div", { class: "eh-shop-rechts" }, ...rechts));
+      };
       for (const k of alle) {
         const preise = gruppe;                              /* Einträge landen in der Gruppe */
-        if (k.start) { preise.append(zeile(`${k.symbol} ${k.name}`, el("small", { text: "von Anfang an da" }))); continue; }
+        if (k.start) { preise.append(eintrag(k, "von Anfang an da")); continue; }
         const hat = (d.franzi_besitz || []).includes(k.id);
         /* 6.9.37: Level-Belohnungen haben keinen Preis (verschenken geht trotzdem) */
-        if (k.level) { preise.append(zeile(`${k.symbol} ${k.name}`, el("small", { text: `Belohnung für Level ${k.level}` + (k.tage ? ` + ${k.tage} Sternentage` : "") }),
+        if (k.level) { preise.append(eintrag(k, `Belohnung für Level ${k.level}` + (k.tage ? ` + ${k.tage} Sternentage` : ""),
           hat ? el("small", { text: "✔ hat sie" }) : knopf("🎁", () => sende("/api/eltern/franzi-geschenk", { item: k.id }).then((a) => {
             d.franzi_besitz = a.besitz; zeige(`${a.name} ist bei Franzi – sie sagt es beim nächsten Besuch.`); return a; }), "leise rund"))); continue; }
-        preise.append(zeile(`${k.symbol} ${k.name}`, zahl(f.preise[k.id] ?? k.preis, 0, 999, (v, i) => { f.preise[k.id] = v; speichernF({ feld: i }); }), el("small", { text: "⭐" }),
+        /* 8.0.16: je Ding „im Shop“ an/aus; ohne eigenen Preis gilt der Grundpreis × „Alle Preise“ */
+        const imShop = schalter(!f.aus.includes(k.id), (an) => { f.aus = an ? f.aus.filter((x) => x !== k.id) : [...f.aus, k.id]; speichernF({ sofort: true }); });
+        imShop.title = "im Shop zeigen"; imShop.setAttribute("aria-label", `${k.name} im Shop zeigen`);
+        /* div statt label: ein Tipp auf den Namen soll nicht den Schalter umlegen */
+        preise.append(eintrag(k, "", imShop,
+          zahl(f.preise[k.id] ?? Math.max(1, Math.round(k.preis * (f.faktor || 100) / 100)), 0, 999, (v, i) => { f.preise[k.id] = v; speichernF({ feld: i }); }), el("small", { text: "⭐" }),
           hat ? el("small", { text: "✔ hat sie" }) : knopf("🎁", () => sende("/api/eltern/franzi-geschenk", { item: k.id }).then((a) => {
             d.franzi_besitz = a.besitz; zeige(`${a.name} ist bei Franzi – sie sagt es beim nächsten Besuch.`); return a; }), "leise rund")));
       }
@@ -2103,13 +3563,22 @@ export function elternHandy(wurzel) {
       hilfe("Preise in Sternen. Gekauftes gehört eurem Kind für immer (Spiele, Räume, Kleidung, Spielzeug, Möbel). " +
             "Eure Angebote: Spielzeit kommt als Bonus dazu (nicht während einer Pause), „in der Pause“ gibt Minuten, in denen alles geht, " +
             "„Etwas anderes“ meldet nur per Telegram, dass es eingelöst wurde."),
+      el("h4", { text: "Shop einstellen" }),                                                  /* 8.0.16 */
+      zeile("Alle Preise", auswahl([["50", "günstig (50 %)"], ["75", "etwas günstiger (75 %)"], ["100", "normal"], ["150", "teurer (150 %)"], ["200", "doppelt (200 %)"]],
+        String(f.faktor), (v) => { f.faktor = +v; speichernF({ sofort: true }); })),
+      hilfe("Gilt für alles ohne eigenen Preis. Eigene Preise (unten je Ding) bleiben, wie ihr sie eingetragen habt."),
+      zeile("🏷️ Angebot der Woche (ein Ding zum halben Preis)", schalter(f.woche_angebot, (an) => { f.woche_angebot = an; speichernF({ sofort: true }); })),
+      el("div", { class: "eh-reihe" },
+        knopf("Eigene Preise zurücksetzen", () => { f.preise = {}; return sende("/api/eltern/einstellungen", { einstellungen: { franzi: f } }).then(laden); }, "leise", "Zurückgesetzt ✔"),
+        knopf("Alles wieder im Shop", () => { f.aus = []; return sende("/api/eltern/einstellungen", { einstellungen: { franzi: f } }).then(laden); }, "leise", "Alles da ✔")),
       el("h4", { text: "Eure Angebote" }),
       angebote,
       f.angebote.length < 12 ? knopf("+ Angebot", () => {
         f.angebote.push({ nr: Math.max(0, ...f.angebote.map((a) => a.nr)) + 1, name: "30 Minuten extra", symbol: "⏰", art: "minuten", minuten: 30, preis: 5, pro_woche: 1, aktiv: true });
         zeichne(); speichernF({ sofort: true }); return Promise.resolve(); }, "leise", "") : null,
-      el("h4", { text: "Preise" }),
-      hilfe("🎁 schenkt Franzi etwas direkt – ohne Sterne. Sie freut sich beim nächsten Besuch und schreibt es ins Tagebuch."),
+      el("h4", { text: "Dinge im Shop" }),
+      hilfe("Schalter = im Shop zeigen (Ausgeblendetes kann euer Kind nicht kaufen; was es schon hat, bleibt). Zahl = Preis in Sternen. " +
+            "🎁 schenkt Franzi etwas direkt – ohne Sterne. Sie freut sich beim nächsten Besuch und schreibt es ins Tagebuch."),
       preise);
   }
   /* 6.3: Ämter und Aufgaben - das Kind meldet „erledigt“, die Eltern bestätigen → Sterne */
@@ -2196,14 +3665,18 @@ export function elternHandy(wurzel) {
           el("a", { class: "eh-knopf leise", href: "/kurzanleitung.pdf", target: "_blank", text: "🗒️ Kurzanleitung zum Ausdrucken" })),
         el("div", { class: "eh-reihe" },
           el("a", { class: "eh-knopf leise", href: "/anleitung.pdf", target: "_blank", text: "📖 Anleitung" }),
-          el("a", { class: "eh-knopf leise", href: "/kinder-anleitung.pdf", target: "_blank", text: "🧒 Kinder-Anleitung" }))),
+          el("a", { class: "eh-knopf leise", href: "/kinder-anleitung.pdf", target: "_blank", text: "🧒 Kinder-Anleitung" })),
+        el("div", { class: "eh-reihe" },                                                               /* 8.0.23 */
+          el("a", { class: "eh-knopf leise", href: "/level-anleitung.html", target: "_blank", text: "🦘 Eigene Level für „Franzi hüpft“ (mit Quellen der Grafiken)" })),
+        el("div", { class: "eh-reihe" },                                                               /* 8.0.57 */
+          el("a", { class: "eh-knopf leise", href: "/datenschutz.html", target: "_blank", text: "🔒 Datenschutz und Lizenzen" }))),
       geraet: karte("Gerät",
         el("div", { class: "eh-feld" }, el("span", { text: "Begrüßung mit Namen" }), name),
         el("div", { class: "eh-reihe" },
           knopf("Neustart", () => confirm("Fernseher-Pi neu starten?") ? sende("/api/eltern/geraet", { aktion: "neustart" }) : null, "gefahr leise"),
           knopf("Ausschalten", () => confirm("Fernseher-Pi ausschalten?") ? sende("/api/eltern/geraet", { aktion: "aus" }) : null, "gefahr leise"),
           knopf("Abmelden", () => sende("/api/eltern/abmelden").then(() => { setzeElternToken(""); anmelden(); }), "leise", "")),
-        hilfe(`Version ${d.version || ""} · Die PIN wird am Fernseher festgelegt und geändert (BLAU).`)),
+        hilfe(`Version ${d.version || ""} · Die PIN wird am Fernseher festgelegt und geändert (GELB, dann BLAU – oder ↑ ↓ ↑ ↓ ← → ← →, falls die Farbtasten nicht gehen).`)),
       scraper: karteScraper(),
       bluetooth: karteBluetooth(),
       sicherung: karteSicherung(),

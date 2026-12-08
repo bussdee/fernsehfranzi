@@ -22,6 +22,8 @@ from datetime import date, datetime, time as uhrzeit, timedelta
 VORGABE_REGELN = {
     "budget_min": {"schultag": 90, "frei": 150},
     "gaming_min": {"schultag": 45, "frei": 75},        # 4.6: Teil der Bildschirmzeit für Apps mit zeit "gaming"
+    "internet_min": {"schultag": None, "frei": None},  # 8.0.10: leer = kein eigenes Limit (nur Bildschirmzeit)
+    "multimedia_min": {"schultag": None, "frei": None},
     "bundesland": "",                                   # 4.6: für „Ferien eintragen“ (z. B. "SH")
     "ferien_auto": False,                               # 4.6: neue Ferien des Landes von selbst übernehmen
     "ferien_feiertage": True,                           # 4.6: gesetzliche Feiertage gleich mit eintragen
@@ -81,9 +83,20 @@ def _uhr(text):
     return uhrzeit(int(stunde), int(minute))
 
 
+# 8.0.10: Teile der Bildschirmzeit - je Art ein eigenes Tageslimit (Gaming wie bisher; Internet und Multimedia neu, ab Werk
+# ohne eigenes Limit: dann zählt nur die Bildschirmzeit). zeit der App -> (Regel-Feld, Zähler, Name)
+TEILE = {"gaming": ("gaming_min", "gaming_s", "Spielzeit"), "internet": ("internet_min", "internet_s", "Internet-Zeit"),
+         "multimedia": ("multimedia_min", "multimedia_s", "Zeit für Filme und Videos")}
+
+
 def zaehlt(app):
-    """Zieht diese App vom allgemeinen Timer ab? (Bildschirmzeit und Gaming-Zeit; freie Apps und "nie" nicht)"""
-    return bool(app) and app.get("zeit") in ("zaehlt", "gaming")
+    """Zieht diese App vom allgemeinen Timer ab? (Bildschirmzeit und ihre Teile; freie Apps und "nie" nicht)"""
+    return bool(app) and app.get("zeit") in ("zaehlt",) + tuple(TEILE)
+
+
+def teil(app):
+    """8.0.10: "gaming" / "internet" / "multimedia" oder None."""
+    return app.get("zeit") if app and app.get("zeit") in TEILE else None
 
 
 def ist_gaming(app):
@@ -182,9 +195,12 @@ class Zeitkonto:
         if self.zustand.get("datum") != heute:
             sonder = self.zustand.get("sonder_bis")             # Gutschein über Mitternacht bleibt gültig
             self.zustand.clear()
-            self.zustand.update(datum=heute, genutzt_s=0, retropie_s=0, app_s={}, bonus_min=0, gaming_s=0,
+            self.zustand.update(datum=heute, genutzt_s=0, retropie_s=0, app_s={}, bonus_min=0, gaming_s=0, internet_s=0, multimedia_s=0,
                                 ohne_limit=False, gewarnt=[], ende_seit=None, sonder_bis=sonder)
         self.zustand.setdefault("gaming_s", 0)                 # Stand von vor 4.6 (am Tag des Updates)
+        self.zustand.setdefault("bonus_quellen", [])           # 8.0.32: woher die Bonuszeit heute kommt (für „Mein Konto“)
+        self.zustand.setdefault("internet_s", 0)
+        self.zustand.setdefault("multimedia_s", 0)
         return self.zustand
 
     # ------------------------------------------------------------ Besonderer Gutschein (3.5)
@@ -203,12 +219,29 @@ class Zeitkonto:
     def budget_s(self, jetzt):
         z = self._tag(jetzt)
         art = tagesart(jetzt.date(), self.regeln)
-        return (self.regeln["budget_min"][art] + z["bonus_min"]) * 60
+        return (self.regeln["budget_min"][art] + z["bonus_min"] + z.get("bildschirm_bonus_min", 0)) * 60
 
     def gaming_budget_s(self, jetzt):
         z = self._tag(jetzt)
         art = tagesart(jetzt.date(), self.regeln)
         return (self.regeln["gaming_min"][art] + z["bonus_min"]) * 60
+
+    def teil_budget_s(self, jetzt, art_teil):
+        """8.0.10: Budget eines Teils der Bildschirmzeit in Sekunden - None, wenn es kein eigenes Limit hat."""
+        if art_teil == "gaming":
+            return self.gaming_budget_s(jetzt)
+        feld = TEILE[art_teil][0]
+        wert = (self.regeln.get(feld) or {}).get(tagesart(jetzt.date(), self.regeln))
+        if not isinstance(wert, int) or isinstance(wert, bool):
+            return None
+        return (wert + self._tag(jetzt)["bonus_min"]) * 60
+
+    def teil_rest_s(self, jetzt, art_teil):
+        z = self._tag(jetzt)
+        budget = self.teil_budget_s(jetzt, art_teil)
+        if z["ohne_limit"] or budget is None:
+            return None
+        return max(0, min(budget - z[TEILE[art_teil][1]], self.budget_s(jetzt) - z["genutzt_s"]))
 
     def gaming_rest_s(self, jetzt):
         z = self._tag(jetzt)
@@ -225,8 +258,9 @@ class Zeitkonto:
         if app is not None and not begrenzt(app):
             return None
         rest = self.budget_s(jetzt) - z["genutzt_s"] if app is None or zaehlt(app) else 24 * 3600
-        if ist_gaming(app):
-            rest = min(rest, self.gaming_budget_s(jetzt) - z["gaming_s"])
+        t = teil(app)
+        if t and self.teil_budget_s(jetzt, t) is not None:              # 8.0.10: Gaming, Internet, Multimedia
+            rest = min(rest, self.teil_budget_s(jetzt, t) - z[TEILE[t][1]])
         if app is not None:
             limit = limit_heute(app, tagesart(jetzt.date(), self.regeln))
             if limit:
@@ -265,6 +299,9 @@ class Zeitkonto:
                 return False, "Für heute ist die Zeit aufgebraucht.", "zeit"
             if ist_gaming(app) and self.gaming_rest_s(jetzt) <= 0:
                 return False, "Die Spielzeit für heute ist aufgebraucht – Filme, Lernen und Malen gehen noch.", "zeit"
+            t = teil(app)
+            if t and t != "gaming" and (self.teil_rest_s(jetzt, t) or 0) <= 0:
+                return False, "Die %s ist für heute aufgebraucht – anderes geht noch." % TEILE[t][2], "zeit"
             return False, "Für %s ist die Zeit heute aufgebraucht." % app.get("name", "diese App"), "zeit"
         return True, "", ""
 
@@ -282,8 +319,8 @@ class Zeitkonto:
         sekunden = min(sekunden, 60)     # Uhrsprung (z. B. NTP nach dem Start) nicht mitzählen
         if zaehlt(app):
             z["genutzt_s"] += sekunden
-        if ist_gaming(app):
-            z["gaming_s"] += sekunden
+        if teil(app):
+            z[TEILE[teil(app)][1]] = z.get(TEILE[teil(app)][1], 0) + sekunden
         z["app_s"][app["id"]] = z["app_s"].get(app["id"], 0) + sekunden
         if ist_retropie(app):
             z["retropie_s"] += sekunden
@@ -305,18 +342,32 @@ class Zeitkonto:
         return ereignisse
 
     # ------------------------------------------------------------ Eltern
-    def bonus(self, jetzt, minuten):
+    def _quelle(self, z, jetzt, quelle, minuten, art="spielzeit"):
+        z["bonus_quellen"] = (z.get("bonus_quellen") or [])[-29:] + [{"quelle": str(quelle)[:60], "min": int(minuten),
+                                                                       "zeit": jetzt.strftime("%H:%M"), "art": art}]
+
+    def bonus(self, jetzt, minuten, quelle="👨‍👩‍👧 Geschenk von Mama/Papa"):
         z = self._tag(jetzt)
         if minuten not in (15, 30):
             raise ValueError("Bonus gibt es als 15 oder 30 Minuten.")
         z["bonus_min"] += minuten
+        self._quelle(z, jetzt, quelle, minuten)
         z["ende_seit"] = None
         z["gewarnt"] = []
 
-    def bonus_frei(self, jetzt, minuten):
+    def bonus_bildschirm(self, jetzt, minuten, quelle="🎟️ Gutschein Bildschirmzeit"):
+        """8.0.4: Bonus nur für die Bildschirmzeit (Gutschein „Bildschirmzeit“) - die Gaming-Zeit bleibt, wie sie ist."""
+        z = self._tag(jetzt)
+        z["bildschirm_bonus_min"] = z.get("bildschirm_bonus_min", 0) + int(minuten)
+        self._quelle(z, jetzt, quelle, minuten, "bildschirm")
+        z["ende_seit"] = None
+        z["gewarnt"] = []
+
+    def bonus_frei(self, jetzt, minuten, quelle="🎁 Bonus"):
         """Bonus ohne feste Stufen (Lernbonus 3.1): zählt wie Eltern-Bonus, hebt das Zeitende auf."""
         z = self._tag(jetzt)
         z["bonus_min"] += int(minuten)
+        self._quelle(z, jetzt, quelle, minuten)
         z["ende_seit"] = None
         z["gewarnt"] = []
 
@@ -336,6 +387,11 @@ def pruefe_regeln(regeln):
         wert = (regeln.get("gaming_min") or {}).get(art)
         if not isinstance(wert, int) or isinstance(wert, bool) or not 0 <= wert <= 24 * 60:
             raise ValueError("Gaming-Zeit %s: 0 bis 1440 Minuten." % ("Schultag" if art == "schultag" else "freier Tag"))
+    for feld, name in (("internet_min", "Internet-Zeit"), ("multimedia_min", "Multimedia-Zeit")):     # 8.0.10: frei lassen = kein Limit
+        for art in ("schultag", "frei"):
+            wert = (regeln.get(feld) or {}).get(art)
+            if wert is not None and (not isinstance(wert, int) or isinstance(wert, bool) or not 0 <= wert <= 24 * 60):
+                raise ValueError("%s %s: 0 bis 1440 Minuten oder leer." % (name, "Schultag" if art == "schultag" else "freier Tag"))
     if regeln.get("bundesland") not in ("", "BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN",
                                         "ST", "SH", "TH"):
         raise ValueError("Unbekanntes Bundesland.")

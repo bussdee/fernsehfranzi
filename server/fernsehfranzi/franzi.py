@@ -10,13 +10,34 @@ Sterne liegen weiter im Mein-Tag-Zustand (verdient dort, ausgegeben hier).
 """
 from datetime import datetime, timedelta
 
-WERTE = ("hunger", "sauber", "energie", "glueck")      # 100 = satt / sauber / ausgeschlafen / glücklich
+WERTE = ("hunger", "sauber", "energie", "glueck", "ruhe")   # 100 = satt / sauber / ausgeschlafen / glücklich / entspannt (8.0.27)
 # 6.9.59 („in ~1 Tag leer“): je wache Stunde - von 100 auf fast 0 an einem Tag (~14 wache Stunden)
-ABBAU_STUNDE = {"hunger": 7.0, "sauber": 5.0, "energie": 6.0, "glueck": 5.5}
+ABBAU_STUNDE = {"hunger": 7.0, "sauber": 5.0, "energie": 6.0, "glueck": 5.5, "ruhe": -5.0}   # Ruhe kommt von selbst zurück
 # Fernsehzeit des Kindes (Spiele, Filme, Musik) kostet Franzi zusätzlich - je Stunde
-TV_STUNDE = {"hunger": 3.0, "sauber": 1.0, "energie": 5.0, "glueck": 0.0}
+TV_STUNDE = {"hunger": 3.0, "sauber": 1.0, "energie": 5.0, "glueck": 0.0, "ruhe": 3.0}
+# 8.0.27: je nach Art der App anders - Zocken stresst und macht müde, Lernen macht neugierig und ruhig
+ART_STUNDE = {"gaming": {"energie": 4.0, "ruhe": 20.0, "glueck": -4.0},          # glueck -4 = Spaß (steigt)
+              "lernen": {"ruhe": -8.0, "glueck": -3.0, "energie": -2.0},
+              "tv": {}}
+# 8.0.27: Gegenstände wirken dauerhaft (je Stunde, solange sie in einem ihrer Räume stehen) - positiv und auch nervig
+DING_WIRKUNG = {"moebel-aquarium": {"ruhe": 3}, "moebel-pflanze": {"ruhe": 1.5}, "moebel-blumenbeet": {"ruhe": 1.5, "glueck": 1},
+                "moebel-hochbeet": {"ruhe": 1}, "moebel-sessel": {"ruhe": 1.5}, "moebel-teppich": {"ruhe": 1}, "moebel-kissen": {"ruhe": 1, "energie": 1},
+                "moebel-bett": {"energie": 1}, "moebel-stehlampe": {"ruhe": 0.5}, "moebel-lampe": {"ruhe": 0.5},
+                "spielzeug-teddy": {"glueck": 1, "ruhe": 1}, "spielzeug-hase": {"glueck": 1, "ruhe": 1}, "spielzeug-buch": {"ruhe": 1},
+                "moebel-bild": {"glueck": 0.5}, "moebel-rahmen": {"glueck": 0.5}, "moebel-tvbild": {"glueck": 0.5},
+                "spielzeug-musikbox": {"glueck": 2, "ruhe": -1}, "moebel-discokugel": {"glueck": 2.5, "ruhe": -2.5, "energie": -1},
+                "moebel-verstaerker": {"glueck": 1.5, "ruhe": -3}, "spielzeug-trommel": {"glueck": 1.5, "ruhe": -2.5},
+                "moebel-girlande": {"glueck": 1}, "spielzeug-ballon": {"glueck": 1}, "spielzeug-kreisel": {"glueck": 0.5, "ruhe": -0.5},
+                "moebel-obstkorb": {"hunger": 1}, "moebel-napf": {"hunger": 0.5}, "moebel-badeente": {"sauber": 0.5},
+                "spielzeug-sandkasten": {"sauber": -1.5, "glueck": 1}, "spielzeug-planschbecken": {"sauber": 1, "glueck": 1}}
+WIRKUNG_MAX = 6                                          # je Wert und Stunde höchstens so viel durch Gegenstände
+ZU_VOLL = 14                                             # mehr Dinge in einem Raum: das Durcheinander nervt (Ruhe sinkt)
 NACHT = (21, 7)                                         # nachts sinkt fast nichts (und die Energie steigt)
 NACHT_FAKTOR = 0.25
+MORGEN, ABEND = (7, 9), (19, 21)                         # 8.0.36: Tagesrhythmus (nur wenn sonst alles gut ist)
+LANGWEILIG_STUNDEN = 8                                   # 8.0.36: so lange keiner da -> „Mir war langweilig!“
+WUNSCH_TAGE = 7                                          # 8.0.36: so lange wünscht sie sich dasselbe, dann etwas anderes
+WUNSCH_AUSWAHL = 6                                       # aus den günstigsten N Dingen, die sie noch nicht hat
 ZUEGE = ("verschmust", "verspielt", "neugierig", "stolz", "wild")
 TYP_AB_TAGEN = 14
 TYPEN = {
@@ -28,7 +49,9 @@ TYPEN = {
 }
 TAGEBUCH_MAX = 200
 VORGABE = {"aktiv": False, "abenteuer_tage": 4, "preise": {}, "angebote": [], "geburtstag": "",
-           "sprueche": {}}                       # 6.9.61: was Franzi sagt (sprueche.py)   # 6.9.10: TT.MM. des Kindes (freiwillig)
+           "sprueche": {},
+           "aus": [], "faktor": 100, "woche_angebot": False,
+           "laerm": False, "laerm_stufe": "mittel"}   # 8.0.123: Lärm, während Franzi schläft (ab Werk aus)    # 8.0.16: Shop - Dinge ausblenden, alle Preise in %, Angebot der Woche                       # 6.9.61: was Franzi sagt (sprueche.py)   # 6.9.10: TT.MM. des Kindes (freiwillig)
 ANGEBOT_ARTEN = ("minuten", "wochenende", "sperrzeit", "frei")
 ANGEBOTE_MAX = 12
 
@@ -63,8 +86,8 @@ KATALOG = [
     ("kleid-gruen", "kleidung", "Farbe Grün", "🟢", 8, False),
     ("kleid-lila", "kleidung", "Farbe Lila", "🟣", 8, False),
     ("kleid-gold", "kleidung", "Goldene Franzi", "🟡", 0, False),         # 6.9.59: nur Level 10
-    ("franzi-wachsen-1", "kleidung", "Franzi wächst", "🌱", 0, False),     # 6.9.59: Level 10 - kleiner Körper (Bild folgt)
-    ("franzi-wachsen-2", "kleidung", "Franzi wächst weiter", "🌳", 0, False),   # Level 20
+    ("franzi-wachsen-1", "kleidung", "Franzi wächst", "🌱", 0, False),     # 8.0.94: Level 25 - Körper mit Armen und Beinen
+    ("franzi-wachsen-2", "kleidung", "Franzi wächst weiter", "🌳", 0, False),   # 8.0.94: keine Level-Belohnung mehr (Altbestand bleibt)
     ("spielzeug-ball", "spielzeug", "Ball", "⚽", 0, True),
     ("spielzeug-teddy", "spielzeug", "Teddy", "🧸", 5, False),
     ("spielzeug-drachen", "spielzeug", "Drachen", "🪁", 6, False),
@@ -112,12 +135,22 @@ KATALOG = [
     ("moebel-rahmen", "moebel", "Bilderrahmen", "🖼️", 3, False),
     ("moebel-kissen", "moebel", "Kissen", "🛌", 3, False),
     ("moebel-hochbeet", "moebel", "Hochbeet", "🥕", 8, False),
+    # 8.0.7: weitere gezeichnete Gegenstände
+    ("moebel-gitarrenwand", "moebel", "Gitarre an der Wand", "🎸", 9, False),
+    ("moebel-tvbild", "moebel", "Fernseh-Bild", "🖼️", 4, False),
+    ("spielzeug-liederbox", "spielzeug", "Liederbox", "🎵", 12, False),   # 8.0.119: Routine-Lieder, wächst mit dem Hören
+    # 8.0.116: neu gezeichnet (Sebastian)
+    ("moebel-backofen", "moebel", "Backofen", "🥧", 9, False),
+    ("moebel-dekobaum", "moebel", "Deko-Baum", "🌳", 6, False),
+    ("moebel-rose", "moebel", "Rose im Topf", "🌹", 4, False),
+    ("spielzeug-geschenk", "spielzeug", "Geschenkbox", "🎁", 5, False),
+    ("moebel-napf", "moebel", "Wassernapf", "🥣", 3, False),
 ]
 KATALOG_IDS = {k[0] for k in KATALOG}
 # 6.9.37: Franzis Level schalten nur bei Level 2-4 Gegenstände frei, danach je Level einen neuen Raum.
 # Diese Dinge gibt es nur als Level-Belohnung (nicht im Shop); alles andere nur im Shop.
 LEVEL_BELOHNUNG = [(2, "raum-hell"), (3, "raum-probe"), (4, "raum-garten"), (5, "raum-kueche"), (6, "raum-spiel"), (7, "raum-bad"),
-                   (10, "kleid-gold"), (10, "franzi-wachsen-1"), (20, "franzi-wachsen-2")]
+                   (10, "kleid-gold"), (25, "franzi-wachsen-1")]     # 8.0.94: Franzi wächst nur EINMAL, bei Level 25
 # 6.9.59: Level bringen nur noch Räume und die goldene Franzi, die bei Level 10 und 20 wächst - lange Ziel
 # 6.9.44: Räume brauchen außer dem Level auch Sammeltage (Tage mit mindestens einem Stern) - Raum 3 dauert 1-2 Wochen,
 # auch wenn an einem Tag viele Sterne kommen
@@ -140,14 +173,15 @@ AKTIONEN = {
     "schlafen":  (-3, 0, 45, 3, 1, None),
     "ball":      (-6, -5, -10, 15, 1, "verspielt"),
 }
+AKTION_RUHE = {"streicheln": 12, "schlafen": 10, "waschen": 4, "fuettern": 2, "ball": -6}     # 8.0.27
 SPIEL_ZUG = {"spiel-fangen": "wild", "spiel-memory": "neugierig", "spiel-dreigewinnt": "neugierig",
              "spiel-simon": "neugierig", "spiel-snake": "wild", "spiel-stimme": "verspielt", "spiel-huepfen": "wild",
              "spiel-bass": "verspielt"}
 # 6.9.59: Spiele, die ein Gegenstand im Zimmer startet (Mikrofon, Gitarre)
-SPIEL_DURCH = {"spiel-stimme": ("moebel-mikrofon",), "spiel-bass": ("spielzeug-gitarre", "spielzeug-keyboard"),
+SPIEL_DURCH = {"spiel-stimme": ("moebel-mikrofon",), "spiel-bass": ("spielzeug-gitarre", "spielzeug-keyboard", "moebel-gitarrenwand"),
                "spiel-simon": ("spielzeug-trommel",), "spiel-memory": ("spielzeug-puzzle",)}
 # 6.9.60: Gegenstände im aktuellen Raum verstärken die Pflege (Obstkorb beim Füttern, Kuscheltiere beim Streicheln …)
-DING_BONUS = {"fuettern": (("moebel-obstkorb", "moebel-esstisch", "spielzeug-kuchen"), "hunger", 8),
+DING_BONUS = {"fuettern": (("moebel-obstkorb", "moebel-esstisch", "spielzeug-kuchen", "moebel-napf"), "hunger", 8),
               "streicheln": (("spielzeug-teddy", "spielzeug-hase", "moebel-kissen"), "glueck", 6),
               "schlafen": (("moebel-bett", "moebel-kissen", "moebel-nachttisch"), "energie", 8),
               "waschen": (("moebel-badeente",), "sauber", 8),
@@ -176,6 +210,11 @@ def _tag_monat(text):
 def einstellungen(roh):
     d = dict(VORGABE, **{k: v for k, v in (roh or {}).items() if k in VORGABE})
     d["preise"] = {k: v for k, v in (d.get("preise") or {}).items() if k in KATALOG_IDS and _zahl(v, 0, PREIS_MAX)}
+    d["aus"] = [k for k in (d.get("aus") if isinstance(d.get("aus"), list) else []) if k in KATALOG_IDS]
+    d["faktor"] = d["faktor"] if _zahl(d.get("faktor"), 25, 400) else 100
+    d["woche_angebot"] = d.get("woche_angebot") is True
+    d["laerm"] = d.get("laerm") is True
+    d["laerm_stufe"] = d.get("laerm_stufe") if d.get("laerm_stufe") in ("niedrig", "mittel", "hoch") else "mittel"
     return d
 
 
@@ -195,6 +234,15 @@ def pruefe(roh):
     preise = roh.get("preise", {})
     if not isinstance(preise, dict) or any(k not in KATALOG_IDS or not _zahl(v, 0, PREIS_MAX) for k, v in preise.items()):
         raise ValueError("Franzi: Preise 0 bis %d Sterne." % PREIS_MAX)
+    aus = roh.get("aus", [])
+    if not isinstance(aus, list) or any(k not in KATALOG_IDS for k in aus):
+        raise ValueError("Franzi: unbekannte Dinge zum Ausblenden.")
+    if not _zahl(roh.get("faktor", 100), 25, 400):
+        raise ValueError("Franzi: alle Preise 25 bis 400 %.")
+    if not isinstance(roh.get("woche_angebot", False), bool):
+        raise ValueError("Franzi: Angebot der Woche an oder aus.")
+    if not isinstance(roh.get("laerm", False), bool) or roh.get("laerm_stufe", "mittel") not in ("niedrig", "mittel", "hoch"):
+        raise ValueError("Franzi: Lärm-Wache an/aus, Empfindlichkeit niedrig, mittel oder hoch.")
     if not isinstance(d["angebote"], list) or len(d["angebote"]) > ANGEBOTE_MAX:
         raise ValueError("Franzi: höchstens %d Angebote." % ANGEBOTE_MAX)
     nummern = set()
@@ -219,8 +267,32 @@ def pruefe(roh):
     return d
 
 
-def preis(einst, item):
-    return einst["preise"].get(item, next(k[4] for k in KATALOG if k[0] == item))
+def grundpreis(einst, item):
+    """Preis aus dem Katalog bzw. eigener Preis der Eltern - mit dem Faktor für alle Preise (8.0.16)."""
+    if item in einst["preise"]:
+        return einst["preise"][item]
+    roh = next(k[4] for k in KATALOG if k[0] == item)
+    return max(1, round(roh * einst.get("faktor", 100) / 100)) if roh else 0
+
+
+def woche_angebot(einst, z, jetzt):
+    """8.0.16: Angebot der Woche - ein Ding (nicht im Besitz, nicht ausgeblendet, kaufbar) zum halben Preis, je Woche anders."""
+    if not einst.get("woche_angebot"):
+        return None
+    besitz = set((z or {}).get("besitz") or [])
+    frei = [k[0] for k in KATALOG if k[4] and k[0] not in besitz and k[0] not in NUR_LEVEL and k[0] not in einst.get("aus", [])
+            and k[1] != "spiel" and not raum_fehlt(z or {"besitz": []}, k[0])]
+    if not frei:
+        return None
+    j, w, _ = jetzt.isocalendar()
+    return frei[(j * 53 + w) % len(frei)]
+
+
+def preis(einst, item, z=None, jetzt=None):
+    p = grundpreis(einst, item)
+    if jetzt is not None and item == woche_angebot(einst, z, jetzt):
+        p = max(1, p // 2)
+    return p
 
 
 # ------------------------------------------------------------------ Zustand
@@ -228,7 +300,7 @@ def neu(jetzt):
     return {"werte": {w: 80.0 for w in WERTE}, "stand": jetzt.isoformat(timespec="seconds"), "naehe": 10,
             "zuege": {z: 0 for z in ZUEGE}, "tagebuch": [], "besitz": [k[0] for k in KATALOG if k[5]],
             "angezogen": [], "zimmer": {"raum-zimmer": {"moebel-bett": [16, 17, 1], "spielzeug-ball": [76, 3, 2]}}, "raum": "raum-zimmer", "abenteuer": None,
-            "start": jetzt.date().isoformat(), "letzter_besuch": jetzt.isoformat(timespec="seconds"), "gekauft": {}}
+            "start": jetzt.date().isoformat(), "letzter_besuch": jetzt.isoformat(timespec="seconds"), "gekauft": {}, "gekauft_am": {}}
 
 
 def _vollstaendig(z, jetzt):
@@ -238,6 +310,8 @@ def _vollstaendig(z, jetzt):
     basis = neu(jetzt)
     for k, v in basis.items():
         z.setdefault(k, v)
+    for k in [k for k, v in z["gekauft"].items() if not isinstance(v, dict)]:      # 8.0.16: Kaufdatum lag bei den Wochen
+        z["gekauft_am"].setdefault(k, z["gekauft"].pop(k))
     for w in WERTE:
         z["werte"].setdefault(w, 80.0)
     for g in ZUEGE:
@@ -276,10 +350,12 @@ def altern(z, jetzt):
         schritt = min(timedelta(hours=1), jetzt - t)
         h = schritt.total_seconds() / 3600
         nacht = _nacht(t.hour)
+        wirkung = ding_wirkung(z)
         for w in WERTE:
             ab = ABBAU_STUNDE[w] * h * (NACHT_FAKTOR if nacht else 1)
             if w == "energie" and nacht:
                 ab = -8 * h                                     # schläft und tankt auf
+            ab -= wirkung.get(w, 0) * h * (0.3 if nacht else 1)   # 8.0.27: Gegenstände (nachts kaum)
             z["werte"][w] = max(0.0, min(100.0, z["werte"][w] - ab))
         t += schritt
         if (jetzt - t).days > 30:                               # sehr lange weg: Rest auf einmal
@@ -288,12 +364,83 @@ def altern(z, jetzt):
     return z
 
 
-def fernsehzeit(zustand, jetzt, minuten):
-    """6.9.59: Das Kind war `minuten` aktiv am Fernseher - Franzi hat mitgemacht und wird hungrig und müde."""
+def ding_wirkung(z):
+    """8.0.27: Wirkung aller aufgestellten Gegenstände je Stunde {wert: plus} - begrenzt; ein zu volles Zimmer nervt."""
+    summe = {}
+    for raum, dinge in (z.get("zimmer") or {}).items():
+        for item in dinge:
+            for w, v in DING_WIRKUNG.get(item, {}).items():
+                summe[w] = summe.get(w, 0) + v
+        if len(dinge) > ZU_VOLL:
+            summe["ruhe"] = summe.get("ruhe", 0) - (len(dinge) - ZU_VOLL) * 0.5
+    return {w: max(-WIRKUNG_MAX, min(WIRKUNG_MAX, v)) for w, v in summe.items()}
+
+
+def fernsehzeit(zustand, jetzt, minuten, art="tv"):
+    """6.9.59: Das Kind war `minuten` aktiv am Fernseher - Franzi hat mitgemacht und wird hungrig und müde.
+    8.0.27: art = gaming (stresst, macht Spaß), lernen (ruhig, neugierig) oder tv."""
     z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    extra = ART_STUNDE.get(art, {})
     for w in WERTE:
-        z["werte"][w] = max(0.0, min(100.0, z["werte"][w] - TV_STUNDE[w] * minuten / 60))
+        z["werte"][w] = max(0.0, min(100.0, z["werte"][w] - (TV_STUNDE[w] + extra.get(w, 0)) * minuten / 60))
+    if art == "lernen":
+        z["lernen_tag"] = {"tag": jetzt.date().isoformat(), "min": ((z.get("lernen_tag") or {}).get("min", 0) if (z.get("lernen_tag") or {}).get("tag") == jetzt.date().isoformat() else 0) + minuten}
+        if z["lernen_tag"]["min"] >= 15 and not z["lernen_tag"].get("gesagt"):
+            z["lernen_tag"]["gesagt"] = True
+            erlebnis_anwenden(z, jetzt, "gelernt")
+    elif art == "gaming" and z["werte"]["ruhe"] < 30 and not _bis(z, "gestresst_gesagt", jetzt):
+        z["gestresst_gesagt"] = (jetzt + timedelta(hours=3)).isoformat(timespec="seconds")
+        z["reaktion"] = {"text": "Puh, so viel Zocken – mir schwirrt der Kopf! Machen wir mal was Ruhiges?", "gesicht": "schwindelig"}
     return z
+
+
+# 8.0.27: Erlebnisse aus dem Alltag des Kindes (wenn Franzi an ist) - Werte, Gefühl, Satz, Tagebuch
+#           hunger sauber energie glueck ruhe  nähe  zug          gefühl (Stunden)       Satz
+ERLEBNISSE = {
+    "liste":    (0, 0, 0, 15, 8, 2, "stolz", ("stolz", 2), "Juhu, Liste geschafft! Ich bin sooo stolz auf dich! 🌟"),
+    "aufgabe":  (0, 0, 0, 8, 3, 1, "stolz", ("stolz", 1), "Aufgabe erledigt – du bist echt super!"),
+    "lesen":    (0, 0, 0, 6, 10, 2, "neugierig", ("neugierig", 2), "Du hast mir vorgelesen – das war so schön!"),
+    "gelernt":  (0, 0, -3, 8, 6, 1, "neugierig", ("neugierig", 2), "Wir haben heute schon so viel gelernt! Mein Kopf ist ganz voll Wissen."),
+    "nachricht": (0, 0, 0, 2, 0, 0, None, None, None),
+    "aufstehen": (0, 0, 10, 4, 0, 1, None, None, "Guten Morgen, du Frühaufsteher! ☀️"),
+    "pause":    (0, 0, 8, 5, 10, 0, "wild", None, "Bewegung tut gut – ich bin wieder ganz wach!"),
+}
+
+
+def erlebnis_anwenden(z, jetzt, art, menge=1):
+    e = ERLEBNISSE.get(art)
+    if not e:
+        return z
+    faktor = max(0.2, min(3.0, float(menge)))
+    for w, plus in zip(WERTE, e[:5]):
+        z["werte"][w] = max(0.0, min(100.0, z["werte"][w] + plus * faktor))
+    z["naehe"] = min(100, z["naehe"] + e[5])
+    if e[6]:
+        z["zuege"][e[6]] += 1
+    if e[7]:
+        z["%s_bis" % e[7][0]] = (jetzt + timedelta(hours=e[7][1])).isoformat(timespec="seconds")
+    if e[8]:
+        z["reaktion"] = {"text": e[8], "gesicht": {"stolz": "jubel", "neugierig": "staunen"}.get((e[7] or [None])[0], "froh")}
+        tag = jetzt.date().isoformat()
+        schon = z.setdefault("erlebt", {})
+        if schon.get(art) != tag:                         # je Art höchstens einmal am Tag ins Tagebuch
+            schon[art] = tag
+            notiere(z, jetzt, "alltag", e[8])
+    return z
+
+
+def erlebnis(zustand, jetzt, art, menge=1):
+    """8.0.27: Etwas aus dem Alltag des Kindes (Mein Tag, Lesen, Lernen …) wirkt auf Franzi."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    if art == "nachricht":
+        tag = jetzt.date().isoformat()
+        n = z.setdefault("nachrichten_tag", {})
+        if n.get("tag") != tag:
+            n.clear(); n.update({"tag": tag, "n": 0})
+        n["n"] += 1
+        if n["n"] > 5:                                    # Glück durch Nachrichten höchstens 5-mal am Tag
+            return z
+    return erlebnis_anwenden(z, jetzt, art, menge)
 
 
 def _bis(z, feld, jetzt):
@@ -303,28 +450,208 @@ def _bis(z, feld, jetzt):
         return False
 
 
+# 8.0.110: harmlose Wehwehchen - Schnupfen (lange ungepflegt) oder Bauchweh (zu viel Süßes); Doktor spielen hilft,
+# sonst ist es nach einem Tag von selbst vorbei. Keine Strafe, höchstens einmal je KRANK_PAUSE_TAGE.
+KRANK = {"schnupfen": ("🤧", "Hatschi! Ich glaube, ich hab Schnupfen … spielst du Doktor mit mir?"),
+         "bauchweh": ("🤢", "Aua, mein Bauch … das war wohl zu viel Süßes. Spielst du Doktor mit mir?")}
+KRANK_STUNDEN = 24
+KRANK_PAUSE_TAGE = 7
+
+
+def krank(z, jetzt):
+    """Aktuelles Wehwehchen ("schnupfen"/"bauchweh") oder None; nach KRANK_STUNDEN von selbst vorbei."""
+    k = z.get("krank")
+    if not isinstance(k, dict) or k.get("art") not in KRANK:
+        return None
+    try:
+        if jetzt - datetime.fromisoformat(k["seit"]) >= timedelta(hours=KRANK_STUNDEN):
+            z.pop("krank", None)
+            notiere(z, jetzt, "gesund", "Wieder ganz gesund! 💪")
+            return None
+    except (KeyError, TypeError, ValueError):
+        z.pop("krank", None)
+        return None
+    return k["art"]
+
+
+def krank_werden(z, jetzt, art):
+    if krank(z, jetzt) or z.get("abenteuer"):
+        return False
+    try:
+        if jetzt - datetime.fromisoformat(z["krank_zuletzt"]) < timedelta(days=KRANK_PAUSE_TAGE):
+            return False
+    except (KeyError, TypeError, ValueError):
+        pass
+    z["krank"] = {"art": art, "seit": jetzt.isoformat(timespec="seconds")}
+    z["krank_zuletzt"] = z["krank"]["seit"]
+    notiere(z, jetzt, "krank", {"schnupfen": "Franzi hat Schnupfen bekommen. 🤧", "bauchweh": "Franzi hat Bauchweh. 🤢"}[art])
+    return True
+
+
+def doktor(zustand, jetzt, geschafft=True):
+    """Doktor-Spiel zu Ende: Wehwehchen weg, Franzi ist dankbar."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    art = krank(z, jetzt)
+    if not art:
+        _reaktion(z, "Danke, Frau Doktor – mir geht's prima! 😊", "froh")
+        return z
+    if geschafft:
+        z.pop("krank", None)
+        z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 10)
+        z["naehe"] = min(100, z["naehe"] + 3)
+        notiere(z, jetzt, "gesund", "Du hast mich gesund gepflegt – danke! 💛")
+        _reaktion(z, "Schon viel besser! Du bist die beste Ärztin der Welt! 💛", "jubel")
+    return z
+
+
+def pst_geschafft(zustand, jetzt, geschafft=True):
+    """8.0.122: „Pst – leise zudecken“ geschafft: Franzi schläft ruhiger (Ruhe, Glück). Die Belohnung gibt es einmal am Tag."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    if not geschafft:
+        return z
+    tag = jetzt.date().isoformat()
+    if z.get("pst_tag") == tag:
+        _reaktion(z, "Zzz … *schmatz* … (Franzi kuschelt sich tiefer in die Decke)", "schlaf")
+        return z
+    z["pst_tag"] = tag
+    z["werte"]["ruhe"] = min(100.0, z["werte"].get("ruhe", 50) + 15)
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 5)
+    z["naehe"] = min(100, z["naehe"] + 1)
+    notiere(z, jetzt, "pst", "Du hast mich ganz leise zugedeckt – ich habe herrlich geschlafen. 💤")
+    _reaktion(z, "Zzz … Teddy … Nachtlicht … Decke … *lächelt im Schlaf* 💤", "schlaf")
+    return z
+
+
+# 8.0.111: Tricks - täglich ein Trick-Training (zählt einmal am Tag); nach genug Übungstagen kann Franzi den Trick und
+# zeigt ihn ab und zu von selbst. Etwa ein neuer Trick pro Woche, wenn man jeden Tag übt.
+TRICKS = [("winken", "Winken", "👋", 2), ("huepfen", "Freudensprung", "🦘", 3), ("purzelbaum", "Purzelbaum", "🤸", 5),
+          ("tanzen", "Tänzchen", "💃", 6), ("rad", "Radschlagen", "🎡", 7), ("zaubern", "Zaubertrick", "🎩", 8),
+          ("jonglieren", "Jonglieren", "🤹", 9), ("verbeugen", "Große Verbeugung", "🎭", 10)]
+
+
+def _tricks(z):
+    t = z.get("tricks")
+    if not isinstance(t, dict):
+        t = z["tricks"] = {"gelernt": [], "uebung": 0, "tag": ""}
+    t["gelernt"] = [x for x in t.get("gelernt", []) if any(x == k[0] for k in TRICKS)]
+    return t
+
+
+def tricks_info(z, jetzt):
+    t = _tricks(z)
+    naechster = next((k for k in TRICKS if k[0] not in t["gelernt"]), None)
+    gelernt = [k for k in TRICKS if k[0] in t["gelernt"]]
+    zeigen = gelernt[(jetzt.hour * 12 + jetzt.minute // 5) % len(gelernt)][0] if gelernt else None
+    return {"gelernt": [{"id": k[0], "name": k[1], "symbol": k[2]} for k in gelernt],
+            "naechster": {"id": naechster[0], "name": naechster[1], "symbol": naechster[2], "uebung": t["uebung"], "noetig": naechster[3]} if naechster else None,
+            "heute_geuebt": t.get("tag") == jetzt.date().isoformat(), "zeigen": zeigen}
+
+
+# 8.0.119: Liederbox - Sebastians Routine-Lieder (Klang-Ordner „Timer- & Routine-Musik“). Je öfter gehört, desto höher die
+# Stufe und desto mehr Lieder sind frei (Reihenfolge: Kategorien/Unterordner und Lieder wie im Ordner). Stufe 5 = alle.
+LIEDERBOX_STUFEN = ((0, 4), (6, 8), (15, 14), (30, 22), (50, None))     # (gehört ab, freie Lieder)
+LIEDERBOX_TAG_MAX = 12
+
+
+def liederbox_info(z):
+    lb = z.get("liederbox") or {}
+    n = int(lb.get("gehoert", 0))
+    stufe = max(i for i, (ab, _) in enumerate(LIEDERBOX_STUFEN) if n >= ab) + 1
+    naechste = LIEDERBOX_STUFEN[stufe][0] - n if stufe < len(LIEDERBOX_STUFEN) else None
+    return {"stufe": stufe, "frei": LIEDERBOX_STUFEN[stufe - 1][1], "gehoert": n, "naechste": naechste}
+
+
+def lied_gehoert(zustand, jetzt):
+    """Ein Lied aus der Liederbox lief an - zählt höchstens 12-mal am Tag, kann eine neue Stufe freischalten."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    if "spielzeug-liederbox" not in z["besitz"]:
+        return z
+    lb = z.setdefault("liederbox", {"gehoert": 0, "tag": "", "heute": 0})
+    heute = jetzt.date().isoformat()
+    if lb.get("tag") != heute:
+        lb["tag"], lb["heute"] = heute, 0
+    if lb["heute"] >= LIEDERBOX_TAG_MAX:
+        return z
+    vorher = liederbox_info(z)["stufe"]
+    lb["heute"] += 1
+    lb["gehoert"] = int(lb.get("gehoert", 0)) + 1
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 1)
+    if liederbox_info(z)["stufe"] > vorher:
+        _reaktion(z, "Meine Liederbox ist eine Stufe gewachsen – jetzt kenne ich neue Lieder! 🎵", "jubel")
+    return z
+
+
+def trick_geuebt(zustand, jetzt, geschafft=True):
+    """Trick-Training zu Ende. Zählt einmal am Tag; ist genug geübt, kann Franzi den nächsten Trick."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    t = _tricks(z)
+    naechster = next((k for k in TRICKS if k[0] not in t["gelernt"]), None)
+    if not naechster:
+        _reaktion(z, "Ich kann schon alle Tricks! Schau mal, wie gut ich bin! 🌟", "jubel")
+        return z
+    heute = jetzt.date().isoformat()
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + (6 if geschafft else 2))
+    z["werte"]["energie"] = max(0.0, z["werte"]["energie"] - 4)
+    if not geschafft:
+        _reaktion(z, "Fast! Wir üben einfach weiter. 💪", "froh")
+        return z
+    if t.get("tag") == heute:
+        _reaktion(z, "Für heute haben wir genug geübt – morgen geht's weiter! 😊", "froh")
+        return z
+    t["tag"] = heute
+    t["uebung"] += 1
+    zaehlen(z, jetzt, "trick")                               # 8.0.111
+    if t["uebung"] >= naechster[3]:
+        t["gelernt"].append(naechster[0])
+        t["uebung"] = 0
+        z["naehe"] = min(100, z["naehe"] + 3)
+        z["zuege"]["stolz"] += 1
+        notiere(z, jetzt, "trick", "Neuer Trick gelernt: %s %s!" % (naechster[1], naechster[2]))
+        _reaktion(z, "Juhuu, ich kann jetzt %s! %s Schau mal!" % (naechster[1], naechster[2]), "jubel")
+        z["trick_neu"] = naechster[0]
+    else:
+        _reaktion(z, "Gut geübt! Noch %d Tag(e), dann kann ich %s. %s" % (naechster[3] - t["uebung"], naechster[1], naechster[2]), "jubel")
+    return z
+
+
 def stimmung(z, jetzt):
     w = z["werte"]
     if z.get("abenteuer"):
         return "unterwegs"
+    if krank(z, jetzt):                                    # 8.0.110
+        return "krank"
     if _bis(z, "genervt_bis", jetzt):                     # 6.9.45: braucht kurz ihre Ruhe (geht von selbst vorbei)
         return "genervt"
     if _bis(z, "grummelig_bis", jetzt):                   # 6.9.45: wurde geweckt
         return "grummelig"
     if _nacht(jetzt.hour):
         return "schlaefrig" if w["energie"] < 90 else "vertraeumt"
+    if _bis(z, "stolz_bis", jetzt):                       # 8.0.27: nach geschaffter Liste/Aufgabe
+        return "stolz"
+    if _bis(z, "neugierig_bis", jetzt):                   # 8.0.27: nach Lernen/Vorlesen
+        return "neugierig"
     if w["energie"] < 25:
         return "muede"
     if w["hunger"] < 25:
         return "hungrig"
     if w["sauber"] < 25:
         return "schmutzig"
+    if w.get("ruhe", 100) < 25:                           # 8.0.27: zu viel Trubel
+        return "gestresst"
     if w["glueck"] < 30:
         return "gelangweilt"
     if w["glueck"] < 45 and w["hunger"] < 45:
         return "trotzig"
+    if w["glueck"] >= 80 and w.get("ruhe", 100) < 50:     # 8.0.27: viel Spaß, wenig Ruhe
+        return "aufgedreht"
+    if _bis(z, "wunsch_dank_bis", jetzt):                 # 8.0.36: Wunsch erfüllt
+        return "stolz"
     if z["naehe"] >= 60 and w["glueck"] >= 70:
         return "anhaenglich"
+    if MORGEN[0] <= jetzt.hour < MORGEN[1]:               # 8.0.36: Tagesrhythmus - morgens verschlafen, abends kuschelig
+        return "verschlafen"
+    if ABEND[0] <= jetzt.hour < ABEND[1]:
+        return "kuschelig"
     return "froehlich"
 
 
@@ -341,7 +668,47 @@ SAETZE = {
     "froehlich": "Schön, dass du da bist!",
     "genervt": "Ich brauche gerade ein bisschen Ruhe … gleich bin ich wieder da!",
     "grummelig": "Gähn … ich hab so schön geschlafen.",
+    "stolz": "Hast du gesehen? Wir sind ein super Team!",               # 8.0.27
+    "neugierig": "Erzähl mir mehr! Was lernen wir als Nächstes?",
+    "gestresst": "Puh, mir ist alles zu viel … kuschelst du mit mir? Oder wir schauen zusammen ins Aquarium.",
+    "aufgedreht": "Juhuuu! Ich könnte hüpfen bis zur Decke! 🤪",
+    "verschlafen": "Guten Morgen … *gähn* … ich bin noch gar nicht richtig wach.",      # 8.0.36
+    "kuschelig": "Jetzt wird's gemütlich. Kuscheln wir ein bisschen?",
+    "krank": "Mir geht's nicht so gut … spielst du Doktor mit mir?",                 # 8.0.110
 }
+# 8.0.112: mehr Abwechslung - je Stimmung mehrere Sätze (der erste ist der bisherige); gewählt wird nach Zeit, nie zweimal
+# hintereinander derselbe (satz_waehlen).
+MEHR_SAETZE = {
+    "froehlich": ("Hallo du! Was machen wir heute?", "Ich hab schon auf dich gewartet! 😊", "Heute ist ein guter Tag, finde ich!",
+                  "Weißt du, was toll ist? Dass du da bist!", "Na, wie war dein Tag?"),
+    "hungrig": ("Hast du was zu essen für mich? 🍎", "Ich könnte einen ganzen Obstkorb verputzen!", "Hunger, Hunger, Huuunger …",
+                "Wann gibt's Essen? Mein Bauch fragt schon dauernd."),
+    "schmutzig": ("Ich bin ganz schön dreckig – Badezeit?", "Huch, da klebt ja noch was an mir … 🫧", "Ein bisschen Schaum wäre jetzt toll!",
+                  "Ich riech schon ein bisschen nach Sandkasten …"),
+    "muede": ("Gääähn … ich kann kaum noch die Augen aufhalten.", "Ein Nickerchen wäre jetzt schön …", "Ich bin müüüde …",
+              "Meine Antennen hängen schon ganz schlapp."),
+    "gelangweilt": ("Mir ist langweilig … spielen wir was?", "Hast du eine Idee, was wir machen können?", "Ich zähle schon die Fliegen an der Wand …",
+                    "Wollen wir einen Trick üben?"),
+    "anhaenglich": ("Du bist die Allerbeste! 💛", "Kuscheln? Bitte, bitte!", "Weißt du, dass ich dich ganz doll mag?",
+                    "Mit dir ist alles schöner."),
+    "gestresst": ("Mir ist alles ein bisschen zu laut gerade …", "Puh – einmal tief durchatmen. Machst du mit?", "Ich brauche eine Kuschelpause.",
+                  "Ganz schön viel Trubel heute, oder?"),
+    "aufgedreht": ("Hüpf, hüpf, hüpf! 🤪", "Ich hab sooo viel Energie!", "Wollen wir tanzen? Jetzt sofort?", "Wiiiie lustig!"),
+    "verschlafen": ("Mmh … ist schon Morgen? *gähn*", "Erst mal wach werden … und dann Frühstück!", "Guten Mooorgen … noch fünf Minuten?"),
+    "kuschelig": ("Die Lampe an, eine Decke – gemütlich!", "Abends ist es am schönsten mit dir.", "Erzählst du mir, was du heute erlebt hast?"),
+    "trotzig": ("Hmpf. Erst Essen, dann Spaß!", "Ich bin heute ein bisschen bockig.", "Bäh. Na gut … vielleicht später."),
+    "neugierig": ("Was lernen wir heute?", "Wusstest du, dass … ach, erzähl du mir was!", "Ich will alles wissen!"),
+    "stolz": ("Wir sind ein super Team!", "Hast du gesehen, wie toll wir das gemacht haben?", "Ich bin sooo stolz auf dich!"),
+}
+
+
+def satz_waehlen(z, jetzt, s):
+    liste = (SAETZE[s],) + MEHR_SAETZE.get(s, ())
+    nr = (jetzt.hour * 6 + jetzt.minute // 10) % len(liste)
+    if len(liste) > 1 and liste[nr] == z.get("letzter_satz"):
+        nr = (nr + 1) % len(liste)
+    z["letzter_satz"] = liste[nr]
+    return liste[nr]
 
 
 def typ(z, jetzt):
@@ -377,9 +744,25 @@ def ereignis(z, jetzt):
         return None
     liste = EREIGNISSE_NACHT if _nacht(jetzt.hour) else EREIGNISSE_TAG
     art, symbol, text = liste[zahl % len(liste)]
-    z["ereignis"] = {"tag": tag, "art": art, "symbol": symbol, "text": text}
+    z["ereignis"] = {"tag": tag, "art": art, "symbol": symbol, "text": text, "zeit": jetzt.isoformat(timespec="seconds")}
     notiere(z, jetzt, "ereignis", text)
     return text
+
+
+EREIGNIS_SICHTBAR_MIN = 30                              # 8.0.94: das Ereignis-Ding (Bild, Stein …) ist nur kurz im Zimmer
+
+
+def ereignis_sichtbar(z, jetzt):
+    """8.0.94: Ereignis-Dinge waren den ganzen Tag im Zimmer (wirkten wie Gegenstände, die nie weggehen). Jetzt nur
+    EREIGNIS_SICHTBAR_MIN Minuten nach dem Besuch, an dem es passiert ist - danach steht es nur im Tagebuch."""
+    e = z.get("ereignis") or {}
+    if not e.get("symbol") or not e.get("zeit"):
+        return None
+    try:
+        alter = (jetzt - datetime.fromisoformat(e["zeit"])).total_seconds()
+    except ValueError:
+        return None
+    return e if 0 <= alter <= EREIGNIS_SICHTBAR_MIN * 60 else None
 
 
 WETTER_SATZ = {"regen": "Es regnet – gut, dass ich mein Regencape habe!", "schnee": "Schnee! Ich will einen Schneemann bauen!",
@@ -420,6 +803,17 @@ ABENTEUER = [
                                           "Ich hab im See die Füße ins Wasser gehalten – brrr, kalt!"]),
     ("wildwasser", "zum Wildwasser-Rafting", "vom Wildwasser", ["Wir sind mit dem Schlauchboot durch die Wellen gesaust – ich bin ganz nass!",
                                                                 "Platsch! Das war wild. Zum Glück hatte ich eine Schwimmweste an."]),
+    # 8.0.7: neue Postkarten
+    ("bergurlaub", "in den Bergurlaub", "aus dem Bergurlaub", ["Wir wohnen in einer Hütte mit Kamin. Abends gibt's Kakao!",
+                                                               "Ich bin mit der Seilbahn gefahren – ganz schön hoch!"]),
+    ("daenemark", "nach Dänemark", "aus Dänemark", ["Hier gibt es bunte Häuser am Hafen und ganz viel Wind!",
+                                                    "Ich hab einen Drachen am Strand steigen lassen. Hej hej!"]),
+    ("daenemark-2", "an die dänische Küste", "von der dänischen Küste", ["In den Dünen kann man prima rennen. Und das Eis ist riesig!",
+                                                                         "Ich habe einen Leuchtturm besucht – von oben sieht man das Meer!"]),
+    ("frankreich", "nach Frankreich", "aus Frankreich", ["Bonjour! Ich hab ein Croissant gegessen – lecker!",
+                                                         "Ich hab den großen Turm gesehen, der ist ja aus Eisen!"]),
+    ("tirol-2", "noch einmal nach Tirol", "aus den Tiroler Bergen", ["Auf der Alm gibt es Kühe mit Glocken – bimmel, bimmel!",
+                                                                     "Ich bin über eine Hängebrücke gegangen. Ein bisschen wackelig!"]),
 ]
 POSTKARTEN_MAX = 60
 MARKEN = 2
@@ -434,6 +828,16 @@ def _postkarte(z, jetzt):
                "datum": jetzt.date().isoformat(), "marke": 1 + jetzt.toordinal() % MARKEN}
     z["postkarten"] = ((z.get("postkarten") or []) + [eintrag])[-POSTKARTEN_MAX:]
     return eintrag
+
+
+def reise_starten(einst, zustand, jetzt):
+    """8.0.51: Test-Seite der Eltern - so tun, als wäre das Kind länger als die Abenteuer-Pause nicht bei Franzi gewesen.
+    Beim nächsten Öffnen ihres Zimmers geht sie auf Reise, die Postkarte erscheint, OK holt sie heim (der echte Ablauf)."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    if z.get("abenteuer"):
+        raise ValueError("Franzi ist schon auf Reise.")
+    z["letzter_besuch"] = (jetzt - timedelta(days=einst["abenteuer_tage"], hours=1)).isoformat(timespec="seconds")
+    return z
 
 
 def besuch(einst, zustand, jetzt):
@@ -463,9 +867,19 @@ def besuch(einst, zustand, jetzt):
     elif weg >= timedelta(days=2):
         satz = "Du warst %d Tage weg – ich hab in der Zeit ein Bild für dich gemalt!" % weg.days
         notiere(z, jetzt, "wieder", "Nach %d Tagen wieder zusammen." % weg.days)
+    elif weg >= timedelta(hours=LANGWEILIG_STUNDEN) and not _nacht(jetzt.hour):     # 8.0.36: Langeweile
+        satz = "Endlich bist du da! Mir war sooo langweilig. Spielen wir was?"
+    w = z["werte"]                                         # 8.0.110: lange ungepflegt -> Schnupfen (tagsüber, selten)
+    if not z.get("abenteuer") and not _nacht(jetzt.hour) and w["sauber"] < 15 and (w["energie"] < 35 or w["hunger"] < 20):
+        if krank_werden(z, jetzt, "schnupfen"):
+            satz = satz or KRANK["schnupfen"][1]
     if not z.get("abenteuer"):
         neu_e = ereignis(z, jetzt)
         satz = satz or neu_e
+        neu_w = wunsch_waehlen(einst, z, jetzt)              # 8.0.36: kleiner Wunsch als Aufgabe
+        satz = satz or neu_w
+        geschichte_heute(z, jetzt)                            # 8.0.37: die Karte zeigt sich selbst
+        satz = wochen_besuch(z, jetzt) or satz                # 8.0.111: Freundschaft, Mitbringsel, Besuchstag
     z["letzter_besuch"] = jetzt.isoformat(timespec="seconds")
     if z.get("level_neu") and not z.get("abenteuer"):    # 6.9.37: ein neues Level ist wichtiger als Gruß oder Ereignis
         satz = level_satz(z)
@@ -474,6 +888,118 @@ def besuch(einst, zustand, jetzt):
         satz = "Ein Geschenk von Mama oder Papa: %s! 🎁" % z["geschenk_neu"]
     z.pop("geschenk_neu", None)                          # einmal gesagt reicht
     return z, satz
+
+
+def wunsch_waehlen(einst, z, jetzt):
+    """8.0.36: Franzi wünscht sich ab und zu etwas aus dem Shop (ein günstiges Ding, das sie noch nicht hat, das man
+    kaufen und aufstellen kann). Höchstens ein neuer Wunsch am Tag, nach WUNSCH_TAGE ein anderer. Aus dem Datum
+    berechnet (kein Zufall). Rückgabe: Satz bei einem neuen Wunsch, sonst None."""
+    tag = jetzt.date().isoformat()
+    alt = z.get("wunsch") or {}
+    if alt.get("tag") == tag:
+        return None
+    if alt.get("item") and alt["item"] not in z["besitz"]:
+        try:
+            if (jetzt.date() - datetime.fromisoformat(alt["seit"]).date()).days < WUNSCH_TAGE:
+                return None
+        except (KeyError, TypeError, ValueError):
+            pass
+    moeglich = sorted((grundpreis(einst, k[0]), i, k) for i, k in enumerate(KATALOG)
+                      if k[1] in ("spielzeug", "moebel", "kleidung") and k[0] not in z["besitz"] and k[0] not in NUR_LEVEL
+                      and k[0] not in einst.get("aus", []) and not raum_fehlt(z, k[0]) and k[0] != alt.get("item"))
+    if not moeglich:
+        z["wunsch"] = {"tag": tag}
+        return None
+    auswahl = moeglich[:WUNSCH_AUSWAHL]
+    k = auswahl[(jetzt.toordinal() * 31 + len(z["besitz"])) % len(auswahl)][2]
+    z["wunsch"] = {"tag": tag, "seit": tag, "item": k[0]}
+    return "Weißt du, was ich mir wünsche? %s %s! Vielleicht im Shop … 💭" % (k[2], k[3])
+
+
+# 8.0.37: kleine Geschichten - jeden Tag eine Frage mit zwei Antworten (OK / ZURÜCK). Beide Wege sind gut, nur anders.
+# (Frage, Antwort OK, Antwort ZURÜCK, Folge OK, Folge ZURÜCK, Wirkung OK, Wirkung ZURÜCK)
+GESCHICHTEN = [
+    ("Vor dem Fenster sitzt ein kleiner Vogel und piepst. Sollen wir ihm Krümel hinlegen?", "Krümel hinlegen", "Nur zuschauen",
+     "Wir haben dem Vogel Krümel hingelegt – er hat ganz fröhlich gepickt!", "Wir haben dem Vogel zugeschaut, bis er weggeflogen ist. Wie schön er singt!",
+     {"glueck": 8}, {"ruhe": 8}),
+    ("Ich hab eine Kiste mit alten Bauklötzen gefunden. Bauen wir einen Turm oder eine Brücke?", "Einen Turm", "Eine Brücke",
+     "Unser Turm war fast so hoch wie ich! Dann ist er umgefallen – rumms!", "Über unsere Brücke ist ein Spielzeugauto gefahren. Toll gebaut!",
+     {"glueck": 10, "energie": -4}, {"glueck": 6, "ruhe": 4}),
+    ("Draußen regnet es ein bisschen. Springen wir in Pfützen oder kuscheln wir drinnen?", "In Pfützen springen", "Drinnen kuscheln",
+     "Platsch! Wir sind in jede Pfütze gesprungen. Jetzt bin ich nass, aber glücklich!", "Wir haben uns eingekuschelt und dem Regen zugehört.",
+     {"glueck": 10, "sauber": -12}, {"ruhe": 10}),
+    ("Ich möchte heute etwas Neues lernen. Zählen wir die Sterne oder lernen wir ein Lied?", "Sterne zählen", "Ein Lied lernen",
+     "Wir haben bis 20 gezählt – und dann noch eine Sternschnuppe gesehen!", "La-la-la! Ich kann das Lied schon fast auswendig.",
+     {"glueck": 5}, {"glueck": 7}),
+    ("Ich hab Hunger auf etwas Leckeres. Ein Apfel oder ein Butterbrot?", "Ein Apfel", "Ein Butterbrot",
+     "Knack! Der Apfel war saftig und süß.", "Mmmh, ein Butterbrot macht richtig satt.",
+     {"hunger": 10}, {"hunger": 14}),
+    ("Wollen wir heute ein Bild malen oder einen Tanz erfinden?", "Ein Bild malen", "Einen Tanz erfinden",
+     "Ich hab uns beide gemalt – mit ganz viel Gelb!", "Unser Tanz heißt „Wackel-Hüpf“. Den tanze ich jetzt jeden Tag!",
+     {"glueck": 6, "ruhe": 4}, {"glueck": 10, "energie": -5}),
+    ("Eine Schnecke kriecht über den Weg. Tragen wir sie vorsichtig ins Gras?", "Ins Gras tragen", "Ihr Platz machen",
+     "Wir haben die Schnecke ganz vorsichtig ins Gras gesetzt. Sie hat uns zugewinkt – glaube ich!", "Wir haben gewartet, bis die Schnecke drüben war. Das hat gedauert!",
+     {"glueck": 8}, {"ruhe": 8}),
+    ("Mein Zimmer ist ein bisschen unordentlich. Räumen wir zusammen auf?", "Zusammen aufräumen", "Lieber später",
+     "Fertig! Mit dir macht sogar Aufräumen Spaß.", "Okay, später. Aber dann helfe ich dir auch mal!",
+     {"ruhe": 10, "energie": -4}, {"glueck": 3}),
+]
+GESICHT_FOLGE = ("jubel", "froh")
+
+
+def geschichte_heute(z, jetzt):
+    """8.0.37: höchstens eine Geschichte am Tag (tagsüber, aus dem Datum berechnet). Rückgabe: neu gewählt?"""
+    tag = jetzt.date().isoformat()
+    if (z.get("geschichte") or {}).get("tag") == tag or _nacht(jetzt.hour):
+        return False
+    z["geschichte"] = {"tag": tag, "nr": (jetzt.toordinal() * 13) % len(GESCHICHTEN)}
+    return True
+
+
+def geschichte_info(z, jetzt):
+    g = z.get("geschichte") or {}
+    if g.get("tag") != jetzt.date().isoformat() or "antwort" in g or z.get("abenteuer") or not 0 <= g.get("nr", -1) < len(GESCHICHTEN):
+        return None
+    frage, ja, nein = GESCHICHTEN[g["nr"]][:3]
+    return {"text": frage, "ja": ja, "nein": nein}
+
+
+def geschichte_antworten(zustand, jetzt, ja):
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    if not geschichte_info(z, jetzt):
+        raise ValueError("Heute gibt es keine Geschichte mehr – morgen wieder!")
+    g = z["geschichte"]
+    eintrag = GESCHICHTEN[g["nr"]]
+    folge, wirkung = (eintrag[3], eintrag[5]) if ja else (eintrag[4], eintrag[6])
+    for w, v in wirkung.items():
+        z["werte"][w] = max(0.0, min(100.0, z["werte"][w] + v))
+    z["naehe"] = min(100, z["naehe"] + 1)
+    g["antwort"] = bool(ja)
+    notiere(z, jetzt, "geschichte", folge)
+    _reaktion(z, folge, GESICHT_FOLGE[0 if ja else 1])
+    return z
+
+
+def wunsch_erfuellt(z, jetzt, item, name):
+    """Gekauft oder geschenkt - war es Franzis Wunsch, freut sie sich riesig (Glück, Nähe, Tagebuch, 10 min stolz)."""
+    if (z.get("wunsch") or {}).get("item") != item:
+        return False
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 20)
+    z["naehe"] = min(100, z["naehe"] + 3)
+    z["zuege"]["neugierig"] += 1                              # Neugier wächst mit Entdecken
+    z["wunsch_dank_bis"] = (jetzt + timedelta(minutes=10)).isoformat(timespec="seconds")
+    z["wunsch"] = {"tag": jetzt.date().isoformat(), "erfuellt": item}
+    notiere(z, jetzt, "wunsch", "Mein Wunsch ist wahr geworden: %s! 💛" % name)
+    return True
+
+
+def wunsch_info(z):
+    """Offener Wunsch fürs Zimmer/den Shop: {"id", "name", "symbol"} oder None."""
+    item = (z.get("wunsch") or {}).get("item")
+    if not item or item in z["besitz"]:
+        return None
+    k = next((k for k in KATALOG if k[0] == item), None)
+    return {"id": k[0], "name": k[2], "symbol": k[3]} if k else None
 
 
 RAUM_BONUS = {("raum-kueche", "fuettern"): ("hunger", 15), ("raum-bad", "waschen"): ("sauber", 20),
@@ -518,7 +1044,7 @@ def _genug(z, jetzt, aktion):
         _reaktion(z, "Puh, jetzt reicht's aber! Lass mich kurz in Ruhe, ja?", "genervt")
         return True
     w = z["werte"]
-    unnoetig = (WERT_VON.get(aktion) and w[WERT_VON[aktion]] >= VOLL) or all(w[x] >= VOLL for x in WERTE)
+    unnoetig = (WERT_VON.get(aktion) and w[WERT_VON[aktion]] >= VOLL) or all(w[x] >= VOLL for x in WERTE[:4])   # 8.0.27: Ruhe zählt hier nicht
     if unnoetig:
         z["unnoetig"] = [t for t in (z.get("unnoetig") or []) if (jetzt - datetime.fromisoformat(t)).total_seconds() < UNNOETIG_FENSTER_S] + [jetzt_s]
         if len(z["unnoetig"]) >= UNNOETIG_GENERVT:
@@ -556,12 +1082,134 @@ def pflegen(einst, zustand, jetzt, aktion):
     im_raum = (z.get("zimmer") or {}).get(z["raum"]) or {}
     if wert and any(x in im_raum for x in dinge):           # 6.9.60: passender Gegenstand steht im Raum
         plus[WERTE.index(wert)] += extra
+    z["werte"]["ruhe"] = max(0.0, min(100.0, z["werte"].get("ruhe", 80.0) + AKTION_RUHE.get(aktion, 0)))   # 8.0.27
     for w, p in zip(WERTE, plus[:4]):
         z["werte"][w] = max(0.0, min(100.0, z["werte"][w] + p))
     z["naehe"] = min(100, z["naehe"] + plus[4])
     if plus[5]:
         z["zuege"][plus[5]] += 1
+    if aktion == "streicheln":
+        zaehlen(z, jetzt, "streicheln")                      # 8.0.111: Wochen-Bitte
     z["letzter_besuch"] = jetzt.isoformat(timespec="seconds")
+    return z
+
+
+# 8.0.109: Vorlieben - jede Franzi mag ein Essen besonders, eins gar nicht, eine Farbe; das Lieblingsspiel entsteht aus dem,
+# was das Kind am meisten mit ihr spielt. Sie verrät es nach und nach (Steckbrief im Tagebuch).
+ESSEN_NAMEN = {"banane": ("🍌", "Bananen"), "apfel": ("🍎", "Äpfel"), "karotte": ("🥕", "Karotten"), "birne": ("🍐", "Birnen"),
+               "brokkoli": ("🥦", "Brokkoli"), "trauben": ("🍇", "Trauben"), "erdbeere": ("🍓", "Erdbeeren")}
+FARB_NAMEN = {"rot": "Rot", "blau": "Blau", "gruen": "Grün", "gelb": "Gelb", "lila": "Lila", "orange": "Orange", "rosa": "Rosa"}
+VERRATEN_TAG = {"essen": 1, "nicht": 3, "farbe": 6}           # ab so vielen Tagen weiß das Kind es
+LIEBLINGSSPIEL_AB = 5                                        # so oft insgesamt gespielt, dann gibt es ein Lieblingsspiel
+
+
+def vorlieben(z, jetzt):
+    """Vorlieben einmal festlegen (aus dem Startdatum - gleich bleibend) und zurückgeben {essen, nicht, farbe, spiel, bekannt}."""
+    v = z.get("vorlieben")
+    if not isinstance(v, dict) or v.get("essen") not in ESSEN_NAMEN or v.get("nicht") not in ESSEN_NAMEN or v.get("farbe") not in FARB_NAMEN:
+        import random
+        r = random.Random(str(z.get("start", "")) + "franzi")
+        essen = sorted(ESSEN_NAMEN)
+        lieb = r.choice(essen)
+        v = {"essen": lieb, "nicht": r.choice([e for e in essen if e != lieb]), "farbe": r.choice(sorted(FARB_NAMEN))}
+        z["vorlieben"] = v
+    spiele = {k: n for k, n in (z.get("spiele") or {}).items() if isinstance(n, int)}
+    spiel = max(sorted(spiele), key=lambda k: spiele[k]) if sum(spiele.values()) >= LIEBLINGSSPIEL_AB else None
+    try:
+        tage = (jetzt.date() - datetime.fromisoformat(z["start"]).date()).days
+    except (KeyError, TypeError, ValueError):
+        tage = 0
+    bekannt = [k for k, t in VERRATEN_TAG.items() if tage >= t or (k == "essen" and v.get("essen_verraten"))]
+    return dict(v, spiel=spiel, bekannt=bekannt + (["spiel"] if spiel else []))
+
+
+def steckbrief(z, jetzt):
+    """Für das Tagebuch: was das Kind schon über Franzi weiß (Unbekanntes als None)."""
+    v = vorlieben(z, jetzt)
+    name = lambda k: next((x[2] for x in KATALOG if x[0] == k), None)        # noqa: E731
+    return {"essen": ESSEN_NAMEN[v["essen"]] if "essen" in v["bekannt"] else None,
+            "nicht": ESSEN_NAMEN[v["nicht"]] if "nicht" in v["bekannt"] else None,
+            "farbe": FARB_NAMEN[v["farbe"]] if "farbe" in v["bekannt"] else None,
+            "spiel": name(v["spiel"]) if v["spiel"] else None}
+
+
+def gefuettert(einst, zustand, jetzt, gesund=0, ungesund=0, falsch=0, lieblings=0, igitt=0):
+    """8.0.7: Füttern als Minispiel - Gesundes macht satt (ein wenig je Stück), Süßes/Fettiges und Nicht-Essbares
+    machen ein Bauchgrummeln (Satt sinkt deutlich). Werte begrenzt, damit es wie normales Füttern bleibt."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    zahlen = [max(0, min(99, int(x))) if isinstance(x, int) and not isinstance(x, bool) else 0 for x in (gesund, ungesund, falsch)]
+    gesund, ungesund, falsch = zahlen
+    lieblings, igitt = [max(0, min(gesund, int(x))) if isinstance(x, int) and not isinstance(x, bool) else 0 for x in (lieblings, igitt)]
+    plus = max(-30, min(45, gesund * 4 - ungesund * 6 - falsch * 9 + lieblings * 2 - igitt * 3))
+    w = z["werte"]
+    w["hunger"] = max(0.0, min(100.0, w["hunger"] + plus))
+    w["glueck"] = max(0.0, min(100.0, w["glueck"] + min(10, gesund) - falsch * 2 + min(8, lieblings * 2) - igitt))
+    w["energie"] = max(0.0, w["energie"] - 3)
+    z["naehe"] = min(100, z["naehe"] + 1)
+    z["letzter_besuch"] = jetzt.isoformat(timespec="seconds")
+    z["reaktion"] = {"text": "Mmmh, so gesund und lecker! 😋" if plus >= 15 else "Hmm, mein Bauch grummelt ein bisschen …" if plus < 0
+                     else "Danke fürs Füttern!", "gesicht": "jubel" if plus >= 15 else "grummelig" if plus < 0 else "froh"}
+    if gesund >= 5 and ungesund + falsch <= 1:
+        zaehlen(z, jetzt, "gesund")                          # 8.0.111: Wochen-Bitte
+    if ungesund + falsch >= 5 and krank_werden(z, jetzt, "bauchweh"):     # 8.0.110
+        z["reaktion"] = {"text": KRANK["bauchweh"][1], "gesicht": "muede"}
+        return z
+    v = vorlieben(z, jetzt)
+    if lieblings >= 2 and plus >= 0:                         # 8.0.109
+        z["reaktion"] = {"text": "%s! Mein Lieblingsessen! 🥰" % ESSEN_NAMEN[v["essen"]][1], "gesicht": "verliebt"}
+        if "essen" not in v["bekannt"] and not z["vorlieben"].get("essen_verraten"):
+            z["vorlieben"]["essen_verraten"] = True
+            notiere(z, jetzt, "vorliebe", "Franzi hat verraten: Ihr Lieblingsessen sind %s." % ESSEN_NAMEN[v["essen"]][1])
+    elif igitt >= 2:
+        z["reaktion"] = {"text": "Bäh, %s mag ich gar nicht … 😖" % ESSEN_NAMEN[v["nicht"]][1], "gesicht": "grummelig"}
+    return z
+
+
+def gewaschen(einst, zustand, jetzt, anteil=0):
+    """8.0.15: Waschen als Minispiel - anteil = wie viel Prozent vom Schmutz weggeschrubbt wurde (0..100).
+    Im Bad und mit Badeente wirkt es (wie beim normalen Waschen) stärker."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    anteil = max(0, min(100, int(anteil))) if isinstance(anteil, int) and not isinstance(anteil, bool) else 0
+    plus = 8 + anteil * 0.37                                   # alles sauber = +45 wie bisher
+    if z["raum"] == "raum-bad":
+        plus += RAUM_BONUS[("raum-bad", "waschen")][1] * anteil / 100
+    if any(x in ((z.get("zimmer") or {}).get(z["raum"]) or {}) for x in DING_BONUS["waschen"][0]):
+        plus += DING_BONUS["waschen"][2]
+    w = z["werte"]
+    w["sauber"] = max(0.0, min(100.0, w["sauber"] + plus))
+    w["glueck"] = min(100.0, w["glueck"] + 2 + anteil // 25)
+    w["energie"] = max(0.0, w["energie"] - 3)
+    z["naehe"] = min(100, z["naehe"] + 1)
+    if anteil >= 50:
+        z["zuege"]["stolz"] += 1
+    z["letzter_besuch"] = jetzt.isoformat(timespec="seconds")
+    z["reaktion"] = {"text": "Blitzblank! Ich glänze ja richtig! ✨" if anteil >= 90 else "Plitsch, platsch – schon viel sauberer!" if anteil >= 40
+                     else "Ein bisschen Schmutz ist noch dran …", "gesicht": "jubel" if anteil >= 90 else "froh" if anteil >= 40 else "staunen"}
+    return z
+
+
+def zaehne_geputzt(zustand, jetzt, anteil=0):
+    """8.0.53: Zähneputzen-Minispiel - je gründlicher, desto sauberer und froher. Zweimal in 3 Stunden: „schon blitzblank“."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    anteil = max(0, min(100, int(anteil) if isinstance(anteil, (int, float)) and not isinstance(anteil, bool) else 0))
+    if _bis(z, "zaehne_bis", jetzt):
+        _reaktion(z, "Meine Zähne sind schon blitzblank! 😁", "frech")
+        return z
+    z["werte"]["sauber"] = min(100.0, z["werte"]["sauber"] + anteil * 0.15)
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + (6 if anteil >= 50 else 2))
+    z["zaehne_bis"] = (jetzt + timedelta(hours=3)).isoformat(timespec="seconds")
+    if anteil >= 50:
+        zaehlen(z, jetzt, "zaehne")                          # 8.0.111
+    if anteil >= 80:
+        _reaktion(z, "Blitzblank! Fühl mal, wie glatt die sind! ✨", "jubel")
+    elif anteil >= 40:
+        _reaktion(z, "Schon besser – morgen putzen wir noch gründlicher!", "froh")
+    else:
+        _reaktion(z, "Ein bisschen geputzt ist besser als gar nicht.", "froh")
+    tag = jetzt.date().isoformat()
+    if z.get("zaehne_tag") != tag:
+        z["zaehne_tag"] = tag
+        notiere(z, jetzt, "zaehne", "Zähne geputzt (%d %%)." % anteil)
     return z
 
 
@@ -570,21 +1218,33 @@ def gespielt(zustand, jetzt, spiel, punkte=0):
     z = altern(_vollstaendig(zustand, jetzt), jetzt)
     if spiel not in SPIEL_ZUG or (spiel not in z["besitz"] and not any(x in z["besitz"] for x in SPIEL_DURCH.get(spiel, ()))):
         raise ValueError("Dieses Spiel gibt es bei Franzi (noch) nicht.")
-    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 12)
+    lieblingsspiel = vorlieben(z, jetzt)["spiel"] == spiel        # 8.0.109: beim Lieblingsspiel freut sie sich mehr
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + (18 if lieblingsspiel else 12))
     z["werte"]["energie"] = max(0.0, z["werte"]["energie"] - 10)      # 6.9.59: Spielen macht müde, hungrig und schmutzig
     z["werte"]["hunger"] = max(0.0, z["werte"]["hunger"] - 6)
     z["werte"]["sauber"] = max(0.0, z["werte"]["sauber"] - 4)
     z["naehe"] = min(100, z["naehe"] + 1)
     z["zuege"][SPIEL_ZUG[spiel]] += 1
     z["zuege"]["verspielt"] += 1
+    zaehlen(z, jetzt, "spielen")                              # 8.0.111: Wochen-Bitte
     lieb = z.setdefault("spiele", {})
     lieb[spiel] = lieb.get(spiel, 0) + 1
     if lieb[spiel] == 1:
         notiere(z, jetzt, "spiel", "Zum ersten Mal %s gespielt." % next((k[2] for k in KATALOG if k[0] == spiel),
                                                                         {"spiel-bass": "Gitarre"}.get(spiel, "ein Spiel")))
     rekord = z.setdefault("rekorde", {})
-    if isinstance(punkte, int) and punkte > rekord.get(spiel, 0):
+    alt = rekord.get(spiel, 0)
+    if isinstance(punkte, int) and punkte > alt:
         rekord[spiel] = punkte
+        if alt > 0:                                          # 8.0.37: neuer Rekord - Franzi ist stolz (und schreibt es auf)
+            name = next((k[2] for k in KATALOG if k[0] == spiel), "dem Spiel")
+            notiere(z, jetzt, "rekord", "Neuer Rekord bei %s: %d Punkte! 🏆" % (name, punkte))
+            _reaktion(z, "Neuer Rekord: %d Punkte! Ich bin so stolz auf dich! 🏆" % punkte, "jubel")
+            z["zuege"]["stolz"] += 1
+    elif isinstance(punkte, int) and alt >= 10 and punkte * 2 < alt:   # deutlich drunter: trösten
+        _reaktion(z, "Nicht schlimm – beim nächsten Mal klappt's bestimmt besser! 💛", "verliebt")
+    elif lieblingsspiel and not z.get("reaktion"):
+        _reaktion(z, "Juhu, mein Lieblingsspiel! Nochmal? 🥰", "verliebt")
     return z
 
 
@@ -614,14 +1274,12 @@ PLATZ_LAGE = {"hinten-links": (16, 17), "hinten-rechts": (84, 17), "vorne-links"
               "wand-links": (38, 55), "wand-rechts": (86, 70), "fenster": (22, 45)}
 LAGE_X, LAGE_Y = (3, 97), (0, 80)
 # 6.9.55: Gegenstände, die nur in bestimmte Räume passen (sonst überall)
-NUR_IN = {"moebel-mikrofon": ("raum-probe",), "spielzeug-keyboard": ("raum-probe",), "moebel-verstaerker": ("raum-probe",),
-          "moebel-discokugel": ("raum-probe",), "moebel-gartenzwerg": ("raum-garten",), "spielzeug-planschbecken": ("raum-garten",),
-          "moebel-blumenbeet": ("raum-garten",), "spielzeug-sandkasten": ("raum-garten",), "moebel-sessel": ("raum-hell",),
-          "moebel-stehlampe": ("raum-hell",), "moebel-teppich": ("raum-hell", "raum-zimmer"), "moebel-spielkiste": ("raum-zimmer",),
-          "moebel-nachttisch": ("raum-zimmer",), "moebel-esstisch": ("raum-kueche",), "moebel-obstkorb": ("raum-kueche",),
-          "spielzeug-kuchen": ("raum-kueche",), "spielzeug-schaukelpferd": ("raum-spiel", "raum-zimmer"),
-          "spielzeug-zelt": ("raum-spiel",), "spielzeug-rutsche": ("raum-spiel", "raum-garten"),
-          "moebel-hochbeet": ("raum-garten",)}
+# 8.0.1: Nur reine Deko bleibt in ihrem Raum. Gegenstände mit Zusatzfunktion (Mikrofon, Keyboard, Verstärker, Discokugel,
+# Spielkiste, Nachttisch, Obstkorb, Esstisch, Kuchen, Rutsche, Sandkasten …) dürfen in jeden Raum.
+NUR_IN = {"moebel-backofen": ("raum-kueche",), "moebel-gartenzwerg": ("raum-garten",), "spielzeug-planschbecken": ("raum-garten",), "moebel-blumenbeet": ("raum-garten",),
+          "moebel-hochbeet": ("raum-garten",), "moebel-sessel": ("raum-hell",), "moebel-stehlampe": ("raum-hell",),
+          "moebel-teppich": ("raum-hell", "raum-zimmer"), "spielzeug-schaukelpferd": ("raum-spiel", "raum-zimmer"),
+          "spielzeug-zelt": ("raum-spiel",)}
 ALTE_PLAETZE = {"links": "hinten-links", "rechts": "hinten-rechts", "mitte": "vorne-links", "wand": "wand-rechts", "fenster": "fenster"}
 
 
@@ -648,6 +1306,13 @@ def wegraeumen(zustand, jetzt, item):
     return z
 
 
+def zimmer_aufraeumen(zustand, jetzt):
+    """8.0.94: alles im aktuellen Raum zurück in den Schrank (bleibt im Besitz)."""
+    z = _vollstaendig(zustand, jetzt)
+    z["zimmer"][z["raum"]] = {}
+    return z
+
+
 # ------------------------------------------------------------------ Shop
 def _woche(jetzt):
     j, w, _ = jetzt.isocalendar()
@@ -663,13 +1328,111 @@ def kaufen(einst, zustand, sterne, jetzt, item):
         raise ValueError("Das hast du schon.")
     if item in NUR_LEVEL:
         raise ValueError("Das gibt es nicht zu kaufen – Franzi bekommt es mit Level %d." % NUR_LEVEL[item])
-    p = preis(einst, item)
+    if item in einst.get("aus", []):
+        raise ValueError("Das gibt es gerade nicht im Shop.")
+    fehlt = raum_fehlt(z, item)
+    if fehlt:                                            # 8.0.4: nichts kaufen, was man noch nicht aufstellen kann
+        raise ValueError("Dafür brauchst du zuerst %s." % fehlt)
+    p = preis(einst, item, z, jetzt)
     if sterne < p:
         raise ValueError("Dafür brauchst du %d Sterne – du hast %d." % (p, sterne))
     z["besitz"].append(item)
+    z["gekauft_am"][item] = jetzt.date().isoformat()        # 8.0.4: z. B. Hochbeet wächst ab hier (8.0.16: eigenes Feld)
     name = next(k[2] for k in KATALOG if k[0] == item)
     notiere(z, jetzt, "neu", "Neu: %s!" % name)
+    wunsch_erfuellt(z, jetzt, item, name)
     return z, p
+
+
+WERT_TEXT = {"ruhe": ("beruhigt Franzi", "macht etwas unruhig"), "glueck": ("macht Franzi fröhlich", "macht etwas traurig"),
+             "energie": ("gibt Kraft", "macht müde"), "hunger": ("macht ein bisschen satt", "macht hungrig"),
+             "sauber": ("hält sauber", "macht schmutzig")}
+PFLEGE_TEXT = {"fuettern": "Füttern", "streicheln": "Streicheln", "schlafen": "Schlafen", "waschen": "Waschen", "ball": "Ballspielen"}
+RAUM_NAMEN_KURZ = {"raum-garten": "Garten", "raum-hell": "Sonnenzimmer", "raum-zimmer": "Kinderzimmer", "raum-spiel": "Spielzimmer",
+                   "raum-kueche": "Küche", "raum-bad": "Bad", "raum-probe": "Proberaum"}
+
+
+def ding_info(item):
+    """8.0.44: Was ein Ding Besonderes kann (für den Info-Knopf im Shop) - leer, wenn nichts."""
+    teile = []
+    for w, v in DING_WIRKUNG.get(item, {}).items():
+        teile.append(WERT_TEXT[w][0 if v > 0 else 1])
+    pflege = [PFLEGE_TEXT[a] for a, (dinge, _, _) in DING_BONUS.items() if item in dinge]
+    if pflege:
+        teile.append("hilft beim " + " und ".join(pflege))
+    spiele = [next(k[2] for k in KATALOG if k[0] == sp) if any(k[0] == sp for k in KATALOG) else "Instrumente spielen" for sp, d in SPIEL_DURCH.items() if item in d]
+    if spiele:
+        teile.append("schaltet „%s“ frei" % "“, „".join(spiele))
+    if item in NUR_IN:
+        teile.append("nur für: " + ", ".join(RAUM_NAMEN_KURZ.get(r, r) for r in NUR_IN[item]))
+    return " · ".join(dict.fromkeys(teile))
+
+
+def raum_fehlt(z, item):
+    """8.0.4: Name des Raums, der für `item` noch fehlt (Gartenzwerg ohne Garten) - sonst None."""
+    raeume = NUR_IN.get(item)
+    if not raeume or any(r in z["besitz"] for r in raeume):
+        return None
+    namen = {k[0]: k[2] for k in KATALOG}
+    return " oder ".join("den Raum „%s“" % namen.get(r, r) for r in raeume)
+
+
+# 8.0.4: Gegenstände, die mit den Tagen wachsen (Bild-Stufen 1..n, ab dem Kauf/Geschenk je Tag eine Stufe)
+WACHSEN = {"moebel-hochbeet": 4}
+
+
+def wachstum(z, jetzt):
+    aus = {}
+    for item, stufen in WACHSEN.items():
+        if item in z.get("besitz", []):
+            try:
+                ab = datetime.fromisoformat((z.get("gekauft_am") or {}).get(item) or jetzt.date().isoformat()).date()
+            except ValueError:
+                ab = jetzt.date()
+            aus[item] = max(1, min(stufen, 1 + (jetzt.date() - ab).days))
+    return aus
+
+
+# 8.0.94: EIN Aussehen - aus „angezogen“ wird {farbe, hut, brille, extra, groesse}; alle Franzis am Fernseher (Startseite,
+# Schoner, Mein Tag, Weckbild, Musik/Filme) zeichnen damit. Gleiche Zuordnung wie FRANZI_KLEIDUNG in gemeinsam.js.
+AUSSEHEN = {"kleid-krone": ("hut", "krone"), "kleid-zauberhut": ("hut", "zylinder"), "kleid-muetze": ("hut", "muetze"),
+            "kleid-brille": ("brille", "sonne"), "kleid-rundbrille": ("brille", "rund"), "kleid-taucher": ("brille", "taucher"),
+            "kleid-schleife": ("extra", "schleife"), "kleid-schal": ("extra", "schal"), "kleid-stern": ("extra", "stern"),
+            "kleid-blume": ("extra", "blume"), "kleid-blau": ("farbe", "blau"), "kleid-gruen": ("farbe", "gruen"),
+            "kleid-lila": ("farbe", "lila"), "kleid-gold": ("farbe", "gold"),
+            "franzi-wachsen-1": ("groesse", "1"), "franzi-wachsen-2": ("groesse", "2")}
+
+
+def aussehen(z):
+    s = {}
+    for item in (z or {}).get("angezogen") or []:
+        if item in AUSSEHEN and item in ((z or {}).get("besitz") or []):
+            teil, wert = AUSSEHEN[item]
+            s[teil] = wert
+    return s
+
+
+def aufraeumen_migration(z):
+    """8.0.94: Altlasten ordnen (idempotent). Nur Besitz darf angezogen sein oder im Zimmer stehen, je Platz ein Stück.
+    Rückgabe: Liste der Änderungen (für das Protokoll)."""
+    if not z:
+        return []
+    besitz = set(z.get("besitz") or [])
+    aenderungen, platz, neu_an = [], {}, []
+    for item in reversed(list(z.get("angezogen") or [])):        # das zuletzt Angezogene gewinnt
+        teil = KLEIDUNG_TEIL.get(item)
+        if item not in besitz or teil is None or teil in platz:
+            aenderungen.append("ausgezogen: " + item)
+            continue
+        platz[teil] = item
+        neu_an.insert(0, item)
+    if "angezogen" in z:
+        z["angezogen"] = neu_an
+    for raum, dinge in (z.get("zimmer") or {}).items():
+        for item in [i for i in dinge if i not in besitz]:
+            dinge.pop(item, None)
+            aenderungen.append("weggeräumt (%s): %s" % (raum, item))
+    return aenderungen
 
 
 def level_belohnen(zustand, jetzt, level, sammeltage=None):
@@ -699,6 +1462,19 @@ def level_satz(z):
     return "Level %d! Neu für uns: %s! 🎉" % (ln["level"], liste)
 
 
+def truhen_geschenk(einst, zustand, jetzt):
+    """8.0.84: Überraschung aus der Schatztruhe - zuerst Franzis aktueller Wunsch, sonst das günstigste Spielzeug, Möbel- oder
+    Kleidungsstück, das sie noch nicht hat (nichts nur per Level, nichts Ausgeblendetes, nichts ohne passenden Raum). None = nichts mehr da."""
+    z = _vollstaendig(zustand, jetzt)
+    wunsch = (z.get("wunsch") or {}).get("item")
+    if wunsch and wunsch in KATALOG_IDS and wunsch not in z["besitz"]:
+        return wunsch
+    moeglich = sorted((grundpreis(einst, k[0]), i, k[0]) for i, k in enumerate(KATALOG)
+                      if k[1] in ("spielzeug", "moebel", "kleidung") and k[0] not in z["besitz"] and k[0] not in NUR_LEVEL
+                      and k[0] not in einst.get("aus", []) and not raum_fehlt(z, k[0]))
+    return moeglich[0][2] if moeglich else None
+
+
 def schenken(zustand, jetzt, item, von="Mama oder Papa"):
     """6.9.11: Geschenk der Eltern - kostet keine Sterne, landet mit Tagebuch-Eintrag bei Franzi."""
     z = _vollstaendig(zustand, jetzt)
@@ -707,9 +1483,11 @@ def schenken(zustand, jetzt, item, von="Mama oder Papa"):
     if item in z["besitz"]:
         raise ValueError("Das hat Franzi schon.")
     z["besitz"].append(item)
+    z["gekauft_am"][item] = jetzt.date().isoformat()
     name = next(k[2] for k in KATALOG if k[0] == item)
     notiere(z, jetzt, "geschenk", "Geschenk von %s: %s!" % (von, name))
     z["geschenk_neu"] = name
+    wunsch_erfuellt(z, jetzt, item, name)                     # 8.0.36
     return z, name
 
 
@@ -723,7 +1501,7 @@ def angebot_einloesen(einst, zustand, sterne, jetzt, nr, sperrzeit_jetzt=False):
         raise ValueError("Das gibt es nur am Wochenende.")
     woche = _woche(jetzt)
     gekauft = z["gekauft"].setdefault(woche, {})
-    for alt in sorted(z["gekauft"])[:-4]:
+    for alt in sorted(k for k in z["gekauft"] if isinstance(z["gekauft"][k], dict) and k != woche)[:-3]:
         del z["gekauft"][alt]
     schon = gekauft.get(str(nr), 0)
     if a.get("pro_woche", 1) and schon >= a.get("pro_woche", 1):
@@ -764,27 +1542,73 @@ def erinnerung(z, jetzt):
     return saetze[jetzt.hour % len(saetze)] if saetze else None
 
 
+def schlaeft(z, jetzt):
+    """8.0.108: Franzi schläft sichtbar - nachts (bis sie geweckt wurde) oder kurz nach dem Schlafenlegen."""
+    if z.get("abenteuer") or _bis(z, "grummelig_bis", jetzt):
+        return False
+    try:
+        seit = z.get("schlaeft_seit") and datetime.fromisoformat(z["schlaeft_seit"])
+    except (TypeError, ValueError):
+        seit = None
+    return _nacht(jetzt.hour) or bool(seit and jetzt - seit < timedelta(minutes=SCHLAF_NACH_MIN))
+
+
+def zeichen(z, jetzt):
+    """8.0.108: was man Franzi ansieht (statt nur Balken) - Bauch knurrt, Flecken, Augenringe, Herzchen, Zappeln."""
+    w = z["werte"]
+    aus = []
+    if w["hunger"] < 35:
+        aus.append("hunger")
+    if w["sauber"] < 35:
+        aus.append("schmutz")
+    if w["energie"] < 30:
+        aus.append("muede")
+    if w.get("ruhe", 100) < 30:
+        aus.append("unruhig")
+    if w["glueck"] >= 85 and not aus:
+        aus.append("herzen")
+    return aus
+
+
+SCHLAF_SAETZE = ("Pssst … Franzi schläft. 💤", "Chrrr … pfffff … 💤", "Sie träumt gerade von Sternen … 💤")
+
+
 def fuer_tv(einst, z, jetzt, sterne, satz=None, wetter=None, warm=False, sammeltage=0, reaktion=None, musik=False):
     w = {k: round(v) for k, v in z["werte"].items()}
     s = stimmung(z, jetzt)
     if not satz and z.get("geschenk_neu"):
         satz = "Ein Geschenk von Mama oder Papa: %s! 🎁" % z["geschenk_neu"]
+    if not satz and _bis(z, "wunsch_dank_bis", jetzt):
+        satz = "Danke, danke, danke! Genau das hab ich mir gewünscht! 💛"
     if not satz and geburtstag_heute(einst, jetzt) and not z.get("abenteuer"):
         satz = "Alles Gute zum Geburtstag! 🎂 Heute feiern wir!"
     if not satz and s == "froehlich" and jetzt.minute % 3 == 0:
         satz = erinnerung(z, jetzt)
+    if not satz and s in ("froehlich", "anhaenglich", "kuschelig") and jetzt.minute % 4 == 1:
+        satz = geheimnis(z, jetzt)                           # 8.0.111: Seelenverwandte erzählen Geheimnisse
     if not satz and s == "froehlich":
         satz = WETTER_SATZ["warm_pi"] if warm else WETTER_SATZ.get(wetter)
+    if s == "krank" and not satz:
+        satz = KRANK[krank(z, jetzt)][1]
+    schlaf = schlaeft(z, jetzt)
+    if schlaf and not satz:
+        satz = SCHLAF_SAETZE[jetzt.minute % len(SCHLAF_SAETZE)]
     woche = z["gekauft"].get(_woche(jetzt), {})
+    wa = woche_angebot(einst, z, jetzt)
     return {
-        "aktiv": einst["aktiv"], "werte": w, "stimmung": s, "satz": satz or SAETZE[s], "naehe": z["naehe"],
+        "aktiv": einst["aktiv"], "werte": w, "stimmung": s, "satz": satz or satz_waehlen(z, jetzt, s), "naehe": z["naehe"],
         "typ": typ(z, jetzt), "abenteuer": z.get("abenteuer"), "sterne": sterne,
         "angezogen": z["angezogen"], "raum": z["raum"], "zimmer": z["zimmer"].get(z["raum"], {}),
         "besitz": z["besitz"], "rekorde": z.get("rekorde", {}),
         "tagebuch": list(reversed(z["tagebuch"][-20:])),
-        "katalog": [{"id": k[0], "art": k[1], "name": k[2], "symbol": k[3], "preis": preis(einst, k[0]),
+        "katalog": [{"id": k[0], "art": k[1], "name": k[2], "symbol": k[3], "preis": max(1, grundpreis(einst, k[0]) // 2) if k[0] == wa else grundpreis(einst, k[0]),
                      "hat": k[0] in z["besitz"], "level": NUR_LEVEL.get(k[0]), "tage": MIN_TAGE.get(k[0]),
-                     "nur_in": list(NUR_IN.get(k[0], ()))} for k in KATALOG],
+                     "nur_in": list(NUR_IN.get(k[0], ())), "raum_fehlt": raum_fehlt(z, k[0]),
+                     "angebot": k[0] == wa or None, "statt": grundpreis(einst, k[0]) if k[0] == wa else None,
+                     "info": ding_info(k[0])}                                                          # 8.0.44
+                    for k in KATALOG if k[0] in z["besitz"] or k[0] not in einst.get("aus", [])],
+        "wachstum": wachstum(z, jetzt), "wunsch": None if z.get("abenteuer") else wunsch_info(z),   # 8.0.36
+        "geschichte": geschichte_info(z, jetzt),                                                        # 8.0.37
         "sammeltage": sammeltage, "reaktion": reaktion,
         "postkarten": list(reversed(z.get("postkarten") or [])), "kind": einst.get("_kind", ""),
         "musikbox": bool(musik and "spielzeug-musikbox" in z["besitz"]), "musik_da": bool(musik),     # 6.9.50
@@ -793,5 +1617,190 @@ def fuer_tv(einst, z, jetzt, sterne, satz=None, wetter=None, warm=False, sammelt
                       "noch": (max(0, a.get("pro_woche", 1) - woche.get(str(a["nr"]), 0)) if a.get("pro_woche", 1) else None)}
                      for a in einst["angebote"] if a.get("aktiv", True)],
         "nacht": _nacht(jetzt.hour), "wetter": wetter,
-        "ereignis": (z.get("ereignis") or {}).get("symbol") and z["ereignis"] if (z.get("ereignis") or {}).get("tag") == jetzt.date().isoformat() else None,
+        "schlaeft": schlaf, "zeichen": [] if schlaf else zeichen(z, jetzt),                                  # 8.0.108
+        "pst_heute": z.get("pst_tag") == jetzt.date().isoformat(),                                         # 8.0.122
+        "steckbrief": steckbrief(z, jetzt),                                                                 # 8.0.109
+        "krank": krank(z, jetzt),                                                                           # 8.0.110
+        "tricks": tricks_info(z, jetzt),                                                                    # 8.0.111
+        "freundschaft": freundschaft(z, jetzt), "album": album_info(z), "fest": fest(jetzt), "bitte": bitte_info(z, jetzt),
+        "advent_offen": jetzt.month == 12 and jetzt.day <= 24 and jetzt.date().isoformat() not in (z.get("advent") or []),
+        "essen_vorliebe": {k: vorlieben(z, jetzt)[k] for k in ("essen", "nicht")},
+        "ereignis": ereignis_sichtbar(z, jetzt),
     }
+
+
+# ---------------------------------------------------------------- 8.0.111: Ziele über Wochen (Block 7 B)
+# Freundschaft (aus Nähe und gemeinsamen Tagen), Sammelalbum mit Fundstücken, Feste nach Datum (Adventskalender),
+# eine kleine Bitte pro Woche mit Überraschung. Nichts davon kann verloren gehen.
+FREUNDSCHAFT = [(0, 0, "Kennenlernen", "🤝"), (25, 3, "Freunde", "💛"), (50, 14, "Beste Freunde", "💖"), (80, 35, "Seelenverwandte", "💞")]
+FREUND_SATZ = {1: "Weißt du was? Ich glaube, wir sind jetzt richtige Freunde! 💛",
+               2: "Du bist meine allerbeste Freundin! Ab jetzt bringe ich dir manchmal etwas mit. 💖",
+               3: "Wir sind Seelenverwandte! Dir erzähle ich sogar meine Geheimnisse … 💞"}
+GEHEIMNISSE = ("Psst … manchmal tue ich nur so, als ob ich schlafe, und höre dir zu. 🤫",
+               "Mein Geheimnis: Ich hab ein bisschen Angst vor Staubsaugern. 🙈",
+               "Wenn du weg bist, übe ich heimlich Tricks vor dem Spiegel. 🪞",
+               "Ich habe mal versucht, einen Regenbogen zu fangen. Hat nicht geklappt. 🌈",
+               "Ich träume oft, dass wir zusammen auf dem Mond Trampolin springen. 🌙",
+               "Pssst: Mein Lieblingsgeräusch ist dein Lachen. 💛")
+FUNDE = {"muschel": ("🐚", "Muschel"), "feder": ("🪶", "Feder"), "kleeblatt": ("🍀", "Kleeblatt"), "kastanie": ("🌰", "Kastanie"),
+         "glitzerstein": ("💎", "Glitzerstein"), "schneckenhaus": ("🐌", "Schneckenhaus"), "murmel": ("🔮", "Murmel"),
+         "blatt": ("🍁", "buntes Blatt"), "blume": ("🌼", "Blume"), "sternschnuppe": ("🌠", "Sternschnuppen-Staub"),
+         "knopf": ("🔘", "Glücksknopf"), "zapfen": ("🌲", "Tannenzapfen"),
+         # Belohnungen
+         "medaille": ("🏅", "Medaille"), "pokal": ("🏆", "Pokal"), "krone": ("👑", "Spielzeug-Krone"),
+         # Advent / Feste
+         "kugel": ("🎄", "Christbaumkugel"), "plaetzchen": ("🍪", "Plätzchen"), "glocke": ("🔔", "Glöckchen"), "kerze": ("🕯️", "Kerze"),
+         "geschenk": ("🎁", "Geschenkchen"), "schneemann": ("⛄", "Schneemann"), "stern": ("⭐", "Strohstern"),
+         "zuckerstange": ("🍬", "Zuckerstange"), "socke": ("🧦", "Nikolaus-Socke"), "engel": ("👼", "Engelchen"),
+         "osterei": ("🥚", "Osterei"), "kuerbis": ("🎃", "Kürbis"), "rakete": ("🎆", "Feuerwerk")}
+FUNDE_ALLTAG = ("muschel", "feder", "kleeblatt", "kastanie", "glitzerstein", "schneckenhaus", "murmel", "blatt", "blume",
+                "sternschnuppe", "knopf", "zapfen")
+ADVENT = ("kerze", "plaetzchen", "stern", "glocke", "zuckerstange", "socke", "kugel", "engel", "schneemann", "geschenk")
+MITBRINGSEL_TAGE = 3
+BITTEN = [("spielen", "Spiel 4-mal mit mir!", "🎮", 4), ("gesund", "Füttere mich 3-mal richtig gesund!", "🥕", 3),
+          ("trick", "Übe an 3 Tagen einen Trick mit mir!", "🎪", 3), ("zaehne", "Putz an 4 Tagen mit mir Zähne!", "🪥", 4),
+          ("besuch", "Besuch mich an 5 Tagen!", "📅", 5), ("streicheln", "Kuschel 6-mal mit mir!", "🤗", 6)]
+BITTE_BELOHNUNG = ("medaille", "pokal", "krone")
+
+
+def _tage(z, jetzt):
+    try:
+        return (jetzt.date() - datetime.fromisoformat(z["start"]).date()).days
+    except (KeyError, TypeError, ValueError):
+        return 0
+
+
+def freundschaft(z, jetzt):
+    tage, nah = _tage(z, jetzt), z.get("naehe", 0)
+    stufe = max(i for i, (n, t, _, _) in enumerate(FREUNDSCHAFT) if nah >= n and tage >= t)
+    _, _, name, symbol = FREUNDSCHAFT[stufe]
+    naechste = None
+    if stufe + 1 < len(FREUNDSCHAFT):
+        n, t, nname, nsym = FREUNDSCHAFT[stufe + 1]
+        naechste = {"name": nname, "symbol": nsym, "fehlt_naehe": max(0, n - nah), "fehlt_tage": max(0, t - tage)}
+    return {"stufe": stufe, "name": name, "symbol": symbol, "naechste": naechste}
+
+
+def fund_geben(z, jetzt, fund, woher):
+    album = z.setdefault("album", [])
+    album.append({"id": fund, "datum": jetzt.date().isoformat(), "woher": woher})
+    del album[:-200]
+    return FUNDE[fund]
+
+
+def fest(jetzt):
+    """Fest/Jahreszeit nach Datum: {id, name, symbol, deko} oder None."""
+    d, m = jetzt.day, jetzt.month
+    if m == 12 and d <= 23:
+        return {"id": "advent", "name": "Adventszeit", "symbol": "🕯️", "deko": ["🎄", "⭐", "🕯️"]}
+    if m == 12 and 24 <= d <= 26:
+        return {"id": "weihnachten", "name": "Weihnachten", "symbol": "🎄", "deko": ["🎄", "🎁", "⭐"]}
+    if (m == 12 and d == 31) or (m == 1 and d == 1):
+        return {"id": "silvester", "name": "Silvester", "symbol": "🎆", "deko": ["🎆", "🎉", "✨"]}
+    if m == 10 and d >= 25:
+        return {"id": "halloween", "name": "Halloween", "symbol": "🎃", "deko": ["🎃", "🦇", "🍬"]}
+    j = jetzt.year                                        # Ostersonntag (Gauß/Anonymer Algorithmus)
+    a, b, c = j % 19, j // 100, j % 100
+    dd, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - dd - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    mm = (a + 11 * h + 22 * l_) // 451
+    om, od = (h + l_ - 7 * mm + 114) // 31, (h + l_ - 7 * mm + 114) % 31 + 1
+    ostern = datetime(j, om, od)
+    if -3 <= (jetzt.replace(hour=0, minute=0, second=0, microsecond=0) - ostern).days <= 1:
+        return {"id": "ostern", "name": "Ostern", "symbol": "🐣", "deko": ["🐣", "🥚", "🌷"]}
+    if m in (12, 1, 2):
+        return {"id": "winter", "name": "Winter", "symbol": "❄️", "deko": ["❄️"]}
+    return None
+
+
+def advent_oeffnen(zustand, jetzt):
+    """Adventskalender: jeden Tag vom 1. bis 24. Dezember ein Türchen (einmal am Tag)."""
+    z = altern(_vollstaendig(zustand, jetzt), jetzt)
+    if not (jetzt.month == 12 and jetzt.day <= 24):
+        raise ValueError("Der Adventskalender ist nur im Dezember da.")
+    heute = jetzt.date().isoformat()
+    offen = z.setdefault("advent", [])
+    if heute in offen:
+        _reaktion(z, "Das Türchen von heute ist schon offen – morgen gibt's das nächste! 🎄", "froh")
+        return z
+    offen.append(heute)
+    del offen[:-30]
+    fund = ADVENT[(jetzt.day - 1) % len(ADVENT)] if jetzt.day < 24 else "geschenk"
+    symbol, name = fund_geben(z, jetzt, fund, "Adventskalender")
+    notiere(z, jetzt, "fund", "Türchen %d: %s %s" % (jetzt.day, name, symbol))
+    _reaktion(z, "Türchen %d ist offen: %s %s – fürs Sammelalbum!" % (jetzt.day, name, symbol), "jubel")
+    z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 5)
+    return z
+
+
+def bitte_info(z, jetzt):
+    woche = _woche(jetzt)
+    b = z.get("bitte")
+    if not isinstance(b, dict) or b.get("woche") != woche or b.get("id") not in {x[0] for x in BITTEN}:
+        nr = (jetzt.isocalendar()[1] + len(str(z.get("start", "")))) % len(BITTEN)
+        b = z["bitte"] = {"woche": woche, "id": BITTEN[nr][0], "stand": 0, "tage": [], "fertig": False}
+    _, text, symbol, noetig = next(x for x in BITTEN if x[0] == b["id"])
+    return {"id": b["id"], "text": text, "symbol": symbol, "stand": min(b["stand"], noetig), "noetig": noetig, "fertig": b["fertig"]}
+
+
+def zaehlen(z, jetzt, art):
+    """Fortschritt der Wochen-Bitte; bei „an N Tagen“-Bitten zählt jeder Tag einmal. Fertig -> Überraschung."""
+    info = bitte_info(z, jetzt)
+    b = z["bitte"]
+    if b["fertig"] or info["id"] != art:
+        return
+    if art in ("trick", "zaehne", "besuch"):
+        heute = jetzt.date().isoformat()
+        if heute in b["tage"]:
+            return
+        b["tage"].append(heute)
+    b["stand"] += 1
+    if b["stand"] >= info["noetig"]:
+        b["fertig"] = True
+        fund = BITTE_BELOHNUNG[jetzt.isocalendar()[1] % len(BITTE_BELOHNUNG)]
+        symbol, name = fund_geben(z, jetzt, fund, "Wochen-Bitte")
+        z["naehe"] = min(100, z["naehe"] + 5)
+        notiere(z, jetzt, "fund", "Wochen-Bitte erfüllt – Überraschung: %s %s" % (name, symbol))
+        _reaktion(z, "Du hast meine Bitte erfüllt! Überraschung: %s %s – für dein Sammelalbum!" % (name, symbol), "jubel")
+
+
+def album_info(z):
+    album = [x for x in (z.get("album") or []) if isinstance(x, dict) and x.get("id") in FUNDE]
+    arten = []
+    for x in album:
+        if x["id"] not in arten:
+            arten.append(x["id"])
+    return {"funde": [{"id": a, "symbol": FUNDE[a][0], "name": FUNDE[a][1], "anzahl": sum(1 for x in album if x["id"] == a)} for a in arten],
+            "verschieden": len(arten), "gesamt": len(FUNDE)}
+
+
+def wochen_besuch(z, jetzt):
+    """Beim Öffnen: Freundschafts-Stufe aufsteigen, Mitbringsel (ab Beste Freunde), Besuchstag zählen. Rückgabe: Satz oder None."""
+    satz = None
+    zaehlen(z, jetzt, "besuch")
+    f = freundschaft(z, jetzt)
+    alt = z.get("freund_stufe", 0)
+    if f["stufe"] > alt:
+        z["freund_stufe"] = f["stufe"]
+        notiere(z, jetzt, "freund", "Freundschaft: %s %s" % (f["name"], f["symbol"]))
+        satz = FREUND_SATZ.get(f["stufe"])
+    elif f["stufe"] >= 2 and not _nacht(jetzt.hour):
+        try:
+            zuletzt = datetime.fromisoformat(z["mitbringsel"])
+        except (KeyError, TypeError, ValueError):
+            zuletzt = None
+        if not zuletzt or jetzt - zuletzt >= timedelta(days=MITBRINGSEL_TAGE):
+            z["mitbringsel"] = jetzt.isoformat(timespec="seconds")
+            fund = FUNDE_ALLTAG[(jetzt.toordinal() + len(z.get("album") or [])) % len(FUNDE_ALLTAG)]
+            symbol, name = fund_geben(z, jetzt, fund, "Mitbringsel")
+            notiere(z, jetzt, "fund", "Franzi hat mir etwas mitgebracht: %s %s" % (name, symbol))
+            satz = "Schau mal, was ich gefunden habe: %s! Das ist für dein Album. %s" % (name, symbol)
+    return satz
+
+
+def geheimnis(z, jetzt):
+    return GEHEIMNISSE[jetzt.toordinal() % len(GEHEIMNISSE)] if z.get("freund_stufe", 0) >= 3 else None

@@ -26,8 +26,46 @@ class HoerbuchFehler(ValueError):
     pass
 
 
+QUELLEN_MAX = 8
+QUELLE = re.compile(r"^@(\d)$")          # 8.0.13: "@2/…" = Pfad in der zweiten Quelle
+
+
+def links(url):
+    """8.0.13: Ein Ordner-Feld darf mehrere Freigabelinks enthalten (eine Zeile je Link)."""
+    return [z.strip() for z in str(url or "").splitlines() if z.strip()]
+
+
+def teile_pfad(url, pfad):
+    """(einzelner Link, Pfad in dieser Quelle, Präfix) für einen Pfad wie "@2/Künstler/Album"."""
+    alle = links(url) or [""]
+    rel = sauberer_pfad(pfad)
+    kopf, _, rest = rel.partition("/")
+    treffer = QUELLE.match(kopf)
+    if treffer and len(alle) > 1:
+        nr = int(treffer.group(1))
+        if not 2 <= nr <= len(alle):
+            raise HoerbuchFehler("Diese Quelle gibt es nicht (mehr).")
+        return alle[nr - 1], rest, kopf
+    return alle[0], rel, ""
+
+
+def _mit(praefix, pfad):
+    return "/".join(t for t in (praefix, pfad) if t)
+
+
 def pruefe_freigabe(url):
-    """Fehlertext oder None - für die Katalogprüfung."""
+    """Fehlertext oder None - für die Katalogprüfung (8.0.13: jede Zeile ein Link)."""
+    alle = links(url)
+    if len(alle) > QUELLEN_MAX:
+        return "hat zu viele Quellen (höchstens %d)" % QUELLEN_MAX
+    for link in alle or [url]:
+        fehler = _pruefe_ein(link)
+        if fehler:
+            return fehler + (" (Zeile „%s“)" % link[:60] if len(alle) > 1 else "")
+    return None
+
+
+def _pruefe_ein(url):
     teile = urlsplit(url)
     if teile.scheme not in ("http", "https") or not teile.netloc:
         return "muss eine http(s)-Adresse sein (FileBrowser-Freigabelink)"
@@ -55,6 +93,7 @@ def sauberer_pfad(pfad):
 
 
 def _voll(url, pfad):
+    url, pfad, _ = teile_pfad(url, pfad)
     wurzel, kennung, unter = _zerlege(url)
     rel = "/".join(t for t in (unter, sauberer_pfad(pfad)) if t)
     return wurzel, kennung, quote(rel, safe="/")
@@ -78,13 +117,13 @@ def _eintraege(url, pfad, oeffne):
 
 def cover_in(url, pfad="", oeffne=urllib.request.urlopen):
     """4.0: Cover-Bild eines Ordners (cover.jpg, folder.jpg … oder das erste Bild) - Pfad oder None."""
-    pfad = sauberer_pfad(pfad)
+    url, pfad, praefix = teile_pfad(url, pfad)
     bilder = sorted((str(e.get("name", "")) for e in _eintraege(url, pfad, oeffne)
                      if not e.get("isDir") and str(e.get("name", "")).lower().endswith(BILD)), key=_natuerlich)
     if not bilder:
         return None
     bevorzugt = [b for b in bilder if b.rsplit(".", 1)[0].lower() in COVER_NAMEN]
-    return "/".join(t for t in (pfad, (bevorzugt or bilder)[0]) if t)
+    return _mit(praefix, "/".join(t for t in (pfad, (bevorzugt or bilder)[0]) if t))
 
 
 def bild_adresse(url, pfad):
@@ -96,7 +135,35 @@ def bild_adresse(url, pfad):
 
 
 def liste(url, pfad="", oeffne=urllib.request.urlopen, endungen=AUDIO):
-    """Ordner und Audiodateien unter ``pfad`` (relativ zur Freigabe)."""
+    """Ordner und Audiodateien unter ``pfad`` (relativ zur Freigabe).
+
+    8.0.13: Mehrere Links - auf oberster Ebene erscheinen die Inhalte aller Quellen zusammen
+    (Pfade der 2., 3. … Quelle beginnen mit "@2/", "@3/" …); nicht erreichbare Quellen fehlen dann nur."""
+    alle = links(url)
+    if len(alle) > 1 and not sauberer_pfad(pfad):
+        erg, fehler = None, None
+        for nr, link in enumerate(alle, 1):
+            try:
+                teil = _liste_ein(link, "", oeffne, endungen, "@%d" % nr if nr > 1 else "")
+            except HoerbuchFehler as f:
+                fehler = f
+                continue
+            if erg is None:
+                erg = teil
+            else:
+                erg["ordner"] += teil["ordner"]
+                erg["titel"] += teil["titel"]
+                erg["cover"] = erg["cover"] or teil["cover"]
+        if erg is None:
+            raise fehler
+        erg["ordner"].sort(key=lambda e: _natuerlich(e["name"]))
+        erg["titel"].sort(key=lambda e: _natuerlich(e["name"]))
+        return erg
+    link, rel, praefix = teile_pfad(url, pfad)
+    return _liste_ein(link, rel, oeffne, endungen, praefix)
+
+
+def _liste_ein(url, pfad, oeffne, endungen, praefix):
     pfad = sauberer_pfad(pfad)
     daten = {"items": _eintraege(url, pfad, oeffne)}
     ordner, titel = [], []
@@ -115,6 +182,12 @@ def liste(url, pfad="", oeffne=urllib.request.urlopen, endungen=AUDIO):
     bilder = [str(e.get("name", "")) for e in daten["items"] if not e.get("isDir") and str(e.get("name", "")).lower().endswith(BILD)]
     bevorzugt = [b for b in bilder if b.rsplit(".", 1)[0].lower() in COVER_NAMEN]
     cover = "/".join(t for t in (pfad, (bevorzugt or sorted(bilder, key=_natuerlich) or [""])[0]) if t) if bilder else None
+    if praefix:
+        for e in ordner + titel:
+            e["pfad"] = _mit(praefix, e["pfad"])
+        cover = _mit(praefix, cover) if cover else None
+        eltern = _mit(praefix, eltern) if eltern else ""
+        pfad = _mit(praefix, pfad)
     return {"pfad": pfad, "eltern": eltern, "ordner": ordner, "titel": titel, "cover": cover}
 
 

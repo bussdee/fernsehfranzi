@@ -5,12 +5,16 @@
  * Hintergrund außer dem Nachladen alle 60 s. Nur Minispiele zeichnen flüssig - und nur, solange sie laufen.
  * Minispiele geben keine Sterne (sie machen Franzi glücklich). Sterne gibt es in „Mein Tag“, ausgeben kann man sie im Shop.
  */
-import { el, bild, franzi, kleidungZuSachen, stufe } from "../gemeinsam.js";
+import { el, bild, franzi, kleidungZuSachen } from "../gemeinsam.js";
 import bass from "./bass.js";
 import fotoalbum from "./fotoalbum.js";
-import { kopf, ton, ereignis, takt, canvasScharf } from "./kern.js";
+import { kopf, ton, ereignis } from "./kern.js";
+import { zaehnePutzen, schlaflied, doktorSpielen, trickUeben, pstSpiel } from "./franzi-mini.js";
+import { mikroOeffnen } from "./mikro.js";                                                   /* 8.0.122 */       /* 8.0.53 */
 import { reiter, liste, hinweisZeile } from "./seite.js";
 import { raumSzene } from "./franzi-raum.js";
+import { essenFangen, schrubben, sterneFangen } from "./franzi-pflege.js";   /* 8.0.107 */
+import { REITER, AKTIONEN, WERTE, GESICHT, PFLEGE_GESICHT, reaktion, RAUM_NAME, RAUM_DEKO, ZEICHNUNG, RAUM_TIPP, DING, BESCHREIBUNG, DING_AKTIONEN, OHNE_FREUDE, ART_NAME } from "./franzi-daten.js";   /* 8.0.107 */
 import { musikQuelle, musikSpieler } from "../musik.js";
 import { taktFolgen } from "./tanzen.js";
 import { DING_SVG, dingBilderLaden, hatDingBild } from "./dinge.js";
@@ -21,51 +25,13 @@ import snake from "./snake.js";
 import stimmspiele from "./stimmspiele.js";
 import huepfen from "./huepfen.js";
 
-const REITER = [["zimmer", "🏠 Zimmer"], ["spielen", "🎮 Spielen"], ["shop", "🛍️ Shop"], ["schrank", "👗 Schrank & Zimmer"], ["tagebuch", "📔 Tagebuch"]];
-const AKTIONEN = [["fuettern", "🍎", "Füttern"], ["waschen", "🛁", "Waschen"], ["streicheln", "🤗", "Streicheln"],
-                  ["schlafen", "🛏️", "Schlafen legen"], ["ball", "⚽", "Ball spielen"]];
-const WERTE = [["hunger", "🍎", "Satt"], ["sauber", "🫧", "Sauber"], ["energie", "⚡", "Energie"], ["glueck", "💛", "Glück"]];
-const GESICHT = { froehlich: "froh", anhaenglich: "verliebt", muede: "muede", schlaefrig: "schlaf", vertraeumt: "schlaf",
-                  hungrig: "staunen", schmutzig: "staunen", gelangweilt: "staunen", trotzig: "grummelig", unterwegs: "staunen",
-                  genervt: "genervt", grummelig: "grummelig" };   /* 6.9.45: neue Gesichter */
-/* 6.9.45: Gesicht nach einer Pflege (statt immer Jubel) */
-const PFLEGE_GESICHT = { fuettern: "jubel", waschen: "jubel", streicheln: "verliebt", schlafen: "muede", ball: "frech" };
-const REAKTION = { fuettern: "Mmmh, lecker! 😋", waschen: "Plitsch, platsch – schön sauber!", streicheln: "Hihi, das kitzelt! 💛",
-                   schlafen: "Kurz die Augen zu … ahh, besser!", ball: "Fang! Nochmal, nochmal!" };
-const RAUM_NAME = { "raum-zimmer": "Kinderzimmer", "raum-hell": "Sonnenzimmer", "raum-probe": "Proberaum", "raum-garten": "Garten", "raum-kueche": "Küche", "raum-spiel": "Spielzimmer", "raum-bad": "Badezimmer" };
-/* 6.9.9: feste Deko je Raum (steht immer da, gehört nicht zum Shop) - [Symbol, Klasse für die Lage] */
-const RAUM_DEKO = { "raum-garten": [], "raum-probe": [], "raum-kueche": [], "raum-spiel": [],   /* gezeichnete Räume bringen ihre Deko mit */
-                    "raum-bad": [["🛁", "fz-d-wanne"], ["🪞", "fz-d-spiegel"], ["🧼", "fz-d-seife"]],
-                    "raum-zimmer": [], "raum-hell": [] };
-const RAUM_TIPP = { "raum-kueche": "In der Küche schmeckt's am besten!", "raum-bad": "Im Bad wird man besonders sauber!",
-                    "raum-garten": "Im Garten macht Ballspielen doppelt Spaß!", "raum-zimmer": "Im eigenen Bett schläft es sich am besten.",
-                    "raum-hell": "Hier scheint die Sonne so schön herein!", "raum-probe": "Auf die Bühne – hier wird Musik gemacht!",
-                    "raum-spiel": "Im Spielzimmer macht Streicheln besonders glücklich!" };
-/* 6.9.36: Jeder Gegenstand weiß, wohin er gehört und wie groß er ist (Höhe in % der Zimmerhöhe).
-   gross = hinten auf dem Boden, klein = vorne neben Franzi, wand = an die Wand, fenster = aufs Fensterbrett (sonst vorne). */
-const DING = {
-  "spielzeug-musikbox": ["klein", 14],                     /* 6.9.50 */
-  /* 6.9.55: Gegenstände je Raum */
-  "moebel-mikrofon": ["gross", 30], "spielzeug-keyboard": ["gross", 22], "moebel-verstaerker": ["klein", 16], "moebel-discokugel": ["wand", 14],
-  "moebel-gartenzwerg": ["klein", 14], "spielzeug-planschbecken": ["gross", 20], "moebel-blumenbeet": ["klein", 16], "spielzeug-sandkasten": ["gross", 20],
-  "moebel-sessel": ["gross", 24], "moebel-stehlampe": ["gross", 36], "moebel-teppich": ["klein", 22], "moebel-spielkiste": ["klein", 14],
-  "moebel-nachttisch": ["klein", 16],
-  "moebel-esstisch": ["gross", 20], "moebel-obstkorb": ["klein", 11], "spielzeug-kuchen": ["klein", 12],
-  "spielzeug-trommel": ["klein", 12], "spielzeug-hase": ["klein", 12], "spielzeug-kreisel": ["klein", 8], "spielzeug-zug": ["klein", 9],
-  "spielzeug-buch": ["klein", 7], "moebel-girlande": ["wand", 12], "moebel-rahmen": ["wand", 14], "moebel-kissen": ["klein", 9],
-  "moebel-hochbeet": ["gross", 22],
-  "spielzeug-schaukelpferd": ["klein", 20], "spielzeug-zelt": ["gross", 30], "spielzeug-rutsche": ["gross", 28],
-  "moebel-bett": ["gross", 30], "moebel-lampe": ["gross", 24], "spielzeug-schaukel": ["gross", 28], "spielzeug-gitarre": ["gross", 24],
-  "moebel-aquarium": ["gross", 18], "moebel-pflanze": ["fenster", 13], "moebel-bild": ["wand", 15], "spielzeug-drachen": ["wand", 17],
-  "spielzeug-ball": ["klein", 11], "spielzeug-teddy": ["klein", 13], "spielzeug-rakete": ["klein", 14], "spielzeug-ballon": ["klein", 15],
-  "spielzeug-puzzle": ["klein", 9], "moebel-regal": ["gross", 30], "moebel-badeente": ["klein", 9],
-};
 /* 6.9.55: gezeichnete Gegenstände - PNG aus web/bilder/dinge (wenn vorhanden), sonst SVG aus dinge.js, sonst 3D-Symbol */
 dingBilderLaden();
-let dingNacht = false;
+let dingNacht = false, dingWachstum = {};
 function dingBild(k) {
   /* 6.9.60: Nachttisch-Lampe leuchtet nur nachts */
-  const datei = k.id === "moebel-nachttisch" && !dingNacht ? "moebel-nachttisch-aus" : k.id;
+  const stufe = dingWachstum[k.id];                                  /* 8.0.4: Hochbeet wächst Tag für Tag */
+  const datei = k.id === "moebel-nachttisch" && !dingNacht ? "moebel-nachttisch-aus" : stufe ? `${k.id}-${stufe}` : k.id;
   if (hatDingBild(k.id)) return el("img", { class: "fz-ding-png", src: `/bilder/dinge/${datei}.png`, alt: "" });
   if (!DING_SVG[k.id]) return bild(k.symbol);
   const b = el("span", { class: "fz-ding-svg" });
@@ -73,39 +39,7 @@ function dingBild(k) {
   return b;
 }
 /* 6.9.56: was ein Gegenstand Besonderes kann (Shop-Vorschau) */
-const BESCHREIBUNG = {
-  "spielzeug-musikbox": "Spielt Musik aus deinem Musik-Archiv – und Franzi tanzt dazu mit Discolicht! 💃",
-  "spielzeug-ball": "Damit kannst du mit Franzi Ball spielen.", "moebel-bett": "Hier schläft Franzi am besten.",
-  "spiel-memory": "Merkspiel: Finde die Paare.", "spiel-dreigewinnt": "Drei in eine Reihe – gegen Franzi.",
-  "spiel-simon": "Farben-Echo: Merk dir die Reihenfolge der Farben.", "spiel-snake": "Sammle Futter, werde immer länger.",
-  "spiel-stimme": "Spiele mit deiner Stimme (Mikrofon): Möwenflug, Drache und Ton-Kanone.", "spiel-huepfen": "Laufen, springen, Sterne sammeln mit Franzi.",
-  "raum-hell": "Ein heller Raum mit zwei großen Fenstern.", "raum-probe": "Eine Bühne mit Schlagzeug und Boxen – hier wird Musik gemacht!",
-  "raum-garten": "Draußen auf der Terrasse, mit Blick aufs Meer.", "raum-bad": "Im Bad wird Franzi besonders sauber.",
-  "raum-kueche": "Eine gemütliche Küche mit Herd – hier schmeckt das Essen am besten.",
-  "raum-spiel": "Ein grünes Spielzimmer mit Bauklötzen und Eisenbahn – hier kuschelt Franzi am liebsten.",
-  "spielzeug-trommel": "Bumm, bumm – zum Krachmachen.", "spielzeug-hase": "Ein weicher Hase zum Kuscheln.",
-  "spielzeug-kreisel": "Dreht sich und dreht sich …", "spielzeug-zug": "Eine kleine Eisenbahn aus Holz.",
-  "spielzeug-buch": "Ein Buch mit vielen Bildern.", "moebel-girlande": "Bunte Fähnchen für die Wand – wie bei einer Party.",
-  "moebel-rahmen": "Ein Bilderrahmen für die Wand.", "moebel-kissen": "Ein weiches Kissen – gern aufs Bett legen.",
-  "moebel-hochbeet": "Hier wächst Gemüse für Franzi.",
-  "moebel-esstisch": "Ein Tisch zum gemeinsamen Essen.", "moebel-obstkorb": "Frisches Obst – gesund und lecker.",
-  "spielzeug-kuchen": "Ein Kuchen mit Kerzen – für Geburtstage und Feste.", "spielzeug-schaukelpferd": "Hü-hott! Zum Schaukeln.",
-  "spielzeug-zelt": "Ein kleines Zelt zum Verstecken und Kuscheln.", "spielzeug-rutsche": "Eine kleine Rutsche – wieeeh!",
-  "moebel-discokugel": "Glitzert an der Decke – passt super zur Musikbox.", "spielzeug-planschbecken": "Zum Planschen an warmen Tagen.",
-  "moebel-stehlampe": "Macht es gemütlich hell.", "moebel-teppich": "Weich unter den Füßen – kommt auf den Boden.",
-};
-/* 6.9.59/6.9.60: Gegenstände im Zimmer starten passende Spiele und Seiten (zusätzlich zu den Kacheln) */
-const DING_AKTIONEN = [
-  { ding: "moebel-mikrofon", spiel: "spiel-stimme", symbol: "🎤", titel: "Ins Mikrofon singen" },
-  { ding: "spielzeug-gitarre", spiel: "spiel-bass", symbol: "🎸", titel: "Gitarre spielen" },
-  { ding: "spielzeug-keyboard", spiel: "spiel-bass", symbol: "🎹", titel: "Keyboard spielen" },
-  { ding: "spielzeug-trommel", spiel: "spiel-simon", symbol: "🥁", titel: "Trommel-Echo (Töne nachspielen)" },
-  { ding: "spielzeug-puzzle", spiel: "spiel-memory", symbol: "🧩", titel: "Bilder-Memory" },
-  { ding: "moebel-rahmen", spiel: "spiel-fotoalbum", symbol: "🖼️", titel: "Fotos ansehen" },
-];
-const OHNE_FREUDE = new Set(["spiel-fotoalbum"]);          /* Seiten, keine Spiele: Franzi zählt sie nicht als gespielt */
 const EINGEBAUT = { "spiel-fotoalbum": fotoalbum, "spiel-bass": bass, "spiel-memory": memory, "spiel-dreigewinnt": drei, "spiel-simon": echo, "spiel-snake": snake, "spiel-stimme": stimmspiele, "spiel-huepfen": huepfen };
-const ART_NAME = { spiel: "Spiel", raum: "Raum", kleidung: "Kleidung", spielzeug: "Spielzeug", moebel: "Möbel" };
 
 export default {
   symbol: "🐾",
@@ -137,16 +71,30 @@ export default {
     function eintraege() {
       const d = z.d;
       if (!d) return [];
-      if (art() === "zimmer" && z.tanz?.alben) return [{ tanz: "zufall", symbol: "🔀", titel: "Alles zufällig" },
-        ...z.tanz.alben.map((a) => ({ tanz: "album", pfad: a.pfad, symbol: "💿", titel: a.name })), { tanz: "zurueck", symbol: "‹", titel: "Zurück" }];
+      /* 8.0.6: wie in der Musik-Seite - Künstler → Alben → Lieder; „Alle Lieder“ sammelt auch aus Unterordnern */
+      /* 8.0.119: Liederbox - freie Kategorien, dazu ein Hinweis, wie viele Lieder noch warten */
+      if (art() === "zimmer" && z.tanz?.box) return [
+        ...z.tanz.box.map((k, i) => ({ tanz: "box", nr: i, symbol: "🎵", titel: k.name, rechts: `${k.lieder.length} ${k.lieder.length === 1 ? "Lied" : "Lieder"}` })),
+        ...(z.tanz.gesperrt ? [{ tanz: "gesperrt", symbol: "🔒", titel: `${z.tanz.gesperrt} warten`,
+                                 rechts: d.liederbox?.naechste ? `noch ${d.liederbox.naechste}× hören` : "" }] : []),
+        { tanz: "zurueck", symbol: "‹", titel: "Zurück" }];
+      if (art() === "zimmer" && z.tanz?.alben) return [
+        z.tanz.ort ? { tanz: "alle", pfad: z.tanz.ort, symbol: "▶️", titel: `Alle Lieder von ${z.tanz.ort.split("/").pop()}` } : { tanz: "zufall", symbol: "🔀", titel: "Alles zufällig" },
+        ...z.tanz.alben.map((a) => ({ tanz: "album", pfad: a.pfad, direkt: a.direkt, symbol: a.ordner ? "📁" : "💿", titel: a.name })), { tanz: "zurueck", symbol: "‹", titel: "Zurück" }];
       if (art() === "zimmer" && z.tanz?.spieler) {
         const p = z.tanz.spieler.audio.paused;
         return [{ tanz: "pause", symbol: p ? "▶️" : "⏸️", titel: p ? "Weiter tanzen" : "Pause" }, { tanz: "weiter", symbol: "⏭️", titel: "Nächstes Lied" },
-                { tanz: "auswahl", symbol: "💿", titel: "Andere Musik" }, { tanz: "aus", symbol: "⏹️", titel: "Musik aus" }];
+                z.tanz.lieder ? { tanz: "liederbox", symbol: "🎵", titel: "Andere Lieder" } : { tanz: "auswahl", symbol: "💿", titel: "Andere Musik" },
+                { tanz: "aus", symbol: "⏹️", titel: "Musik aus" }];
       }
-      if (art() === "zimmer") return [...AKTIONEN.filter(([a]) => a !== "ball" || d.besitz.includes("spielzeug-ball"))
+      if (art() === "zimmer") return [...(d.schlaeft ? [{ id: "pst", symbol: "🤫", titel: "Pst – leise zudecken", rechts: d.pst_heute ? "✔ heute" : "" }] : []),   /* 8.0.122 */
+        ...(d.krank ? [{ id: "doktor", symbol: "🩺", titel: "Doktor spielen" }] : []),   /* 8.0.110 */
+        ...(d.advent_offen ? [{ id: "advent", symbol: "🚪", titel: "Adventstürchen öffnen", rechts: "🎄 heute" }] : []),   /* 8.0.111 */
+        ...AKTIONEN.filter(([a]) => a !== "ball" || d.besitz.includes("spielzeug-ball"))
         .map(([a, s, t]) => ({ id: a, symbol: s, titel: t })),
+        ...(d.tricks?.naechster ? [{ id: "trick", symbol: "🎪", titel: "Trick üben", rechts: d.tricks.heute_geuebt ? "✔ heute" : `${d.tricks.naechster.symbol} ${d.tricks.naechster.uebung}/${d.tricks.naechster.noetig}` }] : []),   /* 8.0.111 */
         ...(d.musikbox ? [{ id: "musik", symbol: "🎶", titel: "Musik & tanzen" }] : []),
+        ...(d.liederbox ? [{ tanz: "liederbox", symbol: "🎵", titel: "Liederbox", rechts: `Stufe ${d.liederbox.stufe}` }] : []),   /* 8.0.119 */
         /* 6.9.59: Mikrofon und Gitarre im Zimmer starten die Stimm- und Bass-Spiele (zusätzlich zu den Kacheln) */
         ...DING_AKTIONEN.filter((x) => d.besitz.includes(x.ding)).map((x) => ({ spiel: x.spiel, symbol: x.symbol, titel: x.titel })),
         ...(zimmerDinge().length ? [{ anfassen: true, symbol: "👆", titel: "Etwas anfassen" }] : [])];
@@ -156,9 +104,12 @@ export default {
         ...d.angebote.map((a) => ({ angebot: a.nr, symbol: a.symbol, titel: a.name, preis: a.preis,
                                     zeile: a.minuten ? `${a.minuten} Minuten${a.art === "wochenende" ? " · nur am Wochenende" : a.art === "sperrzeit" ? " · auch in der Pause" : ""}` : "von Mama oder Papa",
                                     rechts: `${a.preis} ⭐` + (a.noch === 0 ? " · diese Woche schon" : "") })),
-        ...d.katalog.filter((k) => !k.hat && !k.level).map((k) => ({ item: k.id, symbol: k.symbol, titel: k.name, preis: k.preis,
-                                                          zeile: ART_NAME[k.art] + ((k.nur_in || []).length ? ` · für ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}` : ""),
-                                                          rechts: `${k.preis} ⭐` })),
+        /* 8.0.4: was noch nicht aufgestellt werden kann (kein passender Raum), ist gesperrt - und steht weiter unten */
+        /* 8.0.16: Angebot der Woche steht ganz oben, halber Preis */
+        ...d.katalog.filter((k) => !k.hat && !k.level).sort((a, b) => (b.id === d.wunsch?.id) - (a.id === d.wunsch?.id) || Boolean(b.angebot) - Boolean(a.angebot) || Boolean(a.raum_fehlt) - Boolean(b.raum_fehlt))
+          .map((k) => ({ item: k.id, symbol: k.symbol, titel: (d.wunsch?.id === k.id ? "💭 " : "") + (k.angebot ? `🏷️ ${k.name}` : k.name), preis: k.preis, gesperrt: k.raum_fehlt || "",
+                         zeile: (d.wunsch?.id === k.id ? "Franzis Wunsch! · " : "") + (k.angebot ? `Angebot der Woche – statt ${k.statt} ⭐ · ` : "") + ART_NAME[k.art] + (k.info ? ` · ${k.info}` : (k.nur_in || []).length ? ` · für ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}` : ""),   /* 8.0.44: was es kann */
+                         rechts: k.raum_fehlt ? `🔒 ${k.preis} ⭐` : `${k.preis} ⭐` })),
         /* 6.9.37: Level-Belohnungen stehen am Ende, nicht käuflich (bis Level 4 Gegenstände, danach Räume) */
         ...d.katalog.filter((k) => !k.hat && k.level).sort((a, b) => a.level - b.level)
           .map((k) => ({ stufe: k.level, vorschauId: k.id, symbol: k.symbol, titel: k.name, zeile: `${ART_NAME[k.art]} · Belohnung`,
@@ -172,10 +123,19 @@ export default {
           ...hat("kleidung").map((k) => ({ kleid: k.id, symbol: k.symbol, titel: k.name, rechts: d.angezogen.includes(k.id) ? "✔ an" : "anziehen" })),
           ...[...hat("moebel"), ...hat("spielzeug")].map((k) => ({ ding: k.id, symbol: k.symbol, titel: k.name,
                                                                     rechts: steht(k.id) ? "✔ verschieben" :
-                                                                      (k.nur_in || []).length && !k.nur_in.includes(d.raum) ? `nur ${RAUM_NAME[k.nur_in[0]] || ""}` : "hinstellen" }))];
+                                                                      (k.nur_in || []).length && !k.nur_in.includes(d.raum) ? `nur ${RAUM_NAME[k.nur_in[0]] || ""}` : "hinstellen" })),
+          /* 8.0.94: alles im Zimmer auf einmal zurück in den Schrank (am Ende der Liste) */
+          ...(Object.keys(d.zimmer || {}).length ? [{ aufraeumen: true, symbol: "🧹", titel: "Zimmer aufräumen", rechts: "alles in den Schrank" }] : [])];
       }
       const album = (d.postkarten || []).length ? [{ album: true, symbol: "📮", titel: `Postkarten-Album (${d.postkarten.length})`, zeile: "OK = ansehen" }] : [];
-      return [...album, ...d.tagebuch.map((t) => ({ symbol: { hallo: "👋", reise: "🧳", wieder: "🎨", spiel: "🎮", neu: "🎁", angebot: "⭐", ereignis: "✨", geschenk: "🎁" }[t.art] || "📔",
+      /* 8.0.109: Steckbrief - was das Kind schon über Franzi weiß (Unbekanntes bleibt „???“, sie verrät es nach und nach) */
+      const sb = d.steckbrief || {};
+      const steck = [
+        { symbol: "🪪", titel: "Steckbrief: " + [sb.essen ? `mag ${sb.essen[1]} ${sb.essen[0]}` : "Lieblingsessen ???",
+                                               sb.nicht ? `mag keine ${sb.nicht[1]} ${sb.nicht[0]}` : "mag nicht ???"].join(" · "),
+          zeile: [sb.farbe ? `Lieblingsfarbe ${sb.farbe}` : "Lieblingsfarbe ???", sb.spiel ? `Lieblingsspiel ${sb.spiel}` : "Lieblingsspiel ???"].join(" · ") }];
+      const sammel = [{ sammelalbum: true, symbol: "📒", titel: `Sammelalbum (${d.album?.verschieden || 0} von ${d.album?.gesamt || 0})`, zeile: "OK = ansehen" }];   /* 8.0.111 */
+      return [...steck, ...sammel, ...album, ...d.tagebuch.map((t) => ({ symbol: { fund: "📒", freund: "💖", vorliebe: "💛", trick: "🎪", krank: "🤒", gesund: "💪", hallo: "👋", reise: "🧳", wieder: "🎨", spiel: "🎮", neu: "🎁", angebot: "⭐", ereignis: "✨", geschenk: "🎁", wunsch: "💭", geschichte: "📖", rekord: "🏆", zaehne: "🪥" }[t.art] || "📔",
                                        titel: t.text, zeile: t.zeit.slice(8, 10) + "." + t.zeit.slice(5, 7) + ". " + t.zeit.slice(11, 16) }))];
     }
 
@@ -200,6 +160,42 @@ export default {
       const alt = inhalt.querySelector(".pk-ansicht");
       const neu = el("div", { class: "pk-ansicht" }, postkarteKnoten(karte, k.hinten), el("div", { class: "pk-hilfe", text: hilfe }));
       if (alt) alt.replaceWith(neu); else inhalt.append(neu);
+    }
+    /* 8.0.111: Sammelalbum - alle Fundstücke als Raster (STOP oder OK schließt) */
+    function zeigeSammelalbum() {
+      const a = z.d?.album || { funde: [], verschieden: 0, gesamt: 0 };
+      inhalt.querySelector(".sa-ansicht")?.remove();
+      if (!z.sammel) return;
+      inhalt.append(el("div", { class: "sa-ansicht" }, el("div", { class: "sa-blatt" },
+        el("h3", { text: `📒 Mein Sammelalbum – ${a.verschieden} von ${a.gesamt}` }),
+        a.funde.length ? el("div", { class: "sa-raster" }, ...a.funde.map((f) => el("div", { class: "sa-fund" }, bild(f.symbol),
+          el("span", { text: f.name + (f.anzahl > 1 ? ` ×${f.anzahl}` : "") }))))
+          : el("p", { text: "Noch leer. Franzi bringt dir Sachen mit, wenn ihr beste Freunde seid – und es gibt Überraschungen für erfüllte Bitten und im Advent." }),
+        el("p", { class: "pk-hilfe", text: "OK oder STOP: zurück" }))));
+    }
+    /* 8.0.37: Geschichte des Tages - Karte über dem Zimmer, OK oder ZURÜCK antwortet (beides ist gut) */
+    const geschichteOffen = () => z.d?.geschichte && !z.karte && !z.spiel && !z.einrichten && !z.anfassen;
+    function zeigeGeschichte() {
+      const alt = inhalt.querySelector(".fg-ansicht");
+      if (!geschichteOffen()) { alt?.remove(); return; }
+      const g = z.d.geschichte;
+      const neu = el("div", { class: "fg-ansicht" }, el("div", { class: "fg-karte" },
+        el("div", { class: "fg-titel", text: "📖 Franzis Geschichte von heute" }), el("p", { class: "fg-text", text: g.text }),
+        el("div", { class: "fg-wahl" }, el("div", { class: "fg-knopf ja" }, el("b", { text: "OK" }), el("span", { text: g.ja })),
+          el("div", { class: "fg-knopf nein" }, el("b", { text: "ZURÜCK" }), el("span", { text: g.nein })))));
+      if (alt) alt.replaceWith(neu); else inhalt.append(neu);
+    }
+    function geschichteTaste(t) {
+      const ja = t === "Enter" || t === " ";
+      if (!ja && t !== "Escape" && t !== "Backspace") return true;      /* Pfeile tun hier nichts */
+      if (ja && performance.now() < offenAb) return true;
+      z.d.geschichte = null; zeigeGeschichte();
+      sende("/api/franzi/tun", { aktion: "geschichte", ja }, () => {
+        const r = z.d.reaktion;
+        if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 5000; ereignis("franzi", "ok"); }
+        zeige();
+      });
+      return true;
     }
     function karteOeffnen(liste, i = 0, abenteuer = false) { z.karte = { liste, i, hinten: false, abenteuer }; zeigeKarte(); ton("ok"); }
     function karteTaste(t) {
@@ -242,18 +238,23 @@ export default {
       const vorschau = shopVorschau(d);
       const raumId = vorschau?.art === "raum" ? vorschau.id : d.raum;
       const stimmung = d.abenteuer ? "unterwegs" : d.stimmung;
-      const gesicht = z.jubel > Date.now() ? (z.jubelGesicht || "jubel") : vorschau ? "staunen" : GESICHT[stimmung] || "froh";
-      const raum = el("div", { class: "fz-raum" + (vorschau ? " fz-mit-vorschau" : ""), "data-raum": raumId, "data-nacht": d.nacht ? "1" : "0" });
+      const schlaeft = d.schlaeft && !vorschau && !(z.jubel > Date.now());          /* 8.0.108: schläft sichtbar (im Bett) */
+      const gesicht = z.jubel > Date.now() ? (z.jubelGesicht || "jubel") : vorschau ? "froh" : schlaeft ? "schlaf" : GESICHT[stimmung] || "froh";
+      const raum = el("div", { class: "fz-raum" + (vorschau ? " fz-mit-vorschau" : ""), "data-raum": raumId, "data-nacht": d.nacht ? "1" : "0",
+                               "data-schlaf": schlaeft ? "1" : "0" });
       /* 6.9.15: gezeichnete Szene (einmal je Raum/Tageszeit/Wetter erzeugt, dann aus dem Zwischenspeicher) */
       const schluessel = `${raumId}|${d.nacht}|${d.wetter}`;
       if (szeneSpeicher.schluessel !== schluessel) szeneSpeicher = { schluessel, svg: raumSzene(raumId, { nacht: d.nacht, wetter: d.wetter }) };
       const hinten = el("div", { class: "fz-szene-box" });
       hinten.innerHTML = szeneSpeicher.svg;                    /* fester Inhalt aus franzi-raum.js */
       raum.append(hinten);
-      for (const [symbol, lage] of RAUM_DEKO[raumId] || []) raum.append(el("div", { class: "fz-deko " + lage }, bild(symbol)));
+      const gezeichnet = (s_) => ZEICHNUNG[s_] ? el("img", { class: "fz-deko-png", src: `/bilder/dinge/${ZEICHNUNG[s_]}.png`, alt: "" }) : bild(s_);
+      for (const [symbol, lage] of RAUM_DEKO[raumId] || []) raum.append(el("div", { class: "fz-deko " + lage }, gezeichnet(symbol)));
+      /* 8.0.111: Feste und Jahreszeit schmücken das Zimmer (Advent, Weihnachten, Ostern, Halloween …) */
+      if (d.fest?.deko) raum.append(el("div", { class: "fz-fest", title: d.fest.name }, ...d.fest.deko.map((s_, i) => el("span", { class: "f" + i }, gezeichnet(s_)))));
       /* 6.9.54: Gegenstände frei im Raum - [x, y, Reihenfolge]; zuletzt gestellt liegt vorne (Teddy aufs Bett).
-         Was ganz vorne steht (y klein), steht vor Franzi, alles andere dahinter. Beim Einrichten folgt eins den Pfeilen. */
-      dingNacht = Boolean(d.nacht);
+         Alles steht hinter Franzi (8.0.1). Beim Einrichten folgt eins den Pfeilen. */
+      dingNacht = Boolean(d.nacht); dingWachstum = d.wachstum || {};
       const lagen = vorschau?.art === "raum" ? [] : Object.entries(d.zimmer || {}).filter(([, v]) => Array.isArray(v));
       if (vorschau && (vorschau.art === "moebel" || vorschau.art === "spielzeug") && !lagen.some(([id]) => id === vorschau.id)) {
         const [art_] = DING[vorschau.id] || ["klein"];
@@ -267,10 +268,13 @@ export default {
         const aktiv = einrichten_ || vorschau?.id === id || z.anfassen?.id === id;   /* leuchtet: Einrichten, Vorschau, Anfassen */
         const [x, y] = einrichten_ ? [z.einrichten.x, z.einrichten.y] : [x0, y0];
         const hoehe = (DING[id] || ["klein", 11])[1];
-        const ebene = (y < 9 ? 20 : 1) + Math.min(rang, 15) + (aktiv ? 30 : 0);
+        /* 8.0.1: gesetzte Gegenstände stehen immer HINTER Franzi (Franzi: z-index 10); untereinander zählt die
+           Reihenfolge (zuletzt gestellt vorne, Teddy aufs Bett). Nur beim Einrichten liegt das bewegte Ding vorne. */
+        const ebene = 1 + Math.min(rang, 8) + (einrichten_ ? 30 : 0);
         const png = hatDingBild(id);
         const offen = id === "moebel-spielkiste" && z.effekt?.id === id;           /* 6.9.63: Kiste geht beim Anfassen auf */
-        const inhalt_ = offen && png ? el("img", { class: "fz-ding-png", src: "/bilder/dinge/moebel-spielkiste-offen.png", alt: "" }) : dingBild(k);
+        const bettSchlaf = id === "moebel-bett" && png && schlaeft;                  /* 8.0.116: gezeichnet - Franzi schläft im Bett */
+        const inhalt_ = bettSchlaf ? el("img", { class: "fz-ding-png", src: "/bilder/dinge/moebel-bett-schlaf.png", alt: "" }) : offen && png ? el("img", { class: "fz-ding-png", src: "/bilder/dinge/moebel-spielkiste-offen.png", alt: "" }) : dingBild(k);
         const fische = id === "moebel-aquarium" && png ? el("div", { class: "fz-fische" + (z.effekt?.id === id ? " schnell" : "") },
           ...["blau", "orange", "gruen"].map((f) => el("img", { class: "fz-fisch " + f, src: `/bilder/dinge/fisch-${f}.png`, alt: "" }))) : null;
         raum.append(el("div", { class: "fz-ding" + (id === "moebel-aquarium" && !png ? " fz-aquarium" : "") + (aktiv ? " fz-einrichten" : "") +
@@ -278,6 +282,8 @@ export default {
                                 style: `font-size:${hoehe}cqh;left:${x}%;bottom:${y}%;z-index:${ebene}` }, inhalt_, fische));
       });
       if (d.ereignis?.symbol) raum.append(el("div", { class: "fz-ereignis" }, bild(d.ereignis.symbol)));
+      /* 8.0.36: Franzis Wunsch als kleine Denkblase (steht still, keine Animation) */
+      if (d.wunsch) raum.append(el("div", { class: "fz-wunsch", title: `Franzi wünscht sich: ${d.wunsch.name}` }, el("span", { text: "💭" }), bild(d.wunsch.symbol)));
       if (d.abenteuer) raum.append(el("div", { class: "fz-postkarte" }, d.abenteuer.postkarte ? el("img", { src: `/bilder/postkarten/${d.abenteuer.postkarte.karte}.jpg`, alt: "" }) : bild("🧳"),
                                       el("div", { text: `Postkarte ${d.abenteuer.ort}` })));
       else {
@@ -296,20 +302,53 @@ export default {
           raum.append(el("div", { class: "fz-franzi fz-tanzt " + (z.tanz.bewegung || "huepf") },
             ...["jubel", "frech", "verliebt"].map((g, i) => el("div", { class: "fz-tanz-haltung" + (i === (z.tanz.haltung || 0) ? " an" : "") }, franzi(g, "fz-figur", mitGitarre)))));
         } else {
-          raum.append(el("div", { class: "fz-franzi" }, franzi(gesicht, "fz-figur", sachen),
-            d.wetter === "regen" ? el("div", { class: "fz-schirm" }, bild("☂️")) : null));
+          /* 8.0.108: schlafend liegt sie im Bett (wenn eins im Raum steht), sonst auf ihrem Kissen am Boden */
+          const bett = schlaeft && lagen.find(([id]) => id === "moebel-bett");
+          const lage = bett ? `left:${bett[1][0] + 6}%;bottom:${bett[1][1] + 9}%;transform:translateX(-50%) rotate(-78deg) scale(.82)` : "";
+          /* 8.0.111: einen gelernten Trick zeigt sie beim Hereinkommen einmal von selbst (nur die ersten Sekunden) */
+          if (!z.trickZeit) z.trickZeit = Date.now();
+          const trick = !schlaeft && !d.krank && d.tricks?.zeigen && Date.now() - z.trickZeit < 4000 ? d.tricks.zeigen : null;
+          const zeichen_ = schlaeft ? [] : [...(d.krank ? ["krank-" + d.krank] : []), ...(d.zeichen || [])];
+          const akt = z.akt && z.akt.bis > Date.now() && !schlaeft ? z.akt.art : null;          /* 8.0.112 */
+          raum.append(el("div", { class: "fz-franzi" + (schlaeft ? " fz-schlaeft" + (bett ? " fz-im-bett" + (hatDingBild("moebel-bett") ? " fz-bett-bild" : "") : "") : "") + (trick ? " fz-trick-" + trick : "") + (akt ? " fz-akt-" + akt : "") +
+                                  zeichen_.map((x) => " fz-z-" + x).join(""), style: lage },
+            franzi(gesicht, "fz-figur", schlaeft ? {} : sachen),
+            ...zeichenKnoten(zeichen_),
+            akt ? el("div", { class: "fz-akt-teile" }, ...({ fuettern: ["🍎", "😋", "🍌"], waschen: ["🫧", "🫧", "🫧"], streicheln: ["💛", "💗", "💛"],
+                                                          ball: ["⚽"], zaehne: ["✨"], advent: ["🎄", "✨"] }[akt] || []).map((e, i) => el("span", { class: "t" + i }, bild(e)))) : null,
+            trick ? el("div", { class: "fz-trick-symbol" }, bild((d.tricks.gelernt.find((t) => t.id === trick) || {}).symbol || "✨")) : null,
+            d.wetter === "regen" && !schlaeft ? el("div", { class: "fz-schirm" }, bild("☂️")) : null));
+          if (schlaeft) raum.append(el("div", { class: "fz-zzz", style: bett ? `left:${bett[1][0] + 14}%;bottom:${bett[1][1] + 30}%` : "" },
+            ...["z", "z", "Z"].map((t, i) => el("span", { text: t, style: `animation-delay:${i * 0.9}s` }))));
         }
       }
       raum.append(vorschau ? el("div", { class: "fz-blase fz-vorschau-text", text: vorschauText(vorschau) })
                            : el("div", { class: "fz-blase", text: z.satz || d.satz }));
       return raum;
     }
+    /* 8.0.108: Bedürfnisse sieht man Franzi an - kurze Zeichen (einmal animiert, dann still) */
+    function zeichenKnoten(liste) {
+      const k = [];
+      if (liste.includes("krank-schnupfen")) k.push(el("div", { class: "fz-zeichen fz-krank" }, bild("🤧"), el("span", { text: "Hatschi!" })));
+      if (liste.includes("krank-bauchweh")) k.push(el("div", { class: "fz-zeichen fz-krank" }, bild("🤢"), el("span", { text: "Aua …" })));
+      if (liste.includes("hunger")) k.push(el("div", { class: "fz-zeichen fz-knurr" }, el("span", { text: "grrr…" }), bild("🍽️")));
+      if (liste.includes("schmutz")) k.push(el("div", { class: "fz-flecken" }, ...[0, 1, 2, 3].map((i) => el("i", { class: "f" + i }))));
+      if (liste.includes("muede")) k.push(el("div", { class: "fz-zeichen fz-gaehn" }, el("span", { text: "*gähn*" })));
+      if (liste.includes("unruhig")) k.push(el("div", { class: "fz-zeichen fz-wirr" }, el("span", { text: "〰️" })));
+      if (liste.includes("herzen")) k.push(el("div", { class: "fz-herzen" }, ...[0, 1, 2].map((i) => el("span", { class: "h" + i }, bild("💛")))));
+      return k;
+    }
     function werteLeiste(d) {
       return el("div", { class: "fz-werte" }, ...WERTE.map(([k, s, t]) =>
         el("div", { class: "fz-wert" + (d.werte[k] < 25 ? " niedrig" : "") }, bild(s),
           el("span", { class: "fz-wert-name", text: t }),
           el("span", { class: "fz-balken" }, el("span", { style: `width:${d.werte[k]}%` })))),
-        d.typ ? el("div", { class: "fz-typ", text: `✨ ${d.typ}` }) : null);
+        d.typ ? el("div", { class: "fz-typ", text: `✨ ${d.typ}` }) : null,
+        /* 8.0.111: Freundschaft und die Bitte der Woche */
+        d.freundschaft ? el("div", { class: "fz-ziel" }, el("span", { text: `${d.freundschaft.symbol} ${d.freundschaft.name}` }),
+          d.freundschaft.naechste ? el("span", { class: "leise", text: `→ ${d.freundschaft.naechste.name}` + (d.freundschaft.naechste.fehlt_tage ? ` (noch ${d.freundschaft.naechste.fehlt_tage} Tage)` : "") }) : null) : null,
+        d.bitte ? el("div", { class: "fz-ziel" + (d.bitte.fertig ? " fertig" : "") }, el("span", { text: `${d.bitte.symbol} ${d.bitte.text}` }),
+          el("span", { class: "leise", text: d.bitte.fertig ? "✔ geschafft" : `${d.bitte.stand}/${d.bitte.noetig}` })) : null);
     }
     function zeige() {
       if (z.spiel) return;
@@ -332,6 +371,8 @@ export default {
               { sichtbar: art() === "zimmer" ? 5 : 7, leer, markieren: art() !== "tagebuch" }));
       inhalt.replaceChildren(el("div", { class: "fz-wurzel" }, reiter(REITER.map((r) => r[1]), z.reiter), el("div", { class: "fz-haupt" }, zimmerBild(d), rechts)));
       if (z.karte) zeigeKarte();                          /* 6.9.49: offene Postkarte bleibt beim Neuzeichnen */
+      if (z.sammel) zeigeSammelalbum();                   /* 8.0.111 */
+      zeigeGeschichte();                                  /* 8.0.37 */
     }
 
     /* ---------------------------------------------------------------- 6.9.54: Einrichten (frei platzieren) */
@@ -365,7 +406,7 @@ export default {
 
     /* ---------------------------------------------------------------- 6.9.63: Zimmer zum Anfassen */
     /* Was ein Gegenstand beim Anfassen tut: Spiel/Seite, Pflege, Musik - oder eine kleine Überraschung */
-    const DING_PFLEGE = { "moebel-bett": "schlafen", "moebel-kissen": "schlafen", "moebel-obstkorb": "fuettern", "moebel-esstisch": "fuettern",
+    const DING_PFLEGE = { "moebel-napf": "fuettern", "moebel-bett": "schlafen", "moebel-kissen": "schlafen", "moebel-obstkorb": "fuettern", "moebel-esstisch": "fuettern",
                           "spielzeug-kuchen": "fuettern", "moebel-badeente": "waschen", "spielzeug-ball": "ball", "spielzeug-teddy": "streicheln",
                           "spielzeug-hase": "streicheln" };
     const DING_MUSIK = new Set(["spielzeug-musikbox", "moebel-verstaerker", "moebel-discokugel"]);
@@ -376,7 +417,8 @@ export default {
                         "spielzeug-drachen": "Wenn's windig ist, lassen wir ihn steigen!", "spielzeug-rakete": "3 … 2 … 1 … Start! 🚀",
                         "spielzeug-ballon": "Nicht loslassen!", "moebel-girlande": "Party-Stimmung! 🎉", "spielzeug-planschbecken": "Platsch!",
                         "spielzeug-sandkasten": "Wir bauen eine Sandburg!", "spielzeug-schaukelpferd": "Hü-hott!", "spielzeug-zelt": "Hier ist mein Versteck!",
-                        "spielzeug-rutsche": "Wiiiieh!", "spielzeug-schaukel": "Höher, höher!" };
+                        "spielzeug-rutsche": "Wiiiieh!", "spielzeug-schaukel": "Höher, höher!",
+                        "spielzeug-geschenk": "Oh, eine Überraschung – das ist ja … Liebe! 💛", "moebel-tvbild": "Das bin ja ich! 📺" };
     function zimmerDinge() {
       const d = z.d;
       if (!d || art() !== "zimmer") return [];
@@ -399,7 +441,9 @@ export default {
       const spiel = DING_AKTIONEN.find((x) => x.ding === id);
       if (spiel) { z.anfassen = null; starteSpiel(spiel.spiel); return; }
       if (DING_MUSIK.has(id) && z.d.musikbox) { z.anfassen = null; tanzAktion({ id: "musik" }); return; }
+      if (id === "spielzeug-liederbox" && z.d.liederbox) { z.anfassen = null; tanzAktion({ tanz: "liederbox" }); return; }   /* 8.0.119 */
       const pflege = DING_PFLEGE[id];
+      if (pflege === "waschen") { z.anfassen = null; starteWaschen(); return; }   /* 8.0.15: Badeente startet das Waschen-Spiel */
       if (pflege) { pflegen(pflege); return; }
       z.effekt = { id, bis: Date.now() + 4000 };
       z.satz = DING_SATZ[id] || "Das mag ich! 💛";
@@ -429,20 +473,86 @@ export default {
       z.tanz.takt?.(); z.tanz.spieler?.stopp();
       z.tanz = null;
     }
+    async function tanzOrdner(pfad, stapel) {
+      const d = await quelle.liste(pfad);
+      const alben = [...d.ordner.map((o) => ({ pfad: o.pfad, name: o.name, ordner: true })),
+                     ...(d.titel.length ? [{ pfad, name: pfad ? "Lieder hier" : "Einzelne Lieder", direkt: true }] : [])];
+      if (!alben.length) { api.hinweis(pfad ? "Hier sind keine Lieder." : "Es ist noch keine Musik freigegeben."); return; }
+      z.tanz = { ...(z.tanz || {}), alben, ort: pfad, stapel };
+      z.wahl = 0; ton("ok"); zeige();
+    }
+    /* 8.0.119: Liederbox - Lieder aus dem Klang-Ordner „Timer- & Routine-Musik“; Unterordner = Kategorie */
+    const liederQuelle = musikQuelle(api, "routine-lieder");
+    async function liederboxAuf() {
+      const alle = await liederQuelle.titelTief("", 400, 1).catch(() => []);
+      /* 8.0.130: selbst gebaute Lieder aus dem Lied-Bastler kommen als eigene Kategorie dazu (immer frei) */
+      const gebaut = ((await api.hole("/api/lieder").catch(() => null))?.lieder || []).map((l) => ({ name: l.name, pfad: "lied:" + l.id, lied: l }));
+      if (!alle.length && !gebaut.length) { api.hinweis("In der Liederbox sind noch keine Lieder."); return; }
+      const frei = z.d.liederbox?.frei ?? alle.length;
+      const box = gebaut.length ? [{ name: "🎹 Selbst gebaut", lieder: gebaut, gebaut: true }] : [];
+      for (const t of alle.slice(0, frei)) {
+        const name = t.albumPfad ? t.album : "Lieder";
+        (box.find((k) => k.name === name) || box[box.push({ name, lieder: [] }) - 1]).lieder.push(t);
+      }
+      if (z.tanz?.spieler && !z.tanz.lieder) tanzStopp();          /* Musik aus dem Archiv aus, die Liederbox spielt */
+      z.tanz = { ...(z.tanz || {}), box, gesperrt: Math.max(0, alle.length - frei), alben: null };
+      z.wahl = 0; ton("ok"); zeige();
+    }
     async function tanzAktion(x) {
       try {
-        if (x.id === "musik" || x.tanz === "auswahl") {
-          const d = await quelle.liste("");
-          const alben = [...d.ordner.map((o) => ({ pfad: o.pfad, name: o.name })), ...(d.titel.length ? [{ pfad: "", name: "Einzelne Lieder" }] : [])];
-          if (!alben.length) { api.hinweis("Es ist noch keine Musik freigegeben."); return; }
-          z.tanz = { ...(z.tanz || {}), alben };
+        if (x.tanz === "liederbox") { await liederboxAuf(); return; }
+        if (x.tanz === "gesperrt") { z.satz = "Hör weiter Lieder mit mir – dann wächst die Liederbox! 🎵"; ton("bewegen"); zeige(); return; }
+        if (x.tanz === "box") {
+          const k = z.tanz.box[x.nr];
+          if (k.gebaut || z.tanz.gebaut) {                            /* 8.0.130: eigener Spieler für Lied-Bastler-Lieder */
+            z.tanz.takt?.(); z.tanz.spieler?.stopp(); z.tanz.spieler = null; z.tanz.gebaut = false;
+          }
+          if (k.gebaut) {
+            const { liedSpieler } = await import("./liedbastler.js");
+            z.tanz.lieder = true; z.tanz.gebaut = true;
+            z.tanz.spieler = liedSpieler(musikQuelle(api, "lied-samples"), tanzSchlag, () => {
+              const t = z.tanz?.spieler?.aktuell();
+              if (t) z.satz = `🎹 ${t.name} – selbst gebaut!`;
+              zeige();
+            });
+            z.tanz.takt = null;
+          }
+          if (!z.tanz.spieler) {
+            z.tanz.lieder = true;
+            z.tanz.spieler = musikSpieler(api, liederQuelle, () => {
+              const t = z.tanz?.spieler?.aktuell();
+              if (t && z.tanz.gezaehlt !== t.pfad) { z.tanz.gezaehlt = t.pfad; sende("/api/franzi/tun", { aktion: "lied" }, () => {}); }   /* jedes Lied zählt einmal */
+              if (t) z.satz = `🎵 ${t.name}`;
+              zeige();
+            });
+            z.tanz.takt = taktFolgen(z.tanz.spieler.audio, tanzSchlag);
+          }
+          z.tanz.box = null;
+          z.tanz.spieler.starte(k.lieder, 0, {});
           z.wahl = 0; ton("ok"); zeige(); return;
         }
-        if (x.tanz === "zurueck") { if (z.tanz?.spieler) z.tanz.alben = null; else z.tanz = null; z.wahl = 0; zeige(); return; }
-        if (x.tanz === "album" || x.tanz === "zufall") {
+        if (x.tanz === "zurueck" && z.tanz?.box) { z.tanz.box = null; if (!z.tanz.spieler) z.tanz = null; z.wahl = 0; zeige(); return; }
+        if (x.id === "musik" || x.tanz === "auswahl") {
+          await tanzOrdner("", []);
+          return;
+        }
+        if (x.tanz === "zurueck") {
+          const stapel = z.tanz?.stapel || [];
+          if (stapel.length) { await tanzOrdner(stapel[stapel.length - 1], stapel.slice(0, -1)); return; }
+          if (z.tanz?.spieler) z.tanz.alben = null; else z.tanz = null; z.wahl = 0; zeige(); return;
+        }
+        if (x.tanz === "album" && !x.direkt) {                      /* Ordner mit Unterordnern: hinein, sonst abspielen */
+          const d = await quelle.liste(x.pfad);
+          if (d.ordner.length) { await tanzOrdner(x.pfad, [...(z.tanz.stapel || []), z.tanz.ort || ""]); return; }
+        }
+        if (x.tanz === "album" || x.tanz === "zufall" || x.tanz === "alle") {
           let liste = [];
           if (x.tanz === "album") liste = await quelle.titel(x.pfad);
-          else for (const a of z.tanz.alben.slice(0, 12)) liste.push(...await quelle.titel(a.pfad));
+          else if (x.tanz === "alle") liste = await quelle.titelTief(x.pfad);
+          else {                                                     /* Zufall: aus einigen zufälligen Ordnern sammeln */
+            const ordner = [...z.tanz.alben].sort(() => Math.random() - 0.5).slice(0, 8);
+            for (const a of ordner) liste.push(...await quelle.titelTief(a.pfad, 60));
+          }
           if (!liste.length) { api.hinweis("Hier sind keine Lieder."); return; }
           if (!z.tanz.spieler) {
             z.tanz.spieler = musikSpieler(api, quelle, () => {
@@ -468,10 +578,11 @@ export default {
     /* ---------------------------------------------------------------- OK */
     function pflegen(aktion) {
       sende("/api/franzi/tun", { aktion }, () => {
+        if (!z.d.reaktion || z.d.reaktion.gesicht !== "genervt") z.akt = { art: aktion, bis: Date.now() + 2600 };   /* 8.0.112: Aktion sichtbar */
         /* 6.9.45: Franzi mag nicht immer - dann sagt sie es freundlich (und es passiert nichts) */
         const r = z.d.reaktion;
         if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3500; ton(r.gesicht === "genervt" ? "fehler" : "bewegen"); }
-        else { z.satz = REAKTION[aktion]; z.jubelGesicht = PFLEGE_GESICHT[aktion]; z.jubel = Date.now() + 2500; ereignis("franzi", "ok"); }
+        else { z.satz = reaktion(aktion); z.jubelGesicht = PFLEGE_GESICHT[aktion]; z.jubel = Date.now() + 2500; ereignis("franzi", "ok"); }
         setTimeout(zeige, (r ? 3600 : 2600));
       });
     }
@@ -483,23 +594,28 @@ export default {
         lade(true); ton("sieg"); return;
       }
       if (x.album) { karteOeffnen(d.postkarten, 0); return; }
+      if (x.sammelalbum) { z.sammel = true; ton("ok"); zeigeSammelalbum(); return; }
       if (x.id === "musik" || x.tanz) { tanzAktion(x); return; }
       if (x.spiel) { starteSpiel(x.spiel); return; }
       if (x.anfassen) { const l = zimmerDinge(); z.anfassen = { id: l[0], i: 0 }; z.satz = "← → aussuchen · OK anfassen · STOP fertig"; ton("ok"); zeige(); return; }
       if (art() === "zimmer") {
-        pflegen(x.id);
+        if (x.id === "fuettern") starteFuettern(); else if (x.id === "waschen") starteWaschen();
+        else if (x.id === "zaehne" || x.id === "schlaflied" || x.id === "doktor" || x.id === "trick" || x.id === "pst") starteMini(x.id);       /* 8.0.53, 8.0.110, 8.0.122 */
+        else pflegen(x.id);
       } else if (art() === "spielen") {
         starteSpiel(x.id);
       } else if (art() === "shop") {
         if (x.stufe) { z.satz = `${x.titel} bekommen wir mit Level ${x.stufe}` + (x.tage ? ` – und nach ${x.tage} weiteren Sternentagen` : "") +
                        ". Sammle Sterne in „Mein Tag“!"; ton("bewegen"); zeige(); return; }
+        if (x.gesperrt) { z.satz = `Dafür brauchst du zuerst ${x.gesperrt}. Spare lieber auf etwas anderes!`; ton("fehler"); zeige(); return; }
         if (d.sterne < x.preis) { z.satz = `Dafür brauchst du ${x.preis} Sterne – sammle sie in „Mein Tag“!`; ton("fehler"); zeige(); return; }
         if (z.kaufen !== z.wahl) { z.kaufen = z.wahl; ton("bewegen"); zeige(); return; }
         z.kaufen = null;
         if (x.item) sende("/api/franzi/kaufen", { item: x.item }, () => { ereignis("kauf", "sieg"); z.jubel = Date.now() + 3000; });
         else sende("/api/franzi/angebot", { nr: x.angebot }, () => { ereignis("kauf", "sieg"); z.satz = `${x.titel} – viel Spaß! 🎉`; z.jubel = Date.now() + 3000; });
       } else if (art() === "schrank") {
-        if (x.raum) sende("/api/franzi/tun", { aktion: "raum", raum: x.raum }, () => { ton("ok"); z.satz = RAUM_TIPP[x.raum] || ""; });
+        if (x.aufraeumen) sende("/api/franzi/tun", { aktion: "aufraeumen" }, () => { ton("ok"); z.satz = "Alles aufgeräumt – schön ordentlich! 🧹"; });   /* 8.0.94 */
+        else if (x.raum) sende("/api/franzi/tun", { aktion: "raum", raum: x.raum }, () => { ton("ok"); z.satz = RAUM_TIPP[x.raum] || ""; });
         else if (x.kleid) sende("/api/franzi/tun", { aktion: "anziehen", item: x.kleid, an: !d.angezogen.includes(x.kleid) }, () => ton("ok"));
         else if (x.ding) {
           const nurIn = d.katalog.find((k) => k.id === x.ding)?.nur_in || [];
@@ -526,9 +642,106 @@ export default {
       /* 6.9.4: nur wer wirklich gespielt hat (mindestens 15 s oder Punkte), macht Franzi glücklich */
       if (dauer < 15000 && !punkte_) { z.satz = "Doch nicht? Okay, vielleicht später!"; zeige(); return; }
       sende("/api/franzi/tun", { aktion: "gespielt", spiel: id, punkte: punkte_ }, () => {
-        z.satz = punkte_ ? `${punkte_} Punkte – das hat Spaß gemacht!` : "Das hat Spaß gemacht! Nochmal?";
-        z.jubel = Date.now() + 2500;
+        const r = z.d.reaktion;                                    /* 8.0.37: Rekord oder Trost */
+        z.satz = r ? r.text : punkte_ ? `${punkte_} Punkte – das hat Spaß gemacht!` : "Das hat Spaß gemacht! Nochmal?";
+        if (r) { z.jubelGesicht = r.gesicht; if (r.gesicht === "jubel") ereignis("franzi", "sieg"); }
+        z.jubel = Date.now() + (r ? 3500 : 2500);
       });
+    }
+    /* 8.0.7: Füttern ist ein kleines Spiel - am Ende zählt, was Franzi gegessen hat */
+    function starteFuettern() {
+      tanzStopp();
+      z.spielStart = performance.now();
+      const flaeche = el("div", { class: "fz-spiel" });
+      inhalt.replaceChildren(flaeche);
+      box.classList.add("fz-spielt");
+      const ende = (erg) => {
+        z.spiel?.schliesse?.(); z.spiel = null; box.classList.remove("fz-spielt");
+        if (!erg || erg.gesund + erg.ungesund + erg.falsch === 0) { z.satz = "Doch keinen Hunger? Okay!"; zeige(); return; }
+        sende("/api/franzi/tun", { aktion: "gefuettert", ...erg }, () => {
+          z.akt = { art: "fuettern", bis: Date.now() + 2600 };   /* 8.0.112 */
+          const r = z.d.reaktion;
+          if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3000; }
+          ereignis(erg.gesund >= erg.ungesund + erg.falsch ? "franzi" : "fehler", "ok");
+        });
+      };
+      const spiel = essenFangen(flaeche, z.d?.werte?.hunger ?? 50, ende, z.d?.essen_vorliebe || {});
+      z.spiel = { taste: (t) => spiel.taste(t), schliesse: () => spiel.schliesse(), id: "fuettern", punkte: () => 0, ergebnis: spiel.ergebnis, fuettern: ende };
+    }
+    /* 8.0.15: Waschen ist ein kleines Spiel - Schmutzflecken wegschrubben */
+    function starteWaschen() {
+      if ((z.d?.werte?.sauber ?? 0) >= 95) { z.satz = "Ich bin doch schon blitzsauber!"; ton("fehler"); zeige(); return; }
+      tanzStopp();
+      z.spielStart = performance.now();
+      const flaeche = el("div", { class: "fz-spiel" });
+      inhalt.replaceChildren(flaeche);
+      box.classList.add("fz-spielt");
+      const ende = (erg) => {
+        z.spiel?.schliesse?.(); z.spiel = null; box.classList.remove("fz-spielt");
+        if (!erg || !erg.geschrubbt) { z.satz = "Heute kein Bad? Okay!"; zeige(); return; }
+        sende("/api/franzi/tun", { aktion: "gewaschen", anteil: erg.anteil }, () => {
+          z.akt = { art: "waschen", bis: Date.now() + 2600 };   /* 8.0.112 */
+          const r = z.d.reaktion;
+          if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3000; }
+          ereignis(erg.anteil >= 40 ? "franzi" : "fehler", "ok");
+        });
+      };
+      const spiel = schrubben(flaeche, z.d?.werte?.sauber ?? 50, ende);
+      z.spiel = { taste: (t) => spiel.taste(t), schliesse: () => spiel.schliesse(), id: "waschen", punkte: () => 0, ergebnis: spiel.ergebnis, fuettern: ende };
+    }
+    /* 8.0.53: Zähne putzen (Wirkung: sauber, froh) und Schlaflied (danach schläft sie wie bei „Schlafen legen“) */
+    function starteMini(art) {
+      tanzStopp();
+      z.spielStart = performance.now();
+      const flaeche = el("div", { class: "fz-spiel" });
+      inhalt.replaceChildren(flaeche);
+      box.classList.add("fz-spielt");
+      const ende = (erg) => {
+        z.spiel?.schliesse?.(); z.spiel = null; box.classList.remove("fz-spielt");
+        if (art === "schlaflied") { if (erg?.geschlafen) pflegen("schlafen"); else { z.satz = "Doch noch nicht müde? Okay!"; zeige(); } return; }
+        if (art === "trick") {                                                     /* 8.0.111 */
+          sende("/api/franzi/tun", { aktion: "trick", ja: Boolean(erg?.geschafft) }, () => {
+            const r = z.d.reaktion;
+            if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3000; }
+            z.trickZeit = 0;                                                       /* neuen Trick gleich vorführen */
+            ereignis(erg?.geschafft ? "franzi" : "fehler", "ok");
+          });
+          return;
+        }
+        if (art === "pst") {                                                       /* 8.0.122: Pst – Franzi schläft */
+          if (!erg?.geschafft) { z.satz = "Psst … Franzi schläft weiter. Ein andermal zudecken?"; zeige(); return; }
+          sende("/api/franzi/tun", { aktion: "pst", ja: true }, () => { const r = z.d.reaktion; if (r) z.satz = r.text; ereignis("franzi", "ok"); });
+          return;
+        }
+        if (art === "doktor") {                                                    /* 8.0.110 */
+          if (!erg?.geschafft) { z.satz = "Später weiter Doktor spielen? Ich warte im Bett …"; zeige(); return; }
+          sende("/api/franzi/tun", { aktion: "doktor", ja: true }, () => {
+            z.akt = { art: "streicheln", bis: Date.now() + 2600 };
+            const r = z.d.reaktion;
+            if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3000; }
+            ereignis("franzi", "ok");
+          });
+          return;
+        }
+        if (!erg || !erg.geputzt) { z.satz = "Heute nicht putzen? Morgen aber!"; zeige(); return; }
+        sende("/api/franzi/tun", { aktion: "geputzt", anteil: erg.anteil }, () => {
+          z.akt = { art: "zaehne", bis: Date.now() + 2600 };   /* 8.0.112 */
+          const r = z.d.reaktion;
+          if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3000; }
+          ereignis(erg.anteil >= 50 ? "franzi" : "fehler", "ok");
+        });
+      };
+      if (art === "pst") {                                                         /* 8.0.122: Mikro öffnen (ohne geht es auch) */
+        z.spiel = { taste: (t) => t !== "Escape" && t !== "Backspace", schliesse: () => {}, id: art, punkte: () => 0, ergebnis: () => null, fuettern: ende };
+        mikroOeffnen().then((mik) => {
+          if (z.spiel?.id !== "pst") { mik?.stopp(); return; }
+          const spiel = pstSpiel(flaeche, mik, ende);
+          z.spiel = { taste: (t) => spiel.taste(t), schliesse: () => { spiel.schliesse(); mik?.stopp(); }, id: art, punkte: () => 0, ergebnis: spiel.ergebnis, fuettern: ende };
+        });
+        return;
+      }
+      const spiel = art === "zaehne" ? zaehnePutzen(flaeche, ende) : art === "doktor" ? doktorSpielen(flaeche, z.d?.krank, ende) : art === "trick" ? trickUeben(flaeche, z.d?.tricks, ende) : schlaflied(flaeche, ende);
+      z.spiel = { taste: (t) => spiel.taste(t), schliesse: () => spiel.schliesse(), id: art, punkte: () => 0, ergebnis: spiel.ergebnis, fuettern: ende };
     }
     function starteSpiel(id) {
       tanzStopp();                                       /* 6.9.50: Spiel beendet die Musik */
@@ -550,11 +763,16 @@ export default {
     return {
       taste(t) {
         if (z.karte) return karteTaste(t);                 /* 6.9.49: Postkarte offen */
+        if (z.sammel) { if (["Enter", " ", "Escape", "Backspace"].includes(t)) { z.sammel = false; zeigeSammelalbum(); ton("bewegen"); } return true; }   /* 8.0.111 */
         if (z.einrichten) return einrichtenTaste(t);       /* 6.9.54: Gegenstand wird verschoben */
         if (z.anfassen) return anfassenTaste(t);           /* 6.9.63: Gegenstände im Zimmer anwählen */
+        if (geschichteOffen()) return geschichteTaste(t);  /* 8.0.37: Geschichte des Tages */
         if (z.spiel) {
           const weiter = z.spiel.taste(t);
-          if (!weiter && (t === "Escape" || t === "Backspace")) spielEnde(z.spiel.id || "spiel-fangen", z.spiel.punkte?.() || 0);
+          if (!weiter && (t === "Escape" || t === "Backspace")) {
+            if (z.spiel.fuettern) { const e = z.spiel.ergebnis(); z.spiel.fuettern(e); return true; }
+            spielEnde(z.spiel.id || "spiel-fangen", z.spiel.punkte?.() || 0);
+          }
           return true;
         }
         if (t === "ArrowLeft" || t === "ArrowRight") {
@@ -577,117 +795,3 @@ export default {
   },
 };
 
-/* ---------------------------------------------------------------- Startspiel „Sterne fangen“ (45 Sekunden)
-   ← → Franzi läuft (ein Druck = ein Stück, gedrückt halten geht auch) · STOP beendet. 30 Bilder pro Sekunde, nur solange es läuft.
-   6.9.16: vorgezeichneter Hintergrund (Hügel, ferne Sterne), Funken beim Fangen, Combo mit steigendem Ton, Franzi als Fänger.
-   Stufe „hoch“: zweite Sternenebene zieht langsam (Parallax), Schweife hinter den Sternen, doppelt so viele Funken. */
-function sterneFangen(flaeche, fertig) {
-  const B = Math.min(1100, Math.round(innerWidth * 0.8)), H = Math.round(Math.min(innerHeight * 0.62, B * 0.56));
-  const hoch = stufe() === "hoch";
-  const canvas = el("canvas", { class: "spielfeld" });
-  const info = el("div", { class: "punkte", text: "⭐ 0 · 45 s" });
-  flaeche.append(info, canvas);
-  const g = canvasScharf(canvas, B, H);
-  /* Hintergrund einmal vorzeichnen - je Bild nur noch ein drawImage */
-  const grund = document.createElement("canvas");
-  grund.width = B; grund.height = H;
-  const h = grund.getContext("2d");
-  const v = h.createLinearGradient(0, 0, 0, H);
-  v.addColorStop(0, "#141c46"); v.addColorStop(0.7, "#3a3f86"); v.addColorStop(1, "#5a4f96");
-  h.fillStyle = v; h.fillRect(0, 0, B, H);
-  for (let i = 0; i < 90; i++) {
-    h.fillStyle = `rgba(255,255,255,${(0.15 + Math.random() * 0.5).toFixed(2)})`;
-    h.beginPath(); h.arc(Math.random() * B, Math.random() * H * 0.75, Math.random() * 1.4 + 0.3, 0, Math.PI * 2); h.fill();
-  }
-  h.fillStyle = "#fff6d0"; h.beginPath(); h.arc(B * 0.84, H * 0.18, 26, 0, Math.PI * 2); h.fill();
-  h.fillStyle = "#141c46"; h.beginPath(); h.arc(B * 0.84 + 10, H * 0.18 - 6, 24, 0, Math.PI * 2); h.fill();
-  for (const [hoehe, farbe] of [[0.78, "#2d3570"], [0.86, "#24295a"]]) {
-    h.fillStyle = farbe; h.beginPath(); h.moveTo(0, H);
-    for (let x = 0; x <= B; x += 20) h.lineTo(x, H * hoehe + Math.sin(x / (B / 4) + hoehe * 9) * H * 0.04);
-    h.lineTo(B, H); h.fill();
-  }
-  const fern = hoch ? Array.from({ length: 40 }, () => ({ x: Math.random() * B, y: Math.random() * H * 0.7, r: Math.random() * 1.6 + 0.6 })) : [];
-  const s = { x: B / 2, richtung: 0, sterne: [], funken: [], punkte: 0, combo: 0, ende: performance.now() + 45000, takt: 0, aus: false, schritt: 0 };
-  const los = (e) => { if ((e.key === "ArrowLeft" && s.richtung < 0) || (e.key === "ArrowRight" && s.richtung > 0)) s.richtung = 0; };
-  window.addEventListener("keyup", los);
-  function funken(x, y, gold) {
-    const n = (hoch ? 16 : 8) * (gold ? 1.5 : 1);
-    for (let i = 0; i < n; i++) {
-      const w = Math.random() * Math.PI * 2, t = 2 + Math.random() * 4;
-      s.funken.push({ x, y, vx: Math.cos(w) * t, vy: Math.sin(w) * t - 2, leben: 18 + Math.random() * 10, gold });
-    }
-    if (s.funken.length > 120) s.funken.splice(0, s.funken.length - 120);
-  }
-  function logik() {
-    s.takt++;
-    const vorher = s.x;
-    s.x = Math.max(44, Math.min(B - 44, s.x + s.richtung * 12));
-    if (s.x !== vorher) s.schritt++;
-    if (s.takt % 18 === 0) s.sterne.push({ x: 30 + Math.random() * (B - 60), y: -20, v: 2.5 + Math.random() * 2 + s.takt / 900, gold: Math.random() < 0.15, dreh: Math.random() * 6 });
-    for (const st of s.sterne) { st.y += st.v; st.dreh += 0.05; }
-    s.sterne = s.sterne.filter((st) => {
-      if (st.y > H - 84 && st.y < H - 24 && Math.abs(st.x - s.x) < 52) {
-        s.combo++;
-        s.punkte += (st.gold ? 3 : 1) + (s.combo >= 5 ? 1 : 0);
-        ton("punkt", { faktor: Math.min(2, 1 + s.combo * 0.06) });
-        funken(st.x, st.y, st.gold);
-        return false;
-      }
-      if (st.y >= H + 20) { s.combo = 0; return false; }
-      return true;
-    });
-    for (const f of s.funken) { f.x += f.vx; f.y += f.vy; f.vy += 0.25; f.leben--; }
-    s.funken = s.funken.filter((f) => f.leben > 0);
-    const rest = Math.max(0, Math.ceil((s.ende - performance.now()) / 1000));
-    info.textContent = `⭐ ${s.punkte} · ${rest} s` + (s.combo >= 5 ? ` · 🔥 ${s.combo}er-Serie` : "");
-    if (!rest && !s.aus) { s.aus = true; steuer.stopp(); ton("sieg"); setTimeout(() => fertig(s.punkte), 600); }
-  }
-  function zeichne() {
-    g.drawImage(grund, 0, 0, B, H);
-    if (hoch) {
-      g.fillStyle = "rgba(255,255,255,.7)";
-      for (const f of fern) { const x = (f.x - s.takt * 0.15 * f.r + B * 10) % B; g.beginPath(); g.arc(x, f.y, f.r, 0, Math.PI * 2); g.fill(); }
-    }
-    g.textAlign = "center"; g.textBaseline = "middle"; g.font = `34px "FF Emoji", sans-serif`;
-    for (const st of s.sterne) {
-      if (hoch) {
-        const sch = g.createLinearGradient(st.x, st.y - 50, st.x, st.y);
-        sch.addColorStop(0, "rgba(255,220,120,0)"); sch.addColorStop(1, st.gold ? "rgba(255,200,80,.55)" : "rgba(255,240,180,.4)");
-        g.fillStyle = sch; g.fillRect(st.x - 4, st.y - 50, 8, 50);
-      }
-      g.save(); g.translate(st.x, st.y); g.rotate(Math.sin(st.dreh) * 0.3);
-      g.fillStyle = "#000"; g.fillText(st.gold ? "🌟" : "⭐", 0, 0); g.restore();
-    }
-    for (const f of s.funken) {
-      g.globalAlpha = Math.max(0, f.leben / 28);
-      g.fillStyle = f.gold ? "#ffcf4d" : "#fff6b0";
-      g.fillRect(f.x - 2, f.y - 2, 4, 4);
-    }
-    g.globalAlpha = 1;
-    /* Franzi als Fänger: Fernseher-Körper mit Antennen, Beinen, Gesicht; lacht bei einer Serie */
-    const fx = s.x - 36, fy = H - 82, bein = s.richtung ? Math.sin(s.schritt * 0.7) * 4 : 0;
-    g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(s.x, H - 12, 40, 8, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = "#3b4566"; g.lineWidth = 3; g.beginPath(); g.moveTo(fx + 26, fy + 4); g.lineTo(fx + 18, fy - 12);
-    g.moveTo(fx + 46, fy + 4); g.lineTo(fx + 56, fy - 10); g.stroke();
-    g.fillStyle = "#ffd54f"; g.beginPath(); g.arc(fx + 18, fy - 12, 5, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#7fdcaa"; g.beginPath(); g.arc(fx + 56, fy - 10, 5, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#c94f35"; g.fillRect(fx + 14 + bein, fy + 58, 12, 10); g.fillRect(fx + 46 - bein, fy + 58, 12, 10);
-    g.fillStyle = "#ff7a59"; g.beginPath(); g.roundRect(fx, fy, 72, 62, 15); g.fill();
-    g.fillStyle = "#ff9472"; g.beginPath(); g.roundRect(fx, fy, 72, 26, [15, 15, 0, 0]); g.fill();
-    g.fillStyle = "#1e2a4a"; g.beginPath(); g.roundRect(fx + 8, fy + 8, 56, 42, 9); g.fill();
-    g.fillStyle = "#fff";
-    if (s.combo >= 5) { g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(fx + 24, fy + 24, 5, Math.PI, 0); g.arc(fx + 48, fy + 24, 5, Math.PI, 0); g.stroke(); }
-    else { g.fillRect(fx + 21, fy + 19, 6, 8); g.fillRect(fx + 45, fy + 19, 6, 8); }
-    g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(fx + 36, fy + 32, 9, 0.2, Math.PI - 0.2); g.stroke();
-  }
-  const steuer = takt(1000 / 30, logik, zeichne);
-  return {
-    id: "spiel-fangen",
-    punkte: () => s.punkte,
-    taste(t) {
-      if (t === "ArrowLeft" || t === "ArrowRight") { const r = t === "ArrowLeft" ? -1 : 1; s.x += r * 40; s.richtung = r; return true; }
-      return !(t === "Escape" || t === "Backspace");
-    },
-    schliesse() { steuer.stopp(); window.removeEventListener("keyup", los); },
-  };
-}

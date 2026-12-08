@@ -21,18 +21,25 @@ import urllib.request
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
-from . import sprueche as sprueche_mod, archiv as archiv_mod, bilder as bilder_mod, daten, franzi as franzi_mod, design as design_mod, klaenge as klaenge_mod, meintag as meintag_mod, kinderwelten as kinderwelten_mod, news as news_mod, schule as schule_mod, wetter as wetter_mod, ferien as ferien_mod, qr, raum as raum_mod, system as system_mod, sicherung as sicherung_mod, telegram as telegram_mod, familie as familie_mod, gutschein as gutschein_mod, hoerbuch, nutzung as nutzung_mod, katalog as katalog_mod, wecker as wecker_mod, youtube as youtube_mod, pin as pin_mod, whitelist, zeitkonto
+from . import lernstand as lernstand_mod  # noqa: E402  (8.0.54)
+from . import huepfen_level as huepfen_mod  # noqa: E402  (8.0.104)
+from . import huepfen_sets as hsets_mod  # noqa: E402  (8.0.125)
+from . import huepfen_figuren as hfig_mod  # noqa: E402  (8.0.127)
+from . import lieder as lieder_mod  # noqa: E402  (8.0.129)
+from . import motivation as motivation_mod  # noqa: E402  (8.0.65)
+from . import laerm as laerm_mod  # noqa: E402  (8.0.123)
+from . import update as update_mod, metadaten as metadaten_mod, sprueche as sprueche_mod, archiv as archiv_mod, bilder as bilder_mod, daten, franzi as franzi_mod, design as design_mod, klaenge as klaenge_mod, meintag as meintag_mod, kinderwelten as kinderwelten_mod, news as news_mod, schule as schule_mod, wetter as wetter_mod, ferien as ferien_mod, qr, raum as raum_mod, system as system_mod, sicherung as sicherung_mod, telegram as telegram_mod, familie as familie_mod, gutschein as gutschein_mod, hoerbuch, nutzung as nutzung_mod, katalog as katalog_mod, wecker as wecker_mod, youtube as youtube_mod, pin as pin_mod, whitelist, zeitkonto
 
 log = logging.getLogger("fernsehfranzi.hub")
 
 TICK_S = 5
-KOPFHOERER_S = 5                       # 4.3: so oft wird nach einem Bluetooth-Kopfhörer geschaut (pactl, billig)
+KOPFHOERER_S = 15                      # 4.3: so oft wird nach einem Bluetooth-Kopfhörer geschaut (8.0.80: 15 statt 5 s - jeder pactl-Aufruf stört den Ton kurz)
 SPEICHERN_S = 30
 LEERLAUF_S = 180            # ohne Eingabe zählt nichts
 WARN_SPERRE_MIN = (1, 5, 10)   # Hinweise vor Beginn einer Sperrzeit (kleinste zuerst prüfen: nur einer je Takt)
 INTERNET_LEERLAUF_S = 600   # im Internet nach 10 min ohne Eingabe zurück zur Startseite
 SITZUNG_S = 15 * 60         # Eltern-Sitzung läuft nach 15 min ohne Aktion ab
-START_URL = "http://127.0.0.1:8765/"
+START_URL = "http://127.0.0.1:%s/" % os.environ.get("FF_TESTPORT", "8765")   # 8.0.51: Tests laufen parallel auf eigenen Ports
 
 # Spielzimmer-Spiele gehören zum Katalog wie Apps (Zeitkonto: Malen zählt nicht).
 SPIELZIMMER = [
@@ -49,6 +56,7 @@ SPIELZIMMER = [
     {"id": "spiel-gutschein", "name": "Gutschein", "zeit": "frei", "sperr_erlaubt": "alle"},   # 3.5: immer einlösbar
     {"id": "spiel-wecker", "name": "Wecker", "zeit": "frei", "sperr_erlaubt": "alle"},         # 3.5: selbst einstellen
     {"id": "spiel-nachrichten", "name": "Nachrichten", "zeit": "frei", "sperr_erlaubt": "alle"},   # 3.5: alte und neue
+    {"id": "spiel-konto", "name": "Mein Konto", "zeit": "frei", "sperr_erlaubt": "alle"},          # 8.0.32: Zeit, Bonus, Sterne fürs Kind
     {"id": "spiel-gestalten", "name": "Gestalten", "zeit": "frei", "sperr_erlaubt": "alle"},       # 4.0: Startseite selbst gestalten
     {"id": "spiel-handys", "name": "Mit Handys spielen", "zeit": "gaming"},     # 4.3: Spielraum (nur wenn die Eltern es erlauben)
     {"id": "spiel-fotoalbum", "name": "Fotoalbum", "zeit": "frei"},             # 4.4: Bilder auswählen, Bildschirmschoner
@@ -64,7 +72,10 @@ SPIELZIMMER = [
     {"id": "spiel-huepfen", "name": "Franzi hüpft", "zeit": "gaming"},               # 6.8.4: Jump'n'Run                 # 6.8: mit der Stimme steuern
     {"id": "spiel-hilfe", "name": "Ich brauche Hilfe", "zeit": "frei", "sperr_erlaubt": "alle"},   # 6.8.5: Telegram an die Eltern
     {"id": "spiel-meintag", "name": "Mein Tag", "zeit": "frei", "sperr_erlaubt": "alle"},   # 6.2: Routinen abhaken
-    {"id": "spiel-franzi", "name": "Franzi", "zeit": "frei"},                         # 6.9: Franzi als Haustier + Sterne-Shop
+    {"id": "spiel-franzi", "name": "Franzi", "zeit": "frei"},
+    {"id": "spiel-browser", "name": "Internet", "zeit": "internet", "bereich": "lernen"},
+    {"id": "spiel-lieder", "name": "Lied-Bastler", "zeit": "frei", "bereich": "musik"},                # 8.0.129: eigene Lieder aus Klängen
+    {"id": "spiel-aufgaben", "name": "Franzis Aufgaben", "zeit": "frei", "sperr_erlaubt": "alle"},   # 8.0.65: Tagesaufgaben & Truhe   # 8.0.47: Browser nur mit erlaubten Seiten                         # 6.9: Franzi als Haustier + Sterne-Shop
     # 6.9.41: Archiv-Ordner der Eltern (nur freigegebene Filme/Musik; Kachel erst mit Ordner und Freigabe)
     {"id": "archiv-video", "name": "Filme", "zeit": "zaehlt", "typ": "video", "symbol": "film"},
     {"id": "archiv-musik", "name": "Musik", "zeit": "frei", "typ": "hoerbuch", "symbol": "musik"},
@@ -79,6 +90,9 @@ ZEICHNUNG_NAME = re.compile(r"zeichnung-[0-9]{8}-[0-9]{6}(-[0-9]+)?\.png\Z")
 FOTO_AUSWAHL = re.compile(r"(album|ordner|zeichnung):[^\x00-\x1f]{1,400}\Z")
 GUTE_NACHT_ID = "gute-nacht"        # 3.4: die Hörbuch-App "Gute Nacht" (Katalog), auch automatisch zur Nachtruhe
 ALTE_RETRO_GRENZE = {"schultag": 45, "frei": 75}
+PIN_QUELLEN = ("tv", "lan")            # 8.0.75
+PIN_MELDEN_AB = 3                      # ab dem 3. Fehlversuch Telegram an die Eltern
+PIN_MELDEN_PAUSE_S = 600               # höchstens eine Meldung je 10 min und Ort
 BASS_ARTEN = ("video", "tab", "backing")
 BASS_MAX = 200
 EINSTELLUNGEN_FELDER = {"name": str, "untertitel": str, "geburtstage": list, "zeit": dict,
@@ -87,8 +101,8 @@ EINSTELLUNGEN_FELDER = {"name": str, "untertitel": str, "geburtstage": list, "ze
                         "youtube": dict, "inhalte": dict, "sticker_eigen": list,
                         "startseite": dict, "telegram": dict, "handyspiele": dict, "speicher": dict, "fotoalbum": dict,
                         "spielzimmer": dict, "design": dict, "wetter": dict, "schule": dict, "kinderwelten": dict,
-                        "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "franzi": dict, "archiv": dict, "bildschirm": dict, "kachel_reihenfolge": dict,
-                        "erst_dann": dict}
+                        "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "browser": dict, "motivation": dict, "franzi": dict, "archiv": dict, "bildschirm": dict, "kachel_reihenfolge": dict, "playlisten": list, "metadaten": dict, "update": dict,
+                        "erst_dann": dict, "eltern_ansicht": dict, "chromium": dict, "einrichtung": dict}
 ROMS = os.path.expanduser("~/RetroPie/roms")
 GAMELISTS = [os.path.expanduser("~/.emulationstation/gamelists"),
              "/opt/retropie/configs/all/emulationstation/gamelists"]
@@ -107,11 +121,13 @@ class Hub:
         self.ordner, self.system, self.version = ordner, system, version
         self.uhr, self.monoton, self.uhr_sicher = uhr, monoton, uhr_sicher
         self.lock = threading.RLock()
+        # 8.0.77: frischer Datenordner = Neuinstallation (keine „übernommen“-Hinweise, Einrichtung am TV)
+        self.neu_installiert = not os.path.exists(os.path.join(ordner, "einstellungen.json"))
         self.einstellungen = daten.lade_einstellungen(ordner)
         self.einstellungen.setdefault("eltern_lan", {"aktiv": False, "port": 8766})
         self.einstellungen.setdefault("desktop", {"befehle": []})
         self.einstellungen.setdefault("ton", {"ziel": None})
-        self._retro_grenze_34 = self._uebernehme_34()
+        self._retro_grenze_34 = self._uebernehme_34(neu=self.neu_installiert)
         if design_mod.migriere(self.einstellungen):              # 6.0: klare Farbnamen
             log.info("6.0: Farben der Startseite auf die neuen Namen umgestellt.")
             daten.schreibe_json(self._pfad("einstellungen.json"), self.einstellungen)
@@ -119,7 +135,14 @@ class Hub:
         self.konto = zeitkonto.Zeitkonto(self._regeln(),
                                          daten.lies_json(self._pfad("zeitkonto.json"), {}) or {})
         self.pin_daten = daten.lies_json(self._pfad("pin.json"), {}) or {}
-        self.sperre = pin_mod.Sperre(self.pin_daten.setdefault("sperre", {"fehler": 0, "gesperrt_bis": 0}))
+        self._pin_migrieren()
+        # 8.0.75: Fernseher und Eltern-Seite im Heimnetz zählen Fehlversuche getrennt - ein Kind am TV sperrt die Eltern nicht aus
+        self.pin_sperren = {q: pin_mod.Sperre(self.pin_daten["sperre_" + q]) for q in PIN_QUELLEN}
+        self.sperre = self.pin_sperren["tv"]
+        self._pin_gemeldet = {}
+        if "einrichtung" not in self.einstellungen and self.pin_gesetzt():     # 8.0.79: vorhandene Geräte sind eingerichtet
+            self.einstellungen["einrichtung"] = {"fertig": True}
+            daten.schreibe_json(self._pfad("einstellungen.json"), self.einstellungen)
         self.token = secrets.token_urlsafe(24)
         token_datei = self._pfad("kiosk-token")
         with open(os.open(token_datei, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as datei:
@@ -149,6 +172,7 @@ class Hub:
         self._dunkel_bis = 0                      # 3.4: Einschlafbild ist zu sehen
         self.nachtruhe = False                    # 3.4: Fernseher ist für die Nacht aus - bis zur nächsten Taste still
         self.nachthimmel = False                  # 6.1: statt Standby (Wecker nicht sicher) - dunkler Nachthimmel
+        self.schlafen = False                     # 8.0.12: Fernseher aus - der Kiosk zeigt die stromsparende Schlafseite
         self._cec_test = None
         self._sperr_erledigt = set()              # "Name@Beginn" - Umschalten zu Beginn einer Sperrzeit nur einmal
         self.familie = familie_mod.Familie(self)
@@ -156,12 +180,21 @@ class Hub:
         self.nutzung = nutzung_mod.Nutzung(self._pfad("nutzung.json"), self.monoton)   # 4.0: Statistik
         self._cover_cache = {}
         self._yt_versucht = set()
+        self.metadaten = metadaten_mod.Metadaten(ordner)   # 8.0.25: Cover/Beschreibungen per Knopf
+        self.lernstand = lernstand_mod.Lernstand(os.path.join(ordner, "lernstand.json"))   # 8.0.54: Sterne je Thema
+        self.motivation = motivation_mod.Motivation(os.path.join(ordner, "motivation.json"))   # 8.0.65: Tagesaufgaben, Truhe
+        self.update = update_mod.Update(ordner)            # 8.0.29: neue Version bei GitHub?
+        self._update_laeuft = False
+        self._update_ab = None                             # frühestens 10 min nach dem Start (Gerät erst in Ruhe hochfahren)
+        self._meta_stand = {"laeuft": False}
         self.telegram = telegram_mod.Telegram(self)      # 4.0: Nachrichten der Familie per Telegram
         self.telegram.neu_starten()
         self._wecker_erledigt = set()
         self._meintag_erledigt = set()             # 6.2: Erinnerungen von Mein Tag (je Tag einmal)
         self.meintag_zustand = daten.lies_json(self._pfad("meintag.json"), {}) or {}
         self.franzi_zustand = daten.lies_json(self._pfad("franzi.json"), {}) or {}     # 6.9
+        for zeile in franzi_mod.aufraeumen_migration(self.franzi_zustand):       # 8.0.94: Altlasten ordnen (idempotent)
+            log.info("Franzi aufgeräumt - %s", zeile)
         self.wetter = wetter_mod.Wetter(self)                    # 5.0: Wetter und Regenzeiten
         self.schule = schule_mod.Schule(self)                    # 5.0: Klassenkiste (nur lesen)
         self.kinderwelten = kinderwelten_mod.Kinderwelten(self)  # 5.0: Familienfabrik (nur lesen)
@@ -177,13 +210,446 @@ class Hub:
             self.ferien_auffrischen()             # 4.6: neue Schuljahre kommen mit dem Update
 
     # ------------------------------------------------------------ Hilfen
+    # 8.0.104: eigene Level für „Franzi hüpft“ als Farbkarte (PNG) im Datenordner
+    def huepfen_ordner(self):
+        return self._pfad(os.path.join("spiele", "huepfen", "level"))
+
+    def huepfen_level_liste(self):
+        """Für Eltern: Datei, Name, Prüfergebnis. Für den Fernseher zusätzlich die Karte (siehe huepfen_level_tv)."""
+        aus, info, kacheln = [], self.huepfen_level_info(), self.huepfen_kacheln()
+        for datei in huepfen_mod.liste(self.huepfen_ordner()):
+            p = self._huepfen_level_lesen(datei, kacheln)
+            aus.append({"datei": datei, "name": p.get("name") or huepfen_mod.anzeigename(datei), "breite": p["breite"], "fehler": p["fehler"],
+                        "hinweise": p["hinweise"], "karte": p["karte"], "eigen": p.get("eigen", {}),
+                        "format": "json" if datei.endswith(".json") else "png", "aus": bool((info.get(datei) or {}).get("aus")),
+                        "set": (info.get(datei) or {}).get("set", ""), "vorschau": p.get("roh"),
+                        "ziele": p.get("ziele", {}), "weiter": p.get("weiter", ""), "kind": bool((info.get(datei) or {}).get("kind"))})
+        return aus
+
+    def _huepfen_level_lesen(self, datei, kacheln=None):
+        kacheln = self.huepfen_kacheln() if kacheln is None else kacheln
+        with open(os.path.join(self.huepfen_ordner(), datei), "rb") as f:
+            inhalt = f.read()
+        return huepfen_mod.json_lesen(inhalt, kacheln) if datei.endswith(".json") else huepfen_mod.pruefe(inhalt, kacheln)
+
+    def huepfen_level_tv(self):
+        return [{"name": l["name"], "karte": l["karte"], "eigen": l["eigen"], "set": l["set"], "datei": l["datei"], "ziele": l["ziele"], "weiter": l["weiter"]}
+                for l in self.huepfen_level_liste() if l["karte"] and not l["aus"]]
+
+    # 8.0.126: Level-Editor der Eltern-Seite - Level als JSON, kopieren, Reihenfolge, an/aus
+    def _level_info_schreiben(self, info):
+        daten.schreibe_json(self._pfad(os.path.join("spiele", "huepfen", "level-info.json")), info)
+
+    def _level_datei(self, datei):
+        datei = str(datei or "")
+        if datei not in huepfen_mod.liste(self.huepfen_ordner()):
+            raise ValueError("Dieses Level gibt es nicht.")
+        return datei
+
+    def huepfen_level_editor_laden(self, datei):
+        """Karte zum Bearbeiten (auch mit Fehlern) und die Bausteine (eigene Kacheln) dazu."""
+        datei = self._level_datei(datei)
+        p = self._huepfen_level_lesen(datei)
+        if not p.get("roh"):
+            raise ValueError("Dieses Level lässt sich nicht öffnen: " + " ".join(p["fehler"]))
+        return {"datei": datei, "name": p.get("name") or huepfen_mod.anzeigename(datei), "karte": p["roh"],
+                "fehler": p["fehler"], "hinweise": p["hinweise"], "ziele": p.get("ziele", {}), "weiter": p.get("weiter", "")}
+
+    def _level_umbenennen(self, alt, neu, info):
+        os.replace(os.path.join(self.huepfen_ordner(), alt), os.path.join(self.huepfen_ordner(), neu))
+        if alt in info:
+            info[neu] = info.pop(alt)
+
+    def huepfen_level_editor_speichern(self, datei, name, karte, ziele=None, weiter=""):
+        """Neues Level (datei leer) oder Änderung. Gespeichert wird auch mit Fehlern (Entwurf) - der Fernseher zeigt
+        nur fehlerfreie Level. Eine Farbkarte (PNG), die im Editor geändert wird, wird zur JSON-Datei mit derselben Nummer."""
+        kacheln = self.huepfen_kacheln()
+        name = str(name or "").strip()[:40] or "Level"
+        inhalt = huepfen_mod.json_bauen(name, karte, kacheln, ziele, weiter)
+        with self.lock:
+            os.makedirs(self.huepfen_ordner(), exist_ok=True)
+            vorhanden = huepfen_mod.liste(self.huepfen_ordner())
+            info = self.huepfen_level_info()
+            if datei:
+                datei = self._level_datei(datei)
+                nr = int(datei[:2])
+            else:
+                if len(vorhanden) >= huepfen_mod.ANZAHL_MAX:
+                    raise ValueError("Es sind schon %d Level da – bitte erst eins löschen." % huepfen_mod.ANZAHL_MAX)
+                nr = max([int(n[:2]) for n in vorhanden] + [0]) + 1
+                if nr > 99:
+                    raise ValueError("Zu viele Level - bitte alte löschen.")
+            neu = huepfen_mod.dateiname(nr, name, "json")
+            if neu != datei and neu in vorhanden:
+                raise ValueError("Es gibt schon ein Level mit diesem Namen.")
+            ziel = os.path.join(self.huepfen_ordner(), neu)
+            with open(ziel + ".neu", "wb") as f:
+                f.write(inhalt)
+            os.replace(ziel + ".neu", ziel)
+            if datei and datei != neu:
+                os.remove(os.path.join(self.huepfen_ordner(), datei))
+                if datei in info:
+                    info[neu] = info.pop(datei)
+                    self._level_info_schreiben(info)
+        p = huepfen_mod.json_lesen(inhalt, kacheln)
+        log.info("Franzi hüpft: Level %s im Editor gespeichert.", neu)
+        return {"datei": neu, "fehler": p["fehler"], "hinweise": p["hinweise"]}
+
+    # 8.0.138: Level-Editor für das Kind am Fernseher. Kinder-Level sind normale JSON-Level mit {"kind": true} in level-info.json;
+    # das Kind darf nur diese ändern und löschen. Die Eltern schalten es in der Level-Karte ab (spiele/huepfen/kind.json).
+    KIND_LEVEL_MAX = 12
+
+    def huepfen_kind_darf(self):
+        w = daten.lies_json(self._pfad(os.path.join("spiele", "huepfen", "kind.json")), {}) or {}
+        return bool(w.get("darf", True)) if isinstance(w, dict) else True
+
+    def huepfen_kind_bauen(self, darf):
+        daten.schreibe_json(self._pfad(os.path.join("spiele", "huepfen", "kind.json")), {"darf": bool(darf)})
+        return {"darf": bool(darf)}
+
+    def huepfen_kind_level(self):
+        info = self.huepfen_level_info()
+        level = []
+        for l in self.huepfen_level_liste():
+            if info.get(l["datei"], {}).get("kind"):
+                try:
+                    e = self.huepfen_level_editor_laden(l["datei"])
+                except ValueError:
+                    continue
+                level.append({"datei": e["datei"], "name": e["name"], "karte": e["karte"], "fehler": e["fehler"]})
+        return {"darf": self.huepfen_kind_darf(), "level": level, "max": self.KIND_LEVEL_MAX}
+
+    def huepfen_kind_speichern(self, datei="", name="", karte=None):
+        if not self.huepfen_kind_darf():
+            raise ValueError("Level bauen ist gerade ausgeschaltet.")
+        info = self.huepfen_level_info()
+        datei = str(datei or "")
+        if datei and not info.get(datei, {}).get("kind"):
+            raise ValueError("Dieses Level darfst du nicht ändern.")
+        if not datei and sum(1 for v in info.values() if v.get("kind")) >= self.KIND_LEVEL_MAX:
+            raise ValueError("Es sind schon %d eigene Level da – lösch erst eins." % self.KIND_LEVEL_MAX)
+        if not isinstance(karte, list) or not karte or not all(isinstance(z, str) for z in karte):
+            raise ValueError("Das Level ist leer.")
+        erlaubt = set(" #=-*MhkWJHAVxI^~sBgSZfD")                  # die Bausteine des Kinder-Editors (keine eigenen Kacheln)
+        if any(set(z) - erlaubt for z in karte):
+            raise ValueError("Unbekannter Baustein im Level.")
+        name = str(name or "").strip()[:30] or "Mein Level"
+        if not datei:                                             # gleicher Name schon da: Nummer anhängen
+            vorhanden = {self._huepfen_level_lesen(d).get("name") for d in huepfen_mod.liste(self.huepfen_ordner())}
+            basis, n = name, 2
+            while name in vorhanden:
+                name, n = "%s %d" % (basis, n), n + 1
+        r = self.huepfen_level_editor_speichern(datei, name, karte)
+        info = self.huepfen_level_info()
+        info.setdefault(r["datei"], {})["kind"] = True
+        self._level_info_schreiben(info)
+        return r
+
+    def huepfen_kind_loeschen(self, datei):
+        if not self.huepfen_level_info().get(str(datei or ""), {}).get("kind"):
+            raise ValueError("Dieses Level darfst du nicht löschen.")
+        self.huepfen_level_loeschen(datei)
+
+    def huepfen_level_kopieren(self, datei):
+        l = self.huepfen_level_editor_laden(datei)
+        return self.huepfen_level_editor_speichern("", (l["name"] + " Kopie")[:40], l["karte"], l["ziele"], l["weiter"])
+
+    def huepfen_level_verschieben(self, datei, richtung):
+        """Reihenfolge = Nummer im Dateinamen; tauscht mit dem Nachbarn (richtung -1 hoch, +1 runter)."""
+        with self.lock:
+            datei = self._level_datei(datei)
+            alle = huepfen_mod.liste(self.huepfen_ordner())
+            i = alle.index(datei)
+            j = i + (1 if int(richtung or 0) > 0 else -1)
+            if not 0 <= j < len(alle):
+                return {"level": alle}
+            a, b = alle[i], alle[j]
+            info = self.huepfen_level_info()
+            zwischen = "99-zwischen-" + a[3:]
+            self._level_umbenennen(a, zwischen, info)
+            self._level_umbenennen(b, a[:2] + b[2:], info)
+            self._level_umbenennen(zwischen, b[:2] + a[2:], info)
+            self._level_info_schreiben(info)
+            return {"level": huepfen_mod.liste(self.huepfen_ordner())}
+
+    def huepfen_level_aktiv(self, datei, an):
+        with self.lock:
+            datei = self._level_datei(datei)
+            info = self.huepfen_level_info()
+            e = info.setdefault(datei, {})
+            if an:
+                e.pop("aus", None)
+            else:
+                e["aus"] = True
+            self._level_info_schreiben({k: v for k, v in info.items() if v})
+
+    # 8.0.125: Kachel-Sets (eigene Bilder der Eltern) und je Level das Set (auch für die eingebauten: „eingebaut-<nr>“)
+    def huepfen_set_wurzel(self):
+        return self._pfad(os.path.join("spiele", "huepfen", "sets"))
+
+    def huepfen_sets(self):
+        return hsets_mod.liste(self.huepfen_set_wurzel())
+
+    def huepfen_set_anlegen(self, name, zip_pfad):
+        os.makedirs(self.huepfen_set_wurzel(), exist_ok=True)
+        with self.lock:
+            s = hsets_mod.anlegen(self.huepfen_set_wurzel(), name, zip_pfad)
+        log.info("Franzi hüpft: Kachel-Set %s „%s“ angelegt (%d Bilder, Vorlage %s).", s["id"], s["name"], len(s["dateien"]), s["vorlage"] or "-")
+        return s
+
+    def huepfen_set_leer(self, name):                              # 8.0.139
+        os.makedirs(self.huepfen_set_wurzel(), exist_ok=True)
+        with self.lock:
+            return hsets_mod.leer_anlegen(self.huepfen_set_wurzel(), name)
+
+    def huepfen_set_rollen_bild(self, sid, rolle, daten_png):       # 8.0.139
+        with self.lock:
+            return hsets_mod.rollen_bild(self.huepfen_set_wurzel(), str(sid or ""), str(rolle or ""), daten_png)
+
+    def huepfen_set_aendern(self, sid, rollen=None, himmel=None, name=None):
+        with self.lock:
+            return hsets_mod.aendern(self.huepfen_set_wurzel(), str(sid or ""), rollen, himmel, name)
+
+    def huepfen_set_loeschen(self, sid):
+        with self.lock:
+            hsets_mod.loeschen(self.huepfen_set_wurzel(), str(sid or ""))
+            info = self.huepfen_level_info()
+            for k in [k for k, v in info.items() if v.get("set") == sid]:
+                info[k].pop("set", None)
+            daten.schreibe_json(self._pfad(os.path.join("spiele", "huepfen", "level-info.json")), info)
+
+    def huepfen_set_bild(self, sid, datei):
+        return hsets_mod.bild_pfad(self.huepfen_set_wurzel(), sid, datei)
+
+    def huepfen_level_info(self):
+        info = daten.lies_json(self._pfad(os.path.join("spiele", "huepfen", "level-info.json")), {}) or {}
+        return {k: v for k, v in info.items() if isinstance(v, dict)} if isinstance(info, dict) else {}
+
+    LEVEL_SCHLUESSEL = re.compile(r"^(eingebaut-[0-9]{1,2}|[0-9]{2}-[a-z0-9-]{1,40}\.(png|json))$")
+
+    def huepfen_level_set(self, level, sid):
+        level, sid = str(level or ""), str(sid or "")
+        if not self.LEVEL_SCHLUESSEL.match(level):
+            raise ValueError("Unbekanntes Level.")
+        if sid and not hsets_mod.holen(self.huepfen_set_wurzel(), sid):
+            raise ValueError("Dieses Kachel-Set gibt es nicht.")
+        with self.lock:
+            info = self.huepfen_level_info()
+            eintrag = info.setdefault(level, {})
+            if sid:
+                eintrag["set"] = sid
+            else:
+                eintrag.pop("set", None)
+            daten.schreibe_json(self._pfad(os.path.join("spiele", "huepfen", "level-info.json")), info)
+        return info
+
+    def huepfen_sets_tv(self):
+        return {"sets": [hsets_mod.fuer_spiel(s) for s in self.huepfen_sets()], "level_info": self.huepfen_level_info()}
+
+    # 8.0.127: austauschbare Spielfigur (ZIP der Eltern) - figur.json im huepfen-Ordner hält die gewählte
+    def huepfen_figur_wurzel(self):
+        return self._pfad(os.path.join("spiele", "huepfen", "figuren"))
+
+    def huepfen_figuren(self):
+        return hfig_mod.liste(self.huepfen_figur_wurzel())
+
+    def huepfen_figur_wahl(self):
+        w = daten.lies_json(self._pfad(os.path.join("spiele", "huepfen", "figur.json")), {}) or {}
+        aktiv = w.get("aktiv", "") if isinstance(w, dict) else ""
+        return {"aktiv": aktiv if hfig_mod.holen(self.huepfen_figur_wurzel(), aktiv) else "",
+                "kind_waehlt": bool(w.get("kind_waehlt", True)) if isinstance(w, dict) else True}
+
+    def huepfen_figur_waehlen(self, aktiv=None, kind_waehlt=None):
+        w = self.huepfen_figur_wahl()
+        if aktiv is not None:
+            aktiv = str(aktiv or "")
+            if aktiv and not hfig_mod.holen(self.huepfen_figur_wurzel(), aktiv):
+                raise ValueError("Diese Figur gibt es nicht.")
+            w["aktiv"] = aktiv
+        if kind_waehlt is not None:
+            w["kind_waehlt"] = bool(kind_waehlt)
+        daten.schreibe_json(self._pfad(os.path.join("spiele", "huepfen", "figur.json")), w)
+        return w
+
+    def huepfen_figur_anlegen(self, name, zip_pfad):
+        os.makedirs(self.huepfen_figur_wurzel(), exist_ok=True)
+        with self.lock:
+            s = hfig_mod.anlegen(self.huepfen_figur_wurzel(), name, zip_pfad)
+        log.info("Franzi hüpft: Figur %s „%s“ angelegt (%d Bilder, Posen %s).", s["id"], s["name"], len(s["dateien"]), ",".join(s["posen"]))
+        return s
+
+    def huepfen_figur_aendern(self, fid, posen=None, name=None, groesse=None):
+        with self.lock:
+            return hfig_mod.aendern(self.huepfen_figur_wurzel(), str(fid or ""), posen, name, groesse)
+
+    def huepfen_figur_loeschen(self, fid):
+        with self.lock:
+            hfig_mod.loeschen(self.huepfen_figur_wurzel(), str(fid or ""))
+
+    def huepfen_figur_bild(self, fid, datei):
+        return hfig_mod.bild_pfad(self.huepfen_figur_wurzel(), fid, datei)
+
+    def huepfen_figuren_tv(self):
+        return dict(self.huepfen_figur_wahl(), figuren=[hfig_mod.fuer_spiel(s) for s in self.huepfen_figuren()])
+
+    # 8.0.129: Lied-Bastler - Lieder und Aufnahmen im Datenordner lieder/
+    def lieder_ordner(self):
+        return self._pfad("lieder")
+
+    def lieder_stand(self):
+        o = self.lieder_ordner()
+        return {"lieder": lieder_mod.lieder(o), "aufnahmen": lieder_mod.aufnahmen(o), "samples": bool(self.klaenge_ordner("samples")),
+                "eingebaut": list(lieder_mod.EINGEBAUT)}
+
+    def lied_speichern(self, d):
+        with self.lock:
+            l = lieder_mod.lied_speichern(self.lieder_ordner(), d, self.uhr())
+        log.info("Lied-Bastler: Lied %s „%s“ gespeichert.", l["id"], l["name"])
+        return l
+
+    def lied_loeschen(self, lid):
+        with self.lock:
+            lieder_mod.lied_loeschen(self.lieder_ordner(), str(lid or ""))
+
+    def lied_aufnahme_speichern(self, inhalt, name=""):
+        with self.lock:
+            return lieder_mod.aufnahme_speichern(self.lieder_ordner(), inhalt, name, self.uhr())
+
+    def lied_aufnahme_pfad(self, aid):
+        return lieder_mod.aufnahme_pfad(self.lieder_ordner(), aid)
+
+    def lied_aufnahme_loeschen(self, aid):
+        with self.lock:
+            lieder_mod.aufnahme_loeschen(self.lieder_ordner(), str(aid or ""))
+
+    def lied_aufnahme_umbenennen(self, aid, name):
+        with self.lock:
+            return lieder_mod.aufnahme_umbenennen(self.lieder_ordner(), str(aid or ""), name)
+
+    # 8.0.118: Kachel-Baukasten - eigene Kacheln (Bild, Farbe, Art) in spiele/huepfen/kacheln/
+    def huepfen_kachel_ordner(self):
+        return self._pfad(os.path.join("spiele", "huepfen", "kacheln"))
+
+    def huepfen_kacheln(self):
+        try:
+            with open(os.path.join(self.huepfen_kachel_ordner(), "kacheln.json"), encoding="utf-8") as f:
+                liste = json.load(f)
+        except (OSError, ValueError):
+            return []
+        return [k for k in liste if isinstance(k, dict) and huepfen_mod.EIGEN_ID.match(str(k.get("id", "")))
+                and k.get("art") in huepfen_mod.ARTEN][:huepfen_mod.EIGEN_MAX]
+
+    def huepfen_kachel_speichern(self, name, farbe, art, bild=None, kid=None):
+        """Neue Kachel (mit Bild) oder Änderung einer vorhandenen (kid; Bild optional)."""
+        kacheln = self.huepfen_kacheln()
+        name = str(name or "").strip()[:30] or "Kachel"
+        if art not in huepfen_mod.ARTEN:
+            raise ValueError("Unbekannte Art.")
+        rgb = huepfen_mod.hex_farbe(farbe)
+        if kid is not None and not any(k["id"] == kid for k in kacheln):
+            raise ValueError("Diese Kachel gibt es nicht.")
+        fehler = huepfen_mod.farbe_frei(rgb, kacheln, ausser=kid)
+        if fehler:
+            raise ValueError(fehler)
+        if bild is not None:
+            art_, b, h = bilder_mod.art_und_groesse(bild)
+            if art_ != "png":
+                raise ValueError("Bitte ein PNG-Bild (gern mit durchsichtigem Hintergrund).")
+            if not (8 <= b <= 512 and 8 <= h <= 512) or len(bild) > 512 * 1024:
+                raise ValueError("Das Bild sollte zwischen 8 und 512 Pixel groß sein (höchstens 512 KB).")
+        elif kid is None:
+            raise ValueError("Bitte ein Bild für die Kachel wählen.")
+        if kid is None:
+            if len(kacheln) >= huepfen_mod.EIGEN_MAX:
+                raise ValueError("Es sind schon %d eigene Kacheln da." % huepfen_mod.EIGEN_MAX)
+            nr = max([int(k["id"][1:]) for k in kacheln] + [0]) + 1
+            kid = "k%d" % nr
+            kacheln.append({"id": kid})
+        k = next(k for k in kacheln if k["id"] == kid)
+        k.update({"name": name, "farbe": "#%02x%02x%02x" % rgb, "art": art})
+        os.makedirs(self.huepfen_kachel_ordner(), exist_ok=True)
+        if bild is not None:
+            with open(os.path.join(self.huepfen_kachel_ordner(), kid + ".png"), "wb") as f:
+                f.write(bild)
+            k["stand"] = int(time.time())
+        daten.schreibe_json(os.path.join(self.huepfen_kachel_ordner(), "kacheln.json"), kacheln)
+        log.info("Franzi hüpft: Kachel %s (%s, %s) gespeichert.", kid, name, art)
+        return k
+
+    def huepfen_kachel_loeschen(self, kid):
+        kacheln = self.huepfen_kacheln()
+        if not any(k["id"] == kid for k in kacheln):
+            raise ValueError("Diese Kachel gibt es nicht.")
+        daten.schreibe_json(os.path.join(self.huepfen_kachel_ordner(), "kacheln.json"), [k for k in kacheln if k["id"] != kid])
+        try:
+            os.remove(os.path.join(self.huepfen_kachel_ordner(), kid + ".png"))
+        except OSError:
+            pass
+        log.info("Franzi hüpft: Kachel %s gelöscht.", kid)
+
+    def huepfen_kachel_bild(self, kid):
+        if not huepfen_mod.EIGEN_ID.match(str(kid)) or not any(k["id"] == kid for k in self.huepfen_kacheln()):
+            return None
+        try:
+            with open(os.path.join(self.huepfen_kachel_ordner(), kid + ".png"), "rb") as f:
+                return f.read()
+        except OSError:
+            return None
+
+    def huepfen_level_speichern(self, name, inhalt):
+        if len(inhalt) > huepfen_mod.MAX_BYTES:
+            raise ValueError("Die Farbkarte ist zu groß (höchstens 512 KB).")
+        p = huepfen_mod.pruefe(inhalt, self.huepfen_kacheln())
+        if p["fehler"]:
+            raise ValueError("Farbkarte nicht übernommen: " + " ".join(p["fehler"]))
+        vorhanden = huepfen_mod.liste(self.huepfen_ordner())
+        if len(vorhanden) >= huepfen_mod.ANZAHL_MAX:
+            raise ValueError("Es sind schon %d Level da – bitte erst eins löschen." % huepfen_mod.ANZAHL_MAX)
+        nr = max([int(n[:2]) for n in vorhanden] + [0]) + 1
+        if nr > 99:
+            raise ValueError("Zu viele Level - bitte alte löschen.")
+        datei = huepfen_mod.dateiname(nr, name)
+        os.makedirs(self.huepfen_ordner(), exist_ok=True)
+        with open(os.path.join(self.huepfen_ordner(), datei), "wb") as f:
+            f.write(inhalt)
+        log.info("Franzi hüpft: Level %s gespeichert (%d × %d).", datei, p["breite"], p["hoehe"])
+        return {"datei": datei, "hinweise": p["hinweise"]}
+
+    def huepfen_level_loeschen(self, datei):
+        datei = str(datei or "")
+        if datei not in huepfen_mod.liste(self.huepfen_ordner()):
+            raise ValueError("Dieses Level gibt es nicht.")
+        os.remove(os.path.join(self.huepfen_ordner(), datei))
+        info = self.huepfen_level_info()
+        if info.pop(datei, None) is not None:
+            self._level_info_schreiben(info)
+        log.info("Franzi hüpft: Level %s gelöscht.", datei)
+
+    # 8.0.102: Mikro einmessen - Rauschboden und Sprechpegel (RMS nach ×4-Verstärkung), alle Stimm-Spiele nutzen das
+    MIKRO_VORGABE = {"grund": 0.02, "sprechen": 0.15, "zeit": ""}
+
+    def mikro_messung(self):
+        m = daten.lies_json(self._pfad("mikro.json"), {}) or {}
+        return {**self.MIKRO_VORGABE, **{k: m[k] for k in ("grund", "sprechen", "zeit") if k in m}}
+
+    def mikro_einmessen(self, grund, sprechen):
+        zahl = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+        if not zahl(grund) or not zahl(sprechen) or not 0 <= grund < 1 or not 0 < sprechen <= 4:
+            raise ValueError("Mikro: Messwerte ungültig.")
+        if sprechen < grund * 2 + 0.01:
+            raise ValueError("Beim Sprechen war es kaum lauter als in der Stille – bitte näher ans Mikro und nochmal.")
+        m = {"grund": round(float(grund), 4), "sprechen": round(float(sprechen), 4), "zeit": self.uhr().isoformat(timespec="minutes")}
+        daten.schreibe_json(self._pfad("mikro.json"), m)
+        log.info("Mikro eingemessen: Stille %.3f, Sprechen %.3f.", m["grund"], m["sprechen"])
+        return m
+
     def _pfad(self, name):
         return os.path.join(self.ordner, name)
 
     def _regeln(self):
         return zeitkonto.neue_regeln(self.einstellungen.get("zeit") or {})
 
-    def _uebernehme_34(self):
+    def _uebernehme_34(self, neu=False):
         """3.3 -> 3.4, einmalig: Zeitfenster/Schlafenszeit -> Sperrzeiten, Plex-Gute-Nacht entfällt.
         Rückgabe: alte RetroPie-Grenze (für die Games-App) oder None, wenn schon übernommen."""
         if self.einstellungen.get("schema_zeit") == 34:
@@ -196,9 +662,13 @@ class Hub:
             zeit_alt["fenster"] = {"schultag": ["14:00", "19:30"], "frei": ["08:00", "20:00"]}   # alte Vorgabe
         zeit, retro = zeitkonto.alte_regeln_uebernehmen(zeit_alt, schlaf)
         familie["gute_nacht"] = {"automatisch": bool(schlaf and schlaf.get("aktiv"))}
-        self.einstellungen.update(zeit=zeit, familie=familie, schema_zeit=34, zeit_pruefen=True)
+        self.einstellungen.update(zeit=zeit, familie=familie, schema_zeit=34)
+        if neu:                                   # 8.0.77: Neuinstallation - nur Vorgaben, nichts „übernommen“
+            log.info("Neuinstallation: Vorgabe-Regeln gesetzt (Sperrzeiten %s).", ", ".join(s["name"] for s in zeit["sperrzeiten"]))
+        else:
+            self.einstellungen["zeit_pruefen"] = True
+            log.info("3.4: Zeitregeln übernommen (Sperrzeiten %s).", ", ".join(s["name"] for s in zeit["sperrzeiten"]))
         daten.schreibe_json(self._pfad("einstellungen.json"), self.einstellungen)
-        log.info("3.4: Zeitregeln übernommen (Sperrzeiten %s).", ", ".join(s["name"] for s in zeit["sperrzeiten"]))
         return retro or dict(ALTE_RETRO_GRENZE)
 
     def _lade_katalog(self):
@@ -320,22 +790,42 @@ class Hub:
             return None
         if e["liste"] and self.meintag()["aktiv"]:
             mz = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
-            if mz.get("geschafft"):
+            if any((mz.get("puenktlich") or {}).get(k) for k in mz.get("geschafft") or {}):   # 8.0.69: nur rechtzeitig geschafft
                 return None
         teile = []
         if e["lernen_min"]:
             teile.append("noch %d Minuten lernen" % max(1, e["lernen_min"] - gelernt))
         if e["liste"] and self.meintag()["aktiv"]:
-            teile.append("eine Liste in „Mein Tag“ schaffen")
+            teile.append("eine Liste in „Mein Tag“ rechtzeitig schaffen")
         if not teile:
             return None
-        return "Erst-dann: " + " oder ".join(teile) + " – dann geht's los!"
+        return "Erst " + " oder ".join(teile) + " – dann gehen die Spiele!"
+
+    def _routine_laeuft(self):
+        """8.0.88: Läuft gerade eine Mein-Tag-Liste, die noch nicht geschafft ist (zwischen Beginn und „fertig um“)?"""
+        try:
+            m = self.meintag()
+            if not m["aktiv"]:
+                return False
+            jetzt = self.uhr()
+            return meintag_mod.laufende_liste(m, jetzt, self._ferien_heute(jetzt), self.meintag_zustand) is not None
+        except Exception:   # noqa: BLE001 - Standby darf daran nie scheitern
+            return False
 
     def _standby_takt(self, laeuft, ruhig):
         """Fernseher aus, wenn lange niemand eine Taste drückt und keine App läuft (Video, Hörbuch, Spiel, Retro).
         Eine Minute vorher ein Hinweis; ist der Wecker nicht sicher, bleibt der Nachthimmel (nachts_aus)."""
         minuten = self.bildschirm()["standby_min"]
-        beschaeftigt = self.aktuell or laeuft or self.hoerbuch_laeuft() or self.wecker_laeuft or self.nachtruhe
+        # 8.0.88: Schläft der Fernseher schon (Schlafseite), gibt es kein neues „aus“ - am Gerät kam alle 15 Minuten ein
+        # weiterer Standby-Befehl, den ganzen Vormittag lang
+        if self.schlafen:
+            self._standby_stand = "aus"
+            return
+        # 8.0.3: einmal aus reicht - erst nach einer echten Eingabe wieder zählen (vorher kam alle 30 Minuten ein neues „aus“)
+        if getattr(self, "_standby_stand", None) == "aus" and getattr(self, "_standby_eingabe", None) == self.letzte_eingabe:
+            return
+        beschaeftigt = self.aktuell or laeuft or self.hoerbuch_laeuft() or self.wecker_laeuft or self.nachtruhe \
+            or self._routine_laeuft()                    # 8.0.88: während einer laufenden Mein-Tag-Liste bleibt der Fernseher an
         if not minuten or beschaeftigt or ruhig < minuten * 60 - self.STANDBY_WARNUNG_S:
             self._standby_stand = None
             return
@@ -346,6 +836,7 @@ class Hub:
         elif stand == "gewarnt" and ruhig >= minuten * 60:
             self._standby_stand = "aus"
             self.nachts_aus("Standby nach %d Minuten ohne Eingabe" % minuten)
+            self._standby_eingabe = self.letzte_eingabe
 
     # ------------------------------------------------------------ 6.9.42: eigene Hintergründe der Startseite
     def _hintergrund_ordner(self):
@@ -409,6 +900,64 @@ class Hub:
             raise ValueError("Das Bild ist gerade nicht erreichbar (%s)." % fehler) from None
         return self.hintergrund_speichern(inhalt)
 
+    # ------------------------------------------------------------ 8.0.66: eigene Ausmalbilder (Malen am TV)
+    def _ausmal_ordner(self):
+        return self._pfad(os.path.join("bilder", "ausmalbilder"))
+
+    def ausmalbilder(self):
+        """Die hochgeladenen Ausmalbilder (neueste zuletzt hochgeladene zuerst)."""
+        ordner = self._ausmal_ordner()
+        namen = bilder_mod.ausmal_liste(ordner)
+        return sorted(namen, key=lambda n: os.path.getmtime(os.path.join(ordner, n)), reverse=True)
+
+    def ausmalbild_datei(self, name):
+        if not isinstance(name, str) or not bilder_mod.AUSMAL_NAME.match(name):
+            raise ValueError("Unbekanntes Ausmalbild.")
+        pfad = os.path.join(self._ausmal_ordner(), name)
+        if not os.path.isfile(pfad):
+            raise ValueError("Das Ausmalbild gibt es nicht mehr.")
+        return pfad
+
+    def ausmalbild_speichern(self, inhalt):
+        import hashlib
+        endung = bilder_mod.pruefe_ausmalbild(inhalt)
+        ordner = self._ausmal_ordner()
+        name = "am-%s.%s" % (hashlib.sha1(inhalt).hexdigest()[:12], endung)
+        if name not in self.ausmalbilder() and len(self.ausmalbilder()) >= bilder_mod.AUSMAL_ANZAHL:
+            raise ValueError("Es sind schon %d Ausmalbilder da – bitte erst eins löschen." % bilder_mod.AUSMAL_ANZAHL)
+        os.makedirs(ordner, exist_ok=True)
+        ziel = os.path.join(ordner, name)
+        with open(ziel + ".neu", "wb") as f:
+            f.write(inhalt)
+        os.replace(ziel + ".neu", ziel)
+        log.info("Ausmalbild gespeichert: %s (%d KB).", name, len(inhalt) // 1024)
+        return name
+
+    def ausmalbild_loeschen(self, name):
+        os.remove(self.ausmalbild_datei(name))
+        log.info("Ausmalbild gelöscht: %s.", name)
+
+    # Franzi-Sticker zum Malen: drei sind immer da, alle 5 Lernrunden kommt einer dazu (Lernen lohnt sich)
+    MALEN_FRANZI_START = ("froh", "hallo", "jubel")
+    MALEN_FRANZI_LERNEN = ("staunen", "verliebt", "frech", "schlaf", "muede", "schwindelig", "grummelig", "genervt", "traurig")
+    MALEN_FRANZI_RUNDEN = 5
+
+    def malen_sticker(self, jetzt=None):
+        """Sticker für Malen: Franzi-Posen (nur mit Franzi), Franzis Gegenstände (nur was sie besitzt), gesammelte Sticker."""
+        jetzt = jetzt or self.uhr()
+        franzi_posen, dinge, naechste = [], [], None
+        if self.franzi()["aktiv"] and self.franzi_zustand:
+            runden = int(self.lernstand.kennzahlen(jetzt).get("runden_gesamt") or 0)
+            n = min(len(self.MALEN_FRANZI_LERNEN), runden // self.MALEN_FRANZI_RUNDEN)
+            franzi_posen = list(self.MALEN_FRANZI_START) + list(self.MALEN_FRANZI_LERNEN[:n])
+            if n < len(self.MALEN_FRANZI_LERNEN):
+                naechste = (n + 1) * self.MALEN_FRANZI_RUNDEN - runden
+            namen = {k[0]: k[2] for k in franzi_mod.KATALOG}
+            dinge = [{"id": i, "name": namen.get(i, i)} for i in self.franzi_zustand.get("besitz", [])
+                     if str(i).startswith(("moebel-", "spielzeug-", "fisch-"))]
+        emoji = [s["symbol"] for s in self.familie.album() if s.get("seit")]
+        return {"franzi": franzi_posen, "dinge": dinge, "emoji": emoji, "naechste_runden": naechste}
+
     # ------------------------------------------------------------ 6.9.52: Bild-Plätze (eigene Bilder statt der Vorgaben)
     def _bildplatz_ordner(self):
         return self._pfad(os.path.join("bilder", "plaetze"))
@@ -421,7 +970,8 @@ class Hub:
         return pfad if os.path.isfile(pfad) else None
 
     def bildplaetze(self):
-        return [{"platz": p, "name": n, "gruppe": g, "min": list(m), "alpha": a, "eigen": bool(self.bildplatz_datei(p))}
+        return [{"platz": p, "name": n, "gruppe": g, "min": list(m), "alpha": a, "eigen": bool(self.bildplatz_datei(p)),
+                 "teil": bilder_mod.HUEPFEN_TEIL.get(p, "")}                       # 8.0.136: Untergruppe bei „Franzi hüpft“
                 for p, (n, g, m, _, a) in bilder_mod.BILDPLAETZE.items()]
 
     def bildplatz_speichern(self, platz, inhalt):
@@ -444,6 +994,170 @@ class Hub:
     def archiv(self):
         return archiv_mod.einstellungen(self.einstellungen.get("archiv"))
 
+    # ------------------------------------------------------------ 8.0.25: Cover und Beschreibungen per Knopf
+    def tmdb_schluessel(self):
+        return str((self.einstellungen.get("metadaten") or {}).get("tmdb") or "")
+
+    # ------------------------------------------------------------ 8.0.29: neue Version?
+    def update_aktiv(self):
+        return (self.einstellungen.get("update") or {}).get("aktiv", True) is not False
+
+    def update_status(self):
+        st = dict(self.update.stand)
+        st["neu"] = bool(st.get("version")) and update_mod.neuer(st.get("version"), self.version)
+        st["aktiv"], st["eigene"] = self.update_aktiv(), self.version
+        return st
+
+    def update_pruefen(self, warten=False):
+        if self._update_laeuft:
+            return self.update_status()
+        self._update_laeuft = True
+
+        def arbeit():
+            try:
+                erg = update_mod.pruefen(self.version)
+                erg["geprueft"] = self.uhr().isoformat(timespec="seconds")
+                alt = self.update.stand
+                if erg.get("fehler") and alt.get("version"):          # bei Netzfehler den letzten Stand behalten
+                    erg = dict(alt, fehler=erg["fehler"], geprueft=erg["geprueft"])
+                self.update.speichern(erg)
+                if erg.get("neu") and not alt.get("gemeldet") == erg.get("version"):
+                    self.telegram.melde_eltern("bericht", "🆕 FernsehFranzi %s ist da – im Elternbereich steht, was neu ist und wie das Update geht." % erg["version"])
+                    self.update.speichern(dict(erg, gemeldet=erg["version"]))
+            finally:
+                self._update_laeuft = False
+        t = threading.Thread(target=arbeit, daemon=True, name="update")
+        t.start()
+        if warten:
+            t.join(20)
+        return self.update_status()
+
+    def _update_takt(self, jetzt):
+        """Einmal am Tag nachsehen - nicht, solange eine App läuft (volle Leistung), und nur wenn eingeschaltet."""
+        if not self.update_aktiv() or self._update_laeuft:
+            return
+        if self._update_ab is None:
+            self._update_ab = self.monoton() + 600
+        if self.monoton() < self._update_ab:
+            return
+        try:
+            zuletzt = datetime.fromisoformat(self.update.stand.get("geprueft") or "2000-01-01T00:00:00")
+        except ValueError:
+            zuletzt = datetime(2000, 1, 1)
+        if (jetzt - zuletzt).total_seconds() >= update_mod.ABSTAND_S:
+            self.update_pruefen()
+
+    def metadaten_stand(self):
+        m = self.metadaten.daten
+        return dict(self._meta_stand, musik=len(m["musik"]), filme=len(m["filme"]))
+
+    def metadaten_holen(self, art, neu=False):
+        """Im Hintergrund für alle freigegebenen Einträge Infos holen (Musik: je Album, Filme: je Eintrag)."""
+        if art not in ("musik", "video"):
+            raise ValueError("Unbekannte Art.")
+        if self._meta_stand.get("laeuft"):
+            raise ValueError("Es werden gerade schon Infos geholt.")
+        if art == "video" and not metadaten_mod.SCHLUESSEL.fullmatch(self.tmdb_schluessel()):
+            raise ValueError("Für Filme bitte zuerst den TMDB-Schlüssel eintragen.")
+        a = self.archiv()[art]
+        if not a["ordner"]:
+            raise ValueError("Es ist noch kein Ordner eingetragen.")
+        self._meta_stand = {"laeuft": True, "art": art, "fertig": 0, "gesamt": 0, "gefunden": 0, "fehler": ""}
+
+        def arbeit():
+            try:
+                aufgaben = []
+                for oben in sorted(a["freigaben"]):
+                    name = oben.split("/")[-1]
+                    if art == "video":
+                        aufgaben += self._film_aufgaben(a["ordner"], oben, name)      # 8.0.49: Kategorie-Ordner -> Filme einzeln
+                        continue
+                    try:
+                        l = hoerbuch.liste(a["ordner"], oben, endungen=archiv_mod.ARTEN["musik"]["endungen"])
+                    except hoerbuch.HoerbuchFehler:
+                        continue
+                    if l["titel"]:
+                        aufgaben.append(("musik", oben, ("", name)))
+                    aufgaben += [("musik", o["pfad"], (name, o["name"])) for o in l["ordner"]]
+                aufgaben = [x for x in aufgaben if not (self.metadaten.eintrag(x[0], x[1]) or {}).get("von_hand")
+                            and (neu or not self.metadaten.eintrag(x[0], x[1]))]          # 8.0.45: Wahl von Hand bleibt
+                self._meta_stand["gesamt"] = len(aufgaben)
+                for wohin, pfad, werte in aufgaben[:300]:
+                    try:
+                        e = self.metadaten.film_holen(pfad, werte[0], self.tmdb_schluessel()) if wohin == "filme" \
+                            else self.metadaten.musik_holen(pfad, *werte)
+                        if e:
+                            self._meta_stand["gefunden"] += 1
+                    except metadaten_mod.MetadatenFehler as f:
+                        self._meta_stand["fehler"] = str(f)
+                    self._meta_stand["fertig"] += 1
+            except Exception as f:   # noqa: BLE001 - Hintergrund-Arbeit darf nie den Server stören
+                log.exception("Metadaten")
+                self._meta_stand["fehler"] = str(f)[:120]
+            finally:
+                self._meta_stand["laeuft"] = False
+                log.info("Metadaten %s: %s", art, self._meta_stand)
+        threading.Thread(target=arbeit, daemon=True, name="metadaten").start()
+        return self.metadaten_stand()
+
+    # 8.0.45: Film-Infos von Hand suchen und wählen (wie bei Plex „Passenden Titel suchen“)
+    def metadaten_filme_liste(self):
+        """Freigegebene Filme/Serien mit Stand: hat Cover? Titel aus TMDB? (für die Liste im Elternbereich)"""
+        aus = []
+        for pfad in sorted(self.archiv()["video"]["freigaben"]):
+            e = self.metadaten.eintrag("filme", pfad) or {}
+            aus.append({"pfad": pfad, "name": pfad.split("/")[-1], "suche": metadaten_mod.sauberer_name(pfad.split("/")[-1]),
+                        "titel": e.get("titel"), "jahr": e.get("jahr"), "cover": bool(e.get("cover")), "von_hand": bool(e.get("von_hand"))})
+        return aus
+
+    def metadaten_suche(self, text):
+        return self.metadaten.film_suchen(text, self.tmdb_schluessel())
+
+    def metadaten_waehlen(self, pfad, tmdb_id, art):
+        if pfad not in self.archiv()["video"]["freigaben"]:
+            raise ValueError("Dieser Film ist nicht freigegeben.")
+        e = self.metadaten.film_waehlen(pfad, tmdb_id, art, self.tmdb_schluessel())
+        log.info("Film-Infos von Hand: %s -> %s", pfad, e.get("titel"))
+        return {k: v for k, v in e.items() if k in ("titel", "jahr", "cover")}
+
+    def _film_aufgaben(self, ordner, oben, name):
+        """8.0.49: Ein Film (Datei) oder eine Serie (Ordner mit Staffel-Ordnern oder Folgen „S01E02“) wird als Ganzes gesucht.
+        Ein Kategorie-Ordner („Weihnachten“, „DISNEY“ mit lauter Filmen) nicht - dann jeder Film darin einzeln
+        (vorher fand TMDB für „Comedy“ eine fremde Serie). Ein falscher Eintrag für den Kategorie-Ordner wird entfernt."""
+        if metadaten_mod.VIDEO_ENDUNG.search(oben):
+            return [("filme", oben, (name,))]
+        try:
+            l = hoerbuch.liste(ordner, oben, endungen=archiv_mod.ARTEN["video"]["endungen"])
+        except hoerbuch.HoerbuchFehler:
+            return [("filme", oben, (name,))]
+        serie = bool(l["ordner"]) or any(metadaten_mod.FOLGE.search(t["name"]) for t in l["titel"]) or len(l["titel"]) <= 1
+        if serie:
+            return [("filme", oben, (name,))]
+        alt = self.metadaten.eintrag("filme", oben)
+        if alt and not alt.get("von_hand"):
+            self.metadaten.loeschen("filme", oben)
+        return [("filme", t["pfad"], (t["name"],)) for t in l["titel"]]
+
+    def metadaten_cover(self, app_id, ordner):
+        """Lokales Cover (MusicBrainz/TMDB) für einen Ordner oder Film - vor dem Bild im Ordner.
+        8.0.49: Für einen Künstler-Ordner (Musik) das Cover seines ersten Albums mit Cover."""
+        art = {"archiv-musik": "musik", "archiv-video": "filme"}.get(app_id)
+        if not art:
+            return None
+        pfad = hoerbuch.sauberer_pfad(ordner)
+        e = self.metadaten.eintrag(art, pfad)
+        if (not e or not e.get("cover")) and art == "musik" and "/" not in pfad:
+            e = next((x for k, x in sorted(self.metadaten.daten["musik"].items()) if k.startswith(pfad + "/") and x.get("cover")), None)
+        return self.metadaten.bild_pfad(e.get("cover")) if e else None
+
+    def metadaten_fuer_tv(self, art):
+        art = {"musik": "musik", "video": "filme", "filme": "filme"}.get(art)
+        if not art:
+            raise ValueError("Unbekannte Art.")
+        frei = self.archiv()["musik" if art == "musik" else "video"]["freigaben"]
+        return {p: {k: v for k, v in e.items() if k in ("titel", "kuenstler", "jahr", "beschreibung", "titelliste")}
+                for p, e in self.metadaten.daten[art].items() if archiv_mod.oberster(p) in frei}
+
     def archiv_bereit(self, art):
         a = self.archiv()[art]
         return bool(a["ordner"] and a["freigaben"])
@@ -465,10 +1179,10 @@ class Hub:
     def _start_app(self, app, jetzt, sicher):
         """6.9.41: Archiv-Kachel geht auch, wenn nur ein Belohnungs-Film gerade erlaubt ist."""
         ok, grund, art = self.konto.darf_starten(app, jetzt, uhr_sicher=sicher)
-        if ok and zeitkonto.ist_gaming(app):                 # 6.9.66: Erst-dann
+        if ok and erst_lernen(app):                          # 6.9.66: Erst-dann · 8.0.64: je App einstellbar
             fehlt = self._erst_dann_offen(jetzt)
             if fehlt:
-                return False, fehlt, "zeit"
+                return False, fehlt, "lernen"              # 8.0.49: eigene Art - am TV „📚 erst lernen“, nicht „Zeit um“
         if ok or (app or {}).get("id") not in archiv_mod.APP_ART:
             return ok, grund, art
         a = self.archiv()[archiv_mod.APP_ART[app["id"]]]
@@ -493,6 +1207,14 @@ class Hub:
 
     # ------------------------------------------------------------ Hörbücher (3.3)
     def _hoerbuch_app(self, app_id):
+        if app_id == "lied-samples":                       # 8.0.129: Lied-Bastler liest den Klang-Ordner „Samples“
+            if not self.klaenge_ordner("samples"):
+                raise ValueError("Es gibt noch keine Samples – Mama oder Papa tragen den Ordner „Samples“ ein.")
+            return {"id": app_id, "typ": "hoerbuch", "start": self.klaenge_ordner("samples"), "name": "Samples"}
+        if app_id == "routine-lieder":                     # 8.0.119: Liederbox liest den Klang-Ordner „Timer- & Routine-Musik“
+            if not self.klaenge_ordner("timer"):
+                raise ValueError("Die Liederbox hat noch keine Lieder – Mama oder Papa tragen den Ordner „Timer- & Routine-Musik“ ein.")
+            return {"id": app_id, "typ": "hoerbuch", "start": self.klaenge_ordner("timer"), "name": "Liederbox"}
         app = self.app(app_id)
         if not app or app.get("typ") not in ("hoerbuch", "video"):
             raise ValueError("Diese Hörbuch-App gibt es nicht.")
@@ -614,11 +1336,44 @@ class Hub:
         log.debug("Favorit %s %s: %s", app.get("id"), "an" if an else "aus", pfad)
         return alle[app_id + "#favoriten"]
 
-    def hoerbuch_schlaf_ende(self):
+    # 8.0.17: Playlisten - die Eltern legen Listen an (Name + Symbol), das Kind füllt sie am Fernseher
+    PLAYLISTEN_VORGABE = [{"id": "party", "name": "Party", "symbol": "🎉"}, {"id": "schlafen", "name": "Einschlafen", "symbol": "🌙"},
+                          {"id": "unterwegs", "name": "Unterwegs", "symbol": "🚗"}]
+    PLAYLISTEN_MAX, PLAYLIST_TITEL_MAX = 8, 200
+
+    def playlisten_def(self):
+        p = self.einstellungen.get("playlisten")
+        return copy.deepcopy(p if isinstance(p, list) else self.PLAYLISTEN_VORGABE)
+
+    def playlisten(self, app_id):
+        self._hoerbuch_app(app_id)
+        alle = daten.lies_json(self._pfad("hoerbuch.json")) or {}
+        return [dict(p, titel=list(alle.get("%s#liste:%s" % (app_id, p["id"])) or [])) for p in self.playlisten_def()]
+
+    def playlist_titel(self, app_id, liste, pfad, an):
+        self._hoerbuch_app(app_id)
+        if liste not in [p["id"] for p in self.playlisten_def()]:
+            raise ValueError("Diese Liste gibt es nicht.")
+        pfad = hoerbuch.sauberer_pfad(pfad)
+        if not pfad:
+            raise ValueError("Welches Lied?")
+        if app_id in archiv_mod.APP_ART and archiv_mod.oberster(pfad) not in self.archiv()[archiv_mod.APP_ART[app_id]]["freigaben"]:
+            raise ValueError("Das ist gerade nicht freigegeben.")
+        schluessel = "%s#liste:%s" % (app_id, liste)
+        with self.lock:
+            alle = daten.lies_json(self._pfad("hoerbuch.json")) or {}
+            titel = [x for x in (alle.get(schluessel) or []) if x != pfad]
+            if an:
+                titel.append(pfad)
+            alle[schluessel] = titel[-self.PLAYLIST_TITEL_MAX:]
+            daten.schreibe_json(self._pfad("hoerbuch.json"), alle)
+        return self.playlisten(app_id)
+
+    def hoerbuch_schlaf_ende(self, grund=""):
         """Sleep-Timer abgelaufen (oder das Hörbuch ist im Dunkeln zu Ende): Fernseher aus - wenn der Wecker ihn sicher
         wieder einschalten kann, sonst bleibt der Nachthimmel."""
         # Kein zurueck(): die Startseite wäre hell, falls der Fernseher CEC ignoriert. Das Bild bleibt dunkel.
-        log.info("Hörbuch: Sleep-Timer abgelaufen.")
+        log.info("Hörbuch: Sleep-Timer abgelaufen%s.", " (%s)" % grund if grund else "")
         self._hoerbuch_spielt_bis = 0
         self.nachtruhe = True
         return self.nachts_aus("Hörbuch zu Ende")
@@ -629,10 +1384,22 @@ class Hub:
     def geraet_info(self):
         return daten.lies_json(self._pfad("geraet.json")) or {}
 
+    def _frei_am(self, tag):
+        """8.0.90: Ferien oder Feiertag an diesem Tag? (für „Wecker nur an Schultagen / nur an freien Tagen“)"""
+        try:
+            return bool(zeitkonto.in_ferien(tag, self._regeln()))
+        except Exception:   # noqa: BLE001 - im Zweifel wie bisher klingeln
+            return False
+
+    def wecker_naechster(self):
+        """8.0.90: nächster Wecker für die Eltern-Seite: {"zeit": ISO, "nr", "uhr"} oder None."""
+        n = wecker_mod.naechster_eintrag(self.wecker(), self.uhr(), frei_am=self._frei_am)
+        return {"zeit": n[0].isoformat(timespec="minutes"), "nr": n[1]["nr"], "uhr": n[1]["zeit"]} if n else None
+
     def wecker_bald(self, jetzt=None):
         """Nächster Wecker (Beginn mit Sonnenaufgang), wenn er in den nächsten 18 Stunden liegt - sonst None."""
         jetzt = jetzt or self.uhr()
-        naechster = wecker_mod.naechster(self.wecker(), jetzt)
+        naechster = wecker_mod.naechster(self.wecker(), jetzt, frei_am=self._frei_am)
         return naechster if naechster and naechster - jetzt <= self.WECKER_VORLAUF else None
 
     def nachts_aus(self, grund):
@@ -646,7 +1413,63 @@ class Hub:
             return False
         log.info("%s: Fernseher aus (Standby).", grund)
         self.cec_befehl("standby")
+        # 8.0.12: Der Pi 3B+ kann sich nicht selbst zum Wecker einschalten (keine Echtzeituhr). Statt der Startseite (Uhr,
+        # Animationen, Abfragen alle 2 s) zeigt der Kiosk eine schwarze Seite, die fast nichts tut - bis zu einer Taste,
+        # dem Wecker oder dem Beginn einer Routine.
+        self.schlafen = True
+        self.auftrag("schlafseite")
         return True
+
+    def aufwachen(self, grund=""):
+        """8.0.12: Ende der Schlafseite (Taste, Wecker, Routine) - zurück zur Startseite."""
+        if self.schlafen:
+            log.info("Aufwachen%s.", " (%s)" % grund if grund else "")
+            self.schlafen = False
+            self.auftrag("startseite")
+
+    def fernseher_an(self):
+        """8.0.40: Eltern-Seite „TV an“: Fernseher per CEC an, Schlafseite verlassen (Nachtruhe/Sperren bleiben, wie sie sind)."""
+        self.aufwachen("TV an von der Eltern-Seite")
+        self.cec_befehl("an")
+        log.info("Eltern: Fernseher an.")
+
+    # 8.0.42: Test-Seite (Erweiterte Einstellungen) - jede Funktion per Knopf am Fernseher ausprobieren. Zählt nie zur Zeit.
+    TESTS = {"sonne-huegel": ("anker", "#sonne-1-huegel"), "sonne-ostsee": ("anker", "#sonne-1-ostsee"),
+             "sonne-wald": ("anker", "#sonne-1-wald"), "nacht": ("anker", "#nacht"), "gute-nacht": ("anker", "#gute-nacht"),
+             "pause": ("anker", "#pause-60"), "schoner": ("anker", "#schoner"), "hinweis": ("hinweis", ""),
+             "tv-an": ("tv", "an"), "tv-aus": ("tv", "standby"), "startseite": ("startseite", ""),
+             "franzi-reise": ("reise", "#spiel-franzi"),                    # 8.0.51: Postkarte testen
+             "leistung": ("leistung", "30")}                                # 8.0.74: Leistung am Gerät messen
+
+    def test_starten(self, was):
+        art, wert = self.TESTS.get(str(was or ""), (None, None))
+        if not art:
+            raise ValueError("Diesen Test gibt es nicht.")
+        if art == "tv":
+            self.aufwachen("Test") if wert == "an" else None
+            self.cec_befehl(wert)
+        elif art == "hinweis":
+            self.auftrag("hinweis", text="🔧 Test vom Elternbereich: Hallo! Der Fernseher bekommt Nachrichten.")
+        elif art == "startseite":
+            self.auftrag("startseite")
+        elif art == "leistung":
+            self.auftrag("leistung", sekunden=int(wert))
+        elif art == "reise":
+            if not self.franzi()["aktiv"]:
+                raise ValueError("Franzi ist ausgeschaltet – erst unter „Franzi als Haustier“ einschalten.")
+            jetzt = self.uhr()
+            with self.lock:
+                self.franzi_zustand = franzi_mod.reise_starten(self.franzi(), self.franzi_zustand, jetzt)
+                daten.schreibe_json(self._pfad("franzi.json"), self.franzi_zustand)
+            self.aufwachen("Test")
+            self.auftrag("anker", anker=wert)
+        else:
+            if wert.startswith("#sonne"):
+                self.cec_befehl("an")
+            self.aufwachen("Test")
+            self.auftrag("anker", anker=wert)
+        log.info("Test vom Elternbereich: %s", was)
+        return {"was": was}
 
     def cec_test_starten(self):
         """Eltern-Seite: Fernseher aus, nach 15 s wieder an - eingabe.py fragt jeweils den Zustand ab und meldet ihn."""
@@ -697,31 +1520,67 @@ class Hub:
 
     def _wecker_takt(self, jetzt):
         w = self.wecker()
-        faellig = wecker_mod.faellig(w, jetzt, self._wecker_erledigt)
+        faellig = wecker_mod.faellig(w, jetzt, self._wecker_erledigt, frei_am=self._frei_am)
         if self._schlummer and jetzt >= self._schlummer[0]:
             faellig.append(self._schlummer[1])
             self._schlummer = None
         if faellig and not self.wecker_laeuft:
             self._klingeln(w, faellig[0], jetzt)
-        for eintrag, minuten in wecker_mod.sonnenaufgang_faellig(w, jetzt, self._wecker_erledigt):
+        t_ = getattr(self, "_wecker_test", None)                         # 8.0.60: Test nach dem Schnell-Sonnenaufgang
+        if t_ and self.monoton() >= t_[0] and not self.wecker_laeuft:
+            self._wecker_test = None
+            self._klingeln(w, t_[1], jetzt, test=True)
+        for eintrag, minuten in wecker_mod.sonnenaufgang_faellig(w, jetzt, self._wecker_erledigt, frei_am=self._frei_am):
             log.info("Wecker %s: Sonnenaufgang (%d min).", eintrag["zeit"], minuten)
             self.nachtruhe, self.nachthimmel, self._dunkel_bis, self._hoerbuch_spielt_bis = False, False, 0, 0
+            self.schlafen = False
             self.cec_befehl("an")
+            self._sonne_ton = eintrag.get("szene_ton", "")                 # 8.0.30: eigener Klang (Weckton-Ordner)
+            # 8.0.39: schon zum Sonnenaufgang die Weck-Lautstärke (die Szene wird im Browser in Stufen lauter);
+            # der alte Wert kommt nach dem Wecker zurück
+            vorher = self.system.lautstaerke_setzen(wecker_mod.lautstaerke(w, eintrag))
+            if getattr(self, "_sonne_vorher", None) is None:
+                self._sonne_vorher = vorher
             self.auftrag("sonne", minuten=minuten, szene=eintrag.get("szene", "huegel"))
         if len(self._wecker_erledigt) > 50:
             self._wecker_erledigt = set(list(self._wecker_erledigt)[-20:])
 
-    def _klingeln(self, w, eintrag, jetzt):
+    def wecker_testen(self, nr):
+        """8.0.60: Eltern-Seite „▶ testen“: Sonnenaufgang dieses Weckers im Schnelldurchlauf (1 Minute, falls eingestellt), dann
+        klingelt er mit seinen Einstellungen. Keine Telegram-Meldung, die eingestellte Weckzeit bleibt unberührt."""
+        eintrag = next((e for e in self.wecker()["liste"] if e.get("nr") == nr), None)
+        if eintrag is None:
+            raise ValueError("Diesen Wecker gibt es nicht.")
+        w, jetzt = self.wecker(), self.uhr()
+        if eintrag.get("sonne"):
+            self.schlafen, self.nachtruhe = False, False
+            self.cec_befehl("an")
+            self._sonne_ton = eintrag.get("szene_ton", "")
+            vorher = self.system.lautstaerke_setzen(wecker_mod.lautstaerke(w, eintrag))
+            if getattr(self, "_sonne_vorher", None) is None:
+                self._sonne_vorher = vorher
+            self.auftrag("sonne", minuten=1, szene=eintrag.get("szene", "huegel"))
+            self._wecker_test = (self.monoton() + 60, eintrag)
+        else:
+            self._klingeln(w, eintrag, jetzt, test=True)
+        log.info("Wecker %s: Test von der Eltern-Seite.", eintrag.get("zeit"))
+        return {"ok": True}
+
+    def _klingeln(self, w, eintrag, jetzt, test=False):
         log.info("Wecker %s klingelt.", eintrag["zeit"])
         self.nachtruhe, self.nachthimmel, self._dunkel_bis, self._hoerbuch_spielt_bis = False, False, 0, 0     # morgens: wach
+        self.schlafen = False                                                  # 8.0.12: der Wecker-Auftrag holt die Startseite
         laeuft, _ = self.system.retropie_zustand()
         if laeuft:
             self._retro_beenden()
         self.cec_befehl("an")
         laut = wecker_mod.lautstaerke(w, eintrag)
         vorher = self.system.lautstaerke_setzen(laut)
+        if getattr(self, "_sonne_vorher", None) is not None:        # 8.0.39: Wert von vor dem Sonnenaufgang
+            vorher, self._sonne_vorher = self._sonne_vorher, None
         self.wecker_laeuft = {"nr": eintrag["nr"], "zeit": eintrag["zeit"], "ton": eintrag.get("ton") or "",
-                              "laut": laut, "seit": jetzt.isoformat(timespec="seconds"), "vorher": vorher}
+                              "szene": eintrag.get("szene", "huegel"), "klang": eintrag.get("klang", ""),     # 8.0.30
+                              "laut": laut, "seit": jetzt.isoformat(timespec="seconds"), "vorher": vorher, "test": test}
         self.auftrag("wecker")
         with self.lock:
             self.aktuell = None
@@ -736,9 +1595,10 @@ class Hub:
         self.wecker_laeuft = None
         if laeuft.get("vorher") is not None:
             self.system.lautstaerke_setzen(laeuft["vorher"])
-        if aktion == "aus":
+        if aktion == "aus" and not laeuft.get("test"):
             self.telegram.melde_eltern("wecker", "⏰ Der Wecker (%s Uhr) wurde ausgeschaltet." % laeuft.get("zeit", "?"))
-        if aktion == "schlummern":
+            self.franzi_erlebnis("aufstehen")                              # 8.0.27
+        if aktion == "schlummern" and not laeuft.get("test"):          # 8.0.60: ein Test schlummert nicht nach
             eintrag = next((e for e in self.wecker()["liste"] if e["nr"] == laeuft["nr"]), None)
             if eintrag:
                 self._schlummer = (self.uhr() + timedelta(minutes=wecker_mod.SCHLUMMERN_MIN), eintrag)
@@ -816,7 +1676,243 @@ class Hub:
         log.info("Frage an die Eltern: %s (Nr. %d)", host, nr)
         return {"schon": False, "nr": nr}
 
-    def frage_beantworten(self, nr, ja):
+    # ------------------------------------------------------------ 8.0.35: „Bitte um Zeit“ (Kind fragt per Telegram nach Bonuszeit)
+    ZEITBITTE_PAUSE_S = 1800    # höchstens alle 30 Minuten
+    ZEITBITTE_MAX_TAG = 3
+
+    def zeitbitte_bereit(self):
+        """Nur wenn die Eltern es eingeschaltet haben (ab Werk aus) und Telegram einen Eltern-Kontakt hat."""
+        if not (self.einstellungen.get("fragen") or {}).get("zeit"):
+            return False
+        t = telegram_mod.einstellungen(self.einstellungen.get("telegram") or {})
+        return bool(t.get("aktiv") and any(c.get("eltern") for c in t.get("chats", [])))
+
+    def zeitbitte_stand(self):
+        """Für „Mein Konto“: darf das Kind jetzt fragen, und was ist aus der letzten Bitte von heute geworden?"""
+        b = getattr(self, "_zeitbitte", None)
+        heute = self.uhr().date().isoformat()
+        if b and b["tag"] != heute:
+            b = self._zeitbitte = None
+        stand = {"aktiv": self.zeitbitte_bereit(), "stand": b["stand"] if b else None, "zeit": b["zeit"] if b else None,
+                 "minuten": b.get("minuten") if b else None, "warten_min": 0}
+        if b:
+            if b["anzahl"] >= self.ZEITBITTE_MAX_TAG:
+                stand["warten_min"] = -1                       # heute nicht mehr
+            else:
+                stand["warten_min"] = max(0, int((self.ZEITBITTE_PAUSE_S - (self.monoton() - b["mono"])) // 60) + 1) \
+                    if self.monoton() - b["mono"] < self.ZEITBITTE_PAUSE_S else 0
+        return stand
+
+    def zeitbitte_stellen(self):
+        if not self.zeitbitte_bereit():
+            raise ValueError("Um Zeit bitten ist gerade nicht eingeschaltet.")
+        stand = self.zeitbitte_stand()
+        if stand["stand"] == "offen" and stand["warten_min"]:
+            return dict(stand, schon=True)
+        if stand["warten_min"] == -1:
+            raise ValueError("Heute hast du schon %d-mal gefragt. Morgen wieder!" % self.ZEITBITTE_MAX_TAG)
+        if stand["warten_min"]:
+            raise ValueError("Du hast gerade erst gefragt. In %d Minuten darfst du wieder fragen." % stand["warten_min"])
+        alt = getattr(self, "_zeitbitte", None)
+        jetzt = self.uhr()
+        with self.lock:
+            rest = self.konto.rest_s(jetzt)
+        self._zeitbitte = {"tag": jetzt.date().isoformat(), "zeit": jetzt.strftime("%H:%M"), "stand": "offen",
+                           "mono": self.monoton(), "anzahl": (alt["anzahl"] if alt else 0) + 1}
+        name = self.einstellungen.get("name") or "Dein Kind"
+        rest_text = "ohne Limit" if rest is None else "noch %d min" % (rest // 60)
+        self.telegram.melde_eltern("fragen", "🙋 %s bittet um mehr Zeit (heute %s). Antwort: /zeit 15, /zeit 30 oder /keinezeit"
+                                   % (name, rest_text))
+        log.info("Bitte um Zeit an die Eltern (%s, %d. heute).", rest_text, self._zeitbitte["anzahl"])
+        return dict(self.zeitbitte_stand(), schon=False)
+
+    def zeitbitte_beantworten(self, minuten):
+        """Telegram /zeit … (minuten = Zahl oder 'frei') oder /keinezeit (None). Rückgabe: war eine Bitte offen?"""
+        b = getattr(self, "_zeitbitte", None)
+        if not b or b["stand"] != "offen" or b["tag"] != self.uhr().date().isoformat():
+            return False
+        b["stand"], b["minuten"] = ("ja", minuten) if minuten else ("nein", None)
+        if not minuten:
+            self.familie.nachricht("Mama oder Papa sagen: Heute gibt es keine Extra-Zeit mehr.", quelle="Antwort")
+        log.info("Bitte um Zeit: %s", b["stand"])
+        return True
+
+    # ------------------------------------------------------------ 8.0.47: Browser für Kinder (nur erlaubte Seiten)
+    def kinderwelten_spiel(self, art):
+        """8.0.52: Abenteuer/Detektivfälle der Kinderwelten öffnen - zählt wie „Geschichten & Rätsel“."""
+        url = self.kinderwelten.spiel_adresse(art)
+        app = self.app("spiel-kinderwelten") or {"id": "spiel-kinderwelten", "zeit": "frei"}
+        if self.gesperrt:
+            raise ValueError(self.gesperrt.get("text") or "Der Fernseher ist gerade gesperrt.")
+        ok, grund, _ = self._start_app(app, self.uhr(), bool(self.uhr_sicher()))
+        if not ok:
+            raise ValueError(grund)
+        self.auftrag("oeffne", url=url, app="spiel-kinderwelten")
+        with self.lock:
+            self.aktuell = "spiel-kinderwelten"
+            self._kw_extern = True                         # EXIT kurz führt zurück (wie bei Webseiten), kein ESC
+            self.letzte_eingabe = self.monoton()
+        log.info("Kinderwelten-Spiel: %s", art)
+        return {"ok": True}
+
+    # ------------------------------------------------------------ 8.0.65: Franzis Tagesaufgaben, Schatztruhe, Lern-Sticker
+    ERINNERN_TEXT = {"ranzen": "Packen wir jetzt den Ranzen? Bis 18 Uhr gibt's einen Extra-Stern! 🎒",
+                     "lernen": "Hast du Lust auf eine Lernrunde? Das füllt unsere Schatztruhe! 🧰",
+                     "lernen2": "Noch zwei Lernrunden – dann ist die heutige Aufgabe geschafft! 🎓"}
+
+    def motivation_einst(self):
+        return motivation_mod.einstellungen(self.einstellungen.get("motivation"))
+
+    def _motivation_kontext(self, jetzt):
+        ctx = self.lernstand.kennzahlen(jetzt)
+        m = self.meintag()
+        h = self.meintag_heute(jetzt) if m["aktiv"] else {}
+        routinen = h.get("routinen") or []
+        ctx["liste"] = any(r.get("geschafft") and r.get("puenktlich") for r in routinen) if routinen else None   # 8.0.69: nur pünktlich
+        r = h.get("ranzen")
+        ctx["ranzen"] = (r["erledigt"] >= len(r["sachen"])) if r and r.get("sachen") else None
+        ctx["franzi"] = (self.motivation.z.get("franzi_tag") == jetzt.date().isoformat()) if self.franzi()["aktiv"] else None
+        ctx["lesen"] = ctx["lesen"]
+        return ctx
+
+    def motivation_takt(self, jetzt):
+        einst = self.motivation_einst()
+        if not einst["aktiv"]:
+            return []
+        ereignisse = self.motivation.takt(einst, self._motivation_kontext(jetzt), jetzt)
+        for art, wert, n in ereignisse:
+            if art == "erledigt":
+                with self.lock:
+                    mz = self.meintag_zustand = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
+                    meintag_mod.sterne_geben(mz, jetzt, n, "⭐ Tagesaufgabe: %s" % motivation_mod.AUFGABEN[wert][0])
+                    self._meintag_speichern()
+                text = "⭐ Aufgabe geschafft: %s!" % motivation_mod.AUFGABEN[wert][0] + (" Und weil du so früh warst: ein Extra-Stern!" if n > 1 else "")
+                self.familie.nachricht(text, quelle="Franzi")
+            elif art == "alle":
+                self.familie.nachricht("🔥 Alle Aufgaben von heute geschafft! %d %s am Stück – ich bin so stolz auf dich!" % (wert, "Tag" if wert == 1 else "Tage"),
+                                       quelle="Franzi", bleibt=True, symbol="📺")
+                self.franzi_erlebnis("aufgabe")
+                if motivation_mod.serie_belohnt(einst, wert):                  # 8.0.84: Serien-Belohnung
+                    self._serie_belohnen(einst, wert, jetzt)
+            elif art == "erinnern":
+                self.familie.nachricht(self.ERINNERN_TEXT.get(wert, "Denkst du an deine Aufgaben?"), quelle="Franzi", bleibt=True, symbol="📺")
+            elif art == "truhe_bereit":
+                inhalt = motivation_mod.truhen_inhalt(einst, self.franzi()["aktiv"])
+                self.familie.nachricht("🧰 Die Schatztruhe der Woche ist voll! Am Sonntag geht sie auf%s." % (
+                    " – darin: " + ", ".join(inhalt) if inhalt else ""), quelle="Franzi", bleibt=True, symbol="📺")
+            elif art == "truhe_offen":
+                self._truhe_oeffnen(einst, jetzt)
+            elif art == "sticker":
+                self.familie.sticker(wert)
+        return ereignisse
+
+    def _truhe_oeffnen(self, einst, jetzt):
+        """8.0.84: Die Schatztruhe geht auf - Bonuszeit, Sterne, Überraschung für Franzi und die eigene Belohnung der Eltern."""
+        bekommen = []
+        if einst["belohnung_min"]:
+            self.bonus_minuten(einst["belohnung_min"], "🧰 Die Schatztruhe ist offen: %d Minuten Bonuszeit!" % einst["belohnung_min"],
+                               quelle="🧰 Schatztruhe")
+            bekommen.append("%d Minuten Bonuszeit" % einst["belohnung_min"])
+        if einst["belohnung_sterne"]:
+            with self.lock:
+                mz = self.meintag_zustand = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
+                meintag_mod.sterne_geben(mz, jetzt, einst["belohnung_sterne"], "🧰 Schatztruhe der Woche")
+                self._meintag_speichern()
+            bekommen.append("%d %s" % (einst["belohnung_sterne"], "Stern" if einst["belohnung_sterne"] == 1 else "Sterne"))
+        if einst["belohnung_geschenk"] and self.franzi()["aktiv"]:
+            with self.lock:
+                item = franzi_mod.truhen_geschenk(self.franzi(), self.franzi_zustand, jetzt)
+                if item:
+                    self.franzi_zustand, name = franzi_mod.schenken(self.franzi_zustand, jetzt, item, von="der Schatztruhe")
+                    daten.schreibe_json(self._pfad("franzi.json"), self.franzi_zustand)
+            if item:
+                bekommen.append("für Franzi: %s" % name)
+        if einst["belohnung_text"]:
+            bekommen.append(einst["belohnung_text"])
+        self.familie.nachricht("🧰 Die Schatztruhe der Woche ist offen! Du hast so fleißig gelernt. 💛" +
+                               (" Darin: " + ", ".join(bekommen) + "." if bekommen else ""), quelle="Franzi", bleibt=True, symbol="📺")
+        self.telegram.melde_eltern("meintag", "🧰 Schatztruhe der Woche geöffnet" + (": " + ", ".join(bekommen) if bekommen else "") + "." +
+                                   (" Eigene Belohnung bitte einlösen: „%s“." % einst["belohnung_text"] if einst["belohnung_text"] else ""))
+        log.info("Schatztruhe geöffnet: %s", ", ".join(bekommen) or "leer")
+
+    def _serie_belohnen(self, einst, serie, jetzt):
+        """8.0.84: alle N Tage am Stück eine kleine Belohnung (Sterne und/oder Bonuszeit)."""
+        teile = []
+        if einst["serie_sterne"]:
+            with self.lock:
+                mz = self.meintag_zustand = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
+                meintag_mod.sterne_geben(mz, jetzt, einst["serie_sterne"], "🔥 %d Tage am Stück" % serie)
+                self._meintag_speichern()
+            teile.append("%d %s" % (einst["serie_sterne"], "Stern" if einst["serie_sterne"] == 1 else "Sterne"))
+        if einst["serie_min"]:
+            self.bonus_minuten(einst["serie_min"], "🔥 %d Tage am Stück: %d Minuten Bonuszeit!" % (serie, einst["serie_min"]), quelle="🔥 Serie")
+            teile.append("%d Minuten Bonuszeit" % einst["serie_min"])
+        self.familie.nachricht("🔥 %d Tage am Stück! Dafür gibt es %s. 🎉" % (serie, " und ".join(teile)), quelle="Franzi", bleibt=True, symbol="📺")
+        self.telegram.melde_eltern("meintag", "🔥 Serie: %d Tage am Stück alle Aufgaben geschafft – %s." % (serie, " und ".join(teile)))
+
+    def motivation_fuer_tv(self):
+        jetzt = self.uhr()
+        einst = self.motivation_einst()
+        if einst["aktiv"] and self.motivation.z.get("tag") != jetzt.date().isoformat():
+            self.motivation_takt(jetzt)                                   # Aufgaben des Tages gleich festlegen
+        aus = self.motivation.fuer_tv(dict(einst, _franzi=self.franzi()["aktiv"]), jetzt)
+        alle = {s[0]: s for s in motivation_mod.STICKER}
+        habe = self.familie.zustand.get("sticker") or {}
+        aus["sticker"] = [{"id": k, "name": s[1], "symbol": s[2], "bedingung": s[3], "hat": k in habe} for k, s in alle.items()]
+        return aus
+
+    def browser_bereit(self):
+        return bool((self.einstellungen.get("browser") or {}).get("aktiv"))         # ab Werk aus
+
+    def _browser_domains(self):
+        return whitelist.sammle(self.katalog, (self.einstellungen.get("whitelist") or {}).get("zusatz", []), system=False)
+
+    @staticmethod
+    def _domain_passt(host, domains):
+        return any(host == d or (d.startswith("*.") and (host == d[2:] or host.endswith(d[1:]))) for d in domains)
+
+    def browser_seiten(self):
+        """Kacheln im Browser: die Seiten, die die Eltern selbst auf die Liste gesetzt haben."""
+        seiten = []
+        for d in (self.einstellungen.get("whitelist") or {}).get("zusatz", []):
+            host = str(d).lower().lstrip("*.")
+            if host and host not in [s["host"] for s in seiten]:
+                seiten.append({"host": host, "name": host[4:] if host.startswith("www.") else host})
+        return {"aktiv": self.browser_bereit(), "seiten": seiten, "fragen": self.fragen_bereit()}
+
+    def browser_oeffnen(self, adresse):
+        if not self.browser_bereit():
+            raise ValueError("Das Internet ist gerade ausgeschaltet.")
+        adresse = str(adresse or "").strip()[:300]
+        if not re.match(r"https?://", adresse, re.I):
+            adresse = "https://" + adresse
+        teile = urlsplit(adresse)
+        host = (teile.hostname or "").lower()
+        if not host or not re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", host):
+            raise ValueError("Das ist keine Internet-Adresse.")
+        if not self._domain_passt(host, self._browser_domains()):
+            self.seite_gesperrt(host)                                # damit „Mama/Papa fragen“ genau diese Seite meint
+            log.info("Browser: %s ist nicht erlaubt.", host)
+            return {"erlaubt": False, "host": host, "fragen": self.fragen_bereit()}
+        if self.gesperrt:
+            raise ValueError(self.gesperrt.get("text") or "Der Fernseher ist gerade gesperrt.")
+        app = {"id": "internet", "name": "Internet", "typ": "web", "zeit": "internet"}
+        ok, grund, _ = self._start_app(app, self.uhr(), bool(self.uhr_sicher()))
+        if not ok:
+            raise ValueError(grund)
+        url = "https://%s%s" % (host, teile.path or "/") + ("?" + teile.query if teile.query else "")
+        self.auftrag("oeffne", url=url, app="internet")
+        with self.lock:
+            self.aktuell = "internet"
+            self.letzte_eingabe = self.monoton()
+        log.info("Browser: %s", host)
+        return {"erlaubt": True, "host": host}
+
+    def browser_fragen(self, host):
+        self.seite_gesperrt(host)
+        return self.frage_stellen()
+
+    def frage_beantworten(self, nr, ja, von=None):
         f = next((f for f in getattr(self, "_fragen", []) if f["nr"] == nr and f["stand"] == "offen"), None)
         if f is None:
             raise ValueError("Zu dieser Nummer ist keine Frage offen.")
@@ -827,12 +1923,38 @@ class Hub:
                                    quelle="Antwort")
         else:
             self.familie.nachricht("Mama oder Papa sagen: %s lieber nicht." % f["host"], quelle="Antwort")
+        # 8.0.61: Bestätigung an die (anderen) Eltern - wer per Telegram geantwortet hat, bekommt dort schon die Antwort
+        wer = (von or {}).get("name") or "Eltern-Seite"
+        self.telegram.melde_eltern("fragen", ("✅ %s ist jetzt erlaubt (%s) – das Kind hat am Fernseher Bescheid bekommen." if ja
+                                              else "🚫 %s bleibt gesperrt (%s) – das Kind hat am Fernseher Bescheid bekommen.") % (f["host"], wer),
+                                   ausser=(von or {}).get("id"))
         log.info("Frage %d (%s): %s", nr, f["host"], f["stand"])
         return {k: v for k, v in f.items() if k != "mono"}
 
     # ------------------------------------------------------------ 6.9: Franzi als Haustier + Sterne-Shop
     def franzi(self):
         return franzi_mod.einstellungen(self.einstellungen.get("franzi"))
+
+    def franzi_jetzt(self):
+        """8.0.59: Für die Franzi-Testumgebung der Eltern: Stimmung, Farbe, Kleidung, Raum und Größe wie gerade am Fernseher."""
+        jetzt = self.uhr()
+        with self.lock:
+            z = franzi_mod.altern(franzi_mod._vollstaendig(self.franzi_zustand, jetzt), jetzt)
+            an = list(z.get("angezogen") or [])
+            farbe = next((x.split("-", 1)[1] for x in an if x in ("kleid-blau", "kleid-gruen", "kleid-lila", "kleid-gold")), "grau")
+            return {"stimmung": franzi_mod.stimmung(z, jetzt), "farbe": farbe, "kleidung": [x for x in an if x.startswith("kleid-")],
+                    "raum": z.get("raum"), "groesse": "1" if "franzi-wachsen-1" in an else "2" if "franzi-wachsen-2" in an else ""}
+
+    def franzi_sichtbar(self):
+        """8.0.39: Darf Franzi am Fernseher zu sehen sein? Nur wenn sie an ist, ihre Kachel nicht ausgeblendet ist und sie
+        nicht auf Abenteuerreise ist. Sonst verschwindet sie überall (Startseite, Schoner, Mein Tag, Musik, Filme …)."""
+        if not self.franzi()["aktiv"]:
+            return False
+        kachel = next((e for e in self.spielzimmer() if e["id"] == "spiel-franzi"), {})
+        if not kachel.get("aktiv", True):
+            return False
+        with self.lock:
+            return not (isinstance(self.franzi_zustand, dict) and self.franzi_zustand.get("abenteuer"))
 
     def _franzi_sterne(self, jetzt):
         return int(meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())["sterne"])
@@ -869,8 +1991,11 @@ class Hub:
         aus = franzi_mod.fuer_tv(dict(self.franzi(), _kind=str(self.einstellungen.get("name") or "")), self.franzi_zustand, jetzt, self._franzi_sterne(jetzt), satz,
                                  wetter=wetter, warm=bool(temp and temp >= self.FRANZI_WARM_C),
                                  sammeltage=mz["sammeltage"], reaktion=reaktion, musik=self.archiv_bereit("musik"))
-        try:                                                # 6.9.59: Stern in den letzten 45 Minuten = Franzi ist verliebt
-            aus["lob"] = jetzt - datetime.fromisoformat(mz.get("letzter_stern") or "") < timedelta(minutes=45)
+        aus["liederbox"] = (franzi_mod.liederbox_info(self.franzi_zustand)                     # 8.0.119
+                            if "spielzeug-liederbox" in self.franzi_zustand.get("besitz", []) and self.klaenge_ordner("timer") else None)
+        aus["lieder_da"] = bool(self.klaenge_ordner("timer"))
+        try:                                                # 6.9.59: Stern gerade eben (8.0.4: 2 Minuten) = Franzi ist verliebt
+            aus["lob"] = jetzt - datetime.fromisoformat(mz.get("letzter_stern") or "") < timedelta(minutes=2)   # 8.0.4: nur kurz
         except (TypeError, ValueError):
             aus["lob"] = False
         aus["spruch"] = self._franzi_spruch(jetzt, aus, wetter)
@@ -920,6 +2045,8 @@ class Hub:
         """pflegen / gespielt / anziehen / raum / stellen."""
         self._franzi_an()
         jetzt = self.uhr()
+        if aktion in ("fuettern", "gefuettert", "waschen", "gewaschen", "geputzt"):   # 8.0.65: Tagesaufgabe „Franzi versorgen“
+            self.motivation.z["franzi_tag"] = jetzt.date().isoformat()
         with self.lock:
             z = self.franzi_zustand
             if aktion == "gespielt":
@@ -928,14 +2055,68 @@ class Hub:
                 z = franzi_mod.anziehen(z, jetzt, werte.get("item"), werte.get("an", True) is not False)
             elif aktion == "raum":
                 z = franzi_mod.raum_wechseln(z, jetzt, str(werte.get("raum") or ""))
+            elif aktion == "gefuettert":                      # 8.0.7: Füttern-Minispiel
+                z = franzi_mod.gefuettert(self.franzi(), z, jetzt, werte.get("gesund", 0), werte.get("ungesund", 0), werte.get("falsch", 0),
+                                         werte.get("lieblings", 0), werte.get("igitt", 0))
+            elif aktion == "geputzt":                         # 8.0.53: Zähneputzen-Minispiel
+                z = franzi_mod.zaehne_geputzt(z, jetzt, werte.get("anteil", 0))
+            elif aktion == "gewaschen":                       # 8.0.15: Waschen-Minispiel
+                z = franzi_mod.gewaschen(self.franzi(), z, jetzt, werte.get("anteil", 0))
             elif aktion == "setzen":                          # 6.9.54: frei platzieren
                 z = franzi_mod.setzen(z, jetzt, str(werte.get("item") or ""), werte.get("x"), werte.get("y"))
+            elif aktion == "aufraeumen":                      # 8.0.94: ganzes Zimmer zurück in den Schrank
+                z = franzi_mod.zimmer_aufraeumen(z, jetzt)
             elif aktion == "wegraeumen":
                 z = franzi_mod.wegraeumen(z, jetzt, str(werte.get("item") or ""))
+            elif aktion == "advent":                          # 8.0.111: Adventskalender-Türchen
+                z = franzi_mod.advent_oeffnen(z, jetzt)
+            elif aktion == "lied":                            # 8.0.119: Liederbox
+                z = franzi_mod.lied_gehoert(z, jetzt)
+            elif aktion == "trick":                           # 8.0.111: Trick-Training
+                z = franzi_mod.trick_geuebt(z, jetzt, werte.get("ja") is not False)
+            elif aktion == "pst":                             # 8.0.122: Pst – leise zudecken
+                z = franzi_mod.pst_geschafft(z, jetzt, werte.get("ja") is not False)
+            elif aktion == "doktor":                          # 8.0.110: Doktor spielen macht gesund
+                z = franzi_mod.doktor(z, jetzt, werte.get("ja") is not False)
+            elif aktion == "geschichte":                      # 8.0.37: Antwort auf die Geschichte des Tages
+                z = franzi_mod.geschichte_antworten(z, jetzt, werte.get("ja") is True)
             else:
                 z = franzi_mod.pflegen(self.franzi(), z, jetzt, aktion)
             self.franzi_zustand = z
             return self._franzi_fertig(jetzt)
+
+    # 8.0.123: Lärm, während Franzi schläft - der Fernseher misst nur, wenn es an ist und sie gerade schläft
+    def franzi_laerm_an(self, jetzt=None):
+        f = self.franzi()
+        if not f["aktiv"] or not f["laerm"] or not self.franzi_zustand:
+            return False
+        jetzt = jetzt or self.uhr()
+        with self.lock:
+            return bool(franzi_mod.schlaeft(franzi_mod.altern(franzi_mod._vollstaendig(self.franzi_zustand, jetzt), jetzt), jetzt))
+
+    def franzi_laerm_melden(self, pegel, anteil):
+        jetzt = self.uhr()
+        if not self.franzi_laerm_an(jetzt):
+            return {"an": False}
+        stufe = self.franzi()["laerm_stufe"]
+        with self.lock:
+            daten_ = daten.lies_json(self._pfad("franzi-laerm.json"), {}) or {}
+            daten_, neu = laerm_mod.minute_melden(daten_, jetzt, pegel, anteil, stufe)
+            daten.schreibe_json(self._pfad("franzi-laerm.json"), daten_)
+            if neu:
+                anzahl = len(daten_["naechte"][laerm_mod.nacht_von(jetzt)]["stoerungen"])
+                z = franzi_mod.altern(franzi_mod._vollstaendig(self.franzi_zustand, jetzt), jetzt)
+                z["werte"]["ruhe"] = max(0.0, z["werte"].get("ruhe", 50) - 10)
+                franzi_mod.notiere(z, jetzt, "laerm", "Heute Nacht war es lange laut – ich konnte nicht gut schlafen. 😣")
+                if anzahl >= laerm_mod.KRANK_AB:
+                    franzi_mod.krank_werden(z, jetzt, "schnupfen")
+                self.franzi_zustand = z
+                daten.schreibe_json(self._pfad("franzi.json"), z)
+                log.info("Franzi: Lärm-Störung %d in dieser Nacht.", anzahl)
+        return {"an": True, "stoerung": neu}
+
+    def franzi_laerm_liste(self):
+        return laerm_mod.uebersicht(daten.lies_json(self._pfad("franzi-laerm.json"), {}) or {}, self.franzi()["laerm_stufe"])
 
     def _franzi_tv(self, jetzt, app_id, sekunden, aktiv):
         """6.9.59: Fernsehzeit des Kindes kostet Franzi Energie/Hunger - alle 5 Minuten gesammelt fortgeschrieben."""
@@ -945,13 +2126,26 @@ class Hub:
         if self._franzi_tv_s < 300:
             return
         minuten, self._franzi_tv_s = self._franzi_tv_s / 60, 0
+        app = self.app(app_id) or {}
+        art = "lernen" if app.get("lernen") else "gaming" if zeitkonto.ist_gaming(app) else "tv"     # 8.0.27
         with self.lock:
-            self.franzi_zustand = franzi_mod.fernsehzeit(self.franzi_zustand, jetzt, minuten)
+            self.franzi_zustand = franzi_mod.fernsehzeit(self.franzi_zustand, jetzt, minuten, art)
             daten.schreibe_json(self._pfad("franzi.json"), self.franzi_zustand)
 
-    def _sterne_ausgeben(self, jetzt, anzahl):
+    def franzi_erlebnis(self, art, menge=1):
+        """8.0.27: Alltag des Kindes wirkt auf Franzi (nur wenn sie an ist) - Mein Tag, Lesen, Nachrichten, Wecker …"""
+        if not self.franzi()["aktiv"] or not self.franzi_zustand:
+            return
+        try:
+            with self.lock:
+                self.franzi_zustand = franzi_mod.erlebnis(self.franzi_zustand, self.uhr(), art, menge)
+                daten.schreibe_json(self._pfad("franzi.json"), self.franzi_zustand)
+        except Exception:   # noqa: BLE001 - Franzi darf nie die eigentliche Funktion stören
+            log.exception("Franzi-Erlebnis %s", art)
+
+    def _sterne_ausgeben(self, jetzt, anzahl, grund=""):
         mz = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
-        mz["sterne"] = int(mz["sterne"]) - anzahl
+        meintag_mod.sterne_ausgeben(mz, jetzt, anzahl, grund)
         self.meintag_zustand = mz
         self._meintag_speichern()
 
@@ -960,8 +2154,8 @@ class Hub:
         jetzt = self.uhr()
         with self.lock:
             self.franzi_zustand, p = franzi_mod.kaufen(self.franzi(), self.franzi_zustand, self._franzi_sterne(jetzt), jetzt, item)
-            self._sterne_ausgeben(jetzt, p)
             name = next(k[2] for k in franzi_mod.KATALOG if k[0] == item)
+            self._sterne_ausgeben(jetzt, p, "🛍️ Sterne-Shop: %s" % name)
             stand = self._franzi_fertig(jetzt, "Juhu, %s! Danke!" % name)
         self.telegram.melde_eltern("meintag", "🛍️ Im Sterne-Shop gekauft: %s (%d ⭐)." % (name, p))
         log.info("Sterne-Shop: %s für %d Sterne.", item, p)
@@ -986,9 +2180,9 @@ class Hub:
                     and not self.konto.sonder_aktiv(jetzt):
                 raise ValueError("Das kannst du einlösen, wenn gerade keine Pause ist.")
             self.franzi_zustand, a, p = franzi_mod.angebot_einloesen(einst, self.franzi_zustand, self._franzi_sterne(jetzt), jetzt, nr)
-            self._sterne_ausgeben(jetzt, p)
+            self._sterne_ausgeben(jetzt, p, "🛍️ Angebot: %s" % a["name"])
             if a["art"] in ("minuten", "wochenende"):
-                self.konto.bonus_frei(jetzt, a["minuten"])
+                self.konto.bonus_frei(jetzt, a["minuten"], "🛍️ Shop: " + a["name"])
                 text = "⭐ %s: %d Minuten mehr Spielzeit!" % (a["name"], a["minuten"])
             elif a["art"] == "sperrzeit":
                 self.konto.sonder_frei(jetzt, a["minuten"])
@@ -1027,10 +2221,31 @@ class Hub:
         except (KeyError, TypeError, ValueError):
             return False
 
+    # ------------------------------------------------------------ 8.0.70: Sterne-Liste der Eltern (zurücknehmen, wenn erschummelt)
+    def sterne_liste(self):
+        mz = meintag_mod.zustand_fuer(self.meintag_zustand, self.uhr().date())
+        return {"eintraege": list(reversed(mz.get("protokoll") or [])), "sterne": int(mz["sterne"]), "verdient": int(mz["verdient"]),
+                "level": meintag_mod.level(mz["verdient"])}
+
+    def sterne_zuruecknehmen(self, nr):
+        if not isinstance(nr, int) or isinstance(nr, bool):
+            raise ValueError("Diesen Eintrag gibt es nicht.")
+        jetzt = self.uhr()
+        with self.lock:
+            mz = self.meintag_zustand = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
+            e = meintag_mod.sterne_zuruecknehmen(mz, jetzt, nr)
+            self._meintag_speichern()
+        log.info("Sterne zurückgenommen: %d (%s).", e["anzahl"], e["grund"])
+        self.familie.nachricht("Mama oder Papa haben %d %s zurückgenommen: %s" % (e["anzahl"], "Stern" if e["anzahl"] == 1 else "Sterne",
+                                                                                 e["grund"] or "ohne Grund"), symbol="⭐")
+        return self.sterne_liste()
+
     def meintag_heute(self, jetzt=None):
         jetzt = jetzt or self.uhr()
         with self.lock:
             h = meintag_mod.heute(self.meintag(), jetzt, self._ferien_heute(jetzt), self.meintag_zustand, self._schulmorgen())
+        if self.franzi()["aktiv"]:
+            h["franzi"] = franzi_mod.aussehen(self.franzi_zustand)     # 8.0.94: ein Aussehen für alle Franzis (Gold überall)
         if h.get("aktiv") and self.franzi()["aktiv"]:
             # 6.9.37: Ist Franzi als Haustier an, gibt es nur EINEN Kleiderschrank (bei Franzi). Mein Tag zeigt dann, was die
             # Level bringen (bis Level 4 Gegenstände, danach Räume) - zum Ansehen, angezogen wird bei Franzi.
@@ -1048,6 +2263,34 @@ class Hub:
             mz = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
             return {"aktiv": bool(self.franzi()["aktiv"]), "stern": mz.get("versteck_tag") != jetzt.date().isoformat()}
 
+    # 8.0.56: Labyrinth-Abenteuer - Truhen geben einen Stern (höchstens 3 am Tag), Franzis Tipp kostet einen Stern
+    TRUHEN_TAG = 3
+
+    def labyrinth_truhe(self):
+        jetzt = self.uhr()
+        with self.lock:
+            mz = self.meintag_zustand = meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date())
+            heute = jetzt.date().isoformat()
+            if mz.get("truhen_tag") != heute:
+                mz["truhen_tag"], mz["truhen"] = heute, 0
+            if mz["truhen"] >= self.TRUHEN_TAG:
+                return {"stern": False, "noch": 0}
+            mz["truhen"] += 1
+            meintag_mod.sterne_geben(mz, jetzt, 1, "🏰 Labyrinth: Truhe geöffnet")
+            self._meintag_speichern()
+            return {"stern": True, "noch": self.TRUHEN_TAG - mz["truhen"]}
+
+    def labyrinth_tipp(self):
+        """Franzi gibt einen Tipp (nur wenn sie an ist) - kostet einen Stern. Den Tipp selbst rechnet das Spiel aus."""
+        jetzt = self.uhr()
+        with self.lock:
+            if not self.franzi()["aktiv"]:
+                raise ValueError("Franzi ist gerade nicht dabei.")
+            if self._franzi_sterne(jetzt) < 1:
+                raise ValueError("Für einen Tipp brauchst du einen Stern.")
+            self._sterne_ausgeben(jetzt, 1, "💡 Labyrinth: Tipp von Franzi")
+            return {"ok": True, "sterne": self._franzi_sterne(jetzt)}
+
     def franzi_versteck_gefunden(self):
         jetzt = self.uhr()
         with self.lock:
@@ -1057,7 +2300,7 @@ class Hub:
             if mz.get("versteck_tag") == jetzt.date().isoformat():
                 return {"stern": False}
             mz["versteck_tag"] = jetzt.date().isoformat()
-            meintag_mod.sterne_geben(mz, jetzt, 1)
+            meintag_mod.sterne_geben(mz, jetzt, 1, "🐾 Labyrinth: Franzi im Versteck gefunden")
             self._meintag_speichern()
             if isinstance(self.franzi_zustand, dict) and self.franzi_zustand:
                 franzi_mod.notiere(self.franzi_zustand, jetzt, "spiel", "Im Labyrinth hast du mich gefunden – ein Bonusstern!")
@@ -1106,16 +2349,24 @@ class Hub:
             self._meintag_speichern()
         if stempel:
             log.info("Mein Tag: Lese-Stempel.")
+            self.franzi_erlebnis("lesen")                                  # 8.0.27
             self.telegram.melde_eltern("meintag", "📖 Heute %d Minuten vorgelesen – Stempel im Lesepass!" % self.meintag()["lesen"]["ziel_min"])
         return dict(self.meintag_heute(jetzt), neuer_stempel=stempel)
 
-    def sterne_tauschen(self):
-        """6.4: ein Stern gegen Spielzeit - nur wenn die Eltern es eingeschaltet haben (ab Werk aus)."""
+    def sterne_tauschen(self, art="spiel"):
+        """6.4: ein Stern gegen Spielzeit - nur wenn die Eltern es eingeschaltet haben (ab Werk aus).
+        8.0.120: art "bildschirm" = gegen Bildschirmzeit (Filme, Musik …)."""
         jetzt = self.uhr()
         with self.lock:
-            self.meintag_zustand, minuten = meintag_mod.tauschen(self.meintag(), jetzt, self.meintag_zustand)
+            self.meintag_zustand, minuten = meintag_mod.tauschen(self.meintag(), jetzt, self.meintag_zustand, art)
             self._meintag_speichern()
-        self.bonus_minuten(minuten, "⭐ Getauscht: %d Minuten mehr Zeit!" % minuten)
+        if art == "bildschirm":
+            with self.lock:
+                self.konto.bonus_bildschirm(jetzt, minuten, "⭐ Sterne getauscht (Bildschirmzeit)")
+                self.speichere_konto()
+            self.melde("⭐ Getauscht: %d Minuten mehr Bildschirmzeit!" % minuten)
+        else:
+            self.bonus_minuten(minuten, "⭐ Getauscht: %d Minuten mehr Zeit!" % minuten, "⭐ Sterne getauscht")
         log.info("Mein Tag: 1 Stern gegen %d Minuten getauscht.", minuten)
         return self.meintag_heute(jetzt)
 
@@ -1128,6 +2379,8 @@ class Hub:
         text = ("Super! %s – du bekommst %d %s." % (a["text"], sterne, "Stern" if sterne == 1 else "Sterne")) if ja else \
             ("%s – fast geschafft! Schau nochmal nach, dann klappt's." % a["text"])
         self.familie.nachricht(text, quelle="Mein Tag")
+        if ja:
+            self.franzi_erlebnis("aufgabe")                                # 8.0.27
         return self.meintag_heute(jetzt)
 
     def meintag_abhaken(self, nr, schritt, an=True):
@@ -1138,11 +2391,29 @@ class Hub:
                                                                   self.meintag_zustand, nr, schritt, bool(an))
             self._meintag_speichern()
         if geschafft:
-            log.info("Mein Tag: „%s“ geschafft.", geschafft["name"])
             puenktlich = (self.meintag_zustand.get("puenktlich") or {}).get(str(nr))
-            self.telegram.melde_eltern("meintag", "✅ %s geschafft (%s Uhr)%s." % (geschafft["name"], jetzt.strftime("%H:%M"),
-                                                                                 " – pünktlich, Bonus-Stern" if puenktlich else ""))
+            log.info("Mein Tag: „%s“ geschafft%s.", geschafft["name"], "" if puenktlich else " (zu spät, ohne Belohnung)")
+            if puenktlich:
+                self.franzi_erlebnis("liste")                              # 8.0.27; 8.0.69: nur pünktlich
+            b = (self.meintag_zustand.get("verlauf") or {}).get(jetzt.date().isoformat(), {}).get(str(nr)) or {}
+            # 8.0.8: mit der Zeit je Schritt - so sieht man unterwegs, ob wirklich 2 Minuten Zähne geputzt wurde
+            zeilen = ["%s %s: %s%s" % (s["symbol"] or "•", s["text"], meintag_mod.dauer_text(s["dauer_s"]),
+                                       " ⚠️" if s.get("timer_s") and (s["dauer_s"] or 0) < s["timer_s"] * 0.6 else "")
+                      for s in b.get("schritte", [])]
+            self.telegram.melde_eltern("meintag", "✅ %s geschafft (%s Uhr, %s)%s.\n%s" % (
+                geschafft["name"], jetzt.strftime("%H:%M"), meintag_mod.dauer_text(b.get("dauer_s")),
+                " – pünktlich, 2 Sterne" if puenktlich else " – nach %s Uhr, keine Sterne" % geschafft["fertig"], "\n".join(zeilen)))
         return self.meintag_heute(jetzt)
+
+    def meintag_starten(self, nr):
+        """8.0.8: Die Liste ist am Fernseher offen - ab hier misst Mein Tag die Zeit für den ersten Schritt."""
+        jetzt = self.uhr()
+        if not isinstance(nr, int) or isinstance(nr, bool):
+            raise ValueError("Diese Liste gibt es nicht.")
+        with self.lock:
+            self.meintag_zustand = meintag_mod.starten(self.meintag(), jetzt, self._ferien_heute(jetzt), self.meintag_zustand, nr)
+            self._meintag_speichern()
+        return {}
 
     def _meintag_takt(self, jetzt):
         m = self.meintag()
@@ -1151,10 +2422,21 @@ class Hub:
         ferien = self._ferien_heute(jetzt)
         for r, offen in meintag_mod.erinnerungen_faellig(m, jetzt, ferien, self._meintag_erledigt, self.meintag_zustand):
             log.info("Mein Tag: Erinnerung „%s“ (%s).", r["name"], "Beginn" if offen is None else "noch %d offen" % offen)
+
             # ohne Emoji: Plex-Seiten und RetroArch haben auf dem Gerät keine Emoji-Schrift
             text = "%s – los geht's!" % r["name"] if offen is None else \
                 "%s – noch %s offen!" % (r["name"], "1 Sache" if offen == 1 else "%d Sachen" % offen)
             self.familie.nachricht(text, quelle="Mein Tag", klang=r.get("klang"))
+        # 8.0.6: Beginnt eine Liste, die sich „von selbst öffnet“, schaltet sich der Fernseher ein (einmal je Liste und Tag)
+        laufend = meintag_mod.laufende_liste(m, jetzt, ferien, self.meintag_zustand)
+        if laufend and laufend["runde"] == 0 and (laufend["oeffnen"] or self.schlafen):   # 8.0.63: aus dem Standby immer an
+            schluessel = "meintag-an:" + laufend["schluessel"]
+            if schluessel not in self._meintag_erledigt:
+                self._meintag_erledigt.add(schluessel)
+                log.info("Mein Tag: „%s“ beginnt - Fernseher an.", laufend["name"])
+                self.nachtruhe, self.nachthimmel, self._dunkel_bis = False, False, 0
+                self.cec_befehl("an")
+                self.aufwachen("Routine")
         for r, fertig, anzahl in meintag_mod.nicht_geschafft(m, jetzt, ferien, self._meintag_erledigt, self.meintag_zustand):
             log.info("Mein Tag: „%s“ nicht geschafft (%d von %d).", r["name"], fertig, anzahl)
             self.telegram.melde_eltern("meintag", "⏰ %s nicht geschafft (%d von %d erledigt, fertig um %s Uhr)." %
@@ -1178,6 +2460,18 @@ class Hub:
     # ------------------------------------------------------------ YouTube-Bereich (3.5)
     def youtube(self):
         return copy.deepcopy(self.einstellungen.get("youtube") or {"kategorien": []})
+
+    # 8.0.19: Leistung - auf dem Pi 3 ruckelt YouTube; dort ab Werk ausgeblendet (die Eltern können es mit 480p erlauben)
+    def leistung(self):
+        f = getattr(self.system, "leistung", None)
+        return f() if f else "pc"
+
+    def youtube_ok(self):
+        return self.leistung() != "pi3" or bool((self.einstellungen.get("youtube") or {}).get("auf_pi3"))
+
+    def leistungsmodus(self):
+        """Läuft gerade eine App (YouTube, Filme, Retro, Programm …)? Dann ruht alles, was warten kann."""
+        return bool(self.aktuell) or bool(getattr(self, "_retro_laeuft", False))
 
     def youtube_fuer_tv(self):
         """Für den Fernseher: Playlisten ohne Videoliste (vor 4.0.1 gespeichert) einmal nachträglich auslesen."""
@@ -1229,11 +2523,25 @@ class Hub:
             if eintrag is None:
                 log.info("Gutschein abgewiesen: %s", fehler)
                 return False, fehler
-            if eintrag["art"] == "normal":
+            if eintrag["art"] in ("normal", "bildschirm"):
                 if zeitkonto.aktive_sperrzeiten(jetzt, self.konto.regeln) and not self.konto.sonder_aktiv(jetzt):
                     return False, "Diesen Gutschein kannst du einlösen, wenn gerade keine Pause ist."
-                self.konto.bonus_frei(jetzt, eintrag["minuten"])
-                text = "Gutschein eingelöst: %d Minuten mehr Spielzeit!" % eintrag["minuten"]
+                if eintrag["art"] == "bildschirm":
+                    self.konto.bonus_bildschirm(jetzt, eintrag["minuten"], "🎟️ Gutschein Bildschirmzeit")
+                    text = "Gutschein eingelöst: %d Minuten mehr Bildschirmzeit (Filme, Musik …)!" % eintrag["minuten"]
+                else:
+                    self.konto.bonus_frei(jetzt, eintrag["minuten"], "🎟️ Gutschein")
+                    text = "Gutschein eingelöst: %d Minuten mehr Spielzeit!" % eintrag["minuten"]
+            elif eintrag["art"] == "nachrichten":                  # 8.0.18: VIP - mehr Nachrichten heute
+                self.telegram.mehr_nachrichten(eintrag["minuten"])
+                text = "VIP-Gutschein: heute %d Nachrichten mehr! 💬" % eintrag["minuten"]
+            elif eintrag["art"] == "vip":                          # 8.0.18: VIP - Freunde auch in der Sperrzeit
+                self.telegram.vip_setzen(eintrag["minuten"])
+                text = "VIP-Gutschein: %d Minuten mit Freunden schreiben – auch in der Pause! 💬" % eintrag["minuten"]
+                if eintrag.get("nachrichten"):                     # 8.0.49: dazu Nachrichten
+                    self.telegram.mehr_nachrichten(eintrag["nachrichten"])
+                    text = "VIP-Gutschein: %d Minuten mit Freunden und %d Nachrichten mehr – auch in der Pause! 💬" % (
+                        eintrag["minuten"], eintrag["nachrichten"])
             else:
                 self.konto.sonder_frei(jetzt, eintrag["minuten"])
                 text = "Besonderer Gutschein: %d Minuten geht alles!" % eintrag["minuten"]
@@ -1339,11 +2647,55 @@ class Hub:
             self.cec = {"nr": self.cec["nr"] + 1, "befehl": befehl}
         log.info("CEC-Befehl: %s", befehl)
 
-    def bonus_minuten(self, minuten, text):
+    def mein_konto(self):
+        """8.0.32: Die wichtigsten Zahlen fürs Kind am Fernseher - Zeit heute, woher der Bonus kommt, Sterne, Lernen, Woche."""
+        jetzt = self.uhr()
         with self.lock:
-            self.konto.bonus_frei(self.uhr(), minuten)
+            z = self.konto._tag(jetzt)
+            rest = self.konto.rest_s(jetzt)
+            budget = self.konto.budget_s(jetzt) if hasattr(self.konto, "budget_s") else None
+            gaming = self.konto.gaming_rest_s(jetzt)
+            quellen = list(z.get("bonus_quellen") or [])
+            mt = self.meintag_heute(jetzt) if self.meintag_bereit() else {}
+            woche = daten.lies_json(self._pfad("woche.json"), {}) or {}
+        tage = sorted(woche.items())[-6:] + [(jetzt.date().isoformat(), {"genutzt_min": z["genutzt_s"] // 60})]
+        anzahl, grenze = self.telegram.zaehler_heute() if self.telegram.aktiv() else (0, 0)
+        return {"heute": {"genutzt_min": z["genutzt_s"] // 60, "rest_min": None if rest is None else rest // 60,
+                          "erlaubt_min": None if budget is None else budget // 60, "ohne_limit": bool(z.get("ohne_limit")),
+                          "gaming_rest_min": None if gaming is None else gaming // 60,
+                          "bonus_min": int(z.get("bonus_min", 0)) + int(z.get("bildschirm_bonus_min", 0)), "bonus": quellen,
+                          "tagesart": zeitkonto.tagesart(jetzt.date(), self._regeln())},
+                "sterne": mt.get("sterne"), "level": mt.get("level"), "listen": [r_.get("name") for r_ in mt.get("routinen", []) if r_.get("geschafft")],
+                "lernen_min": self.familie.lernstand()["bestaetigt_min"],
+                "nachrichten": {"gesendet": anzahl, "grenze": grenze} if grenze else None,
+                "woche": [{"tag": t, "min": int((w or {}).get("genutzt_min", 0))} for t, w in tage],
+                "zeitbitte": self.zeitbitte_stand()}
+
+    def bonus_minuten(self, minuten, text, quelle="🎁 Bonus"):
+        with self.lock:
+            self.konto.bonus_frei(self.uhr(), minuten, quelle)
             self.speichere_konto()
         self.melde(text)
+
+    # 8.0.74: Messungen von kiosk.py (CPU je Chromium-Prozess, Layout/Stil/Skript-Zeiten) - die letzten 10
+    LEISTUNG_MAX = 10
+    LEISTUNG_FELDER = {"sekunden": (int, float), "cpu": dict, "seite": dict, "last": list, "temperatur": (int, float, type(None)),
+                       "start_ms": (int, float, type(None)), "adresse": str, "barrierefreiheit_aus": bool, "fehler": str}
+
+    def leistung_melden(self, d):
+        if not isinstance(d, dict) or set(d) - set(self.LEISTUNG_FELDER) or any(
+                not isinstance(d[k], t) for k, t in self.LEISTUNG_FELDER.items() if k in d):
+            raise ValueError("Leistung: unbekannte oder falsche Felder.")
+        eintrag = dict(d, zeit=self.uhr().isoformat(timespec="seconds"), adresse=str(d.get("adresse", ""))[:200])
+        with self.lock:
+            liste = (daten.lies_json(self._pfad("leistung.json"), []) or [])[-(self.LEISTUNG_MAX - 1):]
+            liste.append(eintrag)
+            daten.schreibe_json(self._pfad("leistung.json"), liste)
+        log.info("Leistung gemessen: %s", ", ".join("%s %s %%" % (k, v) for k, v in sorted((d.get("cpu") or {}).items())))
+        return eintrag
+
+    def leistung_liste(self):
+        return list(reversed(daten.lies_json(self._pfad("leistung.json"), []) or []))
 
     def melde(self, text):
         with self.lock:
@@ -1360,7 +2712,7 @@ class Hub:
     # ------------------------------------------------------------ 4.1: Bildschirmfoto (Eltern-Seite)
     FOTO_MAX = 3_000_000
 
-    def bildschirmfoto(self, warten_s=8.0):
+    def bildschirmfoto(self, warten_s=8.0, melden=True):
         """JPEG des Fernsehbilds über kiosk.py (DevTools). Rückgabe (bytes, "") oder (None, Grund).
         Nur das Chromium-Bild - läuft RetroPie, gibt es kein Foto. Danach erscheint am Fernseher kurz „📷“."""
         if self.system.retropie_zustand()[0]:
@@ -1379,10 +2731,27 @@ class Hub:
             bild, fehler = self._foto["bild"], self._foto["fehler"]
         if bild is None:
             return None, fehler or "Kein Bild."
-        text = "📷 Mama oder Papa haben kurz auf den Fernseher geschaut."
-        self.melde(text)
-        self.auftrag("hinweis", text=text)
+        if melden:
+            text = "📷 Mama oder Papa haben kurz auf den Fernseher geschaut."
+            self.melde(text)
+            self.auftrag("hinweis", text=text)
         return bild, ""
+
+    KIND_FOTO_S = 30 * 60
+
+    def kind_foto_machen(self):
+        """8.0.18: BLAU auf der Fernbedienung - das Kind macht ein Bild vom Fernseher und kann es im Messenger verschicken."""
+        bild, fehler = self.bildschirmfoto(melden=False)
+        if bild is None:
+            self.auftrag("hinweis", text="📸 " + fehler)
+            return False
+        self.kind_foto = {"bild": bild, "zeit": self.monoton()}
+        self.auftrag("hinweis", text="📸 Foto gemacht! Im Messenger kannst du es verschicken.")
+        return True
+
+    def kind_foto_bild(self):
+        f = getattr(self, "kind_foto", None)
+        return f["bild"] if f and self.monoton() - f["zeit"] < self.KIND_FOTO_S else None
 
     def foto_empfangen(self, nr, bild_b64="", fehler=""):
         """kiosk.py liefert das Foto (base64-JPEG) oder einen Grund."""
@@ -1421,10 +2790,13 @@ class Hub:
                 "untertitel": self.einstellungen.get("untertitel", ""),
                 "aktuell": "games" if laeuft else self.aktuell,
                 "aktuell_typ": "konsole" if laeuft else
-                ("web" if self.aktuell == "internet" else (self.app(self.aktuell) or {}).get("typ", "spiel")
+                ("web" if self.aktuell == "internet" or (self.aktuell == "spiel-kinderwelten" and getattr(self, "_kw_extern", False)) else (self.app(self.aktuell) or {}).get("typ", "spiel")
                  if self.aktuell else None),
                 "running": laeuft, "retropie_start": marke,
                 "rest_min": None if rest is None else rest // 60,
+                "erst_dann": self._erst_dann_offen(jetzt),                                    # 8.0.49: fürs Kind sichtbar
+                "bonus_min": (self.konto.zustand.get("bonus_min", 0) + self.konto.zustand.get("bildschirm_bonus_min", 0))
+                if self.konto.zustand.get("datum") == jetzt.date().isoformat() else 0,          # 8.0.4: Bonus sichtbar
                 "budget_min": None if rest is None else self.konto.budget_s(jetzt) // 60,     # 6.0: für den Balken
                 "ton": self.ton["ziel"], "ton_nummer": self.ton["nr"], "kopfhoerer": bool(self.kopfhoerer),
                 "meldung": dict(self.meldung), "gesperrt": self.gesperrt_anzeige(jetzt), "wartung": self.wartung(),
@@ -1435,6 +2807,10 @@ class Hub:
                 "sperrzeit": self._sperrzeit_jetzt(jetzt),
                 "wecker": {k: v for k, v in self.wecker_laeuft.items() if k != "vorher"} if self.wecker_laeuft else None,
                 "freunde_spaeter": self.familie.gezaehlt_gesperrt(),
+                "freunde_neu": self.telegram.freunde_ungelesen(),    # 8.0.18: ungelesene Nachrichten von Freunden
+                "leistung": self.leistung(), "youtube_max": 720 if self.leistung() != "pi3" else 480,      # 8.0.19
+                "sonne_ton": getattr(self, "_sonne_ton", ""),                                     # 8.0.30
+                "schlafen": self.schlafen,                    # 8.0.12: Schlafseite aktiv
                 "routine": self._laufende_routine(jetzt),       # 6.9.58: Mein Tag hervorheben / von selbst öffnen
                 "fragen_host": self.fragen_host(),          # 6.8.6: gesperrte Seite - ROT/Y/Suche fragt die Eltern
                 "meldungen": [{k: m.get(k) for k in ("nr", "text", "quelle", "zeit", "symbol", "medium")}
@@ -1471,7 +2847,8 @@ class Hub:
                        "spiel-wetter": self.wetter.einstellungen()["aktiv"], "spiel-schule": self.schule.bereit(),
                        "spiel-kinderwelten": self.kinderwelten.einstellungen()["aktiv"], "spiel-news": self.news.aktiv(),
                        "spiel-meintag": self.meintag_bereit(), "spiel-hilfe": self.hilfe_bereit(),
-                       "spiel-franzi": self.franzi()["aktiv"],
+                       "spiel-franzi": self.franzi()["aktiv"], "spiel-browser": self.browser_bereit(),   # 8.0.47
+                       "spiel-aufgaben": self.motivation_einst()["aktiv"],   # 8.0.65
                        "archiv-video": self.archiv_bereit("video"), "archiv-musik": self.archiv_bereit("musik")}   # 6.9.41
             for kachel in katalog_mod.kacheln(self.katalog) + [
                     dict(e, typ=e.get("typ", "spiel"), eingerichtet=True) for e in self.spielzimmer()
@@ -1479,9 +2856,15 @@ class Hub:
                     and not (franzi_an and e["id"] in franzi_mod.UMGEZOGEN)
                     and not (franzi_an and e["id"] == "spiel-witz" and (self.franzi().get("sprueche") or {}).get("witze"))]:
                 app = self.app(kachel["id"])
+                if app and app.get("typ") == "youtube" and not self.youtube_ok():      # 8.0.19
+                    continue
                 ok, grund, art = self._start_app(app, jetzt, sicher)
                 if self.gesperrt:
                     ok, grund, art = False, self.gesperrt.get("text") or "Der Fernseher ist gerade gesperrt.", "eltern"
+                if kachel["id"] == "spiel-aufgaben":                     # 8.0.65: „1 von 3“ auf der Kachel
+                    a_ = self.motivation.fuer_tv(self.motivation_einst(), jetzt)["aufgaben"]
+                    if a_:
+                        kachel = dict(kachel, zusatz="%d von %d geschafft" % (sum(1 for x in a_ if x["erledigt"]), len(a_)))
                 ergebnis.append(dict(kachel, frei=ok, grund=grund, sperre=art, zaehlt=zeitkonto.zaehlt(app)))
             return ergebnis
 
@@ -1493,6 +2876,8 @@ class Hub:
             return False, "Diese App gibt es nicht."
         if app.get("aktiv", True) is False:
             return False, "%s ist gerade ausgeschaltet. Bitte Mama oder Papa fragen." % app["name"]
+        if app.get("typ") == "youtube" and not self.youtube_ok():
+            return False, "YouTube ist auf diesem Fernseher zu langsam. Bitte Mama oder Papa fragen."
         if (self.wartung() or {}).get("rest_s"):
             return False, "Der Fernseher wird gerade aktualisiert. Bitte warten."
         if self.gesperrt:
@@ -1545,7 +2930,10 @@ class Hub:
             if not url or url.startswith(START_URL):
                 if self.aktuell and (self.app(self.aktuell) or {}).get("typ") == "web":
                     self.aktuell = None
+                self._kw_extern = False                       # 8.0.52: wieder auf der eigenen Seite
                 return
+            if self.aktuell == "spiel-kinderwelten" and urlsplit(url).hostname == kinderwelten_mod.SPIELE_HOST:
+                return      # 8.0.52: Spiele der Kinderwelten zählen wie Geschichten & Rätsel
             for app in self.katalog:
                 start = app.get("start", "")
                 if app.get("typ") == "web" and start and _gleicher_ursprung(url, start):
@@ -1565,9 +2953,10 @@ class Hub:
             self.system.retropie("stop")
             self.system.spiel("stop")
         self.auftrag("dimmen", stufe=0)
-        self.auftrag("startseite", eltern=bool(eltern))
         with self.lock:
-            self.aktuell = None
+            zurueck_zu = "#spiel-kinderwelten" if self.aktuell == "spiel-kinderwelten" and getattr(self, "_kw_extern", False) and not eltern else ""   # 8.0.52
+            self.aktuell, self._kw_extern = None, False
+        self.auftrag("startseite", eltern=bool(eltern), anker=zurueck_zu)
         return True
 
     # ------------------------------------------------------------ Bass-Ecke
@@ -1657,6 +3046,13 @@ class Hub:
                 for host in sorted(bekannt, key=lambda h: bekannt[h].get("zuletzt", ""))[:len(bekannt) - 500]:
                     del bekannt[host]
             daten.schreibe_json(self._pfad("domains.json"), bekannt)
+
+    def domains_erlauben_eltern(self, hosts):
+        """8.0.61: Eltern-Seite erlaubt Seiten - war das Kind gerade danach am Fragen, bekommt es Bescheid (wie bei /erlauben)."""
+        self.domains_erlauben(hosts)
+        for f in list(getattr(self, "_fragen", [])):
+            if f["stand"] == "offen" and f["host"] in hosts:
+                self.frage_beantworten(f["nr"], True)
 
     def domains_erlauben(self, hosts):
         w = dict(self.einstellungen.get("whitelist") or {})
@@ -1826,7 +3222,7 @@ class Hub:
 
     # ------------------------------------------------------------ 5.0: Designs der Startseite
     def startseite_anzeige(self):
-        st = self.einstellungen.get("startseite") or {"lieblinge": [], "thema": "blau"}
+        st = self.einstellungen.get("startseite") or {"lieblinge": [], "thema": "huegel"}
         return dict(st, design=design_mod.fuer_startseite(self.einstellungen.get("design"), st, self.uhr()),
                     klang=klaenge_mod.fuer_tv(self.einstellungen.get("klaenge")),     # 6.9.40
                     bildschirm=self.bildschirm(),                                     # 6.9.47
@@ -1836,8 +3232,8 @@ class Hub:
         """Vom Kind (Meine Startseite): Lieblinge und Design - nur ein Design, das die Eltern erlaubt haben."""
         if not isinstance(d, dict):
             raise ValueError("Startseite: ungültige Angaben.")
-        thema = design_mod.neu(d.get("thema", "blau"))
-        alt = design_mod.neu((self.einstellungen.get("startseite") or {}).get("thema", "blau"))
+        thema = design_mod.neu(d.get("thema", "huegel"))
+        alt = design_mod.neu((self.einstellungen.get("startseite") or {}).get("thema", "huegel"))
         erlaubt = design_mod.einstellungen(self.einstellungen.get("design"))
         if thema != alt and thema not in erlaubt["erlaubt"]:
             raise ValueError("Dieses Design haben Mama oder Papa ausgeschaltet.")
@@ -2017,6 +3413,7 @@ class Hub:
             self.letzte_eingabe = self.monoton()
             if tasten:
                 self.nachtruhe = self.nachthimmel = False     # jemand ist wach und drückt Tasten
+                self.schlafen = False                         # 8.0.12: die Schlafseite geht dann selbst zur Startseite
         if tasten:
             self.familie.tasten(tasten)
 
@@ -2034,7 +3431,7 @@ class Hub:
             self._retropie_vorher = laeuft
             app_id = "games" if laeuft else self.aktuell
             app = self.app(app_id) if app_id != "internet" else \
-                {"id": "internet", "name": "Internet", "typ": "web", "zeit": "zaehlt"}
+                {"id": "internet", "name": "Internet", "typ": "web", "zeit": "internet"}     # 8.0.10: Internet-Zeit
             laeuft_archiv = getattr(self, "_archiv_laeuft", None)
             if app and laeuft_archiv and laeuft_archiv[0] == app_id and self.monoton() - laeuft_archiv[2] < 60:
                 app = self._archiv_eintrag_app(app, laeuft_archiv[1])     # 6.9.41: Belohnungs-Film
@@ -2052,9 +3449,16 @@ class Hub:
         self._standby_takt(laeuft, ruhig)                # 6.9.47
         self._wecker_takt(jetzt)
         self._meintag_takt(jetzt)
-        self._scraper_nachts(jetzt, laeuft)
-        self.wetter.tick()                         # 5.0: im Hintergrund, höchstens alle 30 min
-        self.schule.tick(jetzt)                    # 5.0: Klassenkiste alle 15 min, Morgen-Check am Abend
+        try:
+            self.motivation_takt(jetzt)                                   # 8.0.65
+        except Exception:   # noqa: BLE001 - Motivation darf nie den Takt stören
+            log.exception("Tagesaufgaben")
+        self._retro_laeuft = laeuft
+        if not (laeuft or self.aktuell):           # 8.0.19: läuft eine App, warten Abrufe im Hintergrund (volle Leistung)
+            self._scraper_nachts(jetzt, laeuft)
+            self._update_takt(jetzt)               # 8.0.29: einmal am Tag nach einer neuen Version sehen
+            self.wetter.tick()                     # 5.0: im Hintergrund, höchstens alle 30 min
+            self.schule.tick(jetzt)                # 5.0: Klassenkiste alle 15 min, Morgen-Check am Abend
         for art, wert in ereignisse:
             if art == "warnung":
                 self._warne("Noch %d %s!" % (wert, "Minute" if wert == 1 else "Minuten"), laeuft)
@@ -2073,10 +3477,11 @@ class Hub:
                 self.kopfhoerer_pruefen()
             except Exception:   # noqa: BLE001 - Ton darf den Takt nie stören
                 log.exception("Kopfhörer")
-        if self.monoton() - self._ton_geprueft >= 30:
+        if self.monoton() - self._ton_geprueft >= (180 if (laeuft or self.aktuell) else 60):     # 8.0.19/8.0.80: seltener, wenn eine App läuft
             self._ton_geprueft = self.monoton()
             try:
                 self.system.ton_wache(self.ton["ziel"])
+                self.system.mikro_wache()                  # 8.0.5: Mikro immer kräftig genug für die Stimm-Spiele
             except Exception:   # noqa: BLE001 - Ton darf den Takt nie stören
                 log.exception("Ton-Wache")
 
@@ -2097,14 +3502,52 @@ class Hub:
         self.zurueck()
         self.familie.zeitende()
 
+    # 8.0.67: Bereiche für die Statistik (Symbol der App bzw. feste Zuordnung im Spielzimmer)
+    STAT_BEREICHE = {"film": "filme", "video": "filme", "spiel": "spiele", "lernen": "lernen", "buch": "lernen",
+                     "musik": "musik", "malen": "kreativ", "web": "internet", "mond": "gutenacht"}
+    STAT_SPIELZIMMER = {"spiel-malen": "kreativ", "spiel-gestalten": "kreativ", "spiel-karaoke": "musik", "spiel-stimme": "lernen",
+                        "spiel-franzi": "franzi", "spiel-aufgaben": "franzi", "spiel-meintag": "franzi", "spiel-nachrichten": "familie",
+                        "spiel-handys": "spiele", "spiel-fotoalbum": "familie", "spiel-lieder": "kreativ", "spiel-browser": "internet", "archiv-video": "filme",
+                        "archiv-musik": "musik"}
+
+    def _stat_bereich(self, e):
+        if e["id"] in self.STAT_SPIELZIMMER:
+            return self.STAT_SPIELZIMMER[e["id"]]
+        if e["id"] == "gute-nacht":
+            return "gutenacht"
+        if e.get("lernen"):
+            return "lernen"
+        if e.get("zeit") == "gaming" or e["id"].startswith("spiel-") and e.get("zeit") != "frei":
+            return "spiele"
+        if e["id"].startswith("spiel-"):
+            return "sonstiges"
+        return self.STAT_BEREICHE.get(e.get("symbol"), "sonstiges")
+
     def statistik(self):
-        """4.0: Nutzung der letzten 31 Tage mit Namen und Farben der Apps (für die Eltern-Seite)."""
+        """4.0: Nutzung der letzten 62 Tage (8.0.67: für den Vergleich mit dem Zeitraum davor) mit Namen, Farben und Bereich der Apps,
+        dazu Lernen je Tag (Runden, Aufgaben, richtig, Lesetexte) und Sterne je Tag (verdient, gegen Zeit getauscht)."""
         namen = {e["id"]: {"name": e["name"], "farbe": e.get("farbe", ""), "zeit": e.get("zeit", "frei"),
-                           "lernen": bool(e.get("lernen"))} for e in self.katalog + SPIELZIMMER}
-        namen["internet"] = {"name": "Internet", "farbe": "#607d8b", "zeit": "zaehlt", "lernen": False}
+                           "lernen": bool(e.get("lernen")), "bereich": self._stat_bereich(e)} for e in self.katalog + SPIELZIMMER}
+        namen["internet"] = {"name": "Internet", "farbe": "#607d8b", "zeit": "zaehlt", "lernen": False, "bereich": "internet"}
+        namen["games"] = {"name": "Retro-Spiele", "farbe": "#e4002b", "zeit": "zaehlt", "lernen": False, "bereich": "spiele"}
         gutscheine = [c for c in self.gutscheine.liste() if c.get("eingeloest")]
-        return {"tage": self.nutzung.auszug(31), "apps": namen, "gutscheine": gutscheine,
-                "woche": daten.lies_json(self._pfad("woche.json"), {}) or {}}
+        lernen = {}
+        for tag, themen in self.lernstand.daten["tage"].items():
+            x = lernen.setdefault(tag, {"runden": 0, "aufgaben": 0, "richtig": 0, "lesen": 0})
+            for k, v in themen.items():
+                if k.startswith("lesen:"):
+                    x["lesen"] += v[2] if len(v) > 2 else 1
+                else:
+                    x["runden"] += v[2] if len(v) > 2 else 1
+                    x["aufgaben"] += v[1]
+                    x["richtig"] += v[0]
+        mz = self.meintag_zustand or {}
+        return {"tage": self.nutzung.auszug(62), "apps": namen, "gutscheine": gutscheine,
+                "woche": daten.lies_json(self._pfad("woche.json"), {}) or {},
+                "lernen": {"tage": lernen, **{k: v for k, v in self.lernstand.kennzahlen(self.uhr()).items()
+                                               if k in ("runden_gesamt", "lesen_gesamt", "lerntage_folge", "themen_stern", "themen_drei")}},
+                "sterne": {"tage": dict(mz.get("sterne_tage") or {}), "getauscht": dict(mz.get("getauscht") or {}),
+                           "listen": dict(mz.get("listen_tage") or {}), "konto": int(mz.get("sterne") or 0)}}
 
     # ------------------------------------------------------------ 4.2: Bilder für Retro-Spiele (Scraper)
     SCRAPER_NACHTS = (4, 0)          # jede Nacht um 4 Uhr nach neuen Spielen schauen (holt nur, was fehlt)
@@ -2280,20 +3723,91 @@ class Hub:
     def pin_gesetzt(self):
         return bool(self.pin_daten.get("hash"))
 
-    def eltern_anmelden(self, pin):
-        """Rückgabe (token oder None, meldung)."""
+    def _pin_migrieren(self):
+        """8.0.75: eine gemeinsame Sperre -> je eine für Fernseher und Heimnetz (idempotent, protokolliert)."""
+        leer = {"fehler": 0, "gesperrt_bis": 0}
+        alt = self.pin_daten.pop("sperre", None)
+        if "sperre_tv" not in self.pin_daten:
+            self.pin_daten["sperre_tv"] = dict(alt) if isinstance(alt, dict) else dict(leer)
+            if alt is not None:
+                log.info("8.0.75: PIN-Sperre getrennt (Fernseher übernimmt den bisherigen Stand, Heimnetz frei).")
+        self.pin_daten.setdefault("sperre_lan", dict(leer))
+        if alt is not None:
+            daten.schreibe_json(self._pfad("pin.json"), self.pin_daten)
+
+    def eltern_anmelden(self, pin, quelle="tv", von=""):
+        """Rückgabe (token oder None, meldung). quelle: "tv" (Kiosk) oder "lan" (Eltern-Seite im Heimnetz)."""
+        quelle = "lan" if quelle == "lan" else "tv"
         if not self.pin_gesetzt():
             return None, "Es ist noch keine PIN festgelegt."
         with self.lock:
-            ok, meldung = self.sperre.pruefe(pin, self.pin_daten["hash"], time.time())
-            daten.schreibe_json(self._pfad("pin.json"), self.pin_daten)
+            sperre = self.pin_sperren[quelle]
+            rest = sperre.gesperrt_fuer(time.time())
+            eintrag = dict(self.pin_daten["hash"])
+        if rest:
+            meldung = pin_mod.sperr_meldung(rest)
+            log.warning("Eltern-Anmeldung (%s) abgewiesen: %s", quelle, meldung)
+            return None, meldung
+        stimmt = pin_mod.pin_stimmt(pin, eintrag)          # 8.0.75: der langsame Hash läuft außerhalb des Locks
+        token = None
+        with self.lock:
+            ok, meldung = sperre.eintragen(stimmt, time.time())
+            fehler, gesperrt = sperre.zustand.get("fehler", 0), bool(sperre.gesperrt_fuer(time.time()))
             if not ok:
-                log.warning("Eltern-Anmeldung abgewiesen: %s", meldung)
-                return None, meldung
-            token = secrets.token_urlsafe(24)
-            self.sitzungen[token] = self.monoton() + SITZUNG_S
-        log.info("Eltern angemeldet.")
+                heute = self.uhr().date().isoformat()
+                zaehler = self.pin_daten.get("fehler_heute") or {}
+                if zaehler.get("datum") != heute:
+                    zaehler = {"datum": heute}
+                zaehler[quelle] = zaehler.get(quelle, 0) + 1
+                self.pin_daten["fehler_heute"] = zaehler
+            daten.schreibe_json(self._pfad("pin.json"), self.pin_daten)
+            if ok:
+                token = secrets.token_urlsafe(24)
+                self.sitzungen[token] = self.monoton() + SITZUNG_S
+        if not ok:
+            log.warning("Eltern-Anmeldung (%s) abgewiesen: %s", quelle, meldung)
+            self._pin_fehler_melden(quelle, fehler, gesperrt, von)
+            return None, meldung
+        log.info("Eltern angemeldet (%s).", "Fernseher" if quelle == "tv" else "Heimnetz")
         return token, ""
+
+    def _pin_fehler_melden(self, quelle, fehler, gesperrt, von=""):
+        """8.0.75: Ab dem 3. Fehlversuch (und bei jeder Sperre) die Eltern per Telegram benachrichtigen, höchstens alle 10 min."""
+        if fehler < PIN_MELDEN_AB or not (fehler == PIN_MELDEN_AB or gesperrt):
+            return
+        jetzt = self.monoton()
+        if quelle in self._pin_gemeldet and jetzt - self._pin_gemeldet[quelle] < PIN_MELDEN_PAUSE_S:
+            return
+        self._pin_gemeldet[quelle] = jetzt
+        ort = "Am Fernseher" if quelle == "tv" else "Auf der Eltern-Seite im Heimnetz%s" % (" (Gerät %s)" % von if von else "")
+        rest = self.pin_sperren[quelle].gesperrt_fuer(time.time())
+        text = "🔐 %s wurde %d× eine falsche Eltern-PIN eingegeben (%s Uhr)." % (ort, fehler, self.uhr().strftime("%H:%M"))
+        if rest:
+            text += " Die Anmeldung dort ist jetzt %d Minuten gesperrt." % ((rest + 59) // 60)
+        self.telegram.melde_eltern("pin", text)
+
+    def pin_fehler_heute(self):
+        z = self.pin_daten.get("fehler_heute") or {}
+        if z.get("datum") != self.uhr().date().isoformat():
+            return {"tv": 0, "lan": 0}
+        return {q: int(z.get(q, 0)) for q in PIN_QUELLEN}
+
+    def sitzung_neu(self):
+        """8.0.79: Sitzung direkt nach dem Festlegen der ersten PIN am Fernseher (keine dritte Eingabe)."""
+        token = secrets.token_urlsafe(24)
+        with self.lock:
+            self.sitzungen[token] = self.monoton() + SITZUNG_S
+        return token
+
+    def einrichtung_offen(self):
+        return not (self.einstellungen.get("einrichtung") or {}).get("fertig")
+
+    def eltern_qr(self):
+        """8.0.79: QR-Code (SVG) für die Eltern-Seite am Handy - der Name im Heimnetz; nur, wenn sie an ist."""
+        adressen = self.lan_adressen()
+        if not adressen:
+            raise ValueError("Die Eltern-Seite ist aus.")
+        return qr.svg(adressen[0])
 
     def sitzung_gueltig(self, token):
         with self.lock:
@@ -2320,7 +3834,8 @@ class Hub:
                 self.pin_daten["hash"] = pin_mod.hash_erzeugen(neu)
             except ValueError as fehler:
                 return False, str(fehler)
-            self.sperre.zustand.update(fehler=0, gesperrt_bis=0)
+            for sperre in self.pin_sperren.values():               # 8.0.75: neue PIN = beide Sperren frei
+                sperre.zustand.update(fehler=0, gesperrt_bis=0)
             daten.schreibe_json(self._pfad("pin.json"), self.pin_daten)
             self.sitzungen.clear()
         log.info("Eltern-PIN festgelegt.")
@@ -2333,12 +3848,19 @@ class Hub:
             einst = copy.deepcopy(self.einstellungen)
             if (einst.get("telegram") or {}).get("token"):
                 einst["telegram"]["token"] = telegram_mod.VERSTECKT    # Token nie zurück an den Browser
+            if (einst.get("metadaten") or {}).get("tmdb"):             # 8.0.25: TMDB-Schlüssel auch nicht
+                einst["metadaten"]["tmdb"] = telegram_mod.VERSTECKT
             if isinstance(einst.get("telegram"), dict):              # 4.3: Kontakte mit allen Feldern (alte = Eltern)
                 einst["telegram"]["chats"] = telegram_mod.einstellungen(einst["telegram"])["chats"]
             return {
+                "wecker_naechster": self.wecker_naechster(),                      # 8.0.90
+                "einrichtung_offen": self.einrichtung_offen(),                     # 8.0.79
+                "pin_fehler_heute": self.pin_fehler_heute(),                       # 8.0.75
                 "version": self.version,
                 "telegram_unbekannt": list(self.telegram.unbekannt),
                 "telegram_verlauf": self.telegram.verlauf_fuer_eltern(),
+                "nachrichten_stand": dict(zip(("gesendet", "grenze"), self.telegram.zaehler_heute()), neu=self.telegram.freunde_ungelesen(),
+                                          vip=self.telegram.vip_bis[11:16] if self.telegram.vip_aktiv() else ""),             # 8.0.26
                 "ton_jetzt": self.ton["ziel"], "kopfhoerer": bool(self.kopfhoerer),
                 "speicher": self.speicher_status(), "album": self.album_liste(),
                 "telegram_meldungen": dict(telegram_mod.MELDUNG_ARTEN),
@@ -2353,6 +3875,9 @@ class Hub:
                 "erst_dann": self.erst_dann(),                                                 # 6.9.66
                 "bildplaetze": self.bildplaetze(),                                             # 6.9.52
                 "kachel_reihenfolge": self.einstellungen.get("kachel_reihenfolge") or {},
+                "playlisten": self.playlisten_def(),
+                "metadaten_stand": self.metadaten_stand(),                                     # 8.0.25
+                "update": self.update_status(),                                                # 8.0.29
                 "klang_arten": [{"id": a, "name": n, "symbol": y} for a, n, y in klaenge_mod.ARTEN],          # 6.9.40
                 "klang_ereignisse": [{"id": e, "gruppe": g, "name": n, "art": a} for e, g, n, a in klaenge_mod.EREIGNISSE],
                 "klang_pakete": {k: {"name": p["name"], "ereignisse": p["ereignisse"], "bedienung_laut": p["bedienung_laut"]}
@@ -2369,19 +3894,24 @@ class Hub:
                 "news": self.news.fuer_eltern(),
                 "meintag": meintag_mod.einstellungen(einst.get("meintag")),            # 6.2
                 "meintag_heute": self.meintag_heute(jetzt),
+                "meintag_verlauf": (meintag_mod.zustand_fuer(self.meintag_zustand, jetzt.date()).get("verlauf") or {}),   # 8.0.8
                 "meintag_faecher": self._schulfaecher(),
                 "franzi": franzi_mod.einstellungen(einst.get("franzi")),               # 6.9
                 "franzi_besitz": list((self.franzi_zustand or {}).get("besitz") or []),  # 6.9.11: was Franzi schon hat
                 "franzi_katalog": [{"id": k[0], "art": k[1], "name": k[2], "symbol": k[3], "preis": k[4], "start": k[5],
-                                    "level": franzi_mod.NUR_LEVEL.get(k[0]), "tage": franzi_mod.MIN_TAGE.get(k[0])}
+                                    "level": franzi_mod.NUR_LEVEL.get(k[0]), "tage": franzi_mod.MIN_TAGE.get(k[0]),
+                                    "info": franzi_mod.ding_info(k[0])}                                  # 8.0.44
                                    for k in franzi_mod.KATALOG],
                 "fragen": [{k: v for k, v in f.items() if k != "mono"} for f in self.fragen_liste()],      # 6.8.6                              # 6.3: Hilfe für den Ranzen-Check
+                "lernwoche": self.lernstand.woche(jetzt),                                     # 8.0.54
                 "heute": {"genutzt_min": z["genutzt_s"] // 60, "retropie_min": z["retropie_s"] // 60,
                           "apps_min": {k: v // 60 for k, v in z["app_s"].items()},
                           "bonus_min": z["bonus_min"], "ohne_limit": z["ohne_limit"],
                           "gaming_min": z["gaming_s"] // 60,
                           "gaming_rest_min": None if self.konto.gaming_rest_s(jetzt) is None
                           else self.konto.gaming_rest_s(jetzt) // 60,
+                          "teile_rest_min": {t: (self.konto.teil_rest_s(jetzt, t) // 60 if self.konto.teil_rest_s(jetzt, t) is not None else None)
+                                             for t in ("internet", "multimedia")},                        # 8.0.10
                           "rest_min": None if self.konto.rest_s(jetzt) is None
                           else self.konto.rest_s(jetzt) // 60,
                           "tagesart": zeitkonto.tagesart(jetzt.date(), self._regeln())},
@@ -2400,7 +3930,7 @@ class Hub:
                 "zeit_pruefen": bool(self.einstellungen.get("zeit_pruefen")),
                 "gutscheine": self.gutscheine.liste(),
                 "wecker": self.wecker(),
-                "youtube": self.youtube(),
+                "youtube": self.youtube(), "leistung": self.leistung(),                           # 8.0.19
                 "sonder_bis": self.konto.zustand.get("sonder_bis") if self.konto.sonder_aktiv(jetzt) else None,
                 "sperrzeiten_jetzt": [s["name"] for s, _ in zeitkonto.aktive_sperrzeiten(jetzt, self._regeln())],
             }
@@ -2423,8 +3953,13 @@ class Hub:
             if "wecker" in neu:
                 neu["wecker"] = wecker_mod.pruefe(neu["wecker"])
             fr = neu.get("fragen") or {}
-            if set(fr) - {"aktiv"} or not isinstance(fr.get("aktiv", False), bool):
+            if set(fr) - {"aktiv", "zeit"} or not all(isinstance(fr.get(k, False), bool) for k in ("aktiv", "zeit")):
                 raise ValueError("Mama/Papa fragen: nur an oder aus.")
+            if "motivation" in neu:                                              # 8.0.65
+                neu["motivation"] = motivation_mod.pruefe(neu["motivation"])
+            br = neu.get("browser") or {}                                      # 8.0.47
+            if set(br) - {"aktiv"} or not isinstance(br.get("aktiv", False), bool):
+                raise ValueError("Internet am Fernseher: nur an oder aus.")
             hi = neu.get("hilfe") or {}
             if set(hi) - {"aktiv"} or not isinstance(hi.get("aktiv", False), bool):
                 raise ValueError("Hilfe-Knopf: nur an oder aus.")
@@ -2434,6 +3969,21 @@ class Hub:
             _pruefe_startseite(neu.get("startseite") or {})
             klaenge_mod.pruefe_einstellungen(neu.get("klaenge") or {}, hoerbuch.pruefe_freigabe)    # 6.9.40: Ordner je Art, Ereignisse
             archiv_mod.pruefe(neu.get("archiv") or {}, hoerbuch.pruefe_freigabe)                    # 6.9.41: Archiv-Ordner
+            up = neu.get("update") or {}                                                            # 8.0.29
+            if set(up) - {"aktiv"} or not isinstance(up.get("aktiv", True), bool):
+                raise ValueError("Update-Suche: an oder aus.")
+            md = neu.get("metadaten") or {}                                                         # 8.0.25
+            if set(md) - {"tmdb"} or not isinstance(md.get("tmdb", ""), str) or (md.get("tmdb") and not metadaten_mod.SCHLUESSEL.fullmatch(md["tmdb"])
+                                                                                  and md["tmdb"] != telegram_mod.VERSTECKT):
+                raise ValueError("TMDB-Schlüssel: 32 Zeichen (0-9, a-f) – der „API-Schlüssel (v3)“ aus den TMDB-Einstellungen.")
+            if md.get("tmdb") == telegram_mod.VERSTECKT:
+                neu["metadaten"] = dict(md, tmdb=self.tmdb_schluessel())
+            pl = neu.get("playlisten", self.PLAYLISTEN_VORGABE)                                    # 8.0.17
+            if not isinstance(pl, list) or len(pl) > self.PLAYLISTEN_MAX or len({p.get("id") for p in pl if isinstance(p, dict)}) != len(pl) or any(
+                    not isinstance(p, dict) or set(p) - {"id", "name", "symbol"} or not isinstance(p.get("id"), str) or not re.fullmatch(r"[a-z0-9-]{1,20}", p["id"])
+                    or not isinstance(p.get("name"), str) or not 1 <= len(p["name"].strip()) <= 30 or not isinstance(p.get("symbol", ""), str) or len(p.get("symbol", "")) > 8
+                    for p in pl):
+                raise ValueError("Playlisten: höchstens %d, je Name (bis 30 Zeichen) und Symbol." % self.PLAYLISTEN_MAX)
             kr = neu.get("kachel_reihenfolge") or {}                                                # 6.9.52
             if any(not isinstance(k, str) or len(k) > 20 or not isinstance(v, list) or len(v) > 100
                    or any(not isinstance(x, str) or len(x) > 64 for x in v) for k, v in kr.items()) or len(kr) > 12:
@@ -2443,6 +3993,16 @@ class Hub:
                     or not isinstance(ed.get("liste", True), bool) or ed.get("lernen_min", 15) not in self.ERST_DANN_LERNEN \
                     or isinstance(ed.get("lernen_min", 15), bool):
                 raise ValueError("Erst-dann: an/aus, Lernminuten aus der Liste, Mein-Tag-Liste ja/nein.")
+            ei = neu.get("einrichtung") or {}                                                       # 8.0.79
+            if set(ei) - {"fertig"} or not isinstance(ei.get("fertig", False), bool):
+                raise ValueError("Einrichtung: fertig ja oder nein.")
+            cr = neu.get("chromium") or {}                                                          # 8.0.74
+            if set(cr) - {"barrierefreiheit_aus", "aufloesung"} or not isinstance(cr.get("barrierefreiheit_aus", False), bool) \
+                    or cr.get("aufloesung", "720p") not in ("720p", "1080p"):
+                raise ValueError("Chromium: Barrierefreiheit an/aus, Auflösung 720p oder 1080p.")
+            ea = neu.get("eltern_ansicht") or {}                                                    # 8.0.33
+            if set(ea) - {"erweitert"} or not isinstance(ea.get("erweitert", False), bool):
+                raise ValueError("Elternbereich: erweiterte Einstellungen nur an oder aus.")
             bs = neu.get("bildschirm") or {}                                                        # 6.9.47
             if set(bs) - {"schoner_min", "standby_min"} or bs.get("schoner_min", 5) not in self.SCHONER_WAHL \
                     or bs.get("standby_min", 0) not in self.STANDBY_WAHL or any(isinstance(v, bool) for v in bs.values()):
@@ -2497,7 +4057,9 @@ class Hub:
         log.info("Einstellungen geändert: %s", ", ".join(sorted(aenderungen)))
         if "telegram" in aenderungen:
             self.telegram.neu_starten()
-        if {"whitelist", "bass", "familie", "youtube"} & set(aenderungen):
+        if "chromium" in aenderungen:                                     # 8.0.74: Schalter wirkt beim nächsten Chromium-Start
+            self.auftrag("neu_starten")
+        if {"whitelist", "bass", "familie", "youtube", "kinderwelten"} & set(aenderungen):
             self.richtlinie_aktualisieren()
 
     # ------------------------------------------------------------ Ferien des Bundeslandes (4.6)
@@ -2604,13 +4166,16 @@ class Hub:
     def eltern_nachricht(self, text, von=None):
         """von = Chat-Nummer eines Eltern-Kontakts aus Telegram: dann steht dessen Symbol und Name am Fernseher und es
         klingt sein Klang. Ohne Absender wie bisher „Nachricht von Mama oder Papa“ mit dem Klang für Eltern-Nachrichten."""
+        if von == "franzi":                                  # 8.0.4: Nachricht „von Franzi“ (spielerisch, z. B. Erinnerungen)
+            return self.familie.nachricht(text, quelle="Franzi", bleibt=True, symbol="📺",
+                                          klang=self.familie.einstellungen().get("klang_nachricht"), wecken=True)
         if von not in (None, ""):
             kontakt = next((c for c in self.telegram.einstellungen()["chats"] if c["id"] == von and c["eltern"]), None)
             if not kontakt:
                 raise ValueError("Unbekannter Absender.")
             return self.familie.nachricht(text, quelle=kontakt["name"], bleibt=True, symbol=kontakt["symbol"],
-                                          klang=kontakt.get("klang") or self.familie.einstellungen().get("klang_nachricht"))
-        return self.familie.nachricht(text, bleibt=True, klang=self.familie.einstellungen().get("klang_nachricht"))
+                                          klang=kontakt.get("klang") or self.familie.einstellungen().get("klang_nachricht"), wecken=True)
+        return self.familie.nachricht(text, bleibt=True, klang=self.familie.einstellungen().get("klang_nachricht"), wecken=True)
 
     # ------------------------------------------------------------ 5.2: Klang am Fernseher probehören
     def klang_testen(self, klang):
@@ -2638,8 +4203,16 @@ class Hub:
         except hoerbuch.HoerbuchFehler as fehler:
             raise ValueError("Der Klang-Ordner ist gerade nicht erreichbar (%s)." % fehler) from None
         vorne = ("eigen@%s:" % art) if art else klaenge_mod.EIGEN
-        return [{"id": vorne + t["pfad"], "name": t["name"].rsplit(".", 1)[0]} for t in titel
-                if t["name"].lower().endswith(klaenge_mod.EIGEN_ENDUNGEN)][:200]
+        aus = [{"id": vorne + t["pfad"], "name": t["name"].rsplit(".", 1)[0]} for t in titel
+               if t["name"].lower().endswith(klaenge_mod.EIGEN_ENDUNGEN)]
+        if art == "timer":                                  # 8.0.119: Routine-Lieder - Unterordner = Kategorie (eine Ebene)
+            try:
+                for o in hoerbuch.liste(link, "")["ordner"][:30]:
+                    aus += [{"id": vorne + t["pfad"], "name": "%s · %s" % (o["name"], t["name"].rsplit(".", 1)[0])}
+                            for t in hoerbuch.liste(link, o["pfad"])["titel"] if t["name"].lower().endswith(klaenge_mod.EIGEN_ENDUNGEN)]
+            except hoerbuch.HoerbuchFehler:
+                pass
+        return aus[:300]
 
     def klang_eigen_adresse(self, klang):
         pfad = klaenge_mod.eigen_pfad(klang)
@@ -2756,6 +4329,9 @@ class Hub:
                 if host and host not in domains:
                     domains.append(host)
             domains += [d for d in UG_DOMAINS if d not in domains]
+            kw = kinderwelten_mod.einstellungen(self.einstellungen.get("kinderwelten"))
+            if kw["aktiv"] and kw["spiele"] and kinderwelten_mod.SPIELE_HOST not in domains:   # 8.0.52
+                domains.append(kinderwelten_mod.SPIELE_HOST)
             youtube_bereich = any(a.get("typ") == "youtube" and a.get("aktiv", True) for a in self.katalog)
             if youtube_bereich or any(youtube_player(l) != l for l in links):
                 domains += [d for d in YOUTUBE_DOMAINS if d not in domains]
@@ -2834,8 +4410,18 @@ def _text(wert, wo, laenge=120):
 
 def _pruefe_inhalte(inhalte):
     """3.5: eigene Witze und Quizfragen der Eltern."""
-    if not isinstance(inhalte, dict) or set(inhalte) - {"witze", "quiz"}:
+    if not isinstance(inhalte, dict) or set(inhalte) - {"witze", "quiz", "klasse", "englisch"}:
         raise ValueError("Inhalte: unbekannte Felder.")
+    if inhalte.get("klasse", 0) not in (0, 1, 2, 3, 4) or isinstance(inhalte.get("klasse", 0), bool):     # 8.0.22
+        raise ValueError("Lernen: Klasse 1 bis 4 (oder keine).")
+    englisch = inhalte.get("englisch", [])                         # 8.0.98: Wortlisten aus der Schule
+    if not isinstance(englisch, list) or len(englisch) > 300:
+        raise ValueError("Englisch: höchstens 300 Wörter.")
+    for nr, w in enumerate(englisch, 1):
+        if not isinstance(w, dict) or set(w) - {"en", "de"}:
+            raise ValueError("Englisch-Wort %d: unbekannte Felder." % nr)
+        _text(w.get("en"), "Englisch-Wort %d" % nr, 40)
+        _text(w.get("de"), "Englisch-Wort %d (Deutsch)" % nr, 40)
     witze, quiz = inhalte.get("witze", []), inhalte.get("quiz", [])
     if not isinstance(witze, list) or not isinstance(quiz, list) or len(witze) > 200 or len(quiz) > 200:
         raise ValueError("Höchstens 200 Witze und 200 Quizfragen.")
@@ -2891,7 +4477,16 @@ def _karaoke_marken(marken):
     return aus if any(m is not None for m in aus) else None
 
 
-SPIELZIMMER_FELDER = {"aktiv", "zeit", "limit_min", "sperr_erlaubt", "bewegung"}
+SPIELZIMMER_FELDER = {"aktiv", "zeit", "limit_min", "sperr_erlaubt", "bewegung", "erst_lernen"}   # 8.0.64: erst_lernen
+
+
+def erst_lernen(app):
+    """8.0.64: Gilt Erst-dann für diese App? Eigener Schalter der Eltern, sonst wie bisher: alles mit Gaming-Zeit.
+    Lern-Apps sind nie gesperrt (sonst könnte man nie lernen)."""
+    app = app or {}
+    if app.get("lernen"):
+        return False
+    return app["erst_lernen"] if isinstance(app.get("erst_lernen"), bool) else zeitkonto.ist_gaming(app)
 
 
 def _pruefe_spielzimmer(eigen):
@@ -2916,7 +4511,7 @@ def _pruefe_startseite(st):
     if not isinstance(lieblinge, list) or len(lieblinge) > 12 or not all(
             isinstance(x, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,31}", x) for x in lieblinge):
         raise ValueError("Startseite: höchstens 12 Lieblinge.")
-    if st.get("thema", "blau") not in THEMEN:
+    if design_mod.neu(st.get("thema", "huegel")) not in THEMEN:
         raise ValueError("Startseite: unbekanntes Design.")
     if st.get("ansicht", "konsole") not in design_mod.ANSICHT_IDS:
         raise ValueError("Startseite: unbekannte Ansicht.")

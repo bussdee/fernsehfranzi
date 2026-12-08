@@ -12,7 +12,8 @@ const ichBox = document.getElementById("ich");
 const meldungBox = document.getElementById("meldung");
 const params = new URLSearchParams(location.search);
 let sitzung = lies() || {};
-let letzte = "", zustand = null, abfrage = null, malen = null;
+let letzte = "", zustand = null, abfrage = null, malen = null, fehlschlaege = 0, wachHalter = null;
+const SPIEL_BILD = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎵", rakete: "🚀", klatsch: "👏" };
 
 function el(tag, attr = {}, ...kinder) {
   const e = document.createElement(tag);
@@ -27,8 +28,30 @@ function el(tag, attr = {}, ...kinder) {
   return e;
 }
 
-function lies() { try { return JSON.parse(sessionStorage.getItem("ff-raum") || "null"); } catch (_) { return null; } }
-function merke(s) { try { sessionStorage.setItem("ff-raum", JSON.stringify(s)); } catch (_) { /* privat */ } }
+/* 8.0.131: localStorage statt sessionStorage - Handys werfen Tabs nach der Bildschirm-Sperre gern weg; der Raum lebt höchstens 2 h */
+function lies() {
+  try {
+    const s = JSON.parse(localStorage.getItem("ff-raum") || sessionStorage.getItem("ff-raum") || "null");
+    return s && (!s.zeit || Date.now() - s.zeit < 2 * 3600 * 1000) ? s : null;
+  } catch (_) { return null; }
+}
+function merke(s) { try { localStorage.setItem("ff-raum", JSON.stringify({ ...s, zeit: Date.now() })); } catch (_) { /* privat */ } }
+function vergiss() { try { localStorage.removeItem("ff-raum"); sessionStorage.removeItem("ff-raum"); } catch (_) { /* privat */ } }
+
+/* Verbindungs-Punkt im Kopf statt wiederholter Fehlermeldungen */
+function verbindung(gut) {
+  document.body.dataset.verbindung = gut ? "gut" : fehlschlaege > 4 ? "weg" : "wackelt";
+}
+
+/* Bildschirm wach halten, solange man im Raum ist (geht nur, wo der Browser es erlaubt) */
+async function wachHalten(an) {
+  try {
+    if (an && !wachHalter && navigator.wakeLock && document.visibilityState === "visible") {
+      wachHalter = await navigator.wakeLock.request("screen");
+      wachHalter.addEventListener("release", () => { wachHalter = null; });
+    } else if (!an && wachHalter) { await wachHalter.release(); wachHalter = null; }
+  } catch (_) { wachHalter = null; }
+}
 
 function zeigeMeldung(text, fehler = false) {
   meldungBox.textContent = text;
@@ -90,18 +113,33 @@ function beitretenSeite(hinweis = "") {
 function starteAbfrage() {
   stoppeAbfrage();
   const runde = async () => {
+    abfrage = null;
     try {
       const d = await anfrage("/api/raum/zustand");
+      if (fehlschlaege > 4) zeigeMeldung("Wieder verbunden 👍");
+      fehlschlaege = 0; verbindung(true);
       zeige(d);
+      wachHalten(true);
     } catch (f) {
-      if (f.status === 400) { sessionStorage.removeItem("ff-raum"); sitzung = {}; return beitretenSeite(f.message); }
-      zeigeMeldung("Verbindung wackelt … ich versuche es weiter.", true);
+      if (f.status === 400) { vergiss(); sitzung = {}; wachHalten(false); return beitretenSeite(f.message); }
+      fehlschlaege++; verbindung(false);
+      if (fehlschlaege === 5) zeigeMeldung("Keine Verbindung zum Fernseher … ich versuche es weiter.", true);
     }
-    abfrage = setTimeout(runde, 700);
+    if (abfrage === null && sitzung.geheim) abfrage = setTimeout(runde, fehlschlaege ? Math.min(5000, 700 * 2 ** Math.min(fehlschlaege, 3)) : 700);
   };
+  starteAbfrage.runde = runde;
   runde();
 }
 function stoppeAbfrage() { clearTimeout(abfrage); abfrage = null; }
+
+/* 8.0.131: nach der Bildschirm-Sperre sofort wieder fragen (die Uhren im Hintergrund schlafen) */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !sitzung.geheim || !starteAbfrage.runde) return;
+  clearTimeout(abfrage); abfrage = null;
+  fehlschlaege = 0;
+  starteAbfrage.runde();
+});
+window.addEventListener("online", () => { if (sitzung.geheim && starteAbfrage.runde) { clearTimeout(abfrage); abfrage = null; starteAbfrage.runde(); } });
 
 async function aktion(daten) {
   try { zeige(await anfrage("/api/raum/aktion", daten), true); if (navigator.vibrate) navigator.vibrate(30); }
@@ -112,16 +150,18 @@ async function aktion(daten) {
 function zeige(d, sofort = false) {
   zustand = d;
   ichBox.textContent = `${d.ich.symbol} ${d.ich.name} · ${d.ich.punkte} ⭐`;
+  document.body.dataset.spiel = d.spiel_id || (d.ansicht === "ergebnis" ? "ergebnis" : "warten");
   const schluessel = JSON.stringify([d.version, d.ansicht, d.titel, d.text, d.optionen, d.wort, d.knoepfe, d.aktiv, d.gegeben, d.platz]);
   if (d.ansicht === "malen" && malen && malen.wort === d.wort) { malen.rest(d.rest); return; }       /* nicht neu aufbauen, solange gemalt wird */
-  if (schluessel === letzte && !sofort) { const r = buehne.querySelector(".rest"); if (r && d.rest !== undefined) r.textContent = `⏳ ${d.rest} s`; return; }
+  if (schluessel === letzte && !sofort) { const r = buehne.querySelector(".rest"); if (r && d.rest !== undefined) r.textContent = d.ansicht === "ergebnis" ? `Gleich geht's weiter … ${d.rest} s` : `⏳ ${d.rest} s`; return; }
   letzte = schluessel;
   if (malen && d.ansicht !== "malen") { malen.stopp(); malen = null; }
-  const titel = d.titel ? el("h2", { text: d.titel }) : null;
+  const titel = d.titel ? el("h2", {}, d.spiel_id && SPIEL_BILD[d.spiel_id] ? el("span", { class: "spiel-bild", text: SPIEL_BILD[d.spiel_id] }) : null, d.titel) : null;
   const text = d.text ? el("p", { class: "text", text: d.text }) : null;
   const rest = d.rest !== undefined ? el("div", { class: "rest", text: `⏳ ${d.rest} s` }) : null;
   const ansichten = {
-    warten: () => [titel, text, d.gewaehlt ? el("p", { class: "klein", text: `Deine Antwort: ${d.gewaehlt}` }) : null, el("div", { class: "warten-punkte", text: "• • •" })],
+    warten: () => [d.spiel_id ? null : el("div", { class: "warten-bild", text: d.ich.symbol }), titel, text,
+      d.gewaehlt ? el("p", { class: "antwort-box", text: `Deine Antwort: ${d.gewaehlt}` }) : null, el("div", { class: "warten-punkte" }, el("i"), el("i"), el("i"))],
     buzzer: () => [titel, text, el("div", { class: "buzzer-box" }, el("button", { class: "buzzer", type: "button", text: "BUZZ!", onclick: () => aktion({ art: "buzz" }) }))],
     wahl: () => [titel, text, rest, el("div", { class: "optionen" }, ...(d.optionen || []).map((o, i) =>
       el("button", { class: "option o" + i, type: "button", text: o, onclick: () => aktion({ art: "wahl", index: i }) })))],
@@ -133,9 +173,11 @@ function zeige(d, sofort = false) {
         ...d.handbuch.map((z) => el("div", { class: "regel", text: z }))) : el("p", { class: "klein", text: "Du hast kein Handbuch – frag die anderen!" })],
     daumen: () => [titel, text, el("button", { class: "daumen" + (d.gegeben ? " an" : ""), type: "button", text: d.gegeben ? "👍 Danke!" : "👍",
       disabled: d.gegeben, onclick: () => aktion({ art: "daumen" }) })],
-    ergebnis: () => [el("h2", { text: d.platz === 1 ? "🏆 Gewonnen!" : `Platz ${d.platz}` }), d.text ? el("p", { class: "text", text: d.text }) : null,
-      el("ol", { class: "rangliste" }, ...(d.rangliste || []).map((r) => el("li", { class: r.id === d.ich.id ? "ich" : "", text: `${r.symbol} ${r.name} – ${r.punkte} ⭐` }))),
-      el("p", { class: "klein", text: "Am Fernseher geht es gleich weiter." })],
+    ergebnis: () => [el("div", { class: "pokal" + (d.platz === 1 ? " gold" : ""), text: ["🏆", "🥈", "🥉"][d.platz - 1] || "🎉" }),
+      el("h2", { class: "mitte-text", text: d.platz === 1 ? "Gewonnen!" : `Platz ${d.platz} – super gespielt!` }), d.text ? el("p", { class: "text mitte-text", text: d.text }) : null,
+      el("ol", { class: "rangliste" }, ...(d.rangliste || []).map((r, i) => el("li", { class: r.id === d.ich.id ? "ich" : "" },
+        el("span", { class: "platz", text: ["🥇", "🥈", "🥉"][i] || `${i + 1}.` }), el("span", { class: "wer", text: `${r.symbol} ${r.name}` }), el("b", { text: `${r.punkte} ⭐` })))),
+      el("p", { class: "rest klein mitte-text", text: d.rest !== undefined ? `Gleich geht's weiter … ${d.rest} s` : "Am Fernseher geht es gleich weiter." })],
   };
   buehne.replaceChildren(el("section", { class: "ansicht ansicht-" + d.ansicht }, ...(ansichten[d.ansicht] || ansichten.warten)()));
 }

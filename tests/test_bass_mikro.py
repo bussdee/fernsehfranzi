@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import web  # noqa: E402
 from test_v3_server import MITTWOCH, Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -52,7 +53,7 @@ def bass_wav(pfad, hz, sekunden=8, rate=48000):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt")
 class BassMikro(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -61,7 +62,7 @@ class BassMikro(unittest.TestCase):
         bass_wav(cls.wav, 55.0)
         cls.hub = neuer_hub(cls.ordner, Uhr(MITTWOCH))
         cls.server = web.baue_server(web.KioskHandler, cls.hub, os.path.join(REPO, "web"),
-                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", 8765))
+                                     os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", PORT))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.pw = sync_playwright().start()
         cls.browser = cls.pw.chromium.launch(args=[
@@ -81,7 +82,7 @@ class BassMikro(unittest.TestCase):
                                            permissions=["microphone"])
         self.addCleanup(kontext.close)
         seite = kontext.new_page()
-        seite.goto("http://127.0.0.1:8765/")
+        seite.goto(URL + "/")
         seite.wait_for_selector(".kachel")
         return seite
 
@@ -110,6 +111,7 @@ class BassMikro(unittest.TestCase):
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-bass')")
         seite.locator("[data-id=spiel-bass]").click()
         seite.wait_for_selector(".knopfreihe")
+        seite.keyboard.press("ArrowRight")                              # 8.0.19: Song-Archiv steht vorn, dann „Bass“
         seite.keyboard.press("Enter")                                   # 3.5 Musik-Akademie: erst „Bass“
         seite.wait_for_selector("text=Bass – was möchtest du üben?")
         texte = seite.locator(".knopfreihe .knopf").all_text_contents()

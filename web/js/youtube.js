@@ -118,6 +118,7 @@ export function oeffneYoutube(box, api) {
     if (z.ebene !== "player") return;
     const vars = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, iv_load_policy: 3,
                    playsinline: 1, cc_load_policy: z.untertitel ? 1 : 0, hl: "de", cc_lang_pref: "de", origin: location.origin };
+    vars.ff_max = window.__ffYoutubeMax || 720;          /* 8.0.19: Obergrenze für die Erweiterung (Pi 3: 480p) */
     if (e.art === "playlist" && !liste) Object.assign(vars, { listType: "playlist", list: e.id });   /* alter Weg als Rückfall */
     const videoId = liste ? liste[z.stelle] : e.art === "video" ? e.id : undefined;
     const gemerkt = videoId && staende()[videoId];
@@ -130,7 +131,17 @@ export function oeffneYoutube(box, api) {
         onReady: (ev) => { const f = ev.target.getIframe(); f.setAttribute("tabindex", "-1"); ev.target.playVideo(); fokusZurueck(); },
         onStateChange: (ev) => zustand(ev.data),
         onApiChange: () => untertitelAnwenden(),
-        onError: () => deckelZeigen("⚠️", "Dieses Video lässt sich hier nicht abspielen."),
+        /* 8.0.92: sagen, warum - und in einer Playlist nach 4 s von selbst zum nächsten Video */
+        onError: (ev) => {
+          const grund = { 2: "Die Video-Adresse stimmt nicht.", 5: "Dieses Video kann der Fernseher nicht abspielen.",
+                          100: "Dieses Video gibt es nicht mehr oder es ist privat.",
+                          101: "Wer das Video gemacht hat, erlaubt es nur direkt auf YouTube.",
+                          150: "Wer das Video gemacht hat, erlaubt es nur direkt auf YouTube.",
+                          153: "Der Player konnte nicht starten – bitte Mama oder Papa Bescheid sagen." }[ev?.data] || "Dieses Video lässt sich hier nicht abspielen.";
+          deckelZeigen("⚠️", grund);
+          console.warn("YouTube-Fehler", ev?.data);
+          if (e.art === "playlist") setTimeout(() => { try { if (z.player?.getPlayerState?.() !== 1) weiter(); } catch (_) { /* egal */ } }, 4000);
+        },
       },
     });
   }

@@ -6,9 +6,9 @@ import { el } from "../gemeinsam.js";
 import { kopf, ton } from "./kern.js";
 import { reiter, liste, leser, hinweisZeile } from "./seite.js";
 
-const TEILE = { geschichten: "📖 Geschichten", buecher: "📚 Bücher", news: "📰 News", draussen: "🌳 Draußen", raetsel: "🧩 Rätsel" };
+const TEILE = { geschichten: "📖 Geschichten", buecher: "📚 Bücher", news: "📰 News", draussen: "🌳 Draußen", raetsel: "🧩 Rätsel", spiele: "🎲 Spiele" };
 const LISTE_WEG = { geschichten: "/api/kinderwelten/geschichten", buecher: "/api/kinderwelten/buecher",
-                    news: "/api/kinderwelten/news", draussen: "/api/kinderwelten/draussen" };
+                    news: "/api/kinderwelten/news", draussen: "/api/kinderwelten/draussen", spiele: "/api/kinderwelten/spiele" };   /* 8.0.52 */
 const HILFE = "← → Reiter · ↑ ↓ wählen · OK öffnen · STOP zurück";
 
 function merke(schluessel, wert) { try { localStorage.setItem("ff-kw-" + schluessel, String(wert)); } catch (_) { /* ohne */ } }
@@ -120,6 +120,10 @@ export default {
           const x = (z.listen[teil()] || [])[z.wahl];
           if (!x || typeof z.listen[teil()] === "string") return true;
           ton("ok");
+          if (teil() === "spiele") {                     /* 8.0.52: bildschirmfüllend ohne Adresszeile, STOP kommt hierher zurück */
+            api.sende("/api/kinderwelten/spiel", { art: x.adresse }).catch((f) => api.hinweis(f.message));
+            return true;
+          }
           if (teil() === "geschichten") lese("/api/kinderwelten/geschichte?a=" + encodeURIComponent(x.adresse));
           else if (teil() === "buecher") lese(`/api/kinderwelten/kapitel?a=${encodeURIComponent(x.adresse)}&n=${Math.max(1, gemerkt(x.adresse))}`,
                                             { buch: { adresse: x.adresse } });

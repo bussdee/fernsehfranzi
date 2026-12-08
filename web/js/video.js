@@ -7,7 +7,7 @@
  * nach 8 Sekunden (OK sofort, STOP zurück).
  * Player: PLAY/PAUSE · ⏪ ⏩ und ← → 10 s · STOP zurück. Am Pi 3 laufen H.264-Videos (.mp4) bis 720p am besten.
  */
-import { el, franziEcke } from "./gemeinsam.js";
+import { el, franziEcke, sichtbarMachen } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
 
 const SPRUNG_S = 10;
@@ -25,12 +25,14 @@ export function oeffneVideo(box, api, app) {
   const hilfe = el("div", { class: "hilfe", text: "Pfeile wählen · OK öffnen · STOP zurück" });
   const flaeche = el("div", { class: "st-flaeche" });
   box.classList.add("streaming");
-  box.append(franziEcke("staunen", { zeichen: "🍿" }));               /* 6.9.62: Franzi schaut mit (nicht während ein Film läuft) */
-  box.append(el("div", { class: "overlay-kopf" }, kopfTitel, hilfe), flaeche);
+  box.append(franziEcke("froh", { zeichen: "🍿" }));               /* 6.9.62: Franzi schaut mit (nicht während ein Film läuft) */
+  const metaBox = el("div", { class: "st-meta", hidden: true });                 /* 8.0.25: Titel, Jahr, Beschreibung (TMDB) */
+  box.append(el("div", { class: "overlay-kopf" }, kopfTitel, hilfe), flaeche, metaBox);
   const q = (pfad) => `app=${encodeURIComponent(app.id)}&pfad=${encodeURIComponent(pfad)}`;
   const cover = (pfad) => `/api/hoerbuch/cover?${q(pfad)}`;
   const z = { wurzel: null, fortschritt: {}, belohnung: {}, favoriten: [], ansicht: "start", stapel: [], ordner: null,
-              reihen: [], zeile: 0, spalte: [], video: null, gemerkt: 0, naechste: null };
+              reihen: [], zeile: 0, spalte: [], video: null, gemerkt: 0, naechste: null, meta: {} };
+  if (app.id === "archiv-video") api.hole("/api/metadaten?art=video").then((m) => { z.meta = m.eintraege || {}; markiere(); }).catch(() => {});
 
   /* ---------------------------------------------------------------- Laden */
   async function ladeStart() {
@@ -39,6 +41,10 @@ export function oeffneVideo(box, api, app) {
       const [d, f] = await Promise.all([api.hole(`/api/hoerbuch/liste?${q("")}`),
                                         api.hole(`/api/hoerbuch/favoriten?app=${encodeURIComponent(app.id)}`).catch(() => ({ favoriten: [] }))]);
       z.wurzel = d; z.fortschritt = d.fortschritt || {}; z.belohnung = d.belohnung || {}; z.favoriten = f.favoriten || [];
+      /* 8.0.6: jeder oberste Ordner wird eine eigene Reihe mit seinen Filmen und Serien (vorher nur Ordner-Karten) */
+      z.inhalt = {};
+      await Promise.all(d.ordner.slice(0, 20).map((o) => api.hole(`/api/hoerbuch/liste?${q(o.pfad)}`)
+        .then((x) => { z.inhalt[o.pfad] = x; }).catch(() => {})));
       zeigeStart();
     } catch (fehler) { flaeche.replaceChildren(el("div", { class: "meldung-fehler", text: fehler.message })); }
   }
@@ -55,7 +61,7 @@ export function oeffneVideo(box, api, app) {
     return b;
   }
   function karte(e, { quer = false } = {}) {
-    const coverPfad = e.ordner ? e.pfad : (e.pfad.includes("/") ? e.pfad.split("/").slice(0, -1).join("/") : "");
+    const coverPfad = e.pfad;           /* 8.0.49: auch Filme selbst haben Cover (TMDB); ohne nimmt der Server das Ordnerbild */
     const b = bildFlaeche(quer ? "st-bild quer" : "st-bild", coverPfad, e.ordner ? "📺" : "🎬");
     const f = e.ordner ? null : fortschrittVon(e.pfad);
     if (f && !f.gesehen && anteil(f) > 0.02) b.append(el("div", { class: "st-fortschritt" }, el("span", { style: `width:${anteil(f) * 100}%` })));
@@ -63,6 +69,7 @@ export function oeffneVideo(box, api, app) {
     if (z.belohnung[oben(e.pfad)]) b.append(el("div", { class: "st-belohnung", text: "🎁" }));
     const k = el("div", { class: "st-karte" + (quer ? " quer" : "") }, b, el("div", { class: "st-name", text: e.titel || voll(e.pfad) }));
     k.tun = () => (e.ordner ? oeffneOrdner(e.pfad) : spiele(e.pfad, f && !f.gesehen ? f.sekunde : 0));
+    k.metaPfad = e.pfad;
     k.addEventListener("click", k.tun);
     return k;
   }
@@ -99,7 +106,21 @@ export function oeffneVideo(box, api, app) {
     teile.push(reihe("▶ Weiterschauen", weiter.map(([pfad]) => karte({ pfad, ordner: false }, { quer: true }))));
     teile.push(reihe("⭐ Meine Liste", z.favoriten.map((p) => karte({ pfad: p, ordner: istOrdner.has(p) || !/\.[a-z0-9]{2,4}$/i.test(p) }))));
     teile.push(reihe("🎁 Belohnungen", alle.filter((e) => z.belohnung[e.pfad]).map((e) => karte(e))));
-    teile.push(reihe("Alle Filme & Serien", alle.map((e) => karte(e))));
+    /* 8.0.6: je Ordner eine Reihe - Unterordner sind Serien/Filme mit Ordner, Dateien sind Videos */
+    const leer = [];
+    for (const o of d.ordner) {
+      const x = (z.inhalt || {})[o.pfad];
+      if (!x) { leer.push({ pfad: o.pfad, titel: o.name, ordner: true }); continue; }
+      const darin = [...x.ordner.map((u) => ({ pfad: u.pfad, titel: u.name, ordner: true })),
+                     ...x.titel.map((t) => ({ pfad: t.pfad, titel: ohneEndung(t.name), ordner: false }))];
+      if (!darin.length) continue;
+      /* Ein einzelner Film oder eine Serie (Folgen nummeriert: „Folge 3“, „S01E02“, „Teil 1“) bleibt eine Karte */
+      const folgen = x.titel.filter((t) => /folge|episode|s\d+\s*e\d+|teil\s*\d|^\d{1,3}[\s._-]/i.test(t.name)).length;
+      if (!x.ordner.length && (x.titel.length <= 1 || folgen >= x.titel.length * 0.6)) { leer.push({ pfad: o.pfad, titel: o.name, ordner: true }); continue; }
+      teile.push(reihe(o.name, darin.map((e) => karte(e))));
+    }
+    const einzeln = [...leer, ...d.titel.map((t) => ({ pfad: t.pfad, titel: ohneEndung(t.name), ordner: false }))];
+    teile.push(reihe(d.ordner.length > leer.length ? "Weitere Filme & Serien" : "Alle Filme & Serien", einzeln.map((e) => karte(e))));
     if (!alle.length) teile.push(el("div", { class: "leise", text: "Hier sind noch keine Filme – Mama oder Papa geben sie im Elternbereich frei." }));
     flaeche.replaceChildren(...teile.filter(Boolean));
     z.zeile = 0; z.spalte = z.reihen.map(() => 0);
@@ -172,7 +193,11 @@ export function oeffneVideo(box, api, app) {
     flaeche.querySelectorAll(".gewaehlt").forEach((k) => k.classList.remove("gewaehlt"));
     const r = z.reihen[z.zeile];
     const k = r?.[Math.min(z.spalte[z.zeile] || 0, r.length - 1)];
-    if (k) { k.classList.add("gewaehlt"); k.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    if (k) { k.classList.add("gewaehlt"); sichtbarMachen(k.closest(".st-reihe") || k); sichtbarMachen(k);   /* 8.0.49: Reihe samt Titel, dann die Karte */ }
+    /* 8.0.25: Infos zum gewählten Film (eigener Eintrag oder sein oberster Ordner) */
+    const p = k?.metaPfad || "", m = z.meta[p] || z.meta[p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")];
+    metaBox.hidden = !m || z.video;
+    if (m) metaBox.replaceChildren(el("b", { text: m.titel + (m.jahr ? ` (${m.jahr})` : "") }), el("p", { text: m.beschreibung || "" }));
   }
   function bewege(dz, ds) {
     if (dz) z.zeile = Math.max(0, Math.min(z.reihen.length - 1, z.zeile + dz));

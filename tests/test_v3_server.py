@@ -85,6 +85,10 @@ class Attrappe:
         self.aufrufe.append(("wache", ziel))
         return False
 
+    def mikro_wache(self):
+        self.aufrufe.append(("mikro",))
+        return 0
+
     def gong(self, klang=None):
         self.aufrufe.append(("gong",) if klang is None else ("gong", klang))
 
@@ -143,7 +147,7 @@ class Kopfhoerer(unittest.TestCase):
         self.hub = neuer_hub(self.ordner, self.uhr, self.s)
 
     def takt(self):
-        self.uhr.weiter(5)
+        self.uhr.weiter(kern.KOPFHOERER_S)          # 8.0.80: Kopfhörer werden alle 15 s gesucht
         self.hub.tick(5)
 
     def test_automatisch_hin_und_zurueck(self):
@@ -204,12 +208,41 @@ class TonAusgang(unittest.TestCase):
         s.ton_ausgaenge = lambda: senken
         s.ton_aktuell = lambda: senken[0]                       # USB-Gerät hat sich vorgedrängelt
         s._run = lambda befehl, **k: aufrufe.append(befehl) or type("E", (), {"returncode": 0, "stdout": ""})()
+        stellen = lambda: [b for b in aufrufe if b[:2] != ["pactl", "list"]]     # 8.0.3: Auflisten zählt nicht
         self.assertTrue(s.ton_wache("klinke"))
-        self.assertEqual(aufrufe, [["pactl", "set-default-sink", senken[1]]])
+        self.assertEqual(stellen(), [["pactl", "set-default-sink", senken[1]]])
         s.ton_aktuell = lambda: senken[1]
         aufrufe.clear()
         self.assertFalse(s.ton_wache("klinke"))
-        self.assertEqual(aufrufe, [])
+        self.assertEqual(stellen(), [])
+
+    def test_mikro_auf_volle_lautstaerke(self):
+        """8.0.5: USB-Mikro (stand ab Werk auf 82 %) wird auf 100 % gestellt, andere Quellen bleiben."""
+        from fernsehfranzi import system
+        s = system.System()
+        aufrufe = []
+        mikro = "alsa_input.usb-Jieli_Technology_UACDemoV1.0-00.mono-fallback"
+        ausgaben = {("pactl", "list", "short", "sources"): "71\talsa_output.hdmi.monitor\tP\n72\t%s\tP\n" % mikro,
+                    ("pactl", "get-source-volume", mikro): "Volume: mono: 53945 /  82% / -5,07 dB"}
+        s._run = lambda befehl, **k: aufrufe.append(befehl) or type("E", (), {"returncode": 0, "stdout": ausgaben.get(tuple(befehl), "")})()
+        self.assertEqual(s.mikro_wache(), 1)
+        self.assertIn(["pactl", "set-source-volume", mikro, "100%"], aufrufe)
+        self.assertFalse(any("alsa_output.hdmi.monitor" in b for b in aufrufe if b[1].startswith("set")))
+
+    def test_wache_holt_laufende_toene_zurueck(self):
+        """8.0.3: Nach Fernseher aus/an hingen die Töne der Startseite an der Klinke - die Wache verschiebt sie zurück."""
+        from fernsehfranzi import system
+        s = system.System()
+        aufrufe = []
+        hdmi = "alsa_output.platform-3f902000.hdmi.hdmi-stereo"
+        s.ton_ausgaenge = lambda: ["alsa_output.platform-3f00b840.mailbox.stereo-fallback", hdmi]
+        s.ton_aktuell = lambda: hdmi
+        ausgaben = {("pactl", "list", "short", "sinks"): "70\talsa_output.platform-3f00b840.mailbox.stereo-fallback\tP\n71\t%s\tP\n" % hdmi,
+                    ("pactl", "list", "short", "sink-inputs"): "12\t70\t55\tPipeWire\tfloat32le\n13\t71\t56\tPipeWire\tfloat32le\n"}
+        s._run = lambda befehl, **k: aufrufe.append(befehl) or type("E", (), {"returncode": 0, "stdout": ausgaben.get(tuple(befehl), "")})()
+        self.assertTrue(s.ton_wache("hdmi"))
+        self.assertIn(["pactl", "move-sink-input", "12", hdmi], aufrufe)
+        self.assertNotIn(["pactl", "move-sink-input", "13", hdmi], aufrufe)
 
 
 class HubLogik(unittest.TestCase):

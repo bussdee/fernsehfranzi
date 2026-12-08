@@ -1,21 +1,21 @@
-MIT License
+FernsehFranzi – Lizenz für private Nutzung
 
-Copyright (c) 2026 Sebastian Blunk
+Copyright (c) 2026 Sebastian Blunk. Alle Rechte vorbehalten.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Erlaubt ist, FernsehFranzi (Programm, Texte und eigene Grafiken) im eigenen Haushalt
+privat und nicht-kommerziell zu nutzen und dafür anzupassen.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Nicht erlaubt sind ohne schriftliche Zustimmung des Rechteinhabers:
+- die Weitergabe oder Veröffentlichung (auch veränderter Fassungen),
+- der Verkauf und jede gewerbliche Nutzung,
+- die Nutzung der eigenen Grafiken (z. B. „Franzi“, Themes, Räume) außerhalb von FernsehFranzi.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Bestandteile Dritter stehen unter ihren eigenen Lizenzen:
+- Fluent Emoji (web/icons): MIT-Lizenz, siehe web/icons/LIZENZ-fluentui-emoji.txt
+- Noto Color Emoji (web/fonts/emoji.ttf): SIL Open Font License 1.1, siehe web/fonts/LIZENZ-Noto-Color-Emoji.txt
+
+Versionen bis einschließlich 8.0.0 wurden unter der MIT-Lizenz veröffentlicht; für diese
+Versionen gilt die MIT-Lizenz weiter.
+
+DIE SOFTWARE WIRD OHNE JEDE GEWÄHRLEISTUNG BEREITGESTELLT. DIE HAFTUNG IST IM GESETZLICH
+ZULÄSSIGEN UMFANG AUSGESCHLOSSEN.

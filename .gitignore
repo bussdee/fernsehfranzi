@@ -23,3 +23,6 @@ node_modules/
 # Pakete und Archive
 *.zip
 /dist/
+
+# Private Bilder (Familie, Lizenz nur privat): kommen beim Deploy per rsync auf den Pi, nie ins Repository
+/web/bilder/privat/

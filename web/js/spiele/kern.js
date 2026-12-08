@@ -21,14 +21,99 @@ const TOENE = {
   leise: [[392, 0.18]], glocke: [[784, 0.5], [1176, 0.4]],
 };
 /* 6.8.3: Klänge je Welt - [Frequenz, Dauer, Zielfrequenz?]; ersetzen nur die Bedien-Töne, nicht die Spiel-Töne */
-const WELT_TOENE = {
-  rock: { typ: "sawtooth", laut: 0.45, bewegen: [[196, 0.05]], ok: [[196, 0.07], [294, 0.12]], fehler: [[110, 0.2]],
+const WELT_TOENE = {     /* 8.0.31: Themes statt Welten (Rockband rockig, Ostsee wässrig, Cyber elektronisch) */
+  rockband: { typ: "sawtooth", laut: 0.45, bewegen: [[196, 0.05]], ok: [[196, 0.07], [294, 0.12]], fehler: [[110, 0.2]],
           sieg: [[196, 0.1], [247, 0.1], [294, 0.1], [392, 0.3]] },
-  unterwasser: { typ: "sine", laut: 1.1, bewegen: [[700, 0.06, 350]], ok: [[500, 0.08, 900], [700, 0.1, 1200]], fehler: [[300, 0.2, 150]],
+  ostsee: { typ: "sine", laut: 1.1, bewegen: [[700, 0.06, 350]], ok: [[500, 0.08, 900], [700, 0.1, 1200]], fehler: [[300, 0.2, 150]],
                  sieg: [[400, 0.1, 800], [500, 0.1, 1000], [600, 0.25, 1400]] },
-  raumstation: { typ: "square", laut: 0.35, bewegen: [[1320, 0.03]], ok: [[880, 0.05], [1760, 0.08]], fehler: [[220, 0.18, 110]],
+  cyber: { typ: "square", laut: 0.35, bewegen: [[1320, 0.03]], ok: [[880, 0.05], [1760, 0.08]], fehler: [[220, 0.18, 110]],
                  sieg: [[523, 0.07], [784, 0.07], [1046, 0.07], [1568, 0.25]] },
 };
+/* 8.0.4: Lieder für den Timer in Mein Tag (je 4 Takte, im Wechsel) - statt immer nur das Zahnputz-Lied */
+export const LIEDER = {
+  zaehne: { name: "🦷 Zahnputz-Lied", takte: ["lied1", "lied2", "lied3", "lied4"], tempo: 1100 },
+  aufraeumen: { name: "🧹 Aufräum-Lied", tempo: 900, noten: [
+    [[392, 0.15], [392, 0.15], [523, 0.15], [659, 0.3]], [[587, 0.15], [523, 0.15], [494, 0.15], [440, 0.3]],
+    [[440, 0.15], [494, 0.15], [523, 0.15], [587, 0.3]], [[659, 0.15], [587, 0.15], [523, 0.3], [392, 0.25]]] },
+  anziehen: { name: "👕 Anzieh-Lied", tempo: 1000, noten: [
+    [[523, 0.2], [587, 0.2], [659, 0.2], [523, 0.25]], [[659, 0.2], [698, 0.2], [784, 0.35]],
+    [[784, 0.15], [880, 0.15], [784, 0.15], [698, 0.15], [659, 0.25]], [[587, 0.2], [523, 0.2], [523, 0.35]]] },
+  waschen: { name: "🫧 Wasch-Lied", tempo: 1200, noten: [
+    [[659, 0.25], [784, 0.25], [880, 0.3]], [[784, 0.25], [659, 0.25], [587, 0.3]],
+    [[523, 0.25], [587, 0.25], [659, 0.3]], [[587, 0.25], [523, 0.25], [440, 0.35]]] },
+  ruhig: { name: "🌙 Ruhiges Lied", tempo: 1600, noten: [
+    [[392, 0.4], [440, 0.4], [392, 0.5]], [[330, 0.4], [349, 0.4], [392, 0.6]],
+    [[440, 0.4], [392, 0.4], [349, 0.5]], [[330, 0.4], [294, 0.4], [262, 0.7]]] },
+  /* 8.0.32: mehr Lieder - jeder Timer einer Liste bekommt sein eigenes */
+  huepfen: { name: "🐰 Hüpf-Lied", tempo: 850, noten: [
+    [[523, 0.12], [659, 0.12], [523, 0.12], [784, 0.3]], [[698, 0.12], [659, 0.12], [587, 0.12], [523, 0.3]],
+    [[587, 0.12], [698, 0.12], [587, 0.12], [880, 0.3]], [[784, 0.12], [698, 0.12], [659, 0.12], [587, 0.3]]] },
+  marsch: { name: "🥁 Marsch-Lied", tempo: 1000, noten: [
+    [[392, 0.2], [392, 0.1], [392, 0.1], [523, 0.4]], [[523, 0.2], [494, 0.1], [440, 0.1], [392, 0.4]],
+    [[440, 0.2], [440, 0.1], [494, 0.1], [523, 0.4]], [[587, 0.2], [523, 0.2], [494, 0.2], [523, 0.35]]] },
+  eisenbahn: { name: "🚂 Eisenbahn-Lied", tempo: 950, noten: [
+    [[330, 0.12], [392, 0.12], [330, 0.12], [392, 0.12], [523, 0.3]], [[494, 0.12], [440, 0.12], [392, 0.12], [440, 0.12], [494, 0.3]],
+    [[523, 0.12], [587, 0.12], [523, 0.12], [587, 0.12], [659, 0.3]], [[587, 0.15], [523, 0.15], [494, 0.15], [523, 0.35]]] },
+  tropfen: { name: "💧 Tropfen-Lied", tempo: 1100, noten: [
+    [[880, 0.15], [784, 0.15], [659, 0.3]], [[698, 0.15], [659, 0.15], [587, 0.3]],
+    [[659, 0.15], [587, 0.15], [523, 0.3]], [[587, 0.15], [659, 0.15], [523, 0.45]]] },
+  sterne: { name: "⭐ Sternen-Lied", tempo: 1300, noten: [
+    [[523, 0.3], [784, 0.3], [659, 0.4]], [[698, 0.3], [659, 0.3], [587, 0.4]],
+    [[587, 0.3], [698, 0.3], [659, 0.4]], [[587, 0.3], [494, 0.3], [523, 0.5]]] },
+  tanz: { name: "💃 Tanz-Lied", tempo: 900, noten: [
+    [[440, 0.15], [523, 0.15], [659, 0.15], [523, 0.25]], [[494, 0.15], [587, 0.15], [698, 0.15], [587, 0.25]],
+    [[523, 0.15], [659, 0.15], [784, 0.15], [659, 0.25]], [[587, 0.15], [494, 0.15], [440, 0.35]]] },
+};
+/* 8.0.32: Lied für einen Timer-Schritt ohne eigene Wahl - passend zum Text, sonst jedes Mal ein anderes in der Liste.
+ * schritte = alle Schritte der Liste, nr = Index des Schritts. Gibt eine Lied-id zurück. */
+const LIED_PASST = [[/zahn|zähne/i, "zaehne"], [/aufräum|aufraeum|zimmer/i, "aufraeumen"], [/anzieh|anzug|kleid/i, "anziehen"],
+                    [/wasch|dusch|bad/i, "waschen"], [/schlaf|bett|lesen|ruhe/i, "ruhig"]];
+export function liedFuerSchritt(schritte, nr) {
+  const ids = Object.keys(LIEDER);
+  const zahl = schritte.map((s) => !!s.timer);
+  const wahl = schritte.map((s) => s.timer && String(s.lied || "").startsWith("lied:") ? s.lied.slice(5) : "");
+  /* 1. von Hand gewählte Lieder, 2. passend zum Text (erster Schritt bekommt es), 3. Rest der Reihe nach ohne Doppelte */
+  const vergeben = new Set(wahl.filter(Boolean));
+  schritte.forEach((s, i) => {
+    if (!zahl[i] || s.lied) return;
+    const id = (LIED_PASST.find(([re]) => re.test(s.text || "")) || [])[1];
+    if (id && !vergeben.has(id)) { wahl[i] = id; vergeben.add(id); }
+  });
+  schritte.forEach((s, i) => {
+    if (!zahl[i] || s.lied || wahl[i]) return;
+    wahl[i] = ids.find((k) => !vergeben.has(k) && k !== "ruhig") || ids[i % ids.length];
+    vergeben.add(wahl[i]);
+  });
+  return wahl[nr] || "zaehne";
+}
+/** spielt ein Lied im Takt, bis stopp() - id aus LIEDER oder "zufall" */
+export function liedSpielen(id, laut = 0.18) {
+  const namen = Object.keys(LIEDER);
+  const lied = LIEDER[id === "zufall" ? namen[Math.floor(Math.random() * namen.length)] : id] || LIEDER.zaehne;
+  let takt = 0;
+  const spiele = () => {
+    if (lied.takte) ton(lied.takte[takt % lied.takte.length], { laut });
+    else melodie(lied.noten[takt % lied.noten.length], laut);
+    takt++;
+  };
+  spiele();
+  const uhr = setInterval(spiele, lied.tempo);
+  return () => clearInterval(uhr);
+}
+function melodie(noten, laut) {
+  try {
+    audio = audio || new AudioContext();
+    let t = audio.currentTime + 0.02;
+    for (const [f, d] of noten) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + d + 0.02);
+      t += d;
+    }
+  } catch (_) { /* ohne Ton */ }
+}
+
 const LAUT = 0.28;          /* vorher 0.12 - am Fernseher/über die Klinke war es zu leise */
 
 /* 6.9.24: gemeinsamer Ausgang für alle Töne - Kompressor (nichts übersteuert, auch wenn viele Töne zusammenkommen)

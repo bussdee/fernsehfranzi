@@ -23,7 +23,7 @@ class Modul(unittest.TestCase):
         self.assertEqual(klaenge.eigen_pfad("eigen:Hupe.mp3"), "Hupe.mp3")
         for falsch in ("eigen@quatsch:a.mp3", "eigen@tasten:../a.mp3", "eigen@tasten:a.exe"):
             self.assertIsNone(klaenge.eigen_pfad(falsch), falsch)
-        self.assertEqual(len(klaenge.ARTEN), 8)
+        self.assertEqual(len(klaenge.ARTEN), 9)   # 8.0.129: Samples
 
     def test_vorgaben_und_pruefung(self):
         e = klaenge.einstellungen(None)

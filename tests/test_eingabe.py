@@ -136,7 +136,32 @@ class Logik(unittest.TestCase):
         self.logik.cec_druck(eingabe.CEC_BLAU)
         self.assertEqual(self.aktionen, [("server", "/api/audio", {"ziel": "hdmi"}),
                                          ("server", "/api/audio", {"ziel": "klinke"}),
+                                         ("server", "/api/kind-foto", {})])          # 8.0.18: BLAU = Foto
+
+    def test_gelb_dann_blau_ist_elternbereich(self):
+        self.logik.cec_druck(eingabe.CEC_GELB)
+        self.logik.cec_druck(eingabe.CEC_BLAU)
+        self.assertEqual(self.aktionen, [("server", "/api/lautstaerke", {"richtung": "lauter"}),
+                                         ("server", "/api/lautstaerke", {"richtung": "leiser"}),
                                          ("server", "/api/zurueck", {"eltern": True})])
+
+    def test_pfeilfolge_ist_elternbereich(self):
+        """8.0.33: ↑ ↓ ↑ ↓ ← → ← → in 5 s = Elternbereich; Pfeile bleiben Navigation; zu langsam/falsch = nichts."""
+        eltern = ("server", "/api/zurueck", {"eltern": True})
+        for code in eingabe.ELTERN_FOLGE:
+            self.logik.cec_druck(code); self.logik.cec_los(); self.uhr.t += 0.4
+        self.assertEqual(self.aktionen.count(eltern), 1)
+        self.assertEqual(sum(1 for a in self.aktionen if a[0] == "halte"), 8)        # alle Pfeile kamen als Tasten an
+        self.aktionen.clear()
+        for code in eingabe.ELTERN_FOLGE:                                             # zu langsam
+            self.logik.cec_druck(code); self.uhr.t += 1.0
+        self.assertNotIn(eltern, self.aktionen)
+        for code in (0x01, 0x02, 0x00) + eingabe.ELTERN_FOLGE[2:]:                    # OK dazwischen bricht ab
+            self.logik.cec_druck(code)
+        self.assertNotIn(eltern, self.aktionen)
+        for code in (0x03, 0x03) + eingabe.ELTERN_FOLGE:                              # Vorlauf stört nicht
+            self.logik.cec_druck(code)
+        self.assertEqual(self.aktionen.count(eltern), 1)
 
     def test_farbtasten_im_farben_echo(self):
         self.lage(aktuell="spiel-echo", aktuell_typ="spiel")

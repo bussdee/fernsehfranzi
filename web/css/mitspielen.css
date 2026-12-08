@@ -47,3 +47,50 @@ h1 { margin: 6px 0 4px; font-size: 26px; } h2 { margin: 4px 0; font-size: 22px; 
 .farbe.an { border-color: #ffd76a; transform: scale(1.12); }
 #meldung { position: fixed; left: 12px; right: 12px; bottom: 16px; padding: 12px 14px; border-radius: 12px; background: #2f9a5c; color: #fff; font-weight: 700; text-align: center; }
 #meldung.fehler { background: #b8392f; }
+
+/* ---------------------------------------------------------------- 8.0.131: neue Optik (Franzi-Stil), je Spiel eine Farbe */
+:root { --akzent: #7c5cff; --akzent2: #ff7ab6; --karte: #1d2545; }
+body[data-spiel="buzzer"] { --akzent: #ff5a4e; --akzent2: #ffb03b; }
+body[data-spiel="quiz"] { --akzent: #2fb46c; --akzent2: #4fd1ff; }
+body[data-spiel="malen"] { --akzent: #ff7ab6; --akzent2: #ffd76a; }
+body[data-spiel="raumschiff"] { --akzent: #4f8bff; --akzent2: #9e7bff; }
+body[data-spiel="ton"], body[data-spiel="klatsch"] { --akzent: #c45cff; --akzent2: #ff7ab6; }
+body[data-spiel="rakete"] { --akzent: #ff8a3c; --akzent2: #ffd76a; }
+body[data-spiel="ergebnis"] { --akzent: #ffc83d; --akzent2: #ff7ab6; }
+html, body { background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--akzent) 28%, #0e1424) 0%, #0e1424 70%) fixed; }
+#kopf { background: rgba(10, 14, 30, .72); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 2;
+        border-bottom: 3px solid var(--akzent); }
+#punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #6b7690; vertical-align: 1px; }
+body[data-verbindung="gut"] #punkt { background: #3bd16f; box-shadow: 0 0 8px #3bd16f; }
+body[data-verbindung="wackelt"] #punkt { background: #ffc83d; animation: atmen .8s infinite; }
+body[data-verbindung="weg"] #punkt { background: #ff5a4e; animation: atmen .5s infinite; }
+body[data-verbindung="weg"] #buehne { opacity: .55; filter: grayscale(.5); }
+h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+.spiel-bild { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 26px;
+              background: linear-gradient(135deg, var(--akzent), var(--akzent2)); flex: none; }
+.knopf, .eingabe, .tier { border-radius: 18px; }
+.knopf { min-height: 60px; font-size: 22px; }
+.knopf.haupt { background: linear-gradient(135deg, var(--akzent), var(--akzent2)); box-shadow: 0 6px 0 color-mix(in srgb, var(--akzent) 55%, #000); }
+.knopf.haupt:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--akzent) 55%, #000); }
+.tier { font-size: 34px; padding: 10px 0; }
+.tier.an { border-color: var(--akzent2); background: color-mix(in srgb, var(--akzent) 35%, var(--karte)); transform: scale(1.08); }
+.option { min-height: 84px; font-size: 24px; border-radius: 22px; box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
+.option:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.schalter-knopf { min-height: 84px; border-radius: 20px; border-color: var(--akzent); }
+.warten-bild { font-size: 90px; text-align: center; margin-top: 6vh; animation: huepf 1.4s ease-in-out infinite; }
+@keyframes huepf { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-18px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
+.ansicht-warten h2, .ansicht-warten .text { text-align: center; justify-content: center; }
+.warten-punkte { display: flex; gap: 12px; justify-content: center; margin: auto; animation: none; }
+.warten-punkte i { width: 16px; height: 16px; border-radius: 50%; background: var(--akzent); animation: punkt-huepf 1.2s ease-in-out infinite; }
+.warten-punkte i:nth-child(2) { animation-delay: .15s; background: var(--akzent2); } .warten-punkte i:nth-child(3) { animation-delay: .3s; }
+@keyframes punkt-huepf { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+.antwort-box { background: var(--karte); border: 2px solid var(--akzent); border-radius: 16px; padding: 12px; font-size: 19px; text-align: center; margin: 0; }
+.mitte-text { text-align: center; justify-content: center; }
+.pokal { font-size: 110px; text-align: center; margin-top: 2vh; animation: huepf 1.6s ease-in-out infinite; }
+.pokal.gold { filter: drop-shadow(0 0 22px #ffc83d); }
+.rangliste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.rangliste li { display: flex; align-items: center; gap: 10px; background: var(--karte); border-radius: 16px; padding: 10px 14px; }
+.rangliste li .platz { width: 34px; text-align: center; font-size: 24px; } .rangliste li .wer { flex: 1; }
+.rangliste li.ich { background: linear-gradient(135deg, color-mix(in srgb, var(--akzent) 45%, var(--karte)), var(--karte)); color: #fff; outline: 2px solid var(--akzent2); }
+.daumen { border-radius: 40px; box-shadow: 0 8px 0 rgba(0, 0, 0, .35); }
+@media (prefers-reduced-motion: reduce) { .warten-bild, .pokal, .warten-punkte i { animation: none; } }

@@ -300,6 +300,7 @@ details > summary { cursor: pointer; }
 .eh-hg img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .eh-hg figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; font-size: 13px; }
 .eh-hg figcaption .eh-knopf { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.eh-ausmal img { aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
 .eh-datei { width: 100%; }
 .eh-hg-wahl .eh-rechts select { max-width: 44vw; }
 /* 6.9.52: Bild-Plätze */
@@ -340,3 +341,378 @@ details > summary { cursor: pointer; }
 .eh-mt-gruppe[open] > summary::before { content: "▾ "; }
 .eh-mt-gruppe > summary small { color: var(--leise, #9aa4bd); }
 .eh-mt-gruppe > .eh-meintag { border: 0; padding: 0 14px 14px; }
+
+/* ======================================================================= 8.0.2: ruhiges, helles Design
+   Farben nur hier (überschreiben start.css für die Eltern-Seite). Dunkel nur, wenn das Handy/der PC dunkel eingestellt ist. */
+:root { --bg: #f2f4f8; --flaeche: #ffffff; --flaeche-2: #eef1f6; --linie: #e3e7ef; --text: #1d2433; --leise: #6b7488;
+        --akzent: #2f6fe4; --gut: #1f9d55; --schlecht: #d64545; --warn: #c27c0e; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11151d; --flaeche: #1a202b; --flaeche-2: #232b38; --linie: #2b3443; --text: #e8ecf3; --leise: #98a2b6;
+          --akzent: #6c9cff; --gut: #49c27b; --schlecht: #ff7a7a; --warn: #f0b350; color-scheme: dark; }
+}
+body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+input, select, textarea { background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); }
+input.eh-falsch { background: color-mix(in srgb, var(--schlecht) 10%, var(--flaeche)); }
+.eh-kopf { background: var(--bg); border-bottom: 1px solid var(--linie); padding: 12px 0; }
+.eh-kopf b { font-size: 17px; }
+.eh-chip { background: var(--flaeche); border: 1px solid var(--linie); color: var(--text); }
+.eh-chip.rot { background: color-mix(in srgb, var(--schlecht) 15%, var(--flaeche)); color: var(--schlecht); }
+.eh-leiste { background: var(--flaeche); border-top: 1px solid var(--linie); }
+.eh-leiste a { color: var(--leise); }
+.eh-leiste a.an, .eh-leiste a.an small { color: var(--akzent); }
+.eh-leiste .eh-unter { display: none; }
+.eh-karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; padding: 14px 16px;
+  box-shadow: 0 1px 2px rgba(20, 30, 50, .04); }
+.eh-karte-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+.eh-karte-kopf h3, .eh-karte h3 { margin: 0; font-size: 13px; color: var(--leise); letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+.eh-karte-kopf .eh-info { margin: 0; text-align: right; }
+.eh-karte-kopf .eh-info > summary { list-style: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--linie); color: var(--leise); font-size: 15px; }
+.eh-karte-kopf .eh-info > summary::-webkit-details-marker { display: none; }
+.eh-karte-kopf .eh-info[open] { flex-basis: 100%; }
+.eh-karte-kopf:has(.eh-info[open]) { flex-wrap: wrap; }
+.eh-karte-kopf .eh-info[open] .eh-hilfe { text-align: left; background: var(--flaeche-2); border-radius: 10px; padding: 8px 12px; }
+.eh-hilfe { color: var(--leise); }
+.eh-zeile { border-top: 1px solid var(--linie); min-height: 50px; }
+.eh-knopf { background: var(--flaeche-2); border: 1px solid var(--linie); color: var(--text); border-radius: 12px; }
+.eh-knopf.haupt { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.eh-knopf.gefahr { background: color-mix(in srgb, var(--schlecht) 12%, var(--flaeche)); border-color: color-mix(in srgb, var(--schlecht) 35%, var(--flaeche)); color: var(--schlecht); }
+.eh-knopf.leise { background: transparent; }
+.eh-schalter { accent-color: var(--akzent); }
+/* Reiter: Liste der Bereiche wie in den Handy-Einstellungen */
+.eh-reiter-titel { margin: 18px 4px 10px; font-size: 26px; }
+.eh-gruppe { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; overflow: hidden; }
+.eh-gruppe .eh-abschnitt { border: 0; border-radius: 0; background: transparent; }
+.eh-gruppe .eh-abschnitt + .eh-abschnitt { border-top: 1px solid var(--linie); }
+.eh-gruppe .eh-abschnitt-kopf { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; background: none; border: 0;
+  color: var(--text); text-align: left; cursor: pointer; min-height: 64px; }
+.eh-gruppe .eh-abschnitt-kopf:hover { background: var(--flaeche-2); }
+.eh-gruppe .eh-kachel-symbol { font-size: 24px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--flaeche-2); flex: none; }
+.eh-gruppe .eh-kachel-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eh-gruppe .eh-kachel-text b { font-size: 16px; }
+.eh-gruppe .eh-kachel-text small { color: var(--leise); font-size: 13px; }
+.eh-gruppe .eh-kachel-text small.warn { color: var(--warn); font-weight: 700; }
+.eh-gruppe .eh-pfeil { color: var(--leise); font-size: 22px; }
+/* ein Bereich als eigene Seite */
+.eh-abschnitt.offen { background: transparent; border: 0; overflow: visible; }
+.eh-zurueck { background: none; border: 0; color: var(--akzent); font-weight: 700; font-size: 16px; padding: 14px 0 4px; cursor: pointer; }
+.eh-seitenkopf { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; }
+.eh-seitenkopf .eh-kachel-symbol { font-size: 30px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: var(--flaeche); border: 1px solid var(--linie); }
+.eh-seitenkopf h2 { margin: 0; font-size: 24px; }
+.eh-seitenkopf small { color: var(--leise); }
+.eh-abschnitt.offen .eh-abschnitt-inhalt { padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.eh-abschnitt-inhalt > .eh-karte { background: var(--flaeche); }
+/* Heute: Stand, Schnell-Knöpfe, Schnellzugriff */
+.eh-stand { display: flex; align-items: center; gap: 16px; }
+.eh-stand .eh-gross { font-size: 40px; color: var(--akzent); white-space: nowrap; }
+.eh-stand-text { display: flex; flex-direction: column; } .eh-stand-text small { color: var(--leise); }
+.eh-schnell { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.eh-knopf.schnell { min-height: 56px; font-size: 15px; background: var(--flaeche); border-radius: 14px; }
+.eh-knopf.schnell.haupt { background: var(--akzent); color: #fff; }
+.eh-knopf.schnell.an { outline: 2px solid var(--akzent); }
+.eh-sprung { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.eh-sprung-knopf { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border-radius: 14px; border: 1px solid var(--linie);
+  background: var(--flaeche-2); color: var(--text); cursor: pointer; font: inherit; }
+.eh-sprung-knopf span { font-size: 24px; } .eh-sprung-knopf small { font-weight: 700; font-size: 13px; }
+@media (min-width: 620px) { .eh-schnell { grid-template-columns: repeat(4, 1fr); } .eh-sprung { grid-template-columns: repeat(6, 1fr); } }
+/* PC: Seitenleiste links mit allen Bereichen, Inhalt rechts (breit, zweispaltig wo es passt) */
+@media (min-width: 1000px) {
+  #eltern { max-width: 1320px; display: grid; grid-template-columns: 250px 1fr; grid-template-areas: "kopf kopf" "leiste inhalt";
+    gap: 0 28px; padding-bottom: 40px; }
+  .eh-kopf { grid-area: kopf; }
+  .eh-leiste { grid-area: leiste; position: sticky; top: 64px; align-self: start; flex-direction: column; justify-content: flex-start;
+    background: transparent; border: 0; padding: 12px 0; max-height: calc(100vh - 80px); overflow: auto; }
+  .eh-leiste a { flex: none; max-width: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 18px; }
+  .eh-leiste a small { font-size: 15px; font-weight: 700; color: var(--text); }
+  .eh-leiste a.eh-reiter { margin-top: 10px; }
+  .eh-leiste a.eh-reiter.an:not(.halb) { background: var(--flaeche); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .eh-leiste .eh-unter { display: flex; padding: 6px 12px 6px 40px; font-size: 15px; }
+  .eh-leiste .eh-unter small { font-weight: 500; color: var(--leise); }
+  .eh-leiste .eh-unter.an { background: var(--flaeche); }
+  .eh-leiste .eh-unter.an small { color: var(--akzent); font-weight: 700; }
+  .eh-leiste a:hover { background: var(--flaeche-2); }
+  .eh-inhalt { grid-area: inhalt; min-width: 0; padding-top: 6px; }
+  .eh-inhalt:has(> .eh-abschnitt) { display: flex !important; }
+  .eh-abschnitt.offen .eh-abschnitt-inhalt { display: grid !important; grid-template-columns: 1fr 1fr; align-items: start; }
+  .eh-abschnitt.offen .eh-abschnitt-inhalt > .eh-karte:only-child { grid-column: 1 / -1; }
+  .eh-abschnitt.offen { grid-column: auto; }
+}
+/* 8.0.2: restliche feste dunkle Farben an das ruhige Schema anpassen, Hintergrundbild der Startseite aus */
+html, body { background: var(--bg) !important; }
+body::before, body::after { display: none !important; }
+.eh-inhalt { align-items: stretch; }
+.eh-inhalt > * { box-sizing: border-box; width: 100%; }
+@media (min-width: 1000px) { .eh-inhalt { max-width: 1000px; } #eltern { grid-template-columns: 270px 1fr; } }
+.eh-segment, .eh-hilfe-box, .st-kacheln > div, .st-balken, .st-strahl > div { background: var(--flaeche-2); }
+.eh-segment button.an { background: var(--flaeche); color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent) inset; }
+.eh-tage button.an { background: var(--akzent); border-color: var(--akzent); }
+.eh-karte h4 { color: var(--text); }
+.eh-gruppe > h3, .eh-zwischen { color: var(--leise); }
+.eh-kachel-status { background: var(--flaeche-2); color: var(--leise); }
+.eh-kachel-status.warn, .eh-hinweis-warn { background: color-mix(in srgb, var(--warn) 15%, var(--flaeche)); color: var(--warn); }
+.eh-meldung { background: #1f7a45; } .eh-meldung.fehler { background: var(--schlecht); }
+.eh-mehr > summary { color: var(--akzent); }
+.eh-verlauf { border-left-color: var(--linie); }
+.eh-schalter:not(:checked) { background: color-mix(in srgb, var(--leise) 45%, var(--flaeche)); }
+.eh-schalter:checked { background: var(--gut); }
+.eh-karte .eh-karte, .eh-abschnitt-inhalt > .eh-karte .eh-karte { background: var(--flaeche-2); border-color: transparent; box-shadow: none; }
+.eh-mt-gruppe { background: var(--flaeche-2); border-color: var(--linie); }
+@media (prefers-color-scheme: dark) { .eh-warnung { background: #3d3214; color: #f3d48a; border-color: #6b5520; } }
+@media (max-width: 619px) { .eh-stand { flex-wrap: wrap; gap: 4px 14px; } .eh-stand .eh-gross { font-size: 36px; } .eh-knopf.schnell { font-size: 14px; padding: 6px 8px; } }
+/* 8.0.8: acht Reiter - unten am Handy schmaler beschriftet */
+@media (max-width: 999px) { .eh-leiste a { font-size: 19px; padding: 7px 0 9px; min-width: 0; }
+  .eh-leiste a small { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: -.01em; } }
+/* 8.0.9: Ordner & Quellen */
+.eh-ordner { gap: 6px; } .eh-ordner + .eh-ordner { border-top: 1px solid var(--linie); padding-top: 12px; margin-top: 6px; }
+.eh-ordner-stand { font-weight: 700; } .eh-ordner-stand.gut { color: var(--gut); } .eh-ordner-stand.leer { color: var(--leise); }
+.eh-quellen { gap: 6px; width: 100%; } .eh-ordner-felder { display: flex; flex-direction: column; gap: 6px; }
+.eh-ordner-zeile { flex-wrap: nowrap; } .eh-ordner-zeile input { flex: 1; min-width: 0; } .eh-ordner-weg { flex: none; min-width: 44px; } .eh-ordner-mehr { align-self: flex-start; }
+.eh-shop-zeile { flex-wrap: wrap; row-gap: 4px; } .eh-shop-zeile > span:first-child { flex: 1 1 140px; min-width: 0; } .eh-shop-zeile .eh-rechts { flex-wrap: nowrap; margin-left: auto; }
+.eh-hinweis-box { border: 1px solid var(--linie); border-left: 4px solid #e8a33a; border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+
+/* 8.0.21: Menü aufgeräumt - Handy: unten nur 4 + „📂 Menü“; PC: Kategorien einklappbar */
+.eh-klapp { display: none; }
+@media (max-width: 999px) {
+  .eh-leiste a.eh-reiter:not(.eh-handy) { display: none; }
+}
+@media (min-width: 1000px) {
+  .eh-nur-handy { display: none !important; }
+  .eh-leiste a.eh-hat-unter { position: relative; padding-right: 40px; }
+  .eh-klapp { display: inline-flex; align-items: center; justify-content: center; position: absolute; right: 4px; top: 50%;
+    transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--leise);
+    font-size: 22px; cursor: pointer; transition: transform .15s; }
+  .eh-klapp.auf { transform: translateY(-50%) rotate(90deg); }
+  .eh-klapp:hover { background: var(--flaeche-2); color: var(--text); }
+}
+.eh-menue-gruppe { padding: 0; overflow: hidden; }
+.eh-menue-gruppe > summary, .eh-menue-kopf { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer;
+  font-size: 18px; color: var(--text); text-decoration: none; list-style: none; min-height: 52px; }
+.eh-menue-gruppe > summary::-webkit-details-marker { display: none; }
+.eh-menue-gruppe > summary small { margin-left: auto; color: var(--leise); }
+.eh-menue-gruppe > summary::after { content: "›"; color: var(--leise); font-size: 22px; transition: transform .15s; }
+.eh-menue-gruppe[open] > summary::after { transform: rotate(90deg); }
+.eh-menue-punkt { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 28px; border-top: 1px solid var(--linie);
+  color: var(--text); text-decoration: none; min-height: 48px; }
+.eh-menue-punkt > span { font-size: 20px; }
+.eh-menue-punkt div { display: flex; flex-direction: column; min-width: 0; }
+.eh-menue-punkt small { color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-menue-gruppe { margin: 0 0 10px !important; } .eh-menue-gruppe + .eh-menue-gruppe { margin-top: 0 !important; }
+
+/* 8.0.26 (UI-Analyse): am PC zwei Spalten für „Heute“ und die App-Übersicht, Schnellzugriff in zwei Reihen */
+@media (min-width: 1200px) {
+  .eh-inhalt.seite-heute { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; grid-auto-flow: row dense; }
+  .eh-inhalt.seite-heute > .eh-karte:first-child:not(.eh-stand) { grid-column: 1 / -1; }
+  .eh-inhalt.seite-heute > .eh-stand, .eh-inhalt.seite-heute > .eh-schnell, .eh-inhalt.seite-heute > .eh-karte:has(.eh-sprung) { grid-column: 1 / -1; }
+  .eh-inhalt.seite-apps:not(.mit-bereich) .eh-app-gruppen { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; align-items: start; }
+}
+.eh-sprung { grid-template-columns: repeat(4, 1fr) !important; }
+@media (min-width: 620px) { .eh-sprung { grid-template-columns: repeat(6, 1fr) !important; } }
+.eh-update-text { white-space: pre-wrap; font: 14px/1.45 system-ui, sans-serif; max-height: 40vh; overflow: auto; background: var(--flaeche-2); padding: 10px; border-radius: 10px; }
+/* 8.0.43: Franzi-Testumgebung */
+.eh-ft-buehne { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; background: #20283a center / cover no-repeat; overflow: hidden; margin: 8px 0 12px; }
+.eh-ft-buehne.nacht::after { content: ""; position: absolute; inset: 0; background: rgba(5, 10, 30, .55); pointer-events: none; }
+.eh-ft-buehne .eh-ft-figur { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); width: 38%; max-width: none; }
+.eh-chip.an { background: var(--akzent, #4f8dff); color: #fff; }
+/* 8.0.44: Sterne-Shop - Zeilen ohne Überlauf, Info-Knopf */
+.eh-shop-eintrag { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--linie); min-width: 0; }
+.eh-shop-links { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.eh-shop-name { display: flex; align-items: center; gap: 6px; font-weight: 600; overflow-wrap: anywhere; }
+.eh-shop-unten, .eh-shop-info { color: var(--leise, #6b7280); font-size: 13px; line-height: 1.3; }
+.eh-shop-info { color: var(--text); background: var(--flaeche-2, #eef1f6); border-radius: 8px; padding: 4px 8px; margin-top: 2px; }
+.eh-shop-rechts { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.eh-shop-eintrag { flex-wrap: wrap; row-gap: 6px; }
+.eh-shop-links { flex: 1 1 150px; }
+.eh-shop-rechts { margin-left: auto; }
+.eh-shop-rechts .eh-zahl { width: 58px !important; min-width: 0; padding-left: 6px; padding-right: 6px; }
+.eh-shop-i { border: 0; background: none; padding: 0 2px; font-size: 15px; cursor: pointer; opacity: .75; }
+.eh-shop-i.an { opacity: 1; }
+/* 8.0.45: Filme von Hand suchen */
+.eh-film-suche { width: 100%; margin-top: 6px; }
+.eh-film-treffer { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 8px; }
+.eh-film-wahl { display: flex; flex-direction: column; gap: 3px; align-items: stretch; text-align: left; border: 1px solid var(--linie); border-radius: 10px;
+  background: var(--flaeche); padding: 6px; cursor: pointer; color: var(--text); }
+.eh-film-wahl img, .eh-film-leer { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; background: var(--flaeche-2, #e5e7eb); display: grid; place-items: center; font-size: 28px; }
+.eh-film-wahl b { font-size: 13px; line-height: 1.2; } .eh-film-wahl small { font-size: 12px; color: var(--leise, #6b7280); }
+/* 8.0.46: Apps - Bereiche als Karten */
+.eh-bereich-raster { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 760px) { .eh-bereich-raster { grid-template-columns: repeat(3, 1fr); } }
+.eh-bereich-karte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 14px; border-radius: 16px;
+  border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); text-align: left; cursor: pointer; }
+.eh-bereich-symbol { font-size: 30px; line-height: 1; margin-bottom: 4px; }
+.eh-bereich-karte b { font-size: 17px; } .eh-bereich-karte small { color: var(--leise, #6b7280); }
+.eh-bereich-karte .eh-warn { color: #b45309; font-weight: 700; }
+/* 8.0.59: Statistik - start.css hat eine gleichnamige Klasse (Streaming-Seite: weiß, einzeilig); hier gilt die Eltern-Farbe */
+.eh-karte .st-name { color: var(--text); white-space: normal; overflow: visible; font-size: 16px; font-weight: 600; margin-top: 0; }
+.eh-karte .st-name span { font-weight: 700; }
+/* 8.0.59: Franzi-Testbühne groß wie am Fernseher (16:9, Figur in TV-Größe), Vollbild möglich */
+.eh-ft-buehne { aspect-ratio: 16 / 9; width: 100%; max-height: 72vh; }
+.eh-ft-buehne .eh-ft-figur { width: 30%; bottom: 5%; }
+.eh-ft-buehne:fullscreen { border-radius: 0; max-height: none; background-size: cover; }
+/* 8.0.86: gewachsene Franzi (Körper v2) ist höher - schmaler zeichnen, damit sie mit Hut, Krone oder Mütze ins Fenster passt
+   (wie am Fernseher: .fz-franzi:has(.f-gross) in start.css) */
+.eh-ft-buehne .eh-ft-figur.f-gross { width: 23%; }
+.eh-ft-buehne .eh-ft-figur.f-gross-2 { width: 21%; }
+
+/* 8.0.67: Statistik - Bereiche, Trend, Wochentag × Uhrzeit */
+.st-trend { color: var(--akzent); font-size: 12px; }
+.st-stapel { display: flex; height: 18px; border-radius: 9px; overflow: hidden; gap: 2px; margin-bottom: 10px; background: var(--flaeche-2); }
+.st-stapel i { display: block; min-width: 3px; }
+.st-bereich { display: grid; grid-template-columns: 14px 1fr auto 44px 64px; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
+.st-bereich:first-of-type { border-top: 0; }
+.st-bereich small { color: var(--leise); text-align: right; }
+.st-bereich small.st-trend { color: var(--akzent); }
+.st-punkt { width: 12px; height: 12px; border-radius: 50%; }
+.st-b-name { font-weight: 600; color: var(--text); }
+.st-heat { display: grid; grid-template-columns: 26px repeat(24, 1fr); gap: 2px; margin-top: 14px; align-items: center; }
+.st-heat i { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--akzent); }
+.st-heat small { font-size: 10px; color: var(--leise); }
+.st-heat-h { text-align: left; }
+
+/* 8.0.70: Sterne-Liste */
+.eh-sterne-tag h4 { margin: 14px 0 4px; color: var(--leise); font-size: 14px; }
+.eh-stern { gap: 10px; align-items: flex-start; }
+.eh-stern-n { width: 58px; flex: none; color: #c99700; }
+.eh-stern.aus .eh-stern-n { color: var(--leise); }
+.eh-stern.zurueck .eh-stern-n, .eh-stern.zurueck .eh-app-name span { text-decoration: line-through; opacity: .55; }
+.eh-stern .eh-app-name { flex: 1; min-width: 0; }
+.eh-stern .eh-knopf { align-self: flex-start; margin-top: 6px; min-height: 32px; padding: 4px 12px; font-size: 13px; }
+
+/* 8.0.83: Schnell-Schalter in der App-Liste (Erst nach dem Lernen, Bewegungspause) */
+.eh-app-schalter { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+@media (max-width: 760px) {           /* Handy: Schalter in eine eigene Zeile unter den Namen, damit Namen lesbar bleiben */
+  .eh-app-zeile:has(.eh-app-schalter) { flex-wrap: wrap; row-gap: 0; }
+  .eh-app-schalter { order: 10; flex-basis: 100%; justify-content: flex-start; padding: 0 0 10px 50px; }
+}
+.eh-app-zeile .eh-app-schalter .eh-app-chip { width: auto; min-width: 0; flex: none; }
+.eh-app-zeile .eh-app-name { flex: 1 1 auto; }
+.eh-app-chip { background: var(--flaeche-2); color: var(--leise); border: 1px solid var(--linie); border-radius: 999px; padding: 5px 10px;
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.eh-app-chip.an { background: #1f4d36; color: #d6ffe6; border-color: #2f7a52; }
+.eh-app-chip:not(.an) { text-decoration: line-through; opacity: .75; }
+
+/* 8.0.93: Sticker im Telegram-Verlauf */
+.eh-sticker { width: 48px; height: 48px; display: block; margin-top: 4px; }
+/* 8.0.104: Farbkarten-Level als Vorschau (Pixel scharf) */
+.eh-farbkarte { height: 36px; max-width: 55%; image-rendering: pixelated; border: 1px solid var(--linie, #ccd); border-radius: 4px; }
+
+/* 8.0.105: Level von „Franzi hüpft“ am Handy testen - Vollbild mit Tipp-Knöpfen */
+.eh-spieltest { position: fixed; inset: 0; z-index: 200; background: #10142a; color: #fff; display: flex; flex-direction: column; }
+.eh-spieltest-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 6px; gap: 6px; }
+.eh-spieltest-box canvas { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; touch-action: none; border-radius: 8px; }
+.eh-spieltest-box h2, .eh-spieltest-box h1 { font-size: 1.1rem; margin: 0; }
+.eh-spieltest-box .punkte { margin: 0; }
+.eh-spieltest-box button { font-size: 1.1rem; padding: 10px 18px; margin: 4px; border-radius: 10px; border: 0; background: #2d3a6b; color: #fff; }
+.eh-spieltest-box button.gewaehlt, .eh-spieltest-box button:focus { background: #ff7a59; }
+.eh-spieltest-leiste { display: flex; gap: 10px; justify-content: center; padding: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.eh-spieltest-knopf { font-size: 1.6rem; min-width: 64px; min-height: 56px; border-radius: 14px; border: 0; background: #2d3a6b; color: #fff; touch-action: manipulation; user-select: none; }
+.eh-spieltest-knopf:active { background: #ff7a59; }
+.eh-spieltest-box .hilfe { display: none; }
+
+/* 8.0.113: Franzi-Test - Zustände aus Block 7 */
+.eh-ft-schlaf .eh-ft-figur { transform: translateX(-50%) rotate(-82deg) scale(.8); bottom: 0; }
+.eh-ft-blase { position: absolute; left: 62%; top: 22%; z-index: 2; background: #fff; color: #1e2a4a; border-radius: 1em; padding: .2em .7em; font-weight: 700; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.eh-ft-schlaf .eh-ft-blase { background: none; color: #dfe6ff; box-shadow: none; font-size: 1.4rem; }
+.eh-ft-flecken { position: absolute; left: 36%; bottom: 14%; width: 28%; height: 34%; z-index: 2; pointer-events: none; }
+.eh-ft-flecken i { position: absolute; width: 22%; height: 16%; border-radius: 50%; background: rgba(96, 60, 30, .72); }
+.eh-ft-flecken i:nth-child(1) { left: 6%; top: 40%; } .eh-ft-flecken i:nth-child(2) { right: 8%; top: 58%; } .eh-ft-flecken i:nth-child(3) { left: 40%; bottom: 2%; }
+.eh-ft-muede .eh-ft-figur, .eh-ft-schnupfen .eh-ft-figur, .eh-ft-bauchweh .eh-ft-figur { filter: saturate(.75); }
+.eh-ft-trick .eh-ft-figur { animation: eh-ft-purzel 1.2s ease-in-out 2; transform-origin: 50% 55%; }
+@keyframes eh-ft-purzel { 0% { transform: translateX(-50%) rotate(0); } 100% { transform: translateX(-50%) rotate(360deg); } }
+
+/* 8.0.118: Kachel-Baukasten (Franzi hüpft) */
+.eh-hk-bild { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 12px 12px; border-radius: 6px; }
+.eh-hk-farbe { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.35); flex: none; }
+.eh-hk-farbe.gross { width: 26px; height: 26px; }
+.eh-hk-tabelle { display: grid; gap: 4px; margin-top: 8px; }
+.eh-hk-zeile { display: flex; gap: 8px; align-items: center; font-size: .92em; }
+.eh-hk-zeile code { min-width: 5.5em; }
+.eh-hk-details { margin-top: 12px; }
+.eh-bp-vorgabe { font-size: .85em; }
+/* 8.0.123: Lärm-Protokoll - laute Minuten je Stunde als kleine Säulen */
+.eh-laerm-stunden { display: flex; align-items: flex-end; gap: 4px; padding: 6px 14px 12px; height: 90px; }
+.eh-laerm-stunde { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+.eh-laerm-stunde i { display: block; width: 100%; min-height: 2px; background: #e8a33c; border-radius: 3px 3px 0 0; }
+.eh-laerm-stunde small { font-size: 10px; opacity: .7; }
+/* 8.0.125: Kachel-Sets */
+.eh-hs-bild { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; background: #e9f3ff; border-radius: 6px; }
+.eh-hs-vorschau { display: flex; gap: 2px; }
+.eh-hs-vorschau .eh-hs-bild { width: 28px; height: 28px; }
+.eh-hs-leer { width: 40px; text-align: center; opacity: .5; }
+.eh-hs-gruppe { margin: 14px 0 4px; font-size: 15px; }
+.eh-hs-gitter { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: rgba(0,0,0,.04); border-radius: 12px; max-height: 360px; overflow: auto; }
+.eh-hs-wahl { padding: 3px; border: 3px solid transparent; border-radius: 8px; background: #fff; cursor: pointer; }
+.eh-hs-wahl.an { border-color: #2e7dd7; }
+.eh-hs-wahl .eh-hs-bild { width: 52px; height: 52px; }
+.eh-hs-editor { padding: 6px 0; }
+
+/* 8.0.126: Level-Editor „Franzi hüpft“ */
+.eh-hl-eintrag .eh-hl-vorschau { overflow-x: auto; cursor: pointer; border-radius: 6px; background: #cfeeff; }
+.eh-hl-eintrag.aus .eh-hl-vorschau { opacity: .45; }
+.le-vorschau { display: block; image-rendering: pixelated; height: 48px; }
+.eh-hl-neu { font-weight: 700; }
+.le-schicht { position: fixed; inset: 0; z-index: 150; background: #f4f6fb; color: #1d2340; display: flex; flex-direction: column; gap: 6px; padding: 8px; font-size: 15px; }
+.le-kopf, .le-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.le-kopf strong { font-size: 1.1rem; margin-right: 4px; }
+.le-name { flex: 1 1 180px; min-width: 120px; font: inherit; padding: 6px 8px; border: 1px solid #b8c0d8; border-radius: 8px; background: #fff; color: #1d2340; }
+.le-knopf { font: inherit; padding: 6px 10px; border: 1px solid #b8c0d8; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; min-width: 36px; }
+.le-knopf:hover { background: #eef2ff; }
+.le-knopf.an { background: #ff3b8d; border-color: #ff3b8d; color: #fff; }
+.le-knopf.zu { margin-left: auto; }
+.le-wz { font-size: 1.1rem; }
+.le-trenner { width: 1px; align-self: stretch; background: #c8cee0; margin: 0 2px; }
+.le-info { color: #5b6280; margin-left: auto; }
+.le-kind { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.le-mini { display: block; max-width: 100%; height: auto; image-rendering: pixelated; cursor: pointer; border: 1px solid #b8c0d8; border-radius: 4px; }
+.le-mitte { flex: 1; display: flex; gap: 8px; min-height: 0; }
+.le-palette { width: 250px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.le-gtitel { font-size: .8rem; font-weight: 700; color: #5b6280; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+.le-gruppe { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.le-gruppe .le-gtitel { grid-column: 1 / -1; }
+.le-baustein { display: flex; align-items: center; gap: 4px; padding: 3px; border: 2px solid transparent; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; font-size: .78rem; text-align: left; color: inherit; }
+.le-baustein.an { border-color: #ff3b8d; background: #ffe6f1; }
+.le-muster { width: 26px; height: 26px; flex: none; border-radius: 5px; display: grid; place-items: center; font-size: 16px; border: 1px solid rgba(0,0,0,.15); overflow: hidden; }
+.le-muster img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.le-bname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.le-rahmen { flex: 1; overflow: auto; border: 1px solid #b8c0d8; border-radius: 8px; background: #dfe9f5; align-self: flex-start; max-height: 100%; }
+.le-raster { display: block; touch-action: none; cursor: crosshair; }
+.le-pruefung { max-height: 7em; overflow-y: auto; font-size: .9rem; }
+.le-pruefung p { margin: 2px 0; }
+.le-fehler { color: #b3261e; }
+.le-gut { color: #1e7a34; }
+@media (max-width: 700px) {
+  .le-mitte { flex-direction: column; }
+  .le-palette { width: auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; flex: none; }
+  .le-gruppe { grid-template-columns: repeat(4, 110px); grid-auto-flow: row; }
+  .le-info { width: 100%; margin-left: 0; }
+}
+/* 8.0.127: Spielfigur */
+.eh-fig-bild { image-rendering: pixelated; background: #cfeeff; border-radius: 6px; }
+.eh-zahl { width: 4em; }
+/* 8.0.128: Ausgang-Ziel und Weiter-Level */
+.le-weiter { font: inherit; padding: 6px 8px; border: 1px solid #b8c0d8; border-radius: 8px; background: #fff; color: #1d2340; max-width: 260px; }
+.le-dialog-schicht { position: absolute; inset: 0; background: rgba(20,24,50,.45); display: grid; place-items: center; z-index: 5; }
+.le-dialog { background: #fff; color: #1d2340; padding: 16px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 280px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.le-dialog .le-name { flex: none; }
+
+/* 8.0.136: Texturen für „Franzi hüpft“ - Kachel-Raster */
+.eh-tex-stand { font-weight: 700; margin: .2em 0 .6em; }
+.eh-tex-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.eh-tex-raster.breit { grid-template-columns: minmax(0, 520px); }
+.eh-tex { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px; cursor: pointer;
+  border: 2px dashed rgba(127, 127, 127, .35); background: rgba(127, 127, 127, .06); transition: border-color .15s, transform .1s; }
+.eh-tex:hover, .eh-tex:focus-visible { border-color: #5b8cff; outline: none; }
+.eh-tex.ziel { border-color: #3bd16f; transform: scale(1.03); background: rgba(59, 209, 111, .12); }
+.eh-tex.eigen { border-style: solid; border-color: rgba(59, 209, 111, .7); }
+.eh-tex.laedt { opacity: .5; pointer-events: none; }
+.eh-tex-karo { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+  background: repeating-conic-gradient(#d9dde6 0 25%, #f4f6fa 0 50%) 0 0 / 16px 16px; }
+.eh-tex-raster.breit .eh-tex-karo { aspect-ratio: 16 / 9; }
+.eh-tex-bild { width: 80%; height: 80%; object-fit: contain; image-rendering: pixelated; }
+.eh-tex-bild.breit { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+.eh-tex b { font-size: .92em; line-height: 1.2; }
+.eh-tex small { opacity: .7; font-size: .75em; word-break: break-all; }
+.eh-tex-marke { font-size: .75em; font-weight: 700; opacity: .65; }
+.eh-tex-marke.an { color: #2f9a5c; opacity: 1; }
+.eh-tex-zurueck { position: absolute; top: 6px; right: 6px; font-size: .75em; padding: 3px 8px; border-radius: 99px; border: 0;
+  background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
+.eh-hs-upload { cursor: pointer; white-space: nowrap; }   /* 8.0.139 */

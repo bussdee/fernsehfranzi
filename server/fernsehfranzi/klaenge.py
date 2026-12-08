@@ -56,7 +56,8 @@ EIGEN_ENDUNGEN = (".mp3", ".ogg", ".oga", ".opus", ".wav", ".flac", ".m4a")
 # "eigen@<art>:<pfad>"; "eigen:<pfad>" bleibt der allgemeine Klang-Ordner von früher.
 ARTEN = [("klingel", "Klingeltöne & Nachrichten", "🔔"), ("wecker", "Wecker", "⏰"), ("erinnerung", "Erinnerungen", "📌"),
          ("tasten", "Tastenklänge (Bedienung)", "🎛️"), ("belohnung", "Belohnungen", "🌟"), ("musik", "Hintergrundmusik", "🎶"),
-         ("franzi", "Franzi-Laute", "🐾"), ("timer", "Timer- & Routine-Musik", "⏳")]
+         ("franzi", "Franzi-Laute", "🐾"), ("timer", "Timer- & Routine-Musik", "⏳"),
+         ("samples", "Samples für den Lied-Bastler", "🥁")]          # 8.0.129: kurze Klänge, Unterordner = Kategorie
 ART_IDS = [a[0] for a in ARTEN]
 
 # 6.9.40: Ereignisse, deren Klang die Eltern wählen: (id, Gruppe, Name, passende Art).

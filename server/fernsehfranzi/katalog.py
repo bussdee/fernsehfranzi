@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from . import hoerbuch
 
 TYPEN = ("web", "desktop", "konsole", "hoerbuch", "youtube", "video")   # hoerbuch (3.3): Player auf der Startseite, start = Freigabelink
-ZEIT = ("zaehlt", "gaming", "frei", "nie")   # "nie" = zählt nie (Plex, Dashboard - Grundsatz 8); 4.6: "gaming" = Teil der
+ZEIT = ("zaehlt", "gaming", "internet", "multimedia", "frei", "nie")   # "nie" = zählt nie (Plex, Dashboard - Grundsatz 8); 4.6: "gaming" = Teil der
                                             # Bildschirmzeit mit eigener Gaming-Zeit
 EINGABE = ("tasten", "maus")
 BEREICHE = ("", "start", "spiele", "lernen", "musik", "filme", "retro")   # 3.5: Startseite (leer = automatisch)
@@ -130,6 +130,8 @@ def _pruefe_eintrag(eintrag, nr):
         fehler.append("%s: lernen muss true oder false sein." % wo)
     if not isinstance(eintrag.get("aktiv", True), bool):
         fehler.append("%s: aktiv muss true oder false sein." % wo)
+    if not isinstance(eintrag.get("erst_lernen", False), bool):            # 8.0.64
+        fehler.append("%s: erst_lernen muss true oder false sein." % wo)
     if not isinstance(eintrag.get("bewegung", True), bool):
         fehler.append("%s: bewegung (Bewegungspause) muss true oder false sein." % wo)
     symbol = eintrag.get("symbol", "")

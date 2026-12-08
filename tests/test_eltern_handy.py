@@ -32,6 +32,7 @@ class ElternAmHandy(unittest.TestCase):
         cls.ordner = tempfile.mkdtemp(prefix="ff-eltern-")
         cls.hub = neuer_hub(cls.ordner, Uhr(MITTWOCH))
         cls.hub.pin_festlegen(PIN, erster_start_am_tv=True)
+        cls.hub.einstellungen_aendern({"eltern_ansicht": {"erweitert": True}})   # 8.0.33: alle Bereiche (auch Bild-Plätze) prüfen
         cls.server = web.baue_server(web.LanHandler, cls.hub, os.path.join(REPO, "web"),
                                      os.path.join(cls.ordner, "zeichnungen"), ("127.0.0.1", 0))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
@@ -62,22 +63,45 @@ class ElternAmHandy(unittest.TestCase):
 
     # 6.9.38: sechs Reiter; Apps ist eine eigene Seite (Übersicht + Detailseite je App)
     REITER = {"zeit": "Regeln", "abend": "Regeln", "erinnerungen": "Regeln", "internet": "Regeln",
-              "meintag": "Franzi", "sterne": "Franzi", "franzi": "Franzi", "shop": "Franzi",
-              "design": "Aussehen", "bildplaetze": "Aussehen", "klaenge": "Aussehen",
-              "telegram": "Mehr", "bilder": "Mehr", "geraet": "Mehr", "hilfe": "Mehr"}
+              "meintag": "Mein Tag", "sterne": "Mein Tag", "franzi": "Franzi", "shop": "Franzi",
+              "design": "Aussehen", "bildplaetze": "Aussehen", "klaenge": "Gerät & Hilfe",
+              "telegram": "Familie", "bilder": "Familie", "geraet": "Gerät & Hilfe", "hilfe": "Gerät & Hilfe"}
+    REITER_ID = {"Heute": "heute", "Regeln": "regeln", "Apps": "apps", "Mein Tag": "meintag", "Franzi": "franzi", "Familie": "familie",
+                 "Statistik": "statistik", "Franzi hüpft": "huepfen", "Aussehen": "aussehen", "Gerät & Hilfe": "mehr"}
+
+    def reiter(self, seite, name):
+        """8.0.21: am Handy stehen unten nur vier Reiter + Menü - die übrigen über das Menü."""
+        knopf = seite.locator(".eh-leiste a.eh-reiter:visible", has_text=name)
+        if knopf.count():
+            knopf.first.click()
+        else:
+            seite.click(".eh-leiste >> text=Menü")
+            seite.wait_for_selector(".eh-menue-gruppe")
+            gruppe = seite.locator(".eh-menue-gruppe", has_text=name).first
+            if gruppe.locator(".eh-menue-kopf").count():
+                gruppe.locator(".eh-menue-kopf").click()
+            else:
+                seite.evaluate("id => { location.hash = '#' + id; }", self.REITER_ID[name])
+        seite.wait_for_timeout(150)
 
     def bereich(self, seite, bereich):
         """6.0: Reiter unten antippen, dann den Bereich aufklappen."""
-        seite.click(".eh-leiste >> text=" + self.REITER[bereich])
+        self.reiter(seite, self.REITER[bereich])
         seite.click(".eh-abschnitt[data-bereich=%s] .eh-abschnitt-kopf" % bereich)
         seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=%s] .eh-abschnitt-inhalt" % bereich)
 
     def app(self, seite, app_id):
         """6.9.38: Reiter „Apps“, dann die Detailseite einer App."""
         seite.click(".eh-leiste >> text=Apps")
-        seite.click(".eh-app-zeile[data-app=%s] .eh-app-name" % app_id)
+        seite.evaluate("id => { location.hash = '#apps/' + id; }", app_id)        # 8.0.46: Apps nach Bereichen
         seite.wait_for_selector(".eh-detail-kopf")
         return seite.locator(".eh-inhalt")
+
+    def apps_bereich(self, seite, bereich):
+        """8.0.46: Reiter „Apps“, dann die Karte eines Bereichs (Liste mit Schaltern, Reihenfolge, Zeit für alle)."""
+        seite.click(".eh-leiste >> text=Apps")
+        seite.click(".eh-bereich-karte[data-gruppe=%s]" % bereich)
+        seite.wait_for_selector(".eh-gruppe[data-gruppe=%s]" % bereich)
 
     def gespeichert(self, seite):
         seite.wait_for_selector(".eh-meldung.zeigen:not(.fehler)", timeout=4000)
@@ -92,12 +116,20 @@ class ElternAmHandy(unittest.TestCase):
             for _ in range(sek // 60):
                 self.hub.nutzung.zaehle(jetzt, app, 60, True)
         seite = self.anmelden()
-        for name in ("Heute", "Regeln", "Apps", "Franzi", "Aussehen", "Mehr"):
-            seite.click(".eh-leiste >> text=" + name)
+        for name in ("Heute", "Regeln", "Apps", "Franzi", "Familie", "Aussehen", "Gerät & Hilfe"):
+            self.reiter(seite, name)
             seite.wait_for_timeout(250)
             breite = seite.evaluate("document.documentElement.scrollWidth")
             self.assertLessEqual(breite, 390, "%s ist breiter als das Handy" % name)
-            seite.screenshot(path=os.path.join(FOTOS, "eltern-%s.png" % name.lower()), full_page=True)
+            seite.screenshot(path=os.path.join(FOTOS, "eltern-%s.png" % self.REITER_ID[name]), full_page=True)
+        # 8.0.21: Handy-Menü - alle Kategorien, einklappbar
+        seite.click(".eh-leiste >> text=Menü")
+        seite.wait_for_selector(".eh-menue-gruppe")
+        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 10)   # 8.0.120: Reiter „Franzi hüpft“
+        seite.locator(".eh-menue-gruppe summary", has_text="Familie").click()
+        seite.wait_for_selector(".eh-menue-punkt:visible >> text=Telegram")
+        self.assertLessEqual(seite.evaluate("document.documentElement.scrollWidth"), 390, "Menü")
+        seite.screenshot(path=os.path.join(FOTOS, "eltern-menue.png"), full_page=True)
         # 6.0: jeder Bereich jedes Reiters klappt ohne Fehler auf; die Zurück-Taste klappt wieder zu
         self.assertEqual(len(self.REITER), 15)
         for b in self.REITER:
@@ -111,13 +143,22 @@ class ElternAmHandy(unittest.TestCase):
                 seite.wait_for_selector(".eh-abschnitt[data-bereich=zeit]:not(.offen)")
         # 6.9.38: jede App hat eine Detailseite ohne Fehler und ohne Quer-Scrollen; „‹ Apps“ führt zurück
         seite.click(".eh-leiste >> text=Apps")
-        ids = seite.eval_on_selector_all(".eh-app-zeile", "z => z.map((e) => e.dataset.app)")
+        ids = []                                                   # 8.0.46: Apps stehen in Bereichen (Karten)
+        for bereich in seite.eval_on_selector_all(".eh-bereich-karte", "k => k.map((e) => e.dataset.gruppe)"):
+            seite.click(".eh-bereich-karte[data-gruppe=%s]" % bereich)
+            seite.wait_for_selector(".eh-gruppe[data-gruppe=%s]" % bereich)
+            self.assertLessEqual(seite.evaluate("document.documentElement.scrollWidth"), 390, bereich)
+            ids += seite.eval_on_selector_all(".eh-app-zeile", "z => z.map((e) => e.dataset.app)")
+            seite.click(".eh-zurueck")
+            seite.wait_for_selector(".eh-bereich-raster")
         self.assertGreaterEqual(len(ids), 30)
         for app_id in ids:
             seite.evaluate("id => { location.hash = '#apps/' + id; }", app_id)
             seite.wait_for_selector(".eh-detail-kopf")
             self.assertGreaterEqual(seite.locator(".eh-inhalt .eh-karte").count(), 1, app_id)
             self.assertLessEqual(seite.evaluate("document.documentElement.scrollWidth"), 390, app_id)
+        seite.click(".eh-zurueck")                                 # zurück in den Bereich, dann zu allen Bereichen
+        seite.wait_for_selector(".eh-gruppe")
         seite.click(".eh-zurueck")
         seite.wait_for_selector(".eh-app-gruppen")
         # Suche und Filter
@@ -135,9 +176,9 @@ class ElternAmHandy(unittest.TestCase):
         seite.wait_for_selector(".eh-detail-kopf h2:has-text('YouTube')")
         seite.evaluate("location.hash = '#regeln/franzi'")
         seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=franzi]")
-        seite.click(".eh-leiste >> text=Heute")
-        seite.click(".eh-abschnitt[data-bereich=statistik] .eh-abschnitt-kopf")
-        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=statistik] .eh-abschnitt-inhalt")
+        self.reiter(seite, "Statistik")                              # 8.0.8: eigener Reiter
+        seite.wait_for_selector(".eh-reiter-titel:has-text('Statistik')")
+        seite.wait_for_selector("text=Zeiten je Schritt")
         self.assertEqual(self.fehler, [])
 
     def test_bildschirmfoto_wird_angezeigt(self):
@@ -217,7 +258,11 @@ class ElternAmHandy(unittest.TestCase):
         neu.locator("input[type=text]").fill("Gute-Nacht-Hörbücher")
         neu.locator("input[type=url]").fill("http://server:8080/share/AbCd1234")
         neu.get_by_role("button", name="Anlegen", exact=True).click()
-        seite.wait_for_selector("text=Gute-Nacht-Hörbücher")
+        seite.wait_for_function("() => true")
+        for _ in range(40):                                        # 8.0.46: die Übersicht zeigt Bereiche, nicht jede App
+            if self.hub.app("gute-nacht-hoerbuecher"):
+                break
+            seite.wait_for_timeout(100)
         app = self.hub.app("gute-nacht-hoerbuecher")
         self.assertEqual((app["typ"], app["zeit"], app["start"]), ("hoerbuch", "frei", "http://server:8080/share/AbCd1234"))
         # Plex: tagsüber frei, nachts gesperrt - in der Sperrzeit "Schule" erlauben, "Nacht" bleibt aus
@@ -259,7 +304,7 @@ class ElternAmHandy(unittest.TestCase):
         self.gespeichert(seite)
         kk = self.hub.app("klassenkiste")
         self.assertEqual((kk["zeit"], kk["limit_min"]), ("frei", {"schultag": 30, "frei": 60}))
-        seite.click(".eh-leiste >> text=Apps")
+        self.apps_bereich(seite, "spiele")
         seite.locator(".eh-app-zeile[data-app=spiel-snake] .eh-schalter").click()
         self.gespeichert(seite)
         self.assertIs(self.hub.app("spiel-snake")["aktiv"], False)
@@ -282,7 +327,7 @@ class ElternAmHandy(unittest.TestCase):
     def test_6939_zeit_fuer_alle_eines_bereichs(self):
         """6.9.39: Eine Sammel-Einstellung setzt alle Apps eines Bereichs (eingebaute und eigene); einzeln abweichen geht weiter."""
         seite = self.anmelden()
-        seite.click(".eh-leiste >> text=Apps")
+        self.apps_bereich(seite, "spiele")
         gruppe = seite.locator(".eh-gruppe[data-gruppe=spiele]")
         gruppe.locator(".eh-alle > summary").click()
         gruppe.locator(".eh-alle .eh-segment").get_by_role("button", name="Nur eigenes Limit", exact=True).click()
@@ -296,6 +341,7 @@ class ElternAmHandy(unittest.TestCase):
         self.assertIn("eigenes Limit · höchstens 25/50 min",
                       seite.locator(".eh-gruppe[data-gruppe=spiele] .eh-alle > summary small").inner_text())
         # eigene Apps (Filme: Plex, YouTube) – Gaming-Zeit ohne Limit
+        self.apps_bereich(seite, "filme")
         gruppe = seite.locator(".eh-gruppe[data-gruppe=filme]")
         gruppe.locator(".eh-alle > summary").click()
         gruppe.locator(".eh-alle .eh-segment").get_by_role("button", name="Gaming-Zeit", exact=True).click()
@@ -317,7 +363,8 @@ class ElternAmHandy(unittest.TestCase):
         seite.select_option(".eh-ereignis[data-ereignis=ok] select", "xylophon")
         self.gespeichert(seite)
         self.assertEqual(self.hub.eltern_daten()["einstellungen"]["klaenge"]["ereignisse"]["ok"], "xylophon")
-        seite.click("text=Ordner je Art (8)")
+        self.assertGreater(seite.locator(".eh-klang-ordner").count(), 0, "8.0.60: Ordner für eigene Klänge stehen direkt bei den Klängen")
+        seite.click("text=Eigene Ordner je Zweck (optional)")
         seite.fill(".eh-klang-ordner[data-art=tasten] input", "http://server:8080/share/Tasten123")
         seite.wait_for_selector(".eh-meldung.zeigen", timeout=4000)
         self.assertEqual(self.hub.klaenge_ordner("tasten"), "http://server:8080/share/Tasten123")
@@ -331,10 +378,13 @@ class ElternAmHandy(unittest.TestCase):
         attrappe, link = starte_attrappe()
         self.addCleanup(attrappe.shutdown)
         seite = self.anmelden()
-        seite.click(".eh-leiste >> text=Apps")
-        seite.click(".eh-app-zeile[data-app=archiv-video] .eh-app-name")
+        self.app(seite, "archiv-video")
         seite.wait_for_selector(".eh-detail-kopf h2:has-text('Filme')")
-        seite.fill(".eh-karte:has-text('Film-Archiv') input[type=url]", link)
+        self.assertEqual(seite.locator(".eh-karte:has-text('Film-Archiv') input[type=url]").count(), 0)   # 8.0.9: Ordner zentral
+        seite.click(".eh-karte:has-text('Film-Archiv') >> text=📁 Ordner & Quellen ›")
+        seite.fill(".eh-ordner[data-ordner=archiv-video] input", link)
+        self.gespeichert(seite)
+        seite.click(".eh-ordner[data-ordner=archiv-video] >> text=Einstellungen ›")
         seite.wait_for_selector(".eh-archiv[data-pfad='Bibi Blocksberg']", timeout=6000)
         seite.locator(".eh-archiv[data-pfad='Bibi Blocksberg'] .eh-schalter").click()
         self.gespeichert(seite)
@@ -350,7 +400,7 @@ class ElternAmHandy(unittest.TestCase):
     def test_6952_kachel_reihenfolge(self):
         """6.9.52: ↑↓ in der Apps-Übersicht ordnet die Kacheln eines Bereichs (gilt für die Startseite)."""
         seite = self.anmelden()
-        seite.click(".eh-leiste >> text=Apps")
+        self.apps_bereich(seite, "spiele")
         gruppe = seite.locator(".eh-gruppe[data-gruppe=spiele]")
         zweite = gruppe.locator(".eh-app-zeile").nth(1).get_attribute("data-app")
         gruppe.locator(".eh-app-zeile").nth(1).locator(".eh-pfeile button").first.click()      # ↑

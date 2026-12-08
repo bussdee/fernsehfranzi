@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import MITTWOCH, Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -102,14 +103,14 @@ class RaumUeberHttp(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class RaumImBrowser(unittest.TestCase):
     def test_fernseher_und_handy_spielen_buzzer(self):
         ordner = tempfile.mkdtemp(prefix="ff-raumbr-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(MITTWOCH))
         hub.einstellungen_aendern({"handyspiele": {"aktiv": True}})
-        kiosk = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        kiosk = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         raum = web.baue_server(web.RaumHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 0))
         for s in (kiosk, raum):
             threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -120,7 +121,7 @@ class RaumImBrowser(unittest.TestCase):
             fehler = []
             tv = browser.new_page(viewport={"width": 1600, "height": 900})
             tv.on("pageerror", lambda e: fehler.append("TV: " + str(e)))
-            tv.goto("http://127.0.0.1:8765/")
+            tv.goto(URL + "/")
             tv.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-handys')")
             tv.click(".kachel[data-id=spiel-handys]")
             tv.wait_for_selector(".hs-qr svg")
@@ -161,7 +162,7 @@ class RaumImBrowser(unittest.TestCase):
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(MITTWOCH))
         hub.einstellungen_aendern({"handyspiele": {"aktiv": True}})
-        kiosk = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        kiosk = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         raum = web.baue_server(web.RaumHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 0))
         for s in (kiosk, raum):
             threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -173,7 +174,7 @@ class RaumImBrowser(unittest.TestCase):
             fehler = []
             tv = browser.new_page(viewport={"width": 1600, "height": 900})
             tv.on("pageerror", lambda e: fehler.append("TV: " + str(e)))
-            tv.goto("http://127.0.0.1:8765/")
+            tv.goto(URL + "/")
             tv.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-handys')")
             tv.click(".kachel[data-id=spiel-handys]")
             tv.wait_for_selector(".hs-qr svg")

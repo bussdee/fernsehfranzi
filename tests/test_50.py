@@ -20,22 +20,21 @@ from test_v3_server import MITTWOCH, Uhr, neuer_hub  # noqa: E402
 
 
 class Designs(unittest.TestCase):
-    def test_abends_wird_nur_hell_dunkel(self):
+    def test_nur_themes_alte_farben_werden_huegel(self):          # 8.0.41: schlichte Farben entfernt
+        self.assertEqual(design.KENNUNGEN, design.BILD_DESIGNS)
         d = {"abend_aktiv": True, "abend_ab": "19:00", "morgen_ab": "06:30"}
-        self.assertEqual(design.jetzt_design(d, "hellblau", datetime(2026, 11, 18, 15, 0)), "hellblau")
-        self.assertEqual(design.jetzt_design(d, "hellblau", datetime(2026, 11, 18, 19, 30)), "blau", "dunkle Schwester")
-        self.assertEqual(design.jetzt_design(d, "rosa", datetime(2026, 11, 19, 6, 0)), "lila")
-        self.assertEqual(design.jetzt_design(d, "rot", datetime(2026, 11, 18, 21, 0)), "rot", "dunkle Wahl bleibt")
-        self.assertEqual(design.jetzt_design(d, "hellblau", datetime(2026, 11, 19, 6, 30)), "hellblau")
-        self.assertEqual(design.jetzt_design({"erlaubt": ["mint"]}, "blau", datetime(2026, 11, 18, 12)), "mint",
-                         "nicht (mehr) erlaubt: die erste erlaubte")
+        for alt in ("hellblau", "blau", "rosa", "rot", "sonne", "zuckerwatte", "liebe"):
+            self.assertEqual(design.jetzt_design(d, alt, datetime(2026, 11, 18, 20, 0)), "huegel", alt)
+        self.assertEqual(design.jetzt_design(d, "wald", datetime(2026, 11, 18, 21, 0)), "wald", "Themes bleiben abends")
+        self.assertEqual(design.jetzt_design({"erlaubt": ["cyber"]}, "wald", datetime(2026, 11, 18, 12)), "cyber",
+                         "nicht (mehr) erlaubt: das erste erlaubte")
 
     def test_alte_namen(self):
-        self.assertEqual(design.jetzt_design({}, "sonne", datetime(2026, 11, 18, 12)), "rot")
-        einst = {"startseite": {"thema": "zuckerwatte"}, "design": {"erlaubt": ["weltall", "himmel"], "abend_design": "nacht"}}
+        einst = {"startseite": {"thema": "zuckerwatte"}, "design": {"erlaubt": ["weltall", "himmel", "wald"], "abend_design": "nacht",
+                                                                     "hintergruende": {"rosa": "hg-0123456789ab.jpg"}}}
         self.assertTrue(design.migriere(einst))
-        self.assertEqual(einst, {"startseite": {"thema": "rosa"}, "migration_6946": True,       # 6.9.46: neue Designs einmalig dazu
-                                 "design": {"erlaubt": ["blau", "hellblau", "berge", "liebe", "system", "weltraum"]}})
+        self.assertEqual(einst, {"startseite": {"thema": "huegel"}, "migration_8031": True,
+                                 "design": {"erlaubt": ["huegel", "wald", "ostsee", "rockband", "cyber", "werkstatt"], "hintergruende": {}}})
         self.assertFalse(design.migriere(einst), "nur einmal")
 
     def test_pruefen(self):
@@ -47,28 +46,27 @@ class Designs(unittest.TestCase):
     def test_im_hub_kind_waehlt_nur_erlaubte(self):
         ordner = tempfile.mkdtemp(prefix="ff-50d-")
         self.addCleanup(shutil.rmtree, ordner, True)
-        uhr = Uhr(MITTWOCH)
-        hub = neuer_hub(ordner, uhr)
-        hub.startseite_setzen({"lieblinge": [], "thema": "rosa"})
-        a = hub.startseite_anzeige()
-        self.assertEqual((a["design"]["jetzt"], a["design"]["hell"]), ("rosa", True))
-        hub.einstellungen_aendern({"design": {"erlaubt": ["blau", "hellblau"], "abend_aktiv": True, "abend_ab": "18:00"}})
+        hub = neuer_hub(ordner, Uhr(MITTWOCH))
+        hub.startseite_setzen({"lieblinge": [], "thema": "ostsee"})
+        self.assertEqual(hub.startseite_anzeige()["design"]["jetzt"], "ostsee")
+        hub.einstellungen_aendern({"design": {"erlaubt": ["wald", "cyber"]}})
         with self.assertRaisesRegex(ValueError, "ausgeschaltet"):
-            hub.startseite_setzen({"lieblinge": [], "thema": "mint"})
-        hub.startseite_setzen({"lieblinge": ["spiel-snake"], "thema": "hellblau"})
-        uhr.jetzt = datetime(2026, 11, 18, 18, 5)
+            hub.startseite_setzen({"lieblinge": [], "thema": "huegel"})
+        hub.startseite_setzen({"lieblinge": ["spiel-snake"], "thema": "cyber"})
         a = hub.startseite_anzeige()
-        self.assertEqual((a["design"]["jetzt"], a["design"]["hell"], a["design"]["gewaehlt"]), ("blau", False, "hellblau"))
-        self.assertEqual([x["id"] for x in a["design"]["designs"]], ["blau", "hellblau"])
+        self.assertEqual((a["design"]["jetzt"], a["design"]["hell"]), ("cyber", False))
+        self.assertEqual([x["id"] for x in a["design"]["designs"]], ["wald", "cyber"])
 
     def test_alte_einstellungen_beim_start(self):
         ordner = tempfile.mkdtemp(prefix="ff-50m-")
         self.addCleanup(shutil.rmtree, ordner, True)
         with open(os.path.join(ordner, "einstellungen.json"), "w") as f:
-            json.dump({"startseite": {"lieblinge": [], "thema": "sonne"}, "design": {"abend_design": "nacht", "abend_aktiv": True}}, f)
+            json.dump({"startseite": {"lieblinge": [], "thema": "rosa"}, "design": {"abend_design": "nacht", "abend_aktiv": True,
+                                                                                    "erlaubt": ["blau", "mint", "wald"]}}, f)
         hub = neuer_hub(ordner, Uhr(MITTWOCH))
-        self.assertEqual(hub.einstellungen["startseite"]["thema"], "rot")
+        self.assertEqual(hub.einstellungen["startseite"]["thema"], "huegel")
         self.assertNotIn("abend_design", hub.einstellungen["design"])
+        self.assertNotIn("blau", hub.einstellungen["design"]["erlaubt"])
 
     def test_ansichten(self):
         ordner = tempfile.mkdtemp(prefix="ff-50a-")
@@ -231,7 +229,7 @@ class Schule(unittest.TestCase):
         self.addCleanup(self.stopp.set)
         threading.Thread(target=kiosk_attrappe, args=(self.hub, self.stopp), daemon=True).start()
         self.telegram = []
-        self.hub.telegram.melde_eltern = lambda art, text: self.telegram.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.telegram.append((art, text))
 
     def test_aus_keine_kachel_und_kein_abruf(self):
         self.assertNotIn("spiel-schule", [k["id"] for k in self.hub.kacheln()])

@@ -45,7 +45,7 @@ async function mikroStrom(beiHz) {
 }
 
 function keinMikro(k) {
-  k.inhalt.replaceChildren(el("div", { class: "seite-leer" }, franzi("staunen", "franzi-leer"),
+  k.inhalt.replaceChildren(el("div", { class: "seite-leer" }, franzi("traurig", "franzi-leer"),
     el("div", { text: "Kein Mikrofon gefunden – dafür braucht der Fernseher das USB-Mikrofon." })));
   k.modus({ unter: true, taste: () => false });
 }

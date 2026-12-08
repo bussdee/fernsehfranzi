@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import meintag, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -116,11 +117,12 @@ class ImHub(unittest.TestCase):
     def test_abhaken_speichert_und_meldet(self):
         self.hub.einstellungen_aendern({"meintag": LISTE})
         gemeldet = []
-        self.hub.telegram.melde_eltern = lambda art, text: gemeldet.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: gemeldet.append((art, text))
         self.hub.meintag_abhaken(1, 0)
         h = self.hub.meintag_abhaken(1, 1)
         self.assertEqual(h["routinen"][0]["geschafft"], "06:40")
-        self.assertEqual(gemeldet, [("meintag", "✅ Morgen geschafft (06:40 Uhr) – pünktlich, Bonus-Stern.")])
+        self.assertEqual(len(gemeldet), 1)                   # 8.0.8: mit Zeiten je Schritt (Einzelheiten: test_808)
+        self.assertTrue(gemeldet[0][1].startswith("✅ Morgen geschafft (06:40 Uhr, 0 s) – pünktlich, 2 Sterne."))
         with open(os.path.join(self.ordner, "meintag.json"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["erledigt"], {"1": [0, 1]})
         neu = neuer_hub(self.ordner, self.uhr)            # nach einem Neustart bleibt der Stand
@@ -128,7 +130,7 @@ class ImHub(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class AmFernseher(unittest.TestCase):
     def setUp(self):
         self.ordner = tempfile.mkdtemp(prefix="ff-62w-")
@@ -138,7 +140,7 @@ class AmFernseher(unittest.TestCase):
         liste["routinen"][0]["oeffnen"] = False             # 6.9.58: hier öffnet der Test Mein Tag selbst (Auto-Öffnen: test_6958)
         self.hub.einstellungen_aendern({"meintag": liste})
         self.server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"),
-                                      ("127.0.0.1", 8765))
+                                      ("127.0.0.1", PORT))
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -149,7 +151,7 @@ class AmFernseher(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_selector(".kachel")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-meintag')")
             seite.click("[data-id=spiel-meintag]")
@@ -190,16 +192,18 @@ class AmFernseher(unittest.TestCase):
 
     def test_timer_musik_und_ton_aus(self):
         """6.8.10: eigene Musik beim Timer (Archiv oder Klang-Ordner), ↓ schaltet den Ton am Fernseher aus und an."""
-        liste = dict(LISTE, routinen=[dict(LISTE["routinen"][0], musik="glocke", oeffnen=False)] + LISTE["routinen"][1:])
-        self.hub.einstellungen_aendern({"meintag": liste})
+        # 8.0.32: Musik gibt es nur noch je Timer-Schritt (keine Listen-Musik mehr)
+        r0 = LISTE["routinen"][0]
+        mit = lambda lied: dict(r0, oeffnen=False, schritte=[r0["schritte"][0], dict(r0["schritte"][1], lied=lied)])
+        self.hub.einstellungen_aendern({"meintag": dict(LISTE, routinen=[mit("glocke")] + LISTE["routinen"][1:])})
         with self.assertRaises(ValueError):
-            self.hub.einstellungen_aendern({"meintag": dict(LISTE, routinen=[dict(LISTE["routinen"][0], musik="gibtsnicht")])})
+            self.hub.einstellungen_aendern({"meintag": dict(LISTE, routinen=[mit("gibtsnicht")])})
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
             seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             seite.add_init_script("""window.__musik = []; const P = HTMLMediaElement.prototype.play;
                 HTMLMediaElement.prototype.play = function () { window.__musik.push(this.src); return Promise.resolve(); };""")
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_selector(".kachel")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-meintag')")
             seite.click("[data-id=spiel-meintag]")

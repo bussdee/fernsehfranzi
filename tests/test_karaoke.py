@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import MITTWOCH, Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -119,14 +120,14 @@ class Karaoke(unittest.TestCase):
         self.assertNotIn("spiel-karaoke", [k["id"] for k in self.hub.kacheln()])
 
     @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-    @unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+    @unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
     def test_karaoke_am_fernseher(self):
         threading.Thread(target=kiosk_attrappe, args=(self.hub, self.stopp), daemon=True).start()
-        server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765/api/karaoke/musik?id=s1",
+        with urllib.request.urlopen(urllib.request.Request(URL + "/api/karaoke/musik?id=s1",
                                                            headers={"X-FF-Token": self.hub.token})) as a:
             self.assertEqual(a.read(), MUSIK, "Musik wird durchgereicht")
         with sync_playwright() as pw:
@@ -135,7 +136,7 @@ class Karaoke(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-karaoke')")
             seite.click(".kachel[data-id=spiel-karaoke]")
             seite.wait_for_selector(".ka-eintrag.gewaehlt")

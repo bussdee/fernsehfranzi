@@ -1,6 +1,6 @@
 # FernsehFranzi – Entwickler-Dokumentation
 
-Stand: Version 8.0.0 (November 2026). Diese Datei beschreibt, wie FernsehFranzi aufgebaut ist, nach welchen Grundsätzen
+Stand: Version 8.0.139 (Dezember 2026). Diese Datei beschreibt, wie FernsehFranzi aufgebaut ist, nach welchen Grundsätzen
 es gebaut wurde und wie man es weiterentwickelt, testet und ausliefert. Die Bedienung für Eltern und Kinder steht in den
 Anleitungen (`docs/anleitung/`, als PDF in `web/`), die Änderungen je Version im [CHANGELOG](../CHANGELOG.md).
 
@@ -162,7 +162,7 @@ meldet das dem Server, der beendet RetroPie bzw. lässt `kiosk.py` zurück zur S
 | `fernbedienung/` | Chromium-Erweiterung: Pfeiltasten navigieren auch in Plex und YouTube |
 | `system/` | systemd-Units, sudo-Regel, Chromium-Richtlinie, labwc-Kiosk-Konfiguration, hwdb, NetworkManager, RetroArch, Helfer |
 | `install/` | `install.sh` und `rollback.sh` (laufen als root auf dem Gerät), ES-Tastatur, RetroPie-Probe |
-| `werkzeuge/` | Deploy, Gerätprüfung, RetroPie-Erweiterung, Admin-Konto, PDF- und Emoji-Erzeugung (laufen am PC) |
+| `werkzeuge/` | Deploy, Gerätprüfung, RetroPie-Erweiterung, Admin-Konto, PDF- und Emoji-Erzeugung, paralleler Testlauf, Beispiel-Texturen für „Franzi hüpft“ (`huepfen_beispiele.py`) (laufen am PC) |
 | `config/beispiel/` | Vorlagen für die nicht versionierte Konfiguration (`config/pi.mk`, `config/einstellungen.js`) |
 | `tests/` | Unittests, Oberflächentests (Playwright), Prüfung auf private Daten |
 | `docs/` | Diese Dokumentation, Anleitungen als HTML (Quellen der PDFs) |
@@ -191,11 +191,13 @@ Kiosk-Server auf `127.0.0.1:8765`, bei Bedarf den LAN-Server für die Eltern-Sei
 | `kinderwelten.py` (5.0) | Öffentliche Schnittstelle der Familienfabrik (`familienfabrik.at/api`, nur lesen, 30 min Zwischenspeicher); HTML wird zu schlichten Absätzen, Bilder nur von `familienfabrik.at/bilder/` über `/api/kinderwelten/bild` |
 | `news.py` (5.0, 6.0) | Kinder-News: nur RSS-Adressen, die die Eltern selbst eintragen (höchstens 10, ab Werk keine), reiner Text |
 | `klaenge.py` (5.2) | Klang-Archiv: Rezepte aus Tönen mit Klangfarbe und Hüllkurve, daraus WAV (22 kHz, mono, deterministisch), beim Start im Hintergrund vorgerechnet; `system.gong(klang)` spielt sie mit pw-play, `/api/klang?id=` liefert sie zum Probehören; 6.9.40: Klang-Ordner je Art (`ARTEN`, Klang-ID `eigen@<art>:<pfad>`), Klang je Ereignis (`EREIGNISSE`, im Browser `kern.js` `ereignis()`/`setzeKlaenge()`), Pakete, Hintergrundmusik (`start.js` `musikPruefen()`) |
-| `meintag.py` (6.2) | Mein Tag: Routinen-Listen der Eltern (Prüfung, welche heute gelten, Ferien), Abhaken, Erinnerung zur Uhrzeit (v8: alle `WIEDER_MIN` Minuten bis geschafft, `nicht_geschafft` → Telegram, `laufende_liste` im Status → Startseite öffnet Mein Tag von selbst), Zeit-Scheibe (`rest_s`/`dauer_s`); 6.3: Packliste aus dem Stundenplan (`packliste`), Aufgaben mit Bestätigung und Sternen; 6.4: Level (`LEVEL_STERNE`), Franzi-Sachen (`SACHEN`, gezeichnet in `gemeinsam.js` `franzi()`/`setzeFranzi()`), Tausch gegen Spielzeit, Wochenrückblick; 6.5: Lesepass (`lesen_melden`, die Startseite misst nur den Mikro-Pegel); Tagesstand in `meintag.json` |
+| `meintag.py` (6.2) | Mein Tag: Routinen-Listen der Eltern (Prüfung, welche heute gelten, Ferien), Abhaken, Erinnerung zur Uhrzeit (v8: alle `WIEDER_MIN` Minuten bis geschafft, `nicht_geschafft` → Telegram, `laufende_liste` im Status → Startseite öffnet Mein Tag von selbst), Zeit-Scheibe (`rest_s`/`dauer_s`); 6.3: Packliste aus dem Stundenplan (`packliste`), Aufgaben mit Bestätigung und Sternen; 6.4: Level (`LEVEL_STERNE`), Franzi-Sachen (`SACHEN`, gezeichnet in `gemeinsam.js` `franzi()`/`setzeFranzi()`), Tausch gegen Spielzeit, Wochenrückblick; 6.5: Lesepass (`lesen_melden`, die Startseite misst nur den Mikro-Pegel); 8.0.69: Listen bringen nur bis „fertig um“ Sterne (danach keine Belohnung, zählen auch nicht für Erst-dann/Tagesaufgaben); 8.0.70: Sterne-Protokoll (`sterne_geben(…, grund)`, `sterne_ausgeben`, `sterne_zuruecknehmen`, 60 Tage); Tagesstand in `meintag.json` |
 | `franzi.py` (6.9) | Franzi als Haustier: Werte (`ABBAU_STUNDE`, ~1 Tag bis leer; `fernsehzeit()` für aktive TV-Zeit), Stimmung inkl. genervt/grummelig (`_genug`), Wesenszüge/Typ, Tagebuch, Abenteuerreise mit Postkarten, Räume, frei platzierte Gegenstände (`zimmer[raum] = {item: [x, y, rang]}`, `setzen`/`wegraeumen`, `NUR_IN`), Sterne-Shop (`KATALOG`, Preise, Angebote), Geschenke; v8: `LEVEL_BELOHNUNG` nur Räume (Level 2–7, plus `MIN_TAGE` Sternentage) und goldene Franzi (10, wächst 10/20 – `franzi-wachsen-*`); `SPIEL_DURCH` (Gegenstand startet Spiel), `DING_BONUS` (Gegenstand im Raum verstärkt Pflege); Zustand in `franzi.json`, Sterne bleiben in `meintag.json` |
 | `sprueche.py` (v8) | Was Franzi auf der Startseite sagt: `kandidaten(einst, jetzt, lage)` aus Routine, Lob, geschafft/nicht geschafft, Aufgaben, Wetter, Tageszeit; Arten Witze/Ordnung/Schule und eigene Sätze der Eltern (`franzi.sprueche`); `Hub._franzi_spruch` baut die Lage, `/api/franzi` liefert `spruch` und `lob` |
 | `archiv.py` (6.9.41) | Archiv-Ordner der Eltern für Filme und Musik: Freigaben je Eintrag der obersten Ebene, Belohnungs-Filme (`frei` = kein Limit, `sperre` = auch in Sperrzeiten, `als_belohnung`); Kacheln `archiv-video`/`archiv-musik` (Spielzimmer mit `typ` video/hoerbuch, Player `video.js`/`hoerbuch.js`), Filter in `Hub.hoerbuch_liste`/`hoerbuch_datei`, Belohnung im Takt über `hoerbuch_stand` |
-| `bilder.py` (6.9.42) | Eigene Bilder der Eltern: Format und Größe aus dem Dateikopf (PNG/JPEG/WebP, nur Standardbibliothek), Prüfung der Hintergründe; Ablage `bilder/hintergruende/` in den Gerätedaten, Zuordnung je Farbe in `design.hintergruende`, Startseite setzt `--motiv` |
+| `bilder.py` (6.9.42) | Eigene Bilder der Eltern: Format und Größe aus dem Dateikopf (PNG/JPEG/WebP, nur Standardbibliothek), Prüfung der Hintergründe; Ablage `bilder/hintergruende/` in den Gerätedaten, Zuordnung je Farbe in `design.hintergruende`, Startseite setzt `--motiv`; 6.9.52: Bild-Plätze (`BILDPLAETZE`), 8.0.66: Ausmalbilder (`pruefe_ausmalbild`, `AUSMAL_*`), 8.0.68: Texturen für „Franzi hüpft“ (`HUEPFEN_TEXTUREN` als Bild-Plätze `spiele/huepfen/*`) |
+| `lernstand.py` (8.0.54) | Lern-Fortschritt: Runde = 10 Aufgaben eines Themas, Sterne je Thema (bestes Ergebnis), Runden je Tag (28 Tage), `woche()`/`wochen_text()` für Eltern und Sonntagsbericht, `kennzahlen()` für Tagesaufgaben und Lern-Sticker (8.0.65); Datei `lernstand.json` |
+| `motivation.py` (8.0.65) | Franzis Tagesaufgaben (bis zu drei je Tag aus dem Datum, erledigt der Server selbst aus Lernstand/Mein Tag/Franzi), Serie, Schatztruhe der Woche (Punkte, sonntags Bonuszeit), frühere Erinnerungen, Lern-Sticker (`STICKER`, auch im Album); reine Logik, Kontext und Ereignisse in `Hub._motivation_kontext`/`motivation_takt`; Einstellung `motivation` (ab Werk aus), Datei `motivation.json` |
 | `pin.py` | PBKDF2-SHA256 mit Salz, Vergleich in konstanter Zeit, wachsende Sperre nach Fehlversuchen |
 | `familie.py` | Nachrichten ans TV, Erinnerungen, Schlafenszeit, Sticker, Bass-Tagebuch |
 | `gutschein.py` | Gutschein-Codes (normal: +Minuten, besonders: alles frei), Schutz gegen Raten |
@@ -203,7 +205,7 @@ Kiosk-Server auf `127.0.0.1:8765`, bei Bedarf den LAN-Server für die Eltern-Sei
 | `youtube.py` | YouTube-Kategorien der Eltern, Videos und Playlisten für den eigenen Player |
 | `hoerbuch.py` | Hörbücher aus einem FileBrowser-Freigabelink (nur lesen, Range-Anfragen) |
 | `telegram.py` | Telegram-Bot per Long-Polling: Nachrichten erlaubter Chats ans TV, Antworten des Kindes; 4.3: Kontakte mit Grenzen (Eltern, schreiben, eigene Texte, nur Freizeit), Verlauf für die Eltern; 4.4: Fotos/Sprache/Musik/Videos (getFile, ≤ 20 MB, 7 Tage), Befehle für Eltern, Meldungen an Eltern, Tagesbericht, Bilder senden (sendPhoto, multipart) |
-| `nutzung.py` | Nutzungsstatistik je Tag, App und Stunde (62 Tage) |
+| `nutzung.py` | Nutzungsstatistik je Tag, App und Stunde (62 Tage); 8.0.67: `Hub.statistik()` liefert 62 Tage (Vergleich mit dem Zeitraum davor), Bereich je App (`STAT_BEREICHE`/`_stat_bereich`), Lernen und Sterne je Tag |
 | `sicherung.py` | Sicherung als ZIP erstellen, prüfen, einspielen (ohne PIN und ohne Telegram-Token) |
 | `scraper.py` | Spielbilder aus den freien libretro-thumbnails für EmulationStation (läuft als eigener Dienst) |
 | `whitelist.py` | Domainliste aus dem Katalog, Export für Fritzbox und Pi-hole |
@@ -230,6 +232,49 @@ LAN-Server `LanHandler` liefert nur die Eltern-Routen).
 
 Aktionen gehen nur per `POST`. Kiosk-Aufrufe brauchen den Token `X-FF-Token`, den der Server beim Ausliefern in die
 Startseite schreibt (`__FF_TOKEN__`). Eltern-Aufrufe brauchen eine PIN-Sitzung (`X-FF-Eltern`).
+
+**8.0.82–8.0.84:** mitgelieferte Ausmalbilder ohne Doppelte (`web.ausmal_pruefsumme()`), Schnell-Schalter „erst lernen“/„Pause“ in der
+App-Liste (`eltern-handy.js` `schnellSchalter()`, Klassen `eh-app-chip`), Schatztruhe mit Sternen/Überraschung/eigener Belohnung und
+Serien-Belohnung (`motivation.truhen_inhalt()`/`serie_belohnt()`, `franzi.truhen_geschenk()`, `Hub._truhe_oeffnen()`/`_serie_belohnen()`).
+
+**8.0.81:** Bildausgabe in 1280×720 (`kiosk.py` `bildschirm_einstellen()` über `wlr-randr`, `randr_lesen()`, Wache alle 60 s
+gegen kanshi; Einstellung `chromium.aufloesung` 720p/1080p, Vorgabe 720p).
+
+**8.0.80 (Hotfix Leistung):** `system.retropie_zustand()` liest die cgroups (`/sys/fs/cgroup/system.slice/<unit>`) statt `systemctl`
+(Fallback mit 2 s Merkzeit), `eingabe.emulator_laeuft()` liest `/proc/*/comm` und nur bei laufendem RetroPie, Kopfhörer-Suche alle 15 s,
+Ton-Wache alle 60/180 s; `stimmHz()` rechnet auf halber Abtastrate; Karaoke prüft die Stimme 8×/s und zeichnet ≤ 30 Bilder/s;
+PipeWire-Mindestpuffer (`system/pipewire/*.conf` → `~/.config/pipewire/…`, `install.sh`/`rollback.sh`); Chromium-Barrierefreiheit
+ab Werk aus. Grundsatz daraus: **Abfragen, die oft laufen, starten keine Prozesse.**
+
+**Neu in 8.0.72–8.0.79 (Block 5):** Chromium-Cache begrenzt (`kiosk.py` `CACHE_MAX`, `cache_aufraeumen()` vor dem Start, nur
+`Default/Cache`), stille Log-Routen (`web.py` `STILLE_ROUTEN`/`STILLE_PRAEFIXE`) · Spiele und Player werden erst beim Öffnen geladen
+(`start.js` `SPIEL_INFO`, `lade()`, `oeffneSpiel()` mit Platzhalter und Tastenpuffer, Vorladen der Lieblinge im Leerlauf; Test vergleicht
+die Symbole mit den Modulen) · Leistung messen (Test-Seite „leistung“ → Kiosk-Auftrag, `kiosk.py` `leistung_messen()` mit
+`Performance.getMetrics` und `prozess_ticks()` aus `/proc`, `POST /api/kiosk/leistung`, `leistung.json`, `GET /api/eltern/leistung`),
+Einstellung `chromium.barrierefreiheit_aus` → `--disable-renderer-accessibility` + Auftrag `neu_starten`; die Startseite schreibt Text
+nur bei Änderung (`setzeText`) · PIN: getrennte Sperren `sperre_tv`/`sperre_lan` (`Hub.pin_sperren`, Migration `_pin_migrieren`),
+Hash außerhalb des Locks (`pin.Sperre.eintragen`), Telegram-Meldungsart `pin` ab dem 3. Fehlversuch, `pin_fehler_heute` ·
+Heimnetz-Server antworten nur unter eigenen Namen/IPs (`web.py` `eigene_hostnamen()`, `host_erlaubt()`, sonst 421) ·
+Neuinstallation (`Hub.neu_installiert`) ohne „Neu in 3.4“ · Franzi-Kachel vorne in den Lieblingen (`franziZusatz()`, ohne Ziffer) ·
+Einrichtung am Fernseher (`web/js/einrichtung.js`, Einstellung `einrichtung.fertig`, `Hub.einrichtung_offen()`, Sitzung direkt nach
+der ersten PIN `Hub.sitzung_neu()`) und QR-Code der Eltern-Seite (`GET /api/eltern/qr`).
+
+**Neu in 8.0.52–8.0.71 (Server):** Familienfabrik-Spiele im Kiosk (`kinderwelten_spiel`, `ANKER_ZURUECK`), Labyrinth-Truhen und
+-Tipps (`labyrinth_truhe`/`labyrinth_tipp`), Telegram-Gruppen und Sticker (`gruppen`, `senden_sticker`), Freigaben mit
+Bestätigung (`melde_eltern(…, ausser)`, `frage_beantworten(…, von)`), Nachrichten-Grenze mit Warnung und Franzi-Bild
+(`_grenze_melden`), Fernseher aus dem Standby wecken (`familie.nachricht(…, wecken=True)`), Erst-dann je App (`erst_lernen`),
+Wecker-Test, `franzi_jetzt`, Ausmalbilder (`ausmalbild_*`, `/api/ausmalbilder`, `/api/ausmalbild`, `/api/eltern/ausmalbild*`),
+Malen-Sticker (`malen_sticker`, `/api/malen/sticker`: Franzi-Posen – drei sofort, alle 5 Lernrunden eine mehr –, Gegenstände
+nur, wenn Franzi sie besitzt), Texturen für „Franzi hüpft“ (`/bilder/spiele/huepfen/*`: eigenes Bild → privater Ordner →
+Beispiel, in `Basis.eigenes_bild`), Sterne-Liste (`sterne_liste`, `sterne_zuruecknehmen`, `/api/eltern/sterne*`), `medium`
+in der Basis (Eltern-Seite spielt Telegram-Medien). Siehe CHANGELOG.
+
+**Neu in 8.0.35–8.0.51 (Server):** „Bitte um Zeit“ (`zeitbitte_*` in `kern.py`, Telegram `/keinezeit`), Franzi-Wünsche,
+Geschichte des Tages und Rekorde (`franzi.py`: `wunsch_*`, `GESCHICHTEN`, `geschichte_*`, `ding_info`), `franzi_sichtbar()`
+(`/api/franzi/sichtbar`: aus, Kachel aus oder auf Reise = überall unsichtbar), Test-Seite der Eltern (`TESTS`/`test_starten`,
+Kiosk-Auftrag `anker` nur für `ANKER_TEST` in `kiosk.py`), Browser für Kinder (`spiel-browser`, `browser_oeffnen` – nur Domains
+der Eltern-Liste, sonst Frage an die Eltern), Film-Infos von Hand (`metadaten.film_suchen/film_waehlen`, Kategorie-Ordner →
+Filme einzeln), Logs mit Wechsel (`RotatingFileHandler`). Siehe CHANGELOG.
 
 ## 8 · Weboberfläche
 
@@ -259,6 +304,13 @@ Startseite schreibt (`__FF_TOKEN__`). Eltern-Aufrufe brauchen eine PIN-Sitzung (
   sich bewegt; Emojis auf Leinwänden immer mit der Schrift „FF Emoji“ und deckender Farbe.
 - 6.8.7: Diashow in `start.js` (`schonerPruefen(true)` nur von Hand, `bildFuerSchirm()` verkleinert per `createImageBitmap`,
   zwei Leinwände mit einer Überblendung je 10 s); Fotoalbum mit gemerkten Miniaturen (`miniatur()`) und einmal gebautem Raster.
+- 8.0.52–8.0.71: `spiele/lernen.js` (Quiz in Runden mit Sternen, `lesetexte.js`), `spiele/labyrinth-abenteuer.js` (Burg mit
+  5 Stockwerken, Zufalls-Abenteuer, Löser-Test), `spiele/franzi-mini.js` (Zähne putzen, Schlaflied), `spiele/aufgaben.js`
+  (Franzis Aufgaben, Truhe, Lern-Sticker), `spiele/malen.js` neu (8.0.66: Auswahl frei/Ausmalbild/Galerie, Ebenen Farbe ·
+  Linien · Zeiger, Füllen mit Linien-Maske, Formen, Sticker aus `gemeinsam.js` `franziEbenen()`, Leiste mit `naechstes()` für
+  Pfeil-Navigation im Raster), `sichtbarMachen()` statt `scrollIntoView` (Listen schieben den Bildschirm nicht). Eltern-Seite:
+  Statistik mit Bereichen/Lernen/Sternen/Wochentag × Uhrzeit (`statistikZeichnen`, `ST_BEREICHE`), `karteAusmalbilder`,
+  `karteBildplaetze("Franzi hüpft")` (eigener Bereich unter Aussehen), `karteSterneListe`, `karteMotivation`.
 - `web/js/youtube.js`, `video.js`, `hoerbuch.js`: eigene Player. 6.9.51: `video.js` ist eine Streaming-Seite (Titelbild,
   Reihen, Meine Liste, Staffeln/Folgen, Fortschritt je Titel, nächste Folge automatisch); 6.9.48: `musik.js` für die Kachel
   Musik (Alben, Lieblingslieder, Zufall/Wiederholen, ohne Schlaf-Timer; `musikQuelle`/`musikSpieler` nutzt auch die
@@ -280,6 +332,10 @@ Chromium (`Browser.close`) und startet es danach neu.
 
 **labwc** hat eine eigene Kiosk-Konfiguration (`system/labwc/rc.xml`, `menu.xml`): keine Menüs und genau ein harmloses
 Kürzel. Ohne jedes Kürzel lädt labwc seine Vorgaben, und dann öffnet Strg+Alt+T ein Terminal.
+Seit 8.0.34 setzt `kiosk.py` beim Start eines Kiosk-Programms (App-Art „Programm“) zwischen den Markierungen
+`KIOSK-PROGRAMM` eine Fensterregel für genau dieses Programm (Kennung = Programmname bzw. Flatpak-Kennung; maximiert,
+ohne Titelleiste) und lädt labwc neu (`SIGHUP` an `LABWC_PID`). Endet das Programm, wird die Regel wieder entfernt –
+der Eltern-Desktop bleibt unberührt.
 
 **eingabe.py** läuft als root. Es liest CEC (ein `cec-client`), Controller und Tastatur-Sondertasten und schreibt auf
 eine virtuelle Tastatur (uinput). Die Sondertasten einer Tastatur (Zurück, Home, Menü, Medien) legt
@@ -315,9 +371,10 @@ Code liegt auf dem Gerät in `~/fernsehfranzi/`, Daten in `~/fernsehfranzi-daten
 | `pin.json` | PIN-Hash und Sperre |
 | `familie.json` | Nachrichten, Erinnerungen, Sticker, Bass-Tagebuch |
 | `gutscheine.json`, `hoerbuch.json`, `nutzung.json`, `domains.json` | Gutscheine, Hörbuch-Stände (6.9.48/51: dazu `<app>#favoriten`, `<app>#fortschritt`), Statistik, gesehene Domains |
-| `bilder/hintergruende/`, `bilder/plaetze/` | 6.9.42/6.9.52: eigene Hintergründe und Bilder für Bild-Plätze (haben Vorrang vor `web/bilder/`) |
+| `bilder/hintergruende/`, `bilder/plaetze/`, `bilder/ausmalbilder/` | 6.9.42/6.9.52/8.0.66: eigene Hintergründe, Bilder für Bild-Plätze (haben Vorrang vor `web/bilder/`, auch die Hüpf-Texturen) und Ausmalbilder der Eltern |
 | `geraet.json` (6.1) | Ergebnis des CEC-Tests: lässt sich der Fernseher aus- und einschalten, wann geprüft |
-| `meintag.json` (6.2) | Mein Tag: heute abgehakte Schritte und wann eine Liste geschafft war (neuer Tag = leer) |
+| `meintag.json` (6.2) | Mein Tag: heute abgehakte Schritte und wann eine Liste geschafft war (neuer Tag = leer); Sterne, Level, 8.0.70: `protokoll` (Sterne mit Grund, 60 Tage) |
+| `lernstand.json` (8.0.54), `motivation.json` (8.0.65) | Lern-Sterne je Thema und Runden je Tag; Tagesaufgaben, Serie, Schatztruhe, Lern-Sticker |
 | `zuletzt.json` (6.0) | „Weiter, wo du warst“ auf der Startseite |
 | `scraper.json`, `spiel-start.json`, `whitelist-richtlinie.json` | Übergabedateien an Dienste und Helfer |
 | `telegram-verlauf.json` | 4.3: Nachrichten je Telegram-Kontakt (die letzten 50, 30 Tage) und wartende Nachrichten; nicht in der Sicherung |
@@ -375,6 +432,12 @@ Oberflächentests starten einen echten Chromium (Playwright), auch in Handy-Grö
 Die Handy-Spiele werden mit Fernseher und Handys in echten Browsern durchgespielt (`tests/test_raum_web.py`, Ton-Treffer
 mit dem Test-Mikrofon von Chromium); die Lesbarkeit der QR-Codes prüft OpenCV, falls vorhanden (`tests/test_raum.py`).
 Bildschirmfotos der Tests landen in `.local/bildschirm/`.
+
+Seit 8.0.51 läuft `make test` **parallel** (`werkzeuge/tests_laufen.py`): je Testdatei ein Prozess, mehrere Arbeiter
+gleichzeitig (Vorgabe: halbe Kernzahl, höchstens 6; `FF_ARBEITER=1` wie früher), die längsten Dateien zuerst (Zeiten in
+`.local/test-zeiten.json`). Jeder Arbeiter hat einen eigenen Server-Port (`FF_TESTPORT`, 8801, 8811 …; Tests holen ihn aus
+`tests/testport.py`, ohne Angabe 8765). Der Kiosk-Server prüft die Herkunft gegen seinen eigenen Port – am Gerät immer
+8765. Fehlschläge laufen danach einzeln ohne Last noch einmal; ein wegen „Port belegt“ übersprungener Test zählt als Fehler.
 
 Tests rufen nie Endpunkte mit echter Wirkung auf das System auf (siehe Lehre 13).
 

@@ -9,6 +9,7 @@ import { el, bild } from "../gemeinsam.js";
 import { kopf, ton, konfetti } from "./kern.js";
 import { ctx } from "./bass.js";
 import { stimmSpur, centZu, pegel, stimmHz } from "./stimme.js";
+import { einsatzHoerer } from "./mikro.js";
 
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 const SPIEL_SYMBOL = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎤", rakete: "📣", klatsch: "👏" };
@@ -92,7 +93,7 @@ export default {
     }
 
     function zeichneErgebnis() {
-      hilfe.textContent = "OK oder STOP: zurück zur Auswahl";
+      hilfe.textContent = "OK oder STOP: zurück zur Auswahl · sonst geht es gleich von selbst weiter";
       const e = z.ergebnis;
       setze(ansicht, el("div", { class: "hs-ergebnis" },
         el("h2", { text: `🏆 ${e.spiel}` }), e.text ? el("p", { class: "witz", text: e.text }) : null,
@@ -352,6 +353,8 @@ export default {
       if (offen) tvAktion({ art: "bereit" });
     }
 
+    /* 8.0.121: Klatscher kommen aus dem Audio-Faden (mikro-worklet.js) mit genauer Zeit - am Pi 3 gingen sie beim
+       Abfragen alle 15 ms verloren. Ohne AudioWorklet bleibt der alte Weg (Abfrage-Schleife) als Rückfall. */
     async function klatschenHoeren(t, status) {
       const m = await mikroHolen();
       if (!m) { api.hinweis("Kein Mikrofon gefunden – das Spiel braucht das USB-Mikro am Fernseher.", 6000); return tvAktion({ art: "kein_mikro" }); }
@@ -364,27 +367,38 @@ export default {
       const dauer = t.abstaende.reduce((a, b) => a + b, 0) * t.einheit_ms;
       const stellen = schlagStellen(t);
       const zeiten = [];
-      let mittel = 0.01, zuletzt = 0, start = Date.now(), erster = 0;
-      while (offen && Date.now() - start < 8000) {
-        m.analyse.getFloatTimeDomainData(m.puffer);
-        let spitze = 0;
-        for (const wert of m.puffer) spitze = Math.max(spitze, Math.abs(wert));
-        const jetzt = Date.now();
-        if (ring) ring.style.transform = `scale(${(1 + Math.min(1, spitze) * 0.35).toFixed(2)})`;
-        if (spitze > 0.25 && spitze > mittel * 4 && jetzt - zuletzt > 120) {
-          if (!erster) kopfLaufen(dauer);
-          zeiten.push(jetzt); zuletzt = jetzt; erster = erster || jetzt;
-          const i = zeiten.length - 1, anteil = dauer ? (jetzt - erster) / dauer : 0;
-          const passt = i < stellen.length && Math.abs(anteil - stellen[i]) * dauer <= Math.max(160, t.einheit_ms * 0.35);
-          ichReihe?.append(el("span", { class: "kl-ich" + (passt ? " passt" : ""), style: `left:${links(anteil)}` }));
-          ansicht.querySelector(`.hs-schlag[data-i="${i}"]`)?.classList.add(passt ? "treffer" : "daneben");
-          ton("punkt");
+      let erster = 0;
+      const klatscher = (jetzt) => {
+        if (!erster) { kopfLaufen(dauer); erster = jetzt; }
+        zeiten.push(jetzt);
+        const i = zeiten.length - 1, anteil = dauer ? (jetzt - erster) / dauer : 0;
+        const passt = i < stellen.length && Math.abs(anteil - stellen[i]) * dauer <= Math.max(160, t.einheit_ms * 0.35);
+        ichReihe?.append(el("span", { class: "kl-ich" + (passt ? " passt" : ""), style: `left:${links(anteil)}` }));
+        const schlag = ansicht.querySelector(`.hs-schlag[data-i="${i}"]`);
+        schlag?.classList.add(passt ? "treffer" : "daneben");
+        if (ring) { ring.classList.remove("puls"); ring.getBoundingClientRect(); ring.classList.add("puls"); }
+        ton(passt ? "punkt" : "bewegen");
+      };
+      const zeigePegel = (spitze) => { if (ring) ring.style.transform = `scale(${(1 + Math.min(1, spitze * 2) * 0.35).toFixed(2)})`; };
+      let hoerer = await einsatzHoerer(ctx(), m.quelle, { aufEinsatz: (e) => offen && klatscher(e.t), aufPegel: (p) => zeigePegel(p.spitze) });
+      const uhr = hoerer ? hoerer.zeitJetzt : () => performance.now();
+      const start = uhr();
+      let mittel = 0.01, zuletzt = 0;
+      while (offen && uhr() - start < 8000) {
+        const jetzt = uhr();
+        if (!hoerer) {                                            /* Rückfall: alter Weg ohne Worklet */
+          m.analyse.getFloatTimeDomainData(m.puffer);
+          let spitze = 0;
+          for (const wert of m.puffer) spitze = Math.max(spitze, Math.abs(wert));
+          zeigePegel(spitze);
+          if (spitze > 0.25 && spitze > mittel * 4 && jetzt - zuletzt > 120) { zuletzt = jetzt; klatscher(jetzt); }
+          mittel = mittel * 0.95 + spitze * 0.05;
         }
-        mittel = mittel * 0.95 + spitze * 0.05;
         if (erster && (zeiten.length >= erwartet || jetzt - erster > dauer + 1500)) break;
-        await new Promise((f) => setTimeout(f, 15));
+        await new Promise((f) => setTimeout(f, hoerer ? 50 : 15));
       }
-      ring?.classList.remove("hoert");
+      hoerer?.stopp(); hoerer = null;
+      ring?.classList.remove("hoert", "puls");
       if (ring) ring.style.transform = "";
       /* Vergleich der Abstände: ±35 % gilt als im Takt; der erste Klatscher zählt, wenn es überhaupt einen gab */
       let treffer = zeiten.length ? 1 : 0;
@@ -516,7 +530,7 @@ export default {
     return {
       taste(t) {
         if (!z) return t !== "Escape" && t !== "Backspace";
-        if (!z.spiel && z.ergebnis) { if (["Enter", " ", "Escape", "Backspace"].includes(t)) tvAktion({ art: "lobby" }); return true; }
+        if (!z.spiel && z.ergebnis) { if (["Enter", " ", "Escape", "Backspace"].includes(t)) { z = { ...z, ergebnis: null }; wahl = 0; zeichne(); tvAktion({ art: "lobby" }); } return true; }   /* 8.0.120: sofort zur Auswahl */
         return z.spiel ? spielTaste(t) : lobbyTaste(t);
       },
       anhalten() { /* Bewegungspause: Spielstand läuft auf dem Server weiter */ },

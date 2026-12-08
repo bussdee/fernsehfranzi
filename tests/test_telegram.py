@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import telegram, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -137,9 +138,14 @@ class Telegram(unittest.TestCase):
     def test_absender_mit_symbol_und_verlauf(self):
         self.freundin()
         self.hub.telegram.empfangen({"chat": {"id": 333}, "text": "Kommst du raus?"})
-        m = self.hub.familie.zustand["meldungen"][-1]
-        self.assertEqual((m["quelle"], m["symbol"], m["chat"]), ("Lena", "🦄", 333))
-        self.assertEqual(self.hub.status()["meldungen"][-1]["symbol"], "🦄")
+        self.assertEqual(self.hub.familie.zustand["meldungen"], [], "8.0.18: Freunde öffnen kein Fenster")
+        g = next(x for x in self.hub.telegram.gespraeche_fuer_tv() if x["id"] == 333)
+        self.assertEqual((g["name"], g["symbol"], g["ungelesen"]), ("Lena", "🦄", 1))
+        self.assertEqual(self.hub.status()["freunde_neu"], 1)
+        self.hub.telegram.gelesen_setzen(333)
+        self.assertEqual(self.hub.status()["freunde_neu"], 0)
+        self.assertEqual(self.hub.eltern_daten()["telegram_verlauf"], [], "Mitlesen aus: Eltern sehen den Verlauf nicht")
+        self.freundin(mitlesen=True)
         verlauf = self.hub.eltern_daten()["telegram_verlauf"]
         self.assertEqual(verlauf[0]["name"], "Lena")
         self.assertEqual(verlauf[0]["nachrichten"][-1]["richtung"], "rein")
@@ -151,13 +157,12 @@ class Telegram(unittest.TestCase):
         self.hub.telegram.empfangen({"chat": {"id": 111}, "text": "Schlaf gut"})
         quellen = [m["quelle"] for m in self.hub.familie.zustand["meldungen"]]
         self.assertEqual(quellen, ["Papa"], "Eltern immer, die Freundin wartet")
-        self.assertTrue(self.hub.eltern_daten()["telegram_verlauf"][0]["nachrichten"][-1].get("wartet") or
-                        self.hub.eltern_daten()["telegram_verlauf"][1]["nachrichten"][-1].get("wartet"))
+        self.assertTrue(self.hub.telegram.verlauf["333"][-1].get("wartet"))
         self.hub.telegram.tick()
-        self.assertEqual(len(self.hub.familie.zustand["meldungen"]), 1, "in der Sperrzeit bleibt sie liegen")
+        self.assertEqual(self.hub.telegram.freunde_ungelesen(), 0, "in der Sperrzeit bleibt sie liegen")
         self.hub.uhr.jetzt = datetime(2026, 11, 19, 15, 0)
         self.hub.telegram.tick()
-        self.assertEqual([m["quelle"] for m in self.hub.familie.zustand["meldungen"]], ["Papa", "Lena"])
+        self.assertEqual(self.hub.telegram.freunde_ungelesen(), 1, "8.0.18: danach ungelesen im Gespräch")
 
     def test_kind_schreibt_nur_freigegebenen_kontakten(self):
         self.freundin()
@@ -175,16 +180,16 @@ class Telegram(unittest.TestCase):
         self.assertEqual(self.hub.telegram.senden("Treffen wir uns?", 333), ["Lena"])
         self.hub.telegram._gesendet.clear()
         self.assertEqual(self.hub.telegram.senden("Komme gleich!"), ["Papa"], "ohne Empfänger: nur an die Eltern")
-        raus = [n for v in self.hub.eltern_daten()["telegram_verlauf"] if v["name"] == "Lena" for n in v["nachrichten"]]
+        raus = self.hub.telegram.verlauf["333"]
         self.assertEqual([n["text"] for n in raus if n["richtung"] == "raus"], ["👍 Okay!", "Treffen wir uns?"])
         self.assertTrue(self.hub.telegram.fuer_tv()["kontakte"][1]["eigene_texte"])
 
     @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-    @unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+    @unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
     def test_eigenen_text_am_fernseher_tippen(self):
         self.einschalten()
         server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"),
-                                 os.path.join(self.ordner, "z"), ("127.0.0.1", 8765))
+                                 os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -193,13 +198,15 @@ class Telegram(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
             seite.click(".kachel[data-id=spiel-nachrichten]")
-            seite.wait_for_selector(".nachricht.schreiben.gewaehlt")
-            seite.keyboard.press("Enter")                                   # „Nachricht schreiben“
-            seite.wait_for_selector("text=⌨️ Eigenen Text tippen")
-            seite.keyboard.press("Enter")                                   # erster Eintrag: eigener Text
+            seite.wait_for_selector(".ms-zeile.ms-neu.gewaehlt")
+            self.assertIn("0 / 60", seite.inner_text(".overlay-kopf"), "8.0.18: Zähler sichtbar")
+            seite.keyboard.press("Enter")                                   # „Neue Nachricht“ - nur Papa: gleich das Gespräch
+            seite.wait_for_selector(".ms-knoepfe")
+            seite.keyboard.press("ArrowRight")                              # ⌨️ Tippen
+            seite.keyboard.press("Enter")
             seite.wait_for_selector(".nachricht.tippen")
             seite.keyboard.type("Hallo Papa!x")
             seite.keyboard.press("Backspace")
@@ -208,16 +215,17 @@ class Telegram(unittest.TestCase):
             self.assertEqual(seite.inner_text(".nachricht.tippen .nachricht-text span"), "Hallo Papa!")
             seite.keyboard.press("Enter")
             self.assertTrue(self.warte(lambda: TelegramAttrappe.gesendet and "Hallo Papa!" in TelegramAttrappe.gesendet[-1]["text"]))
-            seite.wait_for_selector(".nachricht.tippen", state="detached")
+            seite.wait_for_selector(".ms-blase.raus")
+            self.assertIn("1 / 60", seite.inner_text(".overlay-kopf"))
             self.assertEqual(fehler, [])
             browser.close()
     @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-    @unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+    @unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
     def test_an_wen_am_fernseher(self):
         """4.3: „Nachricht schreiben“ fragt nach dem Empfänger; an Lena nur vorbereitete Antworten."""
-        self.freundin(darf_schreiben=True)
+        self.freundin(darf_schreiben=True, mitlesen=True)
         server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"),
-                                 os.path.join(self.ordner, "z"), ("127.0.0.1", 8765))
+                                 os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -227,20 +235,18 @@ class Telegram(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
-            seite.wait_for_selector("#meldungen")
-            self.assertIn("🦄 Lena:", seite.inner_text("#meldungen"))
-            seite.click("#meldungen button")
+            seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
+            self.assertEqual(seite.locator("#meldungen").count(), 0, "8.0.18: kein Fenster für Freunde-Nachrichten")
             seite.click(".kachel[data-id=spiel-nachrichten]")
-            seite.wait_for_selector(".nachricht.schreiben.gewaehlt")
-            self.assertIn("🦄 Lena", seite.inner_text(".nachrichten-liste"))
+            seite.wait_for_selector(".ms-zeile.ungelesen")
+            self.assertIn("Lena", seite.inner_text(".ms-zeile.ungelesen"))
+            seite.keyboard.press("ArrowDown")                               # Gespräch mit Lena (ungelesen oben)
             seite.keyboard.press("Enter")
-            seite.wait_for_selector("text=An wen?")
-            seite.keyboard.press("ArrowDown")
-            seite.keyboard.press("Enter")
+            seite.wait_for_selector(".ms-blase.rein")
+            self.assertNotIn("Tippen", seite.inner_text(".ms-knoepfe"))
+            seite.keyboard.press("Enter")                                   # ↩ Antworten
             seite.wait_for_selector("text=An 🦄 Lena")
-            self.assertNotIn("Eigenen Text", seite.inner_text(".nachrichten-liste"))
             seite.keyboard.press("Enter")                                   # „👍 Okay!“
             self.assertTrue(self.warte(lambda: any(g.get("chat_id") == 333 for g in TelegramAttrappe.gesendet)))
             self.assertTrue(self.warte(lambda: any(g.get("chat_id") == 111 and "Lena" in g.get("text", "") for g in TelegramAttrappe.gesendet)),

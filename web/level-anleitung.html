@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level bauen – Franzi hüpft</title>
+<style>
+  :root { --bg: #f4f6fa; --text: #1d2636; --leise: #5b6577; --karte: #fff; --linie: #dfe4ec; --akzent: #2f6db5; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #11151d; --text: #e8edf5; --leise: #9aa6b8; --karte: #1a202b; --linie: #2a3342; --akzent: #7fb0ff; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; } h2 { font-size: 21px; margin: 32px 0 8px; }
+  .leise { color: var(--leise); }
+  .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 14px; padding: 14px 18px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid var(--linie); padding: 6px 8px; text-align: left; vertical-align: top; }
+  code, pre { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+  pre { background: #0f1420; color: #e8edf5; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.35; }
+  td code { background: rgba(127,127,127,.15); padding: 1px 6px; border-radius: 5px; font-size: 16px; }
+  a { color: var(--akzent); }
+  .fk { display: inline-block; width: 18px; height: 18px; border: 1px solid #888; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/eltern.html">‹ Elternbereich</a></p>
+  <h1>🦘 Eigene Level für „Franzi hüpft“</h1>
+  <p class="leise">8.0.104: Ein Level ist eine kleine <b>Farbkarte</b> – ein PNG-Bild, in dem jeder Pixel ein Feld ist.
+     Malt es mit einem einfachen Malprogramm (z. B. Paint, GIMP, Pixelorama, Aseprite) und ladet es auf der Eltern-Seite hoch.
+     Das Spiel zeichnet die Felder dann mit seinen eigenen Bildern.</p>
+
+  <h2>1. Größe</h2>
+  <div class="karte"><ul>
+    <li><b>Genau 12 Pixel hoch</b>, 20 bis 1000 Pixel lang (gut sind 100–200).</li>
+    <li>1 Pixel = 1 Feld. Zum Malen stark hineinzoomen und mit dem 1-Pixel-Stift arbeiten; <b>ohne Kantenglättung</b>.</li>
+    <li>Speichern als <b>PNG</b> (nicht JPEG – JPEG verfälscht die Farben).</li>
+  </ul></div>
+
+  <h2>2. Die Farben</h2>
+  <div class="karte"><table>
+    <tr><th>Farbe</th><th>Wert</th><th>Was es ist</th></tr>
+    <tr><td><span class="fk" style="background:#000000"></span> Schwarz</td><td><code>#000000</code></td><td>Boden (oben mit Gras, darunter Erde)</td></tr>
+    <tr><td><span class="fk" style="background:#8b4513"></span> Braun</td><td><code>#8B4513</code></td><td>Plattform (schwebend, man kann darauf stehen)</td></tr>
+    <tr><td><span class="fk" style="background:#808080"></span> Grau</td><td><code>#808080</code></td><td>Stein / Block</td></tr>
+    <tr><td><span class="fk" style="background:#ff0000"></span> Rot</td><td><code>#FF0000</code></td><td>Stacheln – zurück zum Fähnchen</td></tr>
+    <tr><td><span class="fk" style="background:#0000ff"></span> Blau</td><td><code>#0000FF</code></td><td>Wasser – zurück zum Fähnchen</td></tr>
+    <tr><td><span class="fk" style="background:#ffff00"></span> Gelb</td><td><code>#FFFF00</code></td><td>Stern zum Sammeln</td></tr>
+    <tr><td><span class="fk" style="background:#00ff00"></span> Grün</td><td><code>#00FF00</code></td><td><b>Start</b> – genau ein Pixel, darunter Boden</td></tr>
+    <tr><td><span class="fk" style="background:#ff00ff"></span> Magenta</td><td><code>#FF00FF</code></td><td><b>Ziel</b> – mindestens ein Pixel</td></tr>
+    <tr><td><span class="fk" style="background:#ff8000"></span> Orange</td><td><code>#FF8000</code></td><td>Gegner (Schnecke – von oben draufspringen)</td></tr>
+    <tr><td><span class="fk" style="background:#00ffff"></span> Türkis</td><td><code>#00FFFF</code></td><td>Fähnchen – hier geht es nach einem Fehler weiter</td></tr>
+    <!-- 8.0.106: neue Elemente -->
+    <tr><td><span class="fk" style="background:#80c8ff"></span> Hellblau</td><td><code>#80C8FF</code></td><td>Eis – rutschig, Franzi bremst langsam</td></tr>
+    <tr><td><span class="fk" style="background:#c8c8c8"></span> Hellgrau</td><td><code>#C8C8C8</code></td><td>Steg – dünne Plattform, von unten kann man durchspringen</td></tr>
+    <tr><td><span class="fk" style="background:#008000"></span> Dunkelgrün</td><td><code>#008000</code></td><td>Sprungfeder – schleudert Franzi hoch</td></tr>
+    <tr><td><span class="fk" style="background:#404040"></span> Dunkelgrau</td><td><code>#404040</code></td><td>Bröckelblock – fällt kurz nach dem Betreten, kommt nach 4 Sekunden zurück</td></tr>
+    <tr><td><span class="fk" style="background:#000080"></span> Dunkelblau</td><td><code>#000080</code></td><td>Fahrende Plattform – fährt 3 Felder hin und her und nimmt Franzi mit</td></tr>
+    <tr><td><span class="fk" style="background:#ff69b4"></span> Pink</td><td><code>#FF69B4</code></td><td>Herz – schützt einmal vor Stacheln, Wasser oder Gegnern</td></tr>
+    <tr><td><span class="fk" style="background:#008080"></span> Petrol</td><td><code>#008080</code></td><td>Schlüssel – öffnet eine Tür</td></tr>
+    <tr><td><span class="fk" style="background:#800080"></span> Weinrot</td><td><code>#800080</code></td><td>Tür – fest, bis Franzi mit Schlüssel davorsteht (übereinanderliegende Felder sind eine Tür)</td></tr>
+    <tr><td><span class="fk" style="background:#ffff80"></span> Hellgelb</td><td><code>#FFFF80</code></td><td>Münze – zählt 5 Sterne</td></tr>
+    <tr><td><span class="fk" style="background:#8000ff"></span> Lila</td><td><code>#8000FF</code></td><td>Biene – fliegt auf und ab, von oben besiegbar</td></tr>
+    <tr><td><span class="fk" style="background:#80ff00"></span> Hellgrün</td><td><code>#80FF00</code></td><td>Frosch – hüpft hin und her, von oben besiegbar</td></tr>
+    <tr><td><span class="fk" style="background:#4080ff"></span> Himmelblau</td><td><code>#4080FF</code></td><td>Flügel – danach kann Franzi doppelt springen (in der Luft nochmal OK)</td></tr>
+    <tr><td><span class="fk" style="background:#ffffff"></span> Weiß oder durchsichtig</td><td><code>#FFFFFF</code></td><td>Luft</td></tr>
+  </table>
+  <p class="leise">Ein wenig daneben ist kein Problem – jede Farbe wird der nächstliegenden zugeordnet. Ganz andere Farben meldet die Prüfung.</p></div>
+
+  <h2>3. Regeln, damit es spielbar ist</h2>
+  <div class="karte"><ul>
+    <li>Franzi springt etwa <b>3 Felder hoch</b> und <b>4 Felder weit</b>. Lücken also höchstens 3 breit, Stufen höchstens 3 hoch.</li>
+    <li>Nach Stacheln, Wasser oder schweren Stellen ein Fähnchen (Türkis) setzen – sonst geht es ganz von vorn los.</li>
+    <li>Das Ziel muss erreichbar sein (am besten am rechten Ende, auf Boden).</li>
+    <li>Die oberste Zeile ist Himmel – dort Luft lassen, außer ihr baut eine Höhle.</li>
+  </ul></div>
+
+  <h2>4. Vorlage</h2>
+  <div class="karte">
+    <p><img src="/bilder/huepfen-vorlage.png" alt="Vorlage" style="width:100%;image-rendering:pixelated;border:1px solid var(--linie)"></p>
+    <p><a href="/bilder/huepfen-vorlage.png" download="franzi-huepft-vorlage.png">⬇ Vorlage herunterladen</a> (60 × 12 Pixel) · <a href="/bilder/huepfen-vorlage-alles.png" download="franzi-huepft-alle-elemente.png">⬇ Beispiel mit allen Elementen</a> (80 × 12) –
+       öffnen, verlängern, bemalen, unter neuem Namen speichern.</p>
+  </div>
+
+  <h2>5. Hochladen und prüfen</h2>
+  <div class="karte"><ol>
+    <li>Eltern-Seite → <b>Bilder</b> → <b>Franzi hüpft – eigene Level</b> → Name eintragen und PNG wählen.</li>
+    <li>Die Prüfung meldet sofort Fehler (kein Start, kein Ziel, falsche Höhe, unbekannte Farbe mit Stelle) und Hinweise
+        (z. B. kein Boden unter dem Start, keine Sterne). Nur fehlerfreie Level werden übernommen.</li>
+    <li>Am Fernseher stehen sie in „Franzi hüpft“ mit 🎨 vor dem Namen, in der Reihenfolge des Hochladens.</li>
+  </ol>
+  <p class="leise">Die alte Textform (<code>level.json</code> im privaten Ordner) funktioniert weiterhin.</p></div>
+
+  <h2>6. Eigene Kacheln (Kachel-Baukasten)</h2>
+  <p>Im Elternbereich unter <b>Aussehen → Franzi hüpft: Level &amp; Kacheln</b> kannst du eigene Kacheln anlegen: ein Bild (PNG, quadratisch,
+     z. B. 32 × 32 oder 64 × 64, gern durchsichtig), eine <b>eigene Farbe</b> für die Farbkarte und was die Kachel kann:</p>
+  <ul>
+    <li><b>Hintergrund</b> – nur Bild, Franzi läuft davor</li>
+    <li><b>Boden/Wand, Block, Eis, Weg/Steg</b> (nur von oben begehbar), <b>Schräge</b> nach rechts oben oder unten</li>
+    <li><b>Gefahr</b> (Stacheln, Wasser), <b>Sprungfeder, Bröckelblock, Tür</b></li>
+    <li><b>Gegenstände</b>: Stern, Münze, Herz, Schlüssel, Flügel, Fähnchen, Ziel</li>
+    <li><b>Gegner</b>: läuft hin und her, fliegt auf und ab oder hüpft – nach links schauend zeichnen</li>
+  </ul>
+  <p>Danach malst du die neue Farbe einfach in die Farbkarte. Die Farbe muss sich deutlich von den eingebauten Farben unterscheiden –
+     der Elternbereich zeigt alle eingebauten Farben und meldet, wenn eine zu nah liegt. Schrägen: Unten an die Schräge schließt der Boden an,
+     oben ein Block oder Boden auf der nächsten Höhe.</p>
+
+  <h2>7. Kachel-Sets (eigene Welten)</h2>
+  <p>Unter <b>Eltern → 🦘 Franzi hüpft → Kachel-Sets</b> baust du das Aussehen einer Welt aus deinen eigenen, selbst gezeichneten Bildern.</p>
+  <ul>
+    <li><b>„＋ Neue Welt aus eigenen Bildern“</b> anlegen, dann unter <b>„🧩 Zuordnen“</b> für jede Rolle ein PNG hochladen („⬆ Eigenes Bild“):
+        Boden oben und innen, Kanten, Block, Steg, Schrägen, Stacheln, Wasser, Eis, Bröckelblock, Tür, Feder, Deko (Baum, Stein, Busch, Zaun, Schild)
+        und bis zu drei Hintergrund-Bilder (ganz hinten, Mitte, vorn – sie ziehen langsamer vorbei).</li>
+    <li>Viele Bilder auf einmal: ein ZIP mit allen PNGs hochladen und danach je Rolle das passende Bild antippen.</li>
+    <li>Unten in der Karte wählst du für jedes Level (auch die eingebauten) ein Set. Rollen ohne Bild zeichnet das Spiel selbst.</li>
+    <li>Ohne Set zeichnen <b>Höhle</b> und <b>Wolken</b> ihre eigene Welt (Stein mit Kristallen, weiche Wolken) und nehmen nur Bilder, die du hochgeladen hast.</li>
+  </ul>
+
+  <h2>8. Level-Editor (malen statt Farbkarte)</h2>
+  <ul>
+    <li>Eltern-Seite → 🦘 Franzi hüpft → „＋ Neues Level malen“. Am besten am PC: links die Bausteine, oben die Werkzeuge
+        Stift, Rechteck, Füllen, Radierer und Pipette (Tasten B, R, F, E, I), Rückgängig mit Strg+Z, Speichern mit Strg+S.</li>
+    <li>Die Übersicht oben zeigt das ganze Level – ein Klick springt hin. „+10 ▶“ macht das Level länger.</li>
+    <li>„▶ Testen“ spielt das Level sofort. Halbfertige Level dürfen gespeichert werden; der Fernseher zeigt nur Level ohne Fehler.</li>
+    <li>🧒 Kinder-Modus: große Felder, wenige Bausteine, nur Stift und Radierer – zum gemeinsamen Bauen.</li>
+    <li>In der Liste: Bearbeiten, Kopieren, Reihenfolge (▲▼) und Ausblenden.</li>
+  </ul>
+
+  <h2>9. Extras und Wege zwischen Leveln</h2>
+  <ul>
+    <li><b>🔫 Portalkanone:</b> Aufheben, dann schießt ↓ ein Portal an die nächste Wand – erst blau, dann orange. Wer in ein Portal läuft, kommt aus dem anderen.
+        Feste Portale (🔵 blau ↔ 🟠 orange) kann man auch direkt ins Level setzen.</li>
+    <li><b>🫧 Seifenblase:</b> trägt Franzi ein Stück nach oben (Sprung lässt sie platzen). <b>🧲 Magnet:</b> zieht Sterne in der Nähe an.
+        <b>🍄 Riesenpilz:</b> Franzi wird groß, Gegner und Stacheln können ihr eine Weile nichts tun.</li>
+    <li><b>🕹 Schalter und ▥ Tor:</b> Ein Schalter öffnet alle Tore im Level.</li>
+    <li><b>➡ Ausgang:</b> führt in ein anderes Level (beim Setzen wählst du, wohin). Oben im Editor stellst du außerdem ein, wohin es nach dem Ziel 🏁 weitergeht.</li>
+    <li>Extras, Deko und Schrägen gibt es nur im Editor (sie haben keine Farbe in der Farbkarte).</li>
+  </ul>
+
+  <h2>Grafiken</h2>
+  <div class="karte">
+    <p>Alle mitgelieferten Grafiken von „Franzi hüpft“ sind selbst gezeichnet. Eigene Bilder lädst du im Elternbereich hoch
+       (Texturen, Kachel-Sets, Spielfigur) – sie bleiben auf dem Fernseher.</p>
+  </div>
+</main>
+</body>
+</html>

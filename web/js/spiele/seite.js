@@ -14,7 +14,7 @@ export function reiter(namen, aktiv) {
 
 /** eintraege: [{titel, zeile?, rechts?, symbol?, neu?}] */
 export function liste(eintraege, wahl, { sichtbar = 6, leer = "Hier ist gerade nichts.", markieren = true } = {}) {
-  if (!eintraege.length) return el("div", { class: "seite-leer" }, franzi("staunen", "franzi-leer"), el("div", { text: leer }));
+  if (!eintraege.length) return el("div", { class: "seite-leer" }, franzi("traurig", "franzi-leer"), el("div", { text: leer }));
   const oben = Math.max(0, Math.min(wahl - Math.floor(sichtbar / 2), eintraege.length - sichtbar));
   const teile = eintraege.slice(oben, oben + sichtbar).map((e, i) =>
     el("div", { class: "seite-eintrag" + (markieren && oben + i === wahl ? " gewaehlt" : "") + (e.neu ? " neu" : "") + (e.aus ? " aus" : "") },

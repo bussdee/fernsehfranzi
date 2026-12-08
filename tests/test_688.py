@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -35,14 +36,14 @@ class Pruefen(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class AmFernseher(unittest.TestCase):
     def test_zeile_fuer_zeile(self):
         ordner = tempfile.mkdtemp(prefix="ff-688w-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(datetime(2026, 11, 18, 15, 0)))
         hub.einstellungen_aendern({"inhalte": {"witze": [{"zeilen": EIGEN}]}})
-        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -51,7 +52,7 @@ class AmFernseher(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_selector(".kachel")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-witz')")
             seite.click("[data-id=spiel-witz]")

@@ -15,6 +15,7 @@ import test_hoerbuch  # noqa: E402
 from fernsehfranzi import web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -29,7 +30,7 @@ def testvideo():
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class VideoPlayer(unittest.TestCase):
     def test_filme_abspielen_und_weiterschauen(self):
         """6.9.51: Streaming-Seite - Poster, Film öffnen, abspielen, Stelle merken, „Weiterschauen“, nächste Folge."""
@@ -46,7 +47,7 @@ class VideoPlayer(unittest.TestCase):
         hub = neuer_hub(ordner, Uhr(datetime(2026, 11, 18, 15, 0)))
         hub.katalog_aendern(hub.eltern_daten()["apps"] + [{"id": "filme", "name": "Filme", "typ": "video", "start": link,
             "zeit": "zaehlt", "sperr_erlaubt": [], "eingabe": "tasten", "domains": [], "aktiv": True, "symbol": "film"}])
-        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -55,7 +56,7 @@ class VideoPlayer(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('filme')")
             seite.click(".kachel[data-id=filme]")
             seite.wait_for_selector(".st-reihe .st-karte img")                          # Poster mit Cover

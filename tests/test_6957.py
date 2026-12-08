@@ -11,6 +11,7 @@ REPO = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 
 class Antennen(unittest.TestCase):
@@ -21,13 +22,13 @@ class Antennen(unittest.TestCase):
             self.skipTest("kein Playwright")
         from fernsehfranzi import web
         from test_spiele_wie_am_geraet import port_frei
-        if not port_frei(8765):
-            self.skipTest("Port 8765 belegt")
+        if not port_frei(PORT):
+            self.skipTest("Port %d belegt" % PORT)
         ordner = tempfile.mkdtemp(prefix="ff-6957-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(datetime(2026, 11, 28, 15)))
         hub.einstellungen["franzi"] = {"aktiv": True}
-        srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", 8765))
+        srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
@@ -36,7 +37,7 @@ class Antennen(unittest.TestCase):
             s = b.new_page(viewport={"width": 1280, "height": 720})
             fehler = []
             s.on("pageerror", lambda e: fehler.append(str(e)))
-            s.goto("http://127.0.0.1:8765/")
+            s.goto(URL + "/")
             s.wait_for_selector(".kachel")
             r = s.evaluate("""async () => {
                 const g = await import("/js/gemeinsam.js");

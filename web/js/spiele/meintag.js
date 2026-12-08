@@ -7,7 +7,7 @@
  * Das Kind kann nur abhaken - die Listen legen die Eltern auf der Eltern-Seite an.
  */
 import { el, bild, franzi, setzeFranzi } from "../gemeinsam.js";
-import { kopf, ton, ereignis, konfetti } from "./kern.js";
+import { kopf, ton, ereignis, konfetti, liedSpielen, liedFuerSchritt } from "./kern.js";
 import { reiter, hinweisZeile } from "./seite.js";
 import { pegel } from "./stimme.js";
 
@@ -63,8 +63,11 @@ export default {
                                                gesperrt: !x.frei, sache: x, belohnung: x.belohnung,
                                                chip: !x.frei ? `🔒 ab Level ${x.level}` + (x.tage > (d.sammeltage || 0) ? ` · ${x.tage} Sternentage` : "")
                                                  : x.belohnung ? "✔ bei Franzi" : x.an ? "trägt Franzi" : "OK = anziehen" }));
-        return d.tausch ? [{ text: `1 Stern gegen ${d.tausch.minuten} Minuten Spielzeit`, symbol: "⭐", tausch: true,
-                             chip: d.tausch.rest_min ? `heute noch ${d.tausch.rest_min} min` : "heute genug" }, ...sachen] : sachen;
+        if (!d.tausch) return sachen;
+        const chip = d.tausch.rest_min ? `heute noch ${d.tausch.rest_min} min` : "heute genug";
+        return [{ text: `1 Stern gegen ${d.tausch.minuten} Minuten Spielzeit`, symbol: "⭐", tausch: "spiel", chip },
+                ...(d.tausch.bildschirm ? [{ text: `1 Stern gegen ${d.tausch.minuten} Minuten Bildschirmzeit (Filme, Musik …)`, symbol: "📺",
+                                             tausch: "bildschirm", chip }] : []), ...sachen];   /* 8.0.120 */
       }
       return d.aufgaben.map((a) => ({ text: a.text, symbol: a.symbol, erledigt: a.stand === "ja", wartet: a.stand === "wartet",
                                       chip: AUFGABE_STAND[a.stand] || "⭐".repeat(a.sterne || 1) }));
@@ -84,6 +87,7 @@ export default {
       if (!z.timer) zeige();
     }
 
+    const gestartet = new Set();                       /* 8.0.8: Listen, deren Zeitmessung schon läuft */
     function zeige() {
       const d = z.daten;
       const alle = seiten();
@@ -100,22 +104,24 @@ export default {
         : x.art === "franzi" ? `🌟 Franzi · Level ${d.level}` : x.art === "lesen" ? `📖 Lesen${d.lesen.stempel_heute ? " ✔" : ""}` : "⭐ Aufgaben");
       const r = routine();
       if (!r) return zeigeAndere(alle, namen, liste);
+      /* 8.0.8: ab dem Öffnen misst Mein Tag die Zeit für den ersten Schritt (einmal je Liste und Tag) */
+      if (r.laeuft && !r.geschafft && !gestartet.has(r.nr)) { gestartet.add(r.nr); api.sende("/api/meintag/start", { nr: r.nr }).catch(() => {}); }
       const vergangen = (Date.now() - z.geladen) / 1000;
       const rest = Math.max(0, Math.round(r.rest_s - vergangen));
       let oben;
       if (r.geschafft) oben = el("div", { class: "mt-oben geschafft" }, franzi("verliebt", "mt-franzi"),      /* 6.9.62: Herzaugen */
-        el("div", { class: "mt-oben-text", text: r.puenktlich ? `Super, pünktlich geschafft! (${r.geschafft} Uhr) ⭐⭐ Bonus-Stern!`
-                                                                : `Super, alles geschafft! (${r.geschafft} Uhr) ⭐` }));
+        el("div", { class: "mt-oben-text", text: r.puenktlich ? `Super, pünktlich geschafft! (${r.geschafft} Uhr) ⭐⭐`
+                                                                : `Fertig um ${r.geschafft} Uhr – das war nach ${r.fertig} Uhr, darum gibt es diesmal keine Sterne.` }));
       else if (r.laeuft) oben = el("div", { class: "mt-oben" }, scheibe(rest / Math.max(1, r.dauer_s), "", "klein"),
-        el("div", { class: "mt-oben-text", text: rest > 0 ? `Noch ${minuten(rest)} bis ${r.fertig} Uhr – bis dahin gibt's einen Bonus-Stern!`
+        el("div", { class: "mt-oben-text", text: rest > 0 ? `Noch ${minuten(rest)} bis ${r.fertig} Uhr – bis dahin gibt's ⭐⭐!`
                                                        : `Gleich ${r.fertig} Uhr` }));
       else if (!r.vorbei) oben = el("div", { class: "mt-oben" }, el("div", { class: "mt-oben-text", text: `Ab ${r.zeit} Uhr · fertig um ${r.fertig} Uhr` }));
       else oben = el("div", { class: "mt-oben" }, el("div", { class: "mt-oben-text",
-        text: r.erledigt ? `Fast geschafft – ${r.erledigt} von ${r.anzahl}!` : "Diese Liste kannst du trotzdem noch abhaken." }));
+        text: `Die Zeit ist um (${r.fertig} Uhr). Abhaken geht noch, aber Sterne gibt es nur, wenn du rechtzeitig fertig bist.` }));   /* 8.0.69 */
       punkte.textContent = `${r.erledigt} / ${r.anzahl} ✔`;
       const schritte = el("div", { class: "mt-schritte" }, ...r.schritte.map((s, i) =>
-        el("div", { class: "mt-schritt" + (i === z.wahl ? " gewaehlt" : "") + (s.erledigt ? " erledigt" : "") },
-          el("div", { class: "mt-haken", text: s.erledigt ? "✔" : "" }),
+        el("div", { class: "mt-schritt" + (i === z.wahl ? " gewaehlt" : "") + (s.erledigt ? " erledigt" : "") + (s.gesperrt ? " gesperrt" : "") },
+          el("div", { class: "mt-haken", text: s.erledigt ? "✔" : s.gesperrt ? "🔒" : "" }),
           s.symbol ? el("div", { class: "mt-symbol" }, bild(s.symbol)) : null,
           el("div", { class: "mt-text", text: s.text }),
           s.timer ? el("div", { class: "mt-timer-chip", text: `⏱ ${uhrText(s.timer)}` }) : null)));
@@ -186,7 +192,7 @@ export default {
           return;
         } else if (art === "franzi") {
           if (x.tausch) {
-            z.daten = await api.sende("/api/meintag/tauschen", {});
+            z.daten = await api.sende("/api/meintag/tauschen", { art: x.tausch });
             ton("sieg");
           } else if (x.gesperrt) {
             api.hinweis(`Noch ${z.daten.naechstes_bei - z.daten.verdient} Sterne bis Level ${z.daten.level + 1} – du schaffst das!`);
@@ -215,13 +221,19 @@ export default {
     async function haken(an) {
       const r = routine(), s = r?.schritte[z.wahl];
       if (!s) return;
+      if (an && s.gesperrt) {                                /* 8.0.8: Schritt für Schritt - zum nächsten offenen springen */
+        const naechster = r.schritte.findIndex((x) => !x.erledigt);
+        api.hinweis(`Schritt für Schritt: erst „${r.schritte[naechster]?.text}“!`, 4000); ton("fehler");
+        if (naechster >= 0) { z.wahl = naechster; zeige(); }
+        return;
+      }
       const vorher = r.geschafft;
       try {
         z.daten = await api.sende("/api/meintag/abhaken", { nr: r.nr, schritt: z.wahl, an });
         z.geladen = Date.now();
       } catch (fehler) { api.hinweis(fehler.message, 5000); ton("fehler"); return; }
       const neu = routine();
-      if (an && neu?.geschafft && !vorher) { ereignis("geschafft", "sieg"); konfetti(box); }
+      if (an && neu?.geschafft && !vorher && neu.puenktlich) { ereignis("geschafft", "sieg"); konfetti(box); }   /* 8.0.69: zu spät = kein Jubel */
       else ton(an ? "ok" : "bewegen");
       if (an && neu) {                       /* zum nächsten offenen Schritt */
         const weiter = neu.schritte.findIndex((x, i) => i > z.wahl && !x.erledigt);
@@ -235,7 +247,10 @@ export default {
     const tonAus = () => { try { return localStorage.getItem("ff-meintag-ton") === "aus"; } catch (_) { return false; } };
     const setzeTonAus = (aus) => { try { localStorage.setItem("ff-meintag-ton", aus ? "aus" : "an"); } catch (_) { /* egal */ } };
     function timerStart(s) {
-      const musik = routine()?.musik || "";                 /* "" = Zahnputz-Lied, "stumm" = ohne, sonst ein Klang */
+      /* "stumm" = ohne, "lied:<id>" = eingebautes Lied (8.0.4), sonst ein Klang; ein Schritt darf ein eigenes Lied haben.
+       * 8.0.32: "" (keine Wahl) = jeder Timer der Liste ein eigenes Lied; „ohne Lied“ je Schritt; keine Listen-Musik mehr */
+      const r = routine();
+      const musik = s.lied || "lied:" + liedFuerSchritt(r?.schritte || [s], Math.max(0, (r?.schritte || [s]).indexOf(s)));
       const ende = Date.now() + s.timer * 1000;
       /* einmal aufbauen, danach nur Scheibe und Zahl ändern (Pi 3: nichts jede Sekunde neu zeichnen) */
       const sch = scheibe(1, uhrText(s.timer), "gross");
@@ -246,16 +261,15 @@ export default {
         el("div", { class: "mt-timer-mitte" }, sch, el("div", { class: "mt-franzi-platz" }, franzi("froh", "mt-franzi-gross"),
           /* 6.9.34: beim Zähneputzen hält Franzi eine Zahnbürste (schrubbt nur in der Stufe „hoch“) */
           /zahn|zähne/i.test(s.text) ? el("div", { class: "mt-buerste" }, bild("🪥")) : null)), satz);
-      let takt = 0;
-      let audio = null, lied = 0;
+      let audio = null, lied = null;
       const tonAn = () => {
         if (tonAus() || musik === "stumm") return;
-        if (!musik) { lied = setInterval(() => ton("lied" + ((takt++ % 4) + 1), { laut: 0.18 }), 1100); return; }
+        if (!musik || musik.startsWith("lied:")) { lied = liedSpielen(musik.slice(5)); return; }
         audio = new Audio("/api/klang?id=" + encodeURIComponent(musik));   /* Archiv oder eigener Klang der Eltern */
-        audio.loop = true; audio.volume = 0.7;
+        audio.loop = !musik.startsWith("eigen@timer:"); audio.volume = 0.7;   /* 8.0.119: Routine-Lied einmal, dann läuft der Timer still */
         audio.play().catch(() => { audio = null; });
       };
-      const tonWeg = () => { clearInterval(lied); lied = 0; if (audio) { audio.pause(); audio = null; } };
+      const tonWeg = () => { lied?.(); lied = null; if (audio) { audio.pause(); audio = null; } };
       const tonZeile = el("div", { class: "mt-timer-ton" });
       const zeigeTon = () => { tonZeile.textContent = musik === "stumm" ? "" : tonAus() ? "🔇 Ton aus · ↓ an" : "🔊 Ton an · ↓ aus"; };
       zeigeTon();
@@ -305,7 +319,7 @@ export default {
       if (ac.state === "suspended") ac.resume().catch(() => {});
       inhalt.replaceChildren(el("div", { class: "mt-timer" },
         el("div", { class: "mt-timer-titel" }, bild("📖"), el("span", { text: "Vorlese-Zeit" })),
-        el("div", { class: "mt-timer-mitte" }, sch, franzi("staunen", "mt-franzi-gross")), satz));
+        el("div", { class: "mt-timer-mitte" }, sch, franzi("froh", "mt-franzi-gross")), satz));
       hilfe.textContent = "STOP beenden";
       let gelesen = 0, gesendet = 0, still = 0, zuletzt = performance.now(), gemeldet = false;
       const id = setInterval(() => {

@@ -107,10 +107,10 @@ class Telegram44(unittest.TestCase):
     def test_freundin_ohne_medienrecht_nur_text_und_zu_gross(self):
         self.tg.empfangen({"chat": {"id": 333}, "photo": [{"file_id": "F1", "width": 100, "height": 100, "file_size": 100}],
                            "caption": "Hallo"})
-        m = self.hub.familie.zustand["meldungen"][-1]
-        self.assertEqual((m["text"], m["medium"]), ("Hallo", None))
+        m = self.tg.verlauf["333"][-1]                       # 8.0.18: Freunde stehen im Gespräch, nicht als Meldung
+        self.assertEqual((m["text"], m.get("medium")), ("Hallo", None))
         self.tg.empfangen({"chat": {"id": 333}, "photo": [{"file_id": "F1", "width": 100, "height": 100, "file_size": 100}]})
-        self.assertEqual(len(self.hub.familie.zustand["meldungen"]), 1, "ohne Recht und ohne Text: nichts")
+        self.assertEqual(len(self.tg.verlauf["333"]), 1, "ohne Recht und ohne Text: nichts")
         self.tg.empfangen({"chat": {"id": 111}, "photo": [{"file_id": "GROSS", "width": 100, "height": 100, "file_size": 100}],
                            "caption": "Riesig"})
         self.assertIsNone(self.hub.familie.zustand["meldungen"][-1]["medium"], "zu groß: nur der Text")
@@ -138,9 +138,14 @@ class Telegram44(unittest.TestCase):
         self.assertEqual(len(self.hub.familie.zustand["meldungen"]), 0, "Befehle erscheinen nicht am Fernseher")
 
     def test_meldungen_an_eltern_abschaltbar_und_bericht(self):
+        self.tg.empfangen({"chat": {"id": 333}, "text": "Ohne Mitlesen"})
+        time.sleep(0.3)
+        self.assertFalse(any(g["chat_id"] == 111 for g in Attrappe.gesendet), "8.0.18: Mitlesen ab Werk aus")
+        einst = self.hub.eltern_daten()["einstellungen"]["telegram"]
+        einst["chats"][1]["mitlesen"] = True
+        self.hub.einstellungen_aendern({"telegram": einst})
         self.tg.empfangen({"chat": {"id": 333}, "text": "Kommst du raus?"})
         self.assertTrue(self.warte(lambda: any(g["chat_id"] == 111 and "Lena" in g["text"] for g in Attrappe.gesendet)))
-        self.hub.familie.meldungen_gesehen([self.hub.familie.zustand["meldungen"][-1]["nr"]])
         einst = self.hub.eltern_daten()["einstellungen"]["telegram"]
         einst["chats"][0]["meldungen"] = {"freunde": False}
         self.hub.einstellungen_aendern({"telegram": einst})
@@ -225,7 +230,8 @@ class Telegram44(unittest.TestCase):
         self.tg.tick()
         s = self.hub.status()
         self.assertEqual(s["freunde_spaeter"], 0)
-        self.assertIn("Lena", [m["quelle"] for m in s["meldungen"]])
+        self.assertEqual(s["freunde_neu"], 1, "8.0.18: nach der Sperrzeit ungelesen im Gespräch")
+        self.assertIn("Bist du noch wach?", [n["text"] for g in self.tg.gespraeche_fuer_tv() if g["name"] == "Lena" for n in g["nachrichten"]])
         # Schalter aus: auch in der Sperrzeit mit Ton
         einst = self.hub.eltern_daten()["einstellungen"]["telegram"]
         einst["sperrzeit_still"] = False

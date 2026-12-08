@@ -3,10 +3,14 @@
  * Der Pi 3 dekodiert nur H.264 in Hardware. YouTube liefert sonst VP9/AV1 - das muss die CPU rechnen,
  * das Video ruckelt. Dieses Skript läuft vor YouTube (document_start, in der Seite selbst) und meldet:
  * kein VP9, kein AV1, höchstens 30 Bilder/s und höchstens 720p. YouTube nimmt dann H.264.
+ * 8.0.19: Die Startseite gibt im Einbettungs-Link ff_max mit (Pi 3: 480) - dann höchstens so hoch.
  * (Gleicher Weg wie die bekannte Erweiterung „h264ify“.)
  */
 (function () {
   "use strict";
+  let maxH = 720;
+  try { const m = Number(new URLSearchParams(location.search).get("ff_max")); if (m >= 240 && m <= 1080) maxH = m; } catch (_) { /* bleibt 720 */ }
+  const maxB = Math.round(maxH * 16 / 9);
   const verboten = (typ) => {
     if (!typ) return false;
     const t = String(typ).toLowerCase();
@@ -14,7 +18,7 @@
     const fps = t.match(/framerate=(\d+)/);
     if (fps && Number(fps[1]) > 30) return true;
     const breite = t.match(/width=(\d+)/), hoehe = t.match(/height=(\d+)/);
-    if ((breite && Number(breite[1]) > 1280) || (hoehe && Number(hoehe[1]) > 720)) return true;
+    if ((breite && Number(breite[1]) > maxB) || (hoehe && Number(hoehe[1]) > maxH)) return true;
     return false;
   };
   if (window.MediaSource && MediaSource.isTypeSupported) {
@@ -31,7 +35,7 @@
     const info = navigator.mediaCapabilities.decodingInfo.bind(navigator.mediaCapabilities);
     navigator.mediaCapabilities.decodingInfo = (konfig) => {
       const typ = (konfig && konfig.video && konfig.video.contentType) || "";
-      if (verboten(typ) || (konfig && konfig.video && (konfig.video.framerate > 30 || konfig.video.height > 720))) {
+      if (verboten(typ) || (konfig && konfig.video && (konfig.video.framerate > 30 || konfig.video.height > maxH))) {
         return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
       }
       return info(konfig);

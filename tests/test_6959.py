@@ -16,7 +16,7 @@ class Werte(unittest.TestCase):
         for w in franzi.WERTE:
             z["werte"][w] = 100.0
         z = franzi.altern(z, MITTAG + timedelta(hours=8))         # 12-20 Uhr wach
-        self.assertLess(max(z["werte"].values()), 65)
+        self.assertLess(max(v for k, v in z["werte"].items() if k != "ruhe"), 65)   # 8.0.27: Ruhe kommt von selbst zurück
 
     def test_fernsehzeit_kostet(self):
         z = franzi.neu(MITTAG)

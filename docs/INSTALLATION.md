@@ -108,7 +108,7 @@ Ab dann laufen alle Updates über das Admin-Konto; sein Passwort wird bei jedem 
 ## 6 · Erste Inbetriebnahme am Fernseher
 
 1. Im Fernseher HDMI-CEC einschalten und den richtigen HDMI-Eingang wählen. Die Fernbedienung bedient jetzt den Pi.
-2. **BLAU** drücken und die **Eltern-PIN** festlegen (zweimal eingeben).
+2. **GELB, dann BLAU** drücken (gehen die Farbtasten nicht: **↑ ↓ ↑ ↓ ← → ← →** zügig hintereinander) und die **Eltern-PIN** festlegen (zweimal eingeben).
 3. Im Elternbereich „Eltern-Seite einschalten“ wählen und die angezeigte Adresse am Handy öffnen (gleiches WLAN).
 4. Auf der Eltern-Seite: Zeiten und Sperrzeiten (Regeln), Adressen für Plex, Bücher, Gute Nacht und Video-Ordner
    (Apps), YouTube-Videos, auf Wunsch Telegram und Handy-Spiele (Mehr).
@@ -121,7 +121,7 @@ Alles Weitere erklärt das Handbuch (`web/handbuch.pdf`, auch auf der Eltern-Sei
 - [ ] Nach dem Einschalten erscheint die Startseite (kein Desktop, keine Taskleiste)
 - [ ] Fernbedienung: Pfeile, OK, STOP, EXIT funktionieren
 - [ ] Strg+Alt+T (mit Tastatur) öffnet **kein** Terminal
-- [ ] BLAU öffnet den Elternbereich, die PIN funktioniert
+- [ ] GELB, dann BLAU öffnet den Elternbereich (BLAU allein macht ein Foto), ebenso ↑ ↓ ↑ ↓ ← → ← →; die PIN funktioniert
 - [ ] Ton über ROT/GRÜN, lauter/leiser mit GELB + Pfeilen
 - [ ] Eine Web-App (z. B. Plex) öffnet sich, EXIT führt zurück
 - [ ] Retro-Spiele starten und enden sauber (falls RetroPie installiert)

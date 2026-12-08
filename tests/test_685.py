@@ -15,6 +15,7 @@ from fernsehfranzi import telegram, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_telegram44 import TOKEN  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from testport import PORT, URL  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -31,7 +32,7 @@ class Hilfe(unittest.TestCase):
         self.uhr = Uhr(datetime(2026, 11, 18, 15, 0))
         self.hub = neuer_hub(self.ordner, self.uhr)
         self.gesendet = []
-        self.hub.telegram.melde_eltern = lambda art, text: (self.gesendet.append((art, text)), ["Papa"])[1]
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: (self.gesendet.append((art, text)), ["Papa"])[1]
         self.addCleanup(lambda: self.hub.einstellungen_aendern({"telegram": {"aktiv": False, "token": TOKEN}}))
 
     def ids(self):
@@ -61,12 +62,12 @@ class Hilfe(unittest.TestCase):
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(port_frei(8765), "Port 8765 belegt (läuft make v3-lokal?)")
+@unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class AmFernseher(Hilfe):
     def test_knopf_am_fernseher(self):
         self.hub.einstellungen_aendern({"hilfe": {"aktiv": True},
                                         "telegram": {"aktiv": True, "token": TOKEN, "chats": [{"id": 111, "name": "Papa"}]}})
-        server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", 8765))
+        server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -75,7 +76,7 @@ class AmFernseher(Hilfe):
             seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto("http://127.0.0.1:8765/")
+            seite.goto(URL + "/")
             seite.wait_for_selector(".kachel")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-hilfe')")
             seite.click("[data-id=spiel-hilfe]")

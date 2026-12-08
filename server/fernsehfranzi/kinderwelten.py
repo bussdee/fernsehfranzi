@@ -22,9 +22,14 @@ BILD_PRAEFIX = "https://familienfabrik.at/bilder/"
 ADRESSE = re.compile(r"[a-z0-9][a-z0-9-]{0,159}\Z")
 CACHE_S = 30 * 60
 MAX_BYTES = 2 * 1024 * 1024
-VORGABE = {"aktiv": False, "geschichten": True, "buecher": True, "news": True, "draussen": True, "raetsel": True}
+VORGABE = {"aktiv": False, "geschichten": True, "buecher": True, "news": True, "draussen": True, "raetsel": True, "spiele": True}
 FELDER = set(VORGABE)
-TEILE = ("geschichten", "buecher", "news", "draussen", "raetsel")
+TEILE = ("geschichten", "buecher", "news", "draussen", "raetsel", "spiele")
+# 8.0.52: Spiele der Kinderwelten-App (Abenteuer, Detektivfälle). Die Seiten verbieten das Einbetten (X-Frame-Options
+# SAMEORIGIN) - sie öffnen darum bildschirmfüllend im Kiosk (ohne Adresszeile); STOP führt zurück zu „Geschichten & Rätsel“.
+SPIELE_HOST = "app.familienfabrik.at"
+SPIELE = {"abenteuer": ("🗺️ Abenteuer", "Du entscheidest, wie es weitergeht", "https://app.familienfabrik.at/abenteuer.html"),
+          "detektiv": ("🔎 Detektivfälle", "Spuren suchen, Fälle lösen", "https://app.familienfabrik.at/detektiv.html")}
 
 
 def einstellungen(roh):
@@ -143,6 +148,16 @@ class Kinderwelten:
         if not e["aktiv"]:
             return {"aktiv": False}
         return {"aktiv": True, "teile": [t for t in TEILE if e[t]]}
+
+    def spiele(self):
+        self._pflicht("spiele")
+        return [{"adresse": k, "titel": t, "anriss": u} for k, (t, u, _) in SPIELE.items()]
+
+    def spiel_adresse(self, art):
+        self._pflicht("spiele")
+        if art not in SPIELE:
+            raise ValueError("Dieses Spiel gibt es nicht.")
+        return SPIELE[art][2]
 
     def geschichten(self):
         self._pflicht("geschichten")

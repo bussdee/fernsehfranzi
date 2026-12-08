@@ -1,12 +1,12 @@
 /* FernsehFranzi 3.0 - Elternbereich.
  *
  * Eine Oberfläche, zwei Eingänge:
- *   - am Fernseher (BLAU / Back+Start lang): PIN über Ziffern oder Bildschirm-Tastenfeld,
+ *   - am Fernseher (GELB dann BLAU / ↑↓↑↓←→←→ / Back+Start lang): PIN über Ziffern oder Bildschirm-Tastenfeld,
  *     danach große Knöpfe für das Wichtigste (bedienbar mit Fernbedienung und Controller)
  *   - im Heimnetz (eltern.html, Handy/PC): alle Einstellungen - seit 3.3 in eltern-handy.js
  * Die PIN prüft immer der Server (Hash + wachsende Sperre).
  */
-import { hole, sende, el, setzeElternToken } from "./gemeinsam.js";
+import { hole, sende, el, setzeElternToken, leseElternToken } from "./gemeinsam.js";
 
 /* ============================================================ PIN-Eingabe */
 function pinEingabe(box, titel, fertig, abbrechen) {
@@ -75,9 +75,10 @@ export function oeffneElternbereich(box, api) {
       aktiv = pinEingabe(box, "PIN zur Sicherheit wiederholen", async (pin2, fehler) => {
         if (pin1 !== pin2) { fehler("Die PINs sind verschieden. Bitte nochmal."); return ersteFestlegen(); }
         try {
-          await sende("/api/eltern/pin", { neu: pin1 });
+          const antwort = await sende("/api/eltern/pin", { neu: pin1 });
           api.hinweis("PIN gespeichert. Bitte gut merken!");
-          beginne();
+          if (antwort.token) { setzeElternToken(antwort.token); uebersicht(); }   /* 8.0.79: gleich angemeldet */
+          else beginne();
         } catch (e) { fehler(e.message); }
       }, api.schliessen);
     }, api.schliessen);
@@ -86,6 +87,7 @@ export function oeffneElternbereich(box, api) {
   async function uebersicht() {
     let d;
     try { d = await hole("/api/eltern/daten"); } catch (e) { api.hinweis(e.message); return beginne(); }
+    if (d.einrichtung_offen) return einrichtung(d);                     /* 8.0.79: erster Start -> Einrichtung am TV */
     const h = d.heute;
     box.replaceChildren();
     box.append(el("div", { class: "overlay-kopf" }, el("h2", { text: "Elternbereich" }),
@@ -100,6 +102,7 @@ export function oeffneElternbereich(box, api) {
         el("div", { class: "leise", text: d.einstellungen.eltern_lan?.aktiv ? "Im Handy-Browser öffnen (gleiches WLAN), mit derselben PIN anmelden."
                                                                            : "Unten bei „Einstellungen“ einschalten." })));
     box.append(info);
+    if (d.einstellungen.eltern_lan?.aktiv) qrEinsetzen(info.lastElementChild);     /* 8.0.79: QR-Code statt abtippen */
     const lanAn = Boolean(d.einstellungen.eltern_lan?.aktiv);
     /* 3.2: in beschrifteten Reihen - ← → innerhalb einer Reihe, ↑ ↓ zwischen den Reihen */
     const gruppen = [
@@ -117,6 +120,7 @@ export function oeffneElternbereich(box, api) {
                      ["Fernseher aus", () => sende("/api/eltern/fernseher-aus").then(() => api.hinweis("Fernseher geht aus."))]]],
       ["Einstellungen", [[lanAn ? "Eltern-Seite ausschalten" : "Eltern-Seite einschalten", () => lan(!lanAn, d)],
                          ["PIN ändern", pinAendern],
+                         ["Einrichtung wiederholen", () => einrichtung(d)],
                          ["Linux-Desktop", () => sende("/api/eltern/desktop").then(() => api.hinweis("Desktop öffnet – zurück über das Symbol oder nach 20 min."))]]],
       ["Gerät", [["Neustart", () => geraet("neustart")], ["Ausschalten", () => geraet("aus")], ["Schließen", schliessen]]],
     ];
@@ -149,6 +153,22 @@ export function oeffneElternbereich(box, api) {
         return true;
       },
     };
+  }
+
+  /* 8.0.79: QR-Code der Eltern-Seite (SVG vom Server, nur mit Eltern-Sitzung) */
+  async function qrEinsetzen(karte) {
+    try {
+      const antwort = await fetch("/api/eltern/qr", { headers: { "X-FF-Eltern": leseElternToken() } });
+      if (!antwort.ok) return;
+      const url = URL.createObjectURL(new Blob([await antwort.text()], { type: "image/svg+xml" }));
+      karte.classList.add("mit-qr");
+      karte.append(el("img", { class: "eltern-qr", src: url, alt: "QR-Code der Eltern-Seite" }));
+    } catch (_) { /* dann nur die Adresse */ }
+  }
+
+  async function einrichtung(daten) {
+    const { oeffneEinrichtung } = await import("./einrichtung.js");
+    aktiv = oeffneEinrichtung(box, api, daten, (zurStartseite) => (zurStartseite ? schliessen() : uebersicht()));
   }
 
   async function bonus(art) {

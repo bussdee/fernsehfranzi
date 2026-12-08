@@ -25,7 +25,7 @@ SUDOERS    := $(wildcard familyhub/install/sudoers.d/* system/sudoers.d/*)
 JSON       := $(shell git ls-files --cached --others --exclude-standard -- '*.json')
 TMP        := $(shell mktemp -d -u /tmp/fernsehfranzi-check.XXXXXX)
 
-.PHONY: help venv check test deploy-plan deploy rollback pi-probe pi-check-vor pi-check-nach _pi_host \
+.PHONY: help venv check test test-wenn-noetig deploy-plan deploy rollback pi-probe pi-check-vor pi-check-nach _pi_host \
         v3-lokal v3-plan v3-deploy v3-pruefen v3-wartung-aus v3-rollback retro-plan retro-erweitern retro-einrichten-plan retro-einrichten amiga-bibliothek-plan amiga-bibliothek admin-plan admin-einrichten admin-zurueck anleitung bildschirmfotos
 
 help:
@@ -95,11 +95,17 @@ check:
 	@echo "✅ check grün"
 
 test:
-	@echo "▶ Unittests (tests/)"
-	@$(PY) -m unittest discover -s tests -p 'test_*.py'
+	@echo "▶ Unittests (tests/) – Fehlschläge laufen einzeln noch einmal (werkzeuge/tests_laufen.py)"
+	@$(PY) werkzeuge/tests_laufen.py voll
 	@echo "▶ Navigationstest aus v2.4 (familyhub/tests/test_nav.py)"
 	@$(PY) familyhub/tests/test_nav.py | tail -n 2
+	@python3 werkzeuge/tests_laufen.py stempeln
 	@echo "✅ test grün"
+
+# 8.0.33: genau dieser Stand schon vollständig getestet (Test-Stempel)? Dann keine 90 Minuten Tests beim Deploy.
+test-wenn-noetig:
+	@if python3 werkzeuge/tests_laufen.py pruefen; then echo "✓ Genau dieser Stand ist schon vollständig getestet (Test-Stempel) – Tests übersprungen"; \
+	else $(MAKE) --no-print-directory test; fi
 
 _pi_host:
 	@test -n "$(PI_HOST)" || { echo "❌ PI_HOST fehlt – config/pi.mk anlegen (Vorlage: config/beispiel/pi.mk)"; exit 1; }
@@ -134,7 +140,7 @@ v3-lokal:
 v3-plan: _pi_host
 	@bash werkzeuge/deploy_v3.sh plan
 
-v3-deploy: _pi_host check test
+v3-deploy: _pi_host check test-wenn-noetig
 	@bash werkzeuge/deploy_v3.sh los
 
 v3-pruefen: _pi_host

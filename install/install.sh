@@ -37,6 +37,8 @@ NM_WLAN=/etc/NetworkManager/conf.d/90-fernsehfranzi-wlan.conf
 RA_KERN=/opt/retropie/configs/all/retroarch-core-options.cfg
 LABWC_RC="$HOME_B/.config/labwc/rc.xml"
 LABWC_MENU="$HOME_B/.config/labwc/menu.xml"
+PW_CONF="$HOME_B/.config/pipewire/pipewire.conf.d/50-fernsehfranzi.conf"
+PW_PULSE="$HOME_B/.config/pipewire/pipewire-pulse.conf.d/50-fernsehfranzi.conf"
 
 ohne_nullbytes() {  # Reste eines Stromausfalls (Dateiende voller \0) entfernen
   if [ -f "$1" ] && [ "$(tr -cd '\000' < "$1" | wc -c)" != 0 ]; then
@@ -60,7 +62,7 @@ for datei in /etc/systemd/system/familyhub-server.service /etc/systemd/system/fa
              /usr/local/lib/fernsehfranzi/bt-helfer /etc/systemd/system/fernsehfranzi-scraper.service \
              "$LABWC_SYS" "$LABWC_BEN" "$ES_INPUT" "$ES_SETTINGS" "$RA_CFG" \
              "$RICHTLINIEN/fernsehfranzi.json" "$RICHTLINIEN/fernsehfranzi-whitelist.json" \
-             "$HWDB" "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN"; do
+             "$HWDB" "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE"; do
   if [ -e "$datei" ]; then
     mkdir -p "$SICHERUNG$(dirname "$datei")"
     cp -a "$datei" "$SICHERUNG$datei"
@@ -134,6 +136,11 @@ chown "$BENUTZER:$BENUTZER" "$LABWC_BEN"
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/labwc/rc.xml" "$LABWC_RC"
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/labwc/menu.xml" "$LABWC_MENU"
 echo "   labwc: Kiosk-Tastenkürzel (keine), leere Menüs"
+# 8.0.80: PipeWire mit größeren Mindest-Puffern (Ton stotterte über Bluetooth und bei Karaoke); wirkt nach dem Neustart
+install -d -m 0755 -o "$BENUTZER" -g "$BENUTZER" "$HOME_B/.config/pipewire" "$(dirname "$PW_CONF")" "$(dirname "$PW_PULSE")"
+install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehfranzi.conf" "$PW_CONF"
+install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehfranzi-pulse.conf" "$PW_PULSE"
+echo "   PipeWire: Mindest-Puffer 512 (Pulse 1024)"
 # 4.1: Sondertasten der Bluetooth-Tastatur (Zurück/Home/Suche/Menü) umlegen
 install -d -m 0755 /etc/udev/hwdb.d
 install -m 0644 -o root -g root "$CODE/system/udev/90-fernsehfranzi-tastatur.hwdb" "$HWDB"

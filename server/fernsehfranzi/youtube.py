@@ -74,8 +74,10 @@ def playlist_videos(kennung, oeffne=urllib.request.urlopen):
 
 
 def pruefe(y):
-    if not isinstance(y, dict) or set(y) - {"kategorien"}:
+    if not isinstance(y, dict) or set(y) - {"kategorien", "auf_pi3"}:          # 8.0.19: auf_pi3 = trotzdem zeigen (480p)
         raise ValueError("YouTube: unbekannte Felder.")
+    if not isinstance(y.get("auf_pi3", False), bool):
+        raise ValueError("YouTube: „auf dem Pi 3 zeigen“ an oder aus.")
     kategorien = y.get("kategorien", [])
     if not isinstance(kategorien, list) or len(kategorien) > KATEGORIEN_MAX:
         raise ValueError("Höchstens %d Kategorien." % KATEGORIEN_MAX)

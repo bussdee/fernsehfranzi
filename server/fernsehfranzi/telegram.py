@@ -14,6 +14,12 @@ Neue Kontakte legt die Eltern-Seite streng an (empfangen ja, schreiben aus). Ein
 Kontakt im Verlauf (telegram-verlauf.json, die letzten 50 je Kontakt, höchstens 30 Tage) - die Eltern lesen mit.
 Der Verlauf ist nicht in der Sicherung.
 
+8.0.18: Messenger für Freunde. Zähler „x / y heute“ (gespeichert, Eltern stellen y ein, /mehr 20 gibt mehr), Mitlesen je
+Freund ("mitlesen", ab Werk aus - die Eltern-Seite warnt beim Einschalten), /stumm Name [heute|2h|30m] schaltet das
+Mitlesen eines Freundes zeitweise stumm, /laut Name wieder an. Freunde-Nachrichten öffnen am
+Fernseher kein Fenster mehr, sie stehen als Gespräch im Messenger (ungelesen gezählt). Das Kind kann Sprachnachrichten
+und ein Bild vom Fernseher schicken.
+
 4.4: Fotos, Sprachnachrichten, Musik und kurze Videos kommen ans TV (Recht je Kontakt "medien"; Eltern dürfen immer).
 Gespeichert in <daten>/medien/, nach MEDIEN_TAGE Tagen (und über MEDIEN_MAX_MB) löscht der Pi sie selbst. Was das
 Kind ins Album übernimmt, wandert nach <daten>/album/ und bleibt (zählt zum Speicherplatz des Kindes).
@@ -36,13 +42,16 @@ log = logging.getLogger("fernsehfranzi.telegram")
 BASIS = "https://api.telegram.org"          # Tests setzen hier eine Attrappe ein
 VORGABE = {"aktiv": False, "token": "", "chats": [], "antworten": [
     "👍 Okay!", "Komme gleich!", "Bin fertig!", "Ich hab dich lieb ❤️", "Kannst du kurz kommen?", "Gute Nacht 🌙"],
-    "eigene_texte": True, "bericht_uhr": "19:30", "sperrzeit_still": True}
+    "eigene_texte": True, "bericht_uhr": "19:30", "sperrzeit_still": True,
+    "senden_pro_tag": 60, "gruppen": []}                              # 8.0.18 · 8.0.57: Gruppen (z. B. Oma + Opa)
+GRUPPEN_MAX = 5
 EIGENER_TEXT_MAX = 300
 VERSTECKT = "••••••••"                       # so zeigt die Eltern-Seite einen gesetzten Token
-SENDEN_ABSTAND_S = 10
-SENDEN_PRO_TAG = 40
+SENDEN_ABSTAND_S = 5                         # 8.0.18: für Gespräche mit Freunden kürzer (vorher 10)
+SENDEN_PRO_TAG = 60                          # Vorgabe; die Eltern stellen 10 bis 300 ein (vorher fest 40)
+SPRACHE_MAX = 2 * 1024 * 1024                # Sprachnachricht vom Fernseher (etwa 2 Minuten)
 KONTAKT_FELDER = {"id", "name", "symbol", "eltern", "darf_schreiben", "eigene_texte", "nur_freizeit", "medien", "meldungen",
-                  "klang"}    # 5.2: eigener Klang je Kontakt
+                  "klang", "mitlesen"}    # 5.2: eigener Klang je Kontakt · 8.0.18: Mitlesen
 KONTAKT_ALT = {"symbol": "💬", "eltern": True, "darf_schreiben": True, "eigene_texte": True, "nur_freizeit": False,
                "medien": True}
 KONTAKT_NEU = {"symbol": "💬", "eltern": False, "darf_schreiben": False, "eigene_texte": False, "nur_freizeit": True,
@@ -52,7 +61,8 @@ MELDUNG_ARTEN = {"zeit": "Spielzeit aufgebraucht, Sperrzeit beginnt", "freunde":
                  "bericht": "Tagesbericht am Abend", "schule": "Klassenkiste: Neues und Morgen-Check",
                  "meintag": "Mein Tag: Liste geschafft, Aufgabe erledigt (mit /ja · /nein)",
                  "hilfe": "Hilfe-Knopf am Fernseher (wichtig – besser anlassen)",
-                 "fragen": "Mama/Papa fragen: gesperrte Seite (mit /erlauben · /ablehnen)"}
+                 "fragen": "Mama/Papa fragen: gesperrte Seite (mit /erlauben · /ablehnen)",
+                 "pin": "Falsche Eltern-PIN (wichtig – besser anlassen)"}
 MEDIEN_TAGE = 7
 MEDIEN_MAX_MB = 200
 DATEI_MAX = 20 * 1024 * 1024                 # mehr gibt die Bot-Schnittstelle ohnehin nicht heraus
@@ -90,6 +100,8 @@ def pruefe(t):
         raise ValueError("Telegram: „in Sperrzeiten ohne Ton“ muss ja/nein sein.")
     if not isinstance(t["eigene_texte"], bool):
         raise ValueError("Telegram: eigene Texte muss ja/nein sein.")
+    if not isinstance(t["senden_pro_tag"], int) or isinstance(t["senden_pro_tag"], bool) or not 10 <= t["senden_pro_tag"] <= 300:
+        raise ValueError("Telegram: Nachrichten am Tag 10 bis 300.")
     if t["aktiv"] and not t["token"]:
         raise ValueError("Telegram: Bitte zuerst den Bot-Token eintragen.")
     if not isinstance(t["chats"], list) or len(t["chats"]) > 10:
@@ -105,12 +117,24 @@ def pruefe(t):
         if "meldungen" in c and (not isinstance(c["meldungen"], dict) or set(c["meldungen"]) - set(MELDUNG_ARTEN) or
                                  not all(isinstance(v, bool) for v in c["meldungen"].values())):
             raise ValueError("Telegram: Meldungen bei %s sind ungültig." % c["name"])
+        if not isinstance(c.get("mitlesen", False), bool):
+            raise ValueError("Telegram: Mitlesen bei %s ungültig." % c["name"])
         if not klaenge.gueltig(c.get("klang")):
             raise ValueError("Telegram: unbekannter Klang bei %s." % c["name"])
         if not isinstance(c["symbol"], str) or not c["symbol"].strip() or len(c["symbol"]) > 8:
             raise ValueError("Telegram: Symbol bei %s fehlt oder ist zu lang." % c["name"])
     if len({c["id"] for c in t["chats"]}) != len(t["chats"]):
         raise ValueError("Telegram: Jeder Chat nur einmal.")
+    ids = {c["id"] for c in t["chats"]}
+    if not isinstance(t["gruppen"], list) or len(t["gruppen"]) > GRUPPEN_MAX:
+        raise ValueError("Telegram: höchstens %d Gruppen." % GRUPPEN_MAX)
+    for nr, gr in enumerate(t["gruppen"], 1):                     # 8.0.57
+        if not isinstance(gr, dict) or set(gr) - {"name", "symbol", "mitglieder"} or not str(gr.get("name", "")).strip() \
+                or len(str(gr["name"])) > 30 or not isinstance(gr.get("symbol", "👪"), str) or len(gr.get("symbol", "👪")) > 8:
+            raise ValueError("Telegram: Gruppe %d braucht einen Namen (höchstens 30 Zeichen)." % nr)
+        m = gr.get("mitglieder")
+        if not isinstance(m, list) or len(m) < 2 or len(set(m)) != len(m) or any(x not in ids for x in m):
+            raise ValueError("Telegram: Gruppe „%s“ braucht mindestens zwei Kontakte aus der Liste." % str(gr["name"])[:30])
     if not isinstance(t["antworten"], list) or len(t["antworten"]) > 12 or \
             not all(isinstance(a, str) and a.strip() and len(a) <= 60 for a in t["antworten"]):
         raise ValueError("Telegram: höchstens 12 Antworten, je höchstens 60 Zeichen.")
@@ -130,6 +154,12 @@ class Telegram:
         gespeichert = daten_mod.lies_json(self._verlauf_pfad, {}) or {}
         self.verlauf = gespeichert.get("kontakte", {}) if isinstance(gespeichert, dict) else {}
         self.wartend = gespeichert.get("wartend", []) if isinstance(gespeichert, dict) else []
+        g = gespeichert if isinstance(gespeichert, dict) else {}
+        self.zaehler = g.get("zaehler") if isinstance(g.get("zaehler"), dict) else {}     # 8.0.18: {"datum", "anzahl", "extra"}
+        self.stumm = g.get("stumm") if isinstance(g.get("stumm"), dict) else {}           # {chat_id: ISO-Zeit oder "immer"}
+        self.gelesen_bis = g.get("gelesen") if isinstance(g.get("gelesen"), dict) else {}  # {chat_id: ISO-Zeit} - Kind hat gelesen
+        self.vip_bis = str(g.get("vip_bis") or "")      # VIP-Gutschein: bis dahin Freunde auch in der Sperrzeit
+
         jetzt = hub.uhr()                         # nach einem Neustart am Abend nicht gleich noch einen Bericht
         self._bericht_tag = jetzt.date().isoformat() if jetzt.strftime("%H:%M") >= self.einstellungen()["bericht_uhr"] else None
 
@@ -139,6 +169,10 @@ class Telegram:
     def aktiv(self):
         t = self.einstellungen()
         return bool(t["aktiv"] and t["token"])
+
+    def _ohne_token(self, text):
+        token = self.einstellungen()["token"]
+        return str(text).replace(token, "…") if token else str(text)
 
     # ------------------------------------------------------------ Thread
     def neu_starten(self):
@@ -151,8 +185,7 @@ class Telegram:
             self._lauf.start()
 
     def _aufruf(self, methode, daten, timeout=40):
-        t = self.einstellungen()
-        anfrage = urllib.request.Request("%s/bot%s/%s" % (BASIS, t["token"], methode),
+        anfrage = urllib.request.Request("%s/bot%s/%s" % (BASIS, self.einstellungen()["token"], methode),
                                          data=json.dumps(daten).encode("utf-8"),
                                          headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(anfrage, timeout=timeout) as antwort:
@@ -170,7 +203,7 @@ class Telegram:
                     self.empfangen(u.get("message") or {})
                 pause = 1
             except (OSError, ValueError) as fehler:
-                log.warning("Telegram: %s", str(fehler).replace(self.einstellungen()["token"], "…"))
+                log.warning("Telegram: %s", self._ohne_token(fehler))
                 halt.wait(pause)
                 pause = min(pause * 2, 300)
 
@@ -180,13 +213,13 @@ class Telegram:
 
     def schreibbar(self):
         """Kontakte, denen das Kind schreiben darf. 4.4: Freunde mit „nur außerhalb der Sperrzeiten“ in Sperrzeiten nicht."""
-        sperre = self._sperrzeit_jetzt()
+        sperre = self._sperrzeit_jetzt() and not self.vip_aktiv()       # 8.0.18: VIP-Gutschein
         return [c for c in self.einstellungen()["chats"]
                 if c["eltern"] or (c["darf_schreiben"] and not (c["nur_freizeit"] and sperre))]
 
     def gesperrte_chats(self):
         """4.4: Freunde, deren Nachrichten gerade (Sperrzeit) nicht gelesen werden dürfen - nur gezählt."""
-        if not self._sperrzeit_jetzt():
+        if not self._sperrzeit_jetzt() or self.vip_aktiv():
             return set()
         return {c["id"] for c in self.einstellungen()["chats"] if not c["eltern"] and c["nur_freizeit"]}
 
@@ -195,7 +228,140 @@ class Telegram:
         return bool(zeitkonto.aktive_sperrzeiten(jetzt, self.hub.konto.regeln)) and not self.hub.konto.sonder_aktiv(jetzt)
 
     def _speichern(self):
-        daten_mod.schreibe_json(self._verlauf_pfad, {"kontakte": self.verlauf, "wartend": self.wartend})
+        daten_mod.schreibe_json(self._verlauf_pfad, {"kontakte": self.verlauf, "wartend": self.wartend, "zaehler": self.zaehler,
+                                                     "stumm": self.stumm, "gelesen": self.gelesen_bis, "vip_bis": self.vip_bis})
+
+    def vip_aktiv(self):
+        return bool(self.vip_bis) and self.hub.uhr().isoformat(timespec="seconds") < self.vip_bis
+
+    def vip_setzen(self, minuten):
+        with self._sperre:
+            ab = max(self.hub.uhr().isoformat(timespec="seconds"), self.vip_bis or "")
+            from datetime import datetime as _dt
+            self.vip_bis = (_dt.fromisoformat(ab) + timedelta(minutes=int(minuten))).isoformat(timespec="seconds")
+            self._speichern()
+        return self.vip_bis
+
+    # ------------------------------------------------------------ 8.0.18: Zähler, Mitlesen, stumm, gelesen
+    def zaehler_heute(self):
+        heute = self.hub.uhr().date().isoformat()
+        if self.zaehler.get("datum") != heute:
+            self.zaehler = {"datum": heute, "anzahl": 0, "extra": 0}
+        grenze = self.einstellungen()["senden_pro_tag"] + int(self.zaehler.get("extra") or 0)
+        return int(self.zaehler.get("anzahl") or 0), grenze
+
+    def mehr_nachrichten(self, n):
+        with self._sperre:
+            self.zaehler_heute()
+            self.zaehler["extra"] = int(self.zaehler.get("extra") or 0) + max(1, min(200, int(n)))
+            self.zaehler["gemeldet"] = []                                 # 8.0.62: neue Grenze - wieder warnen/melden
+            self._speichern()
+        return self.zaehler_heute()
+
+    def ist_stumm(self, chat_id, jetzt=None):
+        bis = self.stumm.get(str(chat_id))
+        if not bis:
+            return False
+        if bis == "immer":
+            return True
+        jetzt = jetzt or self.hub.uhr()
+        if jetzt.isoformat(timespec="seconds") >= bis:
+            with self._sperre:
+                self.stumm.pop(str(chat_id), None)
+                self._speichern()
+            return False
+        return True
+
+    def mitlesen(self, c):
+        """Bekommen die Eltern Kopien der Nachrichten mit diesem Freund? Eltern-Kontakte: nein (ist ja ihr eigener Chat)."""
+        return bool(c and not c["eltern"] and c.get("mitlesen", False) and not self.ist_stumm(c["id"]))
+
+    def stumm_setzen(self, c, dauer):
+        """dauer: "heute", "morgen", "immer", "2h", "30m" - bis wann das Mitlesen für diesen Freund still ist."""
+        jetzt = self.hub.uhr()
+        d = (dauer or "heute").strip().lower()
+        if d == "immer":
+            bis = "immer"
+        elif d == "heute":
+            bis = (jetzt.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)).isoformat(timespec="seconds")
+        elif d == "morgen":
+            bis = (jetzt.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=2)).isoformat(timespec="seconds")
+        else:
+            m = re.fullmatch(r"(\d{1,3})\s*(h|std|m|min)", d)
+            if not m:
+                raise ValueError("So geht's: /stumm Name heute · /stumm Name 2h · /stumm Name 30m · /stumm Name immer")
+            zahl = int(m.group(1))
+            bis = (jetzt + (timedelta(hours=zahl) if m.group(2) in ("h", "std") else timedelta(minutes=zahl))).isoformat(timespec="seconds")
+        with self._sperre:
+            self.stumm[str(c["id"])] = bis
+            self._speichern()
+        return bis
+
+    def freund_nach_name(self, name):
+        name = (name or "").strip().casefold()
+        freunde = [c for c in self.einstellungen()["chats"] if not c["eltern"]]
+        treffer = [c for c in freunde if c["name"].casefold() == name] or [c for c in freunde if c["name"].casefold().startswith(name)]
+        if not name or len(treffer) != 1:
+            raise ValueError("Welcher Freund? " + (", ".join(c["name"] for c in freunde) or "Es sind keine Freunde eingetragen."))
+        return treffer[0]
+
+    def ungelesen(self, chat_id):
+        bis = self.gelesen_bis.get(str(chat_id), "")
+        return sum(1 for e in self.verlauf.get(str(chat_id), []) if e.get("richtung") == "rein" and not e.get("wartet") and e.get("zeit", "") > bis)
+
+    def gelesen_setzen(self, chat_id):
+        gr = self.gruppe(chat_id)                                     # 8.0.57: Gruppe = alle Mitglieder gelesen
+        with self._sperre:
+            for c in (gr["mitglieder"] if gr else [chat_id]):
+                self.gelesen_bis[str(c)] = self.hub.uhr().isoformat(timespec="seconds")
+            self._speichern()
+
+    def freunde_ungelesen(self):
+        """Ungelesene Nachrichten von Freunden (für „🔔 neu“ auf der Startseite) - ohne die, die in der Sperrzeit warten."""
+        gesperrt = self.gesperrte_chats()
+        return sum(self.ungelesen(c["id"]) for c in self.einstellungen()["chats"] if not c["eltern"] and c["id"] not in gesperrt)
+
+    def gespraeche_fuer_tv(self):
+        """8.0.18: Gespräche je Kontakt für den Messenger am Fernseher (neueste oben)."""
+        t = self.einstellungen()
+        schreibbar = {c["id"] for c in self.schreibbar()}
+        gesperrt = self.gesperrte_chats()
+        aus = []
+        for c in t["chats"]:
+            nachrichten = [e for e in self.verlauf.get(str(c["id"]), []) if not e.get("wartet")]
+            if c["id"] in gesperrt:
+                nachrichten = [e for e in nachrichten if e.get("richtung") == "raus"]
+            if not nachrichten and c["id"] not in schreibbar:
+                continue
+            aus.append({"id": c["id"], "name": c["name"], "symbol": c["symbol"], "eltern": c["eltern"],
+                        "darf_schreiben": c["id"] in schreibbar, "gesperrt": c["id"] in gesperrt,
+                        "eigene_texte": bool(t["eigene_texte"] and (c["eltern"] or c["eigene_texte"])),
+                        "ungelesen": 0 if c["id"] in gesperrt else self.ungelesen(c["id"]),
+                        "nachrichten": nachrichten[-30:], "zuletzt": nachrichten[-1]["zeit"] if nachrichten else ""})
+        namen = {c["id"]: c for c in t["chats"]}
+        for nr, gr in enumerate(t.get("gruppen") or [], 1):          # 8.0.57: Gruppen - Nachrichten der Mitglieder zusammen
+            mit = [m for m in gr["mitglieder"] if m in namen]
+            gesehen, alle = set(), []
+            for m in mit:
+                for e in self.verlauf.get(str(m), []):
+                    if e.get("wartet") or (m in gesperrt and e.get("richtung") != "raus"):
+                        continue
+                    if e.get("richtung") == "raus":
+                        key = (e["zeit"][:16], e["text"])
+                        if key in gesehen:
+                            continue
+                        gesehen.add(key)
+                    alle.append(dict(e, von="%s %s" % (namen[m]["symbol"], namen[m]["name"])) if e.get("richtung") == "rein" else e)
+            alle.sort(key=lambda e: e["zeit"])
+            aus.append({"id": -nr, "name": gr["name"], "symbol": gr.get("symbol") or "👪", "gruppe": True, "eltern": False,
+                        "darf_schreiben": any(m in schreibbar for m in mit), "gesperrt": False,
+                        "eigene_texte": bool(t["eigene_texte"] and all(namen[m]["eltern"] or namen[m]["eigene_texte"] for m in mit)),
+                        "ungelesen": sum(0 if m in gesperrt else self.ungelesen(m) for m in mit), "nachrichten": alle[-30:],
+                        "zuletzt": alle[-1]["zeit"] if alle else ""})
+        aus.sort(key=lambda g: (-g["ungelesen"], g["zuletzt"]), reverse=False)
+        aus.sort(key=lambda g: g["zuletzt"], reverse=True)
+        aus.sort(key=lambda g: g["ungelesen"] == 0)
+        return aus
 
     def _merke(self, chat_id, richtung, text, wartet=False, medium=None):
         grenze = (self.hub.uhr() - timedelta(days=VERLAUF_TAGE)).isoformat(timespec="seconds")
@@ -211,34 +377,43 @@ class Telegram:
             self._speichern()
 
     def verlauf_fuer_eltern(self):
+        """8.0.18: Nur Verläufe, die die Eltern mitlesen (Freund mit „mitlesen“, Eltern-Chats sowieso)."""
         namen = {str(c["id"]): c for c in self.einstellungen()["chats"]}
-        return [{"id": int(k), "name": namen[k]["name"], "symbol": namen[k]["symbol"], "nachrichten": list(v)}
-                for k, v in self.verlauf.items() if k in namen and v]
+        return [{"id": int(k), "name": namen[k]["name"], "symbol": namen[k]["symbol"], "nachrichten": list(v),
+                 "stumm_bis": self.stumm.get(k)}
+                for k, v in self.verlauf.items() if k in namen and v and (namen[k]["eltern"] or namen[k].get("mitlesen", False))]
 
     def fuer_tv(self):
         t = self.einstellungen()
+        anzahl, grenze = self.zaehler_heute()
         return {"aktiv": self.aktiv(), "antworten": t["antworten"], "eigene_texte": t["eigene_texte"],
+                "gesendet": anzahl, "grenze": grenze, "sprache": True, "bild": True,           # 8.0.18
+                "vip_bis": self.vip_bis[11:16] if self.vip_aktiv() else "",
                 "kontakte": [{"id": c["id"], "name": c["name"], "symbol": c["symbol"],
                               "eigene_texte": bool(t["eigene_texte"] and (c["eltern"] or c["eigene_texte"]))}
                              for c in self.schreibbar()]}
 
     def _zeigen(self, c, text, medium=None):
+        if not c["eltern"]:                    # 8.0.18: Freunde - kein Fenster, nur kurzer Hinweis; das Gespräch steht im Messenger
+            self.hub.familie._zeigen("%s %s: %s" % (c["symbol"], c["name"], text[:80]), c.get("klang"))
+            return
         self.hub.familie.nachricht(text, quelle=c["name"], bleibt=True, chat=c["id"], symbol=c["symbol"], medium=medium,
-                                   klang=c.get("klang"))
+                                   klang=c.get("klang"), wecken=True)                        # 8.0.63: Eltern wecken den Fernseher
 
     # ------------------------------------------------------------ 4.4: Meldungen und Befehle für die Eltern
-    def melde_eltern(self, art, text):
-        """Kurze Meldung an alle Eltern-Kontakte, die diese Art nicht abgeschaltet haben (im Hintergrund)."""
+    def melde_eltern(self, art, text, ausser=None):
+        """Kurze Meldung an alle Eltern-Kontakte, die diese Art nicht abgeschaltet haben (im Hintergrund).
+        ausser = Chat, der es schon weiß (z. B. hat er gerade selbst geantwortet)."""
         if not self.aktiv():
             return []
-        ziele = [c for c in self.einstellungen()["chats"] if c["eltern"] and (c.get("meldungen") or {}).get(art, True)]
+        ziele = [c for c in self.einstellungen()["chats"] if c["eltern"] and c["id"] != ausser and (c.get("meldungen") or {}).get(art, True)]
 
         def senden():
             for c in ziele:
                 try:
                     self._aufruf("sendMessage", {"chat_id": c["id"], "text": "📺 " + text}, timeout=15)
                 except (OSError, ValueError) as fehler:
-                    log.warning("Telegram-Meldung: %s", str(fehler).replace(self.einstellungen()["token"], "…"))
+                    log.warning("Telegram-Meldung: %s", self._ohne_token(fehler))
         if ziele:
             threading.Thread(target=senden, daemon=True, name="telegram-meldung").start()
         return [c["name"] for c in ziele]
@@ -256,11 +431,12 @@ class Telegram:
         try:
             self._aufruf(methode, daten, timeout=15)
         except (OSError, ValueError) as fehler:
-            log.warning("Telegram: %s", str(fehler).replace(self.einstellungen()["token"], "…"))
+            log.warning("Telegram: %s", self._ohne_token(fehler))
 
-    HILFE = ("Befehle für Eltern:\n/status – Restzeit und was gerade läuft\n/zeit 15 · /zeit 30 · /zeit frei\n"
+    HILFE = ("Befehle für Eltern:\n/status – Restzeit und was gerade läuft\n/zeit 15 · /zeit 30 · /zeit frei\n/keinezeit – Bitte um Zeit ablehnen\n"
              "/sperren [Text] · /freigeben\n/auszeit 15 – Auszeit mit Countdown (Minuten)\n/gutenacht – Gute Nacht starten\n/aus – Fernseher aus\n"
-             "/foto – Bild vom Fernseher\n/bericht – Tagesbericht jetzt\n/ja 3 · /nein 3 – Aufgabe aus „Mein Tag“ bestätigen\n/erlauben 2 · /ablehnen 2 – gesperrte Seite freigeben")
+             "/foto – Bild vom Fernseher\n/bericht – Tagesbericht jetzt\n/ja 3 · /nein 3 – Aufgabe aus „Mein Tag“ bestätigen\n/erlauben 2 · /ablehnen 2 – gesperrte Seite freigeben\n"
+             "/mehr 20 – heute 20 Nachrichten mehr\n/freunde – Freunde und Mitlesen\n/stumm Lena heute · /stumm Lena 2h – Mitlesen still\n/laut Lena – Mitlesen wieder an")
 
     def antwort(self, c, text):
         self._aufruf_sicher("sendMessage", {"chat_id": c["id"], "text": text})
@@ -280,7 +456,13 @@ class Telegram:
                 if not art:
                     return self.antwort(c, "So geht's: /zeit 15, /zeit 30 oder /zeit frei")
                 h.bonus(art)
-                return self.antwort(c, "✅ Erledigt. " + self.status_text(kurz=True))
+                gebeten = h.zeitbitte_beantworten("frei" if art == "ohne_limit" else int(art))     # 8.0.35
+                return self.antwort(c, ("✅ Erledigt – die Bitte ist beantwortet. " if gebeten else "✅ Erledigt. ")
+                                    + self.status_text(kurz=True))
+            if name == "/keinezeit":                      # 8.0.35: Bitte um Zeit ablehnen
+                if not h.zeitbitte_beantworten(None):
+                    return self.antwort(c, "Gerade ist keine Bitte um Zeit offen.")
+                return self.antwort(c, "👍 Abgelehnt – am Fernseher steht: heute keine Extra-Zeit.")
             if name == "/sperren":
                 h.sperren(rest or "Der Fernseher macht jetzt Pause.")
                 return self.antwort(c, "🔒 Der Fernseher ist gesperrt.")
@@ -317,10 +499,35 @@ class Telegram:
                     nr = int(rest)
                 except ValueError:
                     return self.antwort(c, "So geht's: /erlauben 2 oder /ablehnen 2 (die Nummer steht in der Frage)")
-                f = h.frage_beantworten(nr, name == "/erlauben")
+                f = h.frage_beantworten(nr, name == "/erlauben", von=c)
                 return self.antwort(c, ("✅ %s ist jetzt erlaubt." if name == "/erlauben" else "🚫 %s bleibt gesperrt.") % f["host"])
             if name == "/bericht":
                 return self.antwort(c, self.bericht_text())
+            if name == "/mehr":                            # 8.0.18
+                try:
+                    anzahl, grenze = self.mehr_nachrichten(int(rest or "20"))
+                except ValueError:
+                    return self.antwort(c, "So geht's: /mehr 20")
+                return self.antwort(c, "✉️ Heute %d von %d Nachrichten verschickt." % (anzahl, grenze))
+            if name == "/freunde":
+                zeilen = ["%s %s – %s" % (f["symbol"], f["name"], "mitlesen (bis %s)" % self.stumm[str(f["id"])][:16].replace("T", " ") + " still"
+                          if f.get("mitlesen") and self.ist_stumm(f["id"]) else "mitlesen" if f.get("mitlesen") else "nicht mitlesen")
+                          for f in self.einstellungen()["chats"] if not f["eltern"]]
+                anzahl, grenze = self.zaehler_heute()
+                return self.antwort(c, "\n".join(zeilen or ["Keine Freunde eingetragen."]) + "\n✉️ Heute %d / %d Nachrichten" % (anzahl, grenze))
+            if name in ("/stumm", "/laut"):
+                teile_ = rest.split()
+                if not teile_:
+                    return self.antwort(c, "So geht's: /stumm Lena heute (oder 2h, 30m, immer) · /laut Lena")
+                dauer = teile_[-1] if name == "/stumm" and len(teile_) > 1 and re.fullmatch(r"heute|morgen|immer|\d{1,3}\s*(h|std|m|min)", teile_[-1].lower()) else None
+                f = self.freund_nach_name(" ".join(teile_[:-1] if dauer else teile_))
+                if name == "/laut":
+                    with self._sperre:
+                        self.stumm.pop(str(f["id"]), None)
+                        self._speichern()
+                    return self.antwort(c, "🔔 %s: Mitlesen wieder an%s." % (f["name"], "" if f.get("mitlesen") else " (im Elternbereich ist Mitlesen aus)"))
+                bis = self.stumm_setzen(f, dauer or "heute")
+                return self.antwort(c, "🔕 %s: Mitlesen still %s." % (f["name"], "bis auf Weiteres" if bis == "immer" else "bis " + bis[:16].replace("T", " ")))
             return self.antwort(c, "Diesen Befehl kenne ich nicht.\n\n" + self.HILFE)
         except ValueError as fehler:
             return self.antwort(c, "⚠️ " + str(fehler))
@@ -353,6 +560,8 @@ class Telegram:
             zeilen.append("📺 Am meisten: " + ", ".join("%s %d min" % (namen.get(a, a), m) for m, a in summen[:5] if m))
         else:
             zeilen.append("📺 Heute lief nichts.")
+        if jetzt.weekday() == 6:                                # 8.0.54: sonntags mit Lern-Wochenbericht
+            zeilen.append(self.hub.lernstand.wochen_text(jetzt))
         return "\n".join(zeilen)
 
     def sende_bild(self, chat_id, roh, dateiname, text=""):
@@ -372,7 +581,7 @@ class Telegram:
                 if not json.loads(a.read().decode()).get("ok"):
                     raise OSError("Telegram hat das Bild abgelehnt.")
         except (OSError, ValueError) as fehler:
-            log.warning("Telegram-Bild: %s", str(fehler).replace(self.einstellungen()["token"], "…"))
+            log.warning("Telegram-Bild: %s", self._ohne_token(fehler))
             return False
         return True
 
@@ -398,6 +607,15 @@ class Telegram:
         return pfad if os.path.isfile(pfad) else None
 
     @staticmethod
+    def dauer_von(nachricht):
+        """8.0.57: Länge einer Sprach-/Musik-/Videonachricht in Sekunden (0, wenn unbekannt)."""
+        for feld in ("voice", "audio", "video", "video_note"):
+            d = nachricht.get(feld)
+            if isinstance(d, dict) and isinstance(d.get("duration"), (int, float)) and not isinstance(d.get("duration"), bool):
+                return max(0, min(3600, int(d["duration"])))
+        return 0
+
+    @staticmethod
     def medium_von(nachricht):
         """(art, file_id, endung, größe) aus einer Telegram-Nachricht oder None."""
         if nachricht.get("photo"):
@@ -414,6 +632,15 @@ class Telegram:
                     endung = "m4a"
                 return art, d["file_id"], endung, d.get("file_size") or 0
         return None
+
+    def _ablegen(self, roh, endung):
+        """8.0.93: eine eigene Aufnahme/ein Foto vom Fernseher in die Medien legen (gleiches Schema wie Downloads)."""
+        os.makedirs(self.medien_ordner, exist_ok=True)
+        name = "m%010d-%s.%s" % (int(time.time()), secrets.token_hex(3), endung)
+        with open(os.path.join(self.medien_ordner, name), "wb") as f:
+            f.write(roh)
+        self.aufraeumen()
+        return name
 
     def _herunterladen(self, file_id, endung):
         info = self._aufruf("getFile", {"file_id": file_id}, timeout=20) or {}
@@ -459,6 +686,9 @@ class Telegram:
             return
         with self._sperre:
             jetzt, self.wartend = self.wartend, []
+            for liste in self.verlauf.values():            # 8.0.18: jetzt im Gespräch sichtbar (und ungelesen)
+                for e in liste:
+                    e.pop("wartet", None)
             self._speichern()
         for w in jetzt:
             c = self.kontakt_von(w.get("chat"))
@@ -469,6 +699,7 @@ class Telegram:
         chat = nachricht.get("chat") or {}
         text = str(nachricht.get("text") or nachricht.get("caption") or "").strip()
         medium = self.medium_von(nachricht)
+        self._dauer = self.dauer_von(nachricht)                    # 8.0.57
         if text.startswith("/"):
             c = self.kontakt_von(chat.get("id"))
             if c and c["eltern"]:
@@ -493,13 +724,15 @@ class Telegram:
                 try:
                     datei = self._herunterladen(file_id, endung)
                 except (OSError, ValueError) as fehler:
-                    log.warning("Telegram: Medium nicht geladen (%s).", str(fehler).replace(self.einstellungen()["token"], "…"))
+                    log.warning("Telegram: Medium nicht geladen (%s).", self._ohne_token(fehler))
                     medium = None
             text = text or ("%s von %s" % (MEDIEN_TEXT[art], c["name"]) if medium else "")
             if not text:
                 return
-        medium = {"art": medium[0], "datei": datei} if medium and datei else None
-        if c["nur_freizeit"] and not c["eltern"] and self._sperrzeit_jetzt():
+        medium = ({"art": medium[0], "datei": datei, **({"dauer": self._dauer} if getattr(self, "_dauer", 0) and medium[0] != "foto" else {})}
+                  if medium and datei else None)                                  # 8.0.57: Länge (Sekunden) für die Anzeige
+        self._dauer = 0
+        if c["nur_freizeit"] and not c["eltern"] and self._sperrzeit_jetzt() and not self.vip_aktiv():
             self._merke(c["id"], "rein", text, wartet=True, medium=medium)
             with self._sperre:
                 self.wartend = (self.wartend + [{"chat": c["id"], "text": text[:140], "medium": medium}])[-20:]
@@ -508,7 +741,7 @@ class Telegram:
             return
         self._merke(c["id"], "rein", text, medium=medium)
         self._zeigen(c, text, medium)
-        if not c["eltern"]:
+        if self.mitlesen(c):
             self.melde_eltern("freunde", "%s %s hat geschrieben: %s" % (c["symbol"], c["name"], text[:120]))
 
     # ------------------------------------------------------------ Senden (Antwort des Kindes)
@@ -522,9 +755,7 @@ class Telegram:
             if not ziele:
                 raise ValueError("Bitte zuerst aussuchen, an wen die Nachricht geht.")
         else:
-            ziele = [c for c in self.schreibbar() if c["id"] == chat]
-            if not ziele:
-                raise ValueError("Diesem Kontakt kannst du nicht schreiben.")
+            ziele = self._ziele(chat)
         text = str(text or "").strip()
         if text not in t["antworten"]:
             if not t["eigene_texte"] or not all(c["eltern"] or c["eigene_texte"] for c in ziele):
@@ -535,18 +766,176 @@ class Telegram:
                 raise ValueError("Die Nachricht ist leer.")
             if len(text) > EIGENER_TEXT_MAX:
                 raise ValueError("Höchstens %d Zeichen." % EIGENER_TEXT_MAX)
-        jetzt = time.monotonic()
-        self._gesendet = [x for x in self._gesendet if jetzt - x < 86400]
-        if self._gesendet and jetzt - self._gesendet[-1] < SENDEN_ABSTAND_S:
-            raise ValueError("Einen Moment – gleich kannst du wieder schreiben.")
-        if len(self._gesendet) >= SENDEN_PRO_TAG:
-            raise ValueError("Für heute sind genug Nachrichten verschickt.")
+        self._darf_senden()
         name = self.hub.einstellungen.get("name") or "FernsehFranzi"
         for c in ziele:
             self._aufruf("sendMessage", {"chat_id": c["id"], "text": "%s: %s" % (name, text)}, timeout=15)
             self._merke(c["id"], "raus", text)
-            if not c["eltern"]:
+            if self.mitlesen(c):
                 self.melde_eltern("freunde", "%s an %s %s: %s" % (name, c["symbol"], c["name"], text[:120]))
-        self._gesendet.append(jetzt)
+        self._gezaehlt(ziele)
         log.info("Telegram: Antwort an %d Chat(s).", len(ziele))
         return [c["name"] for c in ziele]
+
+    # ------------------------------------------------------------ 8.0.18: Zähler, Sprachnachricht, Bild vom Fernseher
+    def _darf_senden(self):
+        jetzt = time.monotonic()
+        if self._gesendet and jetzt - self._gesendet[-1] < SENDEN_ABSTAND_S:
+            raise ValueError("Einen Moment – gleich kannst du wieder schreiben.")
+        anzahl, grenze = self.zaehler_heute()
+        if anzahl >= grenze:
+            raise ValueError("Heute sind schon %d von %d Nachrichten verschickt – morgen geht es weiter (oder frag Mama/Papa)." % (anzahl, grenze))
+
+    def _gezaehlt(self, ziele=()):
+        self._gesendet = (self._gesendet + [time.monotonic()])[-5:]
+        if hasattr(self.hub, "franzi_erlebnis"):
+            self.hub.franzi_erlebnis("nachricht")                     # 8.0.27: Franzi freut sich mit
+        with self._sperre:
+            self.zaehler_heute()
+            self.zaehler["anzahl"] = int(self.zaehler.get("anzahl") or 0) + 1
+            self._speichern()
+        self._grenze_melden(ziele)
+
+    WARNEN_AB = 0.8                                                    # 8.0.62: ab 80 % der Tagesgrenze Bescheid geben
+
+    def _grenze_melden(self, ziele):
+        """8.0.62: Nachrichten-Grenze - einmal am Tag warnen (ab 80 %), bei 100 % Franzi-Bild an das Kind und an die Freunde,
+        mit denen es gerade schreibt: „Morgen können wir wieder schreiben“."""
+        anzahl, grenze = self.zaehler_heute()
+        if not grenze:
+            return
+        rest = grenze - anzahl
+        with self._sperre:
+            gemeldet = self.zaehler.setdefault("gemeldet", [])
+        if rest <= 0 and "voll" not in gemeldet:
+            gemeldet.append("voll")
+            self.hub.familie.nachricht("Für heute sind alle Nachrichten verschickt. Morgen können wir wieder schreiben! 💛", quelle="Franzi",
+                                       bleibt=True, symbol="📺")
+            bild = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "bilder", "franzi", "versteck.png")
+            name = self.hub.einstellungen.get("name") or "FernsehFranzi"
+            for c in ziele:
+                if c.get("eltern"):
+                    continue
+                try:
+                    with open(bild, "rb") as f:
+                        roh = f.read()
+                    self._hochladen("sendPhoto", "photo", c["id"], roh, "franzi.png", "image/png",
+                                    "📺 Franzi: %s hat für heute alle Nachrichten verschickt. Morgen könnt ihr wieder schreiben! 👋" % name)
+                except (OSError, ValueError) as fehler:
+                    log.warning("Telegram-Grenze: %s", self._ohne_token(fehler))
+        elif rest > 0 and anzahl >= grenze * self.WARNEN_AB and "warnung" not in gemeldet:
+            gemeldet.append("warnung")
+            self.hub.melde("Noch %d %s heute – danach geht es morgen weiter." % (rest, "Nachricht" if rest == 1 else "Nachrichten"))
+        with self._sperre:
+            self._speichern()
+
+    def gruppe(self, chat):
+        """8.0.57: Gruppe zu einer negativen Nummer (-1 = erste Gruppe) oder None."""
+        g = self.einstellungen().get("gruppen") or []
+        return g[-chat - 1] if isinstance(chat, int) and chat < 0 and -chat <= len(g) else None
+
+    def _ziele(self, chat):
+        """Ein Kontakt oder alle Mitglieder einer Gruppe, denen das Kind schreiben darf."""
+        gr = self.gruppe(chat)
+        erlaubt = self.schreibbar()
+        ziele = [c for c in erlaubt if c["id"] in gr["mitglieder"]] if gr else [c for c in erlaubt if c["id"] == chat]
+        if not ziele:
+            raise ValueError("Diesem Kontakt kannst du nicht schreiben." if not gr else "In dieser Gruppe darfst du gerade niemandem schreiben.")
+        return ziele
+
+    # 8.0.57: Sticker - eines der 3D-Bilder (web/icons) als Bild an einen Kontakt oder eine Gruppe
+    def senden_sticker(self, chat, code):
+        if not re.fullmatch(r"[0-9a-f]{2,6}(-[0-9a-f]{2,6})?", str(code or "")):
+            raise ValueError("Unbekannter Sticker.")
+        pfad = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "icons", code + ".png")
+        if not os.path.isfile(pfad):
+            raise ValueError("Unbekannter Sticker.")
+        ziele = self._ziele(chat)
+        if not all(c["eltern"] or c["medien"] for c in ziele):
+            raise ValueError("Sticker gehen nur an Kontakte, die Bilder bekommen dürfen.")
+        self._darf_senden()
+        with open(pfad, "rb") as f:
+            roh = f.read()
+        name = self.hub.einstellungen.get("name") or "FernsehFranzi"
+        for c in ziele:
+            try:
+                self._hochladen("sendPhoto", "photo", c["id"], roh, "sticker.png", "image/png", "😀 " + name)
+            except (OSError, ValueError) as fehler:
+                log.warning("Telegram-Sticker: %s", self._ohne_token(fehler))
+                raise ValueError("Der Sticker ging gerade nicht raus.") from None
+            self._merke(c["id"], "raus", "😀 Sticker", medium={"art": "sticker", "code": code})
+            if self.mitlesen(c):
+                self.melde_eltern("freunde", "%s an %s %s: 😀 Sticker" % (name, c["symbol"], c["name"]))
+        self._gezaehlt(ziele)
+        return [c["name"] for c in ziele]
+
+    def _ziel(self, chat):
+        if not self.aktiv():
+            raise ValueError("Telegram ist nicht eingerichtet.")
+        c = next((x for x in self.schreibbar() if x["id"] == chat), None)
+        if c is None:
+            raise ValueError("Diesem Kontakt kannst du nicht schreiben.")
+        if not (c["eltern"] or c["medien"]):
+            raise ValueError("An %s gehen nur Texte." % c["name"])
+        return c
+
+    def _hochladen(self, methode, feld, chat_id, roh, dateiname, typ, text=""):
+        grenze = "----FF" + secrets.token_hex(12)
+        teile = [("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (grenze, n, w)).encode()
+                 for n, w in (("chat_id", str(chat_id)), ("caption", text[:900]))]
+        teile.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\nContent-Type: %s\r\n\r\n"
+                      % (grenze, feld, dateiname, typ)).encode() + roh + b"\r\n")
+        teile.append(("--%s--\r\n" % grenze).encode())
+        anfrage = urllib.request.Request("%s/bot%s/%s" % (BASIS, self.einstellungen()["token"], methode), data=b"".join(teile),
+                                         headers={"Content-Type": "multipart/form-data; boundary=" + grenze})
+        with urllib.request.urlopen(anfrage, timeout=60) as a:
+            if not json.loads(a.read().decode()).get("ok"):
+                raise OSError("Telegram hat die Datei abgelehnt.")
+
+    def senden_sprache(self, chat, roh):
+        """Sprachnachricht vom Fernseher (Aufnahme des Browsers, WebM/Opus). Mit ffmpeg ohne Umrechnen in OGG umgepackt
+        (= echte Sprachnachricht), sonst als Audiodatei."""
+        c = self._ziel(chat)
+        if not roh or len(roh) > SPRACHE_MAX:
+            raise ValueError("Die Aufnahme ist leer oder zu lang.")
+        self._darf_senden()
+        name = self.hub.einstellungen.get("name") or "FernsehFranzi"
+        ogg = self.hub.system.als_ogg(roh) if hasattr(self.hub.system, "als_ogg") else None
+        try:
+            if ogg:
+                self._hochladen("sendVoice", "voice", c["id"], ogg, "sprache.ogg", "audio/ogg", "🎙️ " + name)
+            else:
+                self._hochladen("sendDocument", "document", c["id"], roh, "sprachnachricht.webm", "audio/webm", "🎙️ " + name)
+        except (OSError, ValueError) as fehler:
+            log.warning("Telegram-Sprache: %s", self._ohne_token(fehler))
+            raise ValueError("Die Sprachnachricht ging gerade nicht raus.") from None
+        datei = None
+        if ogg:                                       # 8.0.93: die Eltern können die Sprachnachricht des Kindes nachhören
+            try:
+                datei = self._ablegen(ogg, "ogg")
+            except OSError as fehler:
+                log.warning("Sprachnachricht nicht abgelegt: %s", fehler)
+        self._merke(c["id"], "raus", "🎙️ Sprachnachricht", medium={"art": "sprache", "datei": datei} if datei else None)
+        if self.mitlesen(c):
+            self.melde_eltern("freunde", "%s an %s %s: 🎙️ Sprachnachricht" % (name, c["symbol"], c["name"]))
+        self._gezaehlt([c])
+        return c["name"]
+
+    def senden_bildschirm(self, chat):
+        """Das letzte Bild vom Fernseher (BLAU, höchstens 30 Minuten alt) an einen Kontakt."""
+        c = self._ziel(chat)
+        self._darf_senden()
+        bild = self.hub.kind_foto_bild()                 # das Foto, das das Kind mit BLAU gemacht hat
+        if bild is None:
+            raise ValueError("Mach zuerst mit der blauen Taste ein Foto vom Fernseher.")
+        name = self.hub.einstellungen.get("name") or "FernsehFranzi"
+        try:
+            self._hochladen("sendPhoto", "photo", c["id"], bild, "fernseher.jpg", "image/jpeg", "📺 " + name)
+        except (OSError, ValueError) as fehler:
+            log.warning("Telegram-Bild: %s", self._ohne_token(fehler))
+            raise ValueError("Das Bild ging gerade nicht raus.") from None
+        self._merke(c["id"], "raus", "📸 Bild vom Fernseher")
+        if self.mitlesen(c):
+            self.melde_eltern("freunde", "%s an %s %s: 📸 Bild vom Fernseher" % (name, c["symbol"], c["name"]))
+        self._gezaehlt([c])
+        return c["name"]
