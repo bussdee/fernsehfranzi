@@ -1,0 +1,108 @@
+{
+ "format": 1,
+ "id": "englisch-2",
+ "titel": "Mehr Wörter",
+ "fach": "englisch",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "familie", "name": "Familie", "symbol": "👨‍👩‍👧", "ziel": "Ich stelle meine Familie vor.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:familie:1", "en:familie:2", "en:familie:3", "en:sprechen:familie", "gs:3:englisch:Familie"],
+   "aufgaben": [
+    {"id": "ab0ccd57", "art": "paare", "frage": "Wer gehört zusammen?", "paare": [["mother", "father"], ["sister", "brother"], ["grandma", "grandpa"], ["aunt", "uncle"]]},
+    {"id": "a580d033", "art": "wahl", "frage": "My mother's mother is my …", "richtig": "grandma", "falsch": ["sister", "aunt", "cousin"], "erklaerung": "Die Mutter meiner Mutter ist meine Oma.", "knobel": true, "sprich": "grandma"}
+   ],
+   "woerter": [
+    ["👩", "mother", "Mutter"],
+    ["👨", "father", "Vater"],
+    ["👧", "sister", "Schwester"],
+    ["👦", "brother", "Bruder"],
+    ["👵", "grandma", "Oma"],
+    ["👴", "grandpa", "Opa"],
+    ["👶", "baby", "Baby"],
+    ["🧑‍🤝‍🧑", "friend", "Freund/in"],
+    ["👩‍🦰", "aunt", "Tante"],
+    ["🧔", "uncle", "Onkel"],
+    ["🧒", "cousin", "Cousin/e"],
+    ["👪", "family", "Familie"],
+    ["👫", "parents", "Eltern"],
+    ["🧑", "child", "Kind"],
+    ["🐕", "pet", "Haustier"]
+   ]
+  },
+  {"id": "essen", "name": "Essen und Trinken", "symbol": "🍎", "ziel": "Ich kann sagen, was ich gern esse.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:essen:1", "en:essen:2", "en:essen:3", "en:sprechen:essen", "gs:4:englisch:Essen und Trinken"],
+   "aufgaben": [
+    {"id": "a4c59654", "art": "sortieren", "frage": "Eat or drink?", "koerbe": ["eat (essen)", "drink (trinken)"], "dinge": [["bread", 0], ["cheese", 0], ["cake", 0], ["water", 1], ["milk", 1], ["juice", 1]]},
+    {"id": "a1b7d655", "art": "sortieren", "frage": "Fruit or vegetable?", "koerbe": ["fruit (Obst)", "vegetable (Gemüse)"], "dinge": [["apple", 0], ["banana", 0], ["grapes", 0], ["carrot", 1], ["potato", 1], ["onion", 1]]},
+    {"id": "a4142e6e", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "like", "apples."], "sprich": "I like apples."},
+    {"id": "a512751b", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Can", "I", "have", "some", "water,", "please?"], "knobel": true, "sprich": "Can I have some water, please?"}
+   ],
+   "woerter": [
+    ["🍎", "apple", "Apfel"],
+    ["🍌", "banana", "Banane"],
+    ["🍞", "bread", "Brot"],
+    ["🧀", "cheese", "Käse"],
+    ["🥛", "milk", "Milch"],
+    ["🍓", "strawberry", "Erdbeere"],
+    ["🍇", "grapes", "Weintrauben"],
+    ["🍊", "orange", "Orange"],
+    ["🥕", "carrot", "Karotte"],
+    ["🍦", "ice cream", "Eis"],
+    ["🥚", "egg", "Ei"],
+    ["🍪", "biscuit", "Keks"],
+    ["🍕", "pizza", "Pizza"],
+    ["🎂", "cake", "Kuchen"],
+    ["💧", "water", "Wasser"],
+    ["🧃", "juice", "Saft"],
+    ["🍝", "noodles", "Nudeln"],
+    ["🥔", "potato", "Kartoffel"],
+    ["🍅", "tomato", "Tomate"],
+    ["🧈", "butter", "Butter"],
+    ["🍗", "chicken", "Hähnchen"]
+   ]
+  },
+  {"id": "schule", "name": "Schule", "symbol": "🏫", "ziel": "Ich kenne meine Schulsachen auf Englisch.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:schule:1", "en:schule:2", "en:schule:3", "en:sprechen:schule"],
+   "aufgaben": [
+    {"id": "a8e85c1c", "art": "sortieren", "frage": "Was ist in der Schultasche?", "koerbe": ["school bag (Schultasche)", "classroom (Klassenzimmer)"], "dinge": [["book", 0], ["pencil", 0], ["ruler", 0], ["chair", 1], ["window", 1], ["door", 1]]},
+    {"id": "a496889a", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Öffne dein Buch.", "falsch": ["Schließ dein Buch.", "Hol dein Heft.", "Setz dich hin."], "erklaerung": "„Open your book.“ heißt „Öffne dein Buch.“", "ton": "en:Open your book."},
+    {"id": "a7da8b79", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Setz dich bitte hin.", "falsch": ["Steh bitte auf.", "Komm bitte her.", "Hör bitte zu."], "erklaerung": "„Sit down, please.“ heißt „Setz dich bitte hin.“", "ton": "en:Sit down, please."},
+    {"id": "abb812aa", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Hör zu!", "falsch": ["Sprich!", "Schreib!", "Lies!"], "erklaerung": "„Listen!“ heißt „Hör zu!“", "ton": "en:Listen!"}
+   ],
+   "woerter": [
+    ["🏫", "school", "Schule"],
+    ["✏️", "pencil", "Bleistift"],
+    ["🖊️", "pen", "Kuli"],
+    ["📏", "ruler", "Lineal"],
+    ["📖", "book", "Buch"],
+    ["🎒", "school bag", "Schulranzen"],
+    ["📓", "exercise book", "Heft"],
+    ["✂️", "scissors", "Schere"],
+    ["🖍️", "crayon", "Wachsmalstift"],
+    ["🧑‍🏫", "teacher", "Lehrer/in"],
+    ["🪑", "chair", "Stuhl"],
+    ["🗑️", "bin", "Mülleimer"],
+    ["🧮", "maths", "Mathe"],
+    ["🎨", "art", "Kunst"],
+    ["⚽", "PE", "Sport"],
+    ["🔔", "break", "Pause"],
+    ["🧽", "sponge", "Schwamm"],
+    ["📐", "set square", "Geodreieck"]
+   ]
+  },
+  {"id": "ich", "name": "Das bin ich", "symbol": "🙋", "ziel": "Ich erzähle etwas über mich.", "tipp": "I am … = Ich bin …\nI have got … = Ich habe …\nI like … = Ich mag …",
+   "aufgaben": [
+    {"id": "ae5924ba", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["My", "name", "is", "Ben."], "sprich": "My name is Ben."},
+    {"id": "ae4cc0c7", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "am", "eight", "years", "old."], "sprich": "I am eight years old."},
+    {"id": "ae9e82f4", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "have", "got", "a", "cat."], "sprich": "I have got a cat."},
+    {"id": "a34772b7", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "like", "pizza."], "sprich": "I like pizza."},
+    {"id": "a73064f5", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Ich bin acht Jahre alt.", "falsch": ["Ich habe acht Katzen.", "Ich bin um acht zu Hause.", "Ich bin sieben Jahre alt."], "erklaerung": "„I am eight years old.“ heißt „Ich bin acht Jahre alt.“", "ton": "en:I am eight years old."},
+    {"id": "a5a5fbd8", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Ich habe eine Katze.", "falsch": ["Ich bin eine Katze.", "Ich mag keine Katzen.", "Wo ist die Katze?"], "erklaerung": "„I have got a cat.“ heißt „Ich habe eine Katze.“", "ton": "en:I have got a cat."},
+    {"id": "a7f63a96", "art": "wahl", "frage": "What is your name?", "richtig": "My name is Tom.", "falsch": ["I am fine.", "I am eight.", "Yes, please."], "sprich": "My name is Tom."},
+    {"id": "a753b863", "art": "wahl", "frage": "How old are you?", "richtig": "I am eight.", "falsch": ["I am Tom.", "I am fine.", "It is red."], "sprich": "I am eight."},
+    {"id": "ae229139", "art": "wahl", "frage": "How are you?", "richtig": "I am fine, thank you.", "falsch": ["I am eight.", "My name is Ben.", "It is a dog."], "sprich": "I am fine, thank you."},
+    {"id": "ae7af365", "art": "paare", "frage": "Welche Antwort passt?", "paare": [["What is your name?", "I am Lucy."], ["How old are you?", "I am seven."], ["Do you like milk?", "Yes, I do."], ["Where is the dog?", "In the garden."]]}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "format": 1,
+ "id": "mathe-4-rechnen",
+ "titel": "Rechnen bis zur Million",
+ "fach": "mathe",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "zahlen", "name": "Zahlen bis zur Million", "symbol": "🔢", "ziel": "Ich lese und ordne große Zahlen.", "tipp": "Der Punkt trennt immer drei Stellen ab: 345.678.", "alt": ["gs:4:mathe:Stellenwerte"],
+   "aufgaben": [
+    {"id": "ad10efa4", "art": "wahl", "frage": "Wie heißt 100.000?", "richtig": "einhunderttausend", "falsch": ["eine Million", "zehntausend", "tausend"]},
+    {"id": "a7a0e8f4", "art": "wahl", "frage": "Wie viele Nullen hat eine Million?", "richtig": "6", "falsch": ["5", "7", "4"]},
+    {"id": "ac1800d0", "art": "ordnen", "frage": "Ordne: Fang mit der kleinsten Zahl an.", "reihe": ["9.999", "10.009", "10.900", "19.000", "100.000"]}
+   ],
+   "muster": [
+    {"m": "stellen", "bis": 1000000, "art": "ziffer"},
+    {"m": "stellen", "bis": 1000000, "art": "wert"},
+    {"m": "stellen", "bis": 100000},
+    {"m": "zahlenordnen", "bis": 100000},
+    {"m": "strahl", "bereiche": [[0, 1000000, 100000], [0, 100000, 10000], [20000, 30000, 1000]]}
+   ]
+  },
+  {"id": "runden", "name": "Runden", "symbol": "🎯", "ziel": "Ich runde große Zahlen.", "tipp": "Unterstreiche die Stelle, auf die du rundest, und schau auf die Ziffer rechts daneben.", "alt": ["gs:4:mathe:Runden"],
+   "aufgaben": [
+    {"id": "a4123ae4", "art": "wahl", "frage": "Welche Zahl wird auf Tausender gerundet zu 5.000?", "richtig": "4.612", "falsch": ["4.399", "5.501", "5.999"]}
+   ],
+   "muster": [
+    {"m": "runden", "von": 1000, "bis": 99999, "auf": [10, 100, 1000]},
+    {"m": "runden", "von": 10000, "bis": 999999, "auf": [1000, 10000]},
+    {"m": "nachbar", "bis": 100000, "art": "1000"}
+   ]
+  },
+  {"id": "plusminus", "name": "Schriftlich plus und minus", "symbol": "➕", "ziel": "Ich rechne schriftlich mit großen Zahlen.", "tipp": "Einer unter Einer, Zehner unter Zehner. Fang rechts an.", "alt": ["gs:4:mathe:Große Zahlen"],
+   "aufgaben": [
+    {"id": "a6135342", "art": "wahl", "frage": "Welcher Überschlag passt zu 4.987 + 3.012?", "richtig": "5.000 + 3.000", "falsch": ["4.000 + 3.000", "5.000 + 4.000", "4.000 + 4.000"]}
+   ],
+   "muster": [
+    {"m": "plusminus", "bis": 100000, "ab": 1000},
+    {"m": "plusminus", "bis": 100000, "schritt": 1000},
+    {"m": "plusminus", "bis": 10000, "ab": 1000, "schritt": 10},
+    {"m": "plusminus", "bis": 100000, "schritt": 1000, "form": "luecke"}
+   ]
+  },
+  {"id": "mal", "name": "Malnehmen", "symbol": "✖️", "ziel": "Ich nehme große Zahlen mal.", "tipp": "Zerlege die große Zahl oder rechne schriftlich.", "alt": ["gs:4:mathe:Malnehmen"],
+   "muster": [
+    {"m": "gross", "a": [11, 99], "b": [2, 9]},
+    {"m": "gross", "a": [101, 900], "b": [2, 9]},
+    {"m": "gross", "a": [11, 99], "b": [2, 9], "form": "wahl"},
+    {"m": "gross", "a": [11, 40], "b": [11, 25]}
+   ]
+  },
+  {"id": "malzehn", "name": "Mit Zehnern und Hundertern", "symbol": "🔟", "ziel": "Ich rechne mit vielen Nullen.", "tipp": "Zähle die Nullen beider Zahlen zusammen.", "alt": ["gs:4:mathe:Mit Zehnern malnehmen"],
+   "muster": [
+    {"m": "gross", "a": [2, 9], "b": [2, 9], "mal": [10, 100]},
+    {"m": "gross", "a": [2, 12], "b": [2, 9], "mal": [10, 100]},
+    {"m": "gross", "a": [2, 9], "b": [2, 9], "mal": [10, 100], "op": ":"}
+   ]
+  },
+  {"id": "teilen", "name": "Teilen", "symbol": "➗", "ziel": "Ich teile große Zahlen.", "tipp": "Prüfe mit der Umkehraufgabe: Ergebnis mal Teiler.", "alt": ["gs:4:mathe:Teilen"],
+   "aufgaben": [
+    {"id": "ae644854", "art": "wahl", "frage": "Woran erkennst du, dass eine Zahl durch 2 teilbar ist?", "richtig": "Sie endet auf 0, 2, 4, 6 oder 8.", "falsch": ["Sie endet auf 1.", "Sie ist größer als 10.", "Sie endet auf 5."]},
+    {"id": "aad785d0", "art": "sortieren", "frage": "Durch 5 teilbar?", "koerbe": ["ja", "nein"], "dinge": [["45", 0], ["130", 0], ["995", 0], ["52", 1], ["154", 1], ["551", 1]]}
+   ],
+   "muster": [
+    {"m": "gross", "a": [11, 120], "b": [2, 9], "op": ":"},
+    {"m": "gross", "a": [11, 60], "b": [2, 9], "op": ":", "form": "wahl"},
+    {"m": "rest"},
+    {"m": "koerbe", "bis": 120, "teiler": 3}
+   ]
+  },
+  {"id": "brueche", "name": "Brüche", "symbol": "🍕", "ziel": "Ich kann Teile eines Ganzen angeben.", "tipp": "Ein Viertel heißt: durch 4 teilen.", "alt": ["gs:4:mathe:Brüche"],
+   "aufgaben": [
+    {"id": "ad3f14a8", "art": "wahl", "frage": "Eine Pizza hat 8 Stücke. Du isst 4. Wie viel ist das?", "richtig": "die Hälfte", "falsch": ["ein Viertel", "ein Achtel", "drei Viertel"]},
+    {"id": "ac4fbb05", "art": "wahl", "frage": "Was ist mehr?", "richtig": "1/2 Pizza", "falsch": ["1/4 Pizza", "1/8 Pizza"], "erklaerung": "Je mehr Stücke, desto kleiner ist jedes."},
+    {"id": "a75376b7", "art": "paare", "frage": "Was ist gleich viel?", "paare": [["1/2 kg", "500 g"], ["1/4 kg", "250 g"], ["3/4 kg", "750 g"], ["1/8 kg", "125 g"]]},
+    {"id": "acc0b887", "art": "paare", "frage": "Was ist gleich viel?", "paare": [["1/2 Stunde", "30 Minuten"], ["1/4 Stunde", "15 Minuten"], ["3/4 Stunde", "45 Minuten"], ["1 Stunde", "60 Minuten"]]},
+    {"id": "a7a07cce", "art": "zahl", "frage": "Wie viele Viertel ergeben ein Ganzes?", "richtig": 4},
+    {"id": "ab1b0ab3", "art": "ordnen", "frage": "Ordne: Fang mit dem Kleinsten an.", "reihe": ["1/8", "1/4", "1/2", "3/4"]},
+    {"id": "aa513d40", "art": "zahl", "frage": "Drei Viertel von 20 Kindern haben ein Haustier. Wie viele Kinder sind das?", "richtig": 15, "erklaerung": "Ein Viertel sind 5, drei Viertel sind 15.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "bruchteil", "teile": [2, 3, 4, 5, 10], "bis": 60}
+   ]
+  },
+  {"id": "sachen", "name": "Sachaufgaben", "symbol": "📖", "ziel": "Ich löse schwierige Sachaufgaben.", "tipp": "Mach eine Skizze oder eine kleine Tabelle.", "alt": ["gs:4:mathe:Sachaufgaben"],
+   "aufgaben": [
+    {"id": "ac78a466", "art": "zahl", "frage": "Ein Heft kostet 1,20 €. Was kosten 5 Hefte?", "richtig": 6, "einheit": "€", "erklaerung": "5 · 1 € = 5 €, 5 · 20 ct = 1 €. Zusammen 6 €."},
+    {"id": "a794d4b2", "art": "wahl", "frage": "3 Brötchen kosten 1,50 €. Was kosten 5 Brötchen?", "richtig": "2,50 €", "falsch": ["2,00 €", "3,00 €", "7,50 €"], "erklaerung": "Ein Brötchen kostet 50 ct. 5 · 50 ct = 2,50 €."},
+    {"id": "a9daf07d", "art": "zahl", "frage": "Ein Auto braucht 6 Liter für 100 km. Wie viele Liter braucht es für 300 km?", "richtig": 18, "einheit": "Liter"},
+    {"id": "a17f3bbd", "art": "zahl", "frage": "Zwei Kerzen brennen gleich schnell. Eine braucht 4 Stunden. Wie viele Stunden brauchen beide, wenn sie zusammen angezündet werden?", "richtig": 4, "einheit": "Stunden", "erklaerung": "Sie brennen gleichzeitig, also auch 4 Stunden.", "knobel": true},
+    {"id": "a82af7c2", "art": "zahl", "frage": "Eine Seerose verdoppelt sich jeden Tag. Am 10. Tag ist der Teich voll. Am wievielten Tag war er halb voll?", "richtig": 9, "erklaerung": "Einen Tag vorher war es genau die Hälfte.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "sachen", "stufe": 4},
+    {"m": "raetsel", "stufe": 4, "knobel": true},
+    {"m": "kombi", "stufe": 4, "knobel": true}
+   ]
+  },
+  {"id": "roemisch", "name": "Römische Zahlen", "symbol": "🏛️", "ziel": "Ich lese römische Zahlen.", "tipp": "Steht das kleine Zeichen links, wird es abgezogen.",
+   "aufgaben": [
+    {"id": "aff7d998", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["V", "5"], ["X", "10"], ["L", "50"], ["C", "100"]]},
+    {"id": "a6f46816", "art": "wahl", "frage": "Welche Zahl ist MM?", "richtig": "2000", "falsch": ["200", "1100", "20"]},
+    {"id": "a8b91c7d", "art": "wahl", "frage": "Bei welcher Zahl schreiben die Römer IX?", "richtig": "9", "falsch": ["11", "4", "6"], "erklaerung": "I steht vor X: 10 − 1 = 9."}
+   ],
+   "muster": [
+    {"m": "roemisch", "bis": 39},
+    {"m": "roemisch", "bis": 39, "art": "schreiben"},
+    {"m": "roemisch", "bis": 120, "knobel": true}
+   ]
+  },
+  {"id": "mauern", "name": "Zahlenmauern und Folgen", "symbol": "🧱", "ziel": "Ich knacke Zahlenrätsel.", "tipp": "Zwei Nachbarn ergeben den Stein darüber.",
+   "aufgaben": [
+    {"id": "aa3f8361", "art": "wahl", "frage": "1, 4, 9, 16, … Wie geht es weiter?", "richtig": "25", "falsch": ["20", "24", "32"], "erklaerung": "1 · 1, 2 · 2, 3 · 3, 4 · 4, 5 · 5.", "knobel": true},
+    {"id": "ab6a569e", "art": "zahl", "frage": "1, 1, 2, 3, 5, 8, … Wie geht es weiter?", "richtig": 13, "erklaerung": "Jede Zahl ist die Summe der beiden davor.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "mauer", "bis": 200, "reihen": 4},
+    {"m": "folge", "bis": 1000, "schritte": [11, 12, 15, 25, 75, 125]},
+    {"m": "folge", "bis": 300, "schritte": [7, 20, 30], "art": "wechsel"}
+   ]
+  }
+ ]
+}

@@ -24,8 +24,8 @@ class Versteck(unittest.TestCase):
         hub.einstellungen_aendern({"franzi": {"aktiv": True}})
         hub.franzi_stand(besuch=True)
         self.assertEqual(hub.franzi_versteck_moeglich(), {"aktiv": True, "stern": True})
-        self.assertEqual(hub.franzi_versteck_gefunden(), {"stern": True})
-        self.assertEqual(meintag.zustand_fuer(hub.meintag_zustand, uhr().date())["sterne"], 1)
+        self.assertEqual(hub.franzi_versteck_gefunden(), {"stern": False})          # 8.0.242: Spiele verdienen keine Sterne
+        self.assertEqual(meintag.zustand_fuer(hub.meintag_zustand, uhr().date())["sterne"], 0)
         self.assertEqual(hub.franzi_versteck_gefunden(), {"stern": False})
         self.assertFalse(hub.franzi_versteck_moeglich()["stern"])
         uhr.weiter(24 * 3600)

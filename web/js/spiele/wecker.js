@@ -3,6 +3,7 @@
  * Liste: ↑ ↓ wählen · OK bearbeiten · ← → an/aus · STOP zurück
  * Bearbeiten: ↑ ↓ Feld · ← → ändern · OK (Tage: Tag an/aus, Ton: anhören) · Speichern/Löschen mit OK
  * Grenzen der Eltern (frühestens, höchste Lautstärke) gelten - der Server prüft sie.
+ * 8.1: Ist der Wecker aus oder dürfen nur die Eltern stellen, ist die Liste nur zum Ansehen; „in den Ferien kein Wecker“ steht dabei.
  */
 import { el } from "../gemeinsam.js";
 import { kopf, ton } from "./kern.js";
@@ -18,6 +19,7 @@ export default {
     const { inhalt, hilfe } = kopf(box, "⏰ Wecker", "");
     const z = { wecker: null, toene: [SANFT], wahl: 0, bearbeiten: null, feld: 0, tag: 0, probe: null };
 
+    const darf = () => Boolean(z.wecker?.aktiv) && z.wecker?.kind_darf !== false;     /* 8.1 */
     async function lade() {
       try {
         const d = await api.hole("/api/wecker");
@@ -31,7 +33,7 @@ export default {
     function liste() {
       z.bearbeiten = null;
       stopProbe();
-      hilfe.textContent = "↑ ↓ wählen · OK bearbeiten · ← → an/aus · STOP zurück";
+      hilfe.textContent = darf() ? "↑ ↓ wählen · OK bearbeiten · ← → an/aus · STOP zurück" : "↑ ↓ ansehen · STOP zurück";
       const w = z.wecker;
       const zeilen = w.liste.map((e) => el("div", { class: "wecker-zeile" + (e.an === false ? " aus" : "") },
         el("div", { class: "wecker-zeit", text: e.zeit }),
@@ -39,11 +41,13 @@ export default {
           JSON.stringify(e.tage) === "[0,1,2,3,4]" ? "Mo – Fr" : e.tage.map((t) => TAGE[t]).join(" ") }),
           el("small", { text: name(e.ton) })),
         el("div", { class: "wecker-schalter" + (e.an === false ? "" : " an"), text: e.an === false ? "aus" : "an" })));
-      if (w.liste.length < 5) zeilen.push(el("div", { class: "wecker-zeile neu", text: "➕ Neuer Wecker" }));
+      if (w.liste.length < 5 && darf()) zeilen.push(el("div", { class: "wecker-zeile neu", text: "➕ Neuer Wecker" }));
       z.wahl = Math.min(z.wahl, zeilen.length - 1);
       zeilen.forEach((k, i) => k.classList.toggle("gewaehlt", i === z.wahl));
       inhalt.replaceChildren(el("div", { class: "wecker-liste" },
-        w.aktiv ? null : el("div", { class: "meldung-fehler", text: "Mama oder Papa haben den Wecker gerade ausgeschaltet." }),
+        w.aktiv ? (w.kind_darf === false ? el("div", { class: "meldung-fehler", text: "Den Wecker stellen gerade Mama oder Papa – du kannst ihn hier ansehen." }) : null)
+          : el("div", { class: "meldung-fehler", text: "Mama oder Papa haben den Wecker gerade ausgeschaltet." }),
+        w.ferien_aus ? el("div", { class: "wecker-hinweis", text: "🏖️ In den Ferien und an freien Tagen klingelt kein Wecker." }) : null,
         ...zeilen,
         el("p", { class: "leise", text: `Frühestens ${w.fruehestens} Uhr · Lautstärke höchstens ${w.max_laut} %` })));
     }
@@ -145,9 +149,14 @@ export default {
           if (t === "Enter" || t === " ") { if (z.feld === 0) { z.feld = 1; zeichneBearbeiten(); } else ok(); return true; }
           return true;
         }
-        const anzahl = z.wecker.liste.length + (z.wecker.liste.length < 5 ? 1 : 0);
+        const anzahl = z.wecker.liste.length + (z.wecker.liste.length < 5 && darf() ? 1 : 0);
         if (t === "ArrowUp") { z.wahl = Math.max(0, z.wahl - 1); liste(); ton("bewegen"); return true; }
         if (t === "ArrowDown") { z.wahl = Math.min(anzahl - 1, z.wahl + 1); liste(); ton("bewegen"); return true; }
+        if (!darf() && (t === "ArrowLeft" || t === "ArrowRight" || t === "Enter" || t === " ")) {
+          api.hinweis(z.wecker.aktiv ? "Den Wecker stellen gerade Mama oder Papa." : "Mama oder Papa haben den Wecker gerade ausgeschaltet.", 4000);
+          ton("fehler");
+          return true;
+        }
         if (t === "ArrowLeft" || t === "ArrowRight") {
           const e = z.wecker.liste[z.wahl];
           if (e) speichern(z.wecker.liste.map((x) => (x === e ? { ...x, an: x.an === false } : x))).then(liste);

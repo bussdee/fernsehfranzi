@@ -54,22 +54,22 @@ class Gutscheine(unittest.TestCase):
 
     def test_besonders_hebt_sperren_auf_und_zaehlt_nicht(self):
         self.uhr.jetzt = ABEND
-        self.assertFalse(self.hub.starte("spiel-snake")[0])
+        self.assertFalse(self.hub.starte("spiel-keks")[0])
         ok, _ = self.hub.gutschein_einloesen(self.code("besonders", 20))
         self.assertTrue(ok)
-        self.assertTrue(self.hub.starte("spiel-snake")[0])
+        self.assertTrue(self.hub.starte("spiel-keks")[0])
         for _ in range(10 * 12):                     # 10 Minuten spielen
             self.uhr.weiter(5)
             self.hub.eingabe(["ENTER"])
             self.hub.tick(5)
         self.assertEqual(self.hub.status()["rest_min"], 90, "nichts gezählt")
-        self.assertEqual(self.hub.aktuell, "spiel-snake")
+        self.assertEqual(self.hub.aktuell, "spiel-keks")
         for _ in range(11 * 12):                     # Gutschein läuft ab -> Spiel ist gesperrt
             self.uhr.weiter(5)
             self.hub.eingabe(["ENTER"])
             self.hub.tick(5)
         self.assertIsNone(self.hub.aktuell)
-        self.assertFalse(self.hub.starte("spiel-snake")[0])
+        self.assertFalse(self.hub.starte("spiel-keks")[0])
 
     def test_raten_wird_gebremst(self):
         echt = self.code()
@@ -82,8 +82,8 @@ class Gutscheine(unittest.TestCase):
         self.assertTrue(self.hub.gutschein_einloesen(echt)[0])
 
     def test_gutschein_kachel_geht_immer(self):
-        self.uhr.jetzt = ABEND
-        kachel = next(k for k in self.hub.kacheln() if k["id"] == "spiel-gutschein")
+        self.uhr.jetzt = ABEND                                   # 8.1: eingelöst wird in „Mein Konto“ (immer erlaubt)
+        kachel = next(k for k in self.hub.kacheln() if k["id"] == "spiel-konto")
         self.assertTrue(kachel["frei"])
 
 

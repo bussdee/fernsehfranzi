@@ -62,12 +62,17 @@ class ElternAmHandy(unittest.TestCase):
         return seite
 
     # 6.9.38: sechs Reiter; Apps ist eine eigene Seite (Übersicht + Detailseite je App)
-    REITER = {"zeit": "Regeln", "abend": "Regeln", "erinnerungen": "Regeln", "internet": "Regeln",
-              "meintag": "Mein Tag", "sterne": "Mein Tag", "franzi": "Franzi", "shop": "Franzi",
-              "design": "Aussehen", "bildplaetze": "Aussehen", "klaenge": "Gerät & Hilfe",
-              "telegram": "Familie", "bilder": "Familie", "geraet": "Gerät & Hilfe", "hilfe": "Gerät & Hilfe"}
-    REITER_ID = {"Heute": "heute", "Regeln": "regeln", "Apps": "apps", "Mein Tag": "meintag", "Franzi": "franzi", "Familie": "familie",
-                 "Statistik": "statistik", "Franzi hüpft": "huepfen", "Aussehen": "aussehen", "Gerät & Hilfe": "mehr"}
+    # 8.0.271: jede App/Funktion mit Inhalten hat einen eigenen Menüeintrag (Kategorie → Bereich)
+    REITER = {"zeit": "Zeit & Regeln", "wecker": "Zeit & Regeln", "erinnerungen": "Zeit & Regeln", "internet": "Medien & Internet",
+              "meintag": "Mein Tag", "belohnungen": "Franzi & Belohnungen", "gutscheine_sticker": "Franzi & Belohnungen", "franzi": "Franzi & Belohnungen", "shop": "Franzi & Belohnungen",
+              "design": "Aussehen", "bildplaetze": "Aussehen", "klaenge": "Aussehen",
+              "telegram": "Familie", "fotoalbum": "Familie", "geraet": "Gerät & Hilfe", "hilfe": "Gerät & Hilfe",
+              "bass_fortschritt": "Bass & Musik", "bass_linien": "Bass & Musik", "songbuch": "Bass & Musik",
+              "lernquiz": "Lernen", "malen": "Spiele", "filme_musik": "Medien & Internet", "videothek": "Medien & Internet", "youtube": "Medien & Internet", "extras": "Medien & Internet"}   # 8.1: C1–C8
+    REITER_ID = {"Heute": "heute", "Zeit & Regeln": "regeln", "Apps": "apps", "Mein Tag": "meintag",
+                 "Franzi & Belohnungen": "franzi", "Familie": "familie", "Statistik": "statistik", "Lernen": "lernen", "Spiele": "spiele",
+                 "Bass & Musik": "bass", "Medien & Internet": "medien",
+                 "Aussehen": "aussehen", "Gerät & Hilfe": "mehr"}
 
     def reiter(self, seite, name):
         """8.0.21: am Handy stehen unten nur vier Reiter + Menü - die übrigen über das Menü."""
@@ -97,6 +102,13 @@ class ElternAmHandy(unittest.TestCase):
         seite.wait_for_selector(".eh-detail-kopf")
         return seite.locator(".eh-inhalt")
 
+    def inhalt(self, seite, app_id):
+        """8.0.271: Inhalte einer App stehen in ihrem Menüeintrag - App-Seite → „Inhalte & Einstellungen ›“."""
+        self.app(seite, app_id)
+        seite.click(".eh-zum-menue")
+        seite.wait_for_selector(".eh-abschnitt.offen .eh-abschnitt-inhalt")
+        return seite.locator(".eh-inhalt")
+
     def apps_bereich(self, seite, bereich):
         """8.0.46: Reiter „Apps“, dann die Karte eines Bereichs (Liste mit Schaltern, Reihenfolge, Zeit für alle)."""
         seite.click(".eh-leiste >> text=Apps")
@@ -110,13 +122,13 @@ class ElternAmHandy(unittest.TestCase):
     def test_alle_seiten_ohne_fehler_und_ohne_quer_scrollen(self):
         # 4.0: Beispiel-Nutzung für die Statistik (heute und gestern)
         from datetime import timedelta
-        for tag, app, stunde, sek in ((0, "spiel-snake", 15, 1500), (0, "youtube", 16, 2400), (0, "gute-nacht", 19, 1800),
-                                      (1, "spiel-bass", 17, 1200), (1, "games", 18, 2700)):
+        for tag, app, stunde, sek in ((0, "spiel-keks", 15, 1500), (0, "youtube", 16, 2400), (0, "gute-nacht", 19, 1800),
+                                      (1, "spiel-bassabenteuer", 17, 1200), (1, "games", 18, 2700)):
             jetzt = self.hub.uhr().replace(hour=stunde) - timedelta(days=tag)
             for _ in range(sek // 60):
                 self.hub.nutzung.zaehle(jetzt, app, 60, True)
         seite = self.anmelden()
-        for name in ("Heute", "Regeln", "Apps", "Franzi", "Familie", "Aussehen", "Gerät & Hilfe"):
+        for name in ("Heute", "Zeit & Regeln", "Apps", "Franzi & Belohnungen", "Familie", "Aussehen", "Gerät & Hilfe"):
             self.reiter(seite, name)
             seite.wait_for_timeout(250)
             breite = seite.evaluate("document.documentElement.scrollWidth")
@@ -125,13 +137,13 @@ class ElternAmHandy(unittest.TestCase):
         # 8.0.21: Handy-Menü - alle Kategorien, einklappbar
         seite.click(".eh-leiste >> text=Menü")
         seite.wait_for_selector(".eh-menue-gruppe")
-        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 10)   # 8.0.120: Reiter „Franzi hüpft“
+        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 13)   # v9 P13: zwei Kategorien zusammengelegt; 8.0.271: je Thema; 8.1: „Eigene Bilder“ unter Aussehen
         seite.locator(".eh-menue-gruppe summary", has_text="Familie").click()
         seite.wait_for_selector(".eh-menue-punkt:visible >> text=Telegram")
         self.assertLessEqual(seite.evaluate("document.documentElement.scrollWidth"), 390, "Menü")
         seite.screenshot(path=os.path.join(FOTOS, "eltern-menue.png"), full_page=True)
         # 6.0: jeder Bereich jedes Reiters klappt ohne Fehler auf; die Zurück-Taste klappt wieder zu
-        self.assertEqual(len(self.REITER), 15)
+        self.assertEqual(len(self.REITER), 25)                     # 8.1: bass_grafik in bildplaetze, + Songbuch
         for b in self.REITER:
             self.bereich(seite, b)
             self.assertGreaterEqual(seite.locator(".eh-abschnitt.offen .eh-karte").count(), 1, b)
@@ -162,7 +174,7 @@ class ElternAmHandy(unittest.TestCase):
         seite.click(".eh-zurueck")
         seite.wait_for_selector(".eh-app-gruppen")
         # Suche und Filter
-        seite.fill(".eh-suche", "snake")
+        seite.fill(".eh-suche", "keks")
         self.assertEqual(seite.locator(".eh-app-zeile").count(), 1)
         seite.fill(".eh-suche", "")
         seite.get_by_role("button", name="⚠️ Einrichten").click()
@@ -209,7 +221,7 @@ class ElternAmHandy(unittest.TestCase):
     def test_regeln_speichern_von_selbst(self):
         seite = self.anmelden()
         self.bereich(seite, "zeit")
-        feld = seite.locator(".eh-karte", has_text="Wie viel Spielzeit am Tag?").locator("input[type=number]").first
+        feld = seite.locator(".eh-karte", has_text="Wie viel Zeit am Tag?").locator("input[type=number]").first
         feld.fill("75")
         self.gespeichert(seite)
         self.assertEqual(self.hub.eltern_daten()["regeln"]["budget_min"]["schultag"], 75)
@@ -227,7 +239,7 @@ class ElternAmHandy(unittest.TestCase):
         self.assertEqual(er[-1]["tage"], [0, 1, 2, 3, 4])
         # falscher Wert: Fehler am Feld, nichts kaputt
         self.bereich(seite, "zeit")
-        feld = seite.locator(".eh-karte", has_text="Wie viel Spielzeit am Tag?").locator("input[type=number]").first
+        feld = seite.locator(".eh-karte", has_text="Wie viel Zeit am Tag?").locator("input[type=number]").first
         feld.fill("5000")
         seite.wait_for_selector(".eh-meldung.zeigen.fehler", timeout=4000)
         self.assertIn("eh-falsch", feld.get_attribute("class"))
@@ -242,8 +254,9 @@ class ElternAmHandy(unittest.TestCase):
         nacht.locator("input[type=time]").first.fill("19:00")
         self.gespeichert(seite)
         self.assertEqual(self.hub.eltern_daten()["regeln"]["sperrzeiten"][0]["von"], "19:00")
-        # Gute Nacht steht im Bereich „Gute Nacht & Wecker“
-        self.bereich(seite, "abend")
+        # Gute Nacht hat einen eigenen Menüeintrag (8.0.271: Medien → Gute Nacht)
+        seite.evaluate("location.hash = '#medien/gutenacht'")
+        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=gutenacht]")
         seite.locator(".eh-zeile", has_text="Zur Nachtruhe automatisch öffnen").locator(".eh-schalter").click()
         self.gespeichert(seite)
         self.assertTrue(self.hub.familie.einstellungen()["gute_nacht"]["automatisch"])
@@ -305,10 +318,10 @@ class ElternAmHandy(unittest.TestCase):
         kk = self.hub.app("klassenkiste")
         self.assertEqual((kk["zeit"], kk["limit_min"]), ("frei", {"schultag": 30, "frei": 60}))
         self.apps_bereich(seite, "spiele")
-        seite.locator(".eh-app-zeile[data-app=spiel-snake] .eh-schalter").click()
+        seite.locator(".eh-app-zeile[data-app=spiel-keks] .eh-schalter").click()
         self.gespeichert(seite)
-        self.assertIs(self.hub.app("spiel-snake")["aktiv"], False)
-        self.assertNotIn("spiel-snake", [k["id"] for k in self.hub.kacheln()])
+        self.assertIs(self.hub.app("spiel-keks")["aktiv"], False)
+        self.assertNotIn("spiel-keks", [k["id"] for k in self.hub.kacheln()])
         # Bewegungspause nur bei bestimmten Angeboten, Erinnerung nicht in den Ferien
         self.bereich(seite, "erinnerungen")
         seite.click(".eh-bewegung-liste summary")
@@ -335,7 +348,7 @@ class ElternAmHandy(unittest.TestCase):
         gruppe.locator(".eh-alle .eh-zeile", has_text="Wochenende").locator("input").fill("50")
         gruppe.locator(".eh-alle .eh-knopf").click()
         seite.wait_for_selector(".eh-meldung.zeigen:has-text('übernommen')")
-        for app_id in ("spiel-snake", "spiel-memory", "spiel-steine"):
+        for app_id in ("spiel-keks", "spiel-memory", "spiel-vier"):
             a = self.hub.app(app_id)
             self.assertEqual((a["zeit"], a["limit_min"]), ("frei", {"schultag": 25, "frei": 50}), app_id)
         self.assertIn("eigenes Limit · höchstens 25/50 min",
@@ -378,8 +391,8 @@ class ElternAmHandy(unittest.TestCase):
         attrappe, link = starte_attrappe()
         self.addCleanup(attrappe.shutdown)
         seite = self.anmelden()
-        self.app(seite, "archiv-video")
-        seite.wait_for_selector(".eh-detail-kopf h2:has-text('Filme')")
+        seite.evaluate("() => { location.hash = '#medien/filme_musik'; }")          # v9: die Kachel führt zur Videothek
+        seite.wait_for_selector(".eh-seitenkopf h2:has-text('Filme & Musik')")
         self.assertEqual(seite.locator(".eh-karte:has-text('Film-Archiv') input[type=url]").count(), 0)   # 8.0.9: Ordner zentral
         seite.click(".eh-karte:has-text('Film-Archiv') >> text=📁 Ordner & Quellen ›")
         seite.fill(".eh-ordner[data-ordner=archiv-video] input", link)
@@ -417,7 +430,7 @@ class ElternAmHandy(unittest.TestCase):
         self.hub.einstellungen_aendern({"youtube": {"kategorien": [
             {"name": "Musik", "eintraege": [v("a", "Eins"), v("b", "Zwei"), v("c", "Drei")]}, {"name": "Tiere", "eintraege": []}]}})
         seite = self.anmelden()
-        karte = self.app(seite, "youtube")
+        karte = self.inhalt(seite, "youtube")
         karte.locator("summary >> text=Musik").click()
         karte.locator("details[open] .eh-eintrag:has-text('Eins') .eh-pfeile >> text=↓").click()
         self.gespeichert(seite)
@@ -431,8 +444,8 @@ class ElternAmHandy(unittest.TestCase):
     def test_standby_test_beim_wecker(self):
         """6.1: Stand des CEC-Tests und Knopf; das Ergebnis von eingabe.py erscheint."""
         seite = self.anmelden()
-        self.bereich(seite, "abend")
-        karte = seite.locator(".eh-abschnitt[data-bereich=abend]")
+        self.bereich(seite, "wecker")
+        karte = seite.locator(".eh-abschnitt[data-bereich=wecker]")
         karte.locator("text=Fernseher nachts ausschalten").wait_for()
         karte.locator("text=Noch nicht geprüft").wait_for()
         karte.locator("text=Jetzt testen").click()
@@ -444,7 +457,7 @@ class ElternAmHandy(unittest.TestCase):
 
     def test_bass_songs_als_felder(self):
         seite = self.anmelden()
-        self.app(seite, "spiel-bass")
+        self.bereich(seite, "songbuch")                                 # 8.1: Bass-Ecke → Songbuch (Bass & Musik)
         seite.click("text=+ Song")
         song = seite.locator(".eh-eintrag.spalte").last
         song.locator("input[type=text]").fill("Seven Nation Army")
@@ -453,6 +466,86 @@ class ElternAmHandy(unittest.TestCase):
         self.gespeichert(seite)
         self.assertEqual(self.hub.eltern_daten()["einstellungen"]["bass"][-1],
                          {"titel": "Seven Nation Army", "video": "https://www.youtube.com/watch?v=abc"})
+        self.assertEqual(self.fehler, [])
+
+
+    def test_bass_abenteuer_fortschritt(self):
+        """8.0.176: Bass-Abenteuer → Fortschritt zeigt Missionen, Fähigkeiten, Serie und nächste Mission (8.0.194: eigener Reiter)."""
+        self.hub.bass_abenteuer_ergebnis({"mission": "willkommen", "treffer": 1, "versuche": 1})
+        self.hub.bass_abenteuer_ergebnis({"mission": "saite-e", "treffer": 3, "versuche": 4, "je_ziel": {"E": [3, 4]}})
+        seite = self.anmelden()
+        self.inhalt(seite, "spiel-bassabenteuer")                                     # 8.0.271: App-Seite führt in den Menüeintrag
+        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=bass_fortschritt]")
+        karte = seite.locator(".eh-karte:has-text('Fortschritt im Bass-Abenteuer')")
+        karte.locator("text=2 von 28 geschafft").wait_for()
+        text = karte.inner_text()
+        for wort in ("Die A-Saite", "Leere E-Saite", "3 von 4 richtig", "Willkommen am Bass · Die E-Saite", "noch nicht – am Fernseher"):
+            self.assertIn(wort, text)
+        self.assertEqual(self.fehler, [])
+
+    def test_eigene_bass_linie_aus_tab(self):
+        """8.0.192: Bass-Abenteuer → Meine Songs: Tab einfügen, übernehmen, speichern – liegt danach im Datenordner."""
+        seite = self.anmelden()
+        self.bereich(seite, "bass_linien")
+        karte = seite.locator(".eh-karte:has-text('Meine Songs für Franzi')")
+        karte.locator("button:has-text('Neuer Song')").click()
+        karte.locator("input.eh-breit").fill("Unser Lied")
+        karte.locator("summary:has-text('Tabulatur einfügen')").click()
+        karte.locator("textarea.bl-tab").fill("G|--------|\nD|--------|\nA|-----5--|\nE|-0-3----|")
+        karte.locator("button:has-text('Übernehmen')").click()
+        karte.locator("text=3 Töne übernommen").wait_for()
+        # 8.0.200: Rhythmus aus dem Takt - 8 Zeichen = 8 Achtel, das A5 liegt auf dem 6. Schritt
+        self.assertEqual(karte.locator(".bl-zeile:has(b:text-is('A')) .bl-feld").nth(5).input_value(), "5")
+        self.assertEqual(karte.locator("select").input_value(), "2")
+        karte.locator("button:has-text('Speichern')").click()
+        karte.locator("text=Unser Lied · 80/min · 3 Töne").wait_for()
+        linie = [x for x in self.hub.bass_linien()["linien"] if not x["eingebaut"]][-1]   # 8.0.229: Kinderlieder stehen dahinter
+        self.assertEqual((linie["titel"], linie["teilung"]), ("Unser Lied", 2))
+        self.assertEqual([t for t in linie["toene"] if t != "-"], ["E", "G", "D"])
+        self.assertEqual(self.fehler, [])
+
+    def test_alle_eigenen_bilder_an_einem_ort(self):
+        """8.1 (C2): Eigene Bilder unter Aussehen - die allgemeinen Bild-Plätze und die Bass-Grafiken (mit ZIP) zusammen;
+        alte Adressen (#uploads/bass_grafik) führen dorthin."""
+        seite = self.anmelden()
+        self.bereich(seite, "bildplaetze")
+        inhalt = seite.locator(".eh-abschnitt.offen[data-bereich=bildplaetze]")
+        for gruppe in inhalt.locator("details.eg-gruppe").all():         # v9 P13: Gruppen klappen erst beim Antippen auf
+            gruppe.locator("summary").first.click()
+        inhalt.locator(".eh-bp[data-platz='spiele/bass/stern.png']").wait_for()
+        self.assertGreater(inhalt.locator(".eh-bp:not([data-platz^='spiele/bass'])").count(), 0)
+        self.assertIn("Alle Vorlagen (ZIP)", inhalt.inner_text())
+        seite.evaluate("location.hash = '#uploads/bass_grafik'")
+        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=bildplaetze]")
+        self.assertEqual(self.fehler, [])
+
+    def test_pin_dauer_einstellbar(self):
+        """8.0.190: Gerät → „PIN wieder abfragen nach“ speichert die Minuten."""
+        seite = self.anmelden()
+        self.bereich(seite, "geraet")
+        wahl = seite.locator(".eh-zeile:has-text('PIN wieder abfragen nach') select")
+        self.assertEqual(wahl.input_value(), "60")
+        wahl.select_option("240")
+        seite.wait_for_function("() => true")
+        for _ in range(50):
+            if (self.hub.einstellungen.get("eltern_ansicht") or {}).get("sitzung_min") == 240:
+                break
+            seite.wait_for_timeout(100)
+        self.assertEqual(self.hub.einstellungen["eltern_ansicht"], {"erweitert": True, "sitzung_min": 240})
+        self.hub.einstellungen_aendern({"eltern_ansicht": {"erweitert": True}})
+        self.assertEqual(self.fehler, [])
+
+    def test_hardware_infos(self):
+        """8.0.186: Gerät → „📊 Hardware-Infos“ fragt einmal ab und zeigt CPU, RAM, Speicher."""
+        seite = self.anmelden()
+        self.bereich(seite, "geraet")
+        seite.click("text=📊 Hardware-Infos")
+        box = seite.locator(".eh-hardware")
+        box.locator("text=Arbeitsspeicher").wait_for()
+        text = box.inner_text()
+        for wort in ("CPU", "Speicher System", "Läuft seit", "Neu abfragen"):
+            self.assertIn(wort, text)
+        seite.screenshot(path=os.path.join(FOTOS, "80186-hardware.png"), full_page=False)
         self.assertEqual(self.fehler, [])
 
 

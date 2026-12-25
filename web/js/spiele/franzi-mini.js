@@ -1,70 +1,17 @@
-/* FernsehFranzi 8.0.53 - zwei kleine Spiele bei Franzi (ohne Sterne, wie die anderen Minispiele bei ihr):
- *   Zähne putzen: sechs Zahn-Bereiche (oben/unten, links/Mitte/rechts). ← → ↑ ↓ wählt den Bereich, OK schrubbt.
- *     Jeder Bereich braucht 8× OK, dann glitzert er. Dazu läuft das Zahnputz-Lied. Höchstens 2 Minuten, STOP beendet.
+/* FernsehFranzi 8.0.53 - kleine Spiele bei Franzi (ohne Sterne, wie die anderen Minispiele bei ihr; Zähne putzen: zaehneputzen.js):
  *   Schlaflied: Jedes OK spielt den nächsten Ton einer Spieluhr-Melodie; Franzi wird müder, nach 16 Tönen schläft sie.
  * DOM statt Canvas (ruhig für den Pi 3), keine Daueranimation - nur ein Glitzern beim Fertigwerden. */
 import { el, franzi } from "../gemeinsam.js";
-import { ton, liedSpielen } from "./kern.js";
+import { ton, liedSpielen, hafter } from "./kern.js";
 import { ZEICHNUNG } from "./franzi-daten.js";
+import { gemalt } from "./spielgrafik.js";              /* v9 P19: gezeichnete Motive und Szenen */
 import { einsatzHoerer } from "./mikro.js";             /* 8.0.122: Pst-Spiel */
-
-const BEREICHE = [["oben", "links"], ["oben", "mitte"], ["oben", "rechts"], ["unten", "links"], ["unten", "mitte"], ["unten", "rechts"]];
-const NOETIG = 8;
-const DAUER_MS = 120000;
-
-export function zaehnePutzen(flaeche, fertig) {
-  const z = { wahl: 1, putz: BEREICHE.map(() => 0), aus: false, start: performance.now() };
-  const zaehne = BEREICHE.map(([reihe, seite]) => el("div", { class: `zp-bereich zp-b-${reihe} zp-b-${seite}` },
-    el("span", { class: "zp-zahn", text: "🦷" }), el("span", { class: "zp-zahn", text: "🦷" }), el("i", { class: "zp-balken" }, el("b"))));
-  const zeit = el("div", { class: "zp-zeit" });
-  const satz = el("div", { class: "zp-satz", text: "Wir putzen zusammen! Wähle eine Stelle und drück OK zum Schrubben." });
-  flaeche.append(el("div", { class: "zp-wurzel" },
-    el("div", { class: "zp-franzi" }, franzi("jubel", "zp-figur")),
-    el("div", { class: "zp-mund" }, el("div", { class: "zp-reihe" }, ...zaehne.slice(0, 3)), el("div", { class: "zp-reihe" }, ...zaehne.slice(3))),
-    el("div", { class: "zp-unten" }, satz, zeit)));
-  const liedStopp = liedSpielen("zaehne", 0.12);
-  const zeige = () => {
-    zaehne.forEach((k, i) => {
-      k.classList.toggle("gewaehlt", i === z.wahl);
-      k.classList.toggle("sauber", z.putz[i] >= NOETIG);
-      k.querySelector("b").style.width = `${Math.min(100, z.putz[i] / NOETIG * 100)}%`;
-    });
-    const rest = Math.max(0, Math.ceil((DAUER_MS - (performance.now() - z.start)) / 1000));
-    zeit.textContent = `⏱️ ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
-  };
-  const anteil = () => Math.round(z.putz.reduce((s, p) => s + Math.min(p, NOETIG), 0) / (NOETIG * BEREICHE.length) * 100);
-  const ende = () => {
-    if (z.aus) return;
-    z.aus = true; liedStopp(); clearInterval(uhr);
-    fertig({ geputzt: z.putz.some((p) => p > 0), anteil: anteil() });
-  };
-  const uhr = setInterval(() => { zeige(); if (performance.now() - z.start >= DAUER_MS) ende(); }, 1000);
-  zeige();
-  return {
-    taste(t) {
-      if (z.aus) return true;
-      const spalte = z.wahl % 3, reihe = Math.floor(z.wahl / 3);
-      if (t === "ArrowLeft" || t === "ArrowRight") { z.wahl = reihe * 3 + (spalte + (t === "ArrowLeft" ? 2 : 1)) % 3; ton("bewegen"); zeige(); return true; }
-      if (t === "ArrowUp" || t === "ArrowDown") { z.wahl = (1 - reihe) * 3 + spalte; ton("bewegen"); zeige(); return true; }
-      if (t === "Enter" || t === " ") {
-        if (z.putz[z.wahl] >= NOETIG) { satz.textContent = "Hier ist es schon blitzblank – such eine andere Stelle!"; ton("anschlag"); return true; }
-        z.putz[z.wahl]++;
-        ton(z.putz[z.wahl] >= NOETIG ? "punkt" : "bewegen");
-        if (z.putz[z.wahl] >= NOETIG) satz.textContent = z.putz.every((p) => p >= NOETIG) ? "Alles blitzblank! ✨" : "✨ Sauber! Weiter zur nächsten Stelle.";
-        zeige();
-        if (z.putz.every((p) => p >= NOETIG)) setTimeout(ende, 1200);
-        return true;
-      }
-      return false;                                         /* STOP: das Zimmer beendet das Spiel (ergebnis) */
-    },
-    ergebnis: () => ({ geputzt: z.putz.some((p) => p > 0), anteil: anteil() }),
-    schliesse() { z.aus = true; liedStopp(); clearInterval(uhr); },
-  };
-}
 
 /* Schlaflied: eigene, ruhige Spieluhr-Melodie (16 Töne, C-Dur, langsam) */
 const MELODIE = [523, 659, 784, 659, 587, 698, 659, 523, 494, 587, 523, 440, 392, 494, 523, 392];
 export function schlaflied(flaeche, fertig) {
+  gemalt(flaeche, "pflege");
+  const haft = hafter();                                     /* 8.0.145: Zeitgeber/Takte/Tasten beim Schließen abbauen */
   const z = { n: 0, aus: false };
   const figur = el("div", { class: "sl-franzi" });
   const balken = el("i", { class: "sl-balken" }, el("b"));
@@ -85,14 +32,14 @@ export function schlaflied(flaeche, fertig) {
         z.n++;
         if (z.n === 6) satz.textContent = "Gääähn … das ist schön …";
         if (z.n === 12) satz.textContent = "Mir fallen gleich die Augen zu …";
-        if (z.n >= MELODIE.length) { satz.textContent = "Schlaf gut, Franzi. 💤"; z.aus = true; setTimeout(() => fertig({ geschlafen: true }), 1800); }
+        if (z.n >= MELODIE.length) { satz.textContent = "Schlaf gut, Franzi. 💤"; z.aus = true; haft.spaeter(() => fertig({ geschlafen: true }), 1800); }
         zeige();
         return true;
       }
       return t !== "Escape" && t !== "Backspace" ? true : false;
     },
     ergebnis: () => ({ geschlafen: z.n >= MELODIE.length }),
-    schliesse() { z.aus = true; },
+    schliesse() { haft.alles(); z.aus = true; },
   };
 }
 
@@ -105,6 +52,8 @@ const DOKTOR = {
              ["🫖", "Kamillentee", "Der tut dem Bauch gut.", 2], ["🧸", "Wärmflasche & kuscheln", "Ahhh … so ist's gemütlich.", 3]],
 };
 export function doktorSpielen(flaeche, art, fertig) {
+  gemalt(flaeche, "pflege");
+  const haft = hafter();                                     /* 8.0.145: Zeitgeber/Takte/Tasten beim Schließen abbauen */
   const schritte = DOKTOR[art] || DOKTOR.schnupfen;
   const z = { schritt: 0, druck: 0, aus: false };
   const figur = el("div", { class: "dk-franzi" }, franzi("muede", "dk-figur"));
@@ -133,12 +82,12 @@ export function doktorSpielen(flaeche, art, fertig) {
         figur.replaceChildren(franzi("jubel", "dk-figur"));
         satz.textContent = "Geschafft – Franzi ist wieder gesund! 💛";
         ton("sieg");
-        setTimeout(() => fertig({ geschafft: true }), 1600);
+        haft.spaeter(() => fertig({ geschafft: true }), 1600);
       } else zeige();
       return true;
     },
     ergebnis: () => ({ geschafft: z.schritt >= schritte.length }),
-    schliesse() { z.aus = true; },
+    schliesse() { haft.alles(); z.aus = true; },
   };
 }
 
@@ -146,6 +95,8 @@ export function doktorSpielen(flaeche, art, fertig) {
    Tricks (3 bis 6). Zwei Versuche. DOM, ruhig. */
 const PFEILE = { ArrowLeft: "⬅️", ArrowUp: "⬆️", ArrowRight: "➡️", ArrowDown: "⬇️" };
 export function trickUeben(flaeche, info, fertig) {
+  gemalt(flaeche, "pflege");
+  const haft = hafter();                                     /* 8.0.145: Zeitgeber/Takte/Tasten beim Schließen abbauen */
   const n = info?.naechster;
   const laenge = Math.min(6, 3 + (info?.gelernt?.length || 0));
   const z = { folge: [], eingabe: 0, versuch: 1, zeigt: true, aus: false, uhr: null };
@@ -163,15 +114,15 @@ export function trickUeben(flaeche, info, fertig) {
   function vormachen() {
     z.zeigt = true; z.eingabe = 0; zeigeReihe();
     let i = 0;
-    clearInterval(z.uhr);
-    z.uhr = setInterval(() => {
-      if (i >= z.folge.length) { clearInterval(z.uhr); anzeige.textContent = ""; z.zeigt = false; satz.textContent = "Jetzt du! Drück die Pfeile in der gleichen Reihenfolge."; return; }
+    z.uhr?.();
+    z.uhr = haft.intervall(() => {
+      if (i >= z.folge.length) { z.uhr?.(); anzeige.textContent = ""; z.zeigt = false; satz.textContent = "Jetzt du! Drück die Pfeile in der gleichen Reihenfolge."; return; }
       anzeige.textContent = PFEILE[z.folge[i]]; anzeige.classList.remove("an"); void anzeige.offsetWidth; anzeige.classList.add("an");
       ton("bewegen", { faktor: 1 + i * 0.1 }); i++;
     }, 800);
   }
   neu(); vormachen();
-  const ende = (geschafft) => { z.aus = true; clearInterval(z.uhr); setTimeout(() => fertig({ geschafft }), 1400); };
+  const ende = (geschafft) => { z.aus = true; z.uhr?.(); haft.spaeter(() => fertig({ geschafft }), 1400); };
   return {
     taste(t) {
       if (z.aus || z.zeigt) return true;
@@ -183,14 +134,14 @@ export function trickUeben(flaeche, info, fertig) {
           satz.textContent = "Super! Genau so geht das! 🌟"; ton("sieg"); ende(true);
         }
       } else if (z.versuch < 2) {
-        z.versuch++; ton("fehler"); satz.textContent = "Ups – nochmal! Ich zeige es dir noch einmal."; setTimeout(vormachen, 900);
+        z.versuch++; ton("fehler"); satz.textContent = "Ups – nochmal! Ich zeige es dir noch einmal."; haft.spaeter(vormachen, 900);
       } else {
         ton("fehler"); satz.textContent = "Fast! Wir üben einfach weiter."; ende(false);
       }
       return true;
     },
     ergebnis: () => ({ geschafft: false }),
-    schliesse() { z.aus = true; clearInterval(z.uhr); },
+    schliesse() { haft.alles(); z.aus = true; z.uhr?.(); },
   };
 }
 
@@ -198,9 +149,17 @@ export function trickUeben(flaeche, info, fertig) {
    Teddy, Nachtlicht und Decke. → ein Schritt; dreht sich Franzi um („Hm?“): stillhalten. Lärm am Mikro (Pegel) und
    Klatscher (Einsatz im Audio-Faden) lassen sie unruhig werden. DOM, Takt 10×/s – sparsam am Pi 3. Ohne Mikro geht es auch. */
 const PST_DINGE = [["🧸", "den Teddy"], ["🌙", "das Nachtlicht"], ["🛏️", "die Decke"]];
-const PST_SCHRITTE = 8;
+const PST_SCHRITTE = 6;
+/* 8.0.154: Schleichen statt Klicken - ein Schritt braucht Ruhe davor (der nächste Fuß wird erst nach PST_RUHE_MS bereit);
+   zu schnell = es knarzt laut. Vor dem Umdrehen murmelt Franzi kurz (Vorwarnung), dann 2–3 s stillhalten. Mit Mikro:
+   schon normales Sprechen stört, flüstern geht. */
+export const PST_RUHE_MS = 900;
+export const PST = { knarz: 22, schritt: 2, erholung: 0.35, umdrehen: 38, laut: 0.22 };
 export function pstSpiel(flaeche, mik, fertig) {
-  const z = { ding: 0, schritt: 0, tief: 100, umdrehen: 0, naechstes: 30 + Math.random() * 40, aus: false, versuche: 1, hoerer: null };
+  gemalt(flaeche, "pflege");
+  const haft = hafter();                                     /* 8.0.145: Zeitgeber/Takte/Tasten beim Schließen abbauen */
+  const z = { ding: 0, schritt: 0, tief: 100, umdrehen: 0, warnung: 0, naechstes: 40 + Math.random() * 40, aus: false, versuche: 1, hoerer: null,
+              letzter: 0, knarzt: 0 };
   const bett = el("img", { class: "pst-bett", src: "/bilder/dinge/moebel-bett-schlaf.png", alt: "" });
   bett.addEventListener("error", () => bett.replaceWith(el("div", { class: "pst-bett pst-ersatz" }, franzi("schlaf", "pst-figur"))), { once: true });
   const zzz = el("div", { class: "pst-zzz", text: "z Z z" });
@@ -210,13 +169,15 @@ export function pstSpiel(flaeche, mik, fertig) {
   const abgelegt = el("div", { class: "pst-abgelegt" });
   const balken = el("i", { class: "pst-balken" }, el("b"));
   const satz = el("div", { class: "pst-satz" });
+  const bereit = () => performance.now() - z.letzter >= PST_RUHE_MS;
   flaeche.append(el("div", { class: "pst-wurzel" },
     el("div", { class: "pst-mond", text: "🌙" }),
     el("div", { class: "pst-bettbox" }, bett, zzz, blase, abgelegt), weg,
     el("div", { class: "pst-unten" }, satz, el("div", { class: "pst-reihe" }, el("span", { text: "😴" }), balken))));
   const sagen = (t) => { satz.textContent = t; };
   const zeigeWeg = () => {
-    weg.replaceChildren(...Array.from({ length: PST_SCHRITTE }, (_, i) => el("span", { class: "pst-tapse" + (i < z.schritt ? " da" : ""), text: "🦶" })));
+    weg.replaceChildren(...Array.from({ length: PST_SCHRITTE }, (_, i) => el("span", {
+      class: "pst-tapse" + (i < z.schritt ? " da" : i === z.schritt ? (bereit() ? " bereit" : " warte") : ""), text: "🦶" })));
     getragen.textContent = PST_DINGE[z.ding]?.[0] || "";
     weg.children[Math.min(z.schritt, PST_SCHRITTE - 1)]?.append(getragen);
   };
@@ -225,11 +186,16 @@ export function pstSpiel(flaeche, mik, fertig) {
     balken.classList.toggle("unruhig", z.tief < 40);
     zzz.style.transform = `scale(${(0.6 + z.tief / 140).toFixed(2)})`;
     zzz.style.opacity = (0.3 + z.tief / 140).toFixed(2);
-    blase.hidden = z.umdrehen <= 0;
+    blase.hidden = z.umdrehen <= 0 && z.warnung <= 0;
+    blase.textContent = z.umdrehen > 0 ? "Hm …?" : "mmh …";
+    blase.classList.toggle("pst-warnt", z.warnung > 0);
     bett.classList.toggle("pst-dreht", z.umdrehen > 0);
+    bett.classList.toggle("pst-wackelt", z.warnung > 0 || z.knarzt > 0);
+    const naechste = weg.children[z.schritt];             /* der nächste Fuß wird hell, wenn er wieder bereit ist */
+    if (naechste) { naechste.classList.toggle("bereit", bereit()); naechste.classList.toggle("warte", !bereit()); }
   };
   function aufgewacht() {
-    z.versuche++; z.schritt = 0; z.tief = 70; z.umdrehen = 0;
+    z.versuche++; z.schritt = 0; z.tief = 70; z.umdrehen = 0; z.warnung = 0; z.letzter = performance.now();
     ton("fehler");
     sagen("😳 Franzi hat die Augen aufgemacht … sie schläft gleich wieder ein. Nochmal ganz leise!");
     zeigeWeg(); zeige();
@@ -238,34 +204,48 @@ export function pstSpiel(flaeche, mik, fertig) {
     z.tief -= menge;
     if (z.tief <= 0) aufgewacht();
   }
-  sagen(`Bring Franzi ${PST_DINGE[0][1]} – ganz leise! → ein Schritt · wenn sie sich umdreht: stillhalten.`);
+  sagen(`Bring Franzi ${PST_DINGE[0][1]} – ganz leise und langsam! → ein Schritt, wenn der Fuß hell ist · „mmh …“ = gleich dreht sie sich um: stillhalten.`);
   zeigeWeg(); zeige();
-  if (mik?.ac && mik.knoten) einsatzHoerer(mik.ac, mik.knoten, { aufEinsatz: () => { if (!z.aus) { stoerung(30); sagen("👏 Huch – das war laut!"); zeige(); } }, mindest: 0.3 })
+  if (mik?.ac && mik.knoten) einsatzHoerer(mik.ac, mik.knoten, { aufEinsatz: () => { if (!z.aus && !steuer?.pausiert) { stoerung(30); sagen("👏 Huch – das war laut!"); zeige(); } }, mindest: 0.3 })
     .then((h) => { if (z.aus) h?.stopp(); else z.hoerer = h; });
-  const uhr = setInterval(() => {
+  let steuer = null;
+  steuer = haft.takt(100, () => {                           /* 8.0.278: Takt statt Intervall - der Start-Knopf hält ihn an */
     if (z.aus) return;
-    if (mik) { const { laut } = mik.lies(); if (laut > 0.35) stoerung(laut * 6); else z.tief = Math.min(100, z.tief + 0.4); }
-    else z.tief = Math.min(100, z.tief + 0.4);
-    if (z.umdrehen > 0) z.umdrehen--;
-    else if (--z.naechstes <= 0) { z.umdrehen = 20; z.naechstes = 25 + Math.random() * 45; ton("bewegen", { laut: 0.03 }); }
+    if (mik) {
+      const { laut } = mik.lies();
+      if (laut > PST.laut) { stoerung(laut * (z.umdrehen > 0 ? 9 : 5)); if (laut > 0.45 && !z.aus) sagen("🤫 Pssst – zu laut!"); }
+      else z.tief = Math.min(100, z.tief + PST.erholung);
+    } else z.tief = Math.min(100, z.tief + PST.erholung);
+    if (z.knarzt > 0) z.knarzt--;
+    if (z.warnung > 0) { if (--z.warnung === 0) { z.umdrehen = 22 + Math.floor(Math.random() * 10); ton("bewegen", { laut: 0.03 }); } }
+    else if (z.umdrehen > 0) { if (--z.umdrehen === 0) sagen("😴 Sie schläft wieder tief – weiter schleichen."); }
+    else if (--z.naechstes <= 0) { z.warnung = 8; z.naechstes = 30 + Math.random() * 50; }
     zeige();
-  }, 100);
-  function schliesse() { z.aus = true; clearInterval(uhr); z.hoerer?.stopp(); }
+  }, () => {});
+  steuer.pausierbar = true;
+  function schliesse() { haft.alles(); z.aus = true; z.hoerer?.stopp(); }
   return {
     taste(t) {
       if (z.aus) return true;
       if (t === "ArrowRight" || t === "Enter" || t === " ") {
-        if (z.umdrehen > 0) { stoerung(35); if (z.tief > 0) sagen("👁️ Pssst! Wenn sich Franzi umdreht: stillhalten."); zeige(); return true; }
+        if (z.umdrehen > 0) { stoerung(PST.umdrehen); if (z.tief > 0) sagen("👁️ Pssst! Wenn sich Franzi umdreht: stillhalten."); z.letzter = performance.now(); zeige(); return true; }
+        if (!bereit()) {                                     /* 8.0.154: zu schnell - der Boden knarzt, kein Schritt */
+          z.letzter = performance.now(); z.knarzt = 4; ton("fehler", { laut: 0.04 });
+          stoerung(PST.knarz);
+          if (z.tief > 0) sagen("🪵 Knarz! Langsamer – erst wenn der Fuß hell ist.");
+          zeigeWeg(); zeige(); return true;
+        }
+        z.letzter = performance.now();
         z.schritt++;
-        stoerung(3);                                         /* jeder Schritt knarzt ein bisschen */
+        stoerung(PST.schritt);                               /* auch ein vorsichtiger Schritt ist ein bisschen zu hören */
         if (z.schritt >= PST_SCHRITTE) {
           abgelegt.append(el("span", { text: PST_DINGE[z.ding][0] }));
           ton("ok", { laut: 0.05 });
           z.ding++; z.schritt = 0;
           if (z.ding >= PST_DINGE.length) {
-            z.aus = true; clearInterval(uhr); z.hoerer?.stopp();
+            z.aus = true; steuer.stopp(); z.hoerer?.stopp();
             sagen(z.versuche === 1 ? "💤 Geschafft – Franzi hat gar nichts gemerkt! Schlaf schön, Franzi." : `💤 Geschafft – nach ${z.versuche} Versuchen. Schlaf schön, Franzi.`);
-            setTimeout(() => fertig({ geschafft: true, versuche: z.versuche }), 2200);
+            haft.spaeter(() => fertig({ geschafft: true, versuche: z.versuche }), 2200);
           } else sagen(`Gut gemacht! Jetzt noch ${PST_DINGE[z.ding][1]}.`);
         }
         zeigeWeg(); zeige();
@@ -275,5 +255,62 @@ export function pstSpiel(flaeche, mik, fertig) {
     },
     ergebnis: () => ({ geschafft: z.ding >= PST_DINGE.length }),
     schliesse,
+  };
+}
+
+/* 8.0.234: Hausaufgaben mit Franzi - drei Fragen zum Fach des Tages. ← → (oder ↑ ↓) wählt die Antwort, OK prüft.
+   Richtig: Franzi jubelt; falsch: sie zeigt die richtige Antwort. DOM, ruhig. */
+export function hausaufgabeMachen(flaeche, info, fertig) {
+  gemalt(flaeche, "pflege");
+  const haft = hafter();
+  const fragen = (info?.hausaufgabe || []).slice(0, 3);
+  const z = { nr: 0, wahl: 0, richtig: 0, warten: false, aus: false };
+  const figur = el("div", { class: "dk-franzi" }, franzi("froh", "dk-figur"));
+  const kopf = el("h3", { text: `✏️ Hausaufgaben: ${info?.symbol || ""} ${info?.fach || ""}` });
+  const stand = el("div", { class: "ha-stand" });
+  const frage = el("div", { class: "ha-frage" });
+  const antworten = el("div", { class: "ha-antworten" });
+  const satz = el("div", { class: "dk-satz", text: "Hilf mir bitte! ← → aussuchen, OK antworten." });
+  flaeche.append(el("div", { class: "dk-wurzel ha-wurzel" }, el("div", { class: "dk-links" }, figur), el("div", { class: "dk-rechts" }, kopf, stand, frage, antworten, satz)));
+  const zeige = (markiert = null) => {
+    const f = fragen[z.nr];
+    stand.textContent = `Frage ${Math.min(z.nr + 1, fragen.length)} von ${fragen.length} · ${z.richtig} richtig`;
+    frage.textContent = f ? f.frage : "";
+    antworten.replaceChildren(...(f ? f.antworten : []).map((a, i) => el("div", {
+      class: "ha-antwort" + (i === z.wahl ? " dran" : "") + (markiert && i === f.richtig ? " richtig" : "") + (markiert && i === markiert.i && !markiert.ok ? " falsch" : ""),
+      text: a })));
+  };
+  zeige();
+  const fertigMachen = () => {
+    z.aus = true;
+    figur.replaceChildren(franzi(z.richtig === fragen.length ? "jubel" : "froh", "dk-figur"));
+    satz.textContent = z.richtig === fragen.length ? "Alles richtig – danke! 🌟" : `Fertig! ${z.richtig} von ${fragen.length} richtig.`;
+    ton(z.richtig ? "sieg" : "punkt");
+    haft.spaeter(() => fertig({ richtig: z.richtig, fertig: true }), 1600);
+  };
+  return {
+    taste(t) {
+      if (z.aus || z.warten) return true;
+      const f = fragen[z.nr];
+      if (!f) { fertigMachen(); return true; }
+      if (t === "ArrowLeft" || t === "ArrowUp") { z.wahl = (z.wahl + f.antworten.length - 1) % f.antworten.length; ton("bewegen"); zeige(); return true; }
+      if (t === "ArrowRight" || t === "ArrowDown") { z.wahl = (z.wahl + 1) % f.antworten.length; ton("bewegen"); zeige(); return true; }
+      if (t !== "Enter" && t !== " ") return false;
+      const ok = z.wahl === f.richtig;
+      if (ok) z.richtig++;
+      figur.replaceChildren(franzi(ok ? "jubel" : "staunen", "dk-figur"));
+      satz.textContent = ok ? "Richtig! 🎉" : `Ach so – richtig ist „${f.antworten[f.richtig]}“.`;
+      ton(ok ? "punkt" : "fehler");
+      zeige({ i: z.wahl, ok });
+      z.warten = true;
+      haft.spaeter(() => {
+        z.warten = false; z.nr++; z.wahl = 0;
+        figur.replaceChildren(franzi("froh", "dk-figur"));
+        if (z.nr >= fragen.length) fertigMachen(); else { satz.textContent = "Nächste Frage!"; zeige(); }
+      }, ok ? 1200 : 2200);
+      return true;
+    },
+    ergebnis: () => ({ richtig: z.richtig, fertig: z.aus }),
+    schliesse() { haft.alles(); z.aus = true; },
   };
 }

@@ -56,14 +56,13 @@ class FotoalbumImBrowser(unittest.TestCase):
             seite.click("#meldungen button")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
             seite.click(".kachel[data-id=spiel-nachrichten]")
-            seite.wait_for_selector(".ms-zeile.gewaehlt")                # 8.0.18: erst „Mitteilungen“
+            seite.wait_for_selector(".pf-zeile.gewaehlt")
+            self.assertIn("Schau mal!", seite.inner_text(".pf-liste"))
             seite.keyboard.press("Enter")
-            seite.wait_for_selector(".nachricht.gewaehlt")
-            self.assertIn("📷 Schau mal!", seite.inner_text(".nachrichten-liste"))
-            seite.keyboard.press("Enter")
-            seite.wait_for_selector("img.medium-gross")
-            self.assertIn("⭐ Ins Album", seite.inner_text(".medium-ansicht"))
-            seite.keyboard.press("Enter")                                # ⭐ Ins Album
+            seite.wait_for_selector(".pf-leser .pf-bildchen")
+            seite.click(".pf-leser .pf-nachricht")                       # Bild groß
+            seite.wait_for_selector(".pf-knopf:has-text('Ins Album')")
+            seite.click(".pf-knopf:has-text('Ins Album')")
             for _ in range(30):
                 if hub.album_liste():
                     break

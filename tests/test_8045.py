@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import metadaten  # noqa: E402
 from test_8025 import JPEG, SCHLUESSEL, Antwort  # noqa: E402
 
-FILM = {"id": 77, "media_type": "movie", "title": "Die Eiskönigin", "release_date": "2013-11-28", "overview": "Schnee.", "poster_path": "/e.jpg"}
+FILM = {"id": 77, "media_type": "movie", "title": "Die Eiskönigin", "original_title": "Frozen", "release_date": "2013-11-28", "overview": "Schnee.", "poster_path": "/e.jpg"}
 
 
 class TmdbAttrappe:
@@ -27,8 +27,8 @@ class TmdbAttrappe:
         if "image.tmdb.org" in url:
             return Antwort(JPEG)
         q = parse_qs(urlsplit(url).query)
-        if "/search/multi" in url:
-            self.suchen.append((q["query"][0], q.get("year", [""])[0], q["language"][0]))
+        if "/search/" in url:
+            self.suchen.append((urlsplit(url).path.rsplit("/", 1)[1], q["query"][0], (q.get("year") or q.get("first_air_date_year") or [""])[0], q["language"][0]))
             ok = q["language"][0] == "en-US"
             return Antwort(json.dumps({"results": [FILM] if ok else []}).encode())
         if urlsplit(url).path.endswith("/movie/77"):
@@ -58,7 +58,8 @@ class Suche(unittest.TestCase):
     def test_versuche(self):
         e = self.m.film_holen("Frozen.2013.mkv", "Frozen.2013.mkv", SCHLUESSEL)
         self.assertEqual(e["titel"], "Die Eiskönigin")
-        self.assertEqual(self.netz.suchen, [("Frozen", "2013", "de-DE"), ("Frozen", "", "de-DE"), ("Frozen", "", "en-US")])
+        self.assertEqual(self.netz.suchen, [("movie", "Frozen", "2013", "de-DE"), ("movie", "Frozen", "", "de-DE"), ("tv", "Frozen", "2013", "de-DE"),
+                                             ("tv", "Frozen", "", "de-DE"), ("movie", "Frozen", "", "en-US")])
         self.assertTrue(self.m.bild_pfad(e["cover"]))
 
     def test_von_hand(self):

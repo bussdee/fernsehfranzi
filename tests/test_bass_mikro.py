@@ -1,4 +1,5 @@
-"""Bass-Ecke mit Mikrofon: Tonerkennung (tonhoehe/naechsterTon) und „Nachspielen“ mit einem simulierten Mikrofon.
+"""Bass mit Mikrofon: Tonerkennung (bassHz/naechsterTon) und „Freies Spielen“ im Bass-Abenteuer mit einem simulierten Mikrofon.
+(Bis 8.0.x „Nachspielen“ in der Musik-Akademie - die gibt es seit 8.1 nicht mehr.)
 
 Chromium bekommt über --use-file-for-fake-audio-capture eine WAV-Datei als Mikrofon (ein gezupftes A, 55 Hz).
 """
@@ -89,7 +90,7 @@ class BassMikro(unittest.TestCase):
     def test_tonerkennung_bassbereich(self):
         seite = self.seite()
         ergebnis = seite.evaluate("""async () => {
-            const m = await import('/js/spiele/bass.js');
+            const m = await import('/js/spiele/bass-erkennung.js');
             const rate = 48000, n = 4096, aus = {};
             for (const [name, hz] of [['E', 41.2], ['A', 55], ['D', 73.42], ['G', 98], ['C', 65.41], ['F#', 46.25]]) {
                 const p = new Float32Array(n);
@@ -97,31 +98,23 @@ class BassMikro(unittest.TestCase):
                     p[i] = [1, 2, 3, 4].reduce((s, k) => s + Math.sin(2 * Math.PI * hz * k * i / rate) / k, 0) * 0.3
                            + (Math.random() - 0.5) * 0.02;
                 }
-                const gefunden = m.tonhoehe(p, rate);
-                aus[name] = gefunden ? m.naechsterTon(gefunden).name : null;
+                const gefunden = m.bassHz(p, rate);
+                aus[name] = gefunden ? m.naechsterTon(gefunden.hz).name : null;
             }
-            aus.stille = m.tonhoehe(new Float32Array(n), rate);
+            aus.stille = m.bassHz(new Float32Array(n), rate);
             aus.passt = m.tonPasst(110, 'A') && !m.tonPasst(110, 'C');
             return aus; }""")
         self.assertEqual(ergebnis, {"E": "E", "A": "A", "D": "D", "G": "G", "C": "C", "F#": "F#",
                                     "stille": None, "passt": True})
 
-    def test_nachspielen_hoert_das_mikrofon(self):
+    def test_freies_spielen_hoert_das_mikrofon(self):
         seite = self.seite()
-        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-bass')")
-        seite.locator("[data-id=spiel-bass]").click()
-        seite.wait_for_selector(".knopfreihe")
-        seite.keyboard.press("ArrowRight")                              # 8.0.19: Song-Archiv steht vorn, dann „Bass“
-        seite.keyboard.press("Enter")                                   # 3.5 Musik-Akademie: erst „Bass“
-        seite.wait_for_selector("text=Bass – was möchtest du üben?")
-        texte = seite.locator(".knopfreihe .knopf").all_text_contents()
-        index = next(i for i, t in enumerate(texte) if "Nachspielen" in t)
-        for _ in range(index):
-            seite.keyboard.press("ArrowRight")
+        seite.goto(URL + "/#spiel-bassabenteuer")
+        seite.wait_for_selector(".ba-start .ba-karte")
+        for _ in range(2):
+            seite.keyboard.press("ArrowRight")                          # Weiterlernen · Meine Missionen · Freies Spielen
         seite.keyboard.press("Enter")
-        seite.wait_for_function("""() => document.body.innerText.includes('Ich höre A') ||
-                                         document.getElementById('hinweis').textContent.includes('das war A')""",
-                                timeout=15000)
+        seite.wait_for_function("() => document.body.innerText.includes('Ich höre A')", timeout=15000)
 
 
 if __name__ == "__main__":

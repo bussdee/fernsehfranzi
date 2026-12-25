@@ -1,0 +1,150 @@
+/* FernsehFranzi 9 - Bausteine der Oberfläche.
+ *
+ * 1. Maße: alles in rem. 1rem = 1/192 der Bildbreite, also 10 px bei 1920. So passt jede Seite ohne clamp() auf 720p,
+ *    1080p und 4K. Kleinste Schrift: 2.4rem.
+ * 2. Werte: nur hier. Eine Oberfläche setzt Werte, sie überschreibt keine Bausteine.
+ * 3. Fokus: eine Regel für alle. Das Gewählte tauscht seine Werte (.gewaehlt), jeder Baustein färbt sich dadurch selbst um.
+ * 4. Bewegung: nur transform und opacity, nur als Antwort auf eine Taste. Im Leerlauf steht alles still.
+ * Gilt nur innerhalb von .b-wurzel (Startseite, Karten, Eingang, „Wer schaut?“); Spiele und Player bleiben unberührt. */
+@font-face { font-family: "FF Text"; src: url("/fonts/noto-sans-500.woff2") format("woff2"); font-weight: 400 500; font-display: block; }
+@font-face { font-family: "FF Text"; src: url("/fonts/noto-sans-600.woff2") format("woff2"); font-weight: 600 700; font-display: block; }
+@font-face { font-family: "FF Text"; src: url("/fonts/noto-sans-800.woff2") format("woff2"); font-weight: 800 900; font-display: block; }
+
+html { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
+body { font-size: 16px; }                             /* Spiele und Player erben weiter 16 px */
+body[data-thema] { --t-akzent: var(--akzent); --t-fokus: var(--fokus); }
+/* 9.0.1: „Meine eigene“ färbt auch die Seiten ohne .b-wurzel (Konto, Fotoalbum, Bass ...), sonst stehen dort zwei Farben nebeneinander */
+body[data-thema][data-ansicht="eigen"] { --akzent: var(--eigen, #ffc95a); --fokus: color-mix(in srgb, var(--eigen, #ffc95a) 78%, #fff); }
+
+/* ------------------------------------------------ Werte je Oberfläche */
+.b-wurzel {
+  --flaeche: #1a2136; --flaeche-2: #2b3553; --linie: #3a4566; --schrift: #fdf8ef; --leise: #c6cadb; --akzent: var(--t-akzent, #ffc95a);
+  --fokus: var(--t-fokus, #ffd46f); --fokus-schrift: #1c1408; --fokus-leise: color-mix(in srgb, var(--fokus-schrift) 74%, var(--fokus)); --mahnung: #ffcf87;
+  --ecke: 1.8rem; --gewicht: 800; --rahmen: .2rem; --mischung: 42%; --misch-grund: #161c2e;
+  --schleier: linear-gradient(90deg, rgba(10, 11, 22, .84), rgba(10, 11, 22, .56));
+  font: 500 2.6rem/1.3 "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", sans-serif; color: var(--schrift); letter-spacing: 0; }
+body[data-ansicht="konsole"] .b-wurzel { --schleier: linear-gradient(rgba(10, 11, 22, .5), rgba(10, 11, 22, .72)); }
+body[data-ansicht="kino"] .b-wurzel { --flaeche: #17181e; --flaeche-2: #2a2b33; --linie: #2c2d36; --schrift: #f4f1ea; --leise: #b7b3aa; --akzent: #d9c9a3;
+  --fokus: #f4f1ea; --fokus-schrift: #121216; --fokus-leise: color-mix(in srgb, var(--fokus-schrift) 74%, var(--fokus)); --ecke: 1rem; --gewicht: 600; --mischung: 16%; --misch-grund: #121318;
+  --schleier: linear-gradient(rgba(3, 3, 6, .84), rgba(3, 3, 6, .93)); }
+body[data-ansicht="buehne"] .b-wurzel { --flaeche: #1d1820; --flaeche-2: #3a2c30; --linie: #4a3838; --schrift: #fff3df; --leise: #dcc7ab; --akzent: #ffb347;
+  --fokus: #ffb347; --fokus-schrift: #1c1006; --fokus-leise: color-mix(in srgb, var(--fokus-schrift) 74%, var(--fokus)); --ecke: .8rem; --mischung: 0%; --misch-grund: #1d1820;
+  --schleier: radial-gradient(ellipse 34% 75% at 22% -8%, rgba(255, 196, 110, .22) 0, transparent 72%),
+    radial-gradient(ellipse 34% 75% at 78% -8%, rgba(230, 90, 200, .18) 0, transparent 72%),
+    linear-gradient(transparent 88%, rgba(52, 30, 18, .92) 88.3%, rgba(24, 13, 8, .97) 100%), linear-gradient(rgba(10, 6, 14, .76), rgba(10, 6, 14, .86)); }
+body[data-ansicht="eigen"] .b-wurzel { --akzent: var(--eigen, #ffc95a); --fokus: color-mix(in srgb, var(--eigen, #ffc95a) 78%, #fff); --fokus-leise: color-mix(in srgb, var(--fokus-schrift) 74%, var(--fokus)); --rahmen: .3rem;
+  --schleier: linear-gradient(rgba(6, 8, 16, .58), rgba(6, 8, 16, .58)); }
+body[data-ansicht="eigen"][data-szene="hell"] .b-wurzel { --schleier: linear-gradient(rgba(6, 8, 16, .36), rgba(6, 8, 16, .36)); }
+body[data-ansicht="eigen"][data-szene="dunkel"] .b-wurzel { --schleier: linear-gradient(rgba(4, 5, 10, .87), rgba(4, 5, 10, .87)); }
+body[data-ansicht="eigen"][data-form="eckig"] .b-wurzel { --ecke: .4rem; }
+body[data-ansicht="klar"] .b-wurzel { --flaeche: #2a3a54; --flaeche-2: #40536f; --linie: #4a5f7f; --schrift: #f4f1ea; --leise: #b9c4d4; --akzent: #f3b184;
+  --fokus: #fff4e6; --fokus-schrift: #1b2537; --fokus-leise: #56627a; --ecke: 1.2rem; --gewicht: 600; --rahmen: 0rem; --mischung: 0%; --misch-grund: #2a3a54;
+  --schleier: linear-gradient(#1d2a40, #1d2a40); --mahnung: #f3c79f; }
+body[data-ansicht="klar"][data-licht="tag"] .b-wurzel { --flaeche: #fff; --flaeche-2: #d2dbe3; --linie: #b4c1cd; --schrift: #1b2a40; --leise: #52627a; --akzent: #b2491f;
+  --fokus: #1b2a40; --fokus-schrift: #fff; --fokus-leise: #c3cede; --misch-grund: #fff; --schleier: linear-gradient(#e3e9ee, #e3e9ee); --mahnung: #8f3a14; }
+/* Franzis Welt als Oberfläche: auch hinter den Türen (Bereiche, Lernort, Tonstudio, Post) Papier und Tusche statt Studio-Nachtblau */
+body[data-ansicht="franzis-welt"] .b-wurzel { --flaeche: #fff6e6; --flaeche-2: #f3dcb6; --linie: #7a5a44; --schrift: #2b1a14; --leise: #6d4f3e; --akzent: #a83a18;
+  --fokus: #ffd046; --fokus-schrift: #2b1a14; --fokus-leise: #6b4a10; --mahnung: #8f3a14; --ecke: 2.2rem; --mischung: 20%; --misch-grund: #fff6e6;
+  --schleier: linear-gradient(rgba(255, 239, 212, .97), rgba(250, 224, 184, .93)); }
+body[data-ansicht="franzis-welt"] .b-seite, body[data-ansicht="franzis-welt"] .overlay.b-wurzel { background: linear-gradient(#fdecd0, #f8dcb4); }
+body[data-ansicht="franzis-welt"] .b-wurzel [data-f].gewaehlt::after { border-color: #2b1a14; }
+/* Franzis Welt und ihre Sprechblasen: Papier und Tusche, in jeder Oberfläche gleich */
+.b-wurzel .b-papier, .b-wurzel.b-papier { --flaeche: #fff6e6; --flaeche-2: #f7e2c2; --linie: #2b1a14; --schrift: #2b1a14; --leise: #6d5344; --akzent: #b8431f;
+  --fokus: #ffd046; --fokus-schrift: #2b1a14; --fokus-leise: #6b4a10; --mahnung: #8f3a14; --ecke: 2.6rem; --gewicht: 800; color: var(--schrift); }
+
+/* ------------------------------------------------ Fokus */
+.b-wurzel [data-f] { position: relative; }
+.b-wurzel [data-f]::after { content: ""; position: absolute; inset: calc(-.9rem - var(--rahmen)); border: .5rem solid var(--fokus); border-radius: calc(var(--ecke) + .9rem);
+  opacity: 0; pointer-events: none; background: none; }
+.b-wurzel [data-f].gewaehlt { --flaeche: var(--fokus); --flaeche-2: color-mix(in srgb, var(--fokus-schrift) 22%, var(--fokus)); --schrift: var(--fokus-schrift); --leise: var(--fokus-leise);
+  --akzent: var(--fokus-schrift); --mahnung: var(--fokus-schrift); --linie: var(--fokus); color: var(--schrift); z-index: 3; }
+.b-wurzel [data-f].gewaehlt::after { opacity: 1; }
+.b-wurzel button { appearance: none; margin: 0; border: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.b-wurzel :is(h1, h2, h3, p) { margin: 0; }
+.b-wurzel h2 { font-size: 2.6rem; font-weight: 600; line-height: 1.3; color: var(--akzent); letter-spacing: 0; text-transform: none; }
+
+/* ------------------------------------------------ Kachel */
+.b-wurzel .kachel { background: color-mix(in srgb, var(--farbe, transparent) var(--mischung), var(--misch-grund)); border: var(--rahmen) solid var(--linie);
+  border-color: color-mix(in srgb, var(--farbe, var(--linie)) var(--mischung), var(--linie)); border-radius: var(--ecke); padding: 1.6rem 1.9rem; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left; }
+.b-wurzel .kachel.gewaehlt { background: var(--flaeche); border-color: var(--flaeche); }
+.b-wurzel .kachel .bg { display: none; }
+.b-wurzel .kachel .symbol { flex: none; width: 6.4rem; height: 6.4rem; font-size: 5.2rem; line-height: 6.4rem; color: var(--akzent); }
+.b-wurzel .kachel .symbol > * { width: 100%; height: 100%; display: block; object-fit: contain; }
+.b-wurzel .kachel .unten { min-width: 0; }
+.b-wurzel .kachel .name { font-size: 2.7rem; font-weight: var(--gewicht); line-height: 1.16; overflow-wrap: anywhere; hyphens: manual;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.b-wurzel .kachel :is(.zusatz, .grund) { font-size: 2.4rem; font-weight: 500; line-height: 1.25; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-wurzel .kachel .grund { color: var(--mahnung); font-weight: 600; }
+.b-wurzel .kachel .taste { position: absolute; top: 1.2rem; right: 1.6rem; font-size: 2.4rem; font-weight: 600; line-height: 1; color: var(--leise); opacity: 0; }
+.b-wurzel .zeile.aktiv .kachel .taste { opacity: .8; }
+.b-wurzel .kachel .sperr-symbol { position: absolute; top: 1.2rem; right: 1.4rem; width: 3.6rem; height: 3.6rem; font-size: 3rem; line-height: 3.6rem; }
+.b-wurzel .kachel .sperr-symbol > * { width: 100%; height: 100%; display: block; object-fit: contain; }
+.b-wurzel .kachel.gesperrt:not(.gewaehlt) { --farbe: var(--misch-grund); }
+.b-wurzel .kachel.gesperrt :is(.symbol, .motiv) { opacity: .42; }
+.b-wurzel .kachel.gesperrt .name { color: var(--leise); }
+.b-wurzel .kachel.b-bild .taste { z-index: 2; top: 1rem; right: auto; left: 1rem; background: rgba(8, 9, 16, .8); color: #fff; border-radius: .8rem; padding: .4rem .9rem; }
+.b-wurzel .kachel.gesperrt .taste, .b-wurzel .kachel:has(.kachel-hinweis) .taste { display: none; }
+.b-wurzel .kachel-hinweis { position: absolute; top: 1.2rem; right: 1.2rem; max-width: calc(100% - 2.4rem); padding: .3rem 1.4rem; border-radius: 99rem; background: var(--akzent); color: var(--flaeche);
+  font-size: 2.4rem; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+.b-wurzel .kachel.routine-jetzt { border-color: var(--akzent); }
+/* Bildkachel: oben das Motiv, unten Name und Zusatz */
+.b-wurzel .kachel.b-bild { padding: 0; justify-content: stretch; background: var(--flaeche); border-color: var(--linie); }
+.b-wurzel .kachel.b-bild.gewaehlt { border-color: var(--flaeche); }
+.b-wurzel .kachel.b-bild .motiv { flex: 1; min-height: 0; border-radius: calc(var(--ecke) - var(--rahmen)) calc(var(--ecke) - var(--rahmen)) 0 0; background: var(--flaeche-2) center/cover; position: relative; overflow: hidden; }
+.b-wurzel .kachel.b-bild .motiv > img.cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Symbol auf einem Bild: immer dieselbe helle Unterlage, damit es auf jedem Motiv zu lesen ist */
+.b-wurzel .kachel.b-bild .symbol { position: absolute; right: 1.4rem; bottom: 1.4rem; width: 8.4rem; height: 8.4rem; padding: 1.3rem; border-radius: 2.2rem; background: #fff8ea; box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .35); font-size: 5rem; line-height: 5.8rem; text-align: center; }
+/* Franzis Arme ragen links und rechts über ihren Kasten: kleiner und mittig, damit sie in der Flucht der Symbole steht */
+.b-wurzel .kachel .symbol.franzi-symbol > * { width: 74%; height: auto; margin: 0 auto; }
+.b-wurzel .kachel:not(.b-quer) .symbol.franzi-symbol { width: 8rem; }
+.b-wurzel .kachel.b-quer .symbol.franzi-symbol { width: 6.4rem; display: grid; align-items: center; margin-right: -.6rem; }
+.b-wurzel .kachel.b-bild .unten { padding: 1.3rem 2rem 1.5rem; }
+.b-wurzel .kachel.b-bild .name { display: block; white-space: nowrap; text-overflow: ellipsis; }
+/* Kachel quer: Zeichen links, Name rechts */
+.b-wurzel .kachel.b-quer { flex-direction: row; justify-content: flex-start; align-items: center; gap: 1.4rem; padding: .8rem 1.6rem; }
+.b-wurzel .kachel.b-quer .symbol { width: 5.4rem; height: 5.4rem; font-size: 4.4rem; line-height: 5.4rem; }
+.b-wurzel .kachel.b-quer .unten { flex: 1; }
+.b-wurzel .kachel.b-quer .name { font-size: 2.5rem; }
+.b-wurzel .kachel.b-quer:has(.zusatz, .grund) .name { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.b-wurzel .kachel.b-quer .sperr-symbol { position: static; flex: none; }
+.b-wurzel .kachel.b-quer .taste { position: static; order: 9; }
+
+/* ------------------------------------------------ Karte, Zeile, Marke, Knopf, Tastenhilfe */
+.b-karte { background: var(--flaeche); border-radius: var(--ecke); padding: 1.4rem 2.2rem 1.5rem; }
+.b-wurzel .b-karte h3 { font-size: 2.4rem; font-weight: 600; line-height: 1.3; color: var(--leise); margin-bottom: .3rem; letter-spacing: 0; text-transform: none; }
+.b-zeile { display: flex; align-items: center; gap: 1.2rem; font-size: 2.5rem; font-weight: 600; min-height: 4.1rem; }
+.b-zeile > :is(img, .als-text) { width: 3.2rem; height: 3.2rem; object-fit: contain; flex: none; font-size: 2.6rem; line-height: 3.2rem; }
+.b-zeile > span:not(.als-text) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-zeile b { font-weight: 600; color: var(--leise); font-size: 2.4rem; white-space: nowrap; flex: none; }
+.b-zeile.bald b { color: var(--akzent); }
+.b-zeile.fertig { color: var(--leise); }
+.b-karte .leise { color: var(--leise); font-size: 2.4rem; min-height: 4.1rem; display: flex; align-items: center; }
+.b-wurzel .b-marke { --ecke: 99rem; background: var(--flaeche); border: var(--rahmen) solid var(--linie); border-radius: 99rem; height: 6.4rem; padding: 0 2.4rem; display: flex; align-items: center; gap: 1.1rem;
+  font-size: 2.5rem; font-weight: 600; white-space: nowrap; flex: none; color: var(--schrift); }
+.b-marke > :is(svg, img) { width: 3.4rem; height: 3.4rem; flex: none; }
+.b-wurzel .b-knopf { background: var(--flaeche-2); border-radius: var(--ecke); padding: 1.2rem 2.8rem; font-weight: 600; font-size: 2.8rem; line-height: 1.3; text-align: center; white-space: nowrap; }
+.b-wurzel .b-knopf.gewaehlt { background: var(--fokus); color: var(--fokus-schrift); }
+.b-hilfe { display: flex; align-items: center; gap: 3rem; font-size: 2.4rem; line-height: 1.3; color: var(--leise); white-space: nowrap; }
+.b-hilfe b { color: var(--schrift); font-weight: 600; }
+
+/* ------------------------------------------------ Seiten und Karten über der Startseite */
+.b-seite { position: fixed; inset: 0; z-index: 30; background: var(--schleier), #12131f; padding: 5.4rem 9.6rem 2.6rem; display: flex; flex-direction: column; }
+.b-wurzel h1 { font-size: 5.4rem; font-weight: var(--gewicht); line-height: 1.15; letter-spacing: -.01em; color: var(--schrift); }
+.b-seite > .leise, .b-leer .leise { color: var(--leise); }
+.b-seite > .b-hilfe { margin-top: auto; padding-top: 2rem; }
+.b-schleier { position: fixed; inset: 0; z-index: 56; background: rgba(6, 9, 16, .8); display: grid; place-items: center; }
+.b-dialog { background: var(--flaeche); border: .2rem solid var(--linie); border-radius: calc(var(--ecke) * 1.5); padding: 4rem 5rem; }
+.b-dialog p { color: var(--leise); font-size: 2.7rem; margin-top: .6rem; }
+.b-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; text-align: center; font-size: 3rem; font-weight: 600; padding: 5rem 0; }
+.b-leer .franzi { width: 16rem; }
+.b-leer .leise { font-size: 2.6rem; font-weight: 500; }
+.b-warten { height: 100%; display: grid; place-items: center; color: var(--leise); }
+
+/* Bewegung: Seiten blenden einmal kurz ein. „aus“ schaltet alles ab, „hoch“ gibt dem Gewählten etwas Schwung. */
+html:not([data-animation="aus"]) .b-rein { animation: b-rein .2s ease-out 1; }
+@keyframes b-rein { from { opacity: 0; transform: translateY(1.2rem); } }
+html[data-animation="hoch"] .b-wurzel [data-f] { transition: transform .14s ease-out; }
+html[data-animation="hoch"] .b-wurzel .kachel.gewaehlt { transform: scale(1.025); }
+@media (prefers-reduced-motion: reduce) { .b-rein { animation: none !important; } }
+.b-wurzel .kachel .name { padding-bottom: .35rem; margin-bottom: -.35rem; }   /* Platz für g, j, p: die Zeile schneidet sonst ab */

@@ -10,6 +10,7 @@
  * Ist der Speicher voll, zeigt die Leiste das an - dann alte Bilder löschen. */
 import { el } from "../gemeinsam.js";
 import { kopf, ton } from "./kern.js";
+import { druckFrage, druckStand } from "./druckblatt.js";      /* 9.0.4 */
 
 const MINI_H = 220;                         /* Höhe der Miniaturen in Pixeln (Breite nach Seitenverhältnis) */
 const miniaturen = new Map();               /* url -> {canvas, verhaeltnis} - bleibt für die Sitzung */
@@ -35,13 +36,15 @@ export default {
   oeffne(box, api) {
     box.classList.add("fotoalbum");
     const { inhalt, punkte, hilfe } = kopf(box, "🖼️ Fotoalbum", "Pfeile wählen · OK auswählen · STOP zurück");
-    const z = { fa: null, quelle: "ordner", pfad: "", eintraege: [], wahl: -1, kopfWahl: 0, menue: null, speicher: null, kontakte: [] };
+    const z = { fa: null, quelle: "ordner", pfad: "", eintraege: [], wahl: -1, kopfWahl: 0, menue: null, speicher: null, kontakte: [], druck: false, blatt: null };
 
     async function lade() {
       try {
         z.fa = await api.hole("/api/fotoalbum");
         if (!z.fa.ordner && z.quelle === "ordner") z.quelle = "album";
+        z.druck = (await druckStand(api)).aktiv;
         try { const t = await api.hole("/api/telegram"); z.kontakte = t.aktiv ? t.kontakte || [] : []; } catch (_) { z.kontakte = []; }
+        try { z.kontakte = [...z.kontakte, ...((await api.hole("/api/post/kontakte")).kontakte || [])]; } catch (_) { /* ohne E-Mail (8.0.304) */ }
         await ladeQuelle();
       } catch (f) { inhalt.replaceChildren(el("div", { class: "witz", text: f.message })); }
     }
@@ -136,12 +139,13 @@ export default {
     function bildMenue(e) {
       z.menue = { wahl: 0, eintraege: [
         { text: z.fa.auswahl.includes(e.id) ? "🚫 Nicht mehr zeigen" : "⭐ In der Diashow zeigen", tun: () => stern(e) },
-        ...z.kontakte.map((k) => ({ text: `📤 an ${k.symbol} ${k.name}`, tun: () => api.sende("/api/bild/teilen", { art: e.eigen, name: e.datei, chat: k.id })
+        ...(z.druck ? [{ text: "🖨️ Ausdrucken", tun: () => { z.blatt = druckFrage(inhalt.closest(".overlay") || inhalt, api, { art: e.eigen === "zeichnung" ? "malen" : "foto", titel: e.eigen === "zeichnung" ? "Mein Bild" : "Foto", url: e.url }, () => { z.blatt = null; }); return Promise.resolve(); } }] : []),
+        ...(e.eigen ? z.kontakte : []).map((k) => ({ text: `📤 an ${k.symbol} ${k.name}`, tun: () => api.sende("/api/bild/teilen", { art: e.eigen, name: e.datei, chat: k.id })
           .then((a) => { api.hinweis(a.meldung); ton("sieg"); }) })),
-        { text: "🗑 Löschen", tun: () => api.sende("/api/kind/loeschen", { art: e.eigen, name: e.datei }).then(async (a) => {
+        e.eigen && { text: "🗑 Löschen", tun: () => api.sende("/api/kind/loeschen", { art: e.eigen, name: e.datei }).then(async (a) => {
           z.speicher = a.speicher; z.fa = await api.hole("/api/fotoalbum"); api.hinweis("Gelöscht."); await ladeQuelle(); }) },
         { text: "Zurück", tun: () => Promise.resolve() },
-      ] };
+      ].filter(Boolean) };
       zeige();
     }
 
@@ -175,6 +179,7 @@ export default {
     return {
       taste(t) {
         if (!z.fa) return t !== "Escape" && t !== "Backspace";
+        if (z.blatt) return z.blatt.taste(t);
         if (z.menue) {
           const n = z.menue.eintraege.length;
           if (t === "ArrowLeft" || t === "ArrowUp") { z.menue.wahl = (z.menue.wahl + n - 1) % n; zeige(); return true; }
@@ -196,7 +201,7 @@ export default {
           const e = z.eintraege[z.wahl];
           if (!e) return true;
           if (e.art === "ordner" || e.art === "hoch") { z.pfad = e.pfad || ""; z.wahl = 0; ladeQuelle().catch((f) => api.hinweis(f.message, 5000)); return true; }
-          if (e.eigen) bildMenue(e); else stern(e).catch((f) => api.hinweis(f.message, 5000));
+          if (e.eigen || z.druck) bildMenue(e); else stern(e).catch((f) => api.hinweis(f.message, 5000));
           return true;
         }
         if ((t === "Escape" || t === "Backspace") && z.quelle === "ordner" && z.pfad) {

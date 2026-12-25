@@ -27,14 +27,14 @@ class ErstDannJeApp(unittest.TestCase):
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(datetime(2026, 12, 1, 15, 0)))
         hub.einstellungen_aendern({"erst_dann": {"aktiv": True, "lernen_min": 5, "liste": False},
-                                   "spielzimmer": {"spiel-franzi": {"erst_lernen": True}, "spiel-steine": {"erst_lernen": False}}})
+                                   "spielzimmer": {"spiel-franzi": {"erst_lernen": True}, "spiel-vier": {"erst_lernen": False}}})
         hub.einstellungen["franzi"] = {"aktiv": True}
         k = {x["id"]: x for x in hub.kacheln()}
         self.assertEqual(k["spiel-franzi"]["sperre"], "lernen")
-        self.assertTrue(k["spiel-steine"]["frei"])
+        self.assertTrue(k["spiel-vier"]["frei"])
         self.assertEqual(k["spiel-labyrinth"]["sperre"], "lernen", "ohne eigene Wahl: Gaming-Zeit")
         with self.assertRaises(ValueError):
-            hub.einstellungen_aendern({"spielzimmer": {"spiel-snake": {"erst_lernen": "ja"}}})
+            hub.einstellungen_aendern({"spielzimmer": {"spiel-keks": {"erst_lernen": "ja"}}})
 
 
 if __name__ == "__main__":

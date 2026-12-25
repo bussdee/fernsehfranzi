@@ -11,6 +11,8 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (Eltern-Seite in Modulen)
 
 
 class TvAn(unittest.TestCase):
@@ -25,8 +27,7 @@ class TvAn(unittest.TestCase):
         self.assertEqual(befehle, ["an"])
         self.assertFalse(hub.schlafen)
         self.assertEqual(hub.auftraege[-1]["art"], "startseite")
-        with open(os.path.join(REPO, "web", "js", "eltern-handy.js"), encoding="utf-8") as f:
-            self.assertIn("/api/eltern/fernseher-an", f.read())
+        self.assertIn("/api/eltern/fernseher-an", eltern_seite())
 
 
 if __name__ == "__main__":

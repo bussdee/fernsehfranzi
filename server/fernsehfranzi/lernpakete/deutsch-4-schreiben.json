@@ -1,0 +1,135 @@
+{
+ "format": 1,
+ "id": "deutsch-4-schreiben",
+ "titel": "Rechtschreibung und Lesen",
+ "fach": "deutsch",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "dass", "name": "das oder dass?", "symbol": "🧷", "ziel": "Ich unterscheide das und dass.", "tipp": "Kannst du „dieses“, „jenes“ oder „welches“ einsetzen? Dann schreib „das“.", "alt": ["gs:4:deutsch:das oder dass?"],
+   "aufgaben": [
+    {"id": "a485207f", "art": "wahl", "frage": "Ich weiß, ___ du kommst.", "richtig": "dass", "falsch": ["das"]},
+    {"id": "aad411e1", "art": "wahl", "frage": "___ Buch ist spannend.", "richtig": "Das", "falsch": ["Dass"]},
+    {"id": "ac2d1db0", "art": "wahl", "frage": "Ich hoffe, ___ es schneit.", "richtig": "dass", "falsch": ["das"]},
+    {"id": "a6d8af3d", "art": "wahl", "frage": "Das Auto, ___ dort steht, ist rot.", "richtig": "das", "falsch": ["dass"]},
+    {"id": "a2c081a1", "art": "wahl", "frage": "Er sagt, ___ er müde ist.", "richtig": "dass", "falsch": ["das"]},
+    {"id": "ac01abe1", "art": "wahl", "frage": "___ Kind lacht.", "richtig": "Das", "falsch": ["Dass"]},
+    {"id": "a4a64c97", "art": "wahl", "frage": "Ich glaube, ___ morgen die Sonne scheint.", "richtig": "dass", "falsch": ["das"]},
+    {"id": "afdf3c36", "art": "wahl", "frage": "Siehst du ___ Pferd auf der Wiese?", "richtig": "das", "falsch": ["dass"]},
+    {"id": "adbd2345", "art": "wahl", "frage": "Mama freut sich, ___ wir helfen.", "richtig": "dass", "falsch": ["das"]},
+    {"id": "ab1d7746", "art": "wahl", "frage": "Das Bild, ___ an der Wand hängt, hat Lea gemalt.", "richtig": "das", "falsch": ["dass"]},
+    {"id": "aca346d4", "art": "wahl", "frage": "Weißt du, ___ Wale Säugetiere sind?", "richtig": "dass", "falsch": ["das"]},
+    {"id": "a9f8b6dc", "art": "wahl", "frage": "___ ist mein Lieblingslied.", "richtig": "Das", "falsch": ["Dass"]},
+    {"id": "a62d2ee9", "art": "wahl", "frage": "Mit welchem Wort kannst du „das“ ersetzen, aber nicht „dass“?", "richtig": "dieses", "falsch": ["weil", "und", "sehr"]},
+    {"id": "a93a6565", "art": "wahl", "frage": "Ich finde, ___ du recht hast.", "richtig": "dass", "falsch": ["das"]},
+    {"id": "a5a5f380", "art": "wahl", "frage": "Nimm ___ rote Heft.", "richtig": "das", "falsch": ["dass"]},
+    {"id": "add39429", "art": "wahl", "frage": "___ du kommst, freut mich.", "richtig": "Dass", "falsch": ["Das"], "erklaerung": "„Dieses du kommst“ geht nicht, also Dass.", "knobel": true}
+   ]
+  },
+  {"id": "ss", "name": "ss oder ß?", "symbol": "🐍", "ziel": "Ich schreibe s-Laute richtig.", "tipp": "Kurzer Selbstlaut: ss. Langer Selbstlaut oder ei, au, eu: ß.", "alt": ["gs:4:deutsch:ss oder ß?"],
+   "aufgaben": [
+    {"id": "abf92c06", "art": "wahl", "frage": "der Flu_ (Wasser fließt darin)", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "a1927a36", "art": "wahl", "frage": "der Spa_ (Freude)", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "a1324470", "art": "wahl", "frage": "die Stra_e", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "a49ee58c", "art": "wahl", "frage": "das Schlo_ an der Tür", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "ad942d84", "art": "wahl", "frage": "der Fu_ball", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "a1bce014", "art": "wahl", "frage": "wir e_en Nudeln", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "a1516edc", "art": "wahl", "frage": "die Gro_mutter", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "ab220db8", "art": "wahl", "frage": "das Wa_er", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "ab0f9bdd", "art": "wahl", "frage": "die Nu_", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "af7270fc", "art": "wahl", "frage": "der Gru_", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "a6e81fb4", "art": "wahl", "frage": "die Ta_e Kakao", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "ae3da25c", "art": "wahl", "frage": "Er wei_ es.", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "aa76e3fb", "art": "wahl", "frage": "Nach kurzem Selbstlaut (Fluss) steht …", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "ad96b251", "art": "wahl", "frage": "Nach langem Selbstlaut (Straße) steht …", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "acb8183c", "art": "sortieren", "frage": "ss oder ß?", "koerbe": ["ss", "ß"], "dinge": [["Flu_", 0], ["Schlü_el", 0], ["Ka_e", 0], ["Stra_e", 1], ["Fu_", 1], ["gro_", 1]], "erklaerung": "Fluss, Schlüssel, Kasse – Straße, Fuß, groß."},
+    {"id": "ae81f5dc", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["er isst", "er aß"], ["er lässt", "er ließ"], ["er weiß", "er wusste"], ["er vergisst", "er vergaß"]]}
+   ]
+  },
+  {"id": "nomen", "name": "Zusammengesetzte Nomen", "symbol": "🔗", "ziel": "Ich bilde Nomen und finde den Artikel.", "tipp": "Das letzte Wort bestimmt den Artikel: das Haus + die Tür = die Haustür.", "alt": ["gs:4:deutsch:Zusammengesetzte Nomen"],
+   "aufgaben": [
+    {"id": "ae819967", "art": "wahl", "frage": "Haus + Tür = ?", "richtig": "die Haustür", "falsch": ["der Haustür", "das Haustür", "die Türhaus"]},
+    {"id": "a057a163", "art": "wahl", "frage": "Sonne + Schirm = ?", "richtig": "der Sonnenschirm", "falsch": ["die Sonnenschirm", "das Sonnenschirm", "der Schirmsonne"]},
+    {"id": "a47927bc", "art": "wahl", "frage": "Apfel + Baum = ?", "richtig": "der Apfelbaum", "falsch": ["die Apfelbaum", "das Apfelbaum", "der Baumapfel"]},
+    {"id": "a9a8c5cc", "art": "wahl", "frage": "Schule + Tasche = ?", "richtig": "die Schultasche", "falsch": ["der Schultasche", "das Schultasche", "die Schuletasche"]},
+    {"id": "a83c7ad6", "art": "wahl", "frage": "Kinder + Garten = ?", "richtig": "der Kindergarten", "falsch": ["die Kindergarten", "das Kindergarten", "der Gartenkinder"]},
+    {"id": "ada6c02b", "art": "wahl", "frage": "Hand + Schuh = ?", "richtig": "der Handschuh", "falsch": ["die Handschuh", "das Handschuh", "der Schuhhand"]},
+    {"id": "ae92f2f6", "art": "wahl", "frage": "Fuß + Ball = ?", "richtig": "der Fußball", "falsch": ["die Fußball", "das Fußball", "der Ballfuß"]},
+    {"id": "a77202dd", "art": "wahl", "frage": "Blume + Topf = ?", "richtig": "der Blumentopf", "falsch": ["die Blumentopf", "das Blumentopf", "der Topfblume"]},
+    {"id": "a93d86a0", "art": "wahl", "frage": "Wasser + Flasche = ?", "richtig": "die Wasserflasche", "falsch": ["der Wasserflasche", "das Wasserflasche", "die Flaschenwasser"]},
+    {"id": "acec1672", "art": "wahl", "frage": "Zahn + Bürste = ?", "richtig": "die Zahnbürste", "falsch": ["der Zahnbürste", "das Zahnbürste", "die Bürstenzahn"]},
+    {"id": "a45c3a86", "art": "sortieren", "frage": "Welcher Artikel passt?", "koerbe": ["der", "die", "das"], "dinge": [["Regenschirm", 0], ["Wasserfall", 0], ["Apfelbaum", 0], ["Haustür", 1], ["Zahnbürste", 1], ["Armbanduhr", 1], ["Bilderbuch", 2], ["Kinderzimmer", 2], ["Fahrrad", 2]], "erklaerung": "Der Artikel richtet sich nach dem letzten Wort."},
+    {"id": "a37f89e0", "art": "wahl", "frage": "Was bedeutet „Handschuhfach“?", "richtig": "ein Fach im Auto", "falsch": ["ein Schulfach", "ein Schuh", "ein Handtuch"], "knobel": true}
+   ]
+  },
+  {"id": "vorsilben", "name": "Vorsilben und Nachsilben", "symbol": "🧩", "ziel": "Ich baue mit Wortbausteinen.", "tipp": "Die Vorsilbe ver- schreibt man immer mit v.",
+   "aufgaben": [
+    {"id": "ab108f34", "art": "sortieren", "frage": "Welche Nachsilbe macht daraus ein Nomen?", "koerbe": ["-heit", "-keit", "-ung"], "dinge": [["gesund", 0], ["frei", 0], ["krank", 0], ["sauber", 1], ["fröhlich", 1], ["einsam", 1], ["wohnen", 2], ["üben", 2], ["heizen", 2]], "erklaerung": "Gesundheit, Freiheit, Krankheit – Sauberkeit, Fröhlichkeit, Einsamkeit – Wohnung, Übung, Heizung."},
+    {"id": "a07e39ff", "art": "wahl", "frage": "Wörter mit -ung, -heit und -keit sind immer …", "richtig": "Nomen und werden großgeschrieben", "falsch": ["Verben", "Adjektive", "klein geschrieben"]},
+    {"id": "a8decd13", "art": "wahl", "frage": "Welche Vorsilbe passt? Ich ___stehe die Aufgabe.", "richtig": "ver", "falsch": ["zer", "miss"]},
+    {"id": "a7bafe46", "art": "wahl", "frage": "Der Teller fällt und ___bricht.", "richtig": "zer", "falsch": ["ver", "be"]},
+    {"id": "aaff8531", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "vergessen", "falsch": ["fergessen", "vergesen"]},
+    {"id": "a457d3ee", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Entdeckung", "falsch": ["Endeckung", "Entdekung"]},
+    {"id": "aa578a3f", "art": "wahl", "frage": "Welches Adjektiv entsteht aus „Angst“?", "richtig": "ängstlich", "falsch": ["angstig", "ängstig", "angstbar"]},
+    {"id": "a6d7c483", "art": "wahl", "frage": "ent- oder end-? die ___station", "richtig": "End", "falsch": ["Ent"], "erklaerung": "End- kommt von Ende: die Endstation.", "knobel": true}
+   ]
+  },
+  {"id": "rede", "name": "Wörtliche Rede", "symbol": "💬", "ziel": "Ich setze alle Zeichen richtig.", "tipp": "Steht der Begleitsatz hinten, trennt ein Komma.", "alt": ["gs:4:deutsch:Wörtliche Rede"],
+   "aufgaben": [
+    {"id": "aa1f6dc2", "art": "wahl", "frage": "Lena will mitkommen – welcher Satz ist richtig?", "richtig": "Lena sagt: „Ich komme mit.“", "falsch": ["Lena sagt „Ich komme mit.“", "Lena sagt: Ich komme mit.", "„Lena sagt: Ich komme mit.“"]},
+    {"id": "a391ffe4", "art": "wahl", "frage": "Tom warnt – welcher Satz ist richtig?", "richtig": "Tom ruft: „Pass auf!“", "falsch": ["Tom ruft „Pass auf!“", "Tom ruft: Pass auf!", "Tom ruft: „Pass auf“!"]},
+    {"id": "abc8e081", "art": "wahl", "frage": "Mama fragt etwas – welcher Satz ist richtig?", "richtig": "Mama fragt: „Hast du Hunger?“", "falsch": ["Mama fragt: „Hast du Hunger“?", "Mama fragt „Hast du Hunger?“", "Mama fragt: Hast du Hunger."]},
+    {"id": "a58ee6ad", "art": "wahl", "frage": "Was steht nach dem Begleitsatz vor der wörtlichen Rede?", "richtig": "ein Doppelpunkt", "falsch": ["ein Komma", "ein Punkt", "nichts"]},
+    {"id": "a7cf362e", "art": "wahl", "frage": "Wie heißen die Zeichen um die wörtliche Rede?", "richtig": "Anführungszeichen", "falsch": ["Klammern", "Doppelpunkte", "Gedankenstriche"]},
+    {"id": "afc319d2", "art": "wahl", "frage": "Opa redet übers Wetter – welcher Satz ist richtig?", "richtig": "Opa sagt: „Heute ist es kalt.“", "falsch": ["Opa sagt: „Heute ist es kalt“.", "Opa sagt „heute ist es kalt.“", "Opa sagt: heute ist es kalt."]},
+    {"id": "a08a4ecb", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "„Ich komme gleich“, sagt Tom.", "falsch": ["„Ich komme gleich.“ sagt Tom.", "„Ich komme gleich“ sagt Tom.", "Ich komme gleich, sagt Tom."]},
+    {"id": "acdc84bc", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "„Wo bist du?“, ruft Mama.", "falsch": ["„Wo bist du“?, ruft Mama.", "„Wo bist du?“ ruft Mama.", "Wo bist du?, ruft Mama."], "erklaerung": "Nach der wörtlichen Rede steht immer ein Komma, auch nach dem Fragezeichen.", "knobel": true},
+    {"id": "a5159706", "art": "wahl", "frage": "Welches Wort ersetzt „sagen“, wenn jemand sehr leise spricht?", "richtig": "flüstern", "falsch": ["brüllen", "rufen", "fragen"]}
+   ]
+  },
+  {"id": "kommas", "name": "Kommas und Bindewörter", "symbol": "✏️", "ziel": "Ich setze Kommas bei weil, dass und aber.", "tipp": "Vor weil, dass, wenn, ob und aber steht ein Komma.",
+   "aufgaben": [
+    {"id": "afdf3fd0", "art": "wahl", "frage": "Wo steht das Komma? „Ich bleibe zu Hause weil ich krank bin.“", "richtig": "vor „weil“", "falsch": ["nach „weil“", "vor „krank“", "nirgends"]},
+    {"id": "a59c3cce", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "Ich hoffe, dass du kommst.", "falsch": ["Ich hoffe dass, du kommst.", "Ich hoffe dass du kommst.", "Ich, hoffe dass du kommst."]},
+    {"id": "ae49faca", "art": "wahl", "frage": "Welches Wort passt? Ich ziehe eine Jacke an, ___ mir kalt ist.", "richtig": "weil", "falsch": ["aber", "oder", "trotzdem"]},
+    {"id": "a4992bed", "art": "wahl", "frage": "Welches Wort passt? Es regnet, ___ wir gehen raus.", "richtig": "aber", "falsch": ["weil", "dass", "wenn"]},
+    {"id": "ac05dd92", "art": "wahl", "frage": "Welches Wort passt? ___ ich groß bin, werde ich Pilotin.", "richtig": "Wenn", "falsch": ["Aber", "Denn", "Oder"]},
+    {"id": "a53f85c0", "art": "ordnen", "frage": "Bring den Satz in Ordnung.", "reihe": ["Tom lacht,", "weil", "der Clown", "stolpert."]},
+    {"id": "abc964aa", "art": "wahl", "frage": "Vor welchem Wort steht bei einer Aufzählung kein Komma?", "richtig": "und", "falsch": ["aber", "weil", "dass"]}
+   ]
+  },
+  {"id": "wortfelder", "name": "Wortfelder und Fremdwörter", "symbol": "📚", "ziel": "Ich kenne viele treffende Wörter.", "tipp": "Je genauer das Wort, desto besser sieht man es vor sich.",
+   "aufgaben": [
+    {"id": "a4c56e53", "art": "sortieren", "frage": "Welches Wortfeld?", "koerbe": ["gehen", "sehen", "sagen"], "dinge": [["schlendern", 0], ["schleichen", 0], ["wandern", 0], ["starren", 1], ["blinzeln", 1], ["beobachten", 1], ["flüstern", 2], ["erklären", 2], ["antworten", 2]]},
+    {"id": "a7b7ec65", "art": "ordnen", "frage": "Ordne: Vom langsamsten zum schnellsten.", "reihe": ["schleichen", "gehen", "rennen", "rasen"]},
+    {"id": "ab11a588", "art": "paare", "frage": "Was bedeutet das Fremdwort?", "paare": [["Experiment", "Versuch"], ["Training", "Übung"], ["Information", "Auskunft"], ["Distanz", "Entfernung"]]},
+    {"id": "a9c6a589", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Rhythmus", "falsch": ["Rytmus", "Rhytmus"]},
+    {"id": "a2cc1412", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Theater", "falsch": ["Teater", "Theather"]},
+    {"id": "a6eae66b", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "interessant", "falsch": ["intressant", "interesant"]},
+    {"id": "a5f4e890", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Maschine", "falsch": ["Maschiene", "Machine"]},
+    {"id": "a52f52ba", "art": "wahl", "frage": "Welches Wort bedeutet ungefähr dasselbe wie „schön“?", "richtig": "hübsch", "falsch": ["hässlich", "schnell", "müde"]}
+   ]
+  },
+  {"id": "sprichwoerter", "name": "Sprichwörter", "symbol": "🦉", "ziel": "Ich verstehe Sprichwörter.", "tipp": "Sprichwörter sind alte Weisheiten in einem Satz.",
+   "aufgaben": [
+    {"id": "a1b06ca2", "art": "paare", "frage": "Wie geht es weiter?", "paare": [["Morgenstund", "hat Gold im Mund"], ["Übung", "macht den Meister"], ["Viele Köche", "verderben den Brei"], ["Ende gut,", "alles gut"]]},
+    {"id": "ae6dc299", "art": "paare", "frage": "Wie geht es weiter?", "paare": [["Lügen", "haben kurze Beine"], ["Wer zuletzt lacht,", "lacht am besten"], ["Aller Anfang", "ist schwer"], ["Der Apfel fällt", "nicht weit vom Stamm"]]},
+    {"id": "a19825e2", "art": "wahl", "frage": "„Lügen haben kurze Beine“ bedeutet …", "richtig": "Lügen kommen schnell heraus.", "falsch": ["Lügner sind klein.", "Lügen macht müde.", "Man soll schnell laufen."]},
+    {"id": "ad1bf013", "art": "wahl", "frage": "„Viele Köche verderben den Brei“ bedeutet …", "richtig": "Wenn zu viele mitreden, wird es nichts.", "falsch": ["Köche sind schlecht.", "Brei schmeckt nicht.", "Man soll nicht kochen."]},
+    {"id": "a6e540d3", "art": "wahl", "frage": "„Wer anderen eine Grube gräbt, …“", "richtig": "fällt selbst hinein.", "falsch": ["wird Gärtner.", "findet einen Schatz.", "ist fleißig."]},
+    {"id": "a8133b4f", "art": "wahl", "frage": "„Steter Tropfen höhlt den Stein“ bedeutet …", "richtig": "Wer dranbleibt, schafft viel.", "falsch": ["Regen ist gefährlich.", "Steine sind weich.", "Man soll viel trinken."], "knobel": true}
+   ]
+  },
+  {"id": "lesen", "name": "Lesen und verstehen", "symbol": "📖", "ziel": "Ich verstehe längere Texte genau.", "tipp": "Lies erst den ganzen Text, dann die Fragen.",
+   "texte": [
+    {"id": "k4-hanse", "titel": "Die Hanse", "text": ["Vor vielen hundert Jahren schlossen sich Kaufleute aus vielen Städten an Nord- und Ostsee zusammen. Diesen Bund nannte man die Hanse.", "Mit großen Segelschiffen, den Koggen, brachten sie Waren von Stadt zu Stadt: Salz, Fisch, Stoffe, Holz und Getreide.", "Lübeck war eine der wichtigsten Hansestädte. Noch heute sieht man dort alte Speicherhäuser und das Holstentor.", "Weil die Hanse so mächtig war, wurden viele Städte reich. Manche nennen sich bis heute „Hansestadt“."], "fragen": [{"id": "a5c5f7f1", "art": "wahl", "frage": "Wer gründete die Hanse?", "richtig": "Kaufleute", "falsch": ["Ritter", "Bauern", "Kinder"]}, {"id": "a1de2127", "art": "wahl", "frage": "Wie hießen die Schiffe der Hanse?", "richtig": "Koggen", "falsch": ["Fähren", "Kutter", "Dampfer"]}, {"id": "ad3d60e9", "art": "wahl", "frage": "Welche Stadt war besonders wichtig?", "richtig": "Lübeck", "falsch": ["München", "Rom", "Paris"]}, {"id": "a859aa55", "art": "wahl", "frage": "Was bedeutet „Hansestadt“ heute?", "richtig": "Die Stadt gehörte früher zur Hanse", "falsch": ["Dort gibt es viele Hasen", "Die Stadt liegt in den Bergen", "Dort wohnt ein König"]}]},
+    {"id": "k4-wasser", "titel": "Der Wasserkreislauf", "text": ["Die Sonne erwärmt das Wasser in Meeren, Seen und Flüssen. Dabei verdunstet ein Teil und steigt als Wasserdampf auf.", "Oben in der kalten Luft kühlt der Dampf ab. Es bilden sich winzige Tröpfchen – daraus entstehen Wolken.", "Werden die Tropfen schwer, fallen sie als Regen oder Schnee herunter.", "Das Wasser fließt in Bäche und Flüsse und schließlich zurück ins Meer. Dann beginnt alles von vorn."], "fragen": [{"id": "ad5672e0", "art": "wahl", "frage": "Was lässt Wasser verdunsten?", "richtig": "die Wärme der Sonne", "falsch": ["der Wind allein", "der Mond", "die Kälte"]}, {"id": "aed73572", "art": "wahl", "frage": "Woraus entstehen Wolken?", "richtig": "aus winzigen Wassertröpfchen", "falsch": ["aus Rauch", "aus Staub allein", "aus Watte"]}, {"id": "aaf2c8c5", "art": "wahl", "frage": "Wann fällt Regen?", "richtig": "wenn die Tropfen schwer werden", "falsch": ["wenn die Sonne scheint", "nur nachts", "wenn es windstill ist"]}, {"id": "ab28fc07", "art": "wahl", "frage": "Warum heißt es „Kreislauf“?", "richtig": "Es beginnt immer wieder von vorn", "falsch": ["Weil Wasser rund ist", "Weil Flüsse Kreise sind", "Weil die Erde rollt"]}]},
+    {"id": "k4-lawine", "titel": "Der Rettungshund", "text": ["Benno ist ein Lawinenhund. Wenn in den Bergen eine Lawine abgeht, können Menschen unter dem Schnee verschüttet werden. Dann zählt jede Minute.", "Eine Hundenase riecht viel besser als die eines Menschen. Benno sucht deshalb in kurzer Zeit eine große Fläche ab. Hat er eine Spur, beginnt er zu graben und zu bellen.", "Die Ausbildung dauert etwa drei Jahre. Am Anfang ist alles ein Spiel: Der Besitzer versteckt sich in einer Schneehöhle, und Benno bekommt sein Lieblingsspielzeug, wenn er ihn findet.", "Nach jedem Einsatz braucht Benno eine Pause. Auch ein Held wird müde."], "fragen": [{"id": "a49b3098", "art": "wahl", "frage": "Warum setzt man Hunde ein?", "richtig": "Sie riechen viel besser als Menschen.", "falsch": ["Sie sind stärker als Bagger.", "Sie frieren nie.", "Sie können Schnee schmelzen."]}, {"id": "a03950ba", "art": "wahl", "frage": "Was tut Benno, wenn er eine Spur hat?", "richtig": "Er gräbt und bellt.", "falsch": ["Er schläft ein.", "Er läuft nach Hause.", "Er holt ein Spielzeug."]}, {"id": "a87f813a", "art": "wahl", "frage": "Wie lange dauert die Ausbildung ungefähr?", "richtig": "drei Jahre", "falsch": ["drei Wochen", "ein Jahr", "zehn Jahre"]}, {"id": "a3222bdd", "art": "wahl", "frage": "Was bedeutet „Dann zählt jede Minute“?", "richtig": "Man muss sehr schnell helfen.", "falsch": ["Jemand schaut auf die Uhr.", "Die Uhr ist kaputt.", "Man rechnet mit Minuten."]}, {"id": "a38abb32", "art": "wahl", "frage": "Wie lernt Benno am Anfang?", "richtig": "durch ein Spiel", "falsch": ["mit einem Buch", "allein", "durch Strafen"]}]},
+    {"id": "k4-fuchs", "titel": "Der Fuchs und der Rabe (nach einer alten Fabel)", "text": ["Ein Rabe saß mit einem Stück Käse im Schnabel auf einem Ast. Unten kam ein hungriger Fuchs vorbei.", "„Guten Tag, lieber Rabe!“, rief der Fuchs. „Wie glänzen deine Federn! Wenn deine Stimme so schön ist wie dein Kleid, dann bist du der König aller Vögel.“", "Der Rabe war stolz. Er wollte zeigen, wie gut er singen konnte, und riss den Schnabel weit auf.", "Da fiel der Käse hinunter. Der Fuchs schnappte ihn und sagte: „Merk dir: Wer dir schmeichelt, will oft etwas von dir.“"], "fragen": [{"id": "af3aa5d0", "art": "wahl", "frage": "Was wollte der Fuchs wirklich?", "richtig": "den Käse", "falsch": ["ein Lied hören", "Federn", "einen Freund"]}, {"id": "a8a7ce06", "art": "wahl", "frage": "Warum öffnete der Rabe den Schnabel?", "richtig": "Er wollte singen.", "falsch": ["Er wollte fressen.", "Er gähnte.", "Er wollte schimpfen."]}, {"id": "aa300e0a", "art": "wahl", "frage": "Welche Eigenschaft hat der Fuchs?", "richtig": "listig", "falsch": ["ängstlich", "faul", "traurig"]}, {"id": "afb2b91b", "art": "wahl", "frage": "Was ist die Lehre der Fabel?", "richtig": "Sei vorsichtig bei Schmeicheleien.", "falsch": ["Käse ist gesund.", "Vögel können nicht singen.", "Füchse sind Freunde."]}, {"id": "a6da2cc6", "art": "wahl", "frage": "Was für ein Text ist das?", "richtig": "eine Fabel", "falsch": ["ein Gedicht", "ein Rezept", "ein Zeitungsbericht"], "erklaerung": "In Fabeln sprechen Tiere, und am Ende steht eine Lehre."}]},
+    {"id": "k4-plan", "titel": "Aushang im Hallenbad", "text": ["Öffnungszeiten: Dienstag bis Freitag 14 bis 20 Uhr, Samstag und Sonntag 9 bis 18 Uhr. Montag geschlossen.", "Eintritt: Kinder unter 6 Jahren frei, Kinder bis 14 Jahre 3 €, Erwachsene 5 €. Familienkarte (2 Erwachsene und bis zu 3 Kinder): 12 €.", "Letzter Einlass ist eine Stunde vor Schluss.", "Bitte Schlösser für die Schränke selbst mitbringen."], "fragen": [{"id": "a3fc8e12", "art": "wahl", "frage": "An welchem Tag ist geschlossen?", "richtig": "am Montag", "falsch": ["am Sonntag", "am Dienstag", "nie"]}, {"id": "ad308ffe", "art": "zahl", "frage": "Was zahlen 1 Erwachsener und 2 Kinder (8 und 10 Jahre) mit Einzelkarten?", "richtig": 11, "einheit": "€", "erklaerung": "5 + 3 + 3 = 11."}, {"id": "acdcc5b8", "art": "wahl", "frage": "Wann ist am Samstag der letzte Einlass?", "richtig": "um 17 Uhr", "falsch": ["um 18 Uhr", "um 19 Uhr", "um 9 Uhr"], "erklaerung": "Schluss ist um 18 Uhr, eine Stunde vorher ist 17 Uhr."}, {"id": "a560744e", "art": "wahl", "frage": "Was muss man selbst mitbringen?", "richtig": "ein Schloss", "falsch": ["ein Handtuch", "einen Ball", "Seife"]}, {"id": "ace2baf5", "art": "wahl", "frage": "Für wen lohnt sich die Familienkarte?", "richtig": "2 Erwachsene mit 2 Kindern (7 und 9)", "falsch": ["1 Erwachsener allein", "1 Erwachsener mit 1 Kind", "2 Kinder allein"], "erklaerung": "Einzeln wären es 16 €, die Familienkarte kostet 12 €."}]}
+   ]
+  }
+ ]
+}

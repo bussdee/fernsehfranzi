@@ -1,0 +1,87 @@
+{
+ "format": 1,
+ "id": "mathe-3-groessen",
+ "titel": "Größen, Zeit und Formen",
+ "fach": "mathe",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "laengen", "name": "Längen", "symbol": "📏", "ziel": "Ich rechne mit km, m, cm und mm.", "tipp": "1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.", "alt": ["gs:3:mathe:Größen umrechnen"],
+   "aufgaben": [
+    {"id": "ace412cc", "art": "wahl", "frage": "Wie weit gehst du in einer Viertelstunde ungefähr?", "richtig": "1 km", "falsch": ["100 km", "10 m", "20 km"]},
+    {"id": "a82e65cb", "art": "sortieren", "frage": "In welcher Einheit misst man das?", "koerbe": ["mm", "m", "km"], "dinge": [["Ameise", 0], ["Fingernagel", 0], ["Schwimmbecken", 1], ["Hausflur", 1], ["Autobahn", 2], ["Flugreise", 2]]},
+    {"id": "aaa40d18", "art": "ordnen", "frage": "Ordne: Fang mit dem Kleinsten an.", "reihe": ["5 mm", "3 cm", "20 cm", "1 m", "1 km"]}
+   ],
+   "muster": [
+    {"m": "umrechnen", "einheiten": [["m", "cm", 100], ["km", "m", 1000], ["cm", "mm", 10]]},
+    {"m": "umrechnen", "einheiten": [["m", "cm", 100], ["cm", "mm", 10]], "art": "gemischt"},
+    {"m": "umrechnen", "einheiten": [["m", "cm", 100], ["km", "m", 1000], ["cm", "mm", 10]], "art": "zurueck"},
+    {"m": "groessen", "einheiten": [["m", "cm", 100], ["km", "m", 1000]]}
+   ]
+  },
+  {"id": "gewicht", "name": "Gewichte", "symbol": "🏋️", "ziel": "Ich rechne mit g und kg.", "tipp": "1 kg = 1000 g.",
+   "aufgaben": [
+    {"id": "a264546f", "art": "wahl", "frage": "Was wiegt ungefähr 1 kg?", "richtig": "eine Packung Mehl", "falsch": ["ein Radiergummi", "ein Auto", "eine Feder"]},
+    {"id": "a90fb015", "art": "wahl", "frage": "Was wiegt ungefähr 100 g?", "richtig": "eine Tafel Schokolade", "falsch": ["ein Schulranzen", "ein Hund", "ein Eimer Wasser"]},
+    {"id": "aa9516ea", "art": "ordnen", "frage": "Ordne: Fang mit dem Leichtesten an.", "reihe": ["Feder", "Apfel", "Schulranzen", "Fahrrad", "Auto"]},
+    {"id": "a147b1bf", "art": "sortieren", "frage": "g oder kg?", "koerbe": ["g", "kg"], "dinge": [["Brief", 0], ["Ei", 0], ["Bonbon", 0], ["Kind", 1], ["Koffer", 1], ["Hund", 1]]},
+    {"id": "ad7f0cc9", "art": "wahl", "frage": "Was ist schwerer: 1 kg Federn oder 1 kg Steine?", "richtig": "beides ist gleich schwer", "falsch": ["die Steine", "die Federn"], "erklaerung": "Beides wiegt genau 1 kg."}
+   ],
+   "muster": [
+    {"m": "umrechnen", "einheiten": [["kg", "g", 1000]]},
+    {"m": "umrechnen", "einheiten": [["kg", "g", 1000]], "art": "gemischt", "bis": 5},
+    {"m": "umrechnen", "einheiten": [["kg", "g", 1000]], "art": "zurueck"},
+    {"m": "groessen", "einheiten": [["kg", "g", 1000]]}
+   ]
+  },
+  {"id": "uhr", "name": "Uhr auf fünf Minuten genau", "symbol": "🕔", "ziel": "Ich lese jede Uhrzeit.", "tipp": "Von Zahl zu Zahl sind es beim großen Zeiger 5 Minuten.", "alt": ["uhr:5"],
+   "aufgaben": [
+    {"id": "a6052b41", "art": "zahl", "frage": "Wie viele Sekunden hat eine Minute?", "richtig": 60, "einheit": "Sekunden"},
+    {"id": "aa39c783", "art": "zahl", "frage": "Wie viele Stunden hat ein Tag?", "richtig": 24, "einheit": "Stunden"},
+    {"id": "afc2f7ff", "art": "wahl", "frage": "Wie schreibt man 8 Uhr abends?", "richtig": "20:00 Uhr", "falsch": ["8:00 Uhr", "18:00 Uhr", "22:00 Uhr"], "erklaerung": "Ab Mittag zählst du 12 dazu: 12 + 8 = 20."}
+   ],
+   "muster": [
+    {"m": "uhr", "raster": 5},
+    {"m": "uhr", "raster": 5, "art": "stellen"},
+    {"m": "uhr", "raster": 5, "art": "wort"}
+   ]
+  },
+  {"id": "zeit", "name": "Zeit berechnen", "symbol": "⏱️", "ziel": "Ich rechne aus, wie lange etwas dauert.", "tipp": "Rechne erst bis zur vollen Stunde.",
+   "aufgaben": [
+    {"id": "a646e336", "art": "wahl", "frage": "Der Kuchen kommt um 14:40 Uhr in den Ofen und backt 35 Minuten. Wann ist er fertig?", "richtig": "15:15 Uhr", "falsch": ["15:05 Uhr", "14:75 Uhr", "15:25 Uhr"], "erklaerung": "20 Minuten bis 15 Uhr, dann noch 15 Minuten."},
+    {"id": "a3326c75", "art": "zahl", "frage": "Wie viele Minuten sind 1 Stunde und 20 Minuten?", "richtig": 80, "einheit": "Minuten"}
+   ],
+   "muster": [
+    {"m": "zeitspanne", "bis": 45},
+    {"m": "zeitspanne", "bis": 55, "art": "dauer"},
+    {"m": "umrechnen", "einheiten": [["h", "min", 60], ["min", "s", 60]], "bis": 5}
+   ]
+  },
+  {"id": "formen", "name": "Körper und Symmetrie", "symbol": "🧊", "ziel": "Ich kenne Würfel, Quader, Kugel und Co.", "tipp": "Ecken sind Spitzen, Kanten sind Striche, Flächen kannst du anfassen.",
+   "aufgaben": [
+    {"id": "add68efc", "art": "zahl", "frage": "Wie viele Ecken hat ein Würfel?", "richtig": 8},
+    {"id": "a441898c", "art": "zahl", "frage": "Wie viele Kanten hat ein Würfel?", "richtig": 12, "erklaerung": "4 oben, 4 unten, 4 an den Seiten."},
+    {"id": "a21216d8", "art": "zahl", "frage": "Wie viele Flächen hat ein Quader?", "richtig": 6},
+    {"id": "af37291e", "art": "paare", "frage": "Welcher Körper passt?", "paare": [["Konservendose", "Zylinder"], ["Schuhkarton", "Quader"], ["Fußball", "Kugel"], ["Eistüte", "Kegel"]]},
+    {"id": "a6faa290", "art": "sortieren", "frage": "Hat die Form eine Spiegelachse?", "koerbe": ["ja", "nein"], "dinge": [["Herz", 0], ["Kreis", 0], ["Quadrat", 0], ["Buchstabe F", 1], ["Buchstabe G", 1], ["Buchstabe R", 1]], "erklaerung": "Bei einer Spiegelachse sind beide Hälften gleich, wenn du faltest."},
+    {"id": "a8f455c4", "art": "wahl", "frage": "Welcher Buchstabe ist achsensymmetrisch?", "richtig": "A", "falsch": ["F", "G", "R"]},
+    {"id": "a6dc0a95", "art": "wahl", "frage": "Wie viele Quadrate siehst du im Netz eines Würfels?", "richtig": "6", "falsch": ["4", "8", "12"]},
+    {"id": "af471cc3", "art": "zahl", "frage": "Du baust einen Würfel aus kleinen Würfeln: 3 lang, 3 breit, 3 hoch. Wie viele kleine Würfel brauchst du?", "richtig": 27, "erklaerung": "Eine Schicht hat 9 Würfel, drei Schichten 27.", "knobel": true},
+    {"id": "ab266fd4", "art": "wahl", "frage": "Ein Würfel zeigt oben die 6. Was ist unten?", "richtig": "1", "falsch": ["2", "3", "5"], "erklaerung": "Gegenüberliegende Seiten eines Spielwürfels sind zusammen immer 7.", "knobel": true}
+   ]
+  },
+  {"id": "zufall", "name": "Zufall", "symbol": "🎲", "ziel": "Ich weiß, was sicher, möglich und unmöglich ist.", "tipp": "Überlege: Kann das passieren? Muss es passieren?",
+   "aufgaben": [
+    {"id": "a4f50f6e", "art": "sortieren", "frage": "Sicher oder unmöglich?", "koerbe": ["sicher", "unmöglich"], "dinge": [["Nach Montag kommt Dienstag", 0], ["Ein Dreieck hat 3 Ecken", 0], ["Ein Spielwürfel zeigt 7", 1], ["Ein Tag hat 30 Stunden", 1]]},
+    {"id": "a6ef587d", "art": "wahl", "frage": "Im Beutel sind 5 rote und 1 blaue Kugel. Welche ziehst du eher?", "richtig": "eine rote", "falsch": ["eine blaue", "beide gleich oft", "eine grüne"]},
+    {"id": "ab54e04d", "art": "wahl", "frage": "Wie viele verschiedene Zahlen kann ein Spielwürfel zeigen?", "richtig": "6", "falsch": ["1", "7", "12"]},
+    {"id": "ac38dcae", "art": "wahl", "frage": "Du wirfst eine Münze. Kopf oder Zahl – was kommt eher?", "richtig": "beides gleich", "falsch": ["Kopf", "Zahl"], "erklaerung": "Eine Münze hat kein Gedächtnis."},
+    {"id": "a37f3519", "art": "wahl", "frage": "Im Beutel sind 3 gelbe Kugeln. Du ziehst eine grüne. Das ist …", "richtig": "unmöglich", "falsch": ["sicher", "wahrscheinlich"]},
+    {"id": "a67f3770", "art": "wahl", "frage": "Im Beutel sind 3 gelbe Kugeln. Du ziehst eine gelbe. Das ist …", "richtig": "sicher", "falsch": ["unmöglich", "unwahrscheinlich"]},
+    {"id": "ac69c554", "art": "zahl", "frage": "In der Schublade sind rote und blaue Socken durcheinander. Wie viele musst du im Dunkeln nehmen, um sicher zwei gleiche zu haben?", "richtig": 3, "erklaerung": "Die ersten zwei können verschieden sein. Die dritte passt dann zu einer davon.", "knobel": true}
+   ]
+  }
+ ]
+}

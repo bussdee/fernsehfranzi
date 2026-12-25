@@ -4,10 +4,29 @@
  * - ton(): kurze Töne über WebAudio (keine Dateien)
  * - kopf(): Überschrift + Hilfezeile für jedes Spiel
  * - canvasScharf(): Canvas in echter Bildschirmauflösung (kein CSS-Skalieren)
+ * - hafter(): sammelt Ereignisse/Zeitgeber eines Spiels und baut sie beim Schließen gemeinsam ab (8.0.144)
+ * - gehalten()/beimLoslassen(): welche Richtung gerade gedrückt ist - Tastatur, Fernbedienung und Joypad gleich
+ * - pauseTaste(): Start-Knopf (Taste P) hält jedes Spiel an, dessen Takt `pausierbar` ist
  */
-import { el, mitBild, franzi, franziBlinken } from "../gemeinsam.js";
+import { el, mitBild, franzi, franziBlinken, tastenHilfe, padKnopf } from "../gemeinsam.js";
+import { anrede } from "../jugend.js";
 
 let audio = null;
+/* v9: Der erste Ton öffnete die Ton-Ausgabe für immer - Chromium und PipeWire rechneten danach dauernd Stille (am Pi 3 ein
+   spürbarer Teil eines Kerns). Jetzt schläft sie, sobald TON_RUHE_MS nichts mehr klingt, und wacht vor dem nächsten Ton auf. */
+const TON_RUHE_MS = 2500;
+let tonUhr = 0, tonEnde = 0, tonSchlaeft = false;
+function tonWach() {
+  audio = audio || new AudioContext();
+  if (tonSchlaeft) { tonSchlaeft = false; audio.resume?.()?.catch?.(() => {}); }
+  return audio;
+}
+/** bis = Ende des letzten geplanten Tons in Audio-Zeit; das Echo klingt innerhalb der Ruhezeit aus */
+function tonRuhe(bis) {
+  tonEnde = Math.max(tonEnde, bis);
+  clearTimeout(tonUhr);
+  tonUhr = setTimeout(() => { tonSchlaeft = true; audio.suspend?.()?.catch?.(() => {}); }, Math.max(0, tonEnde - audio.currentTime) * 1000 + TON_RUHE_MS);
+}
 const TOENE = {
   bewegen: [[520, 0.03]], ok: [[660, 0.07], [880, 0.09]], fehler: [[220, 0.15]],
   anschlag: [[140, 0.06]], punkt: [[880, 0.06]], sieg: [[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.2]],
@@ -102,7 +121,7 @@ export function liedSpielen(id, laut = 0.18) {
 }
 function melodie(noten, laut) {
   try {
-    audio = audio || new AudioContext();
+    tonWach();
     let t = audio.currentTime + 0.02;
     for (const [f, d] of noten) {
       const o = audio.createOscillator(), g = audio.createGain();
@@ -111,6 +130,7 @@ function melodie(noten, laut) {
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + d + 0.02);
       t += d;
     }
+    tonRuhe(t);
   } catch (_) { /* ohne Ton */ }
 }
 
@@ -161,8 +181,15 @@ export function ereignis(id, ersatz) {
   ton(ersatz);
 }
 
+/* 8.0.179: Solange ein Mikro-Spiel genau hinhört (Bass-Abenteuer), bleiben die Systemgeräusche still - das Mikro
+   hörte sie sonst als eigenen Ton (falsche Fehlversuche, ein Fehler-Klang löste den nächsten aus). */
+let systemStill = false;
+export function systemgeraeuscheStill(an) { systemStill = Boolean(an); }
+export const systemgeraeuscheSindStill = () => systemStill;
+
 export function ton(art, { dauer = null, laut = LAUT, faktor = 1 } = {}) {   /* 6.9.16: faktor = Tonhöhe (Combo) */
   if (art === "fehler" || art === "sieg" || art === "verloren") franziBlinken(BLINK[art]);
+  if (systemStill) return;
   const bed = BEDIENUNG[art];
   if (bed) {
     const k = klangWahl.ereignisse[bed], anteil = klangWahl.bedienung_laut / 100;
@@ -171,7 +198,7 @@ export function ton(art, { dauer = null, laut = LAUT, faktor = 1 } = {}) {   /* 
     laut *= anteil;
   }
   try {
-    audio = audio || new AudioContext();
+    tonWach();
     let t = audio.currentTime;
     const welt = WELT_TOENE[document.body?.dataset.thema];
     const eigen = welt && welt[art];
@@ -199,7 +226,93 @@ export function ton(art, { dauer = null, laut = LAUT, faktor = 1 } = {}) {   /* 
       pegel.connect(ziel_);
       t += dauerHier * 0.9;
     }
+    tonRuhe(t + 0.5);
   } catch (_) { /* ohne Ton weiter */ }
+}
+
+/* ------------------------------------------------------------ Halten (Tastatur, Fernbedienung, Joypad)
+   Tastatur und Fernbedienung halten eine Pfeiltaste wirklich gedrückt (keydown … keyup). Der Joypad kommt über eingabe.py
+   als einzelne Tastendrücke mit Wiederholung an; damit Spiele trotzdem wissen, ob eine Richtung noch gehalten wird, meldet
+   eingabe.py in Spielen F16 („die nächste Richtung hält der Joypad“) und F15 („losgelassen“). Spiele fragen nur
+   gehalten(t) und beimLoslassen(fn) - welches Gerät es war, ist ihnen egal. */
+const PFEILE = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+const halt = { tasten: new Set(), pad: null, padNaechste: false, wiederholt: false, hoerer: new Set() };
+function losMelden(t) { for (const fn of [...halt.hoerer]) { try { fn(t); } catch (e) { console.warn("[loslassen]", e); } } }
+/** Nur für eingabe.py-Marken und Tests: Tastendruck (unten) oder Loslassen verarbeiten. */
+export function eingabeVerfolgen(taste, unten, wiederholt = false) {
+  if (taste === "F16") { if (unten) halt.padNaechste = true; return; }
+  if (taste === "F15") {
+    if (!unten) return;
+    const alt = halt.pad;
+    halt.pad = null; halt.padNaechste = false;
+    if (alt && !halt.tasten.has(alt)) losMelden(alt);
+    return;
+  }
+  if (!PFEILE.has(taste)) return;
+  if (unten) {
+    halt.wiederholt = wiederholt || halt.tasten.has(taste) || (halt.pad === taste && !halt.padNaechste);
+    if (halt.padNaechste) { halt.pad = taste; halt.padNaechste = false; }
+    halt.tasten.add(taste);
+  } else {
+    halt.tasten.delete(taste);
+    if (halt.pad !== taste) losMelden(taste);
+  }
+}
+/** Wird diese Richtung gerade gehalten (Tastatur, Fernbedienung oder Joypad)? */
+export function gehalten(taste) { return halt.tasten.has(taste) || halt.pad === taste; }
+/** War der letzte Pfeil-Druck nur die Wiederholung einer gehaltenen Richtung? (Spiele mit Schritt + Gleiten) */
+export function wiederholt() { return halt.wiederholt; }
+/** fn(taste), sobald eine Richtung wirklich losgelassen wird - nicht bei den Einzeldrücken des Joypads. Rückgabe: abmelden */
+export function beimLoslassen(fn) { halt.hoerer.add(fn); return () => halt.hoerer.delete(fn); }
+function haltLeeren() {
+  const alle = new Set([...halt.tasten, halt.pad].filter(Boolean));
+  halt.tasten.clear(); halt.pad = null; halt.padNaechste = false;
+  for (const t of alle) losMelden(t);
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  /* Fenster-Ebene, Einfangphase: läuft vor der Startseite (document) und vor jedem Spiel */
+  const code = (e) => (/^F1[56]$/.test(e.code) ? e.code : e.key);
+  window.addEventListener("keydown", (e) => eingabeVerfolgen(code(e), true, e.repeat), true);
+  window.addEventListener("keyup", (e) => eingabeVerfolgen(code(e), false), true);
+  window.addEventListener("blur", haltLeeren);
+}
+
+/* ------------------------------------------------------------ Pause (Start-Knopf am Joypad, Taste P)
+   Spiele mit eigenem Takt setzen steuer.pausierbar = true. Fängt das Spiel P nicht selbst ab, hält die Startseite den
+   Takt an und zeigt ein Pause-Schild; Start, OK oder P geht weiter, STOP wie immer zurück. */
+const TAKTE = new Set();
+let pauseSchild = null;
+function pauseWeg() {
+  if (!pauseSchild) return;
+  pauseSchild.takt.pausiert = false;
+  pauseSchild.takt.beiPause?.(false);
+  pauseSchild.knoten.remove();
+  pauseSchild = null;
+}
+/** Ist gerade ein Spiel über den Start-Knopf angehalten? */
+export function pausiert() { return Boolean(pauseSchild); }
+/** Start/P: laufendes Spiel anhalten oder weiter. true, wenn es ein pausierbares Spiel gab. */
+export function pauseTaste() {
+  if (pauseSchild) { pauseWeg(); ton("ok"); return true; }
+  const t = [...TAKTE].reverse().find((s) => s.pausierbar && !s.pausiert);
+  if (!t) return false;
+  t.pausiert = true;
+  t.beiPause?.(true);                  /* 8.0.278: z. B. Handy-Spiele halten die Runden-Uhr auf dem Server an */
+  const knoten = el("div", { class: "pause-schild", role: "status" },
+    el("div", { class: "pause-gross", text: "⏸ Pause" }),
+    el("div", { class: "pause-klein" }, padKnopf("start"), " oder ", padKnopf("a"), " weiter · ", padKnopf("b"), " zurück"));
+  (document.querySelector("#overlay-wurzel .overlay") || document.body).append(knoten);
+  pauseSchild = { takt: t, knoten };
+  ton("bewegen");
+  return true;
+}
+export const spielPausiert = () => Boolean(pauseSchild);
+/** Während der Pause: Start/OK/P geht weiter, STOP beendet die Pause und geht an das Spiel (zurück), alles andere ruht. */
+export function pauseEingabe(taste) {
+  if (!pauseSchild) return false;
+  if (taste === "p" || taste === "P" || taste === "Enter" || taste === " ") { pauseTaste(); return true; }
+  if (taste === "Escape" || taste === "Backspace") { pauseWeg(); return false; }
+  return true;
 }
 
 /** Fester Logiktakt (schritt in ms) + zeichne(anteil 0..1). Pausiert bei verstecktem Fenster. */
@@ -208,8 +321,11 @@ export function takt(schritt, logik, zeichne) {
   const steuerung = {
     schritt,
     pausiert: false,
-    stopp() { laeuft = false; cancelAnimationFrame(id); },
+    pausierbar: false,                 /* true: der Start-Knopf (P) hält dieses Spiel an (pauseTaste) */
+    beiPause: null,                    /* 8.0.278: (an) => …, wenn die Pause beginnt oder endet */
+    stopp() { laeuft = false; cancelAnimationFrame(id); TAKTE.delete(steuerung); if (pauseSchild?.takt === steuerung) pauseWeg(); },
   };
+  TAKTE.add(steuerung);
   function rahmen(jetzt) {
     if (!laeuft) return;
     const delta = Math.min(250, jetzt - zuletzt);
@@ -225,10 +341,36 @@ export function takt(schritt, logik, zeichne) {
   return steuerung;
 }
 
+/** 8.0.144 (F2): Hafter - sammelt alles, was ein Spiel beim Schließen wieder abbauen muss (Ereignisse, Zeitgeber, Takte,
+ *  eigene Aufräumer). Statt in stopp() jedes removeEventListener/clearInterval einzeln zu wiederholen:
+ *    const h = hafter(); h.an(window, "resize", groesse); const uhr = h.intervall(tick, 1000);   // uhr() hält nur diese an
+ *    const steuer = h.takt(1000 / 30, logik, zeichne); h.spaeter(() => fertig(), 600); ... stopp() { h.alles(); }
+ *  alles() ist mehrfach aufrufbar; Fehler eines Aufräumers halten die übrigen nicht auf. */
+export function hafter() {
+  let liste = [];
+  const merke = (weg) => { liste.push(weg); return weg; };
+  return {
+    an(ziel, typ, fn, opt) { ziel.addEventListener(typ, fn, opt); return merke(() => ziel.removeEventListener(typ, fn, opt)); },
+    intervall(fn, ms) { const id = setInterval(fn, ms); return merke(() => clearInterval(id)); },
+    spaeter(fn, ms) { const id = setTimeout(fn, ms); return merke(() => clearTimeout(id)); },
+    takt(a, logik, zeichne) {                         /* haft.takt(schritt, logik, zeichne) startet und merkt sich einen Takt */
+      const t = typeof a === "number" ? takt(a, logik, zeichne) : a;
+      merke(() => t.stopp());
+      return t;
+    },
+    weg(fn) { return merke(fn); },
+    get anzahl() { return liste.length; },
+    alles() {
+      const jetzt = liste; liste = [];
+      for (const weg of jetzt.reverse()) { try { weg(); } catch (e) { console.warn("Aufräumen:", e); } }
+    },
+  };
+}
+
 export function kopf(box, titel, hilfe) {
-  const hilfeKnoten = el("div", { class: "hilfe", text: hilfe });
+  const hilfeKnoten = tastenHilfe(el("div", { class: "hilfe", text: hilfe }));
   const punkte = el("div", { class: "punkte" });
-  box.append(el("div", { class: "overlay-kopf" }, el("h2", {}, ...mitBild(titel, "icon kopf-icon")), punkte, hilfeKnoten));
+  box.append(el("div", { class: "overlay-kopf" }, el("h2", {}, ...mitBild(anrede(titel), "icon kopf-icon")), punkte, hilfeKnoten));
   const inhalt = el("div", { class: "overlay-inhalt" });
   box.append(inhalt);
   return { inhalt, punkte, hilfe: hilfeKnoten };
@@ -251,6 +393,7 @@ export function menue(box, eintraege, gewaehlt = 0) {
   const knoepfe = eintraege.map((e, i) => {
     const k = el("button", { class: "knopf", type: "button", tabindex: "-1", text: e.text });
     k.addEventListener("click", () => e.aktion());
+    if (e.gruppe) reihe.append(el("div", { class: "menue-gruppe", text: e.gruppe }));   /* 8.0.210: Zwischenüberschrift, neue Reihe */
     reihe.append(k);
     return k;
   });
@@ -258,9 +401,29 @@ export function menue(box, eintraege, gewaehlt = 0) {
   let i = gewaehlt;
   const zeige = () => knoepfe.forEach((k, n) => k.classList.toggle("gewaehlt", n === i));
   zeige();
+  /* 8.0.208: hoch/runter springt in Karten-Rastern zur Karte darüber/darunter (nächste Spalte), sonst wie bisher der Reihe nach */
+  const senkrecht = (richtung) => {
+    const r = knoepfe.map((k) => k.getBoundingClientRect());
+    const jetzt = r[i];
+    if (!jetzt || !jetzt.height) return -1;
+    const mx = jetzt.left + jetzt.width / 2, my = jetzt.top + jetzt.height / 2;
+    let best = -1, bestWert = Infinity;
+    r.forEach((q, n) => {
+      if (n === i || !q.height) return;
+      const dy = (q.top + q.height / 2 - my) * richtung;
+      if (dy < jetzt.height / 2) return;                                  /* nicht in derselben Reihe */
+      const wert = dy * 4 + Math.abs(q.left + q.width / 2 - mx);
+      if (wert < bestWert) { bestWert = wert; best = n; }
+    });
+    return best;
+  };
   return {
     knoepfe,
     taste(t) {
+      if (t === "ArrowUp" || t === "ArrowDown") {
+        const n = senkrecht(t === "ArrowDown" ? 1 : -1);
+        if (n >= 0) { i = n; zeige(); ton("bewegen"); return true; }
+      }
       if (t === "ArrowLeft" || t === "ArrowUp") { i = (i + knoepfe.length - 1) % knoepfe.length; zeige(); ton("bewegen"); return true; }
       if (t === "ArrowRight" || t === "ArrowDown") { i = (i + 1) % knoepfe.length; zeige(); ton("bewegen"); return true; }
       if (t === "Enter" || t === " ") { eintraege[i].aktion(); return true; }

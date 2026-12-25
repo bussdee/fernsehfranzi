@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import huepfen_sets as hs  # noqa: E402
 from test_v3_server import Uhr, neuer_hub, MITTWOCH  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 def png(b=8, h=8):
@@ -69,13 +71,14 @@ class EigeneSets(unittest.TestCase):
 class OhneFremdePakete(unittest.TestCase):
     def test_nirgends_craftpix(self):
         for teile in (("server", "fernsehfranzi", "huepfen_sets.py"), ("server", "fernsehfranzi", "huepfen_figuren.py"),
-                      ("web", "js", "spiele", "huepfen.js"), ("web", "js", "eltern-handy.js"), ("web", "level-anleitung.html"), ("web", "datenschutz.html")):
+                      ("web", "js", "spiele", "huepfen.js"), ("web", "js", "eltern-handy.js"), ("web", "js", "eltern-inhalte.js"), ("web", "js", "eltern-helfer.js"), ("web", "js", "eltern-apps.js"),
+                      ("web", "js", "eltern-meintag.js"), ("web", "js", "eltern-statistik.js"), ("web", "level-anleitung.html"), ("web", "datenschutz.html")):
             self.assertNotIn("craftpix", lies(*teile).lower(), teile)
 
     def test_kein_privater_texturen_ordner(self):
         web = lies("server", "fernsehfranzi", "web.py")
         self.assertNotIn('"privat", "huepfen"', web)
-        self.assertIn("eigene_pix=self._huepfen_texturen_eigen(alle=True)", web)
+        self.assertIn("eigene_pix=s._huepfen_texturen_eigen(alle=True)", web)
         self.assertIn('"/api/eltern/huepfen-set-leer"', web)
         self.assertIn('"/api/eltern/huepfen-set-rollenbild"', web)
 
@@ -83,9 +86,11 @@ class OhneFremdePakete(unittest.TestCase):
         hu = lies("web", "js", "spiele", "huepfen.js")
         self.assertIn('welt: "hoehle"', hu)
         self.assertIn('welt: "wolken"', hu)
-        self.assertIn("function weltKacheln(art, L, kachel)", hu)
-        self.assertIn("L0.welt ? Object.fromEntries(eigenePixNamen", hu)
-        e = lies("web", "js", "eltern-handy.js")
+        self.assertIn("function weltBilder(welt, m, eigene)", hu)
+        self.assertIn("if (!set) P = weltBilder(welt, mass, eigenePix);", hu)              # v9 P19: gezeichnete Kacheln je Welt, eigene Bilder gehen vor
+        for welt in ("wiese", "hoehle", "wolken", "eis", "burg", "strand", "zucker", "nacht", "vulkan"):
+            self.assertTrue(os.path.isfile(os.path.join(REPO, "web", "bilder", "spiele", "huepfen", "gemalt", welt + ".png")), welt)
+        e = eltern_seite()
         self.assertIn("＋ Neue Welt aus eigenen Bildern", e)
         self.assertIn("⬆ Eigenes Bild", e)
 

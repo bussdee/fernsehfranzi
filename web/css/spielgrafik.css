@@ -1,0 +1,298 @@
+/* FernsehFranzi 9 (P19) - gezeichnete Spielgrafik.
+   „FF Spiel“ ist eine Farbschrift aus selbst gezeichneten Motiven (werkzeuge/spielgrafik.py). Ein Spiel holt sie mit gemalt(box);
+   Zeichen ohne Motiv kommen weiter aus „FF Emoji“. Geladen wird nur die Gruppe, deren Zeichen gerade gebraucht werden. */
+/* <schrift> */
+@font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-tiere.ttf") format("truetype"); font-display: block;
+  unicode-range: U+26F8, U+E001, U+E002, U+E003, U+E004, U+1F381, U+1F384, U+1F385, U+1F388, U+1F389, U+1F3BF, U+1F3F0, U+1F404, U+1F409, U+1F40B, U+1F40C, U+1F40D, U+1F414, U+1F419, U+1F41A, U+1F41C, U+1F41E, U+1F41F, U+1F420, U+1F421, U+1F422, U+1F423, U+1F427, U+1F42C, U+1F42D, U+1F430, U+1F431, U+1F432, U+1F433, U+1F435, U+1F436, U+1F437, U+1F438, U+1F43B, U+1F43C, U+1F451, U+1F47B, U+1F47D, U+1F47E, U+1F514, U+1F56F, U+1F916, U+1F980, U+1F981, U+1F984, U+1F987, U+1F988, U+1F989, U+1F98A, U+1F98B, U+1F98C, U+1F991, U+1F995, U+1F996, U+1F997, U+1F99C, U+1F99D, U+1F99E, U+1F9AD, U+1F9B8, U+1F9D9, U+1F9DA, U+1F9DE, U+1F9E3, U+1F9E4, U+1F9E6, U+1FAB8, U+1FABC, U+1FAE7, U+FE0F; }
+@font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-natur.ttf") format("truetype"); font-display: block;
+  unicode-range: U+2600, U+2601, U+2614, U+26A1, U+26C4, U+26F2, U+2744, U+1F308, U+1F30A, U+1F31E, U+1F327, U+1F330, U+1F331, U+1F332, U+1F333, U+1F334, U+1F335, U+1F336, U+1F337, U+1F338, U+1F33B, U+1F33C, U+1F33D, U+1F33E, U+1F33F, U+1F340, U+1F341, U+1F342, U+1F344, U+1F345, U+1F347, U+1F349, U+1F34B, U+1F34C, U+1F34E, U+1F34F, U+1F350, U+1F352, U+1F353, U+1F355, U+1F366, U+1F369, U+1F36A, U+1F36C, U+1F36D, U+1F373, U+1F375, U+1F382, U+1F383, U+1F3E0, U+1F3E1, U+1F41D, U+1F426, U+1F4A7, U+1F525, U+1F6D2, U+1F7EB, U+1F955, U+1F966, U+1F968, U+1F96C, U+1F994, U+1F9C1, U+1F9C5, U+1F9FA, U+1FAD6, U+FE0F; }
+@font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-dinge.ttf") format("truetype"); font-display: block;
+  unicode-range: U+26F5, U+2728, U+2B50, U+1F30D, U+1F319, U+1F31F, U+1F321, U+1F390, U+1F39A, U+1F3A4, U+1F3A7, U+1F3AA, U+1F3AE, U+1F3B2, U+1F3B5, U+1F3B6, U+1F3B7, U+1F3B8, U+1F3B9, U+1F3BA, U+1F3BB, U+1F441, U+1F442, U+1F44F, U+1F483, U+1F4A4, U+1F634, U+1F642, U+1F680, U+1F681, U+1F682, U+1F68C, U+1F692, U+1F697, U+1F69C, U+1F6B2, U+1F6BF, U+1F6C1, U+1F6CF, U+1F6F4, U+1F6F6, U+1F6F8, U+1F927, U+1F92B, U+1F932, U+1F941, U+1F9B6, U+1F9B7, U+1F9D2, U+1F9E0, U+1F9E9, U+1F9F8, U+1F9FD, U+1FA7A, U+1FA80, U+1FA81, U+1FA87, U+1FA90, U+1FA95, U+1FAA5, U+1FAA7, U+1FAB5, U+FE0F; }
+@font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-zeichen.ttf") format("truetype"); font-display: block;
+  unicode-range: U+23E9, U+23F0, U+23F1, U+23F3, U+23F8, U+23F9, U+25B6, U+2699, U+26A0, U+26AA, U+26BD, U+26D3, U+2708, U+2709, U+270B, U+270F, U+2714, U+2716, U+2754, U+2764, U+27A1, U+2B05, U+2B06, U+2B07, U+1F0CF, U+1F30B, U+1F37D, U+1F392, U+1F3A8, U+1F3AF, U+1F3C1, U+1F3C6, U+1F3CE, U+1F3D3, U+1F3D6, U+1F3F3, U+1F44D, U+1F45F, U+1F463, U+1F464, U+1F465, U+1F46A, U+1F494, U+1F496, U+1F499, U+1F49B, U+1F4A1, U+1F4A5, U+1F4A8, U+1F4AD, U+1F4B0, U+1F4BE, U+1F4C2, U+1F4D6, U+1F4E3, U+1F4F1, U+1F4F7, U+1F4FA, U+1F50A, U+1F511, U+1F512, U+1F513, U+1F518, U+1F522, U+1F526, U+1F527, U+1F52B, U+1F534, U+1F535, U+1F579, U+1F58D, U+1F5A4, U+1F5DD, U+1F5FA, U+1F6A9, U+1F6AA, U+1F6E0, U+1F7E1, U+1F90D, U+1F947, U+1F948, U+1F949, U+1F998, U+1F9E1, U+1F9F0, U+1F9F2, U+1F9F9, U+1FA99, U+1FAA8, U+1FABD, U+FE0F; }
+/* </schrift> */
+
+/* ---------------------------------------------------------------- Für alle: Kontur #4a1808, Licht von links oben, Papier und Gold */
+.gemalt, .gemalt .knopf { font-family: "FF Spiel", "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
+.overlay.gemalt, .gemalt-pflege { --kontur: #4a1808; --papier: linear-gradient(160deg, #fffaf0, #f7e2b8); --gold: linear-gradient(180deg, #ffe58a, #ffb52e); --leise: #f3dfc0; }
+.gemalt .overlay-kopf { margin-bottom: 1.4vh; padding-bottom: 1vh; }
+.overlay.gemalt .overlay-kopf { border-bottom-color: rgba(255, 236, 200, .22); }
+.gemalt .overlay-kopf h2 { text-shadow: none; color: #fff6e2; background: rgba(40, 16, 6, .72); border-radius: 999px; padding: .5vh 1.4vw .6vh 1vw; }     /* 9.0.1: auf hellem Himmel und Holz lesbar */
+.gemalt .overlay-kopf .punkte { flex: 0 1 auto; margin: 0 auto; white-space: nowrap; font-size: clamp(18px, 2.1vw, 40px); font-weight: 800; color: #4a1808; background: var(--papier);
+  border: 3px solid var(--kontur); border-radius: 999px; padding: .5vh 1.4vw; box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); }
+.gemalt .overlay-kopf .punkte:empty { visibility: hidden; }
+.gemalt .overlay-kopf .hilfe { font-size: clamp(15px, 1.25vw, 24px); background: rgba(40, 16, 6, .76); color: #ffeccb; border-color: rgba(255, 236, 200, .2); }
+.overlay.gemalt .knopfreihe.gross .knopf, .gemalt .knopfreihe .knopf { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); font-weight: 800;
+  box-shadow: 0 .6vh 0 rgba(40, 14, 4, .6), inset 0 .25vh 0 rgba(255, 255, 255, .85); }
+.overlay.gemalt .knopfreihe.gross .knopf.gewaehlt, .gemalt .knopfreihe .knopf.gewaehlt { background: var(--gold); border-color: var(--kontur);
+  box-shadow: 0 0 0 .5vh #fff6d8, 0 1vh 2.4vh rgba(20, 6, 0, .55), inset 0 .25vh 0 rgba(255, 255, 255, .8); }
+.gemalt .knopf.sp-zu, .gemalt .knopf.vp-zu { opacity: 1; filter: saturate(.35) brightness(.8); }
+.gemalt .overlay-inhalt p.punkte { color: #fff6e2; text-shadow: 0 .3vh 0 rgba(40, 14, 4, .8), 0 0 1.6vh rgba(20, 6, 0, .6); }
+.gemalt .sp-leise, .gemalt .vp-leise { color: #ffeccb; text-shadow: 0 .2vh .6vh rgba(20, 6, 0, .9); font-weight: 600; }
+.gemalt .sp-schweben { text-shadow: 0 .3vh 0 #4a1808, 0 0 .8vh #4a1808; }
+.gemalt .sp-banner { border: 3px solid var(--kontur); }
+
+/* ---------------------------------------------------------------- Brett- und Denkspiele: auf Franzis Holztisch */
+.overlay.spiel-seite.gemalt-brett { background: radial-gradient(ellipse 75% 70% at 38% 34%, rgba(255, 214, 150, .16), rgba(24, 8, 2, .62)),
+  #2a1a10 url("/bilder/spiele/memory/hintergrund.jpg") center / cover no-repeat; }
+
+/* Vier in einer Reihe */
+.gemalt .vier-feld { gap: .9vh; padding: 1.7vh; border-radius: 2.6vh; border: .5vh solid var(--kontur); background: linear-gradient(150deg, #5fb0f4 0%, #2f7cd6 38%, #1b55a6 100%);
+  box-shadow: inset .5vh .6vh 0 rgba(255, 255, 255, .45), inset -.6vh -.8vh 0 rgba(12, 30, 80, .4), 0 1.4vh 0 #123a78, 0 2.6vh 3vh rgba(20, 6, 0, .6); }
+.gemalt .vier-feld .zelle { position: relative; background: radial-gradient(circle at 50% 62%, #6a3a1c, #2c1206 78%); box-shadow: 0 .25vh 0 rgba(255, 255, 255, .35); }
+.gemalt .vier-feld .zelle::after { content: ""; position: absolute; inset: -.2vh; border-radius: 50%; border: .45vh solid #17488e; box-shadow: inset 0 .7vh .8vh rgba(10, 4, 0, .5); pointer-events: none; }
+.gemalt .vier-feld .zelle, .gemalt .vier-zeiger > div { font-size: clamp(40px, 7.1vh, 78px); }
+.gemalt .vier-feld .zelle.sieg::after { border-color: #fff0a8; box-shadow: 0 0 0 .4vh #ffb52e, 0 0 2.4vh #ffd65c; }
+.gemalt .vier-feld .zelle.sieg { box-shadow: none; }
+.gemalt .vp-gegner-bild { filter: drop-shadow(0 1vh .8vh rgba(20, 6, 0, .5)); font-size: clamp(90px, 19vh, 220px); }
+.gemalt .vp-gegner-name { text-shadow: 0 .3vh 0 rgba(40, 14, 4, .85); font-size: clamp(22px, 3.2vh, 40px); }
+.gemalt .vp-spruch { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); }
+.gemalt .vp-spruch::before { top: -12px; border-bottom-color: var(--kontur); }
+
+/* Memory: Karten mit Muster auf dem Rücken, vorn Papier */
+.gemalt .memory-feld { gap: 1.5vh; }
+.gemalt .memory-feld .karte { border: .4vh solid var(--kontur); border-radius: 1.8vh; font-size: clamp(38px, 5.2vw, 100px);
+  background: radial-gradient(circle at 34% 24%, rgba(255, 246, 216, .5), transparent 46%), repeating-linear-gradient(45deg, #d8432c 0 1.1vh, #e65a3c 1.1vh 2.2vh);
+  box-shadow: inset 0 0 0 .7vh #fff3d6, inset 0 0 0 .95vh rgba(74, 24, 8, .55), 0 .7vh .9vh rgba(20, 6, 0, .55); }
+.gemalt .memory-feld .karte:not(.offen):not(.gefunden)::before { content: "⭐"; position: absolute; font-size: .62em; }
+.gemalt .memory-feld .karte.offen, .gemalt .memory-feld .karte.gefunden { background: var(--papier); box-shadow: inset 0 .4vh 0 #fff, 0 .7vh .9vh rgba(20, 6, 0, .55); }
+.gemalt .memory-feld .karte.gefunden { opacity: .78; border-color: #3f8f3a; box-shadow: 0 0 0 .4vh #8fe06a; }
+.gemalt .memory-feld .karte.gewaehlt { border-color: var(--kontur); outline: .6vh solid #ffd65c; outline-offset: .15vh; }
+.gemalt .memory-feld.mp-riesig .karte { font-size: clamp(32px, 4.4vw, 84px); }
+.gemalt .memory-feld .memory-bild { background: none; border-radius: 1.2vh; }
+.gemalt .memory-dunkel { background: rgba(8, 3, 1, .93); }
+.gemalt .mp-spalten span { color: #ffeccb; text-shadow: none; background: rgba(40, 16, 6, .66); border-radius: 999px; padding: .3vh 1vw; width: fit-content; justify-self: center; }
+.gemalt .mp-franzi { opacity: .9; }
+.gemalt .mp-franzi-bild .franzi, .gemalt .mp-franzi-bild svg { width: 100%; height: auto; display: block; }
+.gemalt .mp-franzi-bild { width: 100%; filter: drop-shadow(0 1vh .8vh rgba(20, 6, 0, .5)); }
+html[data-franzi="aus"] .gemalt .mp-franzi-bild::before { content: "📺"; }
+.gemalt .mp-franzi-text { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); }
+
+/* Puzzle: Bilder im Holzrahmen, Teile mit Kante */
+.gemalt .puzzle-bild { border: .5vh solid var(--kontur); border-radius: 1.6vh; box-shadow: inset 0 0 0 .5vh rgba(255, 246, 216, .85), 0 .8vh 1vh rgba(20, 6, 0, .55); width: clamp(110px, 19vh, 220px); }
+.gemalt .puzzle-bild.gewaehlt { border-color: var(--kontur); outline: .7vh solid #ffd65c; outline-offset: .15vh; }
+.gemalt .puzzle-wahl { gap: 2.2vh; padding: 1.2vh; }
+.gemalt .puzzle-bild.pp-zu { filter: none; }
+.gemalt .puzzle-bild.pp-zu .pp-schloss { background: rgba(46, 18, 8, .62); border-radius: 1vh; }
+.gemalt .puzzle-vorschau { border: .6vh solid var(--kontur); box-shadow: inset 0 0 0 .5vh rgba(255, 246, 216, .85), 0 1vh 1.4vh rgba(20, 6, 0, .55); }
+.gemalt .puzzle-brett.pp-brett { border: 1.5vh solid #b8682c; border-radius: 1.6vh; background: radial-gradient(circle at 50% 40%, #6a3a1c, #2c1206); overflow: hidden;
+  box-shadow: 0 0 0 .45vh var(--kontur), inset 0 0 0 .4vh var(--kontur), 0 1.8vh 2.6vh rgba(20, 6, 0, .6); }
+.gemalt .pp-brett .puzzle-teil { border: none; border-radius: .9vh; box-shadow: inset .3vh .35vh 0 rgba(255, 250, 230, .6), inset -.35vh -.45vh 0 rgba(50, 14, 6, .45), 0 0 0 1px #4a1808; }
+.gemalt .pp-uhr, .gemalt .puzzle-tipp { color: #fff3dc; text-shadow: 0 .2vh .6vh rgba(20, 6, 0, .9); }
+
+/* ---------------------------------------------------------------- Franzi und Garten: gemalte Wiese */
+.overlay.spiel-seite.gemalt-natur { background: linear-gradient(180deg, rgba(40, 60, 20, .5) 0, transparent 13vh, transparent 62%, rgba(20, 40, 10, .35)),
+  #8cd068 var(--wiese, url("/bilder/spiele/gemalt/natur-sommer.jpg")) center / cover no-repeat; }
+.gemalt-natur canvas.spielfeld { border: .6vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur), 0 1.6vh 2.4vh rgba(20, 30, 0, .5); }
+.gemalt-natur[data-saison="fruehling"] { --wiese: url("/bilder/spiele/gemalt/natur-fruehling.jpg"); }
+.gemalt-natur[data-saison="herbst"] { --wiese: url("/bilder/spiele/gemalt/natur-herbst.jpg"); }
+.gemalt-natur[data-saison="winter"] { --wiese: url("/bilder/spiele/gemalt/natur-winter.jpg"); }
+/* Erklärtext auf einem Papierschild: auf dem hellen Himmel sonst kaum zu lesen */
+.gemalt.gemalt-natur .overlay-inhalt p.punkte.punkte { background: var(--papier); color: #4a1808; text-shadow: none; border: 3px solid var(--kontur); border-radius: 2vh; padding: 1.2vh 1.8vw; width: fit-content; max-width: 62vw;
+  margin-left: auto; margin-right: auto; box-shadow: 0 .6vh 0 rgba(40, 14, 4, .5); font-size: clamp(20px, 2.1vw, 40px); }
+.gemalt-natur .sp-leise { background: rgba(40, 16, 6, .66); border-radius: 999px; padding: .5vh 1.4vw; width: fit-content; margin-left: auto; margin-right: auto; }
+
+/* Franzis Garten: Lattenzaun mit Deko, Beete im Holzrahmen */
+.gemalt .ga-wurzel .ga-links { background: none; box-shadow: none; padding: 0 0 1vh; }
+.gemalt .ga-himmel { display: none; }
+.gemalt .ga-deko { position: relative; min-height: 11vh; border: 0; margin: 0 0 1.4vh; padding: 0 1.4vw 1.2vh; gap: .5vw; align-items: flex-end; justify-content: center; flex-wrap: nowrap; font-size: 6vh; line-height: 1;
+  background: linear-gradient(180deg, transparent 5.4vh, #4a1808 5.4vh 5.8vh, #f0b468 5.8vh 7.2vh, #4a1808 7.2vh 7.6vh, transparent 7.6vh 8.8vh, #4a1808 8.8vh 9.2vh, #e0984c 9.2vh 10.6vh, #4a1808 10.6vh 11vh, transparent 11vh),
+    repeating-linear-gradient(90deg, transparent 0 1vh, #4a1808 1vh 1.4vh, #ffd08a 1.4vh 2vh, #dc8c42 2vh 3.6vh, #4a1808 3.6vh 4vh, transparent 4vh 5vh) 0 3.4vh / 100% 100% no-repeat; }
+.gemalt .ga-deko:has(> :nth-child(7)) { font-size: 4.9vh; gap: .2vw; }
+.gemalt .ga-deko > span { filter: drop-shadow(0 .5vh .3vh rgba(30, 10, 0, .45)); margin-bottom: -.4vh; }
+.gemalt .ga-beete { gap: 1.7vh; }
+.gemalt .ga-beet { border: .4vh solid var(--kontur); border-radius: 1.6vh;
+  background: repeating-linear-gradient(180deg, rgba(60, 24, 8, .28) 0 .4vh, transparent .4vh 2.6vh) 0 1vh / 100% 100%, radial-gradient(ellipse at 36% 24%, #c08250, #94582c 70%);
+  box-shadow: inset 0 0 0 .8vh #e0a05a, inset 0 .25vh 0 .8vh #ffd49a, inset 0 0 0 1.15vh rgba(74, 24, 8, .8), 0 .8vh .6vh rgba(20, 30, 0, .4); }
+.gemalt .ga-beet.nass { background: repeating-linear-gradient(180deg, rgba(20, 8, 4, .35) 0 .4vh, transparent .4vh 2.6vh) 0 1vh / 100% 100%, radial-gradient(ellipse at 36% 24%, #7e4c2c, #54301a 70%);
+  box-shadow: inset 0 0 0 .8vh #e0a05a, inset 0 .25vh 0 .8vh #ffd49a, inset 0 0 0 1.15vh rgba(74, 24, 8, .8), 0 .8vh .6vh rgba(20, 30, 0, .4); }
+.gemalt .ga-beet.gewaehlt { outline: .7vh solid #ffd65c; outline-offset: .2vh; }
+.gemalt .ga-beet.ga-laden { background: repeating-linear-gradient(90deg, #ff6f5c 0 2.1vh, #fff3dc 2.1vh 4.2vh) 0 0 / 100% 3vh no-repeat, var(--papier); box-shadow: inset 0 .4vh 0 rgba(255, 255, 255, .4), 0 .8vh .6vh rgba(20, 30, 0, .4); overflow: hidden; }
+.gemalt .ga-beet.ga-laden .ga-pflanze { padding-top: 2.4vh; font-size: 6.2vh; }
+.gemalt .ga-pflanze { font-size: 8vh; filter: drop-shadow(0 .5vh .2vh rgba(30, 10, 0, .5)); }
+.gemalt .ga-durst { background: #fff8e6; color: #1b5a94; border: 2px solid var(--kontur); border-radius: 999px; padding: 0 .6vh; font-size: 2.2vh; }
+.gemalt .ga-blase { background: var(--papier); color: #4a1808; border: .35vh solid var(--kontur); box-shadow: 0 .6vh 0 rgba(40, 14, 4, .45); }
+.gemalt .ga-info { background: rgba(40, 16, 6, .72); color: #fff3dc; border-radius: 1.6vh; padding: 1vh 1.2vw; min-height: 0; font-weight: 600; font-size: 2.3vh; }
+.gemalt .ga-wunsch, .gemalt .ga-wunsch.fertig { background: linear-gradient(180deg, #fff0a8, #ffd65c); color: #4a1808; border: .3vh solid var(--kontur); }
+.gemalt .ga-wunsch.fertig { background: linear-gradient(180deg, #d4f4a8, #8fd86a); }
+.gemalt .ga-figur { filter: drop-shadow(0 1vh .6vh rgba(20, 30, 0, .4)); }
+.gemalt .ga-buch { background: var(--papier); color: #4a1808; border: .35vh solid var(--kontur); border-radius: 1.6vh; padding: 1vh 1vw; }
+
+/* ---------------------------------------------------------------- Franzis Pflege- und Stimmspiele: gemalte Zimmer, Papier, Kontur */
+.gemalt-pflege canvas.spielfeld, .gemalt-pflege .zp-wurzel, .gemalt-pflege .sl-wurzel, .gemalt-pflege .pst-wurzel, .gemalt-pflege .eh2-wurzel, .gemalt-pflege .fr-wurzel, .gemalt-pflege .dk-wurzel, .gemalt-pflege .tr-wurzel
+  { border: .5vh solid var(--kontur); border-radius: 2vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .85vh var(--kontur), 0 1.4vh 2.4vh rgba(20, 6, 0, .5); box-sizing: border-box; }
+.gemalt-pflege canvas.spielfeld { box-sizing: content-box; }
+.gemalt-pflege > .punkte { background: var(--papier); color: #4a1808; text-shadow: none; border: 3px solid var(--kontur); border-radius: 999px; padding: .3vh 1.6vw; margin-bottom: .8vh; font-weight: 800; }
+.gemalt-pflege > .punkte:empty { display: none; }
+.gemalt-pflege p.punkte { background: var(--papier); color: #4a1808; text-shadow: none; border: 3px solid var(--kontur); border-radius: 2vh; padding: 1.2vh 1.8vw; width: fit-content; max-width: 62vw; margin-left: auto; margin-right: auto; }
+.gemalt-pflege .sl-satz, .gemalt-pflege .pst-satz, .gemalt-pflege .eh2-satz, .gemalt-pflege .fr-satz { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); border-radius: 1.8vh; padding: .8vh 1.6vw;
+  box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); box-sizing: border-box; text-shadow: none; }
+.gemalt-pflege .eh2-satz, .gemalt-pflege .pst-satz { min-height: 0; font-size: clamp(16px, 1.55vw, 28px); }
+.gemalt-pflege .sl-balken, .gemalt-pflege .pst-balken { height: 2.2vh; border-width: 3px; }
+.gemalt-pflege .sl-balken b { background: linear-gradient(180deg, #d4c0ff, #9a7af0); } .gemalt-pflege .pst-balken b { background: linear-gradient(180deg, #b4d4ff, #5f9af0); }
+.gemalt-pflege .pst-balken.unruhig b { background: linear-gradient(180deg, #ffc49a, #f0703c); }
+/* Zähne putzen */
+.gemalt-pflege .zp-wurzel { background: #b9e2ee url("/bilder/spiele/gemalt/bad.jpg") center / cover; }
+/* Schlaflied und „Pst“ */
+.gemalt-pflege .sl-wurzel, .gemalt-pflege .pst-wurzel { background: #1c2560 url("/bilder/spiele/gemalt/zimmer-nacht.jpg") center / 100% 100%; }
+.gemalt-pflege .sl-mond, .gemalt-pflege .pst-mond { right: 8.4%; top: 9%; filter: none; font-size: clamp(44px, 5vw, 96px); }
+.gemalt-pflege .pst-tapse { filter: none; opacity: .45; } .gemalt-pflege .pst-tapse.warte { filter: none; opacity: .6; } .gemalt-pflege .pst-tapse.da, .gemalt-pflege .pst-tapse.bereit { opacity: 1; }
+.gemalt-pflege .pst-tapse { font-size: clamp(26px, 2.7vw, 48px); }
+.gemalt-pflege .pst-blase { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); }
+/* Doktor, Trick-Training, Hausaufgaben */
+.gemalt-pflege .dk-rechts, .gemalt-pflege .tr-rechts { background: var(--papier); color: #4a1808; border: .35vh solid var(--kontur); box-shadow: 0 .7vh 0 rgba(40, 14, 4, .5); }
+.gemalt-pflege .dk-schritt { background: rgba(255, 255, 255, .7); border: 2px solid rgba(74, 24, 8, .35); opacity: .75; }
+.gemalt-pflege .dk-schritt.dran, .gemalt-pflege .ha-antwort.dran { opacity: 1; background: var(--gold); border-color: var(--kontur); box-shadow: 0 0 0 .35vh #fff6d8, 0 .6vh 1vh rgba(20, 6, 0, .35); }
+.gemalt-pflege .tr-feld { background: #fff; border: 3px solid var(--kontur); color: #4a1808; } .gemalt-pflege .tr-feld.ok { box-shadow: 0 0 0 .4vh #8fe06a; }
+.gemalt-pflege .ha-wurzel { background: linear-gradient(rgba(255, 246, 220, .1), rgba(255, 246, 220, .1)), url("/bilder/spiele/memory/hintergrund.jpg") center / cover; }
+.gemalt-pflege .ha-frage, .gemalt-pflege .ha-antwort { color: #4a1808; } .gemalt-pflege .ha-antwort { background: #fff; border: 3px solid var(--kontur); font-weight: 800; }
+.gemalt-pflege .ha-antwort.richtig { background: #bdf0a8; box-shadow: 0 0 0 .4vh #4fae4a; } .gemalt-pflege .ha-antwort.falsch { background: #ffc4b8; box-shadow: 0 0 0 .4vh #d8432c; }
+/* Echo-Höhle und Franzi-Rakete */
+.gemalt-pflege .eh2-wurzel { background: #1e1830 url("/bilder/spiele/gemalt/hoehle.jpg") center / 100% 100%; }
+.gemalt-pflege .eh2-hoehle { background: radial-gradient(ellipse at 50% 70%, #3a2a5c, #0c0716 75%); box-shadow: inset 0 0 40px #000, 0 0 0 .5vh var(--kontur), 0 0 0 1.5vh #8a78bc, 0 0 0 2vh var(--kontur); }
+.gemalt-pflege .eh2-ring { background: rgba(255, 243, 214, .14); }
+.gemalt-pflege .eh2-stimme { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); } .gemalt-pflege .eh2-stimme.gewaehlt { background: var(--gold); border-color: var(--kontur); box-shadow: 0 0 0 .4vh #fff6d8; }
+.gemalt-pflege .fr-wurzel { background: #0a0c2e url("/bilder/spiele/gemalt/weltall.jpg") center / cover; } .gemalt-pflege .fr-sterne-hg { display: none; }
+.gemalt .overlay-inhalt.gemalt-pflege p.punkte, .overlay .gemalt-pflege p.punkte.punkte { margin-left: auto; margin-right: auto; color: #4a1808; text-shadow: none; }
+.overlay .gemalt-pflege .knopfreihe.knopfreihe .knopf { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); font-weight: 800; box-shadow: 0 .6vh 0 rgba(40, 14, 4, .6), inset 0 .25vh 0 rgba(255, 255, 255, .85); }
+.overlay .gemalt-pflege .knopfreihe.knopfreihe .knopf.gewaehlt { background: var(--gold); box-shadow: 0 0 0 .5vh #fff6d8, 0 1vh 2.4vh rgba(20, 6, 0, .55); }
+.gemalt-pflege .fr-satz { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 80%; }
+.gemalt-pflege .sl-franzi, .gemalt-pflege .zp-franzi { filter: drop-shadow(0 1.2vh .8vh rgba(20, 6, 0, .4)); }
+
+/* ---------------------------------------------------------------- Musik und Bühne: Vorhang, Scheinwerfer, Dielen */
+.overlay.spiel-seite.gemalt-buehne { background: linear-gradient(180deg, rgba(30, 6, 20, .55), rgba(30, 6, 20, .1) 16vh, rgba(30, 6, 20, .3)), #3a1430 url("/bilder/spiele/gemalt/buehne.jpg") center / cover no-repeat; }
+.gemalt .sp-karte { background: var(--papier); color: #4a1808; border: .4vh solid var(--kontur); box-shadow: 0 .8vh 0 rgba(40, 14, 4, .6), inset 0 .3vh 0 #fff; }
+.gemalt .sp-karte small { color: #7a4a2c; }
+.gemalt .sp-karte.gewaehlt { background: var(--gold); border-color: var(--kontur); box-shadow: 0 0 0 .5vh #fff6d8, 0 1.2vh 2.4vh rgba(20, 6, 0, .6); }
+.gemalt .sp-mikro { background: rgba(40, 16, 6, .66); color: #ffeccb; width: fit-content; margin-left: auto; margin-right: auto; border-radius: 999px; padding: .4vh 1.4vw; }
+.gemalt .sp-pegel { border: 3px solid var(--kontur); background: #fff3dc; }
+
+/* ---------------------------------------------------------------- Hüpfen und Action: Himmel und Hügel, Spielfeld im Holzrahmen */
+.overlay.spiel-seite.gemalt-action { background: linear-gradient(180deg, rgba(30, 50, 90, .5) 0, transparent 14vh), #58b4f4 url("/bilder/spiele/gemalt/action.jpg") center / cover no-repeat; }
+.gemalt-action canvas.spielfeld { border: .6vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur), 0 1.6vh 2.4vh rgba(20, 30, 0, .5); }
+.gemalt .knopfreihe .menue-gruppe { flex-basis: 100%; display: flex; justify-content: center; color: #ffeccb; text-shadow: none; margin: 1.4vh 0 -.2vh; }
+.overlay.gemalt-action .overlay-inhalt p.punkte.punkte, .overlay.gemalt-action .overlay-inhalt p.sp-leise.sp-leise { background: var(--papier); color: #4a1808; text-shadow: none; border: 3px solid var(--kontur); border-radius: 2vh; padding: .8vh 1.8vw; width: fit-content; max-width: 70vw; margin-left: auto; margin-right: auto; box-shadow: 0 .6vh 0 rgba(40, 14, 4, .5); }
+.gemalt .hf-gruppe-titel { width: fit-content; margin-left: auto; margin-right: auto; background: rgba(40, 16, 6, .66); color: #ffeccb; border-radius: 999px; padding: .2vh 1.2vw; }
+
+/* Level bauen: dieselben Teile wie im Spiel, Bausteine und Knöpfe auf Papier */
+.gemalt .lb2-feld { image-rendering: auto; border: .5vh solid #4a1808; border-radius: 1.4vh; box-shadow: 0 0 0 .4vh #d99a55, 0 0 0 .7vh #4a1808; }
+.gemalt .lb2-stein, .gemalt .lb2-knopf { background: linear-gradient(160deg, #fffaf0, #f7e2b8); color: #4a1808; border: .3vh solid #4a1808; font-weight: 800; }
+.gemalt .lb2-stein img { width: 4vh; height: 4vh; object-fit: contain; object-position: center; display: block; }
+.gemalt .lb2-stein.an { box-shadow: 0 0 0 .3vh #ffd65c; }
+.gemalt .lb2-stein.gewaehlt, .gemalt .lb2-knopf.gewaehlt, .gemalt .lb2-wahl.gewaehlt { background: linear-gradient(180deg, #ffe58a, #ffb52e); color: #4a1808; border-color: #4a1808; box-shadow: 0 0 0 .4vh #fff6d8; }
+.gemalt .lb2-status { background: rgba(40, 16, 6, .66); color: #ffeccb; border-radius: 999px; padding: .3vh 1.4vw; opacity: 1; }
+.gemalt .lb2-dialog { background: linear-gradient(160deg, #fffaf0, #f7e2b8); color: #4a1808; border: .5vh solid #4a1808; }
+.gemalt .lb2-wahl { background: #fff; border-color: #4a1808; }
+
+/* ---------------------------------------------------------------- 3D-Labyrinth: in der Burg */
+.overlay.spiel-seite.gemalt-burg { background: linear-gradient(180deg, rgba(40, 18, 30, .7), rgba(40, 18, 30, .5) 40%, rgba(40, 18, 30, .78)), #5a4450 url("/bilder/spiele/labyrinth/wand.jpg") 0 0 / 22vh 22vh repeat; }
+.gemalt-burg .labyrinth-bild { image-rendering: auto; border: .6vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur), 0 1.6vh 2.4vh rgba(20, 6, 10, .6); }
+.gemalt-burg .labyrinth-karte { background: rgba(255, 243, 214, .3); border: .35vh solid var(--kontur); border-radius: 1vh; }
+.gemalt-burg .menue-gruppe { flex-basis: 100%; color: #ffeccb; }
+.gemalt-burg .lab-raetsel { background: var(--papier); color: #4a1808; border: .5vh solid var(--kontur); box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur); }
+.gemalt-burg .overlay-inhalt .lab-raetsel p.punkte, .gemalt-burg .lab-raetsel p.punkte, .gemalt-burg .lab-raetsel .witz, .gemalt-burg .lab-raetsel .leise { color: #4a1808; text-shadow: none; opacity: 1; }
+
+/* ---------------------------------------------------------------- Handy-Spiele (Lobby, Tafeln) */
+.gemalt.handys .hs-rechts h3, .gemalt.handys .hs-frage-nr, .gemalt.handys .hs-status:not(:empty), .gemalt.handys .hs-saenger, .gemalt.handys .hs-malen-rechts h3 { width: fit-content; background: rgba(40, 16, 6, .7); color: #ffeccb; border-radius: 2.4vh; padding: .4vh 1.2vw; }
+.gemalt.handys .hs-qr-box { border: .5vh solid var(--kontur); box-shadow: 0 .8vh 0 rgba(40, 14, 4, .5); }
+.gemalt.handys :is(.hs-zeile, .hs-eintrag, .hs-tv-panel, .hs-knopf, .hs-frage, .hs-stand, .hs-rangliste, .hs-malen-rechts .leise) { background: var(--papier); color: #4a1808; border: .35vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); }
+.gemalt.handys .hs-zeile { border-left-width: 1.1vh; }
+.gemalt.handys :is(.hs-frage, .hs-stand, .hs-rangliste) { padding: 1.4vh 2vw; }
+.gemalt.handys .hs-rangliste { padding-left: 5vw; }
+.gemalt.handys .hs-tv-panel.leise { color: #7a4a2c; }
+.gemalt.handys :is(.hs-eintrag, .hs-knopf).gewaehlt { background: var(--gold); border-color: var(--kontur); box-shadow: 0 0 0 .4vh #fff6d8, 0 .9vh 1.6vh rgba(20, 6, 0, .5); }
+.gemalt.handys .hs-eintrag.geht-nicht { opacity: 1; filter: saturate(.35) brightness(.82); }
+.gemalt.handys .hs-spieler, .gemalt.handys .mm-spieler { background: var(--papier); color: #4a1808; font-weight: 700; }
+.gemalt.handys .mm-spieler.ziel { background: linear-gradient(180deg, #d8ffc0, #a8e88a); }
+.gemalt.handys .hs-option { border: .4vh solid var(--kontur); box-shadow: 0 .6vh 0 rgba(40, 14, 4, .5), inset 0 .4vh 0 rgba(255, 255, 255, .35); }
+.gemalt.handys .hs-spur-strecke { background: repeating-linear-gradient(90deg, #d8a878 0 11.5%, #fff3dc 11.5% 12.5%); border: .3vh solid var(--kontur); }
+.gemalt.handys .hs-spur-name { font-weight: 800; color: #4a1808; }
+.gemalt.handys .hs-ergebnis h2 { text-shadow: 0 .4vh 0 rgba(40, 14, 4, .8); }
+.gemalt.handys .hs-cockpit { border-color: var(--kontur); box-shadow: inset 0 0 0 .6vh #8a94b8; }
+.gemalt.handys .hs-himmel, .gemalt.handys .hs-leinwand { border: .4vh solid var(--kontur); }
+.gemalt.handys .mm-runde, .gemalt.handys .mm-zeit { background: rgba(40, 16, 6, .7); color: #ffeccb; border-radius: 999px; padding: .3vh 1.2vw; }
+.gemalt.handys .mm-tafel { background: rgba(60, 26, 10, .82); border: .5vh solid var(--kontur); border-radius: 2vh; padding: 1vh 1vw; box-shadow: 0 0 0 .4vh #d99a55, 0 0 0 .75vh var(--kontur); }
+.gemalt.handys .mm-gross { text-shadow: 0 .8vh 0 #4a1808, 0 0 2vh #4a1808; }
+
+/* ---------------------------------------------------------------- Bass-Spiele (v9 P10): Anzeigen auf Papier, Saiten als Knöpfe mit Kontur, Mäuse-Flucht auf Dielen.
+   Nur Aussehen: Maße und Orte der Figuren bleiben in start.css. */
+.overlay.spiel-seite:has(.gemalt-bass) { background: linear-gradient(180deg, rgba(30, 6, 20, .7), rgba(30, 6, 20, .35) 30vh, rgba(30, 6, 20, .5)), #3a1430 url("/bilder/spiele/gemalt/buehne.jpg") center / cover no-repeat; }
+.gemalt-bass { --kontur: #4a1808; --papier: linear-gradient(160deg, #fffaf0, #f7e2b8); --gold: linear-gradient(180deg, #ffe58a, #ffb52e); }
+.ba-seite:has(> .gemalt-bass) :is(.ba-text, .ba-griffe) { max-width: 86vw; margin: .6vh auto 1vh; text-shadow: 0 .2vh .6vh rgba(20, 6, 0, .9); }
+.ba-seite:has(> .gemalt-bass) .ba-text { font-size: clamp(19px, 1.75vw, 32px); }
+.ba-seite:has(> .gemalt-bass) .ba-sagt { margin-bottom: 1vh; }
+.ba-seite:has(> .gemalt-bass) .ba-sagt .ba-blase { background: linear-gradient(160deg, #fffaf0, #f7e2b8); color: #4a1808; border: 3px solid #4a1808; box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); }
+.gemalt-bass .bs-anzeige { width: fit-content; margin: 0 auto 1.4vh; padding: .5vh 1.8vw; color: #4a1808; background: var(--papier); border: 3px solid var(--kontur); border-radius: 999px;
+  box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); font-variant-numeric: tabular-nums; }
+.bs-art-ampel .bs-anzeige::before, .bs-art-steine .bs-anzeige::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em; margin-right: .3em; vertical-align: -.3em; background: url("/bilder/spiele/bass-ampel/ente.png") center / contain no-repeat; }
+.bs-art-steine .bs-anzeige::before { background-image: url("/bilder/spiele/bass/block-e.png"); }
+.gemalt-bass .bs-feld, .gemalt-bass .bs-steine { box-shadow: 0 0 0 .45vh var(--kontur), 0 0 0 .95vh #d99a55, 0 0 0 1.35vh var(--kontur), 0 1.8vh 2.6vh rgba(20, 6, 0, .55); }
+.gemalt-bass .bs-feld { margin: 1.4vh; }
+.gemalt-bass .bs-name { left: 1vw; top: 50%; transform: translateY(-50%); padding: .2vh 1vw; color: #4a1808; background: var(--papier); border: 3px solid var(--kontur); border-radius: 999px; opacity: 1; }
+.gemalt-bass .bs-bahn.an .bs-name { background: var(--gold); }
+.gemalt-bass .bs-bahn::after { background: #f3dfc0; }
+.gemalt-bass :is(.bs-fuss, .bs-ampel-name, .bs-nestname, .bs-leg b, .bs-zauberwahl b, .ba-fuss, .ba-loch b) { color: #fffaf0; font-weight: 800; text-shadow: 0 0 .5vh #4a1808, 0 .2vh 0 #4a1808; border: .4vh solid var(--kontur); box-sizing: border-box;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 250, 230, .75), transparent 42%), var(--sf); box-shadow: 0 .4vh 0 rgba(40, 14, 4, .55); }
+.gemalt-bass :is(.bs-ampel-name.wahl, .bs-nest.wahl .bs-nestname, .bs-zauberwahl b.wahl) { box-shadow: 0 0 0 .5vh #ffd65c; }
+.gemalt-bass :is(.bs-pad, .ba-tropfen) { color: #fffaf0; font-weight: 800; text-shadow: 0 0 .5vh #4a1808, 0 .3vh 0 #4a1808; border-color: var(--kontur); opacity: 1; filter: saturate(.55) brightness(.72);
+  background: radial-gradient(circle at 32% 22%, rgba(255, 250, 230, .7), transparent 46%), var(--sf); box-shadow: 0 .7vh 0 rgba(40, 14, 4, .55); }
+.gemalt-bass :is(.bs-pad.an, .bs-pad.falsch, .ba-tropfen.voll, .ba-tropfen.jetzt) { filter: none; }
+.gemalt-bass :is(.bs-pad.an, .ba-tropfen.jetzt) { border-color: #fff6d8; box-shadow: 0 0 0 .5vh #ffd65c; }
+.gemalt-bass .bs-leg span { color: #fff6e2; text-shadow: 0 .2vh .6vh rgba(20, 6, 0, .9); }
+.gemalt-bass .ba-stern.doppelt { font-size: 7.4vh; }
+.gemalt-bass .ba-netz { background: color-mix(in srgb, var(--sf) 16%, transparent); opacity: .8; }
+.gemalt-bass .ba-tank { border-color: var(--kontur); background: #fff3dc; box-shadow: 0 0 0 .3vh #d99a55; }
+
+/* Mäuse-Flucht: Dielenboden mit rundem Teppich, Löcher mit Holzrand in der Saitenfarbe */
+.gemalt-bass .ba-mausfeld { background:
+  radial-gradient(circle at 50% 50%, #f7e2b8 0 7vh, #4a1808 7vh 7.4vh, #d8432c 7.4vh 10.6vh, #4a1808 10.6vh 11vh, transparent 11vh),
+  linear-gradient(rgba(255, 220, 160, .18), transparent 40%, rgba(40, 14, 4, .3)),
+  repeating-linear-gradient(90deg, transparent 0 21vh, rgba(74, 24, 8, .5) 21vh 21.4vh, transparent 21.4vh 34vh),
+  repeating-linear-gradient(180deg, #c98a4e 0 .5vh, #b8743e .5vh 7.2vh, #6b3716 7.2vh 7.7vh); }
+.gemalt-bass .ba-loch { border: 1vh solid var(--sf); background: radial-gradient(circle at 50% 62%, #5a2e14, #1c0a04 72%); box-shadow: 0 0 0 .4vh var(--kontur), inset 0 0 0 .4vh var(--kontur), inset 0 1.4vh 1.6vh rgba(0, 0, 0, .6); }
+.gemalt-bass .ba-loch b { position: absolute; left: calc(100% + 1.4vh); top: calc(50% - 2.7vh); width: 5.4vh; height: 5.4vh; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3vh; z-index: 4; }
+.gemalt-bass .ba-loch.kaese { box-shadow: 0 0 0 .4vh var(--kontur), 0 0 0 1.1vh #ffd65c, inset 0 0 0 .4vh var(--kontur); }
+.gemalt-bass .ba-kaese { width: 7.4vh; height: 6vh; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cg stroke='%234a1808' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 42 68 8q24 6 27 34z' fill='%23ffe58a'/%3E%3Cpath d='M5 42h90v32H5z' fill='%23ffb52e'/%3E%3C/g%3E%3Cg fill='%23c9761a'%3E%3Ccircle cx='28' cy='59' r='7'/%3E%3Ccircle cx='56' cy='54' r='5'/%3E%3Ccircle cx='76' cy='63' r='8'/%3E%3Cellipse cx='62' cy='28' rx='8' ry='5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.gemalt-bass :is(.ba-maus, .ba-katze, .ba-rakete, .ba-stern) { filter: drop-shadow(0 .6vh .3vh rgba(40, 14, 4, .45)); }
+
+/* 9.0.1: Fragen und Hinweise, die frei auf Himmel oder Holz stehen, bekommen immer eine Unterlage */
+.overlay.gemalt.gemalt-brett .overlay-inhalt :is(p.punkte.punkte, .vp-wahl p.punkte), .overlay.gemalt .hs-ansicht > .witz { background: rgba(40, 16, 6, .74); color: #fff6e2; text-shadow: none; border-radius: 2vh;
+  padding: .8vh 1.8vw; width: fit-content; max-width: 70vw; margin-left: auto; margin-right: auto; }
+.overlay.gemalt .hs-ansicht > .witz:only-child { margin: auto; padding: 2.4vh 3vw; font-size: clamp(22px, 2.4vw, 40px); }
+.gemalt .overlay-kopf .hilfe:empty { display: none; }
+.gemalt .ga-menue .knopfreihe.gross .knopf, .gemalt .knopfreihe.gross.mp-raster .knopf { font-size: clamp(16px, 1.35vw, 28px); }
+/* 9.0.1: Mit Handys spielen - Namen, Zahlen und Marken auf eigener Unterlage; das Feld unten bleibt ganz im Bild */
+.gemalt.handys .hs-spur-name { background: var(--papier); border: .3vh solid var(--kontur); border-radius: 1.2vh; padding: .4vh .8vw; }
+.gemalt.handys .hs-stand .leise { color: #6b3d22; }
+.gemalt.handys .rk-marke { color: #fff; font-size: clamp(16px, 1.3vw, 26px); text-shadow: none; background: rgba(12, 24, 60, .72); border-radius: 99px; padding: .2vh .8vw .2vh .4vw; }
+.gemalt.handys :is(.rk-zahl, .rk-pegel-text) { background: rgba(40, 16, 6, .74); color: #fff6e2; text-shadow: none; border-radius: 1.6vh; padding: .4vh 1vw; white-space: nowrap; }
+.gemalt.handys .rk-pegel { background: rgba(40, 16, 6, .45); }
+.gemalt.handys .rk-pegel-text { font-size: clamp(16px, 1.3vw, 26px); }
+.gemalt.handys .hs-ansicht { gap: 1.4vh; }
+.gemalt.handys .hs-himmel { height: 47vh; }
+.gemalt.handys .hs-ton { gap: 1vh; }
+.gemalt.handys .hs-leiter { height: 22vh; }
+.gemalt.handys .hs-pegel { margin-top: .6vh; }
+.gemalt.handys .hs-pegel .stimm-spur { width: 35vw !important; }
+
+/* ---------------------------------------------------------------- 9.0.6: Zahnputz-Helden (zaehneputzen.js) */
+.zp-frei { display: block; width: min(80vw, 138vh); height: auto; aspect-ratio: 1200 / 675; font-size: clamp(16px, 1.5vw, 30px); cursor: none; touch-action: none; }
+.zp-frei .zp-leinwand { position: absolute; inset: 0; display: block; }
+.zp-oben { position: absolute; top: 1.6%; left: 1.6%; right: 1.6%; display: flex; justify-content: center; gap: 1.2%; }
+.zp-schritt { display: flex; align-items: center; gap: .4em; padding: .15em .8em .15em .2em; border-radius: 999px; background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); font-weight: 800; }
+.zp-schritt > b { width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; border-radius: 50%; background: #f0c27a; }
+.zp-schritt.jetzt { background: #ffe27a; } .zp-schritt.jetzt > b { background: #e2513c; color: #fff; }
+.zp-schritt.fertig > b { background: #4fbe58; color: #fff; }
+.zp-schritt .zp-balken { width: 5em; height: .6em; border-radius: 999px; background: #fff; border: 2px solid var(--kontur); overflow: hidden; }
+.zp-schritt .zp-balken b { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #a8f0a0, #4fbe58); }
+.zp-zeit { position: absolute; right: 0; top: 0; padding: .25em .7em; border-radius: 999px; background: rgba(40, 16, 6, .78); color: #fff3dc; font-weight: 800; }
+.zp-zeit:empty { display: none; }
+.zp-frei .zp-franzi { position: absolute; left: 2.4%; bottom: 1%; width: 20%; pointer-events: none; } .zp-figur { width: 100%; }
+.zp-satz { position: absolute; left: 21%; right: 2%; bottom: 1.6%; width: fit-content; margin: 0 auto; padding: .35em 1em; background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); border-radius: 1.2em; font-weight: 800; text-align: center; box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); }
+.zp-karte { position: absolute; left: 21%; right: 3%; top: 12.5%; padding: .8em 1.2em; background: var(--papier); color: #4a1808; border: .5vh solid var(--kontur); border-radius: 1.2em; box-shadow: 0 .8vh 0 rgba(40, 14, 4, .5); cursor: auto; }
+.zp-karte h3 { margin: 0 0 .5em; font-size: 1.35em; text-align: center; }
+.zp-wahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8em; }
+.zp-wahl { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2em; min-height: 3.6em; padding: .5em; font: inherit; font-weight: 800; color: #4a1808; background: #fff; border: 4px solid var(--kontur); border-radius: 1em; cursor: pointer; }
+.zp-wahl canvas { width: auto; height: 4em; } .zp-wahl.zu canvas { filter: grayscale(1) opacity(.45); } .zp-wahl small { font-size: .72em; font-weight: 700; }
+.zp-wahl.gewaehlt { background: #ffe27a; box-shadow: 0 0 0 .35em #e2513c; }
+.zp-wahl.richtig { background: #a8f0a0; } .zp-wahl.falsch { background: #ffc4b8; }

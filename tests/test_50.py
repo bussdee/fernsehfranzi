@@ -33,7 +33,8 @@ class Designs(unittest.TestCase):
         einst = {"startseite": {"thema": "zuckerwatte"}, "design": {"erlaubt": ["weltall", "himmel", "wald"], "abend_design": "nacht",
                                                                      "hintergruende": {"rosa": "hg-0123456789ab.jpg"}}}
         self.assertTrue(design.migriere(einst))
-        self.assertEqual(einst, {"startseite": {"thema": "huegel"}, "migration_8031": True,
+        self.assertEqual(einst, {"startseite": {"thema": "huegel"}, "migration_8031": True, "migration_80290": True,   # 8.0.290
+                                 "migration_ansichten_kino": True, "migration_diamantenkarte": True,                                      # Kino und Bühne
                                  "design": {"erlaubt": ["huegel", "wald", "ostsee", "rockband", "cyber", "werkstatt"], "hintergruende": {}}})
         self.assertFalse(design.migriere(einst), "nur einmal")
 
@@ -52,7 +53,7 @@ class Designs(unittest.TestCase):
         hub.einstellungen_aendern({"design": {"erlaubt": ["wald", "cyber"]}})
         with self.assertRaisesRegex(ValueError, "ausgeschaltet"):
             hub.startseite_setzen({"lieblinge": [], "thema": "huegel"})
-        hub.startseite_setzen({"lieblinge": ["spiel-snake"], "thema": "cyber"})
+        hub.startseite_setzen({"lieblinge": ["spiel-keks"], "thema": "cyber"})
         a = hub.startseite_anzeige()
         self.assertEqual((a["design"]["jetzt"], a["design"]["hell"]), ("cyber", False))
         self.assertEqual([x["id"] for x in a["design"]["designs"]], ["wald", "cyber"])
@@ -73,8 +74,11 @@ class Designs(unittest.TestCase):
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(MITTWOCH))
         self.assertEqual(hub.startseite_anzeige()["design"]["ansicht"], "konsole", "Vorgabe wie bisher")
+        # 8.0.290: Seitenleiste/Karussell zeigt die Startseite seit 6.0 nicht mehr - gespeichert werden sie noch, gezeigt wird Konsole
         hub.startseite_setzen({"lieblinge": [], "thema": "blau", "ansicht": "karussell"})
-        self.assertEqual(hub.startseite_anzeige()["design"]["ansicht"], "karussell")
+        self.assertEqual(hub.startseite_anzeige()["design"]["ansicht"], "konsole")
+        hub.startseite_setzen({"lieblinge": [], "thema": "blau", "ansicht": "studio"})
+        self.assertEqual(hub.startseite_anzeige()["design"]["ansicht"], "studio")
         hub.einstellungen_aendern({"design": {"ansichten": ["konsole", "seitenleiste"]}})
         self.assertEqual(hub.startseite_anzeige()["design"]["ansicht"], "konsole", "nicht mehr erlaubt: die erste erlaubte")
         hub.startseite_setzen({"lieblinge": [], "thema": "blau", "ansicht": "seitenleiste"})
@@ -229,7 +233,7 @@ class Schule(unittest.TestCase):
         self.addCleanup(self.stopp.set)
         threading.Thread(target=kiosk_attrappe, args=(self.hub, self.stopp), daemon=True).start()
         self.telegram = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.telegram.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.telegram.append((art, text))
 
     def test_aus_keine_kachel_und_kein_abruf(self):
         self.assertNotIn("spiel-schule", [k["id"] for k in self.hub.kacheln()])

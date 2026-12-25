@@ -1,0 +1,24 @@
+Spielgrafik (v9, P19) – woher sie stammt
+========================================
+Für FernsehFranzi gezeichnet, ohne fremde Vorlagen und ohne Lizenz-Grafiken; alles lässt sich neu erzeugen.
+
+web/fonts/spiel-tiere.ttf, spiel-natur.ttf, spiel-dinge.ttf, spiel-zeichen.ttf  („FF Spiel“)
+    Motive der eigenen Spiele: Zeichenbefehle in werkzeuge/spielgrafik/motive-*.txt, gebaut mit werkzeuge/spielgrafik.py.
+    Die Schriftdatei entsteht von Grund auf (werkzeuge/spielgrafik/schrift.py), keine fremde Schrift ist darin.
+
+gemalt/*.jpg
+    Puzzle-Bilder und Hintergründe der Spiele: werkzeuge/spielgrafik/szenen.txt, gebaut mit werkzeuge/spielgrafik.py szenen.
+
+huepfen/*.png, huepfen/gemalt/*
+    Franzi hüpft: werkzeuge/spielgrafik/huepfen.txt und huepfen.py, gebaut mit werkzeuge/spielgrafik.py huepfen.
+    (Vorher aus werkzeuge/huepfen_beispiele.py und huepfen_vorgaben.py; beide nicht mehr aufrufen.)
+
+murmel/, rennen/, duelle/, labyrinth/, bass/, bass-zauber/, bass-frosch/, bass-huhn/, bass-ampel/ (Ampeln, Straße), memory/hintergrund.jpg,
+fuettern/hintergrund.jpg
+    werkzeuge/spielgrafik/bilder.txt, gebaut mit werkzeuge/spielgrafik.py bilder (vorher werkzeuge/lenkspiele_bilder.py und
+    bass_spiele_bilder.py; beide nicht mehr aufrufen). labyrinth/franzi.jpg enthält Franzi selbst (web/bilder/franzi/versteck.png).
+
+Von Sebastian, unverändert: fuettern/ (banane, donut, eis, pizza, korb), franzi/ (Trick- und Doktorzimmer), bass-ampel/ (ente, auto).
+Seine ersetzten Originale liegen vollständig in web/bilder/saetze/sebastian/ (gleiche Pfade und Maße).
+
+Vorgaben der Bild-Plätze (web/bilder/vorgaben/spiele/): werkzeuge/spielbilder_vorgaben.py aus denselben Motiven; fuettern/apfel ist dinge/deko-apfel.png.

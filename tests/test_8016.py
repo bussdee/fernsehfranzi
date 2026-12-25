@@ -41,7 +41,7 @@ class Shop(unittest.TestCase):
 
 class Wochenzaehler(unittest.TestCase):
     def test_kaufdatum_stoert_angebote_nicht(self):
-        e = franzi.einstellungen({"aktiv": True, "angebote": [{"nr": 1, "name": "x", "art": "minuten", "minuten": 10, "preis": 1, "pro_woche": 1}]})
+        e = franzi.einstellungen({"aktiv": True, "angebote": [{"nr": 1, "name": "x", "art": "frei", "preis": 1, "pro_woche": 1}]})
         z, _ = franzi.besuch(e, {}, TAG)
         z["gekauft"] = {"a-item": "2026-11-01", "b-item": "2026-11-02", "c-item": "2026-11-03", "d-item": "2026-11-04"}
         z = franzi._vollstaendig(z, TAG)

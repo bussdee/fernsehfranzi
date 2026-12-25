@@ -1,0 +1,270 @@
+/* FernsehFranzi 8.0.271 – TV-Feinschliff für das „finale Produkt“ (Sebastian 18.12.2026).
+ * Eigene Datei nach start.css: einheitliche Seiten-Titel, Leer- und Aus-Hinweise, zentrierte Menüs, nichts abgeschnitten.
+ * Nur Layout/Typografie, keine Animationen (Pi 3). Gilt für 1920×1080 und 1600×900. */
+
+/* --- Frage-Titel über Auswahlmenüs („Welche Welt?“, „Welches Spiel?“, „Wie schnell?“) überall gleich groß */
+.overlay-inhalt > div > p.punkte:first-child, .overlay-inhalt .sp-menue > p.punkte, .overlay-inhalt > div[style*="text-align"] > p.punkte {
+  font-size: clamp(24px, 2.4vw, 40px); font-weight: 800; margin: 0 0 1.6vh; color: #f3f6fb;
+}
+.hf-gruppe-titel { font-size: clamp(16px, 1.3vw, 22px); color: #c3cee2; margin: 2vh 0 1vh; }
+
+/* --- Hinweis als einziger Inhalt („Mama oder Papa haben … noch nicht eingeschaltet“) = ruhiger Leer-Zustand in der Mitte */
+.overlay-inhalt > p.leise:only-child {
+  margin: auto; max-width: 60vw; text-align: center; font-size: clamp(20px, 2.1vw, 34px); font-weight: 700; color: #dfe6f2; line-height: 1.35;
+}
+.overlay-inhalt > p.leise:only-child::before { content: "🙂"; display: block; font-size: clamp(46px, 5vw, 80px); margin-bottom: 2vh; }
+.seite-leer { color: #dfe6f2; line-height: 1.35; }
+.seite-leer > div:last-child { max-width: 60vw; }
+
+/* --- Internet: Hinweis über den Kacheln statt daneben */
+.overlay-inhalt:has(> .br-raster) { flex-direction: column; justify-content: flex-start; gap: 3vh; padding-top: 4vh; }
+.overlay-inhalt:has(> .br-raster) > p.leise { font-size: clamp(16px, 1.5vw, 24px); text-align: center; max-width: 70vw; margin: 0; }
+
+/* --- Wecker: große Zeilen, mittig */
+.wecker-liste { margin: auto; }
+.wecker-zeile { font-size: clamp(20px, 2vw, 32px); padding: 2.2vh 2vw; }
+.wecker-liste > p.leise { font-size: clamp(14px, 1.3vw, 20px); text-align: center; }
+
+/* --- Mein Konto: mittig, nicht oben links gedrängt */
+.konto .overlay-inhalt { align-items: center; }
+.kt-raster { max-width: 1500px; margin: 0 auto; }
+
+/* --- Stimm-Spiele: drei Spalten, keine einsame Karte in der zweiten Reihe */
+.sp-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 70vw; margin-left: auto; margin-right: auto; }
+.sp-menue { text-align: center; }
+
+/* --- Sticker-Album: letzte Reihe nicht halb abgeschnitten (Rollbereich endet sauber, Fade zeigt „es geht weiter“) */
+.sticker-raster { max-height: 64vh; -webkit-mask-image: linear-gradient(#000 92%, transparent); mask-image: linear-gradient(#000 92%, transparent); padding-bottom: 4vh; }
+
+/* --- Gestalten / Meine Startseite: Liste und Vorschau mittig und etwas größer */
+.overlay-inhalt:has(.gs-liste, .gestalten-liste) { justify-content: center; }
+
+/* --- Hilfe-Zeile oben rechts: nie mehr als zwei Zeilen, immer gut lesbar */
+.overlay-kopf .hilfe { max-width: 55vw; line-height: 1.3; }
+
+/* --- 1600×900 (Fernseher mit Overscan-Ausgleich o. ä.): etwas engere Ränder, damit nichts unten herausragt */
+@media (max-height: 920px) {
+  .overlay { padding: 2.4vh 3vw; }
+  .knopfreihe.gross .knopf { padding: 2.2vh 2.2vw; }
+}
+
+/* 8.0.279: eigene Sticker-Bilder im Album */
+.karte.sticker-karte .sticker-bild { width: 78%; aspect-ratio: 1; object-fit: contain; display: block; margin: auto; }
+
+/* 8.1: „Mein Konto“ mit Reitern (Heute · Woche · Diamanten · Sticker · Gutschein) - ruhig, ohne Dauer-Animation (Pi 3) */
+.konto .overlay-inhalt { align-items: stretch; overflow: hidden; }
+.kt-wurzel { width: min(1500px, 94vw); margin: 0 auto; height: 100%; display: flex; flex-direction: column; gap: 2.2vh; min-height: 0; }
+.kt-reiter .seite-reiter-knopf { font-size: clamp(16px, 1.7vw, 26px); }
+.kt-reiter .seite-reiter-knopf.an:not(.fokus) { border-color: rgba(255,255,255,.25); }
+.kt-reiter .seite-reiter-knopf.fokus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fokus) 35%, transparent); }
+.kt-flaeche { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 2vh; }
+.kt-flaeche::-webkit-scrollbar { display: none; }
+.kt-raster { max-width: none; grid-template-columns: repeat(3, 1fr); align-items: start; }
+.kt-raster .kt-karte:last-child { grid-column: auto; }
+.kt-raster-woche { grid-template-columns: 2fr 1fr; }
+.kt-raster-woche .kt-karte:first-child { grid-row: span 2; }
+.kt-raster-diamanten { grid-template-columns: 1fr 1fr; }
+.kt-karte { border: 3px solid transparent; }
+.kt-balken-gold span { background: linear-gradient(90deg, #ffd34d, #ffb347); }
+.kt-tag small { font-size: clamp(15px, 1.25vw, 24px); color: #c9d3e3; }
+.kt-tag-extra { display: flex; flex-direction: column; align-items: center; font-size: clamp(15px, 1.25vw, 24px); color: #9aa6b8; line-height: 1.25; }
+.kt-woche { height: 30vh; }
+.kt-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 1vw; }
+.kt-zahlen div { display: flex; flex-direction: column; padding: 1.2vh .8vw; border-radius: 14px; background: rgba(255,255,255,.06); }
+.kt-zahlen b { font-size: clamp(22px, 2.2vw, 36px); } .kt-zahlen small { color: #9aa6b8; font-size: clamp(15px, 1.25vw, 24px); }
+.kt-diamant { display: flex; align-items: center; gap: 1.2vw; }
+.kt-diamant b { font-size: clamp(46px, 5vw, 86px); font-weight: 900; color: #8fe3ff; }
+.kt-diamant .kt-diamant-bild { width: clamp(56px, 6vw, 100px); height: auto; font-size: clamp(46px, 5vw, 86px); }
+.kt-tausch { display: flex; justify-content: space-between; align-items: baseline; gap: 1vw; padding: 1.2vh 1vw; border-radius: 14px;
+  border: 3px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); font-size: clamp(16px, 1.4vw, 22px); }
+.kt-tausch small { color: #9aa6b8; white-space: nowrap; }
+.kt-tausch.aus { opacity: .55; }
+.kt-tausch.gewaehlt, .kt-bitte.gewaehlt { border-color: var(--fokus); background: color-mix(in srgb, var(--fokus) 16%, transparent); }
+/* 9.0.4: „Verdienen“ */
+.kt-verdienen { width: 100%; }
+.kt-verdienen .kt-raster { grid-template-columns: 1.1fr 1fr; }
+.kt-spalte { display: grid; gap: 1.6vw; align-content: start; }
+.kt-lohn-kopf { margin: 0 0 1.4vh; font-size: clamp(18px, 1.8vw, 30px); font-weight: 800; }
+.kt-tausch.kt-lohn { display: grid; grid-template-columns: auto 1fr auto; align-items: center; margin-top: 1vh; padding: 1vh 1vw; }
+.kt-lohn > div { display: grid; min-width: 0; }
+.kt-lohn small { white-space: normal; }
+.kt-lohn b { color: #ffe08a; text-align: right; max-width: 12em; }
+.kt-lohn .kt-lohn-bild { width: 2em; height: 2em; font-size: 1.2em; }
+.kt-lohn span.kt-lohn-bild { font-size: 1.9em; width: 1.35em; height: auto; line-height: 1.2; text-align: center; }
+.kt-lohn.geschafft { opacity: .7; } .kt-lohn.geschafft b { color: #5fd38a; }
+.kt-verlauf { display: grid; grid-template-columns: auto 1fr auto; gap: 1vw; align-items: baseline; }
+.kt-verlauf b { color: #5fd38a; } .kt-verlauf.minus b { color: #ffb38a; } .kt-verlauf small { color: #9aa6b8; }
+.kt-sticker { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+.kt-sticker-kopf { width: min(700px, 80%); display: flex; flex-direction: column; gap: .8vh; text-align: center; font-size: clamp(18px, 1.6vw, 26px); }
+.kt-sticker .sticker-raster { max-height: 52vh; }
+.kt-sticker-info { text-align: center; min-height: 2em; font-size: clamp(17px, 1.5vw, 24px); margin: 0; }
+.kt-gutschein .gutschein-tasten .knopf { display: grid; place-items: center; }
+.kt-flaeche:not(.drin) .gewaehlt { outline: none; }
+/* v9 (P11): Was sehen meine Eltern? */
+.kt-einblick { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.kt-einblick .kt-karte { position: relative; display: flex; flex-direction: column; gap: .8vh; }
+.kt-einblick .kt-karte.gewaehlt { border-color: var(--fokus); }
+.kt-einblick h3 { padding-right: 9em; }
+.kt-einblick p { margin: 0; font-size: clamp(16px, 1.35vw, 25px); line-height: 1.35; color: #e3e9f3; }
+.kt-marke { position: absolute; top: 1.6vh; right: 1.2vw; padding: .3em .8em; border-radius: 999px; font-size: clamp(15px, 1.25vw, 24px); background: rgba(255,255,255,.12); color: #fff; }
+.kt-marke.sehen { background: #a4531f; } .kt-marke.teils { background: #6d5a12; } .kt-marke.nicht { background: #1f6b46; }
+.kt-wk .kommt i { opacity: .35; }
+.kt-raster.vb { grid-template-columns: 1fr 1fr; } .kt-raster.vb.eins { grid-template-columns: 1fr; }
+.vb .kt-karte { display: flex; flex-direction: column; gap: 1vh; }
+.vb p { margin: 0; }
+.vb-liste { margin: 0; padding-left: 1.2em; font-size: clamp(17px, 1.45vw, 27px); line-height: 1.45; }
+.vb-liste .neu::after, .vb-ziel.neu::after { content: " neu"; font-weight: 800; color: #5fd38a; }
+.vb-liste .weg, .vb-ziel.weg { text-decoration: line-through; opacity: .7; }
+.vb-ziel { padding: 1.1vh 1vw; border-radius: 14px; border: 3px solid transparent; background: rgba(255,255,255,.05); font-size: clamp(17px, 1.45vw, 27px); }
+.vb-ziel.knopfig { font-weight: 800; background: rgba(255,255,255,.12); }
+.vb-ziel.gewaehlt { border-color: var(--fokus); }
+.vb-schreiben { display: flex; flex-direction: column; gap: 1.4vh; } .vb-schreiben h3 { margin: 0; font-size: clamp(20px, 1.8vw, 32px); }
+.vb-feld { min-height: 2.6em; padding: 1vh 1vw; border-radius: 14px; background: #fff; color: #10151f; font-size: clamp(20px, 1.9vw, 34px); overflow-wrap: anywhere; }
+.vb-schreiben .pf-tasten { display: flex; flex-direction: column; gap: .8vh; } .vb-schreiben .pf-reihe { display: flex; gap: .5vw; }
+.vb-schreiben .pf-taste { flex: 1 1 0; min-width: 0; height: 7vh; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.1); font-size: clamp(18px, 1.7vw, 30px); border: 3px solid transparent; }
+.vb-schreiben .pf-taste.gewaehlt { border-color: var(--fokus); background: color-mix(in srgb, var(--fokus) 25%, transparent); } .vb-schreiben .pf-taste.an { background: rgba(255,255,255,.25); }
+
+/* 8.1: Handy-Spiele - elf Spiele in zwei Spalten, damit die Auswahl ohne Rollen auf den Fernseher passt */
+.hs-menue.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh .8vw; }
+.hs-menue.zwei .hs-eintrag { padding: 1.2vh 1vw; font-size: clamp(16px, 1.55vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.konto .kt-gross { font-size: clamp(26px, 2.6vw, 44px); }
+.konto .kt-topf { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+/* --- 8.0.309: Bass-Abenteuer-Hauptmenü - Titel in einer Zeile (kein „Bass-/Bühne“-Umbruch), ruhigere Sprechblase */
+.ba-seite.ba-start .ba-blase { font-size: clamp(19px, 1.9vw, 32px); padding: 1.2vh 1.8vw; }
+.ba-karten.ba-vier .ba-karte { gap: .9vw; }
+.ba-karten.ba-vier .ba-karte:not(.ba-gross-karte) .ba-k-symbol { font-size: clamp(30px, 2.9vw, 52px); }
+.ba-karten.ba-vier .ba-karte .ba-k-titel { font-size: clamp(18px, 1.55vw, 28px); line-height: 1.15; }
+.ba-karten.ba-vier .ba-karte .ba-k-unter { font-size: clamp(15px, 1.25vw, 24px); overflow-wrap: normal; }
+
+/* --- 8.0.316: Ansicht „Kino“ - ruhig und dunkel wie ein Saal vor dem Film: Szene fast schwarz, große Bild-Kacheln mit
+       großem Symbol und wenig Text, der Name des Gewählten groß oben wie ein Filmtitel. Bedienung wie überall
+       (gleiche Zeilen und Spalten); nur Aufbau und Aussehen. Keine Animation, kein Weichzeichner (Pi 3). */
+
+   /* wenig Text */
+
+/* --- 8.0.316: Ansicht „Bühne“ - Bandbühne: zwei feste Scheinwerfer von oben, Bühnenboden unten, Kacheln wie Verstärker
+       mit farbiger Kante; das Gewählte steht im warmen Licht. Alles still (keine Animation, kein Weichzeichner: Pi 3). */
+
+   /* farbige Kante oben */
+
+/* --- 8.0.317: Seitenspalte in Kino und Bühne - derselbe Aufbau wie in Studio, Farben passend zur Ansicht */
+
+   /* neben der Spalte schmaler */
+
+/* ============================================================ 9.0: Seiten aus 8.x in der Optik der neuen Startseite
+   Wecker, Kalender, Wetter, Malen, Radar, YouTube, Hörbuch, Bass-Abenteuer …: gleiche Schrift, gleiche Flächen, und das Gewählte
+   ist gefüllt wie auf der Startseite. Nur Farben und Schrift, der Aufbau bleibt. Gemalte Spiele (.gemalt), die neuen Seiten
+   (.b-wurzel) und Player behalten ihr eigenes Bild. Keine Bewegung, keine Schatten (Pi 3). */
+.overlay:not(.b-wurzel, .gemalt) { font-family: "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", sans-serif; }
+.overlay:not(.b-wurzel, .gemalt) { --flaeche: #1a2136; --flaeche-2: #2b3553; --linie: #3a4566; --leise: #c6cadb; --text: #fdf8ef; --fokus-schrift: #1c1408; color: var(--text); }
+.overlay.spiel-seite:not(.b-wurzel, .gemalt, :has(.gemalt-bass)) { background: linear-gradient(180deg, color-mix(in srgb, var(--spielfarbe) 14%, #12131f), #12131f 46vh); }
+.overlay.yt { background: #12131f; }
+.overlay:not(.b-wurzel, .gemalt) .overlay-kopf { border-bottom-color: transparent; }
+.overlay:not(.b-wurzel, .gemalt) .overlay-kopf h2 { font-weight: 800; }
+.overlay:not(.b-wurzel, .gemalt) .overlay-kopf .hilfe { background: none; color: var(--leise); padding-right: 0; }
+
+/* Reiter */
+.overlay:not(.b-wurzel, .gemalt) .seite-reiter-knopf { background: var(--flaeche); border-color: var(--linie); color: var(--text); font-weight: 600; }
+.overlay:not(.b-wurzel, .gemalt) .seite-reiter-knopf.an { background: var(--flaeche-2); border-color: var(--fokus); color: var(--fokus); }
+
+/* Zeilen und Karten: ruhig eine Fläche mit feiner Linie, gewählt gefüllt */
+.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .wecker-zeile, .gestalten-zeile, .hb-eintrag, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ba-karte, .mt-schritt):not(.gewaehlt) { background: var(--flaeche); border-color: var(--linie); }
+.overlay.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .wecker-zeile, .gestalten-zeile, .hb-eintrag, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ba-karte, .mt-schritt).gewaehlt {
+  background: var(--fokus); border-color: var(--fokus); color: var(--fokus-schrift); box-shadow: none; transform: none; --leise: #55452b; --warn: #6b3a00; --akzent: var(--fokus-schrift); --gut: #12532f; }
+.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .hb-eintrag, .gestalten-zeile, .ba-karte).gewaehlt :is(.seite-titel, .seite-zeile, .seite-rechts, .ba-k-unter, small, b) { color: inherit; }
+.overlay:not(.b-wurzel, .gemalt) .ba-karte { box-shadow: none; }
+.overlay:not(.b-wurzel, .gemalt) .ba-karte.gewaehlt .ba-k-balken { background: rgba(28, 20, 8, .22); }
+.overlay:not(.b-wurzel, .gemalt) .ba-karte.gewaehlt .ba-k-balken i { background: #1c1408; }
+.overlay:not(.b-wurzel, .gemalt) .ba-karte.ba-fertig:not(.gewaehlt) { border-color: #4ccf8f; }
+
+/* Auswahlknöpfe („Wie schnell?“) */
+.overlay.overlay:not(.b-wurzel, .gemalt) .knopfreihe .knopf { background: var(--flaeche-2); border-color: var(--linie); box-shadow: none; }
+.overlay.overlay.overlay:not(.b-wurzel, .gemalt) .knopfreihe.knopfreihe .knopf.gewaehlt { background: var(--fokus); border-color: var(--fokus); color: var(--fokus-schrift); box-shadow: none; }
+
+/* Kalender */
+.overlay:not(.b-wurzel, .gemalt) .kal-tag { background: var(--flaeche); }
+.overlay:not(.b-wurzel, .gemalt) .kal-tag.wochenende { background: #232c47; }
+.overlay:not(.b-wurzel, .gemalt) .kal-tag.ferien { background: #1f4a3f; }
+.overlay:not(.b-wurzel, .gemalt) .kal-tag.gewaehlt { background: var(--fokus); border-color: var(--fokus); box-shadow: none; }
+.overlay:not(.b-wurzel, .gemalt) .kal-tag.gewaehlt .kal-zahl { color: var(--fokus-schrift); }
+.overlay:not(.b-wurzel, .gemalt) :is(.kal-tagbox, .kal-countdown, .kt-karte) { background: var(--flaeche); }
+
+/* Kleinste Schrift am Fernseher: 1/80 der Bildbreite (24 px bei 1920) wie in den Bausteinen, für Nebenzeilen 21 px */
+.overlay:not(.b-wurzel, .gemalt) :is(.seite-zeile, .wecker-liste > p.leise, .ml-tipp, .gestalten > .leise, .ba-k-unter) { font-size: 1.25vw; line-height: 1.3; }
+.overlay:not(.b-wurzel, .gemalt) .yt-kategorie small { font-size: 1.25vw; }
+.overlay .seite-blaettern { font-size: 1.25vw; }
+.overlay .yt-raster { padding: .6vh .4vw; }
+
+/* Eine Nachricht statt Inhalt („gerade nicht erreichbar“): ruhig in der Mitte, keine rote Fehlerzeile für Kinder */
+.overlay .hb-liste:has(> .seite-leer) { justify-content: center; }
+.overlay .hb-liste .seite-leer { font-size: 1.6vw; max-width: 34vw; }
+
+/* Lange Namen im Bass-Abenteuer („Der Griffbrett-Dschungel“, „Raketen-Badewanne“) bleiben in der Karte */
+.ba-karten:not(.ba-vier, .ms-karten, .ba-songbuch) .ba-karte:not(.ba-gross-karte) { gap: 1vw; padding-left: 1.2vw; padding-right: 1vw; }
+.ba-karten:not(.ba-vier, .ms-karten, .ba-songbuch) .ba-karte:not(.ba-gross-karte) .ba-k-titel { font-size: 1.6vw; line-height: 1.15; }
+/* Wecker: Tage in den Farben der Oberfläche */
+.overlay:not(.b-wurzel) .wecker-tage span.an { background: var(--akzent); border-color: var(--akzent); color: #1c1408; }
+.overlay:not(.b-wurzel, .gemalt) .wecker-zeile.gewaehlt .wecker-schalter:not(.an) { background: rgba(28, 20, 8, .2); }
+/* Mein Konto: nichts unter 20 px bei 1920 */
+.konto :is(.kt-klein, .kt-tag-extra, .kt-tag small, .kt-zahlen small, .kt-verlauf small, .kt-tausch small) { font-size: 1.25vw; line-height: 1.3; }
+/* Bass-Abenteuer „Meine Erfolge“: drei Spalten, passt auf einen Bildschirm; mit vielen Stickern rollt nur diese Seite */
+.ba-seite.ba-erfolge { width: 86vw; max-height: 100%; overflow: hidden; }
+.ba-erfolge .ba-sagt { margin-bottom: 1.6vh; }
+.ba-erfolge .ba-werte { margin-bottom: 1.8vh; }
+.ba-erfolge .ba-bereiche { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 1.4vh 1.2vw; }
+.ba-erfolge .ba-fz { font-size: 1.25vw; margin: .25vh 0; grid-template-columns: 1.8em minmax(0, 1fr) 5vw; }
+.ba-erfolge :is(.ba-unter-titel, p.leise) { font-size: 1.25vw; margin: 1.2vh 0 .6vh; }
+.overlay:not(.b-wurzel, .gemalt) :is(.ba-wert, .ba-bereich) { background: var(--flaeche); }
+.ba-stimm-skala > small, .ba-seite p.leise { font-size: 1.25vw; }
+.ba-stimm-skala + .ba-stimm-rat, .ba-stimm-rat.ba-stimm-rat { font-size: 1.7vw; margin-top: 5vh; }
+.ba-karten:not(.ba-vier, .ms-karten, .ba-songbuch) { width: 80vw; max-width: 100%; }         /* auch eine einzelne Karte bekommt ihre volle Breite */
+
+/* Listen wachsen mit dem Bildschirm (Anteil wie bei 1920): so passen auch bei 1280×720 alle Zeilen hinein */
+.seite-eintrag .seite-titel { font-size: 1.56vw; }
+.seite-eintrag .seite-symbol { font-size: 2.3vw; }
+.seite-reiter-knopf { font-size: 1.25vw; }
+.franzi-haus .seite-eintrag { padding-top: 1vh; padding-bottom: 1vh; }
+.franzi-haus .seite-liste { gap: 1vh; }
+/* Bass-Spiele: Spielfeld mittig unter Franzis Ansage */
+.ba-seite > .bs-flaeche { margin-left: auto; margin-right: auto; }
+.franzi-haus .seite-titel { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+
+/* ============================================================ 9.0: Maus und Touchpad (js/zeiger.js) */
+#zeiger-zurueck { position: fixed; left: .5rem; top: 2.6rem; z-index: 70; width: 6rem; height: 6rem; padding: 0 0 .8rem; border: .2rem solid #3a4566; border-radius: 50%;
+  background: #1a2136; color: #fdf8ef; font: 600 5rem/1 "FF Text", sans-serif; cursor: pointer; }
+#zeiger-zurueck:hover { background: var(--fokus, #ffd46f); color: #1c1408; border-color: transparent; }
+html.zeiger :is(.seite-reiter-knopf, .seite-eintrag, .gestalten-zeile, .kal-tag, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ga-beet, .hs-eintrag, .puzzle-bild, .wecker-zeile, .wecker-feld, .mt-schritt, .ka-eintrag, .fa-kachel, .br-kachel, .sp-karte, .fg-knopf, .nm-kachel, .kt-tausch, .such-reihe span, .knopf, .ba-karte, .hilfe, .b-hilfe) { cursor: pointer; }
+.kal-tagbox :is(.leise, p) { font-size: 1.25vw; }
+.kal-tagseite { width: 52vw; }
+/* Sticker-Album: „❔“ der offenen Sticker zeigen (die Memory-Regel für verdeckte Karten versteckte sie) */
+.karte.sticker-karte:not(.offen):not(.gefunden) > span { visibility: visible; opacity: .5; }
+/* Hinweis statt Inhalt in Fotoalbum und Karaoke: ruhig in der Mitte */
+:is(.fotoalbum, .karaoke) .overlay-inhalt > .witz { margin: auto; max-width: 60vw; text-align: center; }
+
+/* Mein Konto: Gutschein-Tasten passen auch bei 1280×720 ganz auf den Schirm; die Auswahl ist überall gefüllt wie auf der Startseite */
+.kt-gutschein p { margin: 0 0 1.4vh; }
+.kt-gutschein .gutschein-feld span { height: 10.5vh; }
+.kt-gutschein .gutschein-meldung { margin: .4vh 0; }
+.kt-gutschein .gutschein-tasten { gap: 1.2vh 1vw; margin-top: .6vh; }
+.kt-gutschein .gutschein-tasten .knopf { height: 8.4vh; padding: 0; }
+.vb-ziel.gewaehlt, .vb-schreiben .pf-taste.gewaehlt { background: var(--fokus); border-color: var(--fokus); color: var(--fokus-schrift, #1c1408); }
+.kt-reiter { padding: 4px; margin: -4px; }
+.kt-einblick { padding-bottom: 5vh; }
+.kt-flaeche:has(.kt-einblick) { -webkit-mask-image: linear-gradient(#000 calc(100% - 7vh), transparent); mask-image: linear-gradient(#000 calc(100% - 7vh), transparent); }
+.vb-ziel.neu.gewaehlt::after { color: inherit; }
+.kt-einblick .kt-karte { scroll-margin-bottom: 8vh; }
+.kt-gutschein .gutschein-tasten .knopf.gewaehlt { background: var(--fokus); border-color: var(--fokus); color: var(--fokus-schrift, #1c1408); }
+
+/* 9.0.1: „Meine Erfolge“ im Bass-Abenteuer - die Sticker unten ganz zu sehen */
+.ba-erfolge .ba-sagt { margin-bottom: .6vh; }
+.ba-erfolge .ba-sagt .ba-blase { font-size: clamp(18px, 1.7vw, 32px); padding: .8vh 1.4vw; }
+.ba-erfolge .ba-sticker { margin-top: .6vh; max-width: none; }
+.ba-erfolge .ba-sticker span { font-size: clamp(16px, 1.3vw, 25px); padding: .5vh 1vw; opacity: .8; }
+/* 9.0.6: Sparziel in „Mein Konto“, „Meintest du …?“ der Sprachsteuerung */
+.kt-spar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1vw; font-size: clamp(18px, 1.5vw, 28px); }
+.kt-spar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sprach-wahl { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; }
+.sprach-wahl h2 { margin: 0; font-size: clamp(30px, 3vw, 58px); }
+.sw-liste { display: flex; flex-direction: column; gap: 1.6vh; width: min(60vw, 1200px); }
+.sw-liste .b-knopf { width: 100%; font-size: clamp(22px, 2vw, 38px); padding: 2vh 2vw; text-align: left; }

@@ -23,7 +23,7 @@ class Reihenfolge(unittest.TestCase):
         m["routinen"][0]["schritte"].append({"text": "Frühstücken", "symbol": "🥣"})
         self.hub.einstellungen_aendern({"meintag": m})
         self.gemeldet = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.gemeldet.append(text)
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.gemeldet.append(text)
 
     def test_schritt_fuer_schritt_mit_zeiten(self):
         h = self.hub.meintag_heute()

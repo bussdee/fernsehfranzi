@@ -44,6 +44,7 @@ export default {
         { text: d.regen.nass ? "Regenjacke nicht vergessen!" : kalt ? "Brrr – Mütze auf!" : sonnig ? "Ab nach draußen!" : "",
           sachen: kalt ? { extra: "schal" } : sonnig ? { brille: "sonne" } : null }));
       if (tipp && d.draussen_gut) teile.push(el("div", { class: "wetter-tipp", text: `🌳 Draußen-Idee: ${tipp.titel} – ${tipp.anriss}` }));
+      teile.push(el("div", { class: "seite-zeile wetter-quelle", text: "Wetterdaten: Open-Meteo.com (CC BY 4.0)" }));   /* v9 P15: Pflicht der Lizenz */
       if (w.fehler) teile.push(el("div", { class: "seite-zeile", text: w.fehler }));
       inhalt.replaceChildren(el("div", { class: "wetter-seite" }, ...teile));
     }

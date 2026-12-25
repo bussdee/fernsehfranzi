@@ -25,15 +25,15 @@ SUDOERS    := $(wildcard familyhub/install/sudoers.d/* system/sudoers.d/*)
 JSON       := $(shell git ls-files --cached --others --exclude-standard -- '*.json')
 TMP        := $(shell mktemp -d -u /tmp/fernsehfranzi-check.XXXXXX)
 
-.PHONY: help venv check test test-wenn-noetig deploy-plan deploy rollback pi-probe pi-check-vor pi-check-nach _pi_host \
-        v3-lokal v3-plan v3-deploy v3-pruefen v3-wartung-aus v3-rollback retro-plan retro-erweitern retro-einrichten-plan retro-einrichten amiga-bibliothek-plan amiga-bibliothek admin-plan admin-einrichten admin-zurueck anleitung bildschirmfotos
+.PHONY: kdp help venv check test test-wenn-noetig deploy-plan deploy rollback pi-probe pi-check-vor pi-check-nach _pi_host \
+        v3-lokal v3-plan v3-deploy v3-pruefen v3-wartung-aus v3-rollback retro-plan retro-erweitern retro-einrichten-plan retro-einrichten amiga-bibliothek-plan amiga-bibliothek scummvm-plan scummvm-einrichten admin-plan admin-einrichten admin-zurueck anleitung bildschirmfotos
 
 help:
 	@echo ""
 	@echo "FernsehFranzi $(VERSION)"
 	@echo ""
 	@echo "  make venv           Werkzeuge lokal einrichten (.venv: Playwright, shellcheck)"
-	@echo "  make check          Statische Prüfungen (Python, JS, Shell, Units, sudoers, JSON, private Daten)"
+	@echo "  make check          Statische Prüfungen (Python, JS, Shell, Units, sudoers, JSON, private Daten, Lizenzen)"
 	@echo "  make test           Unittests + Oberflächentests (Playwright)"
 	@echo ""
 	@echo "  make pi-check-vor   Zustand des Fernseh-Pi lesen und sichern (ändert nichts)"
@@ -50,11 +50,12 @@ help:
 	@echo "  make v3-deploy      Umstellen – fragt ZWEIMAL, danach Gerät einmal neu starten"
 	@echo "  make v3-pruefen     Nach dem Neustart: Nachprüfung; grün = Wartungsmodus aus"
 	@echo "  make v3-wartung-aus Wartungsmodus am Fernseher von Hand beenden"
-	@echo "  make v3-rollback SICHERUNG=/var/backups/fernsehfranzi/v3-…  – zurück auf 2.5, fragt ZWEIMAL"
+	@echo "  make v3-rollback SICHERUNG=<name>  – zurück auf den Stand vor dem Deploy (Name: .local/RUECKWEG), fragt ZWEIMAL"
 	@echo "  make retro-plan     Was für C64/Amiga in RetroPie fehlt (ändert nichts)"
 	@echo "  make retro-erweitern  C64 + Amiga nachinstallieren – fragt ZWEIMAL"
 	@echo "  make retro-einrichten-plan / retro-einrichten  Kickstarts, C64-Schnelllauf, CD32 entpacken – fragt ZWEIMAL"
 	@echo "  make amiga-bibliothek-plan / amiga-bibliothek  fehlende Bibliothek für Amiberry (apt) – fragt ZWEIMAL"
+	@echo "  make scummvm-plan / scummvm-einrichten  ScummVM (Day of the Tentacle …) installieren und einrichten – fragt ZWEIMAL"
 	@echo "  make admin-einrichten Admin-Konto anlegen, Kiosk-Benutzer ohne volles sudo – fragt je Schritt ZWEIMAL"
 	@echo "  make anleitung      Anleitungen, Handbuch und Kurzanleitung als PDF · make bildschirmfotos  Bilder für README/Doku (docs/bilder)"
 	@echo ""
@@ -91,6 +92,8 @@ check:
 	@if [ -n "$(JSON)" ]; then for j in $(JSON); do python3 -m json.tool "$$j" > /dev/null || { echo "  ✗ $$j"; exit 1; }; done; echo "  ✓ $(words $(JSON)) Dateien"; else echo "  – keine JSON-Dateien"; fi
 	@echo "▶ Private Daten in versionierten Dateien"
 	@python3 tests/pruefe_privat.py
+	@echo "▶ Lizenzen: jede Mediendatei hat einen Eintrag, nichts Privates versioniert"
+	@python3 werkzeuge/lizenzen.py
 	@rm -rf $(TMP)
 	@echo "✅ check grün"
 
@@ -102,7 +105,7 @@ test:
 	@python3 werkzeuge/tests_laufen.py stempeln
 	@echo "✅ test grün"
 
-# 8.0.33: genau dieser Stand schon vollständig getestet (Test-Stempel)? Dann keine 90 Minuten Tests beim Deploy.
+# 8.0.33: genau dieser Stand schon vollständig getestet (Test-Stempel)? Dann kein erneuter Testlauf (gut 1,5 Minuten parallel) beim Deploy.
 test-wenn-noetig:
 	@if python3 werkzeuge/tests_laufen.py pruefen; then echo "✓ Genau dieser Stand ist schon vollständig getestet (Test-Stempel) – Tests übersprungen"; \
 	else $(MAKE) --no-print-directory test; fi
@@ -177,6 +180,13 @@ amiga-bibliothek-plan: _pi_host
 amiga-bibliothek: _pi_host
 	@bash werkzeuge/retro_erweitern.sh amiga-bibliothek
 
+# 8.0.310: ScummVM (lr-scummvm) + Startdateien für die Abenteuer-Spiele
+scummvm-plan: _pi_host
+	@bash werkzeuge/scummvm_einrichten.sh plan
+
+scummvm-einrichten: _pi_host
+	@bash werkzeuge/scummvm_einrichten.sh los
+
 # ---------------------------------------------------------------- Admin-Konto (volles sudo des Kiosk-Benutzers weg)
 admin-plan: _pi_host
 	@bash werkzeuge/admin_einrichten.sh plan
@@ -190,6 +200,10 @@ admin-zurueck: _pi_host
 # ---------------------------------------------------------------- Anleitung (PDF für die Eltern-Seite)
 anleitung:
 	@$(PY) werkzeuge/anleitung_pdf.py
+
+# 8.0.231: Handbuch als Taschenbuch für Amazon KDP (Innenteil + Umschlag in dist/kdp/, Impressum aus config/kdp.json)
+kdp:
+	@$(PY) werkzeuge/kdp_buch.py
 
 # ---------------------------------------------------------------- Bildschirmfotos (README, docs/bilder)
 bildschirmfotos:

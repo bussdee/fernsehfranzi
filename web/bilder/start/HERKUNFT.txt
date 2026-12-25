@@ -1,0 +1,23 @@
+Bilder der Startseite (v9) – woher sie stammen
+==============================================
+Neu gezeichnet sind nur die vier moebel-*.png. Alles andere ist aus Bildern abgeleitet, die schon vor v9 im Projekt lagen und
+dort als eigene Zeichnungen geführt werden. Lizenz-Grafiken (web/bilder/privat/) wurden nicht verwendet.
+
+huegel.jpg, ostsee.jpg, wald.jpg, rockband.jpg, cyber.jpg, werkstatt.jpg
+    auf 960 × 540 verkleinerte Fassungen der gleichnamigen Bilder in web/bilder/themes/ (im Projekt seit
+    8.0.30, „gezeichnete Weckszenen“).
+
+wohnung.jpg
+    aus web/bilder/raeume/raum-2.jpg (Sonnenzimmer, im Projekt seit 6.9.44, „gezeichnete Räume“): Wand rechts vom Vorhang, Seitenwände
+    und Boden auf 1920 × 1080 verbreitert, sonst unverändert.
+
+moebel-fernseher.png, moebel-staffelei.png, moebel-kalender.png, moebel-briefkasten.png
+    für FernsehFranzi gezeichnet, ohne Vorlage: SVG in werkzeuge/wohnung_moebel.py, dort auch neu zu erzeugen
+    (danach auf 255 Farben verkleinert).
+
+Die übrigen Möbel der Wohnung liegen in web/bilder/dinge/ (im Projekt seit 6.9.59, „gezeichnete Gegenstände“). Die Türen in
+Franzis Welt sind als SVG in web/js/welt.js gezeichnet.
+
+spiele/*.jpg
+    Ausschnitte (480 × 270) aus eigenen Bildschirmfotos der Spiele mit der mitgelieferten Grafik aus v9 (web/bilder/spiele/HERKUNFT.txt),
+    ohne Namen, Fotos oder andere persönliche Inhalte. Der Dateiname ist die Kennung der Kachel.

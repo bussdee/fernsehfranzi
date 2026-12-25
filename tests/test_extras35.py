@@ -71,19 +71,17 @@ class NachrichtenKachel(unittest.TestCase):
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
             seite.goto(URL + "/")
-            seite.wait_for_selector("#glocke:not([hidden])")
-            self.assertEqual(seite.inner_text("#glocke"), "🔔 1")
-            seite.keyboard.press("Escape")                              # Meldungs-Fenster wegdrücken (= gesehen)
+            seite.wait_for_function("() => document.getElementById('post-marke').innerText.trim() === '1 neu'")
+            self.assertEqual(seite.inner_text("#glocke").strip(), "", "v9: Nachrichten zählen nicht bei der Glocke")
+            seite.keyboard.press("Escape")                              # Meldungs-Fenster wegdrücken: „Später lesen“
             seite.wait_for_selector("#meldungen", state="detached")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
             seite.click(".kachel[data-id=spiel-nachrichten]")
-            seite.wait_for_selector(".ms-zeile.gewaehlt")                # 8.0.18: erst „Mitteilungen“ öffnen
-            self.assertIn("Mitteilungen", seite.inner_text(".ms-liste"))
+            seite.wait_for_selector(".pf-zeile.gewaehlt")
             seite.keyboard.press("Enter")
-            seite.wait_for_selector(".nachricht")
-            texte = seite.locator(".nachricht-text").all_inner_texts()
-            self.assertEqual(texte, ["Essen ist fertig!", "Alte Nachricht"], "neueste zuerst, alte bleiben")
-            seite.wait_for_function("() => document.getElementById('glocke').hidden", timeout=10000)   # 8.0.19: Status alle 6 s, solange ein Overlay offen ist
+            seite.wait_for_selector(".pf-nachricht")
+            self.assertEqual(seite.locator(".pf-verlauf .pf-text").all_inner_texts(), ["Alte Nachricht", "Essen ist fertig!"], "eine Unterhaltung, das Neueste unten, Altes bleibt")
+            seite.wait_for_function("() => document.getElementById('post-marke').innerText.trim() === 'Post'", timeout=10000)   # 8.0.19: Status alle 6 s, solange ein Overlay offen ist
             self.assertEqual(fehler, [])
             browser.close()
 
@@ -98,7 +96,7 @@ class Statistik(unittest.TestCase):
         self.addCleanup(shutil.rmtree, ordner, True)
         uhr = Uhr(NACHMITTAG)
         hub = neuer_hub(ordner, uhr)
-        hub.starte("spiel-snake")
+        hub.starte("spiel-keks")
         for _ in range(12 * 10):                     # 10 Minuten mit Tasten
             uhr.weiter(5)
             hub.eingabe(["ENTER"])
@@ -106,12 +104,12 @@ class Statistik(unittest.TestCase):
         for _ in range(12 * 5):                      # 5 Minuten ohne Taste
             uhr.weiter(5)
             hub.tick(5)
-        offen, aktiv = hub.statistik()["tage"]["2026-11-18"]["spiel-snake"]["15"]
+        offen, aktiv = hub.statistik()["tage"]["2026-11-18"]["spiel-keks"]["15"]
         self.assertEqual(offen, 15 * 60)
         self.assertAlmostEqual(aktiv, 13 * 60, delta=10, msg="nach 3 min ohne Taste zählt es nicht mehr als aktiv")
-        self.assertEqual(hub.statistik()["apps"]["spiel-snake"]["name"], "Snake")
+        self.assertEqual(hub.statistik()["apps"]["spiel-keks"]["name"], "Keks-Wache")
         hub.speichere_konto()
-        self.assertEqual(neuer_hub(ordner, uhr).statistik()["tage"]["2026-11-18"]["spiel-snake"]["15"][0], 15 * 60)
+        self.assertEqual(neuer_hub(ordner, uhr).statistik()["tage"]["2026-11-18"]["spiel-keks"]["15"][0], 15 * 60)
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
@@ -170,8 +168,9 @@ class MemoryEigeneBilder(unittest.TestCase):
             seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-memory')")
             seite.click(".kachel[data-id=spiel-memory]")
-            seite.wait_for_selector("text=Mit meinen Bildern")
-            seite.click("text=Mit meinen Bildern")
+            seite.click("text=Karten:")                                          # 8.1: Karten-Set wählen
+            seite.click("text=🎨 Meine Bilder")
+            seite.locator("text=Klein (3×4)").first.click()
             seite.wait_for_selector(".karte img.memory-bild", state="attached")      # zugedeckt = unsichtbar
             self.assertEqual(seite.locator(".karte img.memory-bild").count(), 12)
             self.assertEqual(fehler, [])

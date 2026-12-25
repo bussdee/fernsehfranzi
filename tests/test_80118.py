@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import huepfen_level as hl  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 try:
     from PIL import Image
@@ -97,7 +99,7 @@ class Baukasten(unittest.TestCase):
         js = open(os.path.join(REPO, "web", "js", "spiele", "huepfen.js"), encoding="utf-8").read()
         for teil in ("bildKarte", "eigenBild", "const hang =", "gegnerBild", "/api/huepfen/kachel"):
             self.assertIn(teil, js)
-        eh = open(os.path.join(REPO, "web", "js", "eltern-handy.js"), encoding="utf-8").read()
+        eh = eltern_seite()
         for teil in ("karteHuepfenKacheln", "/api/eltern/huepfen-kachel", "vorgabe=1", "eigen: l.eigen"):
             self.assertIn(teil, eh)
 

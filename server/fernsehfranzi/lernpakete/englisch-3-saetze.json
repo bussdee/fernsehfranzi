@@ -1,0 +1,88 @@
+{
+ "format": 1,
+ "id": "englisch-3-saetze",
+ "titel": "Erste Sätze",
+ "fach": "englisch",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "tobe", "name": "am · is · are", "symbol": "🙋", "ziel": "Ich benutze am, is und are richtig.", "tipp": "„sein“ heißt auf Englisch to be:\nI am · you are · he/she/it is\nwe are · you are · they are\nKurz: I'm, you're, he's, she's, it's, we're, they're", "alt": ["en:gr:tobe"],
+   "aufgaben": [
+    {"id": "a572a45f", "art": "wahl", "frage": "I ___ nine years old.", "richtig": "am", "falsch": ["is", "are", "be"], "sprich": "I am nine years old."},
+    {"id": "a2b140eb", "art": "wahl", "frage": "She ___ my sister.", "richtig": "is", "falsch": ["am", "are", "be"], "sprich": "She is my sister."},
+    {"id": "aa72612f", "art": "wahl", "frage": "We ___ friends.", "richtig": "are", "falsch": ["is", "am", "be"], "sprich": "We are friends."},
+    {"id": "aa720724", "art": "wahl", "frage": "The cat ___ black.", "richtig": "is", "falsch": ["are", "am", "be"], "sprich": "The cat is black."},
+    {"id": "a03181e3", "art": "wahl", "frage": "You ___ funny!", "richtig": "are", "falsch": ["is", "am", "be"], "sprich": "You are funny!"},
+    {"id": "a03c47f7", "art": "wahl", "frage": "They ___ in the garden.", "richtig": "are", "falsch": ["is", "am", "be"], "sprich": "They are in the garden."},
+    {"id": "a66f49c3", "art": "wahl", "frage": "It ___ cold today.", "richtig": "is", "falsch": ["are", "am", "be"], "sprich": "It is cold today."},
+    {"id": "a451c724", "art": "wahl", "frage": "My parents ___ at home.", "richtig": "are", "falsch": ["is", "am", "be"], "sprich": "My parents are at home."},
+    {"id": "ab62828d", "art": "wahl", "frage": "He ___ tired.", "richtig": "is", "falsch": ["are", "am", "be"], "sprich": "He is tired."},
+    {"id": "a9838d3f", "art": "wahl", "frage": "I ___ happy.", "richtig": "am", "falsch": ["is", "are", "be"], "sprich": "I am happy."},
+    {"id": "a3723701", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["She", "is", "my", "best", "friend."], "sprich": "She is my best friend."},
+    {"id": "abdf1a3e", "art": "sortieren", "frage": "am, is oder are?", "koerbe": ["am", "is", "are"], "dinge": [["I", 0], ["he", 1], ["she", 1], ["it", 1], ["you", 2], ["we", 2], ["they", 2]]},
+    {"id": "a9192de7", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["They", "are", "at", "school."], "sprich": "They are at school."}
+   ]
+  },
+  {"id": "havegot", "name": "have got · has got", "symbol": "🎁", "ziel": "Ich sage, was jemand hat.", "tipp": "„haben/besitzen“: have got\nI/you/we/they have got\nhe/she/it has got\nKurz: I've got, she's got · verneint: haven't got, hasn't got", "alt": ["en:gr:havegot"],
+   "aufgaben": [
+    {"id": "a2c30e98", "art": "wahl", "frage": "I ___ got a dog.", "richtig": "have", "falsch": ["has", "is", "am"], "sprich": "I have got a dog."},
+    {"id": "a4bbfa43", "art": "wahl", "frage": "She ___ got a red bike.", "richtig": "has", "falsch": ["have", "is", "are"], "sprich": "She has got a red bike."},
+    {"id": "ab4369b3", "art": "wahl", "frage": "We ___ got two cats.", "richtig": "have", "falsch": ["has", "are", "is"], "sprich": "We have got two cats."},
+    {"id": "a45e05d7", "art": "wahl", "frage": "My brother ___ got a guitar.", "richtig": "has", "falsch": ["have", "is", "are"], "sprich": "My brother has got a guitar."},
+    {"id": "a06640f1", "art": "wahl", "frage": "They ___ got a big garden.", "richtig": "have", "falsch": ["has", "is", "am"], "sprich": "They have got a big garden."},
+    {"id": "ac725f7c", "art": "wahl", "frage": "It ___ got four legs.", "richtig": "has", "falsch": ["have", "is", "are"], "sprich": "It has got four legs."},
+    {"id": "ab32ed91", "art": "wahl", "frage": "___ you got a pet?", "richtig": "Have", "falsch": ["Has", "Are", "Is"], "sprich": "Have you got a pet?"},
+    {"id": "a9748c13", "art": "wahl", "frage": "___ he got a sister?", "richtig": "Has", "falsch": ["Have", "Is", "Are"], "sprich": "Has he got a sister?"},
+    {"id": "a2cb3d8f", "art": "wahl", "frage": "I haven't ___ a pencil.", "richtig": "got", "falsch": ["get", "have", "has"], "sprich": "I haven't got a pencil."},
+    {"id": "a0f9441d", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["He", "has", "got", "a", "new", "bike."], "sprich": "He has got a new bike."},
+    {"id": "ac69d5af", "art": "sortieren", "frage": "have oder has?", "koerbe": ["have got", "has got"], "dinge": [["I", 0], ["you", 0], ["we", 0], ["they", 0], ["he", 1], ["she", 1], ["it", 1]]},
+    {"id": "a90c0194", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Have", "you", "got", "a", "pencil?"], "sprich": "Have you got a pencil?"}
+   ]
+  },
+  {"id": "plural", "name": "Mehrzahl (Plural)", "symbol": "🍎🍎", "ziel": "Ich bilde die Mehrzahl auf Englisch.", "tipp": "Mehrzahl: meistens ein -s: one cat → two cats\nnach s, sh, ch, x: -es: box → boxes\ny nach Mitlaut wird -ies: baby → babies\nAusnahmen: child → children, man → men, mouse → mice, foot → feet", "alt": ["en:gr:plural"],
+   "aufgaben": [
+    {"id": "a2b3bc20", "art": "wahl", "frage": "one dog – two ___", "richtig": "dogs", "falsch": ["doges", "dog", "dogies"], "sprich": "one dog – two dogs"},
+    {"id": "a48e7970", "art": "wahl", "frage": "one box – three ___", "richtig": "boxes", "falsch": ["boxs", "box", "boxies"], "sprich": "one box – three boxes"},
+    {"id": "a21d3eeb", "art": "wahl", "frage": "one baby – two ___", "richtig": "babies", "falsch": ["babys", "babyes", "baby"], "sprich": "one baby – two babies"},
+    {"id": "a868bde9", "art": "wahl", "frage": "one child – many ___", "richtig": "children", "falsch": ["childs", "childes", "child"], "sprich": "one child – many children"},
+    {"id": "a1433a94", "art": "wahl", "frage": "one mouse – two ___", "richtig": "mice", "falsch": ["mouses", "mousies", "mouse"], "sprich": "one mouse – two mice"},
+    {"id": "ac30d611", "art": "wahl", "frage": "one bus – two ___", "richtig": "buses", "falsch": ["buss", "bus", "busies"], "sprich": "one bus – two buses"},
+    {"id": "a654e4fb", "art": "wahl", "frage": "one foot – two ___", "richtig": "feet", "falsch": ["foots", "footes", "feets"], "sprich": "one foot – two feet"},
+    {"id": "aa70c9ce", "art": "wahl", "frage": "one apple – five ___", "richtig": "apples", "falsch": ["applees", "apple", "applies"], "sprich": "one apple – five apples"},
+    {"id": "a87f702a", "art": "wahl", "frage": "one man – two ___", "richtig": "men", "falsch": ["mans", "manes", "mens"], "sprich": "one man – two men"},
+    {"id": "a349c02e", "art": "wahl", "frage": "one book – ten ___", "richtig": "books", "falsch": ["bookes", "book", "bookies"], "sprich": "one book – ten books"},
+    {"id": "aec66ba4", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["child", "children"], ["mouse", "mice"], ["foot", "feet"], ["man", "men"]]},
+    {"id": "ac68446f", "art": "sortieren", "frage": "Mit -s oder mit -es?", "koerbe": ["-s", "-es"], "dinge": [["dog", 0], ["cat", 0], ["book", 0], ["box", 1], ["bus", 1], ["dress", 1]]},
+    {"id": "a423bb33", "art": "legen", "frage": "one baby – two …", "richtig": "babies", "dazu": "y", "sprich": "babies"}
+   ]
+  },
+  {"id": "praepositionen", "name": "in · on · under", "symbol": "📦", "ziel": "Ich sage, wo etwas ist.", "tipp": "in = in · on = auf · under = unter\nnext to = neben · behind = hinter · in front of = vor\nBeispiel: The ball is under the table.", "alt": ["en:gr:praepositionen"],
+   "aufgaben": [
+    {"id": "a23f8d32", "art": "wahl", "frage": "Der Ball ist UNTER dem Tisch: The ball is ___ the table.", "richtig": "under", "falsch": ["on", "in", "behind"], "sprich": "The ball is under the table."},
+    {"id": "adc2816b", "art": "wahl", "frage": "Die Katze ist AUF dem Sofa: The cat is ___ the sofa.", "richtig": "on", "falsch": ["in", "under", "next to"], "sprich": "The cat is on the sofa."},
+    {"id": "ab12afd8", "art": "wahl", "frage": "Der Stift ist IN der Box: The pen is ___ the box.", "richtig": "in", "falsch": ["on", "under", "behind"], "sprich": "The pen is in the box."},
+    {"id": "a34ac276", "art": "wahl", "frage": "Der Hund ist HINTER dem Haus: The dog is ___ the house.", "richtig": "behind", "falsch": ["in front of", "on", "in"], "sprich": "The dog is behind the house."},
+    {"id": "abe8b66d", "art": "wahl", "frage": "Das Auto ist VOR der Schule: The car is ___ the school.", "richtig": "in front of", "falsch": ["behind", "under", "in"], "sprich": "The car is in front of the school."},
+    {"id": "a69651b0", "art": "wahl", "frage": "Die Lampe ist NEBEN dem Bett: The lamp is ___ the bed.", "richtig": "next to", "falsch": ["under", "in", "on"], "sprich": "The lamp is next to the bed."},
+    {"id": "a6050a83", "art": "wahl", "frage": "Der Fisch ist IM Wasser: The fish is ___ the water.", "richtig": "in", "falsch": ["on", "under", "next to"], "sprich": "The fish is in the water."},
+    {"id": "a09d5436", "art": "wahl", "frage": "Das Buch liegt AUF dem Tisch: The book is ___ the table.", "richtig": "on", "falsch": ["in", "under", "behind"], "sprich": "The book is on the table."},
+    {"id": "ad511b2d", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["in", "in"], ["on", "auf"], ["under", "unter"], ["behind", "hinter"]]},
+    {"id": "a01950d3", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["My", "cat", "is", "under", "the", "bed."], "sprich": "My cat is under the bed."},
+    {"id": "addf3f84", "art": "wahl", "frage": "Where is the bird? 🐦🌳", "richtig": "in the tree", "falsch": ["under the water", "on the sofa", "in the car"], "erklaerung": "tree = Baum.", "sprich": "in the tree"}
+   ]
+  },
+  {"id": "mag", "name": "I like · I don't like", "symbol": "👍", "ziel": "Ich sage, was ich mag und was nicht.", "tipp": "Verneinen mit don't: I don't like …\nKurze Antwort: Yes, I do. / No, I don't.",
+   "aufgaben": [
+    {"id": "a9d81e41", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "don't", "like", "tomatoes."], "sprich": "I don't like tomatoes."},
+    {"id": "ae2712ef", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "like", "ice", "cream."], "sprich": "I like ice cream."},
+    {"id": "a5452bf2", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Ich mag keine Tomaten.", "falsch": ["Ich mag Tomaten.", "Ich habe keine Tomaten.", "Sind das Tomaten?"], "erklaerung": "„I don't like tomatoes.“ heißt „Ich mag keine Tomaten.“", "ton": "en:I don't like tomatoes."},
+    {"id": "a1948a49", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Magst du Schokolade?", "falsch": ["Hast du Schokolade?", "Ich mag Schokolade.", "Wo ist die Schokolade?"], "erklaerung": "„Do you like chocolate?“ heißt „Magst du Schokolade?“", "ton": "en:Do you like chocolate?"},
+    {"id": "ac504e4f", "art": "wahl", "frage": "Do you like cats? – Yes, …", "richtig": "I do.", "falsch": ["I am.", "I like.", "I have."], "sprich": "I do."},
+    {"id": "a853e743", "art": "wahl", "frage": "Do you like fish? – No, …", "richtig": "I don't.", "falsch": ["I'm not.", "I haven't.", "I like."], "sprich": "I don't."},
+    {"id": "acd990f3", "art": "wahl", "frage": "Welcher Satz heißt „Ich mag keine Spinnen“?", "richtig": "I don't like spiders.", "falsch": ["I like no spiders not.", "I not like spiders.", "I am not like spiders."], "sprich": "I don't like spiders."}
+   ]
+  }
+ ]
+}

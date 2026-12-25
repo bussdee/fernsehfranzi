@@ -84,8 +84,10 @@ def pruefe(y):
     namen = set()
     for k in kategorien:
         name = str((k or {}).get("name", "")).strip()
-        if not name or len(name) > 30 or set(k) - {"name", "eintraege", "aktiv"}:
+        if not name or len(name) > 30 or set(k) - {"name", "eintraege", "aktiv", "kachel"}:   # 8.0.218: kachel
             raise ValueError("Kategorie: Name fehlt (höchstens 30 Zeichen).")
+        if not re.match(r"[a-z][a-z0-9-]{0,31}\Z", str(k.get("kachel", "youtube"))):   # 8.0.218: auf welcher YouTube-Kachel
+            raise ValueError("Kategorie „%s“: unbekannte Kachel." % name)
         if not isinstance(k.get("aktiv", True), bool):                 # 6.0: Kategorie vorübergehend aus
             raise ValueError("Kategorie „%s“: an oder aus." % name)
         if name in namen:

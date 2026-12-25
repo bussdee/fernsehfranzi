@@ -7,7 +7,7 @@
      Seitenzahlen im Inhaltsverzeichnis. Bilder aus docs/bilder (make bildschirmfotos). -->
 <style>
   @page { size: A4; margin: 20mm 19mm 22mm; }
-  body { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 11.2pt; line-height: 1.5; color: #1d2433; margin: 0; }
+  body { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 11.2pt; line-height: 1.45; color: #1d2433; margin: 0; orphans: 3; widows: 3; }
   h1, h2, h3, .teil-titel, th, .kasten b.k, .toc, .kapitel-nr, figcaption, .taste, table { font-family: "DejaVu Sans", sans-serif; }
   p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
   li { margin: 1.1mm 0; }
@@ -15,10 +15,10 @@
 
   /* Kapitel */
   .kapitel { break-before: page; }
-  .kapitel-kopf { border-bottom: 0.8mm solid #c9d4ea; margin-bottom: 7mm; padding-bottom: 4mm; }
+  .kapitel-kopf { border-bottom: 0.8mm solid #c9d4ea; margin-bottom: 5.5mm; padding-bottom: 3.5mm; }
   .kapitel-nr { font-size: 10pt; letter-spacing: 1.2mm; color: #5b7fd1; font-weight: 700; text-transform: uppercase; }
   h1 { font-size: 25pt; color: #1b2a4a; margin: 1.5mm 0 0; line-height: 1.15; }
-  h2 { font-size: 13.5pt; color: #1b2a4a; margin: 7mm 0 2.5mm; break-after: avoid; }
+  h2 { font-size: 13.5pt; color: #1b2a4a; margin: 6mm 0 2mm; break-after: avoid; }
   h3 { font-size: 11pt; color: #2a3f6b; margin: 5mm 0 1.5mm; break-after: avoid; }
   .marke { font-size: 1px; color: #fff; }
   .einleitung { font-size: 12.2pt; color: #3a4560; font-style: italic; }
@@ -29,15 +29,16 @@
   .teil-nr { font-family: "DejaVu Sans", sans-serif; font-size: 12pt; letter-spacing: 2mm; color: #5b7fd1; font-weight: 700; }
   .teil-titel { font-size: 34pt; color: #1b2a4a; font-weight: 700; margin: 3mm 0 5mm; }
   .teil p { text-align: center; color: #4a5672; font-size: 12.5pt; max-width: 130mm; margin: 0 auto; }
-  .teil .gross { font-size: 46pt; margin-bottom: 6mm; }
+  .teil .gross { font-size: 26pt; margin-bottom: 6mm; }
 
   /* Tabellen, Kästen, Tasten, Bilder */
-  table { border-collapse: collapse; width: 100%; margin: 2.5mm 0 4mm; font-size: 9.6pt; break-inside: avoid; line-height: 1.4; }
-  th, td { border: 0.3mm solid #c9d4ea; padding: 1.8mm 2.4mm; text-align: left; vertical-align: top; }
+  table { border-collapse: collapse; width: calc(100% - 0.4mm); margin: 2mm 0.2mm 3.5mm; font-size: 9.5pt; line-height: 1.36; }
+  tr { break-inside: avoid; } p:has(+ table), p:has(+ ul), p:has(+ ol) { break-after: avoid; }
+  th, td { border: 0.3mm solid #c9d4ea; padding: 1.45mm 2.2mm; text-align: left; vertical-align: top; }
   th { background: #eef2fa; color: #1b2a4a; }
+  .dicht th, .dicht td { padding: 1.05mm 2.2mm; } .dicht table { margin-bottom: 2.5mm; } .dicht h2 { margin-top: 4.5mm; }
   .eng table { font-size: 8.8pt; } .eng h2 { margin-top: 5mm; } .eng p { margin-bottom: 2mm; }
-  table.lang { break-inside: auto; } table.lang tr { break-inside: avoid; }
-  figure.klein img { max-width: 44%; }
+  figure.klein img { max-width: 56%; }
   .kasten { background: #f3f6fc; border-left: 1.2mm solid #5b7fd1; padding: 3mm 4.5mm; margin: 4mm 0; break-inside: avoid; font-size: 10.6pt; }
   .kasten p:last-child { margin-bottom: 0; }
   .kasten b.k { display: block; color: #3c5fb3; font-size: 9pt; letter-spacing: .6mm; text-transform: uppercase; margin-bottom: 1mm; }
@@ -49,23 +50,25 @@
   .gelb { background: #f2c230; border-color: #b18a14; } .blau { background: #3f74d9; color: #fff; border-color: #24509f; }
   figure { margin: 4mm 0 5mm; break-inside: avoid; text-align: center; }
   figure img { max-width: 100%; border-radius: 2mm; border: 0.3mm solid #c9d4ea; }
-  figure.halb img { max-width: 58%; }
+  .ausschnitt { overflow: hidden; aspect-ratio: 1600 / 470; margin: 0 auto; max-width: 82%; border-radius: 2mm; }
+  .ausschnitt img { width: 100%; max-width: 100% !important; border: 0; display: block; }
+  figure.halb img { max-width: 62%; }
   figure.mittel img { max-width: 82%; }
-  figure.handy img { max-width: 46%; }
   figcaption { font-size: 8.8pt; color: #5a6684; margin-top: 1.8mm; }
   .zwei { display: flex; gap: 5mm; break-inside: avoid; } .zwei figure { flex: 1; margin: 2mm 0 4mm; }
+  .vier { flex-wrap: wrap; justify-content: center; } .vier figure { flex: 0 0 45%; } .vier img { max-width: 46mm; }
   code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #eef2fa; padding: 0 1mm; border-radius: 0.6mm; }
   pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; background: #eef2fa; padding: 3mm; white-space: pre-wrap; break-inside: avoid; }
 
   /* Titelei */
   .titelei { height: 245mm; display: flex; flex-direction: column; justify-content: flex-end; font-size: 9.5pt; color: #4a5672; }
   .titelei p { text-align: left; }
-  .toc { list-style: none; padding: 0; margin: 4mm 0 0; font-size: 10.6pt; }
-  .toc li { display: flex; align-items: baseline; margin: 1.6mm 0; }
+  .toc { list-style: none; padding: 0; margin: 0; font-size: 10.4pt; }
+  .toc li { display: flex; align-items: baseline; margin: 1.35mm 0; }
   .toc li .t { white-space: nowrap; }
   .toc li .punkte { flex: 1; border-bottom: 0.4mm dotted #9aa6c2; margin: 0 2mm; transform: translateY(-1mm); }
   .toc li .s { min-width: 8mm; text-align: right; font-weight: 700; }
-  .toc li.teil-z { margin-top: 5mm; font-weight: 700; color: #3c5fb3; letter-spacing: .4mm; }
+  .toc li.teil-z { margin-top: 4mm; font-weight: 700; color: #3c5fb3; letter-spacing: .4mm; }
   .toc li.teil-z .punkte, .toc li.teil-z .s { visibility: hidden; }
   .toc li.unter { padding-left: 7mm; font-size: 10pt; color: #3a4560; }
 </style>
@@ -74,14 +77,18 @@
 
 <!-- ======================================================================= Titelei -->
 <section class="titelei">
-  <p><b>FernsehFranzi – Das Handbuch</b><br>für Version 6.8.11 · November 2026</p>
+  <p><b>FernsehFranzi – Das Handbuch</b><br>für Version <span class="ff-version">8</span> · Dezember 2026</p>
   <p>Dieses Handbuch beschreibt FernsehFranzi so, wie es auf dem Raspberry Pi am Fernseher läuft: vom ersten
   Einschalten über die Bedienung mit Fernbedienung, Controller und Tastatur bis zu den Einstellungen der Eltern und dem
-  technischen Betrieb. Die Bilder zeigen Beispieldaten.</p>
+  technischen Betrieb. Die Bilder zeigen Beispieldaten; Namen, Filme und Nachrichten darin sind erfunden.</p>
   <p>Eine Kurzanleitung zum Ausdrucken für neben den Fernseher gibt es als eigenes Blatt (<i>kurzanleitung.pdf</i>),
-  die Anleitung für Kinder als <i>kinder-anleitung.pdf</i>. Alle liegen auf der Eltern-Seite unter „Mehr“.</p>
-  <p>FernsehFranzi ist freie Software unter der MIT-Lizenz. Die Emoji-Schrift stammt aus Noto Color Emoji
-  (SIL Open Font License 1.1), die 3D-Bilder auf den Kacheln aus Fluent Emoji von Microsoft (MIT-Lizenz). Quellcode und alle Versionen: github.com/bussdee/fernsehfranzi</p>
+  die Anleitung für Kinder als <i>kinder-anleitung.pdf</i>. Alle liegen auf der Eltern-Seite unter „Hilfe &amp; Anleitungen“.</p>
+  <p>© 2026 Sebastian Blunk. FernsehFranzi (Programm, Texte und eigene Grafiken) darf im eigenen Haushalt privat und
+  nicht-kommerziell genutzt und angepasst werden; Weitergabe, Verkauf und gewerbliche Nutzung nur mit schriftlicher Zustimmung
+  (Datei LICENSE). Die Emoji-Schrift stammt aus Noto Color Emoji
+  (© Google, SIL Open Font License 1.1), die 3D-Bilder auf den Kacheln aus Fluent Emoji (© Microsoft Corporation, MIT-Lizenz).
+  Genannte Marken und Produktnamen gehören ihren jeweiligen Inhabern.</p>
+  <p>Quellcode und alle Versionen: github.com/bussdee/fernsehfranzi</p>
 </section>
 
 <section class="kapitel" style="break-before:page">
@@ -90,27 +97,30 @@
     <li data-k="k01"><span class="t">Vorwort</span><span class="punkte"></span><span class="s">00</span></li>
     <li class="teil-z"><span class="t">TEIL I · FÜR DIE GANZE FAMILIE</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k02"><span class="t">1 · Was ist FernsehFranzi?</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k03"><span class="t">2 · Bedienen: Fernbedienung, Controller, Tastatur</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k03"><span class="t">2 · Bedienen mit Fernbedienung, Controller und Tastatur</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k04"><span class="t">3 · Die Startseite</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k05"><span class="t">4 · Filme, YouTube und Bücher</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k05"><span class="t">4 · Videothek, YouTube und Bücher</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k06"><span class="t">5 · Gute Nacht: Hörbücher zum Einschlafen</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k07"><span class="t">6 · Das Spielzimmer</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k23"><span class="t">7 · Franzi, das Haustier</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k08"><span class="t">8 · Musik-Akademie und Lernen</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k09"><span class="t">9 · Retro-Spiele</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k10"><span class="t">10 · Nachrichten, Wecker, Gutscheine und Pausen</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k21"><span class="t">11 · Mit Handys spielen</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k22"><span class="t">12 · Wetter, Schule, Geschichten und Designs</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k08"><span class="t">8 · Mein Musikstudio und Lernen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k24"><span class="t">9 · Das Bass-Abenteuer</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k09"><span class="t">10 · Retro-Spiele</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k10"><span class="t">11 · Nachrichten, Wecker, Gutscheine und Pausen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k21"><span class="t">12 · Mit Handys spielen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k22"><span class="t">13 · Wetter, Schule, Geschichten und Designs</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k26"><span class="t">14 · Für Jugendliche</span><span class="punkte"></span><span class="s">00</span></li>
     <li class="teil-z"><span class="t">TEIL II · FÜR DIE ELTERN</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k11"><span class="t">13 · Erste Einrichtung</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k12"><span class="t">14 · Zeit und Regeln</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k13"><span class="t">15 · Der Elternbereich am Fernseher</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k14"><span class="t">16 · Die Eltern-Seite am Handy</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k15"><span class="t">17 · Häufige Aufgaben von A bis Z</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k16"><span class="t">18 · Wenn etwas nicht klappt</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k11"><span class="t">15 · Erste Einrichtung</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k12"><span class="t">16 · Zeit und Regeln</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k13"><span class="t">17 · Der Elternbereich am Fernseher</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k14"><span class="t">18 · Die Eltern-Seite am Handy</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k25"><span class="t">19 · Neue Geräte anschließen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k15"><span class="t">20 · Häufige Aufgaben von A bis Z</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k16"><span class="t">21 · Wenn etwas nicht klappt</span><span class="punkte"></span><span class="s">00</span></li>
     <li class="teil-z"><span class="t">TEIL III · TECHNIK</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k17"><span class="t">19 · Aufbau und Betrieb</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k18"><span class="t">20 · Retro-Spiele einrichten</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k17"><span class="t">22 · Aufbau und Betrieb</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k18"><span class="t">23 · Retro-Spiele einrichten</span><span class="punkte"></span><span class="s">00</span></li>
     <li class="teil-z"><span class="t">ANHANG</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k19"><span class="t">A · Alle Tasten auf einen Blick</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k20"><span class="t">B · Symbole und Begriffe</span><span class="punkte"></span><span class="s">00</span></li>
@@ -127,12 +137,12 @@
   Bücher, Hörbücher, Lernseiten, Retro-Spiele wie früher und ein eigenes Spielzimmer mit kleinen Spielen. Bedient wird
   alles mit der normalen Fernbedienung des Fernsehers.</p>
   <p>Damit der Fernseher nicht den ganzen Tag läuft, zählt FernsehFranzi die Spielzeit und kennt Sperrzeiten wie Schule
-  und Nachtruhe. Lernen kann Spielzeit verdienen, eine Bewegungspause unterbricht langes Sitzen, und abends hilft
+  und Nachtruhe. Lernen bringt Diamanten, mit denen das Kind Filme wie in einer Videothek ausleiht. Eine Bewegungspause unterbricht langes Sitzen, und abends hilft
   „Gute Nacht“ mit einem Hörbuch beim Einschlafen.</p>
   <p>Dieses Buch ist in drei Teile gegliedert. <b>Teil I</b> erklärt alles, was die Familie am Fernseher braucht, und kann
   gut gemeinsam mit dem Kind gelesen werden. <b>Teil II</b> richtet sich an die Eltern: Einrichtung, Regeln, der
-  Elternbereich und die Eltern-Seite am Handy. <b>Teil III</b> beschreibt die Technik für alle, die das Gerät betreuen.
-  Im Anhang stehen alle Tasten und Symbole auf einen Blick.</p>
+  Elternbereich und die Eltern-Seite am Handy. Wie man in den Elternbereich kommt, steht deshalb nur dort. <b>Teil III</b> beschreibt die Technik für alle, die das Gerät betreuen.
+  Im Anhang stehen alle Tasten, Symbole und Fachwörter auf einen Blick. Vorkenntnisse braucht ihr für Teil I und II keine.</p>
   <div class="kasten"><b class="k">So liest man die Tasten</b>
   <p>Tasten der Fernbedienung stehen in Kästchen: <span class="taste">OK</span>, <span class="taste">STOP</span>,
   <span class="taste">EXIT</span>. Die Farbtasten sind farbig: <span class="taste rot">ROT</span>
@@ -142,7 +152,7 @@
 
 <!-- ======================================================================= TEIL I -->
 <section class="teil">
-  <div class="gross">👨‍👩‍👧</div>
+  <div class="gross">📺</div>
   <div class="teil-nr">TEIL I</div>
   <div class="teil-titel">Für die ganze Familie</div>
   <p>Bedienen, Startseite, Filme, Spiele, Musik, Retro-Spiele, Spiele mit Handys und alles, was am Fernseher passiert.</p>
@@ -158,38 +168,53 @@
   Bereiche mit ihren Kacheln.</figcaption></figure>
   <h2>Was auf dem Fernseher läuft</h2>
   <table>
-    <tr><th style="width:30%">Bereich</th><th>Inhalt</th></tr>
-    <tr><td>🏠 Start</td><td>Gute Nacht, Gutschein, Wecker, Nachrichten, Gestalten und die eigenen Lieblinge</td></tr>
-    <tr><td>🎮 Spiele</td><td>Das Spielzimmer: Snake, Memory, Drei gewinnt, Farben-Echo, Malen, Witze, Zu zweit, Sticker</td></tr>
-    <tr><td>🎓 Lernen</td><td>Bücher (Kavita), Lernseiten, Lernspiele</td></tr>
-    <tr><td>🎼 Musik</td><td>Die Musik-Akademie mit Bass, Gitarre, Keyboard und Singen</td></tr>
-    <tr><td>🎬 Filme &amp; YouTube</td><td>Plex, die YouTube-Auswahl der Eltern, eigene Video-Ordner</td></tr>
-    <tr><td>🕹️ Retro</td><td>Retro-Spiele (RetroPie) und die zuletzt gespielten Spiele</td></tr>
+    <thead><tr><th style="width:30%">Bereich</th><th>Inhalt</th></tr></thead>
+    <tr><td>🎬 Videothek</td><td>Die Filme der Familie zum Ausleihen, die YouTube-Auswahl der Eltern, Plex</td></tr>
+    <tr><td>🎸 Musik</td><td>Musik und Musikvideos der Familie, Mein Musikstudio mit vier Räumen (Üben, Aufnehmen, Musik bauen, Singen)</td></tr>
+    <tr><td>🎮 Spiele</td><td>Memory, Vier in einer Reihe, Schiebe-Puzzle, Franzis Garten, Keks-Wache, 3D-Labyrinth, Franzi hüpft, Malen, Mit Handys spielen, Detektiv &amp; Abenteuer, Retro-Spiele, Programme</td></tr>
+    <tr><td>🎓 Lernen</td><td>Der Lernort mit Tagesrunde und Fächern, Bücher (Kavita), Lernseiten</td></tr>
+    <tr><td>☀️ Mein Tag</td><td>Listen und Aufgaben, Wecker, Schule, Wetter, Mein Konto, Gestalten, Franzi</td></tr>
+    <tr><td>💌 Familie</td><td>Nachrichten, Fotoalbum, Hilfe-Knopf</td></tr>
+    <tr><td>🌙 Ruhe</td><td>Gute Nacht, Geschichten</td></tr>
+    <tr><td>🌐 Internet</td><td>Freigegebene Internetseiten (nur wenn eingerichtet)</td></tr>
   </table>
   <h2>Wer was einstellt</h2>
   <p>Welche Kacheln es gibt und in welchem Bereich sie liegen, legen die Eltern fest. Das Kind kann am Fernseher nichts an den Regeln verändern. Alles Einstellbare liegt hinter der Eltern-PIN: im
-  <b>Elternbereich</b> direkt am Fernseher (<span class="taste blau">BLAU</span>) und auf der <b>Eltern-Seite</b> am
-  Handy im Heimnetz. Beides beschreibt Teil II.</p>
+  <b>Elternbereich</b> direkt am Fernseher und auf der <b>Eltern-Seite</b> am Handy im Heimnetz. Beides beschreibt Teil II.</p>
+  <h2>Was man braucht</h2>
+  <table>
+    <thead><tr><th style="width:30%">Teil</th><th>Wofür</th></tr></thead>
+    <tr><td>Fernseher mit HDMI</td><td>Kann er HDMI-CEC, bedient seine normale Fernbedienung alles. Der Name ist je Hersteller anders: bei Samsung „Anynet+“, bei LG „SimpLink“, bei Sony „Bravia Sync“.</td></tr>
+    <tr><td>Raspberry Pi 3B+ oder neuer</td><td>Der kleine Computer, auf dem FernsehFranzi läuft, mit passendem Netzteil, Kühlkörper oder Lüfter und einer microSD-Karte (mindestens 16 GB, besser 32 GB).</td></tr>
+    <tr><td>WLAN oder Netzwerkkabel</td><td>Für das Handy der Eltern, für Videos und für Inhalte aus dem Heimnetz.</td></tr>
+    <tr><td>Handy oder PC der Eltern</td><td>Dort liegt die Eltern-Seite mit allen Einstellungen. Eine App muss niemand installieren.</td></tr>
+    <tr><td>Linux-PC, einmal zum Einrichten</td><td>Von ihm kommt FernsehFranzi auf den Raspberry Pi. Wie das geht, steht in Kapitel 22.</td></tr>
+    <tr><td>Wenn ihr mögt</td><td>Controller, Funk-Tastatur, USB-Mikrofon, Kopfhörer oder Zeichentablett (Kapitel 19)</td></tr>
+    <tr><td>Dienste im Heimnetz, wenn ihr mögt</td><td><b>FileBrowser</b> gibt Ordner mit Filmen, Musik und Hörbüchern frei, <b>Plex</b> ist ein Server für Filme und Serien, <b>Kavita</b> einer für Bücher. Über <b>Telegram</b> kommen Nachrichten vom Handy auf den Fernseher.</td></tr>
+  </table>
+  <p>Ohne diese Dienste funktionieren die eigenen Spiele, der Lernort, das Musikstudio, Mein Tag und der Wecker trotzdem.</p>
 </section>
 
-<section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 2</div><h1>Bedienen: Fernbedienung, Controller, Tastatur<span class="marke">@@k03@@</span></h1></div>
-  <p class="einleitung">Drei Wege, eine Bedienung: Was mit der Fernbedienung geht, geht auch mit dem Controller und der Tastatur.</p>
+<section class="kapitel dicht">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 2</div><h1>Bedienen<span class="marke">@@k03@@</span></h1></div>
+  <p class="einleitung">Drei Wege, eine Bedienung: Fernbedienung, Controller und Tastatur bedienen dieselbe Startseite.</p>
   <h2>Die TV-Fernbedienung</h2>
-  <p>Die normale Fernbedienung des Fernsehers steuert FernsehFranzi über HDMI (Anynet+/CEC). Dafür muss am Fernseher
-  der richtige HDMI-Eingang gewählt sein.</p>
+  <p>Die normale Fernbedienung des Fernsehers steuert FernsehFranzi über das HDMI-Kabel. Dafür muss am Fernseher
+  HDMI-CEC eingeschaltet (Kapitel 1) und der richtige HDMI-Eingang gewählt sein.</p>
   <table>
-    <tr><th style="width:42%">Was</th><th>Taste</th></tr>
+    <thead><tr><th style="width:42%">Was</th><th>Taste</th></tr></thead>
     <tr><td>Auswählen</td><td>Pfeiltasten <span class="taste">←</span> <span class="taste">→</span> <span class="taste">↑</span> <span class="taste">↓</span></td></tr>
     <tr><td>Öffnen, bestätigen</td><td><span class="taste">OK</span></td></tr>
     <tr><td>Einen Schritt zurück</td><td><span class="taste">STOP</span></td></tr>
-    <tr><td><b>Zur Startseite – von überall</b></td><td><span class="taste">EXIT</span> (im Retro-Spiel lange drücken)</td></tr>
+    <tr><td><b>Zur Startseite – von überall</b></td><td><span class="taste">EXIT</span> (im Retro-Spiel lange drücken). Reagiert euer Fernseher nicht auf EXIT: in Spielen und Programmen <span class="taste">STOP</span> 2 Sekunden halten</td></tr>
     <tr><td>Abspielen, Pause, Spulen</td><td><span class="taste">▶</span> <span class="taste">⏸</span> <span class="taste">◀◀</span> <span class="taste">▶▶</span></td></tr>
     <tr><td>Ton aus dem Fernseher</td><td><span class="taste rot">ROT</span></td></tr>
     <tr><td>Ton aus Anlage oder Kopfhörer (Klinke)</td><td><span class="taste gruen">GRÜN</span> – ein Bluetooth-Kopfhörer bekommt den Ton von selbst, sobald er verbunden ist</td></tr>
     <tr><td>Lauter, leiser</td><td><span class="taste gelb">GELB</span>, dann <span class="taste">↑</span> / <span class="taste">↓</span> (vier Sekunden lang)</td></tr>
-    <tr><td>Elternbereich (PIN)</td><td><span class="taste blau">BLAU</span></td></tr>
-    <tr><td>Kachel direkt öffnen</td><td>Ziffern <span class="taste">1</span> bis <span class="taste">0</span></td></tr>
+    <tr><td>Kachel direkt öffnen</td><td>Ziffern <span class="taste">1</span> bis <span class="taste">9</span></td></tr>
+    <tr><td>Benachrichtigungen</td><td><span class="taste">INFO</span></td></tr>
+    <tr><td>Foto vom Bildschirm, zum Verschicken</td><td><span class="taste blau">BLAU</span></td></tr>
+    <tr><td>Sprechen (wenn eingerichtet)</td><td><span class="taste">0</span></td></tr>
   </table>
   <div class="kasten"><b class="k">Gut zu wissen</b>
   <p>Die Pfeiltasten bewegen <b>immer</b> die Auswahl, auch wenn in Plex Musik oder ein Film läuft. Für den Player gibt es
@@ -197,53 +222,60 @@
   nicht den Ton über die Klinke; dafür gibt es <span class="taste gelb">GELB</span> und die Pfeile.</p></div>
   <h2>Der Controller</h2>
   <table>
-    <tr><th style="width:42%">Was</th><th>Taste</th></tr>
+    <thead><tr><th style="width:42%">Was</th><th>Taste</th></tr></thead>
     <tr><td>Auswählen</td><td>Steuerkreuz oder linker Stick</td></tr>
     <tr><td>Öffnen, ja</td><td><span class="taste">A</span></td></tr>
     <tr><td>Zurück</td><td><span class="taste">B</span></td></tr>
-    <tr><td>Zur Startseite</td><td><span class="taste">Xbox-Taste</span> (in der Mitte)</td></tr>
-    <tr><td>Abspielen, Pause</td><td><span class="taste">Start</span>; Spulen mit <span class="taste">LB</span> / <span class="taste">RB</span></td></tr>
+    <tr><td>Zur Startseite</td><td><span class="taste">Xbox-Taste</span> (in der Mitte) – im Retro-Bereich und in Programmen <span class="taste">EXIT</span> der Fernbedienung</td></tr>
+    <tr><td>Abspielen, Pause</td><td><span class="taste">Start</span>; Spulen mit <span class="taste">LB</span> / <span class="taste">RB</span> oder dem rechten Stick</td></tr>
+    <tr><td>Benachrichtigungen</td><td><span class="taste">Back</span> festhalten und <span class="taste">Y</span></td></tr>
+    <tr><td>Sprechen (wenn eingerichtet)</td><td><span class="taste">Back</span> kurz drücken</td></tr>
     <tr><td>Lauter, leiser</td><td><span class="taste">Back</span> festhalten und <span class="taste">↑</span> / <span class="taste">↓</span></td></tr>
-    <tr><td>Elternbereich</td><td><span class="taste">Back</span> und <span class="taste">Start</span> lange halten</td></tr>
   </table>
   <h2>Die kleine Funk-Tastatur</h2>
-  <p>Eine Bluetooth-Tastatur mit Touchpad funktioniert wie die Fernbedienung und hat dazu Sondertasten:</p>
+  <p>Eine Bluetooth-Tastatur mit Touchpad funktioniert wie die Fernbedienung und hat dazu Sondertasten. Sie wirken auf der
+  Startseite und ihren Seiten; in Retro-Spielen und Programmen gehört die Tastatur ganz dem Spiel. Koppeln: Kapitel 19.</p>
   <table>
-    <tr><th style="width:42%">Taste</th><th>Was sie tut</th></tr>
+    <thead><tr><th style="width:42%">Taste</th><th>Was sie tut</th></tr></thead>
     <tr><td>Pfeiltasten, Enter</td><td>Auswählen, öffnen</td></tr>
-    <tr><td>Haus ⌂</td><td>Zur Startseite (im Retro-Spiel: Spiel beenden, zweimal: Startseite)</td></tr>
+    <tr><td>Haus ⌂</td><td>Zur Startseite</td></tr>
     <tr><td>Zurück ↶</td><td>Wie <span class="taste">STOP</span></td></tr>
-    <tr><td>Lupe 🔍</td><td>Nachrichten öffnen, dort auch selbst schreiben</td></tr>
-    <tr><td>Menü ⚙️</td><td>Elternbereich (PIN)</td></tr>
-    <tr><td>Lauter, leiser, stumm</td><td>Lautstärke, auch im Retro-Spiel, höchstens bis zur Grenze der Eltern</td></tr>
+    <tr><td>Lupe 🔍</td><td>Postfach öffnen, dort auch selbst schreiben</td></tr>
+    <tr><td>Menü</td><td>Benachrichtigungen</td></tr>
+    <tr><td>Lauter, leiser, stumm</td><td>Lautstärke, höchstens bis zur Grenze der Eltern</td></tr>
     <tr><td>⏯ ⏮ ⏭</td><td>Abspielen/Pause, voriger/nächster Titel oder Video</td></tr>
     <tr><td><span class="taste">U</span> / <span class="taste">0</span></td><td>Im YouTube-Player: Untertitel an/aus · Video von vorn</td></tr>
-    <tr><td>Touchpad</td><td>Maus für Plex und Webseiten (der YouTube-Player bleibt geschützt)</td></tr>
+    <tr><td>Touchpad</td><td>Maus für Plex, Webseiten und Programme (im YouTube-Fenster wirkt sie nicht)</td></tr>
   </table>
+<h2>Schreiben am Fernseher</h2>
+<ul>
+  <li><b>Bildschirmtastatur:</b> Pfeile wählen den Buchstaben, <span class="taste">OK</span> schreibt ihn. „Fertig“ schließt ab.</li>
+  <li><b>Echte Tastatur:</b> einfach lostippen.</li>
+  <li><b>Diktieren:</b> „🎤 Sprechen“ steht auf der Bildschirmtastatur, wenn die Sprachsteuerung eingerichtet ist und ein Mikrofon steckt.</li>
+</ul>
 </section>
 
 <section class="kapitel">
   <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 3</div><h1>Die Startseite<span class="marke">@@k04@@</span></h1></div>
-  <p class="einleitung">„Zuhause“ zeigt nur wenig auf einmal: die Lieblinge, „Weiter, wo du warst“ und die Bereiche. Ein
+  <p class="einleitung">„Zuhause“ zeigt nur wenig auf einmal: die Lieblinge, „Weitermachen“ und die Bereiche. Ein
   Bereich öffnet sein eigenes Raster.</p>
-  <p>Ganz oben steht der Gruß mit Uhrzeit, Wetter und der Restzeit als Balken. Darunter liegen drei Reihen:
-  <b>⭐ Meine Lieblinge</b> (bis zu sechs, ausgesucht unter „Gestalten“), <b>▶ Weiter, wo du warst</b> (die zuletzt
-  benutzten Apps und Spiele) und die <b>Bereiche</b> 🎮 Spiele · 🎬 Filme · 🎵 Musik · 🎓 Lernen · 📨 Mein Zimmer · 🕹️ Retro.
+  <p>Ganz oben stehen der Gruß, die Restzeit, die Post, die Glocke und die Uhrzeit. Darunter liegen drei Reihen:
+  <b>⭐ Meine Lieblinge</b> (bis zu sechs, ausgesucht unter „Gestalten“), <b>Weitermachen</b> (die zuletzt
+  benutzten Apps und Spiele) und die <b>Bereiche</b> 🎬 Videothek · 🎸 Musik · 🎮 Spiele · 🎓 Lernen · ☀️ Mein Tag · 💌 Familie · 🌙 Ruhe.
   <span class="taste">OK</span> auf einen Bereich öffnet sein Raster mit großen Kacheln, <span class="taste">STOP</span> führt
   zurück nach „Zuhause“. Die Pfeile bewegen in alle Richtungen, die Ziffern öffnen eine Kachel der gewählten Reihe direkt.
   Unten stehen der Name der gewählten Kachel mit einem kurzen Satz und die wichtigsten Tasten.</p>
   <p>Oben links winkt <b>Franzi</b>, ein kleiner Fernseher mit Gesicht – das Maskottchen. Franzi schläft, wenn der Fernseher
-  Pause macht, jubelt bei gewonnenen Spielen und staunt, wenn eine Seite leer ist. Jede Farbe hat ihr eigenes ruhiges
-  Hintergrundbild (Weltraum, Wald, Zaubernacht, Berge im Abendrot, Himmel, Wiese, Zuckerwatte, Strand, Winter); Schwarz
-  bleibt fast schlicht. Beim Öffnen eines Bereichs gleiten die Kacheln kurz herein.</p>
-  <figure><img src="../bilder/startseite.png" alt=""><figcaption>„Zuhause“: Lieblinge, Weiter, Bereiche.</figcaption></figure>
-  <figure><img src="../bilder/startseite-spiele.png" alt=""><figcaption>Der Bereich „Spiele“ als Raster.</figcaption></figure>
+  Pause macht, jubelt bei gewonnenen Spielen und staunt, wenn eine Seite leer ist. Jedes Theme hat sein eigenes
+  Hintergrundbild (Kapitel 13). Beim Öffnen eines Bereichs gleiten die Kacheln kurz herein.</p>
+  <figure><img src="../bilder/startseite.png" alt=""><figcaption>„Zuhause“: Lieblinge, Weitermachen, Bereiche.</figcaption></figure>
+  <figure class="mittel"><img src="../bilder/startseite-spiele.png" alt=""><figcaption>Der Bereich „Spiele“: oben „Zuletzt gespielt“, darunter die Bibliothek.</figcaption></figure>
   <h2>Restzeit und graue Kacheln</h2>
   <p>Oben rechts steht, wie viel Spielzeit heute noch übrig ist, zum Beispiel „Noch 90 Minuten“, darunter als Balken.
   Gesperrte Kacheln stehen am Ende eines Bereichs, abgedunkelt, mit Symbol und einem kurzen Grund auf der Kachel
   („Zeit um“, „Nachtruhe“, „Schulzeit“). Ganz unten steht beim Anwählen der genaue Grund.</p>
   <table>
-    <tr><th style="width:14%">Symbol</th><th>Bedeutung</th></tr>
+    <thead><tr><th style="width:14%">Symbol</th><th>Bedeutung</th></tr></thead>
     <tr><td>⏳</td><td>Die Spielzeit für heute ist aufgebraucht</td></tr>
     <tr><td>🌙</td><td>Nachtruhe</td></tr>
     <tr><td>🏫</td><td>Schulzeit</td></tr>
@@ -253,19 +285,66 @@
     <tr><td>⚙️</td><td>Noch nicht eingerichtet (zum Beispiel fehlt eine Adresse)</td></tr>
   </table>
   <h2>Gestalten und Diashow</h2>
-  <p>In der Kachel <b>🎨 Gestalten</b> sucht sich das Kind seine Lieblinge aus (⭐, sie stehen dann vorne im Bereich
-  „Start“) und wählt mit <span class="taste">←</span> <span class="taste">→</span> die Farbe (Kapitel 11) – seit 6.7 auch eine <b>Welt</b>: 🎸 Rock (Flammen, Franzi mit Sonnenbrille),
-  🐠 Unterwasser (Blasen, Taucherbrille) oder 🚀 Raumstation (Sterne, Helm); jede Welt hat ihre eigenen Bedien-Töne (seit 6.8.3). Eine Diashow
-  startet seit 6.8.7 nur noch von Hand im Fotoalbum (die automatische Diashow nach fünf Minuten hat den Pi zu warm werden
-  lassen). In Sperrzeiten gibt es keine Diashow; nachts erscheint nach einer Minute ohne Taste der dunkle Nachthimmel.</p>
-  <figure class="klein"><img src="../bilder/buch/gestalten.png" alt=""><figcaption>Gestalten: Farbe mit Vorschau und Lieblinge.</figcaption></figure>
-  <h2>Bildschirmschoner, Standby und Aussehen (v8)</h2>
+  <p>In der Kachel <b>🎨 Gestalten</b> sucht sich das Kind seine Lieblinge aus (⭐, sie stehen dann ganz oben) und wählt mit <span class="taste">←</span> <span class="taste">→</span> das <b>Theme</b> (Kapitel 13). Eine Diashow
+  startet das Kind im Fotoalbum. In Sperrzeiten gibt es keine; nachts erscheint nach einer Minute ohne Taste der dunkle Nachthimmel.</p>
+  <p><b>🎮 Meine Fernbedienung</b> (in Gestalten): Das Kind gibt jeder Funktion eine eigene Taste – Funktion
+  wählen, OK, dann die neue Taste drücken. Liegt dort schon etwas, tauschen die beiden. Pfeile, OK und EXIT bleiben immer
+  gleich. Zurücksetzen: dort „Alles wie am Anfang“ oder
+  auf der Eltern-Seite unter „Gerät“.</p>
+  <p><b>🖊️ Mein Zeichentablett</b> (in Gestalten): Das Kind belegt die zwei Tasten am Stift selbst, stellt den Druck ein und
+  probiert beides auf einem Blatt aus.</p>
+  <p><b>Ansicht</b> (← →): Konsole, Studio (für Große), 🎬 Kino (große Bilder, wenig Text), 🎸 Bühne
+  (Bandbühne) und ✨ Meine eigene. Unter „Meine Ansicht bauen“ wählt das Kind Seitenspalte, Größe und Ecken der
+  Kacheln, Farbe, Hintergrund und die Infos in der Spalte. Welche es gibt, legen die Eltern unter „Farben &amp; Themes“ fest.</p>
+  <p><b>💎 Diamanten im Blick:</b> Oben auf der Startseite steht, wie viele Diamanten das Kind hat; <span class="taste">OK</span> zeigt, wo es heute
+  noch welche gibt. In Ansichten mit Seitenspalte zeigt die Karte „Meine Diamanten“ dazu das Sparziel und die nächsten zwei Gelegenheiten.
+  Kommen neue dazu, feiert der Fernseher kurz, auch mitten in einem Spiel.</p>
+  <figure><img src="../bilder/buch/diamanten.png" alt=""><figcaption>Zwei neue Diamanten: Oben die kleine Feier, links die Karte mit Sparziel.</figcaption></figure>
+  <figure class="klein"><img src="../bilder/buch/gestalten.png" alt=""><figcaption>Gestalten: Theme mit Vorschau, Ansicht und Lieblinge.</figcaption></figure>
+  <h2>Bildschirmschoner und Standby</h2>
   <p>Wird eine Weile keine Taste gedrückt, erscheint der <b>Bildschirmschoner</b> mit Franzi und einer großen Uhr (Zeit
   einstellbar). Auf Wunsch geht der Fernseher nach einiger Zeit ganz in den <b>Standby</b> (ab Werk aus; eine Minute vorher
-  kommt ein Hinweis). Die Eltern wählen unter <b>🎨 Aussehen</b> Hintergründe (auch eigene Bilder), Klänge und die
+  kommt ein Hinweis). Die Eltern wählen auf der Eltern-Seite Hintergründe (auch eigene Bilder), Klänge und die
   Reihenfolge der Kacheln je Bereich (↑ ↓ bei den Apps). Links oben grüßt Franzi mit passendem Gesicht und sagt ab und zu
   etwas (Kapitel 7). Läuft gerade eine Morgen- oder Abend-Liste, leuchtet die Kachel <b>📋 Mein Tag</b> (bzw. ihr Bereich)
-  mit „⏰ Morgen · 2“, und Mein Tag öffnet sich von selbst (Kapitel 14).</p>
+  und Mein Tag öffnet sich von selbst (Kapitel 16).</p>
+<h2>Profile und Schutzstufe</h2>
+<p>Von Anfang an gibt es ein Profil: das eures Kindes, mit der Stufe „Kind“. Weitere Personen
+legt ihr auf der Eltern-Seite an: <b>Familie &amp; Fotos → Wer schaut fern?</b> (Kapitel 18). Mit nur einer Person ändert sich am Fernseher nichts.</p>
+<ul>
+  <li>Jede Person hat eigene Zeiten, Apps, Nachrichten und Diamanten.</li>
+  <li>Die <b>Schutzstufe</b> legt fest, was grundsätzlich erlaubt ist: <b>Klein</b> (bis etwa 6 Jahre: kein Internet, keine eigenen Nachrichten),
+      <b>Kind</b> (7 bis 12), <b>Jugend</b> (ab etwa 13) und <b>Erwachsen</b> (ohne Zeitgrenze).</li>
+  <li>Bei mehreren Personen fragt der Fernseher <b>„Wer schaut?“</b> nach dem Einschalten und nach einer Pause (ab Werk 10 Minuten ohne Taste,
+      3 Stunden, wenn etwas läuft). Bis jemand wählt, startet nichts und keine Zeit läuft.</li>
+  <li>Der Wechsel braucht ab Werk die Eltern-PIN. Für „Erwachsen“ braucht er sie immer.</li>
+</ul>
+<h2>Franzis Welt</h2>
+<figure class="mittel"><img src="../bilder/buch/franzis-welt.png" alt=""><figcaption>Franzis Welt: vier Türen, Vorschläge und darunter das normale Menü.</figcaption></figure>
+<p>Franzis Welt ist eine andere Oberfläche für die Startseite. Statt vieler Kacheln gibt es vier Türen: <b>Spielen</b>, <b>Lernen</b>,
+<b>Musik &amp; Malen</b> und <b>Franzis Wohnung</b>. Oben stehen ein Gruß und der nächste Termin von heute, daneben bis zu drei Vorschläge, die
+zur Uhrzeit passen. Darunter führt das normale Menü zu Videothek, Mein Tag, Familie und Ruhe.</p>
+<p>In der <b>Wohnung</b> öffnen Gegenstände, was zu ihnen passt: der Briefkasten die Nachrichten (mit Zahl, wenn etwas neu ist), der Kalender Mein Tag,
+die Gitarre die Musik, das Bücherregal Geschichten und Hörbücher, das Bett Gute Nacht, der Fernseher die Videothek, die Staffelei das Malen. Pfeile wählen, <span class="taste">OK</span> öffnet, <span class="taste">STOP</span> geht zurück.</p>
+<figure class="halb"><img src="../bilder/buch/franzis-wohnung.png" alt=""><figcaption>Franzis Wohnung: Jeder Gegenstand öffnet etwas.</figcaption></figure>
+<p>Einschalten: <b>Familie &amp; Fotos → Wer schaut fern? → Oberfläche</b>. Dort lässt sich auch erlauben, dass euer Kind die Oberfläche unter
+„Gestalten“ selbst wechselt. Zeiten und Sperrzeiten gelten in jeder Oberfläche gleich.</p>
+  <h2>Mit dem Fernseher sprechen</h2>
+  <p>Ist die Sprachsteuerung eingerichtet (Eltern-Seite → „Gerät &amp; Hilfe“ → „Sprachsteuerung“) und steckt ein USB-Mikrofon, öffnet
+  <span class="taste">0</span> auf der Fernbedienung oder <span class="taste">Back</span> am Controller das Mikrofon. Der Fernseher versteht zum Beispiel:</p>
+  <table>
+    <thead><tr><th style="width:26%">Was</th><th>So sagt es das Kind</th></tr></thead>
+    <tr><td>Musik</td><td>„Spiel“ und den Namen einer Band, eines Albums oder einer Playlist · „Spiel Musik“ · „Spiel meine Lieblingslieder“ · „Musik weiter“ · „Musik aus“ · „Was läuft?“</td></tr>
+    <tr><td>Öffnen</td><td>„Öffne Malen“, „Öffne Franzi“ … und die Bereiche der Startseite</td></tr>
+    <tr><td>Fragen</td><td>„Wie wird das Wetter?“ · „Was steht heute an?“ · „Welche Hausaufgaben habe ich?“ · „Wie viele Diamanten habe ich?“ · „Wie verdiene ich Diamanten?“ · „Wie viel Zeit habe ich noch?“</td></tr>
+    <tr><td>Ton und Uhr</td><td>„Lauter“ · „Leiser“ · „Wie spät ist es?“ · „Hilfe“</td></tr>
+  </table>
+  <p>Gefunden wird nur Musik aus den Ordnern, die ihr freigegeben habt. Namen aus anderen Sprachen versteht der Fernseher nach dem Klang.
+  Ist er unsicher, fragt er „Meintest du …?“ und merkt sich die Antwort. Alles wird im Gerät verarbeitet, nichts davon geht ins Internet.</p>
+  <h2>Ausdrucken</h2>
+  <p>Haben die Eltern einen Drucker eingerichtet (Eltern-Seite → „Familie &amp; Fotos“ → „Drucken“), steht <b>🖨️ Ausdrucken</b> in „Malen“, im
+  Fotoalbum und bei den Abzeichen im Lernort. Das Kind sieht das fertige Blatt und fragt damit Mama und Papa. Erst nach deren Ja, auf der
+  Eltern-Seite oder per Telegram, kommt es aus dem Drucker.</p>
   <h2>Fotoalbum</h2>
   <p>Haben die Eltern es erlaubt, gibt es die Kachel <b>🖼️ Fotoalbum</b>. Oben stehen drei Quellen: <b>📁 Fotos</b> aus dem
   Ordner der Eltern, <b>📷 Mein Album</b> mit Fotos aus Nachrichten und <b>🎨 Meine Bilder</b> mit den Zeichnungen. Mit
@@ -277,9 +356,27 @@
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 4</div><h1>Filme, YouTube und Bücher<span class="marke">@@k05@@</span></h1></div>
-  <p class="einleitung">Plex, eine sichere YouTube-Auswahl, eigene Video-Ordner und Bücher – alles im Bereich „Filme &amp; YouTube“ und „Lernen“.</p>
-  <figure><img src="../bilder/buch/bereich-filme.png" alt=""><figcaption>Der Bereich „Filme &amp; YouTube“.</figcaption></figure>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 4</div><h1>Videothek, YouTube und Bücher<span class="marke">@@k05@@</span></h1></div>
+  <p class="einleitung">Filme ausleihen wie in einer Videothek, eine sichere YouTube-Auswahl, Plex und Bücher.</p>
+  <figure class="halb"><img src="../bilder/buch/bereich-filme.png" alt=""><figcaption>Der Bereich „Videothek“ auf der Startseite (erfundene Filme).</figcaption></figure>
+<h2>Videothek</h2>
+<p>Die Kachel <b>Videothek</b> zeigt die Filme und Serien aus euren Ordnern. Euer Kind leiht sie für Diamanten aus:</p>
+<table>
+  <thead><tr><th style="width:27%">Ab Werk</th><th>So geht's</th></tr></thead>
+  <tr><td>Wochenpaket</td><td>Jeden Freitag um 14 Uhr schlägt der Fernseher neue Filme vor. Ihr bestätigt mit einem Tipp. Ohne Bestätigung bleibt das alte Paket. Auf Wunsch geht es automatisch.</td></tr>
+  <tr><td>Ausleihen</td><td>20 💎 für einen Film oder mehrere Folgen einer Serie (zusammen etwa 90 Minuten). Zwei Ausleihen in der Woche, höchstens eine am Tag.</td></tr>
+  <tr><td>48 Stunden</td><td>So lange darf der Film ab dem Start geschaut werden. Vor dem Start kann das Kind ihn zurückgeben und bekommt alles wieder.</td></tr>
+  <tr><td>Premium, 30 💎</td><td>Darf auch in der Sperrzeit laufen: Freitag 17 Uhr bis Sonntag 13 Uhr, in den Ferien und an Feiertagen, zwischen 7 und 22 Uhr.</td></tr>
+  <tr><td>Film-Paket</td><td>Für Weihnachten, Geburtstage oder Ferien: 2 bis 12 Filme zu einem Preis, an den Tagen, die ihr festlegt. Es zählt nicht zu den Ausleihen der Woche.</td></tr>
+  <tr><td>Nach dem Film</td><td>Eine Seite mit Ideen für danach. Die nächste Folge startet nicht von selbst.</td></tr>
+</table>
+<p>Preise, Grenzen und Zeiten stellt ihr auf der Eltern-Seite unter „Videothek“ ein. Dort steht auch, was in der Woche geschaut wurde. Soll euer Kind
+freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Archiv</b> ein.</p>
+<div class="kasten">Reicht die Zeit bis zur Sperrzeit nicht mehr für den Film, sagt der Fernseher das vor dem Start.</div>
+  <p>In der Videothek stehen die Filme in Reihen: das Wochenpaket, die eigene Merkliste, YouTube und die Ordner der Eltern. Wer einen Titel
+  öffnet, sieht Beschreibung, Länge und Preis. Eine Suche gibt es auch. Reicht das Konto oder die Zeit nicht, steht der Grund dabei.</p>
+  <figure><img src="../bilder/buch/videothek.png" alt=""><figcaption>Die Videothek: Wochenpaket, Merkliste und Ordner als Reihen (erfundene Filme).</figcaption></figure>
+  <figure class="mittel"><img src="../bilder/buch/videothek-film.png" alt=""><figcaption>Ein Film mit Beschreibung, Länge und Preis.</figcaption></figure>
   <h2>Plex</h2>
   <p>Plex zeigt die Filme, Serien und Musik vom Server im Heimnetz, auf Wunsch gleich mit dem Kinderprofil. In Plex
   bewegen die Pfeiltasten die Auswahl, <span class="taste">OK</span> startet, <span class="taste">STOP</span> geht
@@ -287,11 +384,10 @@
   Startseite.</p>
   <h2>YouTube – nur die Auswahl der Eltern</h2>
   <p>Die Kachel <b>▶️ YouTube</b> zeigt Kategorien mit den Videos und Playlisten, die die Eltern auf der Eltern-Seite
-  gespeichert haben. Am Fernseher läuft nur das Video, in einem eigenen Player ohne YouTube-Seite: keine Vorschläge,
-  keine Suche, keine Kommentare. Pause und Ende verdeckt FernsehFranzi selbst, bevor YouTube „Weitere Videos“ zeigt.</p>
-  <figure class="klein"><img src="../bilder/buch/youtube.png" alt=""><figcaption>Die Kategorien der Eltern in der Kachel YouTube.</figcaption></figure>
+  gespeichert haben. Am Fernseher läuft nur das Video, in einem eigenen, geschützten Fenster: keine Vorschläge,
+  keine Suche, keine Kommentare. Maus und Touchpad wirken dort nicht. Werbung von YouTube kann vorkommen. In der Pause und am Ende zeigt FernsehFranzi ein eigenes Bild statt „Weitere Videos“. Am Schluss geht es zurück zur Liste.</p>
   <table>
-    <tr><th style="width:42%">Im Player</th><th>Taste</th></tr>
+    <thead><tr><th style="width:42%">Im Player</th><th>Taste</th></tr></thead>
     <tr><td>Abspielen, Pause</td><td><span class="taste">▶</span> / <span class="taste">⏸</span> oder <span class="taste">OK</span></td></tr>
     <tr><td>10 Sekunden zurück, vor</td><td><span class="taste">◀◀</span> / <span class="taste">▶▶</span></td></tr>
     <tr><td>Voriges, nächstes Video</td><td><span class="taste">←</span> / <span class="taste">→</span></td></tr>
@@ -300,23 +396,14 @@
     <tr><td>Zurück zur Videoliste</td><td><span class="taste">STOP</span></td></tr>
   </table>
   <div class="kasten"><b class="k">Weiterschauen</b>
-  <p>Lange Videos ab zehn Minuten merken sich die Stelle. Beim nächsten Öffnen erscheint „Weiter ab 25:00“ und das
-  Video läuft dort weiter. Die Taste <span class="taste">0</span> startet von vorn. Playlisten spielen Video für Video
+  <p>Videos ab fünf Minuten merken sich die Stelle und laufen beim nächsten Öffnen dort weiter. Die Taste <span class="taste">0</span> startet von vorn. Playlisten spielen Video für Video
   nacheinander ab.</p></div>
-  <h2>Eigene Video-Ordner</h2>
-  <p>Filme aus einem freigegebenen Ordner im Heimnetz (FileBrowser) laufen im eigenen Video-Player. Ordner mit einem
-  Bild (am besten <i>cover.jpg</i>) zeigen dieses als Titelbild. Ganz oben steht „▶ Weiterschauen“ mit der Stelle vom
-  letzten Mal; auch wer denselben Film im Ordner wieder öffnet, landet an der gemerkten Stelle. Am Pi 3 laufen Videos
-  im Format MP4 (H.264) bis 720p am besten.</p>
-  <h2>Filme und Musik im neuen Stil (v8)</h2>
-  <p><b>🎬 Filme</b> sieht aus wie eine Streaming-App: großes Titelbild „Weiterschauen“, Reihen nach Ordnern, Serien mit
-  Staffeln und Folgen, ein Fortschrittsbalken je Film, ✓ gesehen und ⭐ <b>Meine Liste</b>. Am Ende einer Folge startet die
-  nächste nach 8 Sekunden (STOP bricht ab). <b>🎵 Musik</b> sieht aus wie eine Musik-App: Alben mit Cover, ⏭ ⏮, Zufall,
-  Wiederholen, ⭐ Lieblingslieder und „Weiterhören“ – ohne Schlafzeit-Frage (die gibt es nur bei Gute Nacht).</p>
-  <p><b>Archiv-Ordner (seit 6.9.41):</b> Unter <b>🧩 Apps</b> lassen sich bei „Filme von Mama und Papa“ und „Deine Musik“
-  Ordner als <b>Belohnung</b> markieren – die gehen dann auch ohne Restzeit oder in Sperrzeiten.</p>
+  <h2>Eigene Filme und Musik</h2>
+  <p>Die Filme der Videothek liegen in Ordnern im Heimnetz, die ihr mit FileBrowser freigebt. Ordner mit einem Bild (am besten
+  <i>cover.jpg</i>) zeigen es als Titelbild. Unterordner werden mitgelesen; umsortierte Filme behalten Preis, Merkliste und Stelle. Am Pi 3 laufen Videos im Format MP4 (H.264) bis 720p am besten.</p>
+  <p><b>🎵 Musik</b> zeigt eure Alben mit Cover, ⏭ ⏮, Zufall, Wiederholen, ⭐ Lieblingslieder und „Weiterhören“.</p>
   <h2>Bücher</h2>
-  <p>Die Kachel <b>📚 Bücher</b> öffnet Kavita mit Büchern und Comics vom Server. Geblättert wird mit den Pfeiltasten.</p>
+  <p>Die Kachel <b>📚 Bücher</b> öffnet Kavita, den Bücher-Server im Heimnetz, mit euren Büchern und Comics. Geblättert wird mit den Pfeiltasten.</p>
 </section>
 
 <section class="kapitel">
@@ -325,32 +412,21 @@
   <p>Die Kachel <b>🌙 Gute Nacht</b> spielt Hörbücher aus einem Ordner im Heimnetz. Unterordner sind einzelne
   Hörbücher, die Dateien darin die Kapitel. Gute Nacht kostet keine Spielzeit und geht <b>immer</b>: abends, nachts und
   beim Mittagsschlaf.</p>
+  <figure class="halb"><img src="../bilder/buch/gute-nacht.png" alt=""><figcaption>Gute Nacht: das letzte Hörbuch mit Stelle, darunter die Zeit.</figcaption></figure>
   <ol>
-    <li>Kachel öffnen. Ganz oben steht „▶ Weiterhören“ mit der Stelle vom letzten Mal.</li>
-    <li>Der Fernseher fragt: <i>„Wie lange möchtest du hören?“</i> Mit <span class="taste">←</span>
-        <span class="taste">→</span> die Zeit wählen, <span class="taste">OK</span>.</li>
-    <li>Ein anderes Hörbuch: bei der Frage <span class="taste">STOP</span>, dann mit <span class="taste">↑</span>
-        <span class="taste">↓</span> aussuchen und <span class="taste">OK</span>; <span class="taste">←</span> geht einen Ordner zurück.</li>
+    <li><b>Weiter, wo du warst:</b> Cover, Titel und Stelle des letzten Hörbuchs stehen gleich da. <span class="taste">STOP</span> führt zu den anderen Hörbüchern.</li>
+    <li><b>Wie lange möchtest du hören?</b> 5, 10, 15, 20, 30 oder 45 Minuten oder eine Stunde. 30 Minuten sind vorgewählt. Es erscheinen nur Zeiten, die ihr erlaubt.</li>
+    <li><span class="taste">OK</span> startet. Bald wird das Bild zu einem sehr dunklen Nachthimmel mit Mond und Sternen.</li>
   </ol>
-  <p>Nach 30 Sekunden erscheint ein sehr dunkler Nachthimmel: Sterne, Mond und eine zarte Milchstraße über Hügeln mit
-  Tannen und einem Häuschen mit warmem Fenster, langsam ziehen Wolken vorbei, ab und zu eine Sternschnuppe oder ein Vogel.
-  Eine Taste holt den Player zurück. Ist die Zeit um (oder das Hörbuch vorher zu Ende), wird es leiser, hält an, merkt
-  sich die Stelle, und der Fernseher geht in den Standby.</p>
-  <p><b>Weckszenen (seit 6.6):</b> Für den Sonnenaufgang wählt man je Wecker eine Szene: Hügel, <b>Ostsee</b> (Wellen,
-  Strand, Möwen) oder <b>Wald</b> (Tannen, Vögel). Ostsee und Wald haben eigene, vom Fernseher erzeugte Geräusche, die bis
-  zum Klingeln sanft lauter werden. Einstellbar im Wecker am Fernseher (Feld „Szene“) und auf der Eltern-Seite.</p>
+  <p>Beim Hören springen <span class="taste">◀◀</span> <span class="taste">▶▶</span> 30 Sekunden. In der letzten Minute wird es leiser, der Fernseher merkt sich die Stelle und geht aus.
+  Ist ein Hörbuch zu Ende, geht es mit dem nächsten Titel weiter.</p>
+  <p><b>Für die Eltern:</b> Unter <b>Medien &amp; Internet → Gute Nacht</b> stehen der längste Sleep-Timer (auch bis zwei Stunden), eine eigene Grenze
+  vor freien Tagen (bis drei Stunden), „Zur Nachtruhe automatisch öffnen“ und der Hörbuch-Ordner.</p>
   <div class="kasten"><b class="k">Standby nur, wenn der Wecker sicher ist</b>
   <p>Ist für die nächsten Stunden ein Wecker gestellt, geht der Fernseher nur dann aus, wenn feststeht, dass der Wecker ihn
-  morgens per HDMI-CEC wieder einschalten kann. Das prüft der Knopf <b>„Jetzt testen“</b> unter <b>Regeln → Gute Nacht &amp;
+  morgens per HDMI-CEC wieder einschalten kann. Das prüft der Knopf <b>„Jetzt testen“</b> unter <b>Zeit &amp; Regeln →
   Wecker</b> (Fernseher aus, nach 15 Sekunden wieder an). Bis dahin bleibt er an und zeigt weiter den dunklen
   Nachthimmel. Ohne Wecker geht er immer aus.</p></div>
-  <table>
-    <tr><th style="width:42%">Was</th><th>Taste</th></tr>
-    <tr><td>Abspielen (fragt wieder nach der Zeit)</td><td><span class="taste">▶</span></td></tr>
-    <tr><td>Anhalten</td><td><span class="taste">⏸</span></td></tr>
-    <tr><td>30 Sekunden zurück, vor</td><td><span class="taste">◀◀</span> / <span class="taste">▶▶</span></td></tr>
-    <tr><td>Schließen</td><td><span class="taste">STOP</span></td></tr>
-  </table>
   <div class="kasten"><b class="k">Ganz leise</b>
   <p>Solange Gute Nacht läuft oder der Sternenhimmel zu sehen ist, macht der Fernseher keine Töne: kein Gong, kein
   Countdown. Nachrichten warten bis zum nächsten Morgen.</p></div>
@@ -358,49 +434,71 @@
 
 <section class="kapitel">
   <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 6</div><h1>Das Spielzimmer<span class="marke">@@k07@@</span></h1></div>
-  <p class="einleitung">Kleine, eigene Spiele für zwischendurch – mit der Fernbedienung oder zu zweit mit Controllern.</p>
-  <figure><img src="../bilder/spielzimmer.png" alt=""><figcaption>Snake, Drei gewinnt, Malen und Memory.</figcaption></figure>
+  <p class="einleitung">Kleine, eigene Spiele für zwischendurch – mit der Fernbedienung, dem Controller oder zu zweit.</p>
+  <figure class="mittel"><div class="ausschnitt"><img src="../bilder/spielzimmer.png" alt=""></div><figcaption>Zwei Spiele aus dem Spielzimmer: Vier in einer Reihe und Malen.</figcaption></figure>
+  <h2>Die Spiele-Bibliothek</h2>
+  <p>Im Bereich <b>🎮 Spiele</b> liegen eigene Spiele, Retro-Spiele und Programme beisammen, jedes mit Titelbild. Oben steht <b>Zuletzt gespielt</b>,
+  bei Retro-Spielen mit Spielstand auch „Weiter, wo du warst“. Darunter wählt das Kind eine Gruppe (leere fehlen):</p>
   <table>
-    <tr><th style="width:24%">Spiel</th><th>So geht's</th></tr>
-    <tr><td>🐍 Snake</td><td>Lenken mit den Pfeilen. Tempo gemütlich, normal oder flott. <span class="taste">P</span> oder Pause hält an.</td></tr>
-    <tr><td>🧠 Memory</td><td>Paare finden, allein oder zu zweit, in drei Größen – auch mit den eigenen gemalten Bildern.</td></tr>
-    <tr><td>⭐ Drei gewinnt</td><td>Das Kind ist ❌, der Fernseher 🔵. Drei Stufen bis „Schwer“.</td></tr>
-    <tr><td>🧱 Steine-Brecher</td><td>Seit 6.8.2: ← → Schläger, OK Ball abschießen; drei Level mit Bildern aus Steinen.</td></tr>
-    <tr><td>🏰 3D-Labyrinth</td><td>Seit 6.8.2: ↑ vor, ↓ zurück, ← → drehen, OK Karte; den Schatz finden und Sterne sammeln. Jedes Mal neu, drei Größen.</td></tr>
-    <tr><td>🦘 Franzi hüpft</td><td>Seit 6.8.4: Jump'n'Run in drei Welten. → läuft los, ← hält an, OK springt; Sterne sammeln, Schnecken von oben plattdrücken, ins Ziel.</td></tr>
-    <tr><td>🎤 Stimm-Spiele</td><td>Seit 6.8: <b>Möwenflug</b> (hoch singen = hoch fliegen, Fische sammeln) und <b>Pst – der Drache schläft</b> (leise am Drachen vorbeischleichen), seit 6.8.1 <b>Klatsch-Läufer</b> (Klatschen = springen) und <b>Ton-Kanone</b> (Ton singen, Ballon platzt). Mit USB-Mikro; ohne Mikro mit den Pfeilen.</td></tr>
-    <tr><td>🔴 Farben-Echo</td><td>Farben und Töne merken und nachspielen, mit den Pfeilen oder den Farbtasten.</td></tr>
-    <tr><td>🎨 Malen</td><td><span class="taste">OK</span> Stift an/aus, Ziffern 1–8 Farbe, 9 Pinsel, 0 Menü (Speichern, Füllen, Rückgängig, Galerie).</td></tr>
-    <tr><td>😄 Witz</td><td><span class="taste">OK</span> zeigt die nächste Zeile; Witze mit mehreren Zeilen (Gespräche) erscheinen Zeile für Zeile bis zur Pointe, dann kommt der nächste Witz. Eigene Witze schreiben die Eltern unter Apps → Spiele als mehrzeiligen Text (seit 6.8.8).</td></tr>
-    <tr><td>🤝 Zu zweit</td><td>Ballduell, Snake-Duell, Quiz-Duell und Sternen-Abwehr – gegeneinander oder gemeinsam, mit zwei Controllern.</td></tr>
-    <tr><td>🏅 Sticker</td><td>Das Album: Für Erfolge in Spielen, beim Malen, Lernen, Üben und für Bewegungspausen gibt es Sticker.</td></tr>
+    <thead><tr><th style="width:24%">Gruppe</th><th>Was sie zeigt</th></tr></thead>
+    <tr><td>Alle</td><td>Eigene Spiele, Retro und Programme</td></tr>
+    <tr><td>Lieblinge</td><td>Was unter „Gestalten“ einen ⭐ hat, dazu die Retro-Lieblinge</td></tr>
+    <tr><td>Zu zweit</td><td>Spiele für zwei</td></tr>
+    <tr><td>Kurz</td><td>Eine Runde dauert nur ein paar Minuten</td></tr>
+    <tr><td>Programme</td><td>Große Programme mit Tastatur oder Maus</td></tr>
   </table>
-  <div class="zwei">
-    <figure><img src="../bilder/buch/zu-zweit.png" alt=""><figcaption>Zu zweit</figcaption></figure>
-    <figure><img src="../bilder/buch/sticker.png" alt=""><figcaption>Das Sticker-Album</figcaption></figure>
-  </div>
-  <p>Ist Franzi als Haustier an, liegen Memory, Drei gewinnt, Farben-Echo, Snake, Stimm-Spiele und Franzi hüpft bei Franzi
-  (Kapitel 7). Im Labyrinth versteckt sie sich manchmal in einer Sackgasse – wer sie findet, bekommt einmal am Tag einen Stern.</p>
-  <p>Gemalte Bilder speichert das Malen-Spiel in der Galerie. Die Eltern sehen sie auf der Eltern-Seite unter „Mehr →
-  Bilder“, und sie erscheinen in der Diashow und auf Wunsch im Memory.</p>
+  <h2>Die eigenen Spiele</h2>
+  <table>
+    <thead><tr><th style="width:24%">Spiel</th><th>So geht's</th></tr></thead>
+    <tr><td>🧠 Memory</td><td>Paare finden, allein oder zu zweit, in drei Größen – auch mit den eigenen gemalten Bildern. „🔦 Im Dunkeln“: nur die gewählte Karte und ihre Nachbarn sind beleuchtet, eine aufgedeckte Karte sieht man nur im Lichtkegel.</td></tr>
+    <tr><td>🟡 Vier in einer Reihe</td><td>Brettspiel mit 7 Spalten: ← → Spalte, OK wirft den Stein. Gegen den Fernseher (Leicht, Mittel, Schwer) oder zu zweit.</td></tr>
+    <tr><td>🧩 Schiebe-Puzzle</td><td>Ein Bild in 3×3, 4×4 oder 5×5 Teilen wieder zusammenschieben. Zur Wahl stehen das Fotoalbum des Kindes,
+        seine Zeichnungen, die Familien-Memory-Fotos und drei eingebaute Bilder. Jedes gemischte Puzzle ist lösbar.</td></tr>
+    <tr><td>🌻 Franzis Garten</td><td>Ruhiges Gartenspiel in echter Zeit: Beete bepflanzen (Samen kosten Taler), gießen, ernten, Unkraut zupfen,
+        Schnecken zur Hecke tragen. Pflanzen wachsen nur, solange sie Wasser haben (einmal Gießen reicht 15 Minuten) – sie gehen nie kaputt,
+        sie warten nur. Von Salat (4 Minuten) bis Kürbis (80 Minuten). Mit den Talern gibt es mehr Beete und Deko. Der Garten bleibt im Fernseher gespeichert.</td></tr>
+    <tr><td>🍪 Keks-Wache</td><td>Ameisen, Käfer, Grashüpfer, Schnecken und am Ende ein Waschbär laufen zu Franzis Keksdose.
+        Helfer am Wegrand (Puster, Wasserspritze bremst, Sternwerfer weit und stark) erschrecken sie, bis sie davonlaufen – niemand wird verletzt.
+        Bonbons fürs Verscheuchen, Helfer bis Stufe 3 verbessern oder abbauen. Drei Karten (Wiese, Küche, Garten bei Nacht) mit je 10 Wellen,
+        die nächste Karte öffnet sich nach der vorigen. Pfeile + OK, gut mit Fernbedienung und Joypad.</td></tr>
+    <tr><td>🏰 3D-Labyrinth</td><td>↑ vor, ↓ zurück, ← → drehen, OK Karte; den Schatz finden und Sterne sammeln. Jedes Mal neu, drei Größen.</td></tr>
+    <tr><td>🦘 Franzi hüpft</td><td>Lauf- und Springspiel mit acht eingebauten Welten (Wiese, Wald, Höhle, Wolken, Himmel &amp; Erde, Eiswelt, Blumenwiese, Burg), am besten mit dem Controller (Fernbedienung und Tastatur gehen auch). Laufen, springen,
+        Doppelsprung mit Flügeln, Leitern, Wasser zum Schwimmen, Wind, Federn, Skateboard, Schalter und Schlüssel, Leben und
+        Highscore je Level. Eigene Level, Kachel-Sets und eine eigene Spielfigur bauen die Eltern unter „Spiele → Franzi hüpft“
+        (siehe Kapitel 18); Level lassen sich auch am Fernseher bauen.</td></tr>
+    <tr><td>🗺️ Labyrinth-Abenteuer</td><td>Das 3D-Labyrinth mit Geschichte: Schlüssel- und Rätsel-Türen, Schätze, jedes Mal neu.</td></tr>
+    <tr><td>🎱 Spiele mit Handys</td><td>Murmel-Labyrinth, RC-Wettrennen, Ball-Duell und Sternen-Abwehr gehören zu „Mit Handys spielen“ (Kapitel 12): Die Mitspieler lenken durch Neigen des Handys, das Kind am Fernseher mit den Pfeilen.</td></tr>
+    <tr><td>🎨 Malen</td><td><span class="taste">OK</span> Stift an/aus, Ziffern 1–8 Farbe, 9 Pinsel, 0 Menü (Speichern, Füllen, Rückgängig, Galerie). Mit Zeichentablett oder Maus malst du direkt; fester drücken malt dicker.</td></tr>
+  </table>
+  <h2>📊 Mein Konto</h2>
+  <p>Alles, was dem Kind gehört, in einer Kachel mit Reitern (<span class="taste">←</span> <span class="taste">→</span>;
+  <span class="taste">↓</span> oder <span class="taste">OK</span> geht hinein, <span class="taste">STOP</span> wieder heraus):
+  <b>⏳ Heute</b> (Restzeit je Zeit-Art, von euch geschenkte Zeit, „Um mehr Zeit bitten“), <b>✨ Verdienen</b> (wo es heute noch Diamanten gibt; <span class="taste">OK</span> führt dorthin), <b>📅 Woche</b> (Minuten, Diamanten und
+  Lernaufgaben je Tag, Serie und Schatztruhe), <b>💎 Diamanten</b> (Kontostand, Level mit Fortschritt, die letzten Bewegungen
+  mit Grund und das Sparziel: Das Kind sucht sich etwas aus und sieht, wie viel noch fehlt; ein Kauf wird nie doppelt gebucht, und das Konto geht nie ins Minus), <b>🏅 Sticker</b> (das Album: Für Erfolge in Spielen,
+  beim Malen, Lernen, Üben und für Bewegungspausen gibt es Sticker; acht je Zeile, die Pfeile blättern, unten steht, was noch
+  fehlt) und <b>🎟️ Gutschein</b>. Ziffern auf der Fernbedienung springen von überall direkt in den Gutschein.</p>
+  <figure class="halb"><img src="../bilder/buch/sticker.png" alt=""><figcaption>Mein Konto: das Sticker-Album</figcaption></figure>
+  <p>Ist Franzi als Haustier an, liegen Memory und Franzi hüpft bei Franzi (Kapitel 7); die Stimm-Spiele wohnen nur bei ihr. Im Labyrinth versteckt sie sich manchmal in einer Sackgasse – wer sie findet, freut sich mit ihr. Diamanten gibt es dafür ab Werk keine.</p>
+  <p>Gemalte Bilder speichert das Malen-Spiel in der Galerie. Die Eltern sehen sie auf der Eltern-Seite, und sie erscheinen in der Diashow und auf Wunsch im Memory.</p>
 </section>
 
 <section class="kapitel">
   <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 7</div><h1>Franzi, das Haustier<span class="marke">@@k23@@</span></h1></div>
-  <p class="einleitung">Franzi ist ein kleiner Fernseher mit Armen und Antennen – und wohnt in FernsehFranzi. Sie will gepflegt
-  werden, freut sich über geschaffte Aufgaben, wächst mit den Sternen und hat immer etwas zu erzählen. Ab Werk aus.</p>
+  <p class="einleitung">Franzi ist ein kleiner Fernseher mit Gesicht und Antennen – und wohnt in FernsehFranzi. Sie will gepflegt
+  werden, freut sich über geschaffte Aufgaben, wächst mit den Diamanten und hat immer etwas zu erzählen. Ab Werk aus.</p>
   <h2>Einschalten</h2>
-  <p>Eltern-Seite → <b>⭐ Franzi</b> → <b>Franzi als Haustier</b> → „Franzi ist da“. Dann erscheint die Kachel <b>🐾 Franzi</b> in
-  „Mein Zimmer“, und die kleinen Spiele (Memory, Drei gewinnt, Farben-Echo, Snake, Stimm-Spiele, Franzi hüpft) ziehen zu
-  Franzi um. Wie viel Zeit bei Franzi zählt, stellt man unter <b>🧩 Apps</b> bei der Kachel ein.</p>
+  <p>Auf der Eltern-Seite unter <b>Franzi &amp; Belohnungen → Franzi als Haustier</b>. Dann erscheint die Kachel <b>🐾 Franzi</b>. Die Stimm-Spiele wohnen bei ihr.
+  Im Zimmer erzählt Franzi auf Wunsch Witze („😂 Erzähl mir einen Witz“, OK = nächste Zeile)
+  – auch die eigenen Witze der Eltern. Wie viel Zeit bei Franzi zählt, stellt man unter <b>🧩 Apps</b> bei der Kachel ein.</p>
   <h2>Franzis Zimmer</h2>
   <figure><img src="../bilder/buch/franzi-zimmer.png" alt=""><figcaption>Franzis Kinderzimmer mit Bett, Teddy, Regal, Gitarre und Mikrofon – Franzi trägt die Krone.</figcaption></figure>
   <p>Oben liegen die Reiter <b>🏠 Zimmer</b>, <b>🎮 Spielen</b>, <b>🛍️ Shop</b>, <b>👗 Schrank &amp; Zimmer</b> und <b>📔 Tagebuch</b>
   (<span class="taste">←</span> <span class="taste">→</span>), darunter wählt man mit <span class="taste">↑</span> <span class="taste">↓</span>
-  und <span class="taste">OK</span>. Rechts stehen Franzis vier Werte: <b>Satt</b>, <b>Sauber</b>, <b>Energie</b> und <b>Glück</b>.</p>
+  und <span class="taste">OK</span>. Rechts stehen Franzis fünf Werte: <b>Satt</b>, <b>Sauber</b>, <b>Energie</b>, <b>Glück</b> und <b>Ruhe</b>.</p>
   <ul>
-    <li><b>Pflegen:</b> Füttern, Waschen, Streicheln, Schlafen legen, Ball spielen. Ohne Pflege sind die Werte nach etwa
-        einem Tag leer, nachts sinken sie langsamer. Fernsehzeit und Spiele machen Franzi zusätzlich hungrig und müde.
+    <li><b>Pflegen:</b> Füttern, Waschen, Streicheln, Schlafen legen, Ball spielen. Ohne Pflege sind Satt, Sauber, Energie und Glück nach etwa
+        einem Tag leer, nachts sinken sie langsamer. Ruhe kommt von selbst zurück. Fernsehzeit und Spiele machen Franzi zusätzlich hungrig und müde.
         Sie stirbt nie und nichts geht verloren – sie ist dann nur müde oder hungrig.</li>
     <li><b>Passende Gegenstände helfen:</b> Steht ein Obstkorb im Zimmer, macht Füttern satter; Teddy, Hase oder Kissen
         machen Streicheln schöner, Bett und Nachttisch das Schlafen, die Badeente das Waschen.</li>
@@ -408,7 +506,7 @@
         „Jetzt reicht's mal“ – ohne Strafe, nach ein paar Minuten ist sie wieder gut gelaunt.</li>
     <li><b>👆 Etwas anfassen:</b> Mit <span class="taste">←</span> <span class="taste">→</span> von Gegenstand zu Gegenstand
         (er leuchtet), <span class="taste">OK</span> löst ihn aus: Mikrofon → Stimm-Spiele, Gitarre und Keyboard →
-        Musik-Akademie, Trommel → Farben-Echo, Puzzle → Memory, Bilderrahmen → Fotoalbum, Musikbox → Party; Bett, Obstkorb,
+        Bass-Abenteuer bzw. Musikstudio, Puzzle → Memory, Bilderrahmen → Fotoalbum, Musikbox → Party; Bett, Obstkorb,
         Ball … pflegen Franzi; das Aquarium lässt die Fische flitzen, die Spielzeugkiste geht auf.</li>
     <li><b>🎶 Musik &amp; tanzen:</b> Mit der Musikbox spielt Musik aus dem Musik-Archiv. Franzi tanzt im Takt, hat sie eine
         Gitarre, spielt sie mit; die Discokugel wirft Lichtpunkte in den Raum.</li>
@@ -416,21 +514,27 @@
   <h2>Räume, Gegenstände, Einrichten</h2>
   <p>Franzi wohnt zuerst im Kinderzimmer. Weitere Räume bringen die Level (siehe unten): Sonnenzimmer, Proberaum, Garten,
   Küche, Spielzimmer und Badezimmer. Gegenstände (Bett, Teddy, Regal, Aquarium, Gitarre, Rutsche …) kauft das Kind im
-  <b>Sterne-Shop</b> – die Pfeile auf einem Gegenstand zeigen vorher eine <b>Vorschau</b> im Zimmer mit Beschreibung. Unter
+  <b>Diamanten-Shop</b> – die Pfeile auf einem Gegenstand zeigen vorher eine <b>Vorschau</b> im Zimmer mit Beschreibung. Unter
   <b>Schrank &amp; Zimmer → Einrichten</b> schiebt man einen Gegenstand mit den Pfeilen frei an seinen Platz (der Teddy darf aufs
   Bett) und wählt „Hier hinstellen“ oder „Wegräumen“. Manche Gegenstände passen nur in ihren Raum (Gartenzwerg in den Garten).</p>
-  <h2>Sterne, Level und die goldene Franzi</h2>
-  <p>Sterne gibt es nur in <b>Mein Tag</b> (Listen, Aufgaben, Ranzen, Lesepass) – und einmal am Tag, wenn man Franzi im
-  Labyrinth in einer Sackgasse findet. Ausgegeben werden sie im Sterne-Shop. Alle verdienten Sterne zusammen bestimmen das
-  Level. <b>Level bringen nur Räume und die goldene Franzi</b>: Level 2 Sonnenzimmer, 3 Proberaum, 4 Garten, 5 Küche,
-  6 Spielzimmer, 7 Badezimmer – jeder Raum braucht außerdem genug <b>Sternentage</b> (Tage mit mindestens einem Stern,
+  <h2>Diamanten, Level und die goldene Franzi</h2>
+  <p>Diamanten gibt es fürs Schaffen: in <b>Mein Tag</b> (Listen, Aufgaben, Ranzen, Lesepass), beim Lernen und Bass-Üben, für Franzis
+  Tagesaufgaben, die Bewegungspause und einmal am Tag fürs gründliche Zähneputzen mit Franzi. Mehr Fernsehzeit bringen sie nicht. Ausgegeben werden sie im Diamanten-Shop und in der Videothek (Kapitel 4). Alle verdienten Diamanten zusammen bestimmen das
+  Level. <b>Level bringen neue Räume und verändern Franzi</b>, kaufen kann man das nicht: Level 2 Sonnenzimmer, 3 Proberaum, 4 Garten, 5 Küche,
+  6 Spielzimmer, 7 Badezimmer – jeder Raum braucht außerdem genug <b>Diamanten-Tage</b> (Tage mit mindestens einem Diamanten,
   vom Sonnenzimmer mit 4 bis zum Bad mit 30), damit es nicht an einem Tag geht. Mit Level 10 wird Franzi
-  <b>golden</b> (echtes Metall-Gold mit Glanz) und wächst, mit Level 20 wächst sie weiter. Kleidung (Mütze, Krone, Brillen,
+  <b>golden</b>, mit Level 25 wächst sie und bekommt Arme und Beine. Kleidung (Mütze, Krone, Brillen,
   Schleifen, Farben) gibt es im Shop.</p>
+  <h2>Zahnputz-Helden</h2>
+  <p>Unter <b>🦷 Zähne putzen</b> putzt das Kind Franzis Zähne in drei Runden, so wie es Zahnärzte empfehlen: <b>K</b>auflächen, <b>A</b>ußenflächen,
+  <b>I</b>nnenflächen (KAI). Die Bürste folgt dem Touchpad oder der Maus, mit Joystick und Pfeilen geht es auch. <span class="taste">OK</span> putzt kleine
+  Kreise, das wirkt doppelt. Zahnteufelchen machen wieder Schmutz, wenn man sie nicht wegputzt. Am Ende kommt eine Quizfrage rund um die Zähne.
+  Wer gründlich putzt, bekommt nach und nach neue Bürsten und einmal am Tag einen Diamanten.</p>
+  <figure><img src="../bilder/buch/zaehneputzen.png" alt=""><figcaption>Zahnputz-Helden: die Kauflächen sind dran.</figcaption></figure>
   <h2>Franzi zeigt, wie es ihr geht</h2>
   <ul>
     <li><b>Gesicht:</b> Franzi hat viele Gefühle – fröhlich, jubelnd, staunend, müde, verliebt (Herzaugen), frech,
-        schwindelig, grummelig, genervt, schlafend. Nach einem Stern hat sie auf der Startseite 45 Minuten lang Herzaugen,
+        schwindelig, grummelig, genervt, schlafend. Nach einem Diamanten hat sie auf der Startseite 45 Minuten lang Herzaugen,
         sonst zeigt sie, was sie braucht, dann das Wetter.</li>
     <li><b>Antennen:</b> Sie blinken im Wechsel links–rechts; grün = alles gut oder „richtig!“, rot = Franzi braucht etwas
         oder „das war falsch“ (auch in den Spielen).</li>
@@ -440,39 +544,51 @@
         sie sich passend an, in Mein Tag freut sie sich über geschaffte Listen.</li>
     <li><b>Postkarten:</b> War das Kind länger nicht da (einstellbar, ab Werk 4 Tage), geht Franzi auf Abenteuerreise und
         schickt eine Postkarte. Beim nächsten Besuch kommt sie fröhlich zurück; alle Karten liegen im Tagebuch.</li>
+    <li><b>Franzi geht zur Schule:</b> Ab Level 25 (wenn sie Arme und Beine bekommt) ist sie an Schultagen (nicht in den Ferien) von 8 bis 12 Uhr in der
+        Schule. Danach erzählt sie, was sie gelernt hat, und macht mit dem Kind drei kleine Hausaufgaben (abschaltbar).</li>
+    <li><b>Franzi erschrickt:</b> Ist ihre App offen und ein Mikrofon angeschlossen, erschrickt sie bei lautem Krach (Schreien,
+        Knallen) eine Weile und beruhigt sich dann wieder. Gemessen wird nur die Lautstärke, nichts wird aufgenommen; die Schwelle
+        richtet sich nach der Mikro-Einmessung. Auf der Eltern-Seite abschaltbar.</li>
+    <li><b>Nachtruhe (Lärm-Wache):</b> Ist ein USB-Mikrofon angeschlossen und die Lärm-Wache an, hört der Fernseher nachts mit,
+        während Franzi schläft – auch wenn der Bildschirm schwarz ist. Aufgenommen wird nichts: Er misst nur fünfmal je Sekunde die
+        Lautstärke. Erst mindestens fünf laute Minuten innerhalb einer Viertelstunde zählen als Störung (ein Husten, eine Tür oder
+        ein Krankenwagen nie). Dann hat Franzi schlecht geschlafen; nach zwei Störungen in einer Nacht bekommt sie einen harmlosen
+        Schnupfen. Die Eltern sehen jede Nacht als Zeitleiste von 21 bis 7 Uhr.</li>
   </ul>
   <h2>Für die Eltern</h2>
   <table>
-    <tr><th style="width:30%">Wo</th><th>Was</th></tr>
-    <tr><td>⭐ Franzi → Franzi als Haustier</td><td>An/aus, Abenteuer-Pause, Geburtstag des Kindes (Franzi gratuliert)</td></tr>
-    <tr><td>⭐ Franzi → Was Franzi sagt</td><td>Witze (die Witze-Kachel fällt dann weg), Ordnungs-Tipps, Schule &amp; Kleidung einzeln einschalten; eigene Sätze mit Anlass (morgens, abends, vor Schultagen, Wochenende, wenn geschafft, als Witz)</td></tr>
-    <tr><td>⭐ Franzi → Sterne-Shop</td><td>Eigene Angebote (z. B. 30 Minuten extra für 10 Sterne), Preise je Gegenstand; 🎁 schenkt etwas direkt</td></tr>
-    <tr><td>⭐ Franzi → Sterne &amp; Level</td><td>Wofür es Sterne gibt, was die Level bringen, Sterne gegen Spielzeit (ab Werk aus)</td></tr>
-    <tr><td>🎨 Aussehen → Bild-Plätze</td><td>Räume, Postkarten, Briefmarken und Franzis Augen und Münder durch eigene Bilder ersetzen (Schablonen zum Herunterladen)</td></tr>
+    <thead><tr><th style="width:30%">Wo</th><th>Was</th></tr></thead>
+    <tr><td>Franzi als Haustier</td><td>An/aus, Abenteuer-Pause, Geburtstag des Kindes (Franzi gratuliert)</td></tr>
+    <tr><td>Lärm-Wache</td><td>Lärm-Wache an/aus, Empfindlichkeit (niedrig, mittel, hoch), Nacht-Statistik</td></tr>
+    <tr><td>Was Franzi sagt</td><td>Witze in der Sprechblase auf der Startseite, Ordnungs-Tipps, Schule &amp; Kleidung einzeln einschalten; eigene Sätze mit Anlass (morgens, abends, vor Schultagen, Wochenende, wenn geschafft, als Witz)</td></tr>
+    <tr><td>Diamanten-Shop</td><td>Eigene Angebote (z. B. „Kinoabend“ für 40 Diamanten), Preise je Gegenstand; 🎁 schenkt etwas direkt</td></tr>
+    <tr><td>Diamanten &amp; Level</td><td>Wofür es wie viele Diamanten gibt (je Punkt 0 bis 20, 0 schaltet ihn ab), Tagesaufgaben, Schatztruhe, was die Level bringen</td></tr>
+    <tr><td>Eigene Grafiken</td><td>Räume, Postkarten, Briefmarken und Franzis Augen und Münder durch eigene Bilder ersetzen, mit Schablonen zum Herunterladen (Aussehen &amp; Bilder, nur im erweiterten Modus, Kapitel 18)</td></tr>
   </table>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 8</div><h1>Musik-Akademie und Lernen<span class="marke">@@k08@@</span></h1></div>
-  <p class="einleitung">Ein Instrument üben, Töne treffen, Einmaleins und Uhr lesen – und dabei Spielzeit verdienen.</p>
-  <figure class="halb"><img src="../bilder/buch/musik-akademie.png" alt=""><figcaption>Die Musik-Akademie: erst das Instrument wählen.</figcaption></figure>
-  <h2>Die Musik-Akademie</h2>
-  <table>
-    <tr><th style="width:24%">Bereich</th><th>Was es gibt</th></tr>
-    <tr><td>🎸 Bass</td><td>Stimmen mit Referenztönen, Stimmgerät mit großem Zeiger (mit USB-Mikrofon, grün = genau), Metronom, Tempo-Trainer, Rhythmus-Spiel,
-        Griffbrett-Trainer (auch mit dem echten Bass – das Mikrofon erkennt den Ton), Nachspielen, Gehörbildung, Tabs lesen.</td></tr>
-    <tr><td>🪕 Gitarre</td><td>Stimmgerät, Akkord-Bilder (<span class="taste">←</span> <span class="taste">→</span> blättern, <span class="taste">OK</span> anschlagen), Akkordwechsel-Trainer.</td></tr>
-    <tr><td>🎹 Keyboard</td><td>Frei spielen, Akkorde zeigen, Töne nachspielen.</td></tr>
-    <tr><td>🎤 Singen</td><td>Der Fernseher spielt einen Ton, das Kind singt ihn nach. Die eigene Stimme läuft als Linie über den
-        Bildschirm, das grüne Band ist der Zielton. Wer den Ton knapp eine Sekunde hält, füllt den Ring und bekommt einen Stern;
-        bei „Tonleiter singen“ gibt es acht Sterne zu sammeln.</td></tr>
-    <tr><td>🎙️ Aufnehmen</td><td><span class="taste">OK</span> startet und stoppt, <span class="taste">▶</span> spielt vor. Bleibt nur am Fernseher.</td></tr>
-    <tr><td>🔎 Song-Suche</td><td>Song oder Band eintippen: Akkorde und Tabs für alle Instrumente.</td></tr>
-    <tr><td>📺 Meine Songs</td><td>Songs der Eltern mit Erklärvideo, Tabs und Backing Track; dazu Plex-Playlisten für Unterricht und Backing Tracks.</td></tr>
-    <tr><td>📒 Tagebuch</td><td>Wie viel geübt wurde, mit Serie: Wer schafft eine ganze Woche?</td></tr>
-  </table>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 8</div><h1>Mein Musikstudio und Lernen<span class="marke">@@k08@@</span></h1></div>
+  <p class="einleitung">Bass spielen, singen, eigene Lieder dichten und Takte bauen – alles an einem Ort, und dazu Grundschul-Stoff
+  wiederholen und dabei Diamanten sammeln. Das <b>Bass-Abenteuer</b> hat ein eigenes Kapitel (Kapitel 9).</p>
+  <figure class="halb"><img src="../bilder/buch/musikstudio.png" alt=""><figcaption>Mein Musikstudio: vier Räume und „Meine Musik“.</figcaption></figure>
+  <h2>Mein Musikstudio</h2>
+  <p>Die Kachel <b>🎵 Mein Musikstudio</b> führt in vier Räume. <span class="taste">STOP</span> geht jeweils einen Schritt zurück.</p>
+<table>
+  <thead><tr><th style="width:20%">Raum</th><th>Was es gibt</th></tr></thead>
+  <tr><td><b>Üben</b></td><td>Tagesplan mit 10 Minuten, Bass-Abenteuer, Bass-Bühne, Stimmgerät, Metronom, Tempo-Trainer, Songbuch und Fortschritt mit Wochenziel.</td></tr>
+  <tr><td><b>Aufnehmen</b></td><td>Stimme und Instrument auf mehreren Spuren (vier eigene und eine Begleitung, bis 3 Minuten), kurze Geräusche, dazu „Mikro einstellen“.</td></tr>
+  <tr><td><b>Musik bauen</b></td><td>Takt bauen (ein kurzes Stück aus Klötzchen), Lied bauen (Takte hintereinander), eigener Text zu einem Band-Song und zwölf Klang-Tasten. Das Musikprogramm LMMS erscheint, wenn es installiert ist.</td></tr>
+  <tr><td><b>Singen</b></td><td>Karaoke, Band-Songs, eigene Lieder und die eigenen Auftritte zum Anhören.</td></tr>
+</table>
+<ul>
+  <li><b>Meine Musik</b> sammelt alle Lieder zum Anhören und Weitermachen. Gelöschte Spuren liegen 30 Tage im Papierkorb. Für alles andere fragt das Kind euch.</li>
+  <li><b>Fürs Handy:</b> Auf der Eltern-Seite unter „Meine Musik“ ladet ihr Aufnahmen herunter.</li>
+</ul>
+<div class="kasten achtung">Mehrspur-Aufnahmen sind <b>nicht</b> in der Sicherung der Eltern-Seite. Was euch wichtig ist, bitte einzeln herunterladen.</div>
+
   <h2>🎤 Karaoke</h2>
-  <p>Die Kachel <b>Karaoke</b> (Bereich Musik) zeigt die Lieder der Klassenkiste. Ist das Kind in der Klassenkiste-Kachel
+  <p><b>Singen</b> (Karaoke im Musikstudio) zeigt die Band-Songs mit Text und die Lieder der Klassenkiste (die Schul-Plattform aus Kapitel 13). Ist das Kind in der Klassenkiste-Kachel
   angemeldet, holt der Fernseher die Lieder selbst – Text und Musik. Mit <span class="taste">↑</span>
   <span class="taste">↓</span> ein Lied wählen, <span class="taste">OK</span> singt. Der Text läuft groß im Takt des Liedes
   mit; <span class="taste">OK</span> hält an, <span class="taste">◀◀</span> <span class="taste">▶▶</span> springen 10 Sekunden,
@@ -482,29 +598,130 @@
     <figure><img src="../bilder/buch/karaoke-liste.png" alt=""><figcaption>Die Lieder der Klassenkiste</figcaption></figure>
     <figure><img src="../bilder/buch/karaoke.png" alt=""><figcaption>Der Text läuft im Takt mit</figcaption></figure>
   </div>
-  <h2>Lernspiele</h2>
-  <p>Einmaleins (Reihe wählbar), Uhr lesen mit einer analogen Uhr und Englisch mit Bildern, Farben und Zahlen. Die
-  Antwort wählt man mit den Pfeilen und bestätigt mit <span class="taste">OK</span>.</p>
-  <figure class="halb"><img src="../bilder/buch/lernspiele.png" alt=""><figcaption>Lernspiele</figcaption></figure>
-  <h2>Lernen bringt Spielzeit</h2>
-  <p>Wenn die Eltern es eingeschaltet haben, verdient Lernen Spielzeit, zum Beispiel je 20 Minuten Lernen zehn Minuten
-  mehr. Es zählen nur aktive Minuten. Ab und zu fragt der Fernseher: <i>„Bist du noch beim Lernen? Drück nacheinander
-  ← ↑ →“</i>. Wer die Folge innerhalb von 90 Sekunden drückt, bekommt die Zeit gutgeschrieben.</p>
+  <h2>Aufnehmen und mischen</h2>
+  <ol>
+    <li>Musikstudio → <b>Aufnehmen</b> → Stimme oder Instrument. Dafür muss das USB-Mikrofon stecken.</li>
+    <li>Beim ersten Mal das <b>Mikro einstellen</b>: Der Fernseher spielt sechs Pieptöne und merkt sich, wie lange der Ton braucht. Danach passen die Spuren zusammen.</li>
+    <li>Spur für Spur aufnehmen. Was schon da ist, läuft dabei mit.</li>
+    <li>Am Ende alles zu einem Lied mischen. Es liegt danach unter <b>Meine Musik</b> und steht im Raum Singen bereit.</li>
+  </ol>
+  <h2>Takte bauen</h2>
+  <p>Ein Raster mit Spuren und 16 Schritten: Pfeile wählen, <span class="taste">OK</span> setzt einen Klotz, links wählt man den Klang.
+  „Lied bauen“ hängt Takte hintereinander. Klänge gibt es eingebaut, als eigene Aufnahme und aus den Ordnern der Eltern.</p>
+  <h2>Eigene Lieder schreiben</h2>
+  <p>Unter <b>Musik bauen → Eigener Text</b> bekommt eine Melodie einen eigenen Text. <span class="taste">OK</span> auf einer Zeile öffnet die
+  Bildschirmtastatur; „Fertig“ springt in die nächste Zeile, ganz unten wird gespeichert. Mit einer echten Tastatur tippt man einfach los.</p>
+  <h2>Der Lernort</h2>
+  <p>Die Kachel <b>🎓 Lernort</b> öffnet eigene Aufgaben für Klasse 1 bis 4. Beim ersten Mal fragt sie nach der Klasse, wenn ihr sie nicht eingestellt habt.</p>
+  <figure><img src="../bilder/buch/lernen.png" alt=""><figcaption>Der Lernort: Tagesrunde, Woche und Fächer.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:24%">Teil</th><th>Was es ist</th></tr></thead>
+    <tr><td>Deine Tagesrunde</td><td>Etwa zehn Minuten gemischte Aufgaben, passend zum Lernstand. Der schnellste Weg: <span class="taste">OK</span> und los.</td></tr>
+    <tr><td>Meine Woche</td><td>Zeigt die Lerntage. Ist das Wochenziel geschafft, öffnet sich die Schatztruhe.</td></tr>
+    <tr><td>Fächer</td><td>Mathe, Deutsch, Sachkunde, Englisch und Wissen. Jedes Fach hat einen Lernpfad mit Stationen, „Hier weiter“ zeigt die nächste.</td></tr>
+    <tr><td>Wiederholen</td><td>Falsch gelöste Aufgaben kommen nach 1, 3, 7 und 16 Tagen von selbst wieder.</td></tr>
+    <tr><td>Was kann ich?</td><td>Der Stand je Fach.</td></tr>
+    <tr><td>Abzeichen</td><td>Eins für jede gekonnte Station. Die Urkunde dazu druckt ihr auf der Eltern-Seite.</td></tr>
+    <tr><td>Mehr zum Lernen</td><td>Alles andere aus dem Bereich Lernen, zum Beispiel Bücher und Lernseiten.</td></tr>
+  </table>
+  <figure class="mittel"><img src="../bilder/buch/lernpfad.png" alt=""><figcaption>Ein Lernpfad mit seinen Stationen.</figcaption></figure>
+  <p>Die Antwort wählt man mit den Pfeilen und <span class="taste">OK</span>. Es gibt zehn Arten von Aufgaben, zum Beispiel Auswählen, Ordnen,
+  Paare finden, Uhr stellen und Tippen. In Englisch kommt das Nachsprechen mit dem Mikrofon dazu.</p>
+  <p><b>Wann ist etwas gekonnt?</b> Eine Station <i>sitzt</i>, wenn an einem Tag mindestens vier Aufgaben gelöst und 80 % davon richtig sind.
+  Gelingt das an drei verschiedenen Tagen, gilt sie als <i>gekonnt</i>.</p>
+  <p><b>Diamanten</b> gibt es für die erste Tagesrunde des Tages und für jede Station, die neu sitzt oder gekonnt ist, ab Werk höchstens drei am Tag.
+  Leichte Runden zu wiederholen bringt keine.</p>
+  <p><b>Für die Eltern:</b> Unter <b>Lernen → Lernort</b> stehen Lernbericht, Klasse und Fächer, Dauer der Tagesrunde, Lerntage, Belohnung,
+  Aufgaben-Pakete, eigene Aufgaben (zum Beispiel die Lernwörter der Woche), Urkunden und die Englisch-Wörter aus der Schule.
+  Ab der Stufe „Jugend“ gibt es eigene Pakete: Allgemeinwissen und Tippen.</p>
+  <h2>Lernzeit bringt Diamanten</h2>
+  <p>Welche Apps als <b>Lernzeit</b> zählen, legen die Eltern je App fest: auf der Eltern-Seite bei der App mit „🎓 Lernzeit“.
+  Haben sie es eingeschaltet, bringt Lernzeit Diamanten, vorgeschlagen ist ein Diamant je 20 Minuten und höchstens drei am Tag.
+  Mehr Fernsehzeit gibt es dafür nicht. Es zählen nur aktive Minuten. Ab und zu fragt der Fernseher: <i>„Bist du noch beim Lernen?
+  Drück nacheinander ← ↑ →“</i>. Wer die Folge innerhalb von 90 Sekunden drückt, bekommt die Lernzeit gutgeschrieben.</p>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 9</div><h1>Retro-Spiele<span class="marke">@@k09@@</span></h1></div>
-  <p class="einleitung">Spiele wie früher: C64, Amiga, Super Nintendo, Game Boy, Nintendo 64 und mehr.</p>
-  <p>Die Kachel <b>🕹️ Games</b> öffnet die Spieleliste von RetroPie. Erst die Konsole aussuchen, dann das Spiel, und mit
-  <span class="taste">A</span> starten. Die zuletzt gespielten Spiele stehen auch direkt im Bereich „Retro“ der
-  Startseite. Während eines Spiels ist die Startseite ganz geschlossen, damit der Pi genug Speicher hat; danach dauert
-  es ein paar Sekunden, bis sie wieder da ist.</p>
-  <h2>Die Tricks mit der Xbox-Taste</h2>
-  <p>Xbox-Taste festhalten und dazu drücken:</p>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 9</div><h1>Das Bass-Abenteuer<span class="marke">@@k24@@</span></h1></div>
+  <p class="einleitung">Mit Franzi Schritt für Schritt E-Bass spielen lernen – mit dem echten Bass am USB-Mikro, mit Missionen,
+  Spielen und den Lieblings-Songs, die Mama oder Papa eintragen.</p>
+  <figure class="halb"><img src="../bilder/buch/bass-abenteuer.png" alt=""><figcaption>Das Hauptmenü: Karten mit Fortschritt.</figcaption></figure>
+  <p>Das <b>Bass-Abenteuer</b> liegt im Musikstudio im Raum Üben und ist ab Werk an. Es zählt als Lernzeit und fürs
+  Übungs-Tagebuch (unter „Meine Erfolge“). Der Bass hängt über ein USB-Audio-Interface oder ein Mikro vor dem Verstärker am
+  Fernseher; FernsehFranzi erkennt, welche Saite und welcher Ton klingt. Ohne Mikro lässt sich vieles mit <span class="taste">OK</span>
+  bedienen, und Songs kann man sich vorspielen lassen.</p>
+  <h2>Das Hauptmenü</h2>
   <table>
-    <tr><th style="width:42%">Was</th><th>Tasten</th></tr>
-    <tr><td>💾 Schnell speichern</td><td><span class="taste">Xbox</span> + <span class="taste">RB</span></td></tr>
-    <tr><td>📂 Gespeichertes laden</td><td><span class="taste">Xbox</span> + <span class="taste">LB</span></td></tr>
+    <thead><tr><th style="width:26%">Karte</th><th>Was dahinter steckt</th></tr></thead>
+    <tr><td>▶️ Weiterlernen</td><td>Springt zur nächsten offenen Mission (oder zu einer, die wiederholt werden sollte).</td></tr>
+    <tr><td>🗺️ Meine Missionen</td><td>Die Missionskarte mit den Welten: 🎸 Instrumenten-Start, 🧰 Saiten-Werkstatt, 🥁 Rhythmus-Studio,
+        🌴 Griffbrett-Dschungel, 🏟️ Basslinien-Arena. Die 🎤 Rockband-Bühne ist mit einem Schloss zu sehen und nicht spielbar. Jede Mission: Franzi erklärt,
+        spielt vor, das Kind übt, am Ende gibt es Sterne und die nächste Mission.</td></tr>
+    <tr><td>🎼 Meine Songs</td><td>Songs, die die Eltern eingetragen haben, und danach vier eingebaute Kinderlieder 🎶 (Alle meine Entchen, Hänschen klein, Morgen kommt der Weihnachtsmann, Bruder Jakob – gemeinfreie Volkslieder, C-Dur auf A-, D- und G-Saite): <b>🎧 Anhören</b> (Franzi spielt vor, geht ohne Mikro),
+        <b>🎸 Mitspielen</b> (mit Klick und Noten-Bahn, Franzi hört zu) und <b>🐢 Langsam anhören</b>.</td></tr>
+    <tr><td>🤘 Bass-Bühne</td><td>Zur echten Aufnahme mit Band spielen. Viele Band-Songs haben drei Linien:
+        <b>🌱 Grundton</b> (ein Ton je Takt), <b>🎸 Groove</b> (vier Viertel) und <b>🔥 Profi-Linie</b> (Achtel mit Quinte, Oktave und
+        Durchgangstönen). Die nächste Linie geht ab ⭐⭐ in der vorigen auf, der nächste Song ab ⭐⭐ im Grundton des vorigen.
+        Dazu wählt das Kind, wie streng gezählt wird: 🟢 nur der Takt, 🟡 die richtige leere Saite, 🔴 der Ton mit Griff.
+        Fassungen in anderem Stil („zum Spaß“) gehen auf, sobald der Song sitzt, und laufen ohne Sterne.
+        Die Bühne ist eine Setlist: je Song eine Zeile, ↑↓ wählt den Song, ←→ die Stufe oder Fassung, unten steht, was ein
+        Schloss aufschließt.</td></tr>
+    <tr><td>🎮 Bass-Spiele</td><td>Spiele, die man mit dem Bass steuert (siehe unten).</td></tr>
+    <tr><td>🎸 Freies Spielen</td><td>Einfach spielen: Die Saite leuchtet, ein Stimmgerät zeigt den Ton.</td></tr>
+    <tr><td>🎚️ Bass stimmen</td><td>Saite für Saite: Zeiger, „etwas spannen“ oder „etwas lockern“, bis es grün wird.</td></tr>
+    <tr><td>🏅 Meine Erfolge · 🎤 Mikro einstellen</td><td>Gesammelte Erfolge nach Bereichen · einmal Stille und die E-Saite messen, damit
+        die Erkennung zum Bass und zum Raum passt.</td></tr>
+  </table>
+  <h2>Üben mit der Noten-Bahn</h2>
+  <p>Bei Rhythmus- und Song-Übungen laufen die kommenden Töne von rechts auf eine Trefferlinie zu – wie bei einem Musikspiel.
+  Auf jeder Note steht der Ton und, wenn er gegriffen wird, der Bund (z. B. „A·7“). Darunter zeigt ein Griffbrett mit Fingerpunkt,
+  wo der Finger hinkommt. Erst klickt es vier Mal vorweg, dann geht es los. Das Spielen startet „freihändig“: Ein Zupfen
+  genügt, der Bass bleibt in der Hand. Am Ende sagt Franzi, wie viele Töne im Takt waren.</p>
+  <figure class="halb"><img src="../bilder/buch/bass-anhoeren.png" alt=""><figcaption>Ein eigener Song: Noten-Bahn oben, Griffbrett mit Fingerpunkt unten.</figcaption></figure>
+  <h2>Die Bass-Spiele</h2>
+  <table>
+    <thead><tr><th style="width:26%">Spiel</th><th>So geht's</th></tr></thead>
+    <tr><td>🏃 Saiten-Flitzer · 🎯 Ton-Flitzer</td><td>Die Figur mit der Saite bzw. dem Ton in die richtige Bahn lenken.</td></tr>
+    <tr><td>🎧 Saiten-Echo</td><td>Franzi spielt Saiten vor, das Kind spielt sie nach.</td></tr>
+    <tr><td>🎈 Ballon-Platzer</td><td>Jeder Ballon gehört zu einer Saite – die Saite spielen, der Ballon platzt.</td></tr>
+    <tr><td>🦆 Enten-Ampel</td><td>Die Saite der Ampel spielen, dann wird sie grün und die Enten gehen über die Straße.</td></tr>
+    <tr><td>🧙 Bass-Zauberin</td><td>Jeder Schleimi mag nur einen Zauber: die Saite in seiner Farbe spielen.</td></tr>
+    <tr><td>🐸 Hüpf-Frosch</td><td>Irgendeine Saite zupfen – der Frosch springt; zweimal schnell = doppelt hoch.</td></tr>
+    <tr><td>🐣 Hühner-Hof</td><td>Piepst ein Küken, die Saite unter seinem Nest spielen – aber Mama-Huhn nicht wecken.</td></tr>
+    <tr><td>🧱 Bass-Steine</td><td>E schiebt nach links, A nach rechts, D dreht, G lässt fallen – volle Reihen bauen.</td></tr>
+  </table>
+  <p>Die Bestwerte stehen am Fernseher. Alle Grafiken der Bass-Spiele lassen sich durch eigene Zeichnungen ersetzen
+  (Eltern-Seite → Aussehen &amp; Bilder → Eigene Grafiken, nur im erweiterten Modus, mit Schablonen als ZIP).</p>
+  <h2>Für die Eltern: Meine Songs eintragen</h2>
+  <p>Auf der Eltern-Seite gibt es zum Bass-Abenteuer <b>📈 Fortschritt</b> (welche Missionen geschafft sind,
+  was als Nächstes kommt, Lernstand zurücksetzen) und <b>🎼 Meine Songs</b>; die Grafiken stehen unter <b>Aussehen &amp; Bilder → Eigene Grafiken</b> (erweiterter Modus).</p>
+  <figure class="halb"><img src="../bilder/buch/eltern-bass-songs.png" alt=""><figcaption>Der Song-Editor im Elternbereich (am PC).</figcaption></figure>
+  <p>„＋ Neuer Song“ öffnet den Editor: Name, Tempo (Schläge pro Minute, zum Anfangen 60–80) und die <b>Teilung</b> –
+  Viertel (1 Schritt je Schlag), Achtel (2) oder Sechzehntel (4). Im Raster trägt man je Saite die Bund-Zahl ein (0 = leere Saite,
+  leer = Pause). „T1, T2 …“ sind die Takte, die Zahlen darunter die Schläge. „＋/− 1 Takt“ ändert die Länge (höchstens 128 Schritte).</p>
+  <p>Am bequemsten ist <b>📋 Tabulatur einfügen</b>: Bass-Tab als Text kopieren (z. B. von einer Tab-Seite oder aus einem
+  Liederbuch – FernsehFranzi ruft selbst nichts ab), einfügen, „Übernehmen“. Der Rhythmus kommt aus den Taktstrichen:</p>
+  <ul>
+    <li>Jeder Takt zwischen zwei „|“ sind vier Schläge. Steht der Tab im üblichen Raster (16 Zeichen je Takt, oft mit einem
+    Strich vorne), liegen die Töne genau auf dem Schlag; Wiederholungszeichen wie „*“ oder „|:“ und Text wie „x2“ stören nicht.</li>
+    <li>Die Teilung wird so grob gewählt, wie es geht. Sie lässt sich danach oben gröber stellen; Töne dazwischen rücken dann
+    auf den nächsten Schritt.</li>
+    <li>Stehen mehrere Takte ohne Strich dazwischen in einem Kasten, steckt im Tab kein verlässlicher Rhythmus. Dann übernimmt
+    FernsehFranzi die Töne in der richtigen Reihenfolge, und man bessert den Rhythmus im Raster nach (ein Hinweis sagt das).</li>
+  </ul>
+  <p>Nach dem Speichern steht der Song sofort am Fernseher unter „Meine Songs“.</p>
+</section>
+
+<section class="kapitel dicht">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 10</div><h1>Retro-Spiele<span class="marke">@@k09@@</span></h1></div>
+  <p class="einleitung">Spiele wie früher: C64, Amiga, Super Nintendo, Game Boy, Nintendo 64 und mehr.</p>
+  <p>Die Kachel <b>🕹️ Games</b> öffnet die Spieleliste von RetroPie, einer Sammlung von Programmen, die alte Konsolen nachbilden. Die Spiele selbst bringt die Familie mit (Kapitel 23). Erst die Konsole aussuchen, dann das Spiel, und mit
+  <span class="taste">A</span> starten. Die zuletzt gespielten Spiele stehen auch direkt auf der Seite „Retro-Spiele“. Während eines Spiels ist die Startseite ganz geschlossen, damit der Pi genug Speicher hat; danach dauert
+  es ein paar Sekunden, bis sie wieder da ist.</p>
+  <h2>Tricks: Xbox-Taste festhalten und dazu drücken</h2>
+  <table>
+    <thead><tr><th style="width:42%">Was</th><th>Tasten</th></tr></thead>
+    <tr><td>💾 Schnell speichern · 📂 laden</td><td><span class="taste">Xbox</span> + <span class="taste">RB</span> · <span class="taste">Xbox</span> + <span class="taste">LB</span></td></tr>
     <tr><td>🔢 Speicherplatz wählen</td><td><span class="taste">Xbox</span> + <span class="taste">←</span> / <span class="taste">→</span></td></tr>
     <tr><td>⏸ Spiel-Menü</td><td><span class="taste">Xbox</span> + <span class="taste">X</span></td></tr>
     <tr><td>🚪 Spiel beenden</td><td><span class="taste">Xbox</span> + <span class="taste">Start</span></td></tr>
@@ -514,49 +731,51 @@
   <p><span class="taste">Xbox</span> + <span class="taste">B</span> startet das Spiel ganz von vorn. Was seit dem
   Speichern geschafft wurde, ist dann weg. Endet die Spielzeit, speichert der Fernseher das Spiel selbst.</p></div>
   <h2>C64</h2>
-  <p>Spiele laden von selbst, Kassetten im Schnelllauf. Beim Start blendet der Fernseher die Tasten kurz ein.</p>
+  <p>Spiele laden von selbst. Beim Start blendet der Fernseher die Tasten kurz ein.</p>
   <table>
-    <tr><th style="width:42%">C64</th><th>Controller</th></tr>
+    <thead><tr><th style="width:42%">C64</th><th>Controller</th></tr></thead>
     <tr><td>Joystick, Feuer</td><td>Steuerkreuz, <span class="taste">A</span></td></tr>
     <tr><td>Leertaste</td><td><span class="taste">Y</span> oder <span class="taste">X</span></td></tr>
-    <tr><td>F1</td><td><span class="taste">Start</span></td></tr>
-    <tr><td>RETURN</td><td><span class="taste">RT</span></td></tr>
+    <tr><td>F1 · RETURN</td><td><span class="taste">Start</span> · <span class="taste">RT</span></td></tr>
     <tr><td>Anderer Joystick-Anschluss</td><td><span class="taste">LB</span></td></tr>
     <tr><td>Tastatur am Bildschirm</td><td><span class="taste">Back</span></td></tr>
   </table>
-  <h2>Amiga</h2>
-  <p>Diskettenspiele starten direkt, auch wenn mehrere Disketten in einer ZIP-Datei liegen. CD32-Spiele brauchen
-  zusätzliche Dateien, die dem Projekt nicht beiliegen (Kapitel 19).</p>
+  <p><b>Amiga:</b> Diskettenspiele starten direkt, auch mit mehreren Disketten in einer ZIP-Datei. Was CD32-Spiele zusätzlich brauchen, steht in Kapitel 23.</p>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 10</div><h1>Nachrichten, Wecker, Gutscheine und Pausen<span class="marke">@@k10@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 11</div><h1>Nachrichten, Wecker, Gutscheine und Pausen<span class="marke">@@k10@@</span></h1></div>
   <p class="einleitung">Was die Familie dem Fernseher mitgibt – und was der Fernseher dem Kind sagt.</p>
-  <h2>Nachrichten und Erinnerungen</h2>
-  <p>Eine Nachricht der Eltern erscheint mit einem Gong groß auf dem Fernseher, auch in Plex und im Retro-Spiel, und
-  bleibt stehen, bis jemand <span class="taste">OK</span> drückt. Bis dahin kommt sie alle fünf Minuten wieder. Die
-  Eltern sehen auf der Eltern-Seite, wann sie gesehen wurde.</p>
+  <h2>Postfach und Benachrichtigungs-Center</h2>
+  <p>Was von Menschen kommt, liegt getrennt von dem, was der Fernseher meldet.</p>
+<table>
+  <thead><tr><th style="width:27%">Wo</th><th>Was liegt dort</th></tr></thead>
+  <tr><td><b>Postfach</b><br>Kachel „Nachrichten“, Tastatur: Lupe</td><td>Nachrichten von Menschen: Familie, Telegram, E-Mail und Umfragen. Mit Fotos, Sprachnachrichten und Verlauf. Die Kachel zeigt, wie viele neu sind.</td></tr>
+  <tr><td><b>Benachrichtigungs-Center</b><br>Glocke, <span class="taste">INFO</span></td><td>Meldungen des Fernsehers: Zeit und Wecker, Erinnerungen, Belohnungen, System. Es öffnet sich als Leiste am rechten Rand.</td></tr>
+</table>
+  <figure class="klein"><img src="../bilder/buch/nachrichten.png" alt=""><figcaption>Das Postfach: Nachrichten von Familie und Freunden.</figcaption></figure>
+  <p>Eine Nachricht der Eltern erscheint mit einem Gong auf dem Fernseher, auch in Plex und im Retro-Spiel, und
+  bleibt stehen, bis jemand <span class="taste">OK</span> drückt. Die Eltern sehen auf der Eltern-Seite, wann sie gesehen wurde.</p>
   <figure class="halb"><img src="../bilder/buch/nachricht.png" alt=""><figcaption>Eine Nachricht bleibt stehen, bis jemand OK drückt.</figcaption></figure>
-  <p>Jede Nachricht zeigt, von wem sie kommt: Telegram-Kontakte mit ihrem Symbol und Namen (zum Beispiel „🦄 Lena“).
-  Auf der Eltern-Seite wählt man über dem Nachrichtenfeld bei „Von“ den eigenen Namen aus den Eltern-Kontakten (das Handy
-  merkt ihn sich); ohne Wahl steht „Nachricht von Mama oder Papa“ da.</p>
-  <figure class="klein"><img src="../bilder/buch/nachrichten.png" alt=""><figcaption>Die Kachel Nachrichten mit alten und neuen Nachrichten.</figcaption></figure>
-  <p>Die Kachel <b>🔔 Nachrichten</b> zeigt alle neuen und alten Nachrichten und Erinnerungen; oben rechts zeigt eine
-  Glocke die Zahl der neuen. Ist Telegram eingerichtet, kann das Kind antworten: <span class="taste">OK</span> auf einer
-  Nachricht antwortet dem Absender, „✏️ Nachricht schreiben“ fragt zuerst <b>„An wen?“</b> – zur Auswahl stehen nur
-  Kontakte, die die Eltern zum Schreiben freigegeben haben. Dann eine vorbereitete Antwort wählen oder, wenn für diesen
-  Kontakt erlaubt, mit der Tastatur selbst schreiben („⌨️ Eigenen Text tippen“, Enter schickt ab,
-  <span class="taste">STOP</span> bricht ab).</p>
+  <h2>Selbst schreiben</h2>
+  <p>Zur Auswahl stehen nur Kontakte, die die Eltern freigegeben haben. Geschrieben wird mit der Bildschirmtastatur, einer
+  echten Tastatur oder, wenn eingerichtet, per Diktat. Ein angefangener Text bleibt als Entwurf liegen. In der Schutzstufe „Klein“
+  zeigt das Postfach große Karten mit Vorlesen und fertigen Antworten.</p>
+  <h2>E-Mail mit Freigabe</h2>
+  <p>Schreibt das Kind eine E-Mail, wartet sie ab Werk auf die Eltern. Sie können den Text lesen, ändern, senden oder ablehnen. Eine neue
+  Adresse fragt immer zuerst und wird erst danach zum Kontakt. Nur für „Jugend“ und „Erwachsen“ lässt sich das lockern.
+  Ein E-Mail-Konto kann nur das erste Profil haben.</p>
+  <p><b>Wer liest mit?</b> Für „Jugend“ und „Erwachsen“ legen die Eltern fest, ob sie E-Mails ganz sehen oder nur Absender und Zeit. Was auf
+  ein Ja wartet, sehen sie immer. Am Fernseher steht bei jeder Unterhaltung, wer mitlesen kann.</p>
   <h2>Fotos, Sprachnachrichten und Videos</h2>
-  <p>Über Telegram können die Eltern (und Kontakte, die es dürfen) auch Fotos, Sprachnachrichten, Musik und kurze Videos
-  schicken. Ein Foto erscheint groß in der Nachricht, Ton und Video spielen einmal von selbst. In der Kachel Nachrichten
+  <p>Über den Messenger Telegram können die Eltern (und Kontakte, die es dürfen) auch Fotos, Sprachnachrichten, Musik und kurze Videos
+  schicken. Ein Foto erscheint groß in der Nachricht, Ton und Video spielen einmal von selbst. Im Postfach
   öffnet <span class="taste">OK</span> sie wieder; darunter stehen „⭐ Ins Album“ (Fotos behalten), „▶ Nochmal“ und
   „↩ Antworten“. Nach sieben Tagen löscht der Fernseher die Nachrichten-Medien von selbst – was im Album ist, bleibt.</p>
   <figure class="halb"><img src="../bilder/buch/nachricht-foto.png" alt=""><figcaption>Ein Foto von Oma.</figcaption></figure>
   <div class="kasten"><b class="k">In Sperrzeiten</b>
   <p>Nachrichten der Eltern kommen auch in einer Sperrzeit an und lassen sich beantworten – nur ohne Gong. Nachrichten
-  von Freunden zählen in der Sperrzeit nur in der Glocke mit („🔒 neue Nachricht von Freunden“); lesen und antworten geht
-  erst danach.</p></div>
+  von Freunden werden in der Sperrzeit nur gezählt; lesen und antworten geht erst danach.</p></div>
   <h2>Bilder verschicken</h2>
   <p>In der Galerie von Malen und im Fotoalbum öffnet <span class="taste">OK</span> ein Menü: „📤 an …“ schickt das Bild an
   einen freigegebenen Kontakt, „🗑 Löschen“ macht Platz, wenn der Speicher voll ist.</p>
@@ -564,11 +783,11 @@
   <p>In der Kachel <b>⏰ Wecker</b> stellt das Kind Uhrzeit, Wochentage, Weckton und Lautstärke selbst ein – innerhalb
   der Grenzen der Eltern. Zur Weckzeit geht der Fernseher an und der Ton wird langsam lauter; auf Wunsch wird der
   Bildschirm vorher wie ein Sonnenaufgang langsam hell: Die Sterne verblassen, die Sonne steigt hinter den Hügeln auf,
-  und der Himmel wird von Nachtblau über Rot und Orange zu hellem Morgenlicht. <span class="taste">OK</span> heißt fünf Minuten schlummern,
+  und der Himmel wird von Nachtblau über Rot und Orange zu hellem Morgenlicht. Zur Wahl stehen die Szenen Hügel, Ostsee und Wald. <span class="taste">OK</span> heißt fünf Minuten schlummern,
   <span class="taste">STOP</span> aus.</p>
   <h2>Gutscheine</h2>
-  <p>Die Eltern drucken Gutscheine mit einem sechsstelligen Code. In der Kachel <b>🎟️ Gutschein</b> tippt das Kind den
-  Code mit den Ziffern ein. Ein <b>normaler</b> Gutschein bringt Extra-Minuten, ein <b>besonderer</b> öffnet für eine
+  <p>Die Eltern drucken Gutscheine mit einem sechsstelligen Code. In <b>📊 Mein Konto → 🎟️ Gutschein</b> tippt das Kind den
+  Code mit den Ziffern ein (Ziffern drücken reicht, der Reiter öffnet sich von selbst). Ein <b>normaler</b> Gutschein bringt Extra-Minuten, ein <b>besonderer</b> öffnet für eine
   Weile alles, auch in Sperrzeiten. Jeder Code gilt einmal.</p>
   <div class="zwei">
     <figure><img src="../bilder/buch/gutschein.png" alt=""><figcaption>Gutschein einlösen</figcaption></figure>
@@ -586,12 +805,12 @@
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 11</div><h1>Mit Handys spielen<span class="marke">@@k21@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 12</div><h1>Mit Handys spielen<span class="marke">@@k21@@</span></h1></div>
   <p class="einleitung">Der Fernseher wird zur Spieltafel, jedes Handy zum Controller – für die ganze Familie und Freunde.</p>
-  <p>Wenn die Eltern es erlaubt haben (Eltern-Seite → Apps → Spiele, Gutscheine & Sticker → Handy-Spiele), gibt es im Bereich „Spiele“ die Kachel
+  <p>Wenn die Eltern es erlaubt haben (Handy-Spiele), gibt es im Bereich „Spiele“ die Kachel
   <b>📱 Mit Handys spielen</b>. Sie öffnet den <b>Spielraum</b>: Der Fernseher zeigt einen großen QR-Code, darunter eine
-  Adresse und einen Raumcode aus vier Buchstaben.</p>
-  <figure><img src="../bilder/buch/handys-lobby.png" alt=""><figcaption>Der Spielraum: QR-Code, Mitspieler und die fünf Spiele.</figcaption></figure>
+  Adresse und einen Raumcode aus sechs Buchstaben.</p>
+  <figure><img src="../bilder/buch/handys-lobby.png" alt=""><figcaption>Der Spielraum: QR-Code, Mitspieler und die Spiele.</figcaption></figure>
   <h2>Mitmachen</h2>
   <ol>
     <li>Mit der Handy-Kamera den QR-Code scannen (das Handy muss im selben WLAN sein). Geht das nicht, die Adresse im
@@ -603,9 +822,9 @@
   <p>Das Kind spielt mit der <b>Fernbedienung</b> als eigener Spieler „📺“ mit: Unten am Fernseher stehen seine Knöpfe,
   die Pfeile wählen, <span class="taste">OK</span> drückt. <span class="taste">STOP</span> führt im Spiel zurück zur
   Auswahl, in der Auswahl schließt es den Spielraum.</p>
-  <h2>Die fünf Spiele</h2>
+  <h2>Die Spiele</h2>
   <table>
-    <tr><th style="width:26%">Spiel</th><th>So geht's</th></tr>
+    <thead><tr><th style="width:26%">Spiel</th><th>So geht's</th></tr></thead>
     <tr><td>🔔 Buzzer-Runde</td><td>Eine Frage erscheint am Fernseher. Wer zuerst auf den großen Buzzer drückt, darf antworten.
         Ist die Antwort falsch, dürfen die anderen noch einmal buzzern. Zehn Fragen.</td></tr>
     <tr><td>🏁 Familien-Quizrennen</td><td>Alle antworten gleichzeitig am Handy. Jede richtige Antwort bringt die eigene Figur
@@ -626,7 +845,15 @@
         schafft den Rekord?</td></tr>
     <tr><td>👏 Klatsch-Rhythmus</td><td>Der Fernseher klopft einen Rhythmus vor, eine Linie läuft über die Klatsch-Hände. Dann
         klatscht der Spieler nach; jeder eigene Klatscher erscheint als Punkt darunter, grün heißt im Takt.</td></tr>
+    <tr><td>🔵 Murmel-Labyrinth &amp; 🏎️ RC-Wettrennen</td><td>Jeder lenkt seine Murmel bzw. sein Auto durch Neigen des Handys
+        (oder mit dem Finger auf dem Lenkfeld), das Kind am Fernseher mit den Pfeilen.</td></tr>
+    <tr><td>🏓 Ball-Duell</td><td>Zwei Schläger, ein Ball: Handy nach vorn/hinten neigen, am Fernseher ↑ ↓. Wer zuerst
+        5 Tore hat, gewinnt das Match. Sind mehr als zwei dabei, bleibt der Gewinner auf dem Platz und der Nächste ist dran.
+        Mit Fernbedienung oder nur mit Handys.</td></tr>
+    <tr><td>👾 Sternen-Abwehr</td><td>Alle zusammen: Jedes Handy lenkt ein Raumschiff (links/rechts neigen, am Fernseher ← →),
+        es schießt von selbst. Drei (leicht) oder fünf schnellere Wellen (schwer), drei gemeinsame Herzen.</td></tr>
   </table>
+  <p>Gewinnt das Kind am Fernseher ein Handy-Spiel, zählt das für den Sticker „Duell-Sieg“.</p>
   <figure><img src="../bilder/handyspiele-handy.png" alt=""><figcaption>Am Handy: Buzzer, Quiz-Antworten, Schalter und Handbuch der Raumschiff-Rettung.</figcaption></figure>
   <div class="zwei">
     <figure><img src="../bilder/buch/handys-raumschiff.png" alt=""><figcaption>Raumschiff-Rettung am Fernseher</figcaption></figure>
@@ -635,36 +862,34 @@
   <div class="kasten"><b class="k">Gut zu wissen</b>
   <p>Bis zu sechs Handys spielen mit. Über die Mitspieler wird nichts gespeichert; alles ist vorbei, sobald der Spielraum
   schließt – bei einer Sperrzeit, wenn die Spielzeit um ist, nach zwei Stunden oder mit <span class="taste">STOP</span>.
-  Die Mikro-Spiele nutzen das Mikrofon am Fernseher, weil Handy-Browser ihr Mikrofon im Heimnetz nicht freigeben; sie
-  gehen auch ganz ohne Handy.</p></div>
+  Die Mikro-Spiele nutzen das Mikrofon am Fernseher und gehen auch ganz ohne Handy. Haben die Eltern
+  HTTPS eingeschaltet (Kapitel 17), misst die Lautstärke-Rakete auch mit dem Mikrofon des Handys.</p></div>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 12</div><h1>Wetter, Schule, Geschichten und Designs<span class="marke">@@k22@@</span></h1></div>
-  <p class="einleitung">Seit Version 5.0 holt der Fernseher Wetter, Schule und Geschichten auf eigene Seiten, und die Startseite
-  gibt es in zehn klaren Farben. Alles startet ausgeschaltet; die Eltern schalten es auf der Eltern-Seite
-  unter <b>🧩 Apps</b> ein (die Farben unter <b>🎨 Aussehen</b>).</p>
-  <h2>Farben</h2>
-  <p>In <b>🎨 Gestalten</b> wählt das Kind oben die Farbe, rechts zeigt eine kleine Vorschau, wie die Startseite aussieht.
-  Es gibt fünf Paare aus einer dunklen und einer hellen Farbe: Blau und Hellblau, Grün und Mint, Lila und Rosa, Rot und
-  Sonnengelb, Schwarz und Weiß. Jede Farbe färbt Hintergrund, Rahmen und Kacheln. Darunter sucht das Kind bis zu sechs
-  Lieblinge aus. Die Eltern legen unter <b>Aussehen → Farben &amp; Animationen</b> fest, welche Farben es gibt. Mit der
-  <b>Abend-Automatik</b> wird eine helle Farbe ab einer Uhrzeit zu ihrer dunklen Schwester (Hellblau → Blau) und am Morgen
-  wieder hell; eine dunkle Wahl bleibt, wie sie ist. „Gestalten“ sagt das dazu. Spiele, Player und der Elternbereich
-  bleiben immer dunkel.</p>
-  <figure><img src="../bilder/buch/startseite-hell.png" alt=""><figcaption>Die Farbe „Hellblau“ mit dem Wetter oben rechts.</figcaption></figure>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 13</div><h1>Wetter, Schule, Geschichten und Designs<span class="marke">@@k22@@</span></h1></div>
+  <p class="einleitung">Der Fernseher holt Wetter, Schule und Geschichten auf eigene Seiten, und die Startseite
+  gibt es in sechs Themes. Wetter, Schule und Geschichten sind ab Werk aus; die Eltern schalten es auf der Eltern-Seite
+  unter <b>🧩 Apps</b> ein (die Themes unter <b>Aussehen &amp; Bilder → Farben &amp; Themes</b>).</p>
+  <h2>Themes</h2>
+  <p>In <b>🎨 Gestalten</b> wählt das Kind oben das Theme, rechts zeigt eine kleine Vorschau, wie die Startseite aussieht.
+  Es gibt sechs: 🌄 Hügel, 🌊 Ostsee, 🌲 Wald, 🎸 Rockband, 💠 Cyber und 🔧 Werkstatt. Franzi zieht sich passend an. Darunter sucht das Kind
+  bis zu sechs Lieblinge aus. Welche Themes und Ansichten es gibt, legen die Eltern unter <b>Aussehen &amp; Bilder → Farben &amp; Themes</b> fest.
+  Dort lassen sich auch eigene Hintergründe hochladen. Spiele, Player und der Elternbereich bleiben immer dunkel.</p>
+  <figure><img src="../bilder/buch/startseite-hell.png" alt=""><figcaption>Das Theme „Ostsee“ mit dem Wetter oben rechts.</figcaption></figure>
   <h2>🌤️ Wetter</h2>
   <p>Oben rechts steht in einer Zeile das Wetter: Symbol, Temperatur und ein Satz wie „Regen ab 16:15“ oder „Es regnet –
   trocken ab 18:00“. Die Kachel <b>Wetter</b> zeigt dazu die nächsten zwölf Stunden, fünf Tage, unter <b>„Wann können wir
   raus?“</b> die trockenen Zeiten bei Tageslicht und einen Anzieh-Tipp. Ist es gerade trocken, schlägt sie ein Spiel für
   draußen aus den Kinderwelten vor.</p>
-  <p>Die Vorhersage kommt von Open-Meteo, ohne Konto und ohne Schlüssel. Gerechnet wird wie im Familien Dashboard: Ab 0,1 mm
+  <p>Die Vorhersage kommt von Open-Meteo, ohne Konto und ohne Schlüssel. Gerechnet wird so: Ab 0,1 mm
   ist es nass (wo möglich in Viertelstunden), ein trockenes Fenster dauert mindestens anderthalb Stunden bei Tageslicht und
-  hat unter 55 % Regenwahrscheinlichkeit. Der Fernseher fragt höchstens alle 30 Minuten nach. Einrichten: <b>Apps → Wetter</b>,
+  hat unter 55 % Regenwahrscheinlichkeit. Der Fernseher fragt höchstens alle 30 Minuten nach. Einrichten: <b>„Wetter“</b>,
   Ort oder Postleitzahl suchen, den richtigen Treffer antippen, „Wetter einschalten“.</p>
   <figure><img src="../bilder/buch/wetter.png" alt=""><figcaption>Die Wetter-Seite (Beispieldaten).</figcaption></figure>
   <h2>🏫 Schule</h2>
-  <p>Die Kachel <b>Schule</b> holt aus der Klassenkiste, was das Kind dort auch sieht. Die Reiter sind Heute (Stunden mit
+  <p>Die <b>Klassenkiste</b> ist eine Schul-Plattform im Internet mit Stundenplan, Hausaufgaben und Nachrichten. Dieser Abschnitt ist
+  nur etwas für Familien, deren Klasse sie benutzt. Die Kachel <b>Schule</b> holt von dort, was das Kind dort auch sieht. Die Reiter sind Heute (Stunden mit
   Ausfall ❌ und Änderung 🔄), Hausaufgaben (⏰ bis morgen), Termine, Nachrichten und Morgen.
   <span class="taste">←</span> <span class="taste">→</span> wechselt den Reiter, <span class="taste">OK</span> öffnet eine
   Hausaufgabe oder Nachricht ganz. Der Fernseher liest nur: Er hakt keine Hausaufgabe ab und markiert keine Nachricht als
@@ -672,22 +897,69 @@
   <p>Alle 15 Minuten schaut er nach. Neue Hausaufgaben, neue Klassennachrichten und Stundenausfälle meldet er <b>einmal</b>,
   als Nachricht am Fernseher und auf Wunsch per Telegram an die Eltern. Am Abend vor einem Schultag (Vorgabe 18 Uhr) kommt
   der <b>Morgen-Check</b>: erste Stunde und die Hausaufgaben bis morgen. In den eingetragenen Ferien bleibt er still.
-  Voraussetzung ist die eingerichtete Kachel „Klassenkiste“, in der das Kind am Fernseher einmal angemeldet ist.
-  Einschalten: <b>Apps → Schule (Klassenkiste)</b>.</p>
+  Voraussetzung ist die eingerichtete Kachel „Klassenkiste“. Einschalten: <b>„Schule“</b>.</p>
+  <p><b>Eltern-Konto verbinden:</b> Meldet euch auf der Eltern-Seite unter „Schule“ mit eurem Eltern-Konto der Klassenkiste an
+  und wählt euer Kind. Dann bestätigt ihr dort Hausaufgaben. Unter <b>„Schulpost“</b> lest und beantwortet ihr Gespräche,
+  Mitteilungen und Elternbriefe, meldet euer Kind krank und bucht Zeiten beim Elternsprechtag. Alles geht auch im Telegram-Bot
+  mit <code>/schule</code>. Am Fernseher erscheinen diese Nachrichten nie. Das Passwort wird nicht gespeichert. Ohne Eltern-Konto muss das Kind in der Kachel
+  „Klassenkiste“ am Fernseher einmal angemeldet sein.</p>
+  <p><b>Zwei getrennte Konten:</b> Eure Anmeldung bleibt auf dem Gerät und kommt nie in den Browser am Fernseher. In der Kachel „Klassenkiste“ meldet
+  sich euer Kind mit seinem Kinderkonto an. Meldet sich dort jemand mit einem Eltern- oder Lehrerkonto an, meldet der Fernseher es von selbst wieder
+  ab und sagt euch per Telegram Bescheid.</p>
   <figure><img src="../bilder/buch/schule.png" alt=""><figcaption>Die Schul-Seite: heutige Stunden mit Änderung und Ausfall.</figcaption></figure>
   <h2>📖 Geschichten &amp; Rätsel</h2>
-  <p>Die Kachel <b>Geschichten &amp; Rätsel</b> holt Inhalte aus den Kinderwelten der Familienfabrik: Geschichten und frei
+  <p>Ab Werk aus. Die Kachel <b>Geschichten &amp; Rätsel</b> holt Inhalte aus den „Kinderwelten“, einem Angebot der Webseite familienfabrik.at: Geschichten und frei
   lesbare Bücher in großer Schrift zum Selberlesen (<span class="taste">↓</span> blättert, im Buch springt
   <span class="taste">←</span> <span class="taste">→</span> ein Kapitel und das letzte Kapitel merkt sich der Fernseher),
   die Kinder-News der Familienfabrik, Spiele für draußen und das <b>Rätsel des Tages</b> (OK zeigt die Lösung). Welche Reiter
-  es gibt, legen die Eltern unter <b>Apps → Kinderwelten &amp; Kinder-News</b> fest. Die Kachel „Kinderwelten“ mit der ganzen
+  es gibt, legen die Eltern unter <b>Lernen → Kinderwelten</b> fest. Die Kachel „Kinderwelten“ mit der ganzen
   App bleibt daneben bestehen.</p>
+  <p>Dazu gehört die Kachel <b>Detektiv &amp; Abenteuer</b> im Bereich Spiele: Detektivfälle lösen, in Abenteuern den Weg wählen und
+  Quiz spielen, alles mit der Fernbedienung. Sie erscheint von selbst, sobald die Spiele einmal geladen sind, und geht danach auch ohne
+  Internet. Jede Person hat ihre eigenen Spielstände. Den Schalter „Spiele“ findet ihr bei den Kinderwelten.</p>
   <figure class="klein"><img src="../bilder/buch/geschichten.png" alt=""><figcaption>Geschichten zur Auswahl (Beispiele).</figcaption></figure>
   <figure class="klein"><img src="../bilder/buch/lesen.png" alt=""><figcaption>Lesen in großer Schrift.</figcaption></figure>
   <h2>📰 Kinder-News</h2>
-  <p>Die Kachel <b>Kinder-News</b> gibt es erst, wenn die Eltern unter <b>Apps → Kinderwelten &amp; Kinder-News</b> mindestens
+  <p>Die Kachel <b>Kinder-News</b> gibt es erst, wenn die Eltern unter <b>Medien &amp; Internet → Extras aus dem Netz</b> mindestens
   eine RSS-Adresse eintragen (eine pro Zeile, höchstens 10). FernsehFranzi bringt selbst keine Quellen mit: Was gelesen wird,
   sucht ihr aus. Gezeigt werden Überschrift, ein kurzer Text und das Datum, ohne Links und ohne Bilder.</p>
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 14</div><h1>Für Jugendliche<span class="marke">@@k26@@</span></h1></div>
+  <p class="einleitung">Dieses Kapitel richtet sich an dich, wenn dein Profil die Stufe „Jugend“ hat: Zeit selbst einteilen, Regeln
+  zusammen festlegen und wissen, was deine Eltern sehen.</p>
+  <h2>Wochenkonto</h2>
+  <p>Schalten deine Eltern es ein, hast du eine Zeit für die ganze Woche statt für jeden Tag. Du teilst sie dir selbst ein.
+  Vorgeschlagen sind 14 Stunden, höchstens 2 an einem Schultag und 4 an einem freien Tag.</p>
+  <figure><img src="../bilder/buch/jugend-wochenkonto.png" alt=""><figcaption>Mein Konto → Wochenkonto: was noch übrig ist.</figcaption></figure>
+  <ul>
+    <li>Den Stand siehst du unter <b>Mein Konto → Wochenkonto</b>. Montag beginnt eine neue Woche.</li>
+    <li>Geschenkte Zeit kommt dazu und kostet dich nichts von der Woche.</li>
+    <li>Die Bettzeit bleibt fest. Auch Grenzen für einzelne Apps gelten weiter.</li>
+    <li>Ändern deine Eltern etwas, bekommst du eine Meldung.</li>
+  </ul>
+  <h2>Vereinbarung</h2>
+  <p>Unter <b>Mein Konto → Vereinbarung</b> haltet ihr gemeinsam fest, was bei euch gilt. Du kannst Regeln vorschlagen, deine Eltern auch.
+  Etwas Neues gilt erst, wenn beide Seiten zugestimmt haben. Die Vereinbarung ist ein Versprechen: Am Gerät stellt sie nichts um.</p>
+  <figure class="mittel"><img src="../bilder/buch/jugend-vereinbarung.png" alt=""><figcaption>Die Vereinbarung mit den Regeln, denen beide Seiten zugestimmt haben.</figcaption></figure>
+  <h2>Was sehen meine Eltern?</h2>
+  <p>Unter <b>Mein Konto → Was Eltern sehen</b> steht es genau. Die Liste kommt aus den Einstellungen, die gerade gelten, zum Beispiel:</p>
+  <ul>
+    <li>Zeit und Nutzung der letzten 62 Tage und die Filme der letzten 70 Tage,</li>
+    <li>ob sie deine E-Mails ganz lesen oder nur Absender und Zeit sehen,</li>
+    <li>das Bild vom Fernseher: Holen sie es, erscheint bei dir eine Meldung.</li>
+  </ul>
+  <figure class="mittel"><img src="../bilder/buch/jugend-einblick.png" alt=""><figcaption>„Was Eltern sehen“ zeigt den Stand der echten Einstellungen.</figcaption></figure>
+  <h2>Meins: eigene Listen, Prüfungen, Lern-Timer</h2>
+  <p>In <b>Mein Tag → Meins</b> legst du eigene Aufgaben, Gewohnheiten und Prüfungen mit Countdown an. Der Lern-Timer wechselt zwischen Lernen und
+  Pause (25/5, 45/10 oder 15/5 Minuten, bis zu vier Runden). Deine Eltern sehen davon nichts, bis du es unter „Was Mama und Papa sehen“ freigibst.
+  Diamanten gibt es dafür nicht.</p>
+  <h2>Ohne Franzi</h2>
+  <p>Ist Franzi ausgeschaltet, wird die Oberfläche sachlich: ohne Sticker, ohne Diamanten. Was du verdient hast, bleibt gespeichert.</p>
+  <div class="kasten"><b class="k">Für die Eltern</b>
+  <p>Wochenkonto und Vereinbarung stehen unter <b>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten</b>, sobald ein Profil die Stufe „Jugend“ hat.
+  Das Wochenkonto ist ab Werk aus und braucht eine eingetragene Nachtruhe, denn sie ist die Bettzeit.</p></div>
 </section>
 
 <!-- ======================================================================= TEIL II -->
@@ -699,46 +971,54 @@
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 13</div><h1>Erste Einrichtung<span class="marke">@@k11@@</span></h1></div>
-  <p class="einleitung">Drei Schritte, dann ist der Fernseher bereit: PIN festlegen, Eltern-Seite einschalten, Apps einrichten.</p>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 15</div><h1>Erste Einrichtung<span class="marke">@@k11@@</span></h1></div>
+  <p class="einleitung">Drei Schritte, dann ist der Fernseher bereit: PIN festlegen, Grundeinstellungen wählen, Apps einrichten.</p>
+  <p>FernsehFranzi ist schon auf dem Raspberry Pi, und am Fernseher steht die Startseite? Dann geht es hier los. Sonst zuerst Kapitel 22.</p>
   <h2>1. Die Eltern-PIN festlegen</h2>
   <ol>
-    <li>Am Fernseher <span class="taste blau">BLAU</span> drücken.</li>
-    <li>Beim allerersten Mal eine neue PIN mit den Ziffern eingeben, <span class="taste">OK</span>, und zur Kontrolle
+    <li>Am Fernseher auf der Startseite zügig <span class="taste">↑ ↓ ↑ ↓ ← → ← →</span> drücken (Controller: Back und Start lange halten, Tastatur: Menü-Taste dreimal).</li>
+    <li>Beim allerersten Mal eine neue PIN aus vier bis acht Ziffern eingeben, <span class="taste">OK</span>, und zur Kontrolle
         wiederholen. Die PIN lässt sich nur am Fernseher festlegen, nicht am Handy.</li>
   </ol>
   <figure class="klein"><img src="../bilder/buch/elternbereich-pin.png" alt=""><figcaption>Die PIN-Eingabe am Fernseher.</figcaption></figure>
   <div class="kasten achtung"><b class="k">Die PIN gehört den Eltern</b>
   <p>Die PIN nie vor dem Kind eingeben. Nach fünf falschen Versuchen ist der Elternbereich eine Minute gesperrt, danach
-  wächst die Sperre. Gespeichert wird nur ein gesalzener Hash, nie die PIN selbst.</p></div>
-  <h2>2. Die Eltern-Seite einschalten</h2>
+  wächst die Sperre. Gespeichert wird nur eine verschlüsselte Prüfsumme, nie die PIN selbst. Die geheime Pfeilfolge steht nirgends am Fernseher.</p></div>
+  <h2>2. Die Einrichtung am Fernseher</h2>
+  <p>Nach der ersten PIN führt der Fernseher durch sechs kurze Schritte. „Später“ überspringt den Rest und behält die Vorgaben.
+  Im Elternbereich lässt sich alles mit „Einrichtung wiederholen“ noch einmal öffnen.</p>
   <ol>
-    <li>Im Elternbereich in der Reihe „Einstellungen“ <b>„Eltern-Seite einschalten“</b> wählen.</li>
-    <li>Oben erscheint die Adresse fürs Handy, in zwei Varianten: mit Gerätename und mit Zahlen-Adresse. Am Handy im
-        selben WLAN in den Browser eintippen; klappt die erste nicht, die zweite nehmen.</li>
-    <li>Mit derselben PIN anmelden und die Seite als Lesezeichen oder auf den Startbildschirm legen.</li>
+    <li><b>Name:</b> Damit begrüßt der Fernseher euer Kind. Er darf leer bleiben.</li>
+    <li><b>Franzi:</b> Das Haustier einschalten oder ohne spielen (Kapitel 7).</li>
+    <li><b>Ferien:</b> Bundesland wählen. In den Ferien und an Feiertagen gelten dann die Zeiten für freie Tage.</li>
+    <li><b>Zeit:</b> Den Vorschlag für Spielzeit, Nachtruhe und Schulzeit übernehmen oder ändern (Kapitel 16).</li>
+    <li><b>Eltern-Seite am Handy:</b> einschalten und den QR-Code mit dem Handy scannen. Handy und Fernseher müssen im selben WLAN sein.
+        Mit derselben PIN anmelden und die Seite als Lesezeichen oder auf den Startbildschirm legen.</li>
+    <li><b>Fertig.</b></li>
   </ol>
+  <p>Die Eltern-Seite lässt sich auch später im Elternbereich mit <b>„Eltern-Seite einschalten“</b> öffnen. Neben dem QR-Code stehen zwei Adressen
+  zum Abtippen, eine mit Gerätename und eine mit Zahlen. Klappt die erste nicht, nehmt die zweite.</p>
   <h2>3. Apps einrichten</h2>
   <p>Auf der Eltern-Seite unter <b>Apps</b> bekommen Plex, Bücher, Gute Nacht und die Video-Ordner ihre Adressen im
   Heimnetz. Für Hörbücher, Video-Ordner und Wecktöne gibt man im FileBrowser einen Ordner frei („Teilen“, unbefristet,
-  ohne Passwort) und fügt den Link ein. Unter <b>Apps → YouTube-Videos</b> werden Videos und Playlisten gespeichert.
-  Kapitel 16 beschreibt jede Aufgabe Schritt für Schritt.</p>
+  ohne Passwort) und fügt den Link ein. Unter <b>„YouTube“</b> werden Videos und Playlisten gespeichert.
+  Kapitel 20 beschreibt jede Aufgabe Schritt für Schritt.</p>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 14</div><h1>Zeit und Regeln<span class="marke">@@k12@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 16</div><h1>Zeit und Regeln<span class="marke">@@k12@@</span></h1></div>
   <p class="einleitung">Bildschirmzeit und Gaming-Zeit für den Tag, Grenzen je App und Sperrzeiten – gezählt wird auf dem Gerät, nicht im Browser.</p>
-  <figure class="mittel"><img src="../bilder/eltern-seite.png" alt=""><figcaption>Die Eltern-Seite: Heute und die Reiter Zeit, Inhalte, Familie, Gerät.</figcaption></figure>
+  <figure class="mittel"><img src="../bilder/eltern-seite.png" alt=""><figcaption>Die Eltern-Seite am Handy.</figcaption></figure>
   <h2>Bildschirmzeit und Gaming-Zeit</h2>
   <p>Die <b>Bildschirmzeit</b> ist die Zeit des Tages für alles zusammen, zum Beispiel 90 Minuten an Schultagen und 150
   Minuten am Wochenende und in den Ferien. Die <b>Gaming-Zeit</b> ist ein Teil davon, zum Beispiel höchstens 45 Minuten
   Spiele. Ist sie aufgebraucht, gehen Spiele nicht mehr – Filme, Lernen und Malen aber schon, solange Bildschirmzeit übrig
-  ist. +15 / +30 Minuten der Eltern und der Lernbonus gelten für beide.</p>
+  ist. +15 / +30 Minuten der Eltern gelten für beide.</p>
   <p>Jede App und jedes eingebaute Spiel bekommt unter <b>Apps</b> eine von vier Zeitarten:</p>
   <table>
-    <tr><th style="width:26%">Zeitart</th><th>Bedeutung</th></tr>
+    <thead><tr><th style="width:26%">Zeitart</th><th>Bedeutung</th></tr></thead>
     <tr><td>Bildschirmzeit</td><td>zieht von der Bildschirmzeit ab (z. B. YouTube, Videos)</td></tr>
-    <tr><td>Gaming-Zeit</td><td>zieht von der Bildschirmzeit und von der Gaming-Zeit ab (z. B. Retro-Spiele, Snake, Memory)</td></tr>
+    <tr><td>Gaming-Zeit</td><td>zieht von der Bildschirmzeit und von der Gaming-Zeit ab (z. B. Retro-Spiele, Memory, Keks-Wache)</td></tr>
     <tr><td>Nur eigenes Limit</td><td>kostet keine Bildschirmzeit, hat aber eine eigene Höchstgrenze am Tag (z. B. 30 Minuten)</td></tr>
     <tr><td>Kein Limit</td><td>kostet keine Zeit, nur die Sperrzeiten gelten (z. B. Lernseiten, Malen, Gute Nacht)</td></tr>
   </table>
@@ -757,158 +1037,189 @@
     <li>Zur <b>Nachtruhe</b> kann Gute Nacht von selbst öffnen. Wählt niemand eine Zeit, kommt nach 5, 15 und 25 Minuten
         ein kleiner Alarm, nach 30 Minuten ein Countdown, dann geht der Fernseher aus.</li>
   </ul>
-  <h2>Bewegungspause und Lernbonus</h2>
-  <p>Unter <b>Regeln → Erinnerungen &amp; Pausen</b> lassen sich die Bewegungspause (nach wie vielen Minuten am Stück, wie
-  lange, bei welchen Angeboten) und der Lernbonus (wie viel Lernzeit wie viel Spielzeit bringt, Tageshöchstwert)
+  <h2>Bewegungspause und Lernzeit</h2>
+  <p>Unter <b>Erinnerungen &amp; Pausen</b> lassen sich die Bewegungspause (nach wie vielen Minuten am Stück, wie
+  lange, bei welchen Angeboten) und die Lernzeit (wie viele Minuten Lernen wie viele Diamanten bringen, Tageshöchstwert)
   einstellen. Für jedes Angebot gibt es einen eigenen Schalter: So unterbricht die Pause etwa Spiele, aber keinen Film.
   Nur aktive Lernminuten zählen; der Lern-Check am Fernseher bestätigt sie.</p>
   <h2>Ferien und Feiertage</h2>
-  <p>Unter <b>Regeln → Spielzeit &amp; Sperrzeiten → Ferien und freie Tage</b> das Bundesland wählen und „📅 Ferien
+  <p>Unter <b>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten → Ferien und freie Tage</b> das Bundesland wählen und „📅 Ferien
   eintragen“ tippen: Die amtlichen Ferien (Tabellen der Kultusministerkonferenz) und auf Wunsch die gesetzlichen
   Feiertage stehen dann für die kommenden Schuljahre drin. Mit „jedes Jahr automatisch“ kommen neue Schuljahre von selbst
-  dazu, sobald sie mit einem Update kommen. Bewegliche Ferientage der Schule trägt man mit „+ eigene freie Tage“ ein; sie
+  dazu, sobald ein Update sie mitbringt. Bewegliche Ferientage der Schule trägt man mit „+ eigene freie Tage“ ein; sie
   bleiben beim Eintragen erhalten. An Ferientagen gelten die Zeiten fürs Wochenende, und Sperrzeiten mit „nicht in den
   Ferien“ entfallen.</p>
   <h2>Erinnerungen</h2>
   <p>Erinnerungen („Zähneputzen!“) bekommen Uhrzeit, Text, Wochentage und eine von drei Einstellungen: <b>immer</b>,
   <b>nicht in den Ferien</b> (z. B. „Sportsachen einpacken!“ oder Trainingstermine) oder <b>nur in den Ferien</b>.</p>
-  <h2>Mama/Papa fragen (seit 6.8.6)</h2>
-  <p>Unter <b>Regeln → Internetseiten → Mama/Papa fragen</b> einschalten. Ist eine Seite gesperrt, steht auf dem Fernseher:
+  <h2>Mama/Papa fragen</h2>
+  <p>Unter <b>Medien &amp; Internet → Internetseiten → Mama/Papa fragen</b> einschalten. Ist eine Seite gesperrt, steht auf dem Fernseher:
   „Drück ROT (Controller: Y), dann fragen wir Mama oder Papa.“ Die Eltern bekommen per Telegram die Adresse und antworten
   mit <code>/erlauben 2</code> oder <code>/ablehnen 2</code> – oder auf der Eltern-Seite unter „Heute“. Erlaubte Seiten
   kommen dauerhaft auf die Liste und lassen sich unter Internetseiten wieder löschen. Sonst schalten ROT und GRÜN wie
   gewohnt den Ton.</p>
-  <h2>Hilfe-Knopf (seit 6.8.5)</h2>
-  <p>Unter <b>Mehr → Telegram &amp; Kontakte → Hilfe-Knopf</b> lässt sich eine rote Kachel „🆘 Ich brauche Hilfe“
+  <h2>Hilfe-Knopf</h2>
+  <p>Unter <b>Familie &amp; Fotos → Telegram &amp; Kontakte → Hilfe-Knopf</b> lässt sich eine rote Kachel „🆘 Ich brauche Hilfe“
   einschalten. Drückt das Kind dort OK, bekommen alle Eltern-Kontakte sofort eine Telegram-Nachricht (höchstens alle
   2 Minuten). Gedacht für Momente, in denen es allein zu Hause ist. Ohne eingerichtetes Telegram erscheint die Kachel nicht.</p>
-  <h2>Erst-dann: Lernen vor Daddeln (v8)</h2>
-  <p>Unter <b>⏰ Regeln → Spielzeit &amp; Sperrzeiten → 🎓 Erst-dann</b>: Ist es eingeschaltet, gehen Apps mit
+  <h2>Erst-dann: Lernen vor Daddeln</h2>
+  <p>Unter <b>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten → Erst-dann</b>: Ist es eingeschaltet, gehen Apps mit
   „Gaming-Zeit“ erst, wenn das Kind heute gelernt hat (5 bis 60 Minuten, einstellbar) <i>oder</i> eine Liste in Mein Tag
   geschafft ist. Filme, Musik, Lernen und Malen gehen immer. Die graue Kachel sagt, was noch fehlt
   („noch 10 Minuten lernen oder eine Liste in Mein Tag schaffen“). Ab Werk aus.</p>
-  <h2>Mein Tag (Routinen, seit 6.2)</h2>
-  <p>Unter <b>⭐ Franzi → Mein Tag (Routinen)</b> legt man Listen an, die das Kind am Fernseher abhakt – etwa „Morgen“
-  (Anziehen, Frühstücken, Zähne putzen, Ranzen packen) und „Abend“. „+ Morgen-Liste“ und „+ Abend-Liste“ füllen eine
-  Vorlage, die man frei ändert. Jede Liste hat ein Symbol, einen Namen, <b>ab</b> (Beginn) und <b>fertig um</b>,
-  Wochentage, „immer / nicht in den Ferien / nur in den Ferien“ und bis zu 12 Schritte. Seit v8 ist jede Liste eine
-  zuklappbare Karte. Mit <b>Erinnern</b> (bei neuen Listen an) kommt zur Uhrzeit „ab“ ein Hinweis mit dem gewählten Klang und
-  danach alle 10 Minuten wieder („noch 2 Sachen offen!“, höchstens viermal), bis die Liste geschafft ist; ist sie zur Uhrzeit
-  „fertig um“ nicht geschafft, bekommen die Eltern eine Telegram-Nachricht. <b>Mein Tag am Fernseher von selbst öffnen</b>
-  (an) holt die Liste auf den Bildschirm, sobald sie beginnt und der Fernseher auf der Startseite steht – auch direkt nach
-  dem Wecker und in der nächtlichen Sperrzeit, denn Mein Tag kostet keine Zeit. Ab Werk ist Mein Tag aus; die Kachel <b>📋 Mein Tag</b> erscheint in
-  „Mein Zimmer“, sobald es eingeschaltet ist, und kostet keine Spielzeit.</p>
-  <p>Am Fernseher: <b>← →</b> wechselt die Liste, <b>↑ ↓</b> wählt, <b>OK</b> hakt ab (noch einmal OK nimmt den Haken
-  wieder weg). Oben zeigt eine kleine <b>Zeit-Scheibe</b>, wie lange es noch bis „fertig um“ ist („Noch 10 Minuten bis 7:30
-  Uhr“). Ein Schritt mit <b>Timer</b> (½ bis 15 Minuten, z. B. Zähne putzen 2 Minuten, Abendbrot 15 Minuten) startet mit OK eine
-  große ablaufende Scheibe mit kleinem Lied und Franzi; danach ist er abgehakt. Wer früher fertig ist, drückt OK, STOP bricht ab, ↓ schaltet den Ton aus und an. Statt des Lieds lässt sich je Liste
-  eine andere Musik wählen – auch ein eigener Klang aus dem Klang-Ordner (seit 6.8.10). Ist eine Liste geschafft, gibt es Konfetti, einen Stern (bis „fertig um“ geschafft: einen Bonus-Stern dazu) und – wenn
-  Telegram eingerichtet ist – eine Meldung an die Eltern (je Kontakt abschaltbar). Jeden Tag beginnen die Listen neu; den
-  Stand zeigt „Heute“ auf der Eltern-Seite. Die Texte sind freundlich: Statt „vergessen“ heißt es „Fast geschafft!“.</p>
-  <p><b>🎒 Ranzen-Check (seit 6.3):</b> Ist die Schule-Seite eingerichtet, entsteht aus dem Stundenplan eine Packliste für den
-  nächsten Schultag: „immer dabei“ (z. B. Federmäppchen) plus die Sachen der Fächer, die dran sind (Sport → Turnbeutel).
-  Die Zuordnung legt man unter ⭐ Franzi → Mein Tag → Ranzen-Check fest; Fächer aus dem Stundenplan werden vorgeschlagen.
-  Ausgefallene Stunden zählen nicht, an schulfreien Tagen gibt es keine Liste.</p>
-  <p><b>⭐ Ämter &amp; Aufgaben (seit 6.3):</b> Aufgaben an bestimmten Wochentagen mit 1 bis 5 Sternen. Das Kind drückt am
-  Fernseher „Hab ich gemacht!“; die Eltern bestätigen auf „Heute“ oder per Telegram mit <code>/ja 3</code> bzw.
-  <code>/nein 3</code>. Bei Ja gibt es Sterne, bei Nein heißt es „fast geschafft, schau nochmal nach“.</p>
-  <p><b>🌟 Sterne und Franzi (seit 6.4):</b> Sterne gibt es für jede geschaffte Liste (pünktlich: zwei), den gepackten Ranzen und bestätigte
-  Aufgaben. Alle 10 Sterne steigt Franzi ein Level. Ist Franzi als Haustier an, bringen die Level neue Räume und die goldene
-  Franzi (Kapitel 7); sonst bekommt sie bis Level 4 Mütze, Farbe und Sonnenbrille, die das Kind im Reiter „🌟 Franzi“ anzieht. Sonntags zeigt der Fernseher einen Wochenrückblick. <b>Sterne gegen Spielzeit</b> ist
-  ab Werk aus; unter ⭐ Franzi → Sterne &amp; Level stellt man ein, wie viele Minuten ein Stern bringt und wie viel
-  höchstens am Tag getauscht werden darf.</p>
-  <p><b>📖 Lesen üben (seit 6.5):</b> Unter ⭐ Franzi → Mein Tag → Lesen üben einschalten und ein Tagesziel wählen (2–60
-  Minuten). Am Fernseher liest das Kind im Reiter „📖 Lesen“ laut vor; eine Scheibe zeigt, wie lange noch. Das USB-Mikro
-  misst nur, ob gesprochen wird – nichts wird aufgenommen oder gespeichert. Ist das Ziel erreicht, gibt es einen Stempel im
-  Lesepass und einen Stern.</p>
+  <h2>Mein Tag</h2>
+  <p>Mein Tag zeigt groß, was als Nächstes dran ist, mit einer Scheibe für die Zeit. <span class="taste">OK</span> hakt ab. Rechts stehen Termine, Ranzen und die Woche.</p>
+  <figure><img src="../bilder/buch/meintag-liste.png" alt=""><figcaption>Mein Tag: der nächste Schritt mit Zeit-Scheibe.</figcaption></figure>
+  <ul>
+    <li><b>☀️ Morgen-Blick</b> (5 bis 12 Uhr): das Wetter draußen, was heute ansteht und was mit muss.</li>
+    <li><b>🌙 Abend-Blick</b> (ab 18 Uhr, nach der letzten Liste): was heute gut war, was morgen kommt und das Wetter morgen.</li>
+    <li><b>📋 Listen</b> für morgens und abends mit Uhrzeit, Wochentagen, Timern und Erinnerungen. Jede Liste kann eine Ferien-Variante haben. Höchstens sechs Listen am Tag.</li>
+    <li><b>🎒 Ranzen-Check:</b> eine Packliste aus dem Stundenplan für den nächsten Schultag.</li>
+    <li><b>⭐ Aufgaben:</b> Das Kind meldet „fertig“, die Eltern bestätigen auf der Eltern-Seite oder per Telegram (<code>/ja 3</code>, <code>/nein 3</code>).</li>
+    <li><b>📖 Lesen üben:</b> laut vorlesen bis zum Tagesziel. Das USB-Mikro misst nur, ob gesprochen wird; nichts wird aufgenommen.</li>
+    <li><b>💎 Diamanten</b> gibt es für das, was geschafft ist. Extra-Zeit schenkt nur ihr (Eltern-Seite → „Heute“).</li>
+  </ul>
+  <div class="zwei">
+    <figure><img src="../bilder/buch/meintag-morgen.png" alt=""><figcaption>Der Morgen-Blick</figcaption></figure>
+    <figure><img src="../bilder/buch/meintag-abend.png" alt=""><figcaption>Der Abend-Blick</figcaption></figure>
+  </div>
+  <p>Morgen- und Abend-Blick öffnen sich einmal am Tag von selbst, <span class="taste">OK</span> geht weiter. Beide schaltet ihr unter <b>Mein Tag → Listen (Routinen)</b>
+  einzeln ab. Dort legt ihr auch die Listen an; Aufgaben, Ranzen-Check und Lesen üben haben eigene Seiten in derselben Gruppe.</p>
+  <p>Mein Tag kostet keine Zeit. Ist eine Liste nicht geschafft, bekommen die Eltern auf Wunsch eine Telegram-Nachricht.</p>
   <h2>Klänge</h2>
   <p>Jede Erinnerung, jeder Telegram-Kontakt, die Nachrichten von Mama oder Papa und die Meldungen der Schule
   (Klassenkiste, Morgen-Check) können einen eigenen Klang bekommen. So hört das Kind schon am Ton, woher eine Nachricht kommt.
   Im Archiv stehen 15 Klänge, die der Fernseher selbst erzeugt: Gong, Glöckchen, Xylophon, Harfe, Spieluhr, Fanfare,
   Vogelzwitschern, Wassertropfen, Fahrradklingel, Sternschnuppe, Marimba, Level geschafft, Trommelwirbel, Ufo und Sanft,
   dazu „Ohne Ton“. Neben jeder Auswahl spielt <b>▶</b> den Klang am Handy und <b>📺</b> am Fernseher. Ohne Wahl bleibt es beim Gong.</p>
-  <p><b>Seit v8</b> liegen alle Klänge unter <b>🎨 Aussehen → Klänge &amp; Lautstärke</b>: Lautstärke der Bedienung, ein Klang je
-  Ereignis (Pfeiltasten, OK, Geht nicht, Stern, Liste geschafft, Franzi, Kauf, Meldungen), fertige Pakete (Standard, Sanft,
+  <p>Alle Klänge liegen unter <b>Aussehen &amp; Bilder → Klänge &amp; Lautstärke</b>: Lautstärke der Bedienung, ein Klang je
+  Ereignis (Pfeiltasten, OK, Geht nicht, Diamant, Liste geschafft, Franzi, Kauf, Meldungen), fertige Pakete (Standard, Sanft,
   Fröhlich, Still), Klang-Ordner je Art und Hintergrundmusik für Startseite und Franzis Zimmer.</p>
-  <p><b>Eigene Klänge:</b> Unter <b>🎨 Aussehen → Klänge → Klang-Ordner</b> trägt man den Freigabelink eines
+  <p><b>Eigene Klänge:</b> Unter <b>Klänge &amp; Lautstärke → Ordner für eigene Klänge</b> trägt man den Freigabelink eines
   FileBrowser-Ordners mit kurzen Tönen ein (mp3, ogg, wav …; es darf auch der Ordner der Wecktöne sein). Seine Dateien stehen
-  dann in jeder Klang-Auswahl unter „🎵 Eigene Klänge“. Seit 6.8.11 spielt ein eigener Klang so lang wie die Datei (als
+  dann in jeder Klang-Auswahl unter „🎵 Eigene Klänge“. Ein eigener Klang spielt so lang wie die Datei (als
   Sicherung höchstens 10 Minuten und 50 MB), ein neuer Klang beendet den vorigen; ist der Ordner nicht erreichbar, kommt der
   Gong. Wecktöne aus dem Weckton-Ordner haben kein Limit.</p>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 15</div><h1>Der Elternbereich am Fernseher<span class="marke">@@k13@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 17</div><h1>Der Elternbereich am Fernseher<span class="marke">@@k13@@</span></h1></div>
   <p class="einleitung">Das Wichtigste direkt am Fernseher: Zeit geben, sperren, Ton, Gute Nacht, Neustart.</p>
   <ol>
-    <li><span class="taste blau">BLAU</span> drücken (Controller: Back und Start lange halten, Tastatur: Menü ⚙️).</li>
+    <li>Zügig <span class="taste">↑ ↓ ↑ ↓ ← → ← →</span> drücken (Controller: Back und Start lange halten, Tastatur: Menü-Taste dreimal).</li>
     <li>PIN mit den Ziffern eingeben, <span class="taste">OK</span>.</li>
-    <li>Mit <span class="taste">←</span> <span class="taste">→</span> in einer Reihe, mit <span class="taste">↑</span>
-        <span class="taste">↓</span> zwischen den Reihen wählen, <span class="taste">OK</span> führt aus.</li>
+    <li>Mit den Pfeilen wählen, <span class="taste">OK</span> führt aus.</li>
     <li><span class="taste">STOP</span> schließt den Elternbereich.</li>
   </ol>
-  <figure class="mittel"><img src="../bilder/buch/elternbereich.png" alt=""><figcaption>Der Elternbereich am Fernseher.</figcaption></figure>
+  <p>Oben stehen die Restzeit und die Adresse der Eltern-Seite mit QR-Code. Darunter liegen die Knöpfe in Reihen. <span class="taste">←</span> <span class="taste">→</span> wechselt in der Reihe,
+  <span class="taste">↑</span> <span class="taste">↓</span> zwischen den Reihen.</p>
   <table>
-    <tr><th style="width:24%">Reihe</th><th>Knöpfe</th></tr>
-    <tr><td>Zeit</td><td>+15 Minuten, +30 Minuten, Heute ohne Limit, Fernseher jetzt sperren</td></tr>
-    <tr><td>Auszeit</td><td>5, 10, 15 oder 30 Minuten Auszeit mit Countdown; während einer Auszeit „Auszeit verlängern“</td></tr>
-    <tr><td>Fernseher</td><td>Ton über Fernseher oder Klinke (und Kopfhörer, wenn einer verbunden ist), leiser, lauter, Gute Nacht starten, Fernseher aus</td></tr>
-    <tr><td>Einstellungen</td><td>Eltern-Seite ein/aus, PIN ändern, Linux-Desktop (für Wartung)</td></tr>
+    <thead><tr><th style="width:24%">Reihe</th><th>Knöpfe</th></tr></thead>
+    <tr><td>Zeit</td><td>+15 Minuten, +30 Minuten, Heute ohne Limit, Fernseher jetzt sperren oder freigeben</td></tr>
+    <tr><td>Auszeit</td><td>5, 10, 15 oder 30 Minuten Pause mit Countdown</td></tr>
+    <tr><td>Fernseher</td><td>Ton auf Fernseher, Klinke oder Kopfhörer, leiser, lauter, Gute Nacht starten, Fernseher aus</td></tr>
+    <tr><td>Einstellungen</td><td>Eltern-Seite und HTTPS ein- und ausschalten, PIN ändern, Einrichtung wiederholen, Linux-Desktop</td></tr>
     <tr><td>Gerät</td><td>Neustart, Ausschalten, Schließen</td></tr>
   </table>
   <div class="kasten achtung"><b class="k">Bitte nicht den Stecker ziehen</b>
-  <p>Ausschalten oder Neustart immer über die Reihe „Gerät“. Sonst können gerade geschriebene Einstellungen verloren gehen.</p></div>
+  <p>Ausschalten oder Neustart immer über den Elternbereich. Sonst können gerade geschriebene Einstellungen verloren gehen.</p></div>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 16</div><h1>Die Eltern-Seite am Handy<span class="marke">@@k14@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 18</div><h1>Die Eltern-Seite am Handy<span class="marke">@@k14@@</span></h1></div>
   <p class="einleitung">Alles einstellen, ohne aufzustehen – im Heimnetz, mit derselben PIN.</p>
-  <p>Unten liegen sechs Reiter (seit v8): <b>🏠 Heute</b> für das, was man jeden Tag braucht, <b>⏰ Regeln</b>, <b>🧩 Apps</b>,
-  <b>⭐ Franzi</b>, <b>🎨 Aussehen</b> und <b>⚙️ Mehr</b>. Jeder Reiter zeigt seine Bereiche als ruhige Liste mit dem Stand
-  (orange heißt: Hier fehlt etwas); ein Tipp öffnet den Bereich als eigene Seite, „‹ Zurück“ führt zurück. Am PC stehen alle
-  Bereiche links in einer Seitenleiste (ein Klick), der Inhalt ist zweispaltig. „Heute“ beginnt mit großen Schnell-Knöpfen
-  (+15/+30 Minuten, ohne Limit, Sperren, Auszeit, Gute Nacht, TV aus) und einem Schnellzugriff auf die häufigsten
-  Einstellungen. Erklärungen stehen nur noch hinter dem „ⓘ“ einer Karte. Die Seite ist hell; ist das Handy dunkel
-  eingestellt, wird sie dunkel. Es gibt keine Speichern-Knöpfe: Jede Änderung wird kurz nach der Eingabe
-  gespeichert, unten erscheint „Gespeichert ✔“. Stimmt ein Wert nicht, wird das Feld rot und unten steht, warum. Nach
-  15 Minuten ohne Aktion meldet sich die Seite ab. Sie ist nur im Heimnetz erreichbar.</p>
-  <table>
-    <tr><th style="width:22%">Reiter</th><th>Inhalt</th></tr>
-    <tr><td>🏠 Heute</td><td>Restzeit, +15/+30 Minuten, ohne Limit, 🔒 Sperren und ⏳ Auszeit, Nachricht an den Fernseher,
-        Ton und Lautstärke, „📷 Was läuft gerade?“, Gute Nacht, Fernseher aus, Stand von Mein Tag, Lernzeit, 📊 Statistik</td></tr>
-    <tr><td>⏰ Regeln</td><td><b>Spielzeit &amp; Sperrzeiten</b> (Bildschirm- und Gaming-Zeit, Erst-dann, Sperrzeiten, Ferien) ·
-        <b>Gute Nacht &amp; Wecker</b> · <b>Erinnerungen &amp; Pausen</b> · <b>Internetseiten</b></td></tr>
-    <tr><td>🧩 Apps</td><td>Jede Kachel mit allem, was dazugehört: Zeit, Sperrzeiten, Bereich, Reihenfolge (↑ ↓), YouTube-Videos,
-        Video- und Musik-Ordner, Archiv/Belohnung, Spiele, Wetter, Schule, Kinderwelten …; „Zeit für alle“ setzt die Zeit für eine
-        ganze Gruppe</td></tr>
-    <tr><td>⭐ Franzi</td><td><b>Mein Tag</b> (Listen, Aufgaben, Ranzen, Lesepass) · <b>Sterne &amp; Level</b> ·
-        <b>Franzi als Haustier</b> und <b>Was Franzi sagt</b> · <b>Sterne-Shop</b> (aufklappbare Gruppen)</td></tr>
-    <tr><td>🎨 Aussehen</td><td><b>Farben &amp; Animationen</b> (Hintergründe, abends dunkel, wie viel sich bewegt) ·
-        <b>Bild-Plätze</b> (eigene Bilder) · <b>Klänge &amp; Lautstärke</b></td></tr>
-    <tr><td>⚙️ Mehr</td><td><b>Telegram &amp; Kontakte</b> · <b>Bilder &amp; Fotoalbum</b> · <b>Gerät</b> (Name, Bildschirmschoner,
-        Standby, Bluetooth, Retro-Bilder, Sicherung, Neustart) · <b>Hilfe &amp; Anleitungen</b></td></tr>
-  </table>
+  <p>Der schnellste Weg ist die Suche <b>„🔍 Einstellung oder App suchen“</b>: am Handy unter „Menü“, am PC oben in der Seitenleiste. Ein Treffer öffnet
+  die Seite, rollt zur Einstellung und hebt sie hervor.</p>
   <div class="zwei">
+    <figure><img src="../bilder/buch/eltern-alles.png" alt=""><figcaption>Das Menü mit allen Gruppen</figcaption></figure>
+    <figure><img src="../bilder/buch/eltern-suche.png" alt=""><figcaption>Die Suche</figcaption></figure>
+  </div>
+  <p>„Heute“ zeigt die Restzeit, die Schnell-Knöpfe und die Nachricht an den Fernseher. Erklärungen stehen hinter dem „ⓘ“ einer Karte.
+  Es gibt keine Speichern-Knöpfe: Unten erscheint „Gespeichert ✔“. Stimmt ein Wert nicht, wird das Feld rot und unten steht, warum.
+  Nach 60 Minuten ohne Aktion meldet sich die Seite ab, wählbar sind 15 Minuten bis 4 Stunden. Sie ist nur im Heimnetz erreichbar (auf Wunsch über HTTPS).</p>
+  <h2>Die 13 Gruppen im Menü</h2>
+  <table class="lang">
+    <thead><tr><th style="width:27%">Gruppe</th><th>Was dort liegt</th></tr></thead>
+    <tr><td>Heute</td><td>Restzeit, Zeit geben, sperren, Auszeit, Nachricht, was auf euer Ja wartet</td></tr>
+    <tr><td>Zeit &amp; Regeln</td><td>Zeit, Zusatzzeit &amp; Sperrzeiten · Erinnerungen &amp; Pausen · Wecker</td></tr>
+    <tr><td>Mein Tag</td><td>Listen (Routinen) · Kalender · Ämter &amp; Aufgaben · Ranzen-Check · Lesen üben</td></tr>
+    <tr><td>Franzi &amp; Belohnungen</td><td>Franzi als Haustier · Diamanten, Level &amp; Aufgaben · Diamanten-Shop · Gutscheine &amp; Sticker</td></tr>
+    <tr><td>Apps</td><td>Alle Kacheln: an/aus, Zeitart, eigene Grenzen, neue App</td></tr>
+    <tr><td>Lernen</td><td>Lernort · Schule (Klassenkiste) · Kinderwelten</td></tr>
+    <tr><td>Spiele</td><td>Retro-Spiele · Franzi hüpft · Malen &amp; Ausmalbilder · Witze &amp; Quizfragen · Mit Handys spielen</td></tr>
+    <tr><td>Bass &amp; Musik</td><td>Fortschritt und Songs im Bass-Abenteuer · Band-Songs · Meine Musik · Songbuch · Takte und Klänge</td></tr>
+    <tr><td>Medien &amp; Internet</td><td>Videothek · Filme &amp; Musik · YouTube · Gute Nacht · Internetseiten · Extras aus dem Netz (Wetter, Kinder-News …)</td></tr>
+    <tr><td>Familie &amp; Fotos</td><td>Wer schaut fern? · Postfach · Telegram &amp; Kontakte · Fotoalbum &amp; Speicher · Drucken</td></tr>
+    <tr><td>Aussehen &amp; Bilder</td><td>Farben &amp; Themes · Klänge &amp; Lautstärke</td></tr>
+    <tr><td>Statistik</td><td>Wie viel Zeit womit verging</td></tr>
+    <tr><td>Gerät &amp; Hilfe</td><td>Gerät · Sprachsteuerung · Als App aufs Handy · Hilfe &amp; Anleitungen · Eure Daten · Über und Lizenzen</td></tr>
+  </table>
+  <h2>Wer schaut fern? Personen anlegen</h2>
+  <ol>
+    <li><b>Familie &amp; Fotos → Wer schaut fern?</b> öffnen und <b>„+ Person hinzufügen“</b> tippen.</li>
+    <li>Name, Schutzstufe, Oberfläche und Franzi wählen (Begleiterin, Im Hintergrund oder Aus). Dazu, ob der Wechsel ohne PIN gehen darf.</li>
+    <li><b>„Anlegen“</b> tippen. Zum Start sind alle Apps aus und die Zeiten streng.</li>
+    <li>Mit <b>„Zu dieser Person wechseln“</b> stellt ihr Zeiten und Apps für sie ein.</li>
+  </ol>
+  <div class="zwei">
+    <figure><img src="../bilder/buch/eltern-personen.png" alt=""><figcaption>Wer schaut fern?</figcaption></figure>
+    <figure><img src="../bilder/buch/eltern-person-neu.png" alt=""><figcaption>Eine Person anlegen</figcaption></figure>
+  </div>
+  <p>Höchstens acht Personen sind möglich. Ab der zweiten legt ihr hier auch fest, nach welcher Pause der Fernseher fragt, wer schaut.
+  Für ein Profil „Erwachsen“ muss „Nur Kinderprofile“ aus sein. „Entfernen“ hebt die Daten einer Person bei den Sicherungen auf.</p>
+  <h2>Erweiterter Modus</h2>
+  <p>Unter <b>Gerät &amp; Hilfe → Gerät → Erweiterter Modus</b> (ab Werk aus) blendet ihr Seltenes ein: <b>Eigene Grafiken</b> unter „Aussehen &amp; Bilder“,
+  dazu <b>Ordner &amp; Quellen</b> und <b>Ausprobieren</b> im Menü unter „Gerät &amp; Hilfe“. „Ordner &amp; Quellen“ erreicht ihr
+  auch ohne ihn, über den gleichnamigen Knopf bei Gute Nacht, Filme &amp; Musik, Fotoalbum und Wecker. Schaltet ihr ihn wieder aus, gelten hochgeladene Bilder weiter.</p>
+  <h2>Eure Daten, Über und Lizenzen</h2>
+  <p><b>Eure Daten</b> erklärt, was das Haus verlässt, was gespeichert wird und wann Mikrofon oder Kamera laufen. <b>Über und Lizenzen</b> nennt Version,
+  Quellen und Lizenzen. Beides liegt unter „Gerät &amp; Hilfe“.</p>
+  <h2>Bild passt nicht auf den Fernseher (Bildrand)</h2>
+  <p>Manche Fernseher schneiden ringsum ein Stück vom Bild ab („Overscan“) – dann wirkt alles hineingezoomt, Ränder fehlen.
+  Am besten zuerst im Menü des Fernsehers die Bildgröße auf <b>„An Bildschirm anpassen“</b> (oder „Just Scan“, „1:1“) stellen.
+  Reicht das nicht: <b>Gerät &amp; Hilfe → Gerät → Bildrand-Ausgleich</b> (1–8 % je Rand). „🖼️ Prüfbild am Fernseher
+  zeigen“ blendet einen Rahmen mit vier Ecken ein; den Ausgleich so lange erhöhen, bis Rahmen und Ecken ganz zu sehen sind.
+  Er wirkt sofort auf allen Seiten.</p>
+  <div class="zwei vier">
     <figure><img src="../bilder/buch/eltern-menue.png" alt=""><figcaption>Heute</figcaption></figure>
-    <figure><img src="../bilder/buch/eltern-zeit.png" alt=""><figcaption>Zeit: Spielzeit &amp; Sperrzeiten</figcaption></figure>
-    <figure><img src="../bilder/buch/eltern-telegram.png" alt=""><figcaption>Familie: Telegram</figcaption></figure>
-    <figure><img src="../bilder/buch/eltern-apps.png" alt=""><figcaption>Inhalte: Apps &amp; Kacheln</figcaption></figure>
+    <figure><img src="../bilder/buch/eltern-zeit.png" alt=""><figcaption>Zeit &amp; Regeln</figcaption></figure>
+  </div>
+  <div class="zwei vier">
+    <figure><img src="../bilder/buch/eltern-telegram.png" alt=""><figcaption>Familie &amp; Fotos: Telegram</figcaption></figure>
+    <figure><img src="../bilder/buch/eltern-apps.png" alt=""><figcaption>Apps &amp; Kacheln</figcaption></figure>
   </div>
   <h2>Das Bild vom Fernseher</h2>
   <p>„📷 Was läuft gerade?“ zeigt ein Bild des Fernsehers. Am Fernseher erscheint dann kurz „📷 Mama oder Papa haben
   kurz geschaut“, damit niemand heimlich zuschaut. Von Retro-Spielen gibt es kein Bild.</p>
   <h2>Telegram: Kontakte und Mitlesen</h2>
-  <p>Unter „Mehr → Telegram & Kontakte“ hat jeder Kontakt ein Symbol, einen Namen und Schalter: <b>Eltern</b> (darf alles),
+  <p>Oben steht, ob die Bots laufen; „Bot öffnen“ führt direkt in den Chat. Darunter wählt ihr ein Thema: Kontakte, Klassenkiste,
+  Befehle, Meldungen, Nachrichten und Bots. Unter „Bots“ steht auch, wie ihr einen Bot anlegt, und ihr schickt euch dort eine
+  Testnachricht.</p>
+  <p>Unter „Kontakte“ hat jeder Kontakt ein Symbol, einen Namen und Schalter: <b>Eltern</b> (darf alles),
   <b>Kind darf schreiben</b>, <b>eigene Texte erlaubt</b> und <b>Nachrichten nur außerhalb der Sperrzeiten</b> (sie warten
   dann bis danach). Neue Kontakte wie eine Freundin starten streng: Sie können schreiben, das Kind ihnen aber erst nach
-  eurer Freigabe. Weitere Schalter: <b>Fotos, Sprachnachrichten und Videos erlaubt</b>, und je Elternteil, welche
-  <b>Meldungen</b> er bekommt (Spielzeit aufgebraucht, Nachrichten mit Freunden, Gutschein, Wecker, gelesen,
-  Tagesbericht). Unter „Verlauf“ stehen die letzten Nachrichten je Kontakt, hin und zurück, mit Fotos zum Ansehen.
-  Der Schalter „Nachrichten in Sperrzeiten ohne Ton“ und die Uhrzeit des Tagesberichts stehen ebenfalls hier.</p>
+  eurer Freigabe. Weitere Schalter: <b>Fotos, Sprachnachrichten und Videos erlaubt</b>. Welcher
+  Elternteil welche Meldung bekommt, stellt ihr unter <b>„Meldungen“</b> ein. Unter „Verlauf“ stehen die letzten Nachrichten je Kontakt, hin und zurück, mit Fotos zum Ansehen.
+  „Nachrichten in Sperrzeiten ohne Ton“ steht unter „Nachrichten“, die Uhrzeit des Tagesberichts unter „Meldungen“.</p>
+  <h2>Die Klassenkiste im Chat</h2>
+  <p>Ist euer Eltern-Konto verbunden, zeigt <code>/schule</code> alles auf einen Blick. Von dort geht es mit Knöpfen weiter.</p>
+  <table>
+    <thead><tr><th style="width:34%">Befehl</th><th>Wirkung</th></tr></thead>
+    <tr><td><code>/hausaufgaben</code></td><td>Ansehen, bestätigen, zurücknehmen, Notiz an die Lehrkraft</td></tr>
+    <tr><td><code>/plan</code> · <code>/plan morgen</code></td><td>Stundenplan mit Ausfall und Änderung</td></tr>
+    <tr><td><code>/mitteilungen</code></td><td>Mitteilungen der Klasse lesen, abstimmen, reagieren, kommentieren</td></tr>
+    <tr><td><code>/schulpost</code> · <code>/schreiben</code></td><td>Gespräche mit Lehrkräften und Gruppen lesen und beantworten, neu schreiben</td></tr>
+    <tr><td><code>/briefe</code></td><td>Elternbriefe mit Anhang lesen und beantworten</td></tr>
+    <tr><td><code>/krank heute</code> · <code>/krank morgen bis freitag</code></td><td>Kind krankmelden, auch zurücknehmen</td></tr>
+    <tr><td><code>/schultermine</code> · <code>/sprechtag</code></td><td>Termine der Schule, Zeit beim Elternsprechtag buchen oder absagen</td></tr>
+  </table>
+  <p>Eine Meldung nennt nur, wer geschrieben hat und worum es geht. Den Text schickt der Bot erst, wenn ihr ihn öffnet. Er liegt dann
+  auch bei Telegram und gilt in der Klassenkiste als gelesen. Nachrichten, Kommentare und Krankmeldungen seht ihr noch einmal, bevor
+  sie rausgehen. Welcher Elternteil die Klassenkiste im Chat benutzen darf, stellt ihr unter „Klassenkiste“ ein.</p>
   <h2>Befehle im Chat mit dem Bot</h2>
   <p>Eltern-Kontakte können FernsehFranzi von unterwegs steuern:</p>
   <table>
-    <tr><th style="width:30%">Befehl</th><th>Wirkung</th></tr>
+    <thead><tr><th style="width:30%">Befehl</th><th>Wirkung</th></tr></thead>
     <tr><td><code>/status</code></td><td>Restzeit, was gerade läuft, ob gesperrt ist</td></tr>
     <tr><td><code>/zeit 15</code> · <code>/zeit 30</code> · <code>/zeit frei</code></td><td>Mehr Zeit bzw. heute ohne Limit</td></tr>
     <tr><td><code>/sperren</code> · <code>/freigeben</code></td><td>Fernseher sperren (mit Text) oder freigeben</td></tr>
@@ -916,68 +1227,119 @@
     <tr><td><code>/gutenacht</code> · <code>/aus</code></td><td>Gute Nacht starten, Fernseher ausschalten</td></tr>
     <tr><td><code>/foto</code></td><td>Bild vom Fernseher aufs Handy (am Fernseher erscheint 📷)</td></tr>
     <tr><td><code>/bericht</code> · <code>/hilfe</code></td><td>Tagesbericht jetzt, alle Befehle</td></tr>
+    <tr><td><code>/zertifikat</code></td><td>Schickt euch das Zertifikat des Fernsehers. Damit lässt sich die Eltern-Seite auf Android als App installieren. Vorher im Elternbereich HTTPS einschalten (die verschlüsselte Verbindung im Heimnetz).</td></tr>
   </table>
   <h2>Fotoalbum und Speicherplatz</h2>
-  <p>Unter „Mehr → Bilder & Fotoalbum“: Fotoalbum erlauben, den Foto-Ordner (FileBrowser-Freigabelink) eintragen
+  <p>Unter <b>Familie &amp; Fotos → Fotoalbum &amp; Speicher</b>: Fotoalbum erlauben, den Foto-Ordner (FileBrowser-Freigabelink) eintragen
   und festlegen, wie viel Platz Zeichnungen und Album belegen dürfen. Ist der Speicher voll, kann das Kind nichts Neues
   speichern, bis es alte Bilder löscht.</p>
   <h2>Sicherung</h2>
-  <p>Unter „Mehr → Gerät → Sicherung“ lässt sich alles als ZIP-Datei herunterladen und wieder einspielen: Einstellungen,
-  Zeitkonto, Statistik, Gutscheine, Nachrichten, Sticker, Hörbuch-Stände und Bilder. PIN und Telegram-Token sind nicht
-  enthalten, ebenso nicht der Telegram-Verlauf. Vor dem Einspielen sichert das Gerät den alten Stand selbst.</p>
+  <p>Unter <b>Gerät &amp; Hilfe → Gerät → Sicherung</b> lässt sich alles als ZIP-Datei herunterladen und wieder einspielen: Einstellungen,
+  Zeitkonto, Statistik, Gutscheine, Nachrichten, Sticker, Lernstand, Hörbuch-Stände und Bilder. Nicht enthalten sind die PIN, der Token des
+  Telegram-Bots, der Telegram-Verlauf, Mehrspur-Aufnahmen aus dem Musikstudio und hochgeladene Spiel-Bilder. Eine Sicherung aus Version 9 passt
+  nicht in ältere Versionen, eine ältere aber in Version 9. Vor dem Einspielen sichert das Gerät den alten Stand selbst.</p>
+  <div class="kasten achtung"><b class="k">Die Datei gut aufheben</b>
+  <p>Habt ihr einen eigenen Eltern-Bot oder einen Schlüssel für die Filmdatenbank TMDB eingetragen, stehen diese Schlüssel lesbar in der ZIP-Datei. Dazu kommen private
+  Nachrichten und Bilder. Gebt die Datei deshalb nicht weiter.</p></div>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 17</div><h1>Häufige Aufgaben von A bis Z<span class="marke">@@k15@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 19</div><h1>Neue Geräte anschließen<span class="marke">@@k25@@</span></h1></div>
+  <p class="einleitung">Controller, Tastatur, Grafik-Tablet und Mikrofon: einstecken oder am Handy koppeln.</p>
+<p>Bluetooth-Geräte koppelt ihr am Handy. Am Fernseher kann das Kind nichts koppeln.</p>
+<h2>So koppelt ihr ein Bluetooth-Gerät</h2>
+<ol class="schritte">
+  <li>Auf der Eltern-Seite <b>„Bluetooth“</b> suchen und öffnen.</li>
+  <li>Das Gerät in den Kopplungsmodus schalten. Meist hält man dafür eine Taste, bis ein Licht schnell blinkt.</li>
+  <li><b>„🔍 Neue Geräte suchen“</b> tippen. Die Suche dauert 12 Sekunden.</li>
+  <li>Beim richtigen Namen auf <b>„Koppeln“</b> tippen und bis zu einer Minute warten. Danach steht dort „verbunden ✔“.</li>
+</ol>
+<p>In der Liste könnt ihr Geräte später verbinden, trennen oder mit „×“ entfernen. Meldet das Gerät seinen Akku, steht er dabei.</p>
+<div class="kasten"><p><b>Bluetooth-Kopfhörer</b> koppelt ihr genauso. Ist einer verbunden, kommt der Ton von selbst dorthin und danach zurück.</p></div>
+<table>
+  <thead><tr><th style="width:24%">Gerät</th><th>Anschließen</th><th>Gut zu wissen</th></tr></thead>
+  <tr><td><b>8BitDo-Controller</b></td><td>Per Bluetooth koppeln, wie oben. Wie er in den Kopplungsmodus kommt, steht in seiner Anleitung.</td>
+      <td>Der Fernseher erkennt ihn nach wenigen Sekunden. Hat er mehrere Modi, nehmt den <b>X-Modus</b> (XInput), dort ist er wie ein
+      Xbox-Controller belegt. Xbox-Controller mit Kabel: nur einstecken. Ein zweiter Controller spielt als zweite Person mit.</td></tr>
+  <tr><td><b>Bluetooth-Tastatur mit Touchpad</b></td><td>Wie oben koppeln. Verlangt sie beim Koppeln eine Zahl zum Eintippen, geht es auf der Eltern-Seite nicht.
+      Dann muss jemand sie am Raspberry Pi selbst koppeln (über SSH, Kapitel 22).</td>
+      <td>Das Touchpad ist die Maus für Plex, Webseiten und Programme. Im YouTube-Fenster wirkt es nicht. Sondertasten: Kapitel 2.</td></tr>
+  <tr><td><b>Zeichentablett</b></td><td>Am USB-Anschluss einstecken.</td>
+      <td>Der Stift geht in „Malen“, in Tux Paint und als Zeiger auf Webseiten. In „Malen“ gilt: fester drücken malt dicker. Die zwei Tasten
+      am Stift belegt das Kind unter <b>Gestalten → Mein Zeichentablett</b> selbst, ab Werk sind es Rückgängig und Radierer. „Farbe“, „Größe“ und
+      „Füllen“ wirken nur im eigenen „Malen“. Liegt das Tablett andersherum: Eltern-Seite → „Zeichentablett“.</td></tr>
+  <tr><td><b>USB-Mikrofon</b></td><td>Am USB-Anschluss einstecken. Koppeln oder einschalten ist nicht nötig.</td>
+      <td>Gebraucht wird es für Singen, Aufnehmen, Bass, Stimm-Spiele und Vorlesen. Der Fernseher stellt es selbst auf volle Empfindlichkeit.
+      Meldet ein Spiel „Kein Mikrofon gefunden“: Stecker prüfen und das Spiel neu öffnen.</td></tr>
+</table>
+
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 20</div><h1>Häufige Aufgaben von A bis Z<span class="marke">@@k15@@</span></h1></div>
+  <p class="einleitung">Zum Nachschlagen: ein Satz, ein Weg.</p>
+  <p>Alles steht auf der Eltern-Seite. Am Anfang der Lösung steht der Weg im Menü. Schneller geht es oft mit der Suche.</p>
   <table class="lang" style="font-size:8.7pt">
-    <tr><th style="width:31%">Ich möchte …</th><th>So geht's</th></tr>
-    <tr><td>Bass-Song hinzufügen</td><td>Apps → Musik & Bass → „+ Song“: Titel, Erklärvideo, Tabs, Backing Track (Felder dürfen leer bleiben).</td></tr>
-    <tr><td>Bilder des Kindes ansehen</td><td>Mehr → Bilder & Fotoalbum. Neue Bilder sind markiert.</td></tr>
-    <tr><td>Bilder für neue Retro-Spiele holen</td><td>Mehr → Gerät → „Retro-Spiele: Bilder“ → „Bilder für neue Spiele holen“. Retro darf dabei nicht laufen. Läuft auch jede Nacht um 4 Uhr.</td></tr>
-    <tr><td>Bluetooth-Gerät koppeln</td><td>Mehr → Gerät → Bluetooth → Suchen, Gerät antippen → Koppeln.</td></tr>
-    <tr><td>Ferien eintragen</td><td>Regeln → Spielzeit & Sperrzeiten → Ferien und freie Tage: Bundesland wählen → „📅 Ferien eintragen“. Eigene freie Tage mit „+ eigene freie Tage“.</td></tr>
-    <tr><td>Erinnerung nicht in den Ferien</td><td>Regeln → Erinnerungen & Pausen → Erinnerung → „nicht in den Ferien“.</td></tr>
-    <tr><td>Gaming-Zeit einstellen</td><td>Regeln → Spielzeit & Sperrzeiten → „davon höchstens Gaming“. Welche App dazu zählt: Apps → App → „Gaming-Zeit“.</td></tr>
-    <tr><td>Kachel ausblenden</td><td>Apps → Schalter rechts neben der App oder dem eingebauten Spiel.</td></tr>
-    <tr><td>Bewegungspause nur bei Spielen</td><td>Regeln → Erinnerungen & Pausen → Bewegungspause → „Bei welchen Angeboten?“.</td></tr>
-    <tr><td>Fernseher sofort sperren</td><td>Heute → „Jetzt sperren“ (Fernseher: Elternbereich → „Fernseher jetzt sperren“).</td></tr>
+    <thead><tr><th style="width:31%">Ich möchte …</th><th>So geht's</th></tr></thead>
     <tr><td>Auszeit geben</td><td>Heute → „⏳ Auszeit“ → Minuten antippen (oder eintragen, „Auszeit starten“). Am Fernseher läuft nur noch ein großer Countdown, danach ist er von selbst wieder frei. „Auszeit beenden“ hört früher auf, „+5 min“ verlängert. Auch per Telegram: <code>/auszeit 15</code>.</td></tr>
-    <tr><td>Gute Nacht automatisch zur Nachtruhe</td><td>Regeln → Gute Nacht & Wecker → „Zur Nachtruhe automatisch öffnen“.</td></tr>
-    <tr><td>Gutscheine drucken</td><td>Apps → Spiele, Gutscheine & Sticker → Gutscheine: Art, Minuten, Anzahl → „Gutscheine erstellen“ → „🖨️ Offene drucken“.</td></tr>
-    <tr><td>Fotoalbum einrichten</td><td>Mehr → Bilder & Fotoalbum: erlauben, Foto-Ordner (FileBrowser-Freigabelink) eintragen.</td></tr>
-    <tr><td>Freundin bei Telegram freigeben</td><td>Sie schreibt dem Bot „Hallo“, dann Mehr → Telegram & Kontakte → „Erlauben“. Danach je Kontakt: Kind darf schreiben, eigene Texte, nur außerhalb der Sperrzeiten.</td></tr>
-    <tr><td>Handy-Spiele erlauben</td><td>Apps → Spiele, Gutscheine & Sticker → Handy-Spiele → „Handy-Spiele erlauben“. Am Fernseher erscheint die Kachel „Mit Handys spielen“.</td></tr>
-    <tr><td>Hörbücher einrichten</td><td>FileBrowser: Ordner → „Teilen“, unbefristet, ohne Passwort → Link kopieren. Apps → Gute Nacht → Link einfügen.</td></tr>
-    <tr><td>Internetseite lädt nicht richtig</td><td>Regeln → Internetseiten: blockierte Einträge oben → „Erlauben“. Seite neu öffnen.</td></tr>
+    <tr><td>Bass-Song hinzufügen</td><td>Bass &amp; Musik → Songbuch → „+ Song“: Titel, Erklärvideo, Tabs, Backing Track (Felder dürfen leer bleiben).</td></tr>
+    <tr><td>Bewegungspause nur bei Spielen</td><td>Zeit &amp; Regeln → Erinnerungen &amp; Pausen → Bewegungspause → „Bei welchen Angeboten?“.</td></tr>
+    <tr><td>Bilder des Kindes ansehen</td><td>Spiele → Malen &amp; Ausmalbilder. Neue Bilder sind markiert.</td></tr>
+    <tr><td>Bilder für neue Retro-Spiele holen</td><td>Spiele → Retro-Spiele → „Bilder für neue Spiele holen“. Retro darf dabei nicht laufen. Läuft auch jede Nacht um 4 Uhr.</td></tr>
+    <tr><td>Bluetooth-Gerät koppeln</td><td>Gerät &amp; Hilfe → Gerät → Bluetooth → „Neue Geräte suchen“ → Koppeln. Ausführlich: Kapitel 19.</td></tr>
+    <tr><td>Bluetooth-Kopfhörer nutzen</td><td>Einmal koppeln (Kapitel 19). Verbindet er sich, kommt der Ton von selbst dorthin, danach zurück. Abschalten: Aussehen &amp; Bilder → Klänge &amp; Lautstärke → „Ton automatisch in den Bluetooth-Kopfhörer“.</td></tr>
+    <tr><td>E-Mail des Kindes freigeben</td><td>Familie &amp; Fotos → Postfach: Was wartet, steht oben.</td></tr>
+    <tr><td>Erinnerung nicht in den Ferien</td><td>Zeit &amp; Regeln → Erinnerungen &amp; Pausen → Erinnerung → „nicht in den Ferien“.</td></tr>
+    <tr><td>Ferien eintragen</td><td>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten → Ferien und freie Tage: Bundesland wählen → „📅 Ferien eintragen“. Eigene freie Tage mit „+ eigene freie Tage“.</td></tr>
+    <tr><td>Fernseher sofort sperren</td><td>Heute → „🔒 Sperren“ (Fernseher: Elternbereich → „Fernseher jetzt sperren“).</td></tr>
+    <tr><td>Filme fürs Ausleihen auswählen</td><td>Medien &amp; Internet → Videothek → Wochenpaket bestätigen oder Titel tauschen. Preise und Grenzen stehen darunter.</td></tr>
+    <tr><td>Fotoalbum einrichten</td><td>Familie &amp; Fotos → Fotoalbum &amp; Speicher: erlauben, Foto-Ordner (FileBrowser-Freigabelink) eintragen (Knopf „📁 Ordner &amp; Quellen“).</td></tr>
+    <tr><td>Freundin bei Telegram freigeben</td><td>Sie schreibt dem Bot „Hallo“, dann Familie &amp; Fotos → Telegram &amp; Kontakte → „Erlauben“. Danach je Kontakt: Kind darf schreiben, eigene Texte, nur außerhalb der Sperrzeiten.</td></tr>
+    <tr><td>Gaming-Zeit einstellen</td><td>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten → „Wie viel Zeit am Tag?“. Welche App dazu zählt: Apps → App → „Gaming-Zeit“.</td></tr>
+    <tr><td>Gute Nacht automatisch zur Nachtruhe</td><td>Medien &amp; Internet → Gute Nacht → „Zur Nachtruhe automatisch öffnen“.</td></tr>
+    <tr><td>Gutscheine drucken</td><td>Franzi &amp; Belohnungen → Gutscheine &amp; Sticker: Art, Minuten, Anzahl → „Gutscheine erstellen“ → „🖨️ Offene drucken“.</td></tr>
+    <tr><td>Handy-Spiele erlauben</td><td>Spiele → Mit Handys spielen → „Handy-Spiele erlauben“. Am Fernseher erscheint die Kachel „Mit Handys spielen“.</td></tr>
+    <tr><td>Hörbücher einrichten</td><td>FileBrowser: Ordner → „Teilen“, unbefristet, ohne Passwort → Link kopieren. Medien &amp; Internet → Gute Nacht → „📁 Ordner &amp; Quellen“ → Link einfügen.</td></tr>
+    <tr><td>Internetseite lädt nicht richtig</td><td>Medien &amp; Internet → Internetseiten: blockierte Einträge oben → „Erlauben“. Seite neu öffnen.</td></tr>
+    <tr><td>Kachel ausblenden</td><td>Apps → Schalter rechts neben der App oder dem eingebauten Spiel.</td></tr>
+    <tr><td>Klasse oder Lernfächer einstellen</td><td>Lernen → Lernort → Klasse und Fächer.</td></tr>
     <tr><td>Lernseite als neue App</td><td>Apps → „➕ Neue App anlegen“: Art, Name, Adresse, Symbol, „Lernangebot“.</td></tr>
     <tr><td>Mehr Spielzeit geben</td><td>Heute → +15 / +30 / ohne Limit (auch im Elternbereich).</td></tr>
+    <tr><td>Morgen- oder Abend-Blick abschalten</td><td>Mein Tag → Listen (Routinen).</td></tr>
     <tr><td>Nachricht schicken</td><td>Heute → Nachricht → Text oder Schnellknopf („Essen ist fertig!“).</td></tr>
+    <tr><td>Person anlegen</td><td>Familie &amp; Fotos → Wer schaut fern? → „+ Person hinzufügen“. Ausführlich: Kapitel 18.</td></tr>
     <tr><td>Plex tagsüber frei, nachts aus</td><td>Apps → Plex → „Kein Limit“, Erlaubt in Sperrzeiten: nur „Schule“.</td></tr>
-    <tr><td>Sperrzeiten einstellen</td><td>Regeln → Spielzeit & Sperrzeiten: Name, von–bis, Tage, „nicht in den Ferien“, „Nachtruhe“.</td></tr>
-    <tr><td>Speicherplatz ändern</td><td>Mehr → Bilder & Fotoalbum → „Speicherplatz für das Kind (MB)“.</td></tr>
-    <tr><td>Telegram einrichten</td><td>Bot bei @BotFather anlegen, Token unter Mehr → Telegram & Kontakte eintragen, einschalten. Jeder schreibt dem Bot einmal „Hallo“ und wird mit „Erlauben“ freigegeben.</td></tr>
+    <tr><td>Prüfen, ob der Wecker den Fernseher einschaltet</td><td>Zeit &amp; Regeln → Wecker → „Jetzt testen“ (Fernseher geht aus und nach 15 s wieder an).</td></tr>
+    <tr><td>Speicherplatz ändern</td><td>Familie &amp; Fotos → Fotoalbum &amp; Speicher → „Speicherplatz für das Kind (MB)“.</td></tr>
+    <tr><td>Sperrzeiten einstellen</td><td>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten: Name, von–bis, Tage, „nicht in den Ferien“, „Nachtruhe“.</td></tr>
+    <tr><td>Telegram einrichten</td><td>Bot bei @BotFather anlegen, Token unter Familie &amp; Fotos → Telegram &amp; Kontakte eintragen, einschalten. Jeder schreibt dem Bot einmal „Hallo“ und wird mit „Erlauben“ freigegeben.</td></tr>
     <tr><td>Ton über Fernseher oder Anlage</td><td><span class="taste rot">ROT</span> = Fernseher, <span class="taste gruen">GRÜN</span> = Klinke. Die Wahl bleibt gespeichert.</td></tr>
-    <tr><td>Bluetooth-Kopfhörer nutzen</td><td>Einmal koppeln (Mehr → Gerät → Bluetooth). Verbindet er sich, kommt der Ton von selbst dorthin, danach zurück. Abschalten: Mehr → Gerät → „Ton automatisch in den Bluetooth-Kopfhörer“.</td></tr>
-    <tr><td>Wecker erlauben</td><td>Regeln → Gute Nacht & Wecker: frühestens, höchste Lautstärke, Weckton-Ordner.</td></tr>
-    <tr><td>Prüfen, ob der Wecker den Fernseher einschaltet</td><td>Regeln → Gute Nacht & Wecker → „Jetzt testen“ (Fernseher geht aus und nach 15 s wieder an).</td></tr>
-    <tr><td>YouTube-Videos speichern</td><td>Apps → YouTube-Videos: Kategorie wählen, Link einfügen → Hinzufügen.</td></tr>
-    <tr><td>YouTube-Reihenfolge ändern</td><td>Apps → YouTube-Videos: Kategorie aufklappen, mit ↑ ↓ die Kategorie oder einzelne Videos verschieben.</td></tr>
+    <tr><td>Wecker erlauben</td><td>Zeit &amp; Regeln → Wecker: frühestens, höchste Lautstärke, Weckton-Ordner.</td></tr>
+    <tr><td>Wochenkonto einschalten (Jugend)</td><td>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten → Wochenkonto. Vorher eine Nachtruhe eintragen.</td></tr>
+    <tr><td>YouTube-Reihenfolge ändern</td><td>Medien &amp; Internet → YouTube: Kategorie aufklappen, mit ↑ ↓ die Kategorie oder einzelne Videos verschieben.</td></tr>
+    <tr><td>YouTube-Videos speichern</td><td>Medien &amp; Internet → YouTube: Kategorie wählen, Link einfügen → Hinzufügen.</td></tr>
   </table>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 18</div><h1>Wenn etwas nicht klappt<span class="marke">@@k16@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 21</div><h1>Wenn etwas nicht klappt<span class="marke">@@k16@@</span></h1></div>
+  <p class="einleitung">Die häufigsten Stolpersteine und was dann hilft.</p>
   <table>
-    <tr><th style="width:31%">Problem</th><th>Lösung</th></tr>
+    <thead><tr><th style="width:31%">Problem</th><th>Lösung</th></tr></thead>
     <tr><td>Fernbedienung reagiert nicht</td><td>Am Fernseher den richtigen HDMI-Eingang wählen. Sonst Elternbereich → Neustart.</td></tr>
-    <tr><td>Man kommt nicht zurück</td><td><span class="taste">EXIT</span> (im Retro-Spiel lange) oder die Xbox-Taste.</td></tr>
+    <tr><td>Man kommt nicht zurück</td><td><span class="taste">STOP</span> 2 Sekunden halten oder <span class="taste">EXIT</span> (im Retro-Spiel lange); auf der Startseite auch die Xbox-Taste.</td></tr>
+    <tr><td>Bluetooth-Gerät wird nicht gefunden</td><td>Blinkt es noch? Der Kopplungsmodus endet oft nach kurzer Zeit. Neu einschalten und noch einmal suchen (Kapitel 19).</td></tr>
+    <tr><td>Aufnahme klingt versetzt</td><td>Musikstudio → Aufnehmen → Mikro einstellen.</td></tr>
     <tr><td>Kein Ton oder zu leise</td><td><span class="taste rot">ROT</span> oder <span class="taste gruen">GRÜN</span> passend zum Lautsprecher, dann <span class="taste gelb">GELB</span> + <span class="taste">↑</span>. Sonst die Höchstlautstärke auf der Eltern-Seite prüfen.</td></tr>
-    <tr><td>Video oder Seite bleibt schwarz</td><td>Regeln → Internetseiten: Blockiertes erlauben.</td></tr>
-    <tr><td>YouTube-Video ruckelt oder puffert</td><td>Der Pi 3 bekommt höchstens 720p. Puffert es oft, hilft ein LAN-Kabel statt WLAN.</td></tr>
-    <tr><td>Video in der Musik-Akademie „nicht verfügbar“</td><td>Der Kanal erlaubt das Abspielen außerhalb von YouTube nicht. Einen anderen Link eintragen.</td></tr>
-    <tr><td>Schwarzer Bildschirm nach dem Einschalten</td><td>Ein bis zwei Minuten warten, dann Elternbereich → Neustart. Bleibt es schwarz: Kapitel 18.</td></tr>
+    <tr><td>Video oder Seite bleibt schwarz</td><td>Internetseiten: Blockiertes erlauben.</td></tr>
+    <tr><td>YouTube-Video ruckelt oder puffert</td><td>Ein Raspberry Pi 3 bekommt höchstens die Auflösung 720p. Puffert es oft, hilft ein LAN-Kabel statt WLAN.</td></tr>
+    <tr><td>Video im Songbuch „nicht verfügbar“</td><td>Der Kanal erlaubt das Abspielen außerhalb von YouTube nicht. Einen anderen Link eintragen.</td></tr>
+    <tr><td>Schwarzer Bildschirm nach dem Einschalten</td><td>Ein bis zwei Minuten warten, dann Elternbereich → Neustart. Bleibt es schwarz: Kapitel 22.</td></tr>
     <tr><td>Retro-Spiel: Figur reagiert nicht</td><td>C64: <span class="taste">LB</span> wechselt den Joystick-Anschluss.</td></tr>
-    <tr><td>PIN vergessen</td><td>Kapitel 18, „PIN vergessen“ (braucht einen PC).</td></tr>
+    <tr><td>Bild wirkt hineingezoomt, Ränder fehlen</td><td>Am Fernseher die Bildgröße auf „An Bildschirm anpassen“ stellen; sonst Gerät &amp; Hilfe → Gerät → Bildrand-Ausgleich mit dem Prüfbild einstellen (Kapitel 18).</td></tr>
+    <tr><td>Song aus einem Tab klingt durcheinander</td><td>Der Tab hat kein Takt-Raster (mehrere Takte ohne „|“ dazwischen). Die Töne stimmen, den Rhythmus im Raster nachbessern oder die Teilung gröber stellen (Kapitel 9).</td></tr>
+    <tr><td>Bass wird nicht erkannt</td><td>Bass-Abenteuer → 🎤 Mikro einstellen; Bass stimmen. Das USB-Mikro bzw. Audio-Interface muss am Fernseher stecken.</td></tr>
+    <tr><td>PIN vergessen</td><td>Kapitel 22, „PIN vergessen“ (braucht einen PC).</td></tr>
   </table>
 </section>
 
@@ -989,11 +1351,23 @@
   <p>Für alle, die das Gerät betreuen: Aufbau, Konten, Ausliefern, Fehlersuche und Retro-Spiele.</p>
 </section>
 
-<section class="kapitel eng">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 19</div><h1>Aufbau und Betrieb<span class="marke">@@k17@@</span></h1></div>
+<section class="kapitel eng dicht">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 22</div><h1>Aufbau und Betrieb<span class="marke">@@k17@@</span></h1></div>
+  <p class="einleitung">Für alle, die das Gerät einrichten und pflegen. Hier hilft etwas Erfahrung mit Linux.</p>
+  <h2>Neu einrichten im Überblick</h2>
+  <ol>
+    <li>Mit dem Raspberry Pi Imager „Raspberry Pi OS (mit Desktop)“ in der Fassung Bookworm auf die microSD-Karte schreiben. Dabei Gerätename, Benutzer, WLAN und SSH (die Fernsteuerung über das Netz) festlegen.</li>
+    <li>Den Raspberry Pi am Fernseher starten, aktualisieren und die automatische Anmeldung einschalten.</li>
+    <li>Am Linux-PC den Quellcode holen und das Gerät in <code>config/pi.mk</code> eintragen.</li>
+    <li>Mit <code>make v3-plan</code> ansehen, was passieren würde, dann mit <code>make v3-deploy</code> ausliefern.</li>
+    <li>Am Fernseher die Eltern-PIN festlegen (Kapitel 15).</li>
+  </ol>
+  <p>Rechnet mit etwa zwei Stunden, mit RetroPie mit mehr. Jeden Befehl erklärt die Datei <i>docs/INSTALLATION.md</i> im Quellcode
+  (github.com/bussdee/fernsehfranzi). Sie beschreibt den Weg, auf dem FernsehFranzi entstanden ist, und ist auf einem ganz frischen Gerät
+  nicht vollständig durchgespielt. Prüft deshalb jeden Schritt. Alles Weitere zum Aufbau steht in <i>docs/ENTWICKLUNG.md</i>.</p>
   <h2>Die Teile</h2>
   <table>
-    <tr><th style="width:30%">Teil</th><th>Aufgabe</th><th style="width:20%">Läuft als</th></tr>
+    <thead><tr><th style="width:30%">Teil</th><th>Aufgabe</th><th style="width:20%">Läuft als</th></tr></thead>
     <tr><td><code>fernsehfranzi-server</code></td><td>Startseite (127.0.0.1:8765), Zeitkonto, Elternbereich, Eltern-Seite im Heimnetz (Port 8766, nur wenn eingeschaltet)</td><td>Kiosk-Benutzer</td></tr>
     <tr><td><code>fernsehfranzi-eingabe</code></td><td>Fernbedienung (CEC), Controller und Tastatur-Sondertasten</td><td>root</td></tr>
     <tr><td><code>kiosk.py</code></td><td>Chromium im Kiosk über die DevTools-Pipe, Desktop-Apps, Bildschirmfoto</td><td>Kiosk-Benutzer</td></tr>
@@ -1005,21 +1379,19 @@
   <code>~/fernsehfranzi-daten</code>. Die Daten überleben jedes Update.</p>
   <h2>Konten und Rechte</h2>
   <p>Der <b>Kiosk-Benutzer</b> meldet sich automatisch an und darf als root nur wenige, fest eingetragene Befehle
-  ausführen (RetroPie starten und stoppen, Neustart, Ausschalten, Whitelist, Bluetooth, Scraper). Ein eigenes
+  ausführen (RetroPie starten und stoppen, Neustart, Ausschalten, Liste erlaubter Seiten, Bluetooth, Spielebilder). Ein eigenes
   <b>Admin-Konto</b> mit Passwort übernimmt Updates und Wartung.</p>
   <h2>Befehle am PC</h2>
   <table>
-    <tr><th style="width:38%">Befehl</th><th>Wirkung</th></tr>
+    <thead><tr><th style="width:38%">Befehl</th><th>Wirkung</th></tr></thead>
     <tr><td><code>make check</code> · <code>make test</code></td><td>Alle Prüfungen und Tests</td></tr>
     <tr><td><code>make v3-plan</code></td><td>Trockenlauf: was übertragen würde</td></tr>
     <tr><td><code>make v3-deploy</code></td><td>Ausliefern: zwei Rückfragen, Sicherung, Übertragen, Einrichten, Protokoll</td></tr>
     <tr><td><code>make v3-pruefen</code></td><td>Nachprüfung nach dem Neustart (ändert nichts)</td></tr>
     <tr><td><code>make v3-rollback SICHERUNG=…</code></td><td>Zurück auf den Stand vor einem Deploy</td></tr>
-    <tr><td><code>make anleitung</code></td><td>Alle Anleitungen als PDF neu erzeugen</td></tr>
-    <tr><td><code>make bildschirmfotos</code></td><td>Die Bilder für Handbuch und README neu erzeugen</td></tr>
   </table>
   <h2>Ausliefern</h2>
-  <p>Seit 5.3 kündigt der Deploy sich am Fernseher an: Nach der zweiten Bestätigung läuft oben rechts 10 Sekunden ein
+  <p><b>Ausliefern</b> (englisch „Deploy“) heißt: Eine neue Fassung kommt vom PC auf das Gerät. Der Fernseher kündigt das an: Nach der zweiten Bestätigung läuft oben rechts 10 Sekunden ein
   Countdown („schnell speichern“), danach steht ein Warnbildschirm, und keine Taste wirkt. Ist <code>make v3-pruefen</code>
   grün, ist der Fernseher sofort wieder frei. Bei Rot bleibt der Warnbildschirm (von Hand: <code>make v3-wartung-aus</code>),
   spätestens nach 45 Minuten endet er von selbst.</p>
@@ -1034,35 +1406,33 @@
   <pre>ssh -t ADMIN@GERÄT
 sudo rm /home/KIOSK/fernsehfranzi-daten/pin.json
 sudo systemctl restart fernsehfranzi-server</pre>
-  <p>Danach am Fernseher <span class="taste blau">BLAU</span> drücken und eine neue PIN festlegen.</p>
+  <p>ADMIN, GERÄT und KIOSK durch die eigenen Namen ersetzen. Danach am Fernseher den Elternbereich öffnen (Kapitel 17) und eine neue PIN festlegen.</p>
   <h2>Protokolle</h2>
   <table>
-    <tr><th style="width:38%">Was</th><th>Wo</th></tr>
+    <thead><tr><th style="width:38%">Was</th><th>Wo</th></tr></thead>
     <tr><td>Server, Zeitkonto, Meldungen</td><td><code>~/fernsehfranzi-daten/logs/server.log</code></td></tr>
     <tr><td>Kiosk und Chromium</td><td><code>~/fernsehfranzi-daten/logs/kiosk.log</code></td></tr>
     <tr><td>Fernbedienung und Controller</td><td><code>journalctl -u fernsehfranzi-eingabe -b</code></td></tr>
     <tr><td>RetroPie</td><td><code>journalctl -u fernsehfranzi-retropie -b</code></td></tr>
     <tr><td>Zustand</td><td><code>curl -s http://127.0.0.1:8765/api/status</code> (am Gerät)</td></tr>
   </table>
-  <p>Wie man FernsehFranzi auf einem neuen Raspberry Pi einrichtet, beschreibt <i>docs/INSTALLATION.md</i>. Die
-  Entwickler-Dokumentation (<i>docs/ENTWICKLUNG.md</i> im Quellcode) beschreibt Architektur, Schnittstellen und
-  Datenablage im Detail.</p>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 20</div><h1>Retro-Spiele einrichten<span class="marke">@@k18@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 23</div><h1>Retro-Spiele einrichten<span class="marke">@@k18@@</span></h1></div>
   <h2>Kiosk-Modus</h2>
   <p>RetroArch und EmulationStation laufen im Kiosk-Modus: Im Spielmenü gibt es nur Weiterspielen, Speichern, Laden und
   Beenden, in der Spieleliste keine Einstellungen. Zum Entsperren für Eltern gibt man in der Spieleliste den
   Entsperr-Code ein (Steuerkreuz und A/B); er wird bei der Installation zufällig gesetzt und steht im
   Installationsprotokoll. Das Entsperren gilt nur, bis RetroPie beendet wird.</p>
   <h2>Neue Spiele</h2>
-  <p>ROMs kommen in die Ordner unter <code>~/RetroPie/roms/&lt;system&gt;/</code>. Danach auf der Eltern-Seite
+  <p>Spieldateien heißen „ROMs“. Verwendet nur Spiele, an denen ihr die Rechte habt. Die Dateien kommen in die Ordner unter <code>~/RetroPie/roms/&lt;system&gt;/</code>. Danach auf der Eltern-Seite
   „Bilder für neue Spiele holen“ drücken. Die Bilder stammen aus den freien libretro-thumbnails.</p>
   <h2>C64 und Amiga</h2>
   <table>
-    <tr><th style="width:38%">Befehl am PC</th><th>Wirkung</th></tr>
+    <thead><tr><th style="width:38%">Befehl am PC</th><th>Wirkung</th></tr></thead>
     <tr><td><code>make retro-plan</code> / <code>retro-erweitern</code></td><td>C64 (lr-vice) und Amiga (Amiberry) nachinstallieren</td></tr>
+    <tr><td><code>make scummvm-plan</code> / <code>scummvm-einrichten</code></td><td>ScummVM für Abenteuer wie „Day of the Tentacle“: installieren, Startdatei je Spielordner (keine eigene Tastenbelegung)</td></tr>
     <tr><td><code>make retro-einrichten</code></td><td>Kickstarts, C64-Tasten und Schnelllauf, CD32-Abbilder</td></tr>
     <tr><td><code>make amiga-bibliothek</code></td><td>Fehlende Bibliothek für Amiberry</td></tr>
   </table>
@@ -1085,7 +1455,7 @@ sudo systemctl restart fernsehfranzi-server</pre>
 <section class="kapitel">
   <div class="kapitel-kopf"><div class="kapitel-nr">Anhang A</div><h1>Alle Tasten auf einen Blick<span class="marke">@@k19@@</span></h1></div>
   <table>
-    <tr><th style="width:30%">Was</th><th>Fernbedienung</th><th>Controller</th><th>Tastatur</th></tr>
+    <thead><tr><th style="width:30%">Was</th><th>Fernbedienung</th><th>Controller</th><th>Tastatur</th></tr></thead>
     <tr><td>Auswählen</td><td>Pfeile</td><td>Steuerkreuz</td><td>Pfeile</td></tr>
     <tr><td>Öffnen</td><td><span class="taste">OK</span></td><td><span class="taste">A</span></td><td>Enter</td></tr>
     <tr><td>Zurück</td><td><span class="taste">STOP</span></td><td><span class="taste">B</span></td><td>Zurück ↶</td></tr>
@@ -1094,12 +1464,15 @@ sudo systemctl restart fernsehfranzi-server</pre>
     <tr><td>Spulen</td><td><span class="taste">◀◀</span> <span class="taste">▶▶</span></td><td><span class="taste">LB</span> <span class="taste">RB</span></td><td>⏮ ⏭</td></tr>
     <tr><td>Lauter, leiser</td><td><span class="taste gelb">GELB</span> + ↑ ↓</td><td>Back + ↑ ↓</td><td>Lautstärke</td></tr>
     <tr><td>Ton Fernseher / Klinke</td><td><span class="taste rot">ROT</span> / <span class="taste gruen">GRÜN</span></td><td>–</td><td>–</td></tr>
-    <tr><td>Nachrichten</td><td>Kachel</td><td>Kachel</td><td>Lupe 🔍</td></tr>
-    <tr><td>Elternbereich</td><td><span class="taste blau">BLAU</span></td><td>Back + Start lang</td><td>Menü ⚙️</td></tr>
+    <tr><td>Postfach</td><td>Kachel</td><td>Kachel</td><td>Lupe 🔍</td></tr>
+    <tr><td>Benachrichtigungen</td><td><span class="taste">INFO</span></td><td>Back + Y</td><td>Menü</td></tr>
+    <tr><td>Elternbereich</td><td colspan="3">Für die Eltern: Kapitel 17</td></tr>
   </table>
+  <p>Controller und Tastatur gelten so nur auf der Startseite und ihren Seiten. In Retro-Spielen, in der Spieleliste und in
+  Programmen wie Tux Paint gehören sie ganz dem Spiel oder Programm – dort geht es nur mit der Fernbedienung zurück: <span class="taste">STOP</span> 2 Sekunden halten, in Programmen auch dreimal kurz.</p>
   <h2>Im Retro-Spiel (Controller)</h2>
   <table>
-    <tr><th style="width:42%">Was</th><th>Tasten</th></tr>
+    <thead><tr><th style="width:42%">Was</th><th>Tasten</th></tr></thead>
     <tr><td>Speichern / Laden</td><td><span class="taste">Xbox</span> + <span class="taste">RB</span> / <span class="taste">LB</span></td></tr>
     <tr><td>Speicherplatz</td><td><span class="taste">Xbox</span> + <span class="taste">←</span> <span class="taste">→</span></td></tr>
     <tr><td>Spiel-Menü</td><td><span class="taste">Xbox</span> + <span class="taste">X</span></td></tr>
@@ -1110,26 +1483,46 @@ sudo systemctl restart fernsehfranzi-server</pre>
 <section class="kapitel eng">
   <div class="kapitel-kopf"><div class="kapitel-nr">Anhang B</div><h1>Symbole und Begriffe<span class="marke">@@k20@@</span></h1></div>
   <h2>Symbole auf grauen Kacheln</h2>
-  <p>⏳ Zeit aufgebraucht · 🌙 Nachtruhe · 🏫 Schule · 🚫 andere Sperrzeit · 🔒 gesperrt · 🕐 Uhr stellt sich ·
+  <p>⏳ Zeit aufgebraucht · 🌙 Nachtruhe · 🏫 Schulzeit · 🚫 andere Sperrzeit · 🔒 gesperrt · 🕐 Uhr stellt sich ·
   ⚙️ nicht eingerichtet</p>
   <h2>Begriffe</h2>
-  <table>
-    <tr><th style="width:28%">Begriff</th><th>Bedeutung</th></tr>
+  <table class="lang">
+    <thead><tr><th style="width:28%">Begriff</th><th>Bedeutung</th></tr></thead>
+    <tr><td>Abend-Blick, Morgen-Blick</td><td>Die Übersicht in Mein Tag am Abend und am Morgen</td></tr>
     <tr><td>Album</td><td>Die Fotos aus Nachrichten, die das Kind behalten hat (zählen zum Speicherplatz)</td></tr>
+    <tr><td>Benachrichtigungs-Center</td><td>Die Meldungen des Fernsehers (Glocke), getrennt von den Nachrichten im Postfach</td></tr>
     <tr><td>Bildschirmzeit</td><td>Die Zeit des Tages für alle Apps mit „Bildschirmzeit“ oder „Gaming-Zeit“</td></tr>
-    <tr><td>Gaming-Zeit</td><td>Der Teil der Bildschirmzeit, der für Spiele gilt</td></tr>
     <tr><td>CEC</td><td>Steuerung über HDMI: Die Fernbedienung des Fernsehers bedient den Pi</td></tr>
-    <tr><td>Elternbereich</td><td>Die Eltern-Einstellungen am Fernseher (<span class="taste blau">BLAU</span>)</td></tr>
+    <tr><td>Diamanten</td><td>Die Belohnung fürs Schaffen. Damit leiht das Kind Filme aus und kauft im Diamanten-Shop ein</td></tr>
     <tr><td>Eltern-Seite</td><td>Die Eltern-Einstellungen am Handy im Heimnetz</td></tr>
+    <tr><td>Elternbereich</td><td>Die Eltern-Einstellungen am Fernseher (Kapitel 17)</td></tr>
+    <tr><td>Erweiterter Modus</td><td>Blendet auf der Eltern-Seite Seltenes ein, zum Beispiel „Eigene Grafiken“</td></tr>
     <tr><td>FileBrowser-Freigabe</td><td>Ein geteilter Ordner im Heimnetz, aus dem der Fernseher Hörbücher, Videos und Wecktöne liest</td></tr>
+    <tr><td>Gaming-Zeit</td><td>Der Teil der Bildschirmzeit, der für Spiele gilt</td></tr>
+    <tr><td>HTTPS</td><td>Verschlüsselte Verbindung zwischen Handy und Fernseher im Heimnetz</td></tr>
     <tr><td>Kachel</td><td>Ein Feld auf der Startseite, das eine App, ein Spiel oder eine Seite öffnet</td></tr>
+    <tr><td>Kavita</td><td>Server im Heimnetz für Bücher und Comics</td></tr>
     <tr><td>Kiosk</td><td>Der abgesicherte Modus: kein Desktop, keine Einstellungen, kein offenes Internet</td></tr>
     <tr><td>Klinke</td><td>Der Kopfhörer- und Anlagenausgang des Raspberry Pi</td></tr>
+    <tr><td>Lernort</td><td>Die Lernaufgaben für Klasse 1 bis 4 mit Tagesrunde, Fächern und Abzeichen</td></tr>
+    <tr><td>Plex</td><td>Server im Heimnetz für Filme, Serien und Musik</td></tr>
+    <tr><td>Postfach</td><td>Nachrichten von Menschen: Familie, Telegram, E-Mail und Umfragen</td></tr>
+    <tr><td>Profil</td><td>Eine Person am Fernseher mit eigenen Zeiten, Apps und Nachrichten</td></tr>
     <tr><td>QR-Code</td><td>Das quadratische Muster im Spielraum; die Handy-Kamera öffnet damit die Mitspiel-Seite</td></tr>
+    <tr><td>Raspberry Pi</td><td>Der kleine Computer am Fernseher, auf dem FernsehFranzi läuft, kurz „Pi“</td></tr>
     <tr><td>Retro-Spiele</td><td>Spiele alter Konsolen und Computer über RetroPie</td></tr>
-    <tr><td>Spielraum</td><td>Die Runde der Handy-Spiele am Fernseher, offen nur, solange gespielt wird</td></tr>
+    <tr><td>RetroPie</td><td>Programmsammlung, mit der Spiele alter Konsolen und Computer laufen</td></tr>
+    <tr><td>Schutzstufe</td><td>Was ein Profil grundsätzlich darf: Klein, Kind, Jugend oder Erwachsen</td></tr>
     <tr><td>Sperrzeit</td><td>Ein Zeitraum, in dem nur ausdrücklich erlaubte Apps gehen</td></tr>
+    <tr><td>Spielraum</td><td>Die Runde der Handy-Spiele am Fernseher, offen nur, solange gespielt wird</td></tr>
+    <tr><td>SSH</td><td>Fernsteuerung des Raspberry Pi vom PC aus, für Einrichtung und Wartung</td></tr>
+    <tr><td>Tagesrunde</td><td>Die täglichen zehn Minuten im Lernort</td></tr>
+    <tr><td>Telegram-Bot</td><td>Ein eigener Zugang im Messenger Telegram, über den Nachrichten zum Fernseher kommen</td></tr>
+    <tr><td>Theme</td><td>Das Aussehen der Startseite: Hintergrund, Farben und Franzis Kleidung</td></tr>
+    <tr><td>Vereinbarung</td><td>Regeln, denen Eltern und Jugendliche beide zugestimmt haben</td></tr>
     <tr><td>Whitelist</td><td>Die Liste der Internetseiten, die der Fernseher öffnen darf</td></tr>
+    <tr><td>Wochenkonto</td><td>Zeit für die ganze Woche statt je Tag (Stufe „Jugend“)</td></tr>
+    <tr><td>Wochenpaket</td><td>Die Filme, die das Kind in dieser Woche ausleihen kann</td></tr>
   </table>
   <div class="kasten" style="margin-top:4mm"><b class="k">Viel Spaß!</b>
   <p>FernsehFranzi ist mit viel Liebe für ein Kind gebaut worden. Wenn etwas fehlt oder nicht klappt: Die Eltern-Seite,

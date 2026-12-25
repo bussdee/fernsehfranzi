@@ -1,0 +1,108 @@
+{
+ "format": 1,
+ "id": "deutsch-2-sprache",
+ "titel": "Sprache untersuchen",
+ "fach": "deutsch",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "artikel", "name": "Der, die oder das?", "symbol": "🏷️", "ziel": "Ich kenne den Begleiter von Nomen.", "tipp": "Sag das Wort laut mit allen drei Begleitern. Was klingt richtig?", "alt": ["gs:2:deutsch:Der, die oder das?"],
+   "aufgaben": [
+    {"id": "a60babfb", "art": "wahl", "frage": "___ Hund", "richtig": "der", "falsch": ["die", "das"]},
+    {"id": "af37ccff", "art": "wahl", "frage": "___ Katze", "richtig": "die", "falsch": ["der", "das"]},
+    {"id": "a861ff36", "art": "wahl", "frage": "___ Haus", "richtig": "das", "falsch": ["der", "die"]},
+    {"id": "ab036551", "art": "wahl", "frage": "___ Sonne", "richtig": "die", "falsch": ["der", "das"]},
+    {"id": "aef9a6e3", "art": "wahl", "frage": "___ Mond", "richtig": "der", "falsch": ["die", "das"]},
+    {"id": "a6a95e98", "art": "wahl", "frage": "___ Buch", "richtig": "das", "falsch": ["der", "die"]},
+    {"id": "a70c2980", "art": "wahl", "frage": "___ Blume", "richtig": "die", "falsch": ["der", "das"]},
+    {"id": "a6875cff", "art": "wahl", "frage": "___ Tisch", "richtig": "der", "falsch": ["die", "das"]},
+    {"id": "ac151333", "art": "wahl", "frage": "___ Auto", "richtig": "das", "falsch": ["der", "die"]},
+    {"id": "a8c75857", "art": "wahl", "frage": "___ Schule", "richtig": "die", "falsch": ["der", "das"]},
+    {"id": "adcbf7fc", "art": "wahl", "frage": "___ Apfel", "richtig": "der", "falsch": ["die", "das"]},
+    {"id": "a4579012", "art": "wahl", "frage": "___ Fenster", "richtig": "das", "falsch": ["der", "die"]},
+    {"id": "ab889336", "art": "sortieren", "frage": "Welcher Begleiter passt?", "koerbe": ["der", "die", "das"], "dinge": [["Hund", 0], ["Mond", 0], ["Tisch", 0], ["Katze", 1], ["Blume", 1], ["Schule", 1], ["Haus", 2], ["Buch", 2], ["Auto", 2]]},
+    {"id": "ab4a9112", "art": "sortieren", "frage": "Welcher Begleiter passt?", "koerbe": ["der", "die", "das"], "dinge": [["Löffel", 0], ["Baum", 0], ["Stuhl", 0], ["Gabel", 1], ["Tür", 1], ["Lampe", 1], ["Messer", 2], ["Fenster", 2], ["Bett", 2]]},
+    {"id": "a7e31bf7", "art": "wahl", "frage": "Was passt: „___ Mädchen“?", "richtig": "das", "falsch": ["der", "die"], "erklaerung": "Wörter mit -chen am Ende haben immer „das“."},
+    {"id": "ad776148", "art": "wahl", "frage": "Was passt: „___ Kätzchen“?", "richtig": "das", "falsch": ["der", "die"], "erklaerung": "Die Katze, aber das Kätzchen: -chen macht „das“.", "knobel": true}
+   ]
+  },
+  {"id": "wortarten", "name": "Nomen, Verb, Adjektiv", "symbol": "🧩", "ziel": "Ich erkenne die drei Wortarten.", "tipp": "Nomen: Ding, Tier, Mensch. Verb: Was tut jemand? Adjektiv: Wie ist etwas?", "alt": ["gs:2:deutsch:Nomen, Verb oder Adjektiv?"],
+   "aufgaben": [
+    {"id": "a69dc4c8", "art": "wahl", "frage": "„laufen“ ist ein …", "richtig": "Verb", "falsch": ["Nomen", "Adjektiv"]},
+    {"id": "a9cc1cd6", "art": "wahl", "frage": "„Baum“ ist ein …", "richtig": "Nomen", "falsch": ["Verb", "Adjektiv"]},
+    {"id": "af452865", "art": "wahl", "frage": "„schnell“ ist ein …", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb"]},
+    {"id": "a3fae322", "art": "wahl", "frage": "„lesen“ ist ein …", "richtig": "Verb", "falsch": ["Nomen", "Adjektiv"]},
+    {"id": "a2595127", "art": "wahl", "frage": "„Freund“ ist ein …", "richtig": "Nomen", "falsch": ["Verb", "Adjektiv"]},
+    {"id": "af3d3bf3", "art": "wahl", "frage": "„bunt“ ist ein …", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb"]},
+    {"id": "a7f77bea", "art": "wahl", "frage": "„singen“ ist ein …", "richtig": "Verb", "falsch": ["Nomen", "Adjektiv"]},
+    {"id": "a20ad361", "art": "wahl", "frage": "„Tasche“ ist ein …", "richtig": "Nomen", "falsch": ["Verb", "Adjektiv"]},
+    {"id": "ad08887d", "art": "wahl", "frage": "„müde“ ist ein …", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb"]},
+    {"id": "af532415", "art": "sortieren", "frage": "Welche Wortart ist es?", "koerbe": ["Nomen", "Verb", "Adjektiv"], "dinge": [["Ball", 0], ["Oma", 0], ["Wiese", 0], ["rennen", 1], ["malen", 1], ["essen", 1], ["rund", 2], ["süß", 2], ["kalt", 2]]},
+    {"id": "a7747008", "art": "finden", "frage": "Tipp auf das Verb.", "satz": "Der Hund bellt laut.", "richtig": "bellt"},
+    {"id": "a3ade8bc", "art": "finden", "frage": "Tipp auf das Adjektiv.", "satz": "Das kleine Kind lacht.", "richtig": "kleine"},
+    {"id": "a8982746", "art": "finden", "frage": "Tipp auf das Verb.", "satz": "Am Abend liest Papa ein Buch.", "richtig": "liest"},
+    {"id": "a1bf06a7", "art": "finden", "frage": "Tipp auf das Adjektiv.", "satz": "Wir essen einen süßen Apfel.", "richtig": "süßen"},
+    {"id": "af9915c0", "art": "finden", "frage": "Tipp auf das Nomen.", "satz": "Heute regnet es auf unser Dach.", "richtig": "Dach", "knobel": true}
+   ]
+  },
+  {"id": "mehrzahl", "name": "Einzahl und Mehrzahl", "symbol": "👥", "ziel": "Ich bilde die Mehrzahl.", "tipp": "Sag: eins, zwei … Ein Baum, zwei Bäume.", "alt": ["gs:2:deutsch:Einzahl und Mehrzahl"],
+   "aufgaben": [
+    {"id": "a35e11ed", "art": "wahl", "frage": "Mehrzahl von „Baum“?", "richtig": "Bäume", "falsch": ["Baume", "Baums", "Bäumer"]},
+    {"id": "a1a558d2", "art": "wahl", "frage": "Mehrzahl von „Kind“?", "richtig": "Kinder", "falsch": ["Kinde", "Kinds", "Kindern"]},
+    {"id": "a908f6dc", "art": "wahl", "frage": "Mehrzahl von „Maus“?", "richtig": "Mäuse", "falsch": ["Mause", "Mäuser", "Mausen"]},
+    {"id": "a73d9eb5", "art": "wahl", "frage": "Mehrzahl von „Buch“?", "richtig": "Bücher", "falsch": ["Buche", "Buchs", "Büche"]},
+    {"id": "a0131a7c", "art": "wahl", "frage": "Mehrzahl von „Auto“?", "richtig": "Autos", "falsch": ["Autoe", "Auten", "Autor"]},
+    {"id": "a55972ab", "art": "wahl", "frage": "Mehrzahl von „Blume“?", "richtig": "Blumen", "falsch": ["Blumes", "Blümer", "Blume"]},
+    {"id": "aee71838", "art": "wahl", "frage": "Mehrzahl von „Apfel“?", "richtig": "Äpfel", "falsch": ["Apfels", "Äpfeln", "Apfeln"]},
+    {"id": "a5fa8935", "art": "wahl", "frage": "Mehrzahl von „Hand“?", "richtig": "Hände", "falsch": ["Hands", "Handen", "Händer"]},
+    {"id": "a0adaf87", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["Ball", "Bälle"], ["Haus", "Häuser"], ["Ei", "Eier"], ["Kuh", "Kühe"]]},
+    {"id": "a2b08fa0", "art": "legen", "frage": "Schreib die Mehrzahl: ein Hund, viele …", "richtig": "Hunde", "dazu": "rs"},
+    {"id": "a38cdee0", "art": "legen", "frage": "Schreib die Mehrzahl: ein Baum, viele …", "richtig": "Bäume", "dazu": "as"},
+    {"id": "abde136c", "art": "legen", "frage": "Schreib die Mehrzahl: ein Glas, viele …", "richtig": "Gläser", "dazu": "an"},
+    {"id": "ad3d46c8", "art": "wahl", "frage": "Welches Wort ist in Einzahl und Mehrzahl gleich?", "richtig": "Fenster", "falsch": ["Buch", "Hund", "Blume"], "erklaerung": "Ein Fenster, zwei Fenster.", "knobel": true}
+   ]
+  },
+  {"id": "gegenteile", "name": "Gegenteile", "symbol": "🔀", "ziel": "Ich finde das Gegenteil.", "tipp": "Frag dich: Was ist genau andersherum?", "alt": ["gs:2:deutsch:Gegenteile"],
+   "aufgaben": [
+    {"id": "a100c7cc", "art": "wahl", "frage": "Gegenteil von „groß“?", "richtig": "klein", "falsch": ["lang", "dick", "hoch"]},
+    {"id": "a29733e1", "art": "wahl", "frage": "Gegenteil von „heiß“?", "richtig": "kalt", "falsch": ["trocken", "nass", "hell"]},
+    {"id": "a4877b52", "art": "wahl", "frage": "Gegenteil von „laut“?", "richtig": "leise", "falsch": ["dick", "schnell", "langsam"]},
+    {"id": "a1f79d74", "art": "wahl", "frage": "Gegenteil von „hell“?", "richtig": "dunkel", "falsch": ["laut", "bunt", "hoch"]},
+    {"id": "ad8ff706", "art": "wahl", "frage": "Oma ist alt. Das Baby ist …", "richtig": "jung", "falsch": ["klug", "hoch", "satt"]},
+    {"id": "ade674e9", "art": "wahl", "frage": "Gegenteil von „schnell“?", "richtig": "langsam", "falsch": ["leise", "schwer", "müde"]},
+    {"id": "abcce8ff", "art": "wahl", "frage": "Gegenteil von „voll“?", "richtig": "leer", "falsch": ["halb", "viel", "satt"]},
+    {"id": "aab0fc3f", "art": "wahl", "frage": "Gegenteil von „oben“?", "richtig": "unten", "falsch": ["vorne", "hinten", "neben"]},
+    {"id": "adf51896", "art": "paare", "frage": "Finde das Gegenteil.", "paare": [["groß", "klein"], ["nass", "trocken"], ["müde", "wach"], ["dick", "dünn"]]},
+    {"id": "a5c7c811", "art": "paare", "frage": "Finde das Gegenteil.", "paare": [["Tag", "Nacht"], ["Anfang", "Ende"], ["Freund", "Feind"], ["Frage", "Antwort"]]},
+    {"id": "a7991c4f", "art": "paare", "frage": "Finde das Gegenteil.", "paare": [["kommen", "gehen"], ["lachen", "weinen"], ["öffnen", "schließen"], ["finden", "verlieren"]]},
+    {"id": "aaccb63e", "art": "wahl", "frage": "Welches Wort wird mit „un-“ zum Gegenteil?", "richtig": "glücklich", "falsch": ["groß", "kalt", "laut"], "erklaerung": "glücklich – unglücklich.", "knobel": true}
+   ]
+  },
+  {"id": "abc", "name": "Das ABC", "symbol": "🔠", "ziel": "Ich kann nach dem ABC ordnen.", "tipp": "Sing leise das ABC-Lied.", "alt": ["gs:2:deutsch:ABC – was kommt zuerst?"],
+   "aufgaben": [
+    {"id": "af0268d1", "art": "wahl", "frage": "Welcher Buchstabe kommt nach M?", "richtig": "N", "falsch": ["L", "O", "K"]},
+    {"id": "aebdef4b", "art": "wahl", "frage": "Welcher Buchstabe kommt vor G?", "richtig": "F", "falsch": ["H", "E", "I"]},
+    {"id": "a89af601", "art": "ordnen", "frage": "Ordne nach dem ABC.", "reihe": ["Affe", "Bär", "Chamäleon", "Dachs", "Esel"]},
+    {"id": "a99e8b57", "art": "ordnen", "frage": "Ordne nach dem ABC.", "reihe": ["Haus", "Hemd", "Hose", "Hut"], "erklaerung": "Alle beginnen mit H. Schau auf den zweiten Buchstaben: a, e, o, u.", "knobel": true},
+    {"id": "aa421cc8", "art": "wahl", "frage": "Wo findest du „Tiger“ im Wörterbuch?", "richtig": "bei T", "falsch": ["bei I", "bei G", "am Anfang"]}
+   ],
+   "muster": [
+    {"m": "abc", "woerter": ["Apfel", "Birne", "Clown", "Dose", "Esel", "Fuchs", "Gabel", "Hase", "Igel", "Jacke", "Katze", "Löwe", "Maus", "Nase", "Ofen", "Pilz", "Qualle", "Rose", "Sonne", "Tisch", "Uhu", "Vogel", "Wolke", "Zebra"]},
+    {"m": "abc", "woerter": ["Ampel", "Banane", "Computer", "Delfin", "Elefant", "Feder", "Gans", "Hut", "Insel", "Junge", "Kamel", "Lampe", "Mond", "Nuss", "Orange", "Pinsel", "Rakete", "Salat", "Tasse", "Vase", "Wiese", "Zitrone"], "n": 5}
+   ]
+  },
+  {"id": "satzarten", "name": "Punkt, Frage, Ausruf", "symbol": "❓", "ziel": "Ich setze das richtige Satzzeichen.", "tipp": "Bei einer Frage geht die Stimme am Ende nach oben.",
+   "aufgaben": [
+    {"id": "aec038c1", "art": "sortieren", "frage": "Welches Zeichen fehlt?", "koerbe": ["Fragezeichen", "Punkt"], "dinge": [["Wo wohnst du", 0], ["Wie heißt du", 0], ["Kommst du mit", 0], ["Ich bin sieben", 1], ["Wir essen Suppe", 1], ["Der Hund schläft", 1]]},
+    {"id": "adaa6289", "art": "wahl", "frage": "Kannst du mir helfen_", "richtig": "?", "falsch": [".", "!"]},
+    {"id": "a0c36afe", "art": "wahl", "frage": "Ich habe einen Bruder_", "richtig": ".", "falsch": ["?", ","]},
+    {"id": "aaa7b4e8", "art": "wahl", "frage": "Halt, stehen bleiben_", "richtig": "!", "falsch": ["?", ","]},
+    {"id": "ac05ab94", "art": "wahl", "frage": "Womit fängt eine Frage oft an?", "richtig": "Wer, wo, was, wie", "falsch": ["Und, oder", "Der, die, das", "Nein"]},
+    {"id": "af0f5b82", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Wann", "kommst", "du", "nach", "Hause?"]},
+    {"id": "a9723ddc", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Hast", "du", "heute", "Zeit?"]}
+   ]
+  }
+ ]
+}

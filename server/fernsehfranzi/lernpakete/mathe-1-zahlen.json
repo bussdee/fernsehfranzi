@@ -1,0 +1,79 @@
+{
+ "format": 1,
+ "id": "mathe-1-zahlen",
+ "titel": "Zahlen und Rechnen",
+ "fach": "mathe",
+ "stufe": 1,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "zaehlen", "name": "Zählen bis 20", "symbol": "🍎", "ziel": "Ich kann Dinge schnell zählen.", "tipp": "Zähle immer fünf zusammen: fünf, zehn, fünfzehn.", "alt": ["gs:1:mathe:Zählen bis 20"],
+   "muster": [
+    {"m": "zaehlen", "bis": 20}
+   ]
+  },
+  {"id": "nachbarn", "name": "Nachbarzahlen", "symbol": "👫", "ziel": "Ich kenne die Zahl davor und danach.", "tipp": "Zähle leise vorwärts oder rückwärts.", "alt": ["gs:1:mathe:Nachbarzahlen"],
+   "muster": [
+    {"m": "nachbar", "bis": 20},
+    {"m": "strahl", "bereiche": [[0, 20, 1], [0, 10, 1]]},
+    {"m": "folge", "bis": 20, "schritte": [1, 2]}
+   ]
+  },
+  {"id": "vergleichen", "name": "Größer, kleiner, gleich", "symbol": "⚖️", "ziel": "Ich kann Zahlen vergleichen und ordnen.", "tipp": "Das offene Maul frisst immer die größere Zahl.", "alt": ["gs:1:mathe:Größer, kleiner, gleich"],
+   "muster": [
+    {"m": "vergleich", "bis": 20},
+    {"m": "zahlenordnen", "bis": 20, "n": 4},
+    {"m": "vergleich", "bis": 20, "rechnen": true}
+   ]
+  },
+  {"id": "plus10", "name": "Plus und Minus bis 10", "symbol": "➕", "ziel": "Ich rechne sicher bis 10.", "tipp": "Nimm deine zehn Finger zur Hilfe.", "alt": ["gs:1:mathe:Plus bis 10", "gs:1:mathe:Minus bis 10"],
+   "muster": [
+    {"m": "plusminus", "bis": 10},
+    {"m": "plusminus", "bis": 10, "form": "luecke"},
+    {"m": "plusminus", "bis": 10, "form": "wahl"}
+   ]
+  },
+  {"id": "zehn", "name": "Zusammen sind es 10", "symbol": "🔟", "ziel": "Ich kenne alle Partner bis 10.", "tipp": "Verliebte Zahlen: 1 und 9, 2 und 8, 3 und 7, 4 und 6, 5 und 5.",
+   "aufgaben": [
+    {"id": "a73a2870", "art": "paare", "frage": "Welche zwei Zahlen sind zusammen 10?", "paare": [["1", "9"], ["2", "8"], ["3", "7"], ["4", "6"]]},
+    {"id": "adcc5d2a", "art": "paare", "frage": "Welche zwei Zahlen sind zusammen 10?", "paare": [["7", "3"], ["8", "2"], ["5", "5"], ["9", "1"]]},
+    {"id": "a2b56ae9", "art": "paare", "frage": "Welche zwei Zahlen sind zusammen 20?", "paare": [["15", "5"], ["12", "8"], ["19", "1"], ["14", "6"]], "knobel": true}
+   ],
+   "muster": [
+    {"m": "ergaenzen", "auf": [10]},
+    {"m": "ergaenzen", "auf": [20]}
+   ]
+  },
+  {"id": "plus20", "name": "Rechnen bis 20", "symbol": "🚀", "ziel": "Ich rechne über den Zehner.", "tipp": "Rechne erst bis zur 10, dann weiter: 8 + 5 = 8 + 2 + 3.", "alt": ["gs:1:mathe:Rechnen bis 20"],
+   "muster": [
+    {"m": "plusminus", "bis": 20},
+    {"m": "plusminus", "bis": 20, "form": "wahl"},
+    {"m": "plusminus", "bis": 20, "form": "luecke"}
+   ]
+  },
+  {"id": "doppelt", "name": "Verdoppeln und Halbieren", "symbol": "✌️", "ziel": "Ich kann verdoppeln und halbieren.", "tipp": "Doppelt heißt: zweimal das Gleiche.", "alt": ["gs:1:mathe:Verdoppeln und Halbieren"],
+   "aufgaben": [
+    {"id": "a7fa9cfe", "art": "paare", "frage": "Was ist das Doppelte?", "paare": [["2", "4"], ["3", "6"], ["5", "10"], ["7", "14"]]},
+    {"id": "a152a70d", "art": "paare", "frage": "Was ist die Hälfte?", "paare": [["20", "10"], ["12", "6"], ["16", "8"], ["18", "9"]]}
+   ],
+   "muster": [
+    {"m": "doppelt", "bis": 20}
+   ]
+  },
+  {"id": "sachen", "name": "Rechengeschichten", "symbol": "📖", "ziel": "Ich kann Rechengeschichten lösen.", "tipp": "Male die Geschichte auf oder lege sie mit Knöpfen.",
+   "aufgaben": [
+    {"id": "a19bc6f4", "art": "wahl", "frage": "Tom hat 5 Äpfel und isst 2. Welche Aufgabe passt?", "richtig": "5 − 2", "falsch": ["5 + 2", "2 − 5", "2 + 2"], "erklaerung": "Gegessen heißt: Es werden weniger."},
+    {"id": "a8aa0db7", "art": "wahl", "frage": "4 Kinder spielen, 3 kommen dazu. Welche Aufgabe passt?", "richtig": "4 + 3", "falsch": ["4 − 3", "3 − 4", "4 + 4"], "erklaerung": "Dazu heißt plus."},
+    {"id": "a38c01fb", "art": "zahl", "frage": "Mia ist 7 Jahre alt. Ihr Bruder ist 3 Jahre jünger. Wie alt ist er?", "richtig": 4, "erklaerung": "7 − 3 = 4."},
+    {"id": "a7b03e7d", "art": "zahl", "frage": "Auf zwei Tellern liegen je 4 Kekse. Wie viele Kekse sind es?", "richtig": 8, "erklaerung": "4 + 4 = 8."},
+    {"id": "aea275c8", "art": "zahl", "frage": "Drei Hunde stehen auf der Wiese. Wie viele Beine sind das?", "richtig": 12, "erklaerung": "Jeder Hund hat 4 Beine: 4 + 4 + 4 = 12.", "knobel": true},
+    {"id": "a79dfa9c", "art": "zahl", "frage": "Lena steht in der Schlange. Vor ihr sind 3 Kinder, hinter ihr 2. Wie viele Kinder stehen an?", "richtig": 6, "erklaerung": "3 davor, 2 dahinter und Lena selbst: 6.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "sachen", "stufe": 1},
+    {"m": "raetsel", "stufe": 1, "knobel": true}
+   ]
+  }
+ ]
+}

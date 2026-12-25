@@ -183,69 +183,18 @@ class PlexFernbedienung(unittest.TestCase):
         self.assertEqual(skript["run_at"], "document_start")
 
 
+class KeinYoutubeEingriff(unittest.TestCase):
+    """8.0.254: Die Erweiterung greift nicht mehr in YouTube ein. Ihr früheres youtube.js (H.264 erzwingen, Auflösung
+    begrenzen) überschrieb Video-Funktionen des Browsers - YouTube lieferte dann nach ~60 s keine Daten mehr (Fehler 5).
+    Am Fernseher nachgewiesen: alle Kiosk-Schalter, Erweiterung ohne youtube.js -> Video läuft durch."""
+
+    def test_kein_youtube_skript(self):
+        import json
+        with open(os.path.join(REPO, "fernbedienung", "manifest.json")) as f:
+            m = json.load(f)
+        self.assertFalse([c for c in m["content_scripts"] if "youtube.js" in c["js"]])
+        self.assertFalse(os.path.exists(os.path.join(REPO, "fernbedienung", "youtube.js")))
+
+
 if __name__ == "__main__":
     unittest.main()
-
-
-def _freier_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-@unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
-@unittest.skipUnless(shutil.which("openssl"), "openssl fehlt")
-class YouTubeFluessig(unittest.TestCase):
-    """youtube.js: auf YouTube-Seiten kein VP9/AV1, höchstens 30 fps -> YouTube liefert H.264 (Pi 3 dekodiert es in Hardware)."""
-
-    @classmethod
-    def setUpClass(cls):
-        import ssl
-        import subprocess
-        cls.ordner = tempfile.mkdtemp(prefix="ff-yt-")
-        schluessel, zert = os.path.join(cls.ordner, "s.pem"), os.path.join(cls.ordner, "z.pem")
-        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj",
-                        "/CN=www.youtube-nocookie.com", "-keyout", schluessel, "-out", zert],
-                       check=True, capture_output=True)
-        os.makedirs(os.path.join(cls.ordner, "embed"))
-        with open(os.path.join(cls.ordner, "embed", "test.html"), "w") as f:
-            f.write("<!doctype html><title>Player</title><video></video>")
-        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=cls.ordner)
-        handler.log_message = lambda *a: None
-        cls.port = _freier_port()
-        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", cls.port), handler)
-        kontext = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        kontext.load_cert_chain(zert, schluessel)
-        cls.server.socket = kontext.wrap_socket(cls.server.socket, server_side=True)
-        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.pw = sync_playwright().start()
-        cls.profil = tempfile.mkdtemp(prefix="ff-yt-profil-")
-        cls.kontext = cls.pw.chromium.launch_persistent_context(
-            cls.profil, headless=True, channel="chromium", ignore_https_errors=True,
-            args=["--load-extension=" + ERWEITERUNG, "--disable-extensions-except=" + ERWEITERUNG,
-                  "--host-resolver-rules=MAP www.youtube-nocookie.com:443 127.0.0.1:%d" % cls.port,
-                  "--ignore-certificate-errors"])
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.kontext.close()
-        cls.pw.stop()
-        cls.server.shutdown()
-        shutil.rmtree(cls.ordner, True)
-        shutil.rmtree(cls.profil, True)
-
-    def test_nur_h264_bis_30_fps(self):
-        seite = self.kontext.new_page()
-        self.addCleanup(seite.close)
-        seite.goto("https://www.youtube-nocookie.com/embed/test.html")
-        ergebnis = seite.evaluate("""() => ({
-            vp9: MediaSource.isTypeSupported('video/webm; codecs="vp9"'),
-            vp09: MediaSource.isTypeSupported('video/webm; codecs="vp09.00.10.08"'),
-            av1: MediaSource.isTypeSupported('video/mp4; codecs="av01.0.05M.08"'),
-            h264: MediaSource.isTypeSupported('video/mp4; codecs="avc1.4d401f"'),
-            h264_60: MediaSource.isTypeSupported('video/mp4; codecs="avc1.4d401f"; framerate=60'),
-            h264_1080: MediaSource.isTypeSupported('video/mp4; codecs="avc1.640028"; width=1920; height=1080'),
-            ton: MediaSource.isTypeSupported('audio/mp4; codecs="mp4a.40.2"'),
-            element: document.querySelector('video').canPlayType('video/webm; codecs="vp9"') })""")
-        self.assertEqual(ergebnis, {"vp9": False, "vp09": False, "av1": False, "h264": True, "h264_60": False,
-                                    "h264_1080": False, "ton": True, "element": ""})

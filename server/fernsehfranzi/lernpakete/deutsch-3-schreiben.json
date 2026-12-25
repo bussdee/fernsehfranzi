@@ -1,0 +1,118 @@
+{
+ "format": 1,
+ "id": "deutsch-3-schreiben",
+ "titel": "Richtig schreiben und lesen",
+ "fach": "deutsch",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "ie", "name": "ie oder i?", "symbol": "✍️", "ziel": "Ich höre, ob das i lang oder kurz ist.", "tipp": "Sprich das i lang: Wiiiese. Meistens schreibst du dann ie.", "alt": ["gs:3:deutsch:ie oder i?"],
+   "aufgaben": [
+    {"id": "a3a94cc7", "art": "wahl", "frage": "L_ed", "richtig": "ie", "falsch": ["i"]},
+    {"id": "a4be9fc1", "art": "wahl", "frage": "K_nd", "richtig": "i", "falsch": ["ie"]},
+    {"id": "a1a20507", "art": "wahl", "frage": "T_er", "richtig": "ie", "falsch": ["i"]},
+    {"id": "a92f5460", "art": "wahl", "frage": "F_sch", "richtig": "i", "falsch": ["ie"]},
+    {"id": "a05e2b4f", "art": "wahl", "frage": "B_ne", "richtig": "ie", "falsch": ["i"]},
+    {"id": "a6690f9b", "art": "wahl", "frage": "W_nd", "richtig": "i", "falsch": ["ie"]},
+    {"id": "a92f2925", "art": "wahl", "frage": "Sp_gel", "richtig": "ie", "falsch": ["i"]},
+    {"id": "ab995e27", "art": "wahl", "frage": "T_sch", "richtig": "i", "falsch": ["ie"]},
+    {"id": "af163671", "art": "wahl", "frage": "Z_ege", "richtig": "ie", "falsch": ["i"]},
+    {"id": "a8b4f9b7", "art": "wahl", "frage": "M_lch", "richtig": "i", "falsch": ["ie"]},
+    {"id": "a6fae748", "art": "sortieren", "frage": "Fehlt ie oder i?", "koerbe": ["ie", "i"], "dinge": [["W_se", 0], ["Br_f", 0], ["Sp_l", 0], ["K_ssen", 1], ["W_nd", 1], ["B_ld", 1]], "erklaerung": "Wiese, Brief, Spiel – Kissen, Wind, Bild."},
+    {"id": "ace6b8c3", "art": "legen", "frage": "Schreib das Wort: Sie bringt dich zum Weinen.", "richtig": "Zwiebel"},
+    {"id": "a3080891", "art": "legen", "frage": "Schreib das Verb: Vögel können …", "richtig": "fliegen"},
+    {"id": "ab1dc4df", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Tiger", "falsch": ["Tieger", "Tigger"], "erklaerung": "Tiger ist ein Merkwort: langes i ohne e.", "knobel": true}
+   ]
+  },
+  {"id": "ss", "name": "ss oder ß?", "symbol": "🐍", "ziel": "Ich entscheide zwischen ss und ß.", "tipp": "Kurzer Selbstlaut: ss (Fluss). Langer Selbstlaut: ß (Fuß).", "alt": ["gs:3:deutsch:ss oder ß?"],
+   "aufgaben": [
+    {"id": "abe67568", "art": "wahl", "frage": "Fu_ (am Bein)", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "a0e6be90", "art": "wahl", "frage": "Wa_er", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "a1f34260", "art": "wahl", "frage": "Stra_e", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "afb067fe", "art": "wahl", "frage": "Ta_e", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "ae841296", "art": "wahl", "frage": "gro_", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "ab587d11", "art": "wahl", "frage": "Schlo_", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "abf5ac95", "art": "wahl", "frage": "hei_ (warm)", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "a842a084", "art": "wahl", "frage": "Mama gibt mir einen Ku_.", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "a9dfb61f", "art": "wahl", "frage": "Flu_", "richtig": "ss", "falsch": ["ß"]},
+    {"id": "a88b5aa3", "art": "wahl", "frage": "Spa_", "richtig": "ß", "falsch": ["ss"]},
+    {"id": "ac7ccab0", "art": "sortieren", "frage": "ss oder ß?", "koerbe": ["ss", "ß"], "dinge": [["Kla_e", 0], ["Ki_en", 0], ["Fa_", 0], ["Fu_", 1], ["So_e", 1], ["sü_", 1]], "erklaerung": "Klasse, Kissen, Fass – Fuß, Soße, süß."},
+    {"id": "a3b48832", "art": "legen", "frage": "Schreib das Wort: Darin ist der Salat.", "richtig": "Schüssel"},
+    {"id": "af266a6a", "art": "legen", "frage": "Schreib das Gegenteil von drinnen.", "richtig": "draußen"}
+   ]
+  },
+  {"id": "doppelt", "name": "Doppelte Mitlaute, ck und tz", "symbol": "👯", "ziel": "Ich höre kurze Selbstlaute.", "tipp": "Kurzer Selbstlaut: meist doppelter Mitlaut, ck oder tz.",
+   "aufgaben": [
+    {"id": "af6b3ed2", "art": "wahl", "frage": "So_e (scheint am Tag)", "richtig": "nn", "falsch": ["n"], "erklaerung": "Kurzes o, also nn."},
+    {"id": "aa3703c6", "art": "wahl", "frage": "Ha_e (langes Ohr)", "richtig": "s", "falsch": ["ss"], "erklaerung": "Langes a, also nur ein s."},
+    {"id": "a98ba9b6", "art": "wahl", "frage": "Ka_e (miaut)", "richtig": "tz", "falsch": ["z"]},
+    {"id": "abafaef1", "art": "wahl", "frage": "Ro_ (Kleidung)", "richtig": "ck", "falsch": ["k"]},
+    {"id": "a52d29ea", "art": "wahl", "frage": "Schi_ (fährt auf dem Meer)", "richtig": "ff", "falsch": ["f"]},
+    {"id": "a618b30f", "art": "wahl", "frage": "Bro_e (vom Brot)", "richtig": "t", "falsch": ["tt"]},
+    {"id": "a901baac", "art": "wahl", "frage": "We_er (Sonne oder Regen)", "richtig": "tt", "falsch": ["t"]},
+    {"id": "a0b6f1f8", "art": "wahl", "frage": "Hal_ (am Schal)", "richtig": "s", "falsch": ["ss"]},
+    {"id": "a28b6fbb", "art": "wahl", "frage": "Zu_er (süß)", "richtig": "ck", "falsch": ["k"]},
+    {"id": "ae5f6ee5", "art": "wahl", "frage": "Wol_e (am Himmel)", "richtig": "k", "falsch": ["ck"], "erklaerung": "Nach l, n, r steht nie ck."},
+    {"id": "a1a284e3", "art": "wahl", "frage": "Her_ (schlägt in der Brust)", "richtig": "z", "falsch": ["tz"], "erklaerung": "Nach l, n, r steht nie tz."},
+    {"id": "afde2186", "art": "sortieren", "frage": "tz oder z?", "koerbe": ["tz", "z"], "dinge": [["Mü_e", 0], ["Pla_", 0], ["Bli_", 0], ["Her_", 1], ["Pil_", 1], ["Tan_", 1]], "erklaerung": "Nach l, n, r steht nur z."},
+    {"id": "ae4c7a51", "art": "sortieren", "frage": "ck oder k?", "koerbe": ["ck", "k"], "dinge": [["Ja_e", 0], ["De_e", 0], ["Glü_", 0], ["Wol_e", 1], ["Ban_", 1], ["Quar_", 1]], "erklaerung": "Nach l, n, r steht nur k."},
+    {"id": "a9fb9339", "art": "legen", "frage": "Schreib das Wort: Sie führt über den Fluss.", "richtig": "Brücke"},
+    {"id": "a67724bb", "art": "wahl", "frage": "Welcher Merksatz stimmt?", "richtig": "Nach l, n, r, das merke ja, steht nie tz und nie ck.", "falsch": ["Nach a, e, i steht immer tz.", "ck steht nur am Wortanfang."], "knobel": true}
+   ]
+  },
+  {"id": "dehnung", "name": "Wörter mit h", "symbol": "🐓", "ziel": "Ich kenne Wörter mit Dehnungs-h.", "tipp": "Das h hörst du nicht. Diese Wörter musst du dir merken.",
+   "aufgaben": [
+    {"id": "a344d0de", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Zahn", "falsch": ["Zan", "Zaan"]},
+    {"id": "a95865b3", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Uhr", "falsch": ["Ur", "Uur"]},
+    {"id": "a8944cf5", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Fahne", "falsch": ["Fane", "Faane"]},
+    {"id": "ad72997a", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Stuhl", "falsch": ["Stul", "Schtuhl"]},
+    {"id": "a76edc87", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Blume", "falsch": ["Bluhme", "Bluume"]},
+    {"id": "a6eab283", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "zehn", "falsch": ["zen", "zeen"]},
+    {"id": "ae7fcb06", "art": "legen", "frage": "Schreib das Verb: Ich … in einem Haus. (Grundform)", "richtig": "wohnen"},
+    {"id": "af3bed7d", "art": "legen", "frage": "Schreib das Wort: Dort schläft der Bär.", "richtig": "Höhle"},
+    {"id": "aef0a986", "art": "legen", "frage": "Schreib das Wort: Daraus kann man lernen.", "richtig": "Fehler"},
+    {"id": "a49bc468", "art": "wahl", "frage": "Was bedeutet „mahlen“ mit h?", "richtig": "Korn zu Mehl machen", "falsch": ["ein Bild machen", "laut reden"], "erklaerung": "Der Müller mahlt, der Maler malt.", "knobel": true}
+   ]
+  },
+  {"id": "lernwoerter", "name": "Lernwörter Klasse 3", "symbol": "📝", "ziel": "Ich schreibe schwierige Wörter richtig.", "tipp": "Such im Wort die schwierige Stelle und merk sie dir.",
+   "aufgaben": [
+    {"id": "ab78d5a7", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Fahrrad", "dazu": "e", "ton": "de:Fahrrad"},
+    {"id": "a489df4e", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Frühling", "dazu": "e", "ton": "de:Frühling"},
+    {"id": "a7e6416d", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "plötzlich", "dazu": "e", "ton": "de:plötzlich"},
+    {"id": "a0efcb1e", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Geburtstag", "dazu": "e", "ton": "de:Geburtstag"},
+    {"id": "a541b6bf", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Computer", "dazu": "e", "ton": "de:Computer"},
+    {"id": "a10abf9f", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Familie", "dazu": "e", "ton": "de:Familie"},
+    {"id": "a1272ea5", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "vielleicht", "dazu": "e", "ton": "de:vielleicht"},
+    {"id": "a6c57cea", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Gespenst", "dazu": "e", "ton": "de:Gespenst"},
+    {"id": "addd205c", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "ziemlich", "falsch": ["zimlich", "ziehmlich"]},
+    {"id": "abb6585d", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "nämlich", "falsch": ["nähmlich", "nemlich"]},
+    {"id": "a82ae920", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Verkehr", "falsch": ["Ferkehr", "Verker"]},
+    {"id": "abb36347", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Strand", "falsch": ["Schtrand", "Strant"]},
+    {"id": "abf12847", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "fertig", "falsch": ["vertig", "fertich"]},
+    {"id": "a902e2ef", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Quelle", "falsch": ["Kwelle", "Quele"]}
+   ]
+  },
+  {"id": "redensarten", "name": "Redensarten", "symbol": "🐘", "ziel": "Ich weiß, was Sprüche bedeuten.", "tipp": "Stell dir vor, was jemand damit sagen will.",
+   "aufgaben": [
+    {"id": "a2b25680", "art": "wahl", "frage": "„Tomaten auf den Augen haben“ bedeutet …", "richtig": "etwas nicht sehen", "falsch": ["Gemüse essen", "krank sein", "rot werden"]},
+    {"id": "acf874bc", "art": "wahl", "frage": "„Die Daumen drücken“ bedeutet …", "richtig": "jemandem Glück wünschen", "falsch": ["sich wehtun", "Klavier spielen", "böse sein"]},
+    {"id": "ae4b2ff0", "art": "wahl", "frage": "„Auf den Arm nehmen“ bedeutet auch …", "richtig": "jemanden necken", "falsch": ["jemanden tragen lassen", "turnen", "schlafen"]},
+    {"id": "aeafcdc2", "art": "wahl", "frage": "„Ins kalte Wasser springen“ bedeutet auch …", "richtig": "etwas Neues einfach wagen", "falsch": ["duschen", "frieren", "schwimmen lernen"]},
+    {"id": "aaff4082", "art": "wahl", "frage": "„Einen Bärenhunger haben“ bedeutet …", "richtig": "sehr hungrig sein", "falsch": ["einen Bären sehen", "Honig mögen", "keinen Hunger haben"]},
+    {"id": "a4b878ff", "art": "paare", "frage": "Was passt?", "paare": [["schlau wie", "ein Fuchs"], ["stark wie", "ein Bär"], ["langsam wie", "eine Schnecke"], ["fleißig wie", "eine Biene"]]},
+    {"id": "a0db62ad", "art": "wahl", "frage": "„Das ist mir Wurst“ bedeutet …", "richtig": "Das ist mir egal.", "falsch": ["Ich habe Hunger.", "Das schmeckt gut.", "Das ist teuer."], "knobel": true}
+   ]
+  },
+  {"id": "lesen", "name": "Lesen und verstehen", "symbol": "📖", "ziel": "Ich verstehe Sachtexte und Geschichten.", "tipp": "Unterstreiche in Gedanken die wichtigen Wörter.",
+   "texte": [
+    {"id": "k3-leuchtturm", "titel": "Der Leuchtturm", "text": ["An der Küste steht ein hoher, rot-weißer Leuchtturm.", "Nachts dreht sich oben ein starkes Licht. So sehen die Schiffe, wo die Küste ist, und fahren nicht auf die Felsen.", "Früher wohnte ein Leuchtturmwärter im Turm und passte jede Nacht auf das Licht auf.", "Heute schaltet sich die Lampe von selbst ein. Viele Leuchttürme kann man besichtigen und oben die Aussicht genießen."], "fragen": [{"id": "af0cb9a6", "art": "wahl", "frage": "Wozu dient das Licht des Leuchtturms?", "richtig": "damit Schiffe die Küste sehen", "falsch": ["damit es warm wird", "zum Lesen", "für die Möwen"]}, {"id": "a04acca5", "art": "wahl", "frage": "Wer passte früher auf das Licht auf?", "richtig": "ein Leuchtturmwärter", "falsch": ["ein Kapitän", "ein Fischer", "niemand"]}, {"id": "aa0e4bb9", "art": "wahl", "frage": "Wie geht das Licht heute an?", "richtig": "von selbst", "falsch": ["mit einer Kerze", "nur bei Sonne", "gar nicht mehr"]}, {"id": "ae132554", "art": "wahl", "frage": "Welche Farben hat der Leuchtturm im Text?", "richtig": "rot und weiß", "falsch": ["blau und gelb", "grün", "schwarz"]}]},
+    {"id": "k3-bienen", "titel": "Fleißige Bienen", "text": ["Bienen leben in einem Bienenstock. Dort gibt es eine Königin und viele tausend Arbeiterinnen.", "Die Arbeiterinnen fliegen von Blüte zu Blüte und sammeln Nektar und Blütenstaub.", "Dabei bestäuben sie die Pflanzen – nur so können zum Beispiel Äpfel und Kirschen wachsen.", "Aus dem Nektar machen die Bienen Honig. Er ist ihr Vorrat für den Winter."], "fragen": [{"id": "ac1de315", "art": "wahl", "frage": "Wo leben Bienen?", "richtig": "in einem Bienenstock", "falsch": ["in einem Nest am Boden", "im Wasser", "in einer Höhle"]}, {"id": "a621d206", "art": "wahl", "frage": "Was sammeln die Arbeiterinnen?", "richtig": "Nektar und Blütenstaub", "falsch": ["Steine", "Blätter", "Wasser"]}, {"id": "afe2a5c0", "art": "wahl", "frage": "Warum sind Bienen für Äpfel wichtig?", "richtig": "Sie bestäuben die Blüten", "falsch": ["Sie essen die Würmer", "Sie gießen die Bäume", "Sie bauen Kisten"]}, {"id": "addd1912", "art": "wahl", "frage": "Wofür ist der Honig?", "richtig": "Vorrat für den Winter", "falsch": ["zum Bauen", "zum Spielen", "für die Vögel"]}]},
+    {"id": "k3-floss", "titel": "Das Floß", "text": ["Seit einer Woche bauen Ali, Jule und Tom am See. Aus alten Brettern und vier leeren Fässern soll ein Floß werden.", "„Hält das auch?“, fragt Jule. Tom zuckt mit den Schultern. „Das wissen wir erst, wenn wir es ausprobieren.“", "Vorsichtig schieben sie das Floß ins flache Wasser. Es schwimmt! Ali klettert zuerst hinauf.", "Da neigt sich eine Ecke, und platsch, sitzt Ali im Wasser.", "Alle lachen, auch Ali. „Morgen binden wir ein fünftes Fass an“, sagt er und wringt sein T-Shirt aus."], "fragen": [{"id": "aacd7c86", "art": "wahl", "frage": "Woraus ist das Floß gebaut?", "richtig": "aus Brettern und Fässern", "falsch": ["aus Steinen", "aus Plastikflaschen", "aus Ästen und Seilen"]}, {"id": "a6f30b62", "art": "wahl", "frage": "Wie lange bauen die Kinder schon?", "richtig": "eine Woche", "falsch": ["einen Tag", "einen Monat", "eine Stunde"]}, {"id": "a2aafdbc", "art": "wahl", "frage": "Warum fällt Ali ins Wasser?", "richtig": "Eine Ecke neigt sich.", "falsch": ["Tom schubst ihn.", "Er springt hinein.", "Das Floß zerbricht."]}, {"id": "a8288a4e", "art": "wahl", "frage": "Was wollen sie morgen verbessern?", "richtig": "ein weiteres Fass anbinden", "falsch": ["ein Segel nähen", "aufgeben", "neue Bretter kaufen"]}, {"id": "a595e737", "art": "wahl", "frage": "Welche Überschrift passt auch?", "richtig": "Nasser Probelauf", "falsch": ["Der Haifisch", "Ein Tag im Zoo", "Der Schulausflug"]}]},
+    {"id": "k3-eichhoernchen", "titel": "Das Eichhörnchen", "text": ["Das Eichhörnchen lebt in Wäldern und Parks. Sein buschiger Schwanz hilft ihm beim Springen, das Gleichgewicht zu halten.", "Es baut sich runde Nester aus Zweigen und Moos hoch oben im Baum. So ein Nest heißt Kobel.", "Im Herbst vergräbt das Eichhörnchen Nüsse und Samen. Im Winter hält es Winterruhe: Es schläft viel, wacht aber immer wieder auf und sucht seine Vorräte.", "Nicht alle Verstecke findet es wieder. Aus vergessenen Nüssen wachsen manchmal neue Bäume."], "fragen": [{"id": "aa9d6a4a", "art": "wahl", "frage": "Wozu dient der buschige Schwanz?", "richtig": "Er hilft beim Gleichgewicht.", "falsch": ["Er macht Lärm.", "Er sammelt Nüsse.", "Er wärmt die Bäume."]}, {"id": "adda1c99", "art": "wahl", "frage": "Wie heißt das Nest?", "richtig": "Kobel", "falsch": ["Bau", "Höhle", "Horst"]}, {"id": "a0e6b596", "art": "wahl", "frage": "Was tut das Eichhörnchen im Winter?", "richtig": "Es hält Winterruhe.", "falsch": ["Es fliegt in den Süden.", "Es schläft ohne Pause.", "Es wohnt im Wasser."]}, {"id": "ac5c4099", "art": "wahl", "frage": "Was passiert mit manchen vergessenen Nüssen?", "richtig": "Es wachsen Bäume daraus.", "falsch": ["Sie werden zu Steinen.", "Sie fliegen weg.", "Sie werden blau."]}]},
+    {"id": "k3-brief", "titel": "Ein Brief aus dem Zeltlager", "text": ["Liebe Mama, lieber Papa,", "hier ist es super! Wir schlafen zu sechst in einem Zelt. In der ersten Nacht hat es so geregnet, dass mein Schlafsack nass wurde.", "Gestern waren wir wandern, 8 Kilometer! Meine Füße taten weh, aber oben gab es Kakao.", "Heute Abend machen wir Stockbrot am Feuer. Am Samstag um 14 Uhr könnt ihr mich abholen.", "Viele Grüße, eure Lena", "PS: Bitte bringt trockene Socken mit!"], "fragen": [{"id": "ae73e42c", "art": "wahl", "frage": "Wie viele Kinder schlafen im Zelt?", "richtig": "sechs", "falsch": ["acht", "vier", "zwei"]}, {"id": "a500cc74", "art": "wahl", "frage": "Was gab es oben auf dem Berg?", "richtig": "Kakao", "falsch": ["Stockbrot", "Eis", "Suppe"]}, {"id": "a7844232", "art": "wahl", "frage": "Wann soll Lena abgeholt werden?", "richtig": "am Samstag um 14 Uhr", "falsch": ["am Sonntag um 8 Uhr", "heute Abend", "am Freitag"]}, {"id": "af6ef75f", "art": "wahl", "frage": "Warum braucht sie trockene Socken?", "richtig": "Es hat viel geregnet.", "falsch": ["Sie hat keine Schuhe.", "Es schneit.", "Sie sammelt Socken."]}, {"id": "aa18e015", "art": "wahl", "frage": "Wie gefällt es Lena?", "richtig": "sehr gut", "falsch": ["gar nicht", "sie langweilt sich", "sie will nach Hause"]}]}
+   ]
+  }
+ ]
+}

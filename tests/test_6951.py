@@ -20,7 +20,7 @@ class Fortschritt(unittest.TestCase):
         ordner = tempfile.mkdtemp(prefix="ff-6951-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(datetime(2026, 11, 25, 16)))
-        hub.einstellungen_aendern({"archiv": {"musik": {"ordner": link, "freigaben": {"Bibi Blocksberg": {}}},
+        hub.einstellungen_aendern({"videothek": {"archiv": True}, "archiv": {"musik": {"ordner": link, "freigaben": {"Bibi Blocksberg": {}}},
                                               "video": {"ordner": link, "freigaben": {"Bibi Blocksberg": {"frei": True, "sperre": False}}}}})
         hub.hoerbuch_stand("archiv-video", "Bibi Blocksberg", "Bibi Blocksberg/Folge 1.wav", 300, dauer=600)
         d = hub.hoerbuch_liste("archiv-video", "")

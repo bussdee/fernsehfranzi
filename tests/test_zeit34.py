@@ -77,7 +77,7 @@ class Uebernahme(unittest.TestCase):
         k = {x["id"]: x for x in self.hub.kacheln()}
         self.assertEqual((k["plex"]["frei"], k["plex"]["sperre"]), (False, "nacht"))
         self.assertTrue(k["gute-nacht"]["frei"])
-        self.assertEqual(k["spiel-snake"]["sperre"], "nacht")
+        self.assertEqual(k["spiel-keks"]["sperre"], "nacht")
 
     def test_nur_einmal(self):
         self.hub.einstellungen_aendern({"zeit": dict(self.hub.eltern_daten()["regeln"], budget_min={"schultag": 45, "frei": 90})})

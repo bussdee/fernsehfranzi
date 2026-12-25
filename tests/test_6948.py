@@ -84,6 +84,8 @@ class Seite(unittest.TestCase):
             s.evaluate("FernsehFranzi.zeige('archiv-musik')")
             s.keyboard.press("Enter")
             s.wait_for_selector(".overlay.musik .mu-karte")
+            # 8.0.211: die Seite steht im Bild (nicht unter dem Bildschirmrand, wie mit .overlay:has(> .franzi-ecke))
+            self.assertEqual(s.evaluate("document.querySelector('.overlay.musik').getBoundingClientRect().top"), 0)
             self.assertEqual(s.locator(".mu-karte").count(), 2)            # Album + Einzelne Lieder
             s.keyboard.press("ArrowDown")
             s.keyboard.press("Enter")

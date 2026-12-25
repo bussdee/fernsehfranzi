@@ -1,0 +1,177 @@
+{
+ "format": 1,
+ "id": "englisch-3-woerter",
+ "titel": "Wortschatz",
+ "fach": "englisch",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "kleidung", "name": "Kleidung", "symbol": "👕", "ziel": "Ich beschreibe, was ich anhabe.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:kleidung:1", "en:kleidung:2", "en:kleidung:3", "en:sprechen:kleidung", "gs:4:englisch:Kleidung"],
+   "aufgaben": [
+    {"id": "aa6a6ab8", "art": "sortieren", "frage": "Summer or winter?", "koerbe": ["summer (Sommer)", "winter (Winter)"], "dinge": [["shorts", 0], ["swimsuit", 0], ["T-shirt", 0], ["scarf", 1], ["gloves", 1], ["coat", 1]]}
+   ],
+   "woerter": [
+    ["👕", "T-shirt", "T-Shirt"],
+    ["👖", "trousers", "Hose"],
+    ["👗", "dress", "Kleid"],
+    ["🧦", "socks", "Socken"],
+    ["👟", "shoes", "Schuhe"],
+    ["🧥", "jacket", "Jacke"],
+    ["🧣", "scarf", "Schal"],
+    ["🧤", "gloves", "Handschuhe"],
+    ["🎩", "hat", "Hut"],
+    ["🧢", "cap", "Kappe"],
+    ["🥾", "boots", "Stiefel"],
+    ["🩳", "shorts", "kurze Hose"],
+    ["👚", "blouse", "Bluse"],
+    ["🩱", "swimsuit", "Badeanzug"],
+    ["👓", "glasses", "Brille"],
+    ["🥼", "coat", "Mantel"],
+    ["👗", "skirt", "Rock"],
+    ["🧶", "jumper", "Pullover"]
+   ]
+  },
+  {"id": "koerper", "name": "Körper", "symbol": "🖐️", "ziel": "Ich benenne meinen Körper.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:koerper:1", "en:koerper:2", "en:koerper:3", "en:sprechen:koerper"],
+   "aufgaben": [
+    {"id": "a2c342dd", "art": "zahl", "frage": "How many fingers have you got?", "richtig": 10, "erklaerung": "Ten fingers!"},
+    {"id": "ac732dd4", "art": "paare", "frage": "What do you do with it?", "paare": [["eyes", "see"], ["ears", "hear"], ["nose", "smell"], ["mouth", "eat"]], "erklaerung": "see = sehen, hear = hören, smell = riechen, eat = essen."},
+    {"id": "aa21d67a", "art": "sortieren", "frage": "Head or not?", "koerbe": ["am Kopf", "nicht am Kopf"], "dinge": [["nose", 0], ["ear", 0], ["tongue", 0], ["leg", 1], ["foot", 1], ["arm", 1]]}
+   ],
+   "woerter": [
+    ["👁️", "eye", "Auge"],
+    ["👂", "ear", "Ohr"],
+    ["👃", "nose", "Nase"],
+    ["👄", "mouth", "Mund"],
+    ["🦷", "tooth", "Zahn"],
+    ["🖐️", "hand", "Hand"],
+    ["🦶", "foot", "Fuß"],
+    ["🦵", "leg", "Bein"],
+    ["💪", "arm", "Arm"],
+    ["🧠", "head", "Kopf"],
+    ["💇", "hair", "Haare"],
+    ["👅", "tongue", "Zunge"],
+    ["☝️", "finger", "Finger"],
+    ["🫀", "heart", "Herz"],
+    ["🙂", "face", "Gesicht"],
+    ["🦴", "bone", "Knochen"]
+   ]
+  },
+  {"id": "wetter", "name": "Wetter und Jahreszeiten", "symbol": "🌦️", "ziel": "Ich rede über das Wetter.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:wetter:1", "en:wetter:2", "en:wetter:3", "en:sprechen:wetter", "gs:4:englisch:Wetter"],
+   "aufgaben": [
+    {"id": "a060166b", "art": "ordnen", "frage": "Ordne die Jahreszeiten.", "reihe": ["spring", "summer", "autumn", "winter"]},
+    {"id": "a1611470", "art": "wahl", "frage": "What's the weather like? ☔", "richtig": "It is rainy.", "falsch": ["It is sunny.", "It is snowy.", "It is hot."], "erklaerung": "What's the weather like? = Wie ist das Wetter?", "sprich": "It is rainy."}
+   ],
+   "woerter": [
+    ["☀️", "sunny", "sonnig"],
+    ["🌧️", "rainy", "regnerisch"],
+    ["❄️", "snowy", "verschneit"],
+    ["☁️", "cloudy", "bewölkt"],
+    ["💨", "windy", "windig"],
+    ["🌫️", "foggy", "neblig"],
+    ["⛈️", "stormy", "stürmisch"],
+    ["🥵", "hot", "heiß"],
+    ["🥶", "cold", "kalt"],
+    ["🌈", "rainbow", "Regenbogen"],
+    ["🌸", "spring", "Frühling"],
+    ["🏖️", "summer", "Sommer"],
+    ["🍂", "autumn", "Herbst"],
+    ["⛄", "winter", "Winter"],
+    ["☔", "umbrella", "Regenschirm"],
+    ["⚡", "lightning", "Blitz"]
+   ]
+  },
+  {"id": "zuhause", "name": "Zuhause", "symbol": "🏠", "ziel": "Ich kenne die Dinge im Haus.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:zuhause:1", "en:zuhause:2", "en:zuhause:3", "en:sprechen:zuhause"],
+   "aufgaben": [
+    {"id": "ac50426a", "art": "sortieren", "frage": "Which room?", "koerbe": ["bathroom (Bad)", "bedroom (Schlafzimmer)", "kitchen (Küche)"], "dinge": [["bath", 0], ["shower", 0], ["bed", 1], ["pillow", 1], ["fridge", 2], ["cooker", 2]], "erklaerung": "pillow = Kissen, fridge = Kühlschrank, cooker = Herd."}
+   ],
+   "woerter": [
+    ["🏠", "house", "Haus"],
+    ["🚪", "door", "Tür"],
+    ["🪟", "window", "Fenster"],
+    ["🛏️", "bed", "Bett"],
+    ["🪑", "chair", "Stuhl"],
+    ["🛋️", "sofa", "Sofa"],
+    ["🛁", "bath", "Badewanne"],
+    ["🚿", "shower", "Dusche"],
+    ["🍽️", "kitchen", "Küche"],
+    ["🪴", "garden", "Garten"],
+    ["💡", "lamp", "Lampe"],
+    ["📺", "TV", "Fernseher"],
+    ["⏰", "clock", "Uhr"],
+    ["🔑", "key", "Schlüssel"],
+    ["🪜", "stairs", "Treppe"],
+    ["🧸", "teddy", "Teddy"],
+    ["🪞", "mirror", "Spiegel"]
+   ]
+  },
+  {"id": "hobbys", "name": "Hobbys", "symbol": "⚽", "ziel": "Ich sage, was ich gern mache.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:hobbys:1", "en:hobbys:2", "en:hobbys:3", "en:sprechen:hobbys"],
+   "aufgaben": [
+    {"id": "a4b21f0a", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "like", "playing", "football."], "sprich": "I like playing football."},
+    {"id": "aef9bd35", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["My", "hobby", "is", "reading."], "sprich": "My hobby is reading."},
+    {"id": "a221b6ec", "art": "sortieren", "frage": "Sport or music?", "koerbe": ["sport", "music (Musik)"], "dinge": [["football", 0], ["swimming", 0], ["climbing", 0], ["guitar", 1], ["piano", 1], ["singing", 1]]}
+   ],
+   "woerter": [
+    ["⚽", "football", "Fußball"],
+    ["🏊", "swimming", "Schwimmen"],
+    ["🚲", "cycling", "Radfahren"],
+    ["🎸", "guitar", "Gitarre"],
+    ["🎹", "piano", "Klavier"],
+    ["🎨", "painting", "Malen"],
+    ["📚", "reading", "Lesen"],
+    ["💃", "dancing", "Tanzen"],
+    ["🎤", "singing", "Singen"],
+    ["🎮", "computer games", "Videospiele"],
+    ["🏀", "basketball", "Basketball"],
+    ["🛼", "skating", "Rollschuhlaufen"],
+    ["🧗", "climbing", "Klettern"],
+    ["🐴", "riding", "Reiten"],
+    ["🧩", "puzzle", "Puzzle"],
+    ["🍳", "cooking", "Kochen"]
+   ]
+  },
+  {"id": "gefuehle", "name": "Gefühle", "symbol": "😊", "ziel": "Ich sage, wie es mir geht.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:gefuehle:1", "en:gefuehle:2", "en:gefuehle:3", "en:sprechen:gefuehle"],
+   "aufgaben": [
+    {"id": "af22aa1a", "art": "paare", "frage": "Finde das Gegenteil.", "paare": [["happy", "sad"], ["cold", "hot"], ["big", "small"], ["good", "bad"]]},
+    {"id": "a1bb9831", "art": "wahl", "frage": "I want to sleep. I am …", "richtig": "tired", "falsch": ["hungry", "angry", "funny"], "erklaerung": "tired = müde.", "sprich": "tired"}
+   ],
+   "woerter": [
+    ["😊", "happy", "fröhlich"],
+    ["😢", "sad", "traurig"],
+    ["😠", "angry", "wütend"],
+    ["😨", "scared", "ängstlich"],
+    ["😴", "tired", "müde"],
+    ["🤩", "excited", "aufgeregt"],
+    ["😮", "surprised", "überrascht"],
+    ["🥱", "bored", "gelangweilt"],
+    ["😋", "hungry", "hungrig"],
+    ["🥰", "in love", "verliebt"],
+    ["😎", "cool", "cool"],
+    ["🤒", "ill", "krank"],
+    ["😌", "calm", "ruhig"],
+    ["😳", "shy", "schüchtern"],
+    ["🤗", "friendly", "freundlich"],
+    ["😄", "funny", "lustig"]
+   ]
+  },
+  {"id": "tage", "name": "Wochentage", "symbol": "📅", "ziel": "Ich kenne die Wochentage.", "tipp": "Alle Tage enden auf -day und werden großgeschrieben.", "alt": ["gs:3:englisch:Wochentage", "gs:4:englisch:Wochentage"],
+   "aufgaben": [
+    {"id": "aa9bb73c", "art": "ordnen", "frage": "Ordne die Tage.", "reihe": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]},
+    {"id": "a0a62ee8", "art": "wahl", "frage": "Which day comes after Friday?", "richtig": "Saturday", "falsch": ["Sunday", "Monday", "Thursday"], "sprich": "Saturday"},
+    {"id": "af6e8888", "art": "wahl", "frage": "Which day comes before Tuesday?", "richtig": "Monday", "falsch": ["Wednesday", "Sunday", "Friday"], "erklaerung": "before = vor, after = nach.", "sprich": "Monday"},
+    {"id": "a341bafa", "art": "sortieren", "frage": "School day or weekend?", "koerbe": ["school day (Schultag)", "weekend (Wochenende)"], "dinge": [["Monday", 0], ["Wednesday", 0], ["Friday", 0], ["Saturday", 1], ["Sunday", 1]]},
+    {"id": "a3179ff7", "art": "wahl", "frage": "Today is Monday. What day is tomorrow?", "richtig": "Tuesday", "falsch": ["Sunday", "Wednesday", "Monday"], "erklaerung": "tomorrow = morgen.", "knobel": true, "sprich": "Tuesday"}
+   ],
+   "woerter": [
+    ["📅", "Monday", "Montag"],
+    ["📅", "Tuesday", "Dienstag"],
+    ["📅", "Wednesday", "Mittwoch"],
+    ["📅", "Thursday", "Donnerstag"],
+    ["📅", "Friday", "Freitag"],
+    ["📅", "Saturday", "Samstag"],
+    ["📅", "Sunday", "Sonntag"]
+   ]
+  }
+ ]
+}

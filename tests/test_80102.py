@@ -44,8 +44,9 @@ class Quelltext(unittest.TestCase):
         self.assertIn("einmessen(mik", s)
 
     def test_nachsprechen_gibt_mikro_frei(self):
-        s = self.lies("web/js/spiele/lernen.js")
-        self.assertIn("schliesse() { mikroAus?.(); }", s)
+        s = self.lies("web/js/spiele/lern-sprechen.js")
+        self.assertIn("schliesse() { zu = true; aus(); }", s)                # v9: Mikro und Vorsprech-Stimme aus
+        self.assertIn("mik.stopp(); stoppeEnglisch();", s)
         self.assertIn("en:sprechen:", s)
 
 

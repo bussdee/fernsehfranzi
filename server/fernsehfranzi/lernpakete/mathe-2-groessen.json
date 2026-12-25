@@ -1,0 +1,61 @@
+{
+ "format": 1,
+ "id": "mathe-2-groessen",
+ "titel": "Geld, Zeit und Längen",
+ "fach": "mathe",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "geld", "name": "Geld", "symbol": "💶", "ziel": "Ich kann mit Euro und Cent rechnen.", "tipp": "1 € sind 100 ct.", "alt": ["gs:2:mathe:Geld"],
+   "aufgaben": [
+    {"id": "ac8b4488", "art": "sortieren", "frage": "Münze oder Schein?", "koerbe": ["Münze", "Schein"], "dinge": [["1 €", 0], ["2 €", 0], ["50 ct", 0], ["5 €", 1], ["10 €", 1], ["20 €", 1]]},
+    {"id": "a6beefa9", "art": "ordnen", "frage": "Ordne: Fang mit dem kleinsten Betrag an.", "reihe": ["20 ct", "50 ct", "1 €", "2 €", "5 €"]},
+    {"id": "a60d9c07", "art": "wahl", "frage": "Welche Münzen sind zusammen 1 €?", "richtig": "50 ct und 50 ct", "falsch": ["50 ct und 20 ct", "20 ct und 20 ct", "10 ct und 50 ct"]}
+   ],
+   "muster": [
+    {"m": "geld"},
+    {"m": "geld", "art": "rueck", "bis": 50},
+    {"m": "geld", "art": "summe", "bis": 8}
+   ]
+  },
+  {"id": "uhr", "name": "Halb und Viertel", "symbol": "🕧", "ziel": "Ich lese halbe und viertel Stunden.", "tipp": "Halb vier heißt: Die vierte Stunde ist zur Hälfte vorbei, also 3:30 Uhr.", "alt": ["uhr:30", "uhr:15"],
+   "aufgaben": [
+    {"id": "aa520d73", "art": "zahl", "frage": "Wie viele Minuten hat eine Viertelstunde?", "richtig": 15, "einheit": "Minuten"},
+    {"id": "a10204ed", "art": "zahl", "frage": "Wie viele Minuten hat eine halbe Stunde?", "richtig": 30, "einheit": "Minuten"},
+    {"id": "a34022fa", "art": "wahl", "frage": "Wo steht der große Zeiger bei „halb“?", "richtig": "auf der 6", "falsch": ["auf der 12", "auf der 3", "auf der 9"]}
+   ],
+   "muster": [
+    {"m": "uhr", "raster": 30},
+    {"m": "uhr", "raster": 15},
+    {"m": "uhr", "raster": 15, "art": "stellen"},
+    {"m": "uhr", "raster": 15, "art": "wort"}
+   ]
+  },
+  {"id": "kalender", "name": "Kalender", "symbol": "📅", "ziel": "Ich kenne Tage, Wochen und Monate.", "tipp": "Zähle die Tage an den Fingern ab.",
+   "aufgaben": [
+    {"id": "a1a5ebde", "art": "zahl", "frage": "Wie viele Tage hat eine Woche?", "richtig": 7},
+    {"id": "ad6d7dd8", "art": "zahl", "frage": "Wie viele Monate hat ein Jahr?", "richtig": 12},
+    {"id": "ab1f2279", "art": "ordnen", "frage": "Ordne die Tage.", "reihe": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"]},
+    {"id": "aaa4f9b2", "art": "ordnen", "frage": "Ordne die Monate.", "reihe": ["Januar", "März", "Mai", "August", "Dezember"]},
+    {"id": "a5befe30", "art": "zahl", "frage": "Heute ist der 5. Mai. In einer Woche ist der … Mai.", "richtig": 12, "erklaerung": "Eine Woche hat 7 Tage: 5 + 7 = 12."},
+    {"id": "ad2af573", "art": "wahl", "frage": "Heute ist Freitag. Welcher Tag ist übermorgen?", "richtig": "Sonntag", "falsch": ["Samstag", "Montag", "Donnerstag"]},
+    {"id": "a6bcc7d4", "art": "wahl", "frage": "Vorgestern war Montag. Welcher Tag ist morgen?", "richtig": "Donnerstag", "falsch": ["Mittwoch", "Dienstag", "Freitag"], "erklaerung": "Vorgestern Montag, gestern Dienstag, heute Mittwoch, morgen Donnerstag.", "knobel": true}
+   ]
+  },
+  {"id": "laengen", "name": "Meter und Zentimeter", "symbol": "📏", "ziel": "Ich kann Längen messen und schätzen.", "tipp": "1 m sind 100 cm. Ein großer Schritt ist fast 1 m.",
+   "aufgaben": [
+    {"id": "a8893bf5", "art": "wahl", "frage": "Wie lang ist ein neuer Bleistift ungefähr?", "richtig": "18 cm", "falsch": ["18 m", "2 cm", "1 m"]},
+    {"id": "ab4e5719", "art": "wahl", "frage": "Wie hoch ist eine Tür ungefähr?", "richtig": "2 m", "falsch": ["20 m", "20 cm", "2 cm"]},
+    {"id": "a0634d5a", "art": "sortieren", "frage": "cm oder m?", "koerbe": ["cm", "m"], "dinge": [["Bleistift", 0], ["Finger", 0], ["Buch", 0], ["Haus", 1], ["Baum", 1], ["Bus", 1]]},
+    {"id": "a53021d4", "art": "ordnen", "frage": "Ordne: Fang mit dem Kleinsten an.", "reihe": ["Ameise", "Maus", "Hund", "Pferd", "Elefant"]}
+   ],
+   "muster": [
+    {"m": "umrechnen", "einheiten": [["m", "cm", 100]]},
+    {"m": "umrechnen", "einheiten": [["m", "cm", 100]], "art": "gemischt", "bis": 3},
+    {"m": "groessen"}
+   ]
+  }
+ ]
+}

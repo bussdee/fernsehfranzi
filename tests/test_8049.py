@@ -40,18 +40,19 @@ class Cover(Basis):
                                          {"name": "Film B.mp4", "pfad": "Weihnachten/Film B.mp4"}]}
         serie = {"ordner": [{"name": "Staffel 1", "pfad": "Bluey/Staffel 1"}], "titel": []}
         self.hub.metadaten.daten["filme"]["Weihnachten"] = {"titel": "Falsche Serie"}
-        with mock.patch.object(hoerbuch, "liste", side_effect=lambda u, p, endungen=None: filme if p == "Weihnachten" else serie):
+        oben = {"ordner": [{"name": n, "pfad": n} for n in ("Weihnachten", "Bluey")], "titel": []}
+        with mock.patch.object(hoerbuch, "liste", side_effect=lambda u, p, endungen=None: {"": oben, "Weihnachten": filme}.get(p, serie)):
             a = self.hub._film_aufgaben("http://x/share/a", "Weihnachten", "Weihnachten")
             self.assertEqual([x[1] for x in a], ["Weihnachten/Film A (2010).mp4", "Weihnachten/Film B.mp4"])
             self.assertIsNone(self.hub.metadaten.eintrag("filme", "Weihnachten"), "falscher Eintrag weg")
-            self.assertEqual(self.hub._film_aufgaben("http://x/share/a", "Bluey", "Bluey"), [("filme", "Bluey", ("Bluey",))])
-        self.assertEqual(self.hub._film_aufgaben("u", "Film.mp4", "Film.mp4"), [("filme", "Film.mp4", ("Film.mp4",))])
+            self.assertEqual(self.hub._film_aufgaben("http://x/share/a", "Bluey", "Bluey"), [("filme", "Bluey", ("Bluey", "serie"))])
+        self.assertEqual(self.hub._film_aufgaben("u", "Film.mp4", "Film.mp4"), [("filme", "Film.mp4", ("Film.mp4", "film"))])
 
 
 class ErstDann(Basis):
     def test_eigene_sperrart_und_status(self):
         self.hub.einstellungen_aendern({"erst_dann": {"aktiv": True, "lernen_min": 5, "liste": False}})
-        snake = next(k for k in self.hub.kacheln() if k["id"] == "spiel-snake")
+        snake = next(k for k in self.hub.kacheln() if k["id"] == "spiel-keks")
         self.assertEqual((snake["frei"], snake["sperre"]), (False, "lernen"))
         self.assertIn("5 Minuten lernen", self.hub.status()["erst_dann"])
         self.hub.einstellungen_aendern({"erst_dann": {"aktiv": False}})

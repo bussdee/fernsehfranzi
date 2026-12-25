@@ -3,34 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <title>FernsehFranzi – Das Handbuch</title>
+<!-- 9.0.6: Die Vorderseite. werkzeuge/kdp_buch.py übernimmt den Stil (#front-stil) und den Inhalt von .front für den Umschlag. -->
 <style>
   @page { size: A4; margin: 0; }
   html, body { margin: 0; }
+  .seite { width: 210mm; height: 297mm; position: relative; overflow: hidden; }
+</style>
+<style id="front-stil">
   body { font-family: "DejaVu Sans", sans-serif; }
-  .seite { width: 210mm; height: 297mm; box-sizing: border-box; position: relative; overflow: hidden;
-           background: linear-gradient(160deg, #0f1c3d 0%, #1b2a5a 45%, #3a2a6b 100%); color: #fff; }
-  .oben { padding: 34mm 22mm 0; }
-  .klein { letter-spacing: 3.5mm; font-size: 10pt; color: #9fb3e6; font-weight: 700; }
-  h1 { font-size: 54pt; margin: 4mm 0 2mm; letter-spacing: -1px; }
-  .unter { font-size: 17pt; color: #d7def5; margin: 0; }
-  .bild { margin: 18mm 22mm 0; border-radius: 6mm; overflow: hidden; border: 1.2mm solid rgba(255,255,255,.18);
-          box-shadow: 0 6mm 18mm rgba(0,0,0,.45); }
-  .bild img { width: 100%; display: block; }
-  .symbole { font-size: 30pt; margin: 14mm 22mm 0; letter-spacing: 6mm; }
-  .unten { position: absolute; left: 22mm; right: 22mm; bottom: 20mm; display: flex; justify-content: space-between;
-           font-size: 10pt; color: #b8c4e8; border-top: 0.4mm solid rgba(255,255,255,.25); padding-top: 4mm; }
+  .himmel { background: linear-gradient(180deg, #14204a 0%, #2c2f6e 30%, #7a4a86 55%, #e0805f 78%, #f7b267 100%); }
+  .front { width: 100%; height: 100%; box-sizing: border-box; padding: 18mm 0 0; text-align: center; color: #fff; position: relative; }
+  .front .oben { font-size: 14pt; font-weight: 700; color: #ffd98a; }
+  .front h1 { font-size: 58pt; line-height: 1; margin: 4mm 0 4mm; letter-spacing: -1px; }
+  .front .unter { font-size: 16pt; margin: 0; color: #f1edff; }
+  .front .tv { width: 178mm; box-sizing: border-box; margin: 8mm auto 0; padding: 3.2mm; background: #15182b; border-radius: 5mm; position: relative; }
+  .front .tv img { width: 100%; display: block; border-radius: 2.4mm; }
+  .front .fuss { width: 62mm; height: 4mm; margin: 0 auto; background: #15182b; border-radius: 0 0 4mm 4mm; }
+  .front .werte { position: absolute; left: 18mm; right: 18mm; bottom: 31mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; text-align: left; }
+  .front .wert { background: #fffaf0; color: #23284a; border-radius: 4mm; padding: 3.6mm 4mm; display: flex; align-items: center; gap: 3.5mm; }
+  .front .wert i { font-style: normal; font-size: 25pt; line-height: 1; width: 11mm; text-align: center; flex: none; }
+  .front .wert b { display: block; font-size: 14.5pt; line-height: 1.2; }
+  .front .wert span { display: block; font-size: 10pt; line-height: 1.35; margin-top: .8mm; color: #474d70; }
+  .front .fusszeile { position: absolute; left: 18mm; right: 18mm; bottom: 14mm; display: flex; justify-content: space-between; align-items: baseline;
+                      font-size: 11pt; font-weight: 700; color: #2b1b3a; }
 </style>
 </head>
 <body>
-<div class="seite">
-  <div class="oben">
-    <div class="klein">HOME ENTERTAINMENT FÜR KINDER</div>
-    <h1>FernsehFranzi</h1>
-    <p class="unter">Das Handbuch für die ganze Familie</p>
+<div class="seite himmel">
+<div class="front">
+  <div class="oben">Der sichere Fernseher für Kinder</div>
+  <h1>FernsehFranzi</h1>
+  <p class="unter">Das Handbuch für die ganze Familie</p>
+  <div class="tv"><img src="../bilder/buch/umschlag-franzis-welt.png" alt=""></div>
+  <div class="fuss"></div>
+  <div class="werte">
+    <div class="wert"><i>🔒</i><div><b>Sicher</b><span>Nur, was die Eltern freigeben.</span></div></div>
+    <div class="wert"><i>🏠</i><div><b>Privat</b><span>Alles bleibt bei euch gespeichert.</span></div></div>
+    <div class="wert"><i>🚀</i><div><b>Selbstständig</b><span>Kinder finden sich allein zurecht.</span></div></div>
+    <div class="wert"><i>🎓</i><div><b>Lernen mit Freude</b><span>Aufgaben, Musik und Diamanten.</span></div></div>
   </div>
-  <div class="bild"><img src="../bilder/startseite.png" alt=""></div>
-  <div class="symbole">🎬 🎮 🎸 📚 🌙</div>
-  <div class="unten"><span>Bedienen · Einstellen · Spielen · Technik</span><span>Version 8</span></div>
+  <div class="fusszeile"><span>Sebastian Blunk</span><span>Zum Selberbauen mit dem Raspberry Pi</span></div>
+</div>
 </div>
 </body>
 </html>

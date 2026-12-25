@@ -21,6 +21,7 @@ from test_v3_server import Uhr, neuer_hub  # noqa: E402
 from unittest import mock as _mock  # noqa: E402
 from fernsehfranzi import franzi as _franzi_8037  # noqa: E402
 from testport import PORT, URL  # noqa: E402
+from diamanten_hilfe import setze  # noqa: E402
 _OHNE_GESCHICHTE = _mock.patch.object(_franzi_8037, "geschichte_heute", lambda z, jetzt: False)
 
 
@@ -65,12 +66,10 @@ class FranziZimmer(unittest.TestCase):
 
     def setUp(self):
         self.hub.einstellungen["franzi"] = {"aktiv": True, "abenteuer_tage": 4, "preise": {}, "angebote": [
-            {"nr": 1, "name": "20 Minuten extra", "symbol": "⏰", "art": "minuten", "minuten": 20, "preis": 3, "pro_woche": 1}]}
+            {"nr": 1, "name": "Kinoabend mit Popcorn", "symbol": "🍿", "art": "frei", "preis": 3, "pro_woche": 1}]}
         self.hub.franzi_zustand = franzi_mod._vollstaendig({}, self.uhr())
         self.hub.franzi_zustand["wunsch"] = {"tag": self.uhr().date().isoformat()}   # 8.0.36: kein Wunsch oben im Shop
-        z = meintag.zustand_fuer(self.hub.meintag_zustand, self.uhr().date())
-        z["sterne"] = 20
-        self.hub.meintag_zustand = z
+        setze(self.hub, 20)
 
     def seite(self):
         seite = self.browser.new_page(viewport={"width": 1600, "height": 900})
@@ -90,6 +89,9 @@ class FranziZimmer(unittest.TestCase):
         self.assertIn("20", seite.inner_text(".overlay-kopf .punkte"))
         self.assertEqual(seite.locator(".fz-ding").count(), 2)    # Bett und Ball
         seite.keyboard.press("Enter")                            # Füttern: 8.0.7 ein Minispiel
+        seite.wait_for_selector(".fz-spiel .knopfreihe .knopf.gewaehlt")   # 8.0.274: erst Tempo wählen wie beim Korb-Fangen
+        seite.wait_for_timeout(400)
+        seite.keyboard.press("Enter")
         seite.wait_for_selector(".fz-spiel canvas.spielfeld")
         seite.keyboard.press("Escape")                           # sofort zurück - nichts gegessen
         seite.wait_for_function("() => document.querySelector('.fz-blase').textContent.includes('Hunger')")
@@ -101,7 +103,7 @@ class FranziZimmer(unittest.TestCase):
         seite.keyboard.press("ArrowRight")
         seite.keyboard.press("ArrowRight")                       # Shop
         seite.wait_for_selector(".seite-eintrag.gewaehlt")
-        self.assertIn("20 Minuten extra", seite.inner_text(".seite-eintrag.gewaehlt"))
+        self.assertIn("Kinoabend mit Popcorn", seite.inner_text(".seite-eintrag.gewaehlt"))
         seite.keyboard.press("ArrowDown")                        # Memory
         seite.keyboard.press("Enter")
         seite.wait_for_function("() => document.querySelector('.seite-eintrag.gewaehlt').textContent.includes('Nochmal OK')")
@@ -120,10 +122,14 @@ class FranziZimmer(unittest.TestCase):
         self.assertEqual(self.fehler, [])
 
     def test_startspiel_und_tagebuch(self):
+        self.hub.franzi_stand(besuch=True)
+        self.hub.franzi_zustand["besitz"].append("spiel-memory")    # 8.0.242: kein Startspiel mehr - ein gekauftes Spiel
         seite = self.seite()
         seite.keyboard.press("ArrowRight")                       # Spielen
         seite.keyboard.press("Enter")
-        seite.wait_for_selector(".fz-spiel canvas.spielfeld")
+        seite.wait_for_selector(".fz-spiel .knopf.gewaehlt")                 # Memory: erst „Wie groß?“
+        seite.keyboard.press("Enter")
+        seite.wait_for_selector(".fz-spiel .memory-feld")
         seite.keyboard.press("ArrowLeft")
         seite.wait_for_timeout(300)
         seite.keyboard.press("Escape")                           # zu kurz gespielt: Franzi bleibt gelassen
@@ -155,7 +161,7 @@ class FranziZimmer(unittest.TestCase):
         self.assertIn("spiel-franzi", ids())
         self.assertNotIn("spiel-memory", ids())                    # 6.9.13: wohnt bei Franzi
         self.assertNotIn("spiel-huepfen", ids())                   # 6.9.14
-        self.assertIn("spiel-steine", ids())                       # große Spiele bleiben
+        self.assertIn("spiel-labyrinth", ids())                    # große Spiele bleiben
         self.hub.einstellungen["franzi"]["aktiv"] = False
         self.assertNotIn("spiel-franzi", ids())
         self.assertIn("spiel-memory", ids())                       # Franzi aus: alles wie vorher

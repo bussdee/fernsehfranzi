@@ -2,6 +2,1821 @@
 
 Alle nennenswerten Änderungen an FernsehFranzi. Versionsquelle ist die Datei `VERSION`.
 
+## 9.0.7 – Das Handbuch als Buch (25.12.2026)
+
+- Handbuch überarbeitet: „Was man braucht“, Einrichtung Schritt für Schritt, mehr Begriffserklärungen, neues Titelbild. Dieselbe Fassung
+  gibt es als Taschenbuch (`make kdp`).
+- Elternbereich: Hilfetexte zu Franzis Leveln, Wochenkonto und Lernzeit stimmen wieder.
+
+## 9.0.6 – Diamanten vorn, Musik per Sprache, neues Zahnputz-Spiel (25.12.2026)
+
+- Diamanten statt Bonuszeit: Was bisher Bildschirmzeit brachte (Lernzeit, Übungsplan, Schatztruhe, Serie, Bewegungspause, Franzis gute
+  Laune), bringt jetzt Diamanten. Wie viele es wofür gibt, stellt ihr unter „Diamanten, Level & Aufgaben“ ein. Extra-Zeit schenkt nur
+  noch ihr. Der Tausch von Diamanten gegen Zeit entfällt.
+- Startseite: Der Diamanten-Stand steht oben, neue Diamanten werden kurz gefeiert. In Ansichten mit Seitenspalte zeigt die Karte
+  „Meine Diamanten“ das Sparziel und die nächsten zwei Gelegenheiten.
+- Sparziel: Das Kind sucht sich in „Mein Konto → Diamanten“ etwas aus und sieht, wie viel noch fehlt.
+- Bass und Lernen: Jeden Tag eine Bass-Mission, Diamanten fürs tägliche Üben und ein Duo-Bonus, wenn am selben Tag gelernt und Bass
+  geübt wird. Einmal in der Woche darf ein Tag ausfallen, ohne dass die Serie reißt.
+- Sprachsteuerung: „Spiel“ und der Name einer Band, eines Albums oder einer Playlist startet die Musik aus euren freigegebenen Ordnern. Ist
+  der Fernseher unsicher, fragt er nach. Dazu „Musik aus“, „Was läuft?“ und Fragen nach Wetter, Tag, Hausaufgaben und Diamanten.
+- Zahnputz-Helden: Das Zahnputz-Spiel ist neu. Drei Runden (Kauflächen, Außen, Innen), freie Bürste mit Touchpad, Maus oder Joystick,
+  Zahnteufelchen, eine Quizfrage und neue Bürsten zum Freispielen.
+- Klassenkiste am Fernseher: nur mit dem Kinderkonto. Meldet sich dort jemand mit einem Eltern- oder Lehrerkonto an, meldet der Fernseher
+  es von selbst wieder ab und sagt euch Bescheid.
+- Anleitungen und Bilder sind auf dem Stand dieser Version.
+
+## 9.0.5 – Die Klassenkiste im Telegram-Bot (24.12.2026)
+
+- Telegram: Mit verbundenem Eltern-Konto zeigt /schule alles aus der Klassenkiste auf einen Blick. Von dort geht es mit Knöpfen weiter:
+  Hausaufgaben bestätigen (auch mit Notiz), Stundenplan, Mitteilungen lesen, abstimmen und kommentieren, Lehrkräften und Gruppen
+  schreiben, Elternbriefe mit Anhang beantworten, Kind krankmelden, Zeiten beim Elternsprechtag buchen.
+- Meldungen aus der Schule haben Knöpfe zum Lesen und Antworten. An Elternbriefe erinnert der Bot vor Ablauf der Frist einmal, und er
+  sagt Bescheid, wenn die Schule eine Krankmeldung bestätigt.
+- Bevor etwas an die Schule geht, seht ihr es noch einmal. Den Inhalt einer Nachricht schickt der Bot erst, wenn ihr ihn öffnet.
+- Eltern-Seite „Telegram & Kontakte“ neu: Stand der Bots, alle Befehle zum Nachschlagen und Kopieren, Meldungen je Elternteil als Tabelle,
+  Schritt-für-Schritt-Einrichtung und Testnachricht.
+- Eltern-Seite „Schule“: Die Schulpost lest und beantwortet ihr jetzt auch dort.
+- „Als App aufs Handy“: Die Karte sagt jetzt, wenn ihr die Seite unter einer Adresse geöffnet habt, für die das Zertifikat nicht gilt,
+  und wie ihr prüft, ob Android es richtig installiert hat.
+- /zertifikat und ein Knopf auf dieser Karte schicken euch das Zertifikat per Telegram, falls der Browser den Download anhält.
+- Drucken: Blätter sind kleiner gepackt und kommen dadurch schneller beim Drucker an.
+
+## 9.0.4 – Zeichentablett, Verdienen und Drucken (24.12.2026)
+
+- Zeichentablett: Die zwei Tasten am Stift funktionieren. Unter „Gestalten → Mein Zeichentablett“ belegt das Kind sie selbst,
+  ab Werk mit Rückgängig und Radierer. Dort gibt es auch einen Drucktest. Das eigene „Malen“ geht jetzt mit Stift und Maus,
+  fester drücken malt dicker. Liegt das Tablett andersherum, stellt ihr das auf der Eltern-Seite ein.
+- Mein Konto: Der neue Reiter „Verdienen“ zeigt, wo es heute noch Diamanten und Bonuszeit gibt, und führt mit OK dorthin.
+- Drucken mit Freigabe (ab Werk aus): gemalte Bilder, Bilder aus Tux Paint, Ausmalbilder, Fotos und Urkunden über den
+  WLAN-Drucker, auch über solche, die nur verschlüsselt und ohne JPEG drucken (viele Epson). Ihr seht das Blatt vorher, auf der Eltern-Seite und per Telegram. Gedruckt wird nur nach eurem Ja.
+  Einrichten: „Familie & Fotos → Drucken“.
+
+## 9.0.3 – Zurück aus jedem Programm (24.12.2026)
+
+- Fernbedienung: STOP 2 Sekunden halten führt aus Retro-Spielen und Programmen wie Tux Paint zur Startseite, in Programmen auch
+  dreimal kurz STOP. Bisher ging das nur mit EXIT, und manche Fernseher geben diese Taste nicht weiter.
+- Tux Paint: „Beenden“ funktioniert und fragt vorher, ob das Bild gespeichert werden soll.
+- Franzis Sprechblase auf der Startseite verschwindet wieder richtig. Bisher blieb sie als dunkle, unlesbare Schrift stehen; außerdem
+  verdeckt sie in Ansichten mit Info-Spalte nicht mehr die Restzeit.
+- Eltern-Seite: Während „Infos holen“ läuft, fragt die Seite den Fernseher nicht mehr immer häufiger ab.
+- Demo: beginnt mit der Startseite, alle Symbole erscheinen auch bei Webhostern, die den Ordner „icons“ selbst belegen.
+
+## 9.0.2 – Mehr Filme, Film-Pakete und Eltern-Konto der Klassenkiste (24.12.2026)
+
+- Videothek und Musik: Alle Filme und Alben aus Unterordnern sind da, auch tief verschachtelte. Umsortierte Dateien behalten Preis,
+  Merkliste und angefangene Stelle. Ist der Server kurz weg, bleibt der letzte Stand stehen.
+- Infos und Cover: Die Suche beachtet Jahr, Künstler und Schreibweise und trifft deutlich öfter. Neue Filme bekommen Infos von
+  selbst, mit Altersfreigabe (FSK), die ihr mit einem Tipp übernehmt.
+- Film-Pakete für besondere Tage: mehrere Filme zu einem Preis, von euch zusammengestellt.
+- Eltern-Seite Videothek: alle Titel nach Ordnern, mit Suche.
+- Startseite: „Tonstudio“ heißt jetzt „Musik“, Gute Nacht liegt in „Ruhe“ und das Wetter in „Mein Tag“. Ihr könnt jede App in
+  jeden Bereich legen.
+- Mein Musikstudio: Jeder Name sagt, was man dort macht, zum Beispiel „Takt bauen“, „Lied bauen“ und „Mikro einstellen“.
+- Klassenkiste: Mit eurem Eltern-Konto bestätigt ihr Hausaufgaben auf der Eltern-Seite und seht persönliche Nachrichten.
+  Stundenplan und Hausaufgaben kommen an den Fernseher, ohne dass das Kind dort angemeldet ist.
+- Neue Kachel „Detektiv & Abenteuer“: Detektivfälle, Abenteuer und Quiz der Familienfabrik laufen als eigene Seiten mit der
+  Fernbedienung, auch ohne Internet. Die Kachel erscheint, sobald die Familienfabrik die Spieldaten anbietet.
+
+## 9.0.1 – Texte und Farben (24.12.2026)
+
+- Startseite: In den Größen „klein“ und „groß“ ragt kein Text mehr aus den Kacheln. Lange Namen wie „Mein Musikstudio“ stehen
+  ganz da, Termine in der Seitenspalte und in „Klar“ auch.
+- Die selbst gewählte Farbe gilt jetzt überall, auch in Konto, Kalender, Bass-Abenteuer und Franzi. Dunkle Symbole sind auf
+  dunklen Kacheln wieder zu sehen.
+- Kleine Schriften am Fernseher sind größer.
+- Spiele: Überschriften, Fragen und Hinweise stehen auf Himmel und Holz auf einer Unterlage. In „Mit Handys spielen“ sind Namen
+  und Zahlen lesbar, und das Feld unten ist ganz im Bild.
+- Nachrichten: Das gewählte Fach ist lesbar. Videothek: Lange Filmtitel haben zwei Zeilen.
+- Bass-Abenteuer: In „Meine Erfolge“ sind die Sticker zu sehen.
+- Vorfreude: Heiligabend zählt nicht mehr schon auf das nächste Jahr.
+- Elternbereich: Warnungen, Sperrzeit-Hinweis und graue Texte sind auf hellem Grund besser lesbar.
+
+## 9.0.0 – FernsehFranzi für die ganze Familie (24.12.2026)
+
+Die größte Version bisher: aus dem Kinder-Fernseher wird ein Familien-Fernseher, der mitwächst.
+
+### Profile und Schutz
+- Mehrere Personen an einem Fernseher, jede mit eigenen Listen, Diamanten, Nachrichten, Lernstand und Liedern. Schutzstufe
+  (klein, Kind, Jugend, erwachsen), Oberfläche und Franzi werden je Person getrennt eingestellt. Was erlaubt ist, prüft der Server.
+- Mit nur einem Kind bleibt alles, wie es war. Der bisherige Stand wird übernommen und vorher gesichert.
+
+### Oberfläche
+- Neue Startseite aus einem Guss: Oberfläche „Klar“ und Franzis Welt mit Wohnung, Türen und normalem Menü darunter.
+- Im Leerlauf rechnet der Fernseher weniger.
+
+### Videothek
+- Eigener Film-Bereich mit Wochenpaket und Ausleihe gegen Diamanten: 48 Stunden Zeit, höchstens zwei Filme pro Woche, Premium
+  fürs Wochenende. Eltern stellen Preise, Grenzen und Paket ein und sehen eine Wochenübersicht.
+- Das freie Video-Archiv ist für Kinder ab jetzt aus und lässt sich je Person wieder einschalten.
+- Nach einem Film kommt ein ruhiger Schluss statt der nächsten Folge.
+
+### Nachrichten und Benachrichtigungen
+- Postfach wie ein E-Mail-Programm: E-Mail, Telegram, Familie und Umfragen klar unterschieden, neue Nachrichten mit Empfänger,
+  Betreff und Text. Neue Adressen und Mails des Kindes warten auf das Ja der Eltern.
+- Eigenes Benachrichtigungs-Center für Zeit, Wecker, System, Franzi und Belohnungen.
+- Nachrichten der Eltern erscheinen auch, wenn Franzi ausgeschaltet ist.
+
+### Lernen
+- Neuer Lernort mit Tagesrunde, Lernpfad je Fach, Wiederholung nach Abstand, Statistik und Urkunden. Aufgaben für Klasse 1 bis 4,
+  dazu Allgemeinwissen und Tippen für Jugendliche.
+
+### Mein Tag
+- Eigener Bereich, mit und ohne Franzi: nächster Schritt groß, Kalender und Ranzen auf einen Blick, Ferien-Fassung der Listen.
+- Kurzer Morgen-Blick (Wetter, erster Termin, was mitmuss) und Abend-Blick, im Elternbereich abschaltbar.
+
+### Jugend
+- Sachliche Oberfläche ohne Sticker und Diamanten, eigene Listen, Lern-Timer und Prüfungen mit Countdown.
+- Auf Wunsch ein Wochenkonto für die Bildschirmzeit, eine gemeinsame Vereinbarung und die Seite „Was sehen meine Eltern?“.
+
+### Musikstudio
+- Vier Räume: Üben, Aufnehmen, Bauen, Auftreten. Lieder sind Projekte mit bis zu vier eigenen Spuren, Mischung und Text.
+- 10-Minuten-Übungsplan mit Wochenziel.
+
+### Spiele, Ruhe und Grafik
+- Spiele-Bibliothek mit „Zuletzt gespielt“, Lieblingen, „Zu zweit“ und „Kurz“.
+- Gute Nacht zeigt groß, wo es weitergeht, und wird am Ende sanft leiser. An freien Tagen sind bis zu drei Stunden möglich.
+- Alle eigenen Spiele sind neu gezeichnet, je Kategorie in einem Stil.
+
+### Diamanten
+- Eigenes Konto mit Buchungen und Erstattung. Doppeltes Drücken oder ein Stromausfall kosten keine Diamanten.
+
+### Elternbereich
+- Aufgeräumtes Menü mit Suche, klar getrennte Listen, Personen-Verwaltung, erweiterter Modus für eigene Grafiken.
+- Holt ein fremder Dienst die Nachrichten eines Telegram-Bots ab (Fehler 409), nennt die Telegram-Seite Ursache und Lösung.
+
+- Neue Seiten „Eure Daten“ (was gespeichert ist, wer es sieht, was das Haus verlässt) und „Über und Lizenzen“.
+
+### Ausliefern
+- Vor jedem Update sichert der Fernseher Programm und Daten. Der Rückweg holt den alten Stand vollständig zurück, auch nach
+  einem Netzabbruch.
+
+### YouTube
+- Freigegebene Videos laufen in einem eigenen Fenster. Lässt sich im Elternbereich abschalten.
+
+### Behoben
+- Eigene Lieder ließen sich ohne echte Tastatur nicht schreiben: Es kamen nur Ziffern an, gespeichert wurde „…“ und „561“.
+  Jetzt öffnet OK eine Bildschirmtastatur mit Diktat.
+- Meldungen „von Franzi“ gingen nach 21 Uhr ungesehen verloren.
+- Ein fertig gehörtes Hörbuch meldete „lässt sich nicht abspielen“.
+- Ungewöhnliche oder kaputte E-Mails gingen still verloren.
+- Eine Telegram-Gruppe lässt sich nicht mehr als Eltern-Kontakt eintragen, sonst hätte jedes Mitglied Befehle geben können.
+
+## 8.0.317 – Meine eigene Ansicht, Seitenspalte überall, Franzi immer zu sehen (23.12.2026)
+
+### Startseite
+- Die Seitenspalte aus „Studio“ (Uhr, Heute & morgen, Post, Mein Tag, Vorfreude, Zuletzt gespielt) gibt es jetzt auch in
+  Kino und Bühne. Neu darin: **🎸 Mein Bass** mit dem Tagesziel („3 von 5 Min.“) und der Serie.
+- Neue Ansicht **✨ Meine eigene**, gebaut unter Gestalten → „Meine Ansicht bauen“: Seitenspalte links, rechts oder aus,
+  Größe und Ecken der Kacheln, Farbe, Hintergrund und welche Karten in der Spalte stehen – mit Vorschau, jede Änderung
+  wirkt sofort. Eltern schalten sie wie die anderen unter Farben & Themes → Ansichten aus.
+- Kachel-Namen in der Bühne sind neben der Spalte nicht mehr abgeschnitten.
+
+### Franzi
+- In „Studio“ (seit 8.0.290) war Franzis Kopf ausgeblendet: Ihre Sprüche fehlten dort ganz, Erinnerungen standen nur
+  kurz unten im Hinweis und galten danach als gesehen. Jetzt ist sie in jeder Ansicht da; ist ihr Kopf nicht zu sehen,
+  bleibt die Meldung in der Box stehen, bis OK gedrückt wird. Sagt Franzi etwas in ihrer Blase, steht es nicht mehr
+  zusätzlich unten.
+
+### Bass-Abenteuer
+- Ohne laufende Serie stand im Hauptmenü hinter dem Tagesziel das Wort „null“ (seit 8.0.314).
+
+### Meine Fernbedienung
+- Beim Anlernen steht zuerst kurz „Moment …“, bis der Fernseher wirklich auf die neue Taste wartet (sonst hätte eine
+  sehr schnell gedrückte Taste noch ihre alte Wirkung gehabt).
+
+## 8.0.316 – Neue Ansichten „Kino“ und „Bühne“ (23.12.2026)
+
+### Startseite
+- Zwei neue Ansichten unter Gestalten → Ansicht: **🎬 Kino** (fast schwarzer Saal, große Bild-Kacheln mit großem Symbol
+  und wenig Text, der Name des Gewählten groß oben wie ein Filmtitel) und **🎸 Bühne** (Bandbühne mit zwei festen
+  Scheinwerfern und Bühnenboden, Kacheln wie Verstärker mit farbiger Kante, das Gewählte im warmen Licht). Nur CSS,
+  keine Animation (Pi 3); Bedienung wie Konsole und Studio.
+- Elternbereich → Farben & Themes: Ansichten (Konsole, Studio, Kino, Bühne) einzeln ein- und ausschaltbar (mindestens
+  eine bleibt). Wer Konsole und Studio erlaubt hatte, bekommt Kino und Bühne einmal dazu; eine bewusste Auswahl bleibt.
+
+## 8.0.315 – Belohnung selbst wählen, Sonntags-Warnung (23.12.2026)
+
+### Zeit
+- Gestalten → „🎁 Meine Belohnung“: Das Kind wählt mit ← →, wohin seine verdiente Zeit (Lernbonus, Schatztruhe, Serie,
+  „Franzi ist stolz“) geht – 📺 Bildschirmzeit, 🌐 Internet, 🎬 Filme & Videos oder 🎮 Spiele. Ab Werk erlaubt;
+  abschalten unter Elternbereich → Zeit & Regeln → „Euer Kind darf selbst wählen“. Dort steht auch, was es gewählt hat.
+  „Für alles“ bleibt den Eltern vorbehalten.
+- Sonntags um 14 und 17 Uhr erinnert Franzi, wenn noch Bonuszeit der Woche übrig ist: „⏳ Heute Abend verfällt deine
+  übrige Bonuszeit dieser Woche: noch 20 Minuten.“
+
+## 8.0.314 – Bass und Lernen im Mittelpunkt (23.12.2026)
+
+### Motivation (maßvoll)
+- Neue Tagesaufgabe „🎸 5 Minuten Bass üben“ – jeden Tag dabei, solange das Bass-Abenteuer an ist (neben der Lernrunde);
+  1 Stern und 2 Punkte für die Schatztruhe. Um 15 Uhr erinnert Franzi freundlich, wenn noch nicht geübt wurde.
+- Bass zählt jetzt wirklich als Lernzeit: Jeder Anschlag am Mikro gilt als Eingabe. Vorher brauchte der Lernbonus
+  Tastendrücke pro Minute – beim Bass (nur Mikro) kam fast nie etwas an. Wer gerade spielt, bekommt auch keine
+  Pfeil-Prüfung („Bist du noch beim Lernen?“) mitten im Song.
+- Neuer Sticker 🏆 „Zwei Wochen Bass“ (14 Tage am Stück; 3 und 7 Tage gab es schon).
+- Franzi ermuntert nachmittags zum Bass-Spielen und zu einer Lernrunde (nennt eine laufende Bass-Serie) und lobt,
+  wenn es heute geschafft ist.
+- Bass-Abenteuer: oben im Hauptmenü stehen das Tagesziel („🎯 Heute: 3 von 5 Minuten“) und die Serie mit dem nächsten
+  Sticker.
+
+### Bass-Bühne und Karaoke
+- Spaß-Fassungen der Band-Songs sind sofort frei (vorher erst ab ⭐⭐ beim normalen Song).
+- Karaoke mit Band startet nur, wenn der Ton über Kopfhörer läuft (Bluetooth oder Klinke). Über die Lautsprecher des
+  Fernsehers wartet die Bitte „Setz Kopfhörer auf“, bis der Ton umgeschaltet ist (GRÜN = Klinke), und startet dann
+  von selbst. Die Bass-Bühne fragt nur (OK).
+
+## 8.0.313 – Liedtexte der YuE-Songs, Kopfhörer vor dem Mikro (23.12.2026)
+
+### Band-Songs
+- `werkzeuge/yue_bass.py`: Liedteile mit Zusätzen („[Intro: Male]“, „[Hook: Male & Female]“, „[Part]“) passen jetzt zur
+  Partitur (`% intro / chorus / verse`). Vorher blieb die Zuordnung am ersten fremden Teil hängen, und jeder Einsatz
+  zeigte nur „♪ ♪ ♪“ – so bei allen Fassungen von „Du bist gut genug“. Passt gar nichts, verteilt das Werkzeug die
+  Zeilen gleichmäßig über das Lied. Takte und Einsätze ändern sich dadurch nicht; die Texte lassen sich im
+  Elternbereich ersetzen, ohne den Song neu hochzuladen (Sterne bleiben).
+
+### Mikro
+- Vor Karaoke mit Band und vor der Bass-Bühne fragt der Fernseher nach Kopfhörern: Hört das Mikro die Musik aus dem
+  Fernseher, pfeift es, und Franzi hört das Kind nicht richtig. Einmal bestätigt, fragt er 30 Minuten nicht wieder;
+  mit Bluetooth-Kopfhörern gar nicht.
+
+## 8.0.312 – Meine Fernbedienung (23.12.2026)
+
+### Bedienung
+- Unter Gestalten → „🎮 Meine Fernbedienung“ wählt das Kind für jede Funktion selbst eine Taste, wie bei einem
+  Emulator: Funktion wählen, OK, dann die neue Taste drücken (20 Sekunden Zeit, OK bricht ab). Liegt auf der Taste
+  schon eine Funktion, tauschen die beiden; die Seite sagt, was wohin gewandert ist.
+- Wählbar: Eine Ebene zurück, Abspielen, Pause, Spulen, Lautstärke, Ton Fernseher/Klinke, Foto, Mit Franzi reden und
+  die Kacheln 1–9. Auch Tasten, die FernsehFranzi bisher nicht kannte (z. B. Info, Programm +/−), lassen sich belegen,
+  wenn der Fernseher sie weitergibt.
+- Pfeile, OK und EXIT bleiben immer gleich (EXIT lang = immer zur Startseite). Der geheime Weg in den Elternbereich
+  steht nicht in der Liste.
+- Elternbereich → Gerät → Fernbedienung zeigt die eigenen Tasten und setzt alles auf ab Werk zurück.
+
+### Tests
+- `test_80290`: „heute“ rechnet der Browser mit der echten Uhr – der Test hing am 22.12.
+
+## 8.0.311 – Controller und Tastatur gehören Spielen und Programmen (23.12.2026)
+
+### Eingabe
+- Grundsatz: FernsehFranzi kümmert sich nur um die Fernbedienung. In RetroPie (Spieleliste und Spiele) und in
+  Programmen wie Tux Paint wertet `eingabe.py` Controller und Tastatur gar nicht mehr aus – keine umgelegten Tasten,
+  keine Controller-Maus, keine Xbox-/Home-Taste, kein Back + ↑ ↓ und keine Lautstärke-Tasten. Zurück zur Startseite und
+  Lautstärke gehen dort nur über die Fernbedienung (EXIT, GELB + Pfeile).
+- Die Tastatur ist dort wieder eine normale Tastatur: Die feste Umlegung der Sondertasten (hwdb-Datei seit 4.1) ist weg,
+  `install.sh` entfernt sie. Zurück, Home, Suche und Menü legt `eingabe.py` nur noch um, solange Franzis Seiten vorn
+  sind – im Kernel, damit Chromium sie nicht selbst ausführt.
+- Die Controller-Maus („FernsehFranzi Maus“, 8.0.245) ist entfernt. RetroArch hielt sie für die erste Maus, deshalb
+  reagierte das Touchpad in ScummVM nicht. In Programmen malt man jetzt mit Touchpad oder Maus.
+- Auf Franzis eigenen Seiten (Startseite, ihre Spiele, Webseiten im Kiosk) bleibt die Controller-Bedienung wie bisher.
+
+### Retro
+- ScummVM: keine eigene Tastenbelegung mehr. Die zwei Zeilen von 8.0.310 (A/B = Klicks) entfernen `install.sh` und
+  `make scummvm-einrichten` wieder – nur genau diese Zeilen.
+
+## 8.0.310 – ScummVM einrichten (23.12.2026)
+
+### Retro
+- `make scummvm-plan` / `make scummvm-einrichten` (zwei Rückfragen): installiert ScummVM für RetroArch (lr-scummvm,
+  fertiges RetroPie-Paket für den Pi 3) und richtet die Abenteuer-Spiele ein. Je Spielordner unter `roms/scummvm`
+  kommt eine Startdatei `<Spielname>.svm` dazu – der Ordner bleibt, wie er ist; ScummVM erkennt das Spiel selbst.
+  So erscheint es in EmulationStation und im Retro-Bereich des Fernsehers, mit Spielzeit wie jedes andere Retro-Spiel.
+- Tasten: Steuerkreuz/Stick = Mauszeiger, A = Linksklick, B = Rechtsklick, Y = Szene überspringen, X = Spielmenü.
+  Was die Eltern schon selbst eingestellt haben, bleibt.
+
+## 8.0.309 – Bühne als Setlist, ruhigeres Studio (23.12.2026)
+
+### Bass-Bühne
+- Die Bühne zeigt eine Setlist statt einzelner Karten: eine Zeile je Song, daneben die Stufen (🌱 Grundton, 🎸 Groove,
+  🔥 Profi-Linie) und die Spaß-Fassungen als Knöpfe. ↑↓ wählt den Song, ←→ die Stufe; unten steht, was der gewählte
+  Knopf ist oder was ihn aufschließt. Mit 18 Band-Songs waren es vorher über 30 große Karten zum Durchscrollen.
+- Gruppen „🤘 Mit echter Band“, „🎼 Meine Songs“ und „🎶 Kinderlieder“; die Auswahl startet beim ersten Band-Song, der
+  noch keine ⭐⭐ hat. Tempo-Angaben sind gerundet.
+- Im Hauptmenü hat die Bühne ihr eigenes Symbol 🤘 (🎤 bleibt das Mikro) und zeigt, wie viele Songs mit echter Band da
+  sind und wie viele Sterne schon gesammelt sind. Kartentitel brechen nicht mehr am Bindestrich um („Bass-/Bühne“).
+
+### Elternbereich
+- Band-Songs nach Song gruppiert: die Hauptfassung mit Abspielen und eingeklappten Einstellungen, die Spaß-Fassungen
+  zusammengefaltet darunter. Oben steht, wie viele Songs und Aufnahmen da sind und wie viel Platz noch ist.
+- Das Hochladen neuer Songs oder Pakete ist aufklappbar (bei leerer Liste offen).
+
+### Ansicht „Studio (für Große)“
+- Szene abgedunkelt, Kacheln als dunkle Flächen mit klarer Auswahlkante, Namen ohne Silbentrennung (bis drei Zeilen),
+  Cockpit-Karten mit festem Hintergrund – auf jedem Hintergrundbild gut lesbar. Ohne Weichzeichner (Pi 3).
+
+## 8.0.308 – Lieblingssongs in drei Stufen (22.12.2026)
+
+### Bass-Bühne
+- Band-Songs können drei eigene Bass-Linien mitbringen: 🌱 Grundton (ein Ton je Takt), 🎸 Groove (Viertel) und
+  🔥 Profi-Linie (Achtel mit Quinte, Oktave und Durchgangstönen). Jede Linie ist eine eigene Karte auf der Bühne.
+- Nach und nach frei: die nächste Linie ab ⭐⭐ in der vorigen, der nächste Song ab ⭐⭐ im Grundton des vorigen.
+  Spaß-Fassungen in anderem Stil gehören zur Song-Familie und gehen auf, sobald der Song sitzt.
+- Am Ende einer Runde nennt die Bühne, was neu aufgegangen ist („🔓 Neue Stufe frei“).
+- Die Aufnahme liegt nur einmal auf dem Gerät; Karaoke zeigt einen Song mit Stufen nur einmal. Im Elternbereich steht
+  bei solchen Songs, welche Linien aus dem Paket kommen.
+
+### Werkzeug
+- `werkzeuge/yue_bass.py` baut aus fertigen YuE2-Songs (Aufnahme, Notenplan, Liedtext) die drei Linien, die Einsätze und
+  den Karaoke-Text – je Fassung eine eigene Linie, mit Bericht und Hörprobe zum Nachhören vor dem Hochladen.
+  Der Bass wird aus der Aufnahme gemessen (Schlagzeug herausgerechnet, Grundton mit Obertönen), Takt 0 auch hinter
+  mehreren Takten Vorspiel gefunden, Akkorde der Partitur helfen beim Ausrichten.
+
+### Doku
+- Neu: `docs/BASS-LERNEN.md` – das Bass-Projekt als Ganzes (Tabs, ABC, YuE2, Erkennung, Bewertung, Stufen) und der Weg
+  zu einer eigenen App. Handbuch Kapitel 9 beschreibt die Bühne mit Stufen.
+
+## 8.0.307 – Aufgeräumt und ausgebaut: die Runde vor 8.1 (22.12.2026)
+
+Die Entscheidungen vom 22.12. aus dem Rundgang sind umgesetzt: weniger, aber ausgereifte Kacheln, Musik an einem Ort,
+Retro als eigener Bereich, die großen Spiele ausgebaut, ein ruhigerer Fernseher und ein aufgeräumter Elternbereich.
+
+### Aufgeräumt
+- Entfernt: Snake, Drei Gewinnt, Steine-Brecher, Korb-Fangen (lebt als Franzis Füttern weiter), Franzi-Rallye, Farben-Echo,
+  Witz und „Zu zweit“. Gesammelte Sticker und Rekorde bleiben; Lieblinge und eigene Reihenfolgen werden automatisch bereinigt.
+  Wer Snake, Drei gewinnt oder Farben-Echo in Franzis Shop gekauft hatte, bekommt die Diamanten zurück.
+- **Mein Konto** ist jetzt eine Kachel mit Reitern: ⏳ Heute (Zeit, Bonus, um Zeit bitten), 📅 Woche (Minuten, Diamanten und
+  Lernaufgaben je Tag, Serie, Schatztruhe), 💎 Diamanten (Kontostand, Level-Fortschritt, letzte Bewegungen mit Grund, Tausch
+  gegen Zeit), 🏅 Sticker-Album und 🎟️ Gutschein einlösen (Ziffern tippen genügt). Komplett mit Fernbedienung bedienbar.
+- **Mit Handys spielen:** neu 🏓 Ball-Duell („Gewinner bleibt“, mit Fernbedienung oder nur Handys) und 👾 Sternen-Abwehr
+  (alle zusammen, 3 oder 5 Wellen) – gelenkt durch Neigen des Handys. Die Spielauswahl steht jetzt in zwei Spalten.
+- **Witze erzählt Franzi:** im Zimmer „😂 Erzähl mir einen Witz“, Zeile für Zeile, auch eure eigenen Witze.
+- **Stimm-Spiele** gibt es nur noch bei Franzi (Reiter „Spielen“ oder Mikrofon im Zimmer).
+- Kinder-News, Ausflugs-Radar, Internet und Geschichten & Rätsel sind ab Werk aus und im Elternbereich einschaltbar;
+  was schon eingeschaltet ist, bleibt an.
+- Sticker, die zu entfernten Spielen gehörten, gibt es jetzt für Franzis Garten, Korb-Fangen beim Füttern, Vier in einer
+  Reihe, das Schiebe-Puzzle, die Keks-Wache, das Gehör-Training und Siege in Handy-Spielen.
+
+### 🎵 Mein Musikstudio
+- Neue Kachel „Mein Musikstudio“ (`spiel-musikstudio`, Bereich Musik): Startseite mit 🎸 Bass-Abenteuer, 🎤 Singen (Karaoke),
+  🥁 Takte bauen (Tonstudio), 💾 Meine Musik, 📝 Liederbuch, 🎬 Auftritte und 📖 Songbuch. Die Teile öffnen sich im Studio,
+  STOP führt zurück ins Studio.
+- Bass-Abenteuer, Karaoke und Tonstudio stehen nicht mehr einzeln auf der Startseite (Lieblinge/„Weiter, wo du warst“ zeigen
+  aufs Studio). Sprachbefehle („Musik Studio“, „Bass“, „Karaoke“, „singen“, „Takte bauen“) und Deep-Links (`#spiel-…`) öffnen sie
+  weiter direkt. Zeitkonto, Sperrzeiten und Statistik zählen weiter je Teil. Ist das Studio im Elternbereich aus, gibt es die
+  Teile wieder einzeln.
+- „Meine Musik“: alles, was das Kind gemacht hat – Auftritte, eigene Lieder, Takte, große Lieder, Aufnahmen – mit Reitern,
+  Anhören (eigene Lieder mit mitlaufender Textzeile, Takte über den Tonstudio-Abspieler) und 🗑 „Mama oder Papa fragen“:
+  Löschen-Bitten kommen per Telegram mit Knöpfen (🗑 Löschen / 💾 Behalten) und im Elternbereich; das Kind bekommt Bescheid.
+- Liederbuch → „Neues Lied dichten“ öffnet das Karaoke direkt mit den Melodien zum Dichten.
+- 📖 Songbuch im Bass-Abenteuer (und im Studio): das frühere Song-Archiv der Musik-Akademie – Tabs & Akkorde suchen, Songs der
+  Eltern (Tabs, Backing Track, Erklärvideo nur, wo YouTube flüssig läuft), Plex-Bibliotheken. Nach einer geöffneten Seite führt
+  „Zurück“ wieder ins Songbuch.
+- Musik-Akademie entfernt (Gitarre, Keyboard, Singen-Übungen, Aufnehmen, Übungs-Tagebuch-Seite; das Tagebuch lebt im
+  Bass-Abenteuer unter „Meine Erfolge“ weiter). Lieblinge, „Zuletzt“, Reihenfolge und Kachel-Einstellungen werden einmalig
+  umgestellt; Franzis Gitarre/Gitarrenwand starten das Bass-Abenteuer, das Keyboard das Tonstudio (Zähler/Rekorde ziehen um).
+- Elternbereich: „Bass-Ecke“ heißt jetzt „Bass-Abenteuer: Songbuch“ (ohne Tagebuch-Karte, das steht unter Fortschritt);
+  „Liederbuch & Auftritte“ heißt „Meine Musik“ mit Übersicht und Löschen-Bitten (Status-Chip zeigt offene Bitten).
+- Sprachsteuerung: Wird die Wortliste zu lang (400 Sätze), fallen nur noch „öffne …“-Formen von Zusatznamen weg, nie Befehle,
+  Kachelnamen oder „öffne <Kachel>“ (vorher fiel alphabetisch alles mit „öffne“ hinten weg).
+
+### 🕹️ Retro-Spiele
+Auf der Startseite gibt es wieder den Bereich „🕹️ Retro-Spiele“ – diesmal mit vielen
+Kacheln: „Weiter spielen“ (das zuletzt gespielte Spiel groß, mit Spielstand genau da, wo es aufgehört hat), „Meine Rekorde“,
+„Alle Spiele“ (die bisherige EmulationStation-Kachel), Lieblingsspiele, Zuletzt gespielt und je Konsole eine Kachel mit allen
+Spielen. Spiele starten direkt aus FernsehFranzi, ohne Umweg über EmulationStation, mit Cover aus den Spielbildern.
+FernsehFranzi zählt die Spielzeit je Spiel (auch bei Starts aus EmulationStation) – fürs Kind als „Meine Rekorde“ (heute,
+Woche, Lieblingsspiel, längste Runde, bester Tag, entdeckte Spiele), für die Eltern als Statistik je Spiel und Konsole.
+Franzi spricht es an („Du warst heute 20 Minuten bei …!“). Im Elternbereich (Spiele → Retro-Spiele) lassen sich Konsolen und
+einzelne Spiele ausblenden und Lieblingsspiele festlegen. „Zur Startseite“ aus einem Spiel sichert jetzt immer den
+Spielstand. Ohne RetroPie bleibt der Bereich aus. Die Zeitregeln gelten wie bisher über die Kachel „Games“.
+
+### Die großen Spiele, besser und umfangreicher
+- **Vier in einer Reihe:** Fünf Gegner mit klaren Stufen – 🐣 Küken, 🐰 Hase, 🦊 Fuchs, 🦉 Eule, 🐉 Drache. Ein Sieg schaltet den nächsten frei. Neuer, schneller Rechenkern (Negamax mit Alpha-Beta, Sieg-Prüfung am letzten Stein, schrittweise tiefer mit Zeitgrenze): der Drache denkt bis zu 9 Züge voraus und braucht höchstens ~1,4 s. Verliert das Kind mehrmals hintereinander, spielt der Gegner etwas gemütlicher. Wer anfängt, wechselt jede Runde. Gegner mit Gesicht und Sprechblase, Steine fallen mit Hüpfer, Rekorde: Siege je Gegner, längste Siegesserie, schnellster Sieg. Neuer Sticker „Drachen-Bezwingerin“.
+- **Memory:** Acht Motiv-Sets (Klassik, Leckereien, Unterwasser, Musik & Spiel, Fahrzeuge & Weltall, Natur & Wetter, Drachen & Fabelwesen, Winter & Feste) – jedes geschaffte Memory schaltet das nächste frei. Foto-Sets „Mein Fotoalbum“, „Familienfotos“ und „Mit meinen Bildern“ sind immer frei, sobald genug Bilder da sind. Neue Größe „Riesig“ (5×6) nach dem ersten großen Memory. Neuer Modus „Gegen Franzi“: Franzi merkt sich aufgedeckte Karten, ihr Gedächtnis passt sich an. Rekord je Größe (wenigste Züge), Paar-Serien mit Rückmeldung. Sticker „Schlauer als Franzi“ und „Motiv-Sammlerin“.
+- **Schiebe-Puzzle:** Zwölf eingebaute Bilder (selbst gezeichnete Emoji-Szenen: Bauernhof, Unterwasser, Weltall, Drachenburg, Winterwald, Franzis Garten, Rockband, Dschungel, Geburtstag …) – drei sofort frei, jedes gelöste Puzzle schaltet ein neues frei. Neue Größe 6×6 nach dem ersten 5×5. Teile gleiten, Zahlen-Hilfe zum Einschalten, Uhr und Rekord je Größe (Züge und Zeit). Sticker „Puzzle-Königin“.
+- **Franzis Garten:** Jahreszeiten nach dem echten Datum (Aussehen, zwei Saison-Samen je Jahreszeit, Saison-Pflanzen bringen 50 % mehr Taler). Gärtner-Stufen aus der Zahl der Ernten schalten neue Samen nach und nach frei. Ereignisse beim Wiederkommen: Regen gießt alles, ein Igel verscheucht die Schnecken, ein Vogel bringt Taler, Markttag (eine Pflanze bringt doppelt). Franzis Tageswunsch (z. B. „3× Karotte“, +10 Taler), Erntebuch, neue Deko (Bienenstock +1 Taler je Ernte, Gartenhaus, Schneemann). Sticker „Gartenmeisterin“ (Stufe 5).
+- **Keks-Wache:** Drei neue Karten (Strand, Schneeland, Franzis Burg) – jetzt sechs. Neuer Krabbler Maus (schnell, ab Karte 4), neuer Helfer Glocke (erschreckt alle Krabbler in der Nähe auf einmal, frei nach der Küche). Sterne je Karte nach übrigen Keksen, Schnelllauf ⏩ (RT/PageDown/F; zwischen den Wellen startet er die nächste sofort). Nach einer verlorenen Runde legt Franzi Bonbons dazu. Sticker „Keks-Königin“.
+- **3D-Labyrinth:** Zweites Kapitel „Der Drachenturm“ mit fünf neuen Stockwerken (Kerker im Dunkeln, Bibliothek mit Rätsel-Türen, Spiegelhalle mit Geheimgang und Takt-Schloss, Schatzgrube mit Farbtüren und Druckplatte, Drachenhort mit allem) – frei, wenn Franzis Burg geschafft ist. Rekorde (wenigste Schritte je Größe und Stockwerk). Sticker „Burgherrin“ und „Drachenturm-Heldin“.
+- **Franzi hüpft:** Vier neue eingebaute Welten – 🏖️ Strand, 🍭 Zuckerland, 🌙 Nachtwald, 🌋 Vulkan – die nacheinander frei werden (die erste sofort). Jede ist mit dem Sprung-Simulator geprüft (Ziel und alle Sterne erreichbar). Alle Sterne einer Welt geben eine 👑 im Menü. Sticker „Hüpf-Anfängerin“ (erstes Level) und „Hüpf-Weltmeisterin“ (alle 12 eingebauten Welten).
+
+### Ruhiger am Fernseher
+- **Franzis Geschichte des Tages** öffnet sich nicht mehr von selbst: Sie steht als erster Eintrag „📖 Geschichte von heute“ im Zimmer. ← → wählt die Antwort, STOP heißt „später“.
+- **Schreck-Wache** (Franzi erschrickt bei Krach) ist ab Werk aus. Die Lärm-Wache war es schon.
+- **Höchstens eine Blase gleichzeitig:** Hinweise, Sprech-Blase und Meldungen verdrängen Franzis Kopf-Blase. **Neuigkeiten** sagt Franzi je Satz nur noch einmal.
+- **Mein Tag** öffnet sich nach STOP 15 Minuten lang nicht wieder von selbst.
+
+### Startseite, Franzi, Mein Tag
+- Ansicht **Studio**: „Als Nächstes“ zeigt den nächsten Termin, wenn heute und morgen nichts ist. **„Post für dich“** zeigt neue Nachrichten und Mails.
+- **Kachelnamen** dürfen zweizeilig sein statt „Bass-Aben…“.
+- **Franzis Zimmer** ist ruhiger: Die Werte stehen als eine kompakte Zeile, der Name nur bei niedrigem Wert.
+- **Mein Tag** hat einen **Wochen-Streifen** (Mo–So, geschaffte Tage leuchten) mit „🔥 3 Tage am Stück!“.
+- Im Elternbereich legt **„🏖️ Ferien-Variante anlegen“** mit einem Tipp eine Kopie der Liste für die Ferien an. Das Original gilt dann nur an Schultagen.
+
+### Gute Nacht, Kalender, Wecker
+- **Gute Nacht:** eigener längster Sleep-Timer **vor freien Tagen** (Fr, Sa, vor Ferien) und ein **Einschlaf-Protokoll** für die Eltern (wann Gute Nacht anfing, wann der Timer endete, Schnitt der Woche). „Weiterhören“ zeigt Hörbuch, Titel und Stelle („12:34 von 45:00“).
+- **Kalender:** Der **Geburtstag eures Kindes** (Franzi-Einstellung) steht von selbst drin. **Geschenk-Erinnerung** per Telegram 7 Tage und 1 Tag vor jedem eingetragenen Geburtstag (abschaltbar).
+- **Wecker:**
+  - Neu: **„🏖️ In den Ferien und an freien Tagen kein Wecker“**. Das gilt für alle Wecker, auch für die, die euer Kind selbst stellt.
+  - Neu: **„Kind darf am Fernseher Wecker stellen“**.
+  - Ist der Wecker aus oder das Stellen nicht erlaubt, ist die Kachel nur noch zum Ansehen da, und der Server nimmt keine Änderungen vom Fernseher mehr an. Vorher konnte euer Kind trotz ausgeschaltetem Wecker einen stellen.
+  - Eure Einstellung „nur Schultage“ kann das Kind nicht mehr überschreiben.
+
+### Elternbereich: 55 → 43 Bereiche
+- Belohnungen sind jetzt „💎 Diamanten, Level & Aufgaben“ und „🎟️ Gutscheine & Sticker“.
+- „🧪 Ausprobieren“ fasst Apps ausprobieren, Am Fernseher auslösen und Franzi testen zusammen. Es steht wie „Ordner & Quellen“ nur unter „Erweitert“.
+- **Franzi hüpft** steht in einem Bereich, **Eigene Bilder** (inklusive Bass-Grafiken) unter „Aussehen & Bilder“.
+- „📡 Extras aus dem Netz“ fasst Wetter, Kinder-News und eure Projekte zusammen. „Zeiten & Verlauf“ steht direkt in den Listen.
+- Alte Lesezeichen führen weiter.
+
+### Doku
+- Handbuch, Kurzanleitung und Kinder-Anleitung zeigen das Musikstudio und Mein Konto statt Musik-Akademie, Gutschein, Sticker und Witz.
+- Bilder und PDFs sind neu gebaut.
+
+## 8.0.306 – Demo zum Ausprobieren für Besucher (22.12.2026)
+
+- **`werkzeuge/demo_bauen.py`** baut einen **statischen Ordner** (etwa 25 MB) für die FamilienFabrik. Kein Pi, kein Server, nur Webspace.
+  - Inhalt: der „Fernseher“ (16:9) mit Fernbedienung zum Anklicken und der Elternbereich im Handy-Rahmen.
+  - Beispielkind „Mia“ mit Franzi, Mein Tag, Kalender, Malen, Sticker, Gestalten, Steine-Brecher, 3D-Labyrinth, Witz, Bass-Abenteuer.
+  - So entsteht er: Ein echter FernsehFranzi-Server mit Beispieldaten wird lokal durchgeklickt, alle Antworten werden aufgezeichnet. Die Demo-Schicht `demo-shim.js` beantwortet sie dann im Browser.
+  - „Mein Tag“ lässt sich wirklich abhaken. Im Elternbereich geht nur Kacheln ein- und ausblenden.
+  - Der Browser merkt sich beides, „Demo zurücksetzen“ löscht es.
+- `--basis /unterordner/` baut die Demo für einen Unterordner statt einer Subdomain. Anleitung fürs Hochladen: `demo/LIESMICH.md` im Ordner.
+- Test `test_80306`: baut die Demo, liefert sie mit einem schlichten Webserver aus, klickt Fernseher und Elternbereich durch und sucht im Ordner nach privaten Daten.
+
+## 8.0.305 – Telegram: Eltern-Bot, Umfragen, Wochenbericht als Bild (22.12.2026)
+
+- **Eigener Eltern-Bot (freiwillig).** Ein zweiter Token unter Familie & Fotos → Telegram → „👪 Eigener Eltern-Bot“.
+  - Über ihn laufen: alle Meldungen, Fragen mit Knöpfen (Zeit-Bitte, gesperrte Seite, Aufgaben, E-Mail-Freigaben), Berichte und das Befehlsmenü.
+  - Im Familien-Bot schreibt ihr nur noch mit eurem Kind, wie in einem normalen Chat.
+  - Befehle gehen in beiden Bots. Ohne zweiten Token bleibt alles wie bisher.
+  - Der Eltern-Bot antwortet nur Eltern-Kontakten. Der Token kommt wie der erste nie zurück an den Browser.
+- **Umfrage:** `/umfrage Was essen wir heute? | Pizza | Nudeln | Pfannkuchen` (2 bis 4 Antworten).
+  - Am Fernseher erscheint die Frage mit Knöpfen. Euer Kind wählt mit ← → und OK, STOP verschiebt die Frage um 5 Minuten.
+  - Die Antwort erscheint bei allen Eltern in der Meldung.
+- **Wochenbericht als Bild:** sonntags zur Berichtszeit zusätzlich ein Bild, das sich gut am Handy lesen lässt, jederzeit mit `/woche`.
+  - Inhalt: Zeit je Tag, die meistgenutzten Apps und die Lernwoche.
+  - Gezeichnet mit PIL auf dem Gerät. Ohne PIL kommt der Text.
+
+## 8.0.304 – E-Mail fürs Kind (22.12.2026)
+
+- **Ein eigenes Postfach beim eigenen Webhoster**, nur am Fernseher. Es wird eingerichtet unter Elternbereich → Familie & Fotos → 📮 E-Mail.
+  - Einstellungen: Server, Ports, Benutzer, Passwort und der Absender-Name.
+  - Knöpfe: Verbindung testen, Jetzt abrufen.
+  - Das Passwort bleibt auf dem Fernseher. Es kommt nie zurück an den Browser und nicht in die Sicherung.
+- **Kontakte geben die Eltern frei.** Nur an diese Adressen kann das Kind schreiben, und nur deren Mails sieht es.
+  - Mails von Unbekannten sieht nur der Elternbereich.
+  - Dort und per Telegram lässt sich so ein Absender mit einem Tipp freigeben oder die Mail löschen.
+- **Jede Mail des Kindes wartet auf die Eltern.** Vor dem Freigeben lassen sich Text und Betreff ändern oder das Bild entfernen.
+  - Freigeben geht im Elternbereich oder per Telegram-Knopf („✅ Senden“ / „🚫 Nicht senden“).
+  - Das Ergebnis erscheint bei allen Eltern.
+  - In der Sprechblase am Fernseher steht der Stand: ⏳ / ✔ verschickt / ✖ nicht verschickt.
+- **Am Fernseher:** Mail-Kontakte sind Gespräche in der Nachrichten-App, mit den Knöpfen ↩ Antworten, ⌨️ Schreiben (bis 1500 Zeichen) und 📸 Foto.
+  - Bilder aus Malen und Fotoalbum lassen sich per Mail teilen.
+  - Neue Post meldet sich am Fernseher, und die Eltern bekommen auf Wunsch Bescheid (Telegram-Art „E-Mail“).
+- Abruf alle 5 Minuten, nur lesend: Am Server bleibt das Postfach unverändert. HTML-Mails werden nur als Text gezeigt, mitzitierte alte Mails ausgeblendet.
+- Nachrichten-Blasen zeigen Zeilenumbrüche.
+
+## 8.0.303 – Franzis Stimme kindlich, mehr Wörter für die Sprachsteuerung (22.12.2026)
+
+- **Franzis Stimme klingt kindlich.** Piper spricht etwas flotter, ffmpeg hebt die Tonhöhe, ohne das Tempo zu ändern. Im Elternbereich (Gerät & Hilfe → Sprache) gibt es vier Klänge: Kindlich (ab Werk), Hell, Cartoon, Natürlich. Mit „▶️ Anhören“ hört man den gewählten Klang auf dem Handy. Jeder Klang bekommt eigene Dateien im Zwischenspeicher. Fehlt ffmpeg, bleibt die natürliche Stimme. Franzi spricht weiter nur im Gespräch.
+- **Ersatzwörter in der Sprachsteuerung:** Das kleine Sprachmodell kennt einige Kachelnamen nicht (Klassenkiste, Sticker, GCompris, LMMS, Kinderwelten, „Franzis …“). Am Pi geprüft, gehen jetzt diese Wörter:
+  - „Schule“ oder „Klasse“ für die Klassenkiste
+  - „Aufkleber“ für Sticker
+  - „Lernspiele“ für GCompris
+  - „Studio“ oder „Musik Studio“ für LMMS
+  - „Geschichten“ oder „Rätsel“ für Geschichten & Rätsel
+  - „Labyrinth“ oder „Irrgarten“ für das 3D-Labyrinth
+  - „Garten“, „Franzi Garten“ und „Aufgaben“
+
+  Echte Kachelnamen gehen immer vor. „spul vor“ heißt jetzt „spule vor“.
+
+## 8.0.302 – Sprechtaste auf der Fernbedienung (22.12.2026)
+
+- **Die 0 der Fernbedienung ist die Sprechtaste.** Auf der Startseite haben die Kacheln nur die Ziffern 1 bis 9, die 0 war frei. In einem Spiel geht die 0 zuerst ans Spiel: Eltern-PIN, Gutschein und Tonstudio behalten ihre Ziffern. Braucht das Spiel die 0 nicht, hört Franzi zu. Fragt Franzi gerade etwas, geht die 0 zuerst an ihre Frage.
+- Der Hinweis unten am TV heißt jetzt „🎤 0 Sprechen“ statt „🎤 BACK“. Die Eltern-Seite nennt alle drei Sprechtasten: Fernbedienung 0, Controller-Taste links (Select), Tastatur F8.
+
+## 8.0.301 – Sprachsteuerung: Probelauf am Pi (22.12.2026)
+
+- **Hör-Dienst:** vosk 0.3.45 nennt die Wortsuche `vosk_model_find_word`, nicht `find_word`. Der Probelauf von `install/sprache_einrichten.sh` brach deshalb mit `AttributeError` ab. Der Dienst nimmt jetzt den vorhandenen Namen. Gibt es keinen, gelten alle Wörter als bekannt.
+- Ein Fehler in einem einzelnen Erkennungs-Auftrag beendet den Dienst nicht mehr. Er meldet den Fehler und wartet auf den nächsten Auftrag.
+
+## 8.0.300 – Korrekturen aus der Code-Review (22.12.2026)
+
+- **Kalender:** Die Termine der Klassenkiste erscheinen jetzt wirklich. Sie wurden an der falschen Stelle des Schul-Stands gesucht.
+- **Karaoke:** Mit Mikro zählt das Mitsingen wieder für die Erfolge, auch wenn ein Auftritt aufgenommen wird.
+- **Franzi-Zimmer schneller:** Die Lage fürs Gespräch (Kalender, zuletzt gespieltes Retro-Spiel) wird höchstens alle 10 Minuten neu ermittelt, nicht mehr bei jeder Aktion. Das Einlesen großer Spielelisten bremste sonst jeden Klick.
+
+## 8.0.299 – Mehr zum Reden (22.12.2026)
+
+- **Franzi hat jetzt 50 Kennenlern-Fragen** (vorher 26), vor allem zu Musik (Bass, laut singen, Bühne, Konzert), Kreativität (erfinden, Geschichten, malen, bauen) und Alltag. Bei zwei Fragen je Gespräch reicht das für etwa 25 Gespräche, bevor sie Bekanntes erneut fragt.
+
+## 8.0.298 – Retro im Cockpit und im Gespräch (22.12.2026)
+
+- **Studio-Cockpit: 🎮 Zuletzt gespielt.** Die letzten drei Retro-Spiele mit „heute“, „gestern“ oder Datum (⭐ = Favorit).
+- **Franzi fragt manchmal nach dem Retro-Spiel:** „Hast du heute schon „Super Mario World“ gespielt?“ (wenn es heute oder gestern lief).
+- Beides liest nur die Spielelisten von EmulationStation, RetroPie selbst bleibt unberührt.
+- Elternmenü: „Liederbuch & Auftritte“ hat ein eigenes Symbol (✍️), weil 📝 schon vergeben war.
+
+## 8.0.297 – Feinschliff Studio und Sprechtaste (22.12.2026)
+
+- **Studio:** Kachelnamen dürfen zwei Zeilen nutzen, statt nach wenigen Buchstaben abgeschnitten zu werden („Vier in einer Reihe“ statt „Vier in ei…“).
+- **Sprechtaste sichtbar:** Ist die Sprachsteuerung an und eingerichtet, steht unten in der Tastenhilfe „🎤 BACK Sprechen“.
+
+## 8.0.296 – Liederbuch & Auftritte im Elternbereich (22.12.2026)
+
+- **Bass & Musik → 📝 Liederbuch & Auftritte:**
+  - die eigenen Lieder des Kindes mit Text und Melodie;
+  - die behaltenen Karaoke-Auftritte zum Anhören direkt am Handy;
+  - beides lässt sich löschen.
+
+## 8.0.295 – Meine Auftritte (22.12.2026)
+
+- **🎬 Karaoke-Auftritte aufnehmen:** Mit Mikro nimmt der Fernseher beim Karaoke Stimme und Musik zusammen auf (WebAudio-Mischung, die Stimme etwas vorn). Am Ende des Liedes: „🎧 Anhören“, „💾 Behalten“ oder „🗑️ Nicht behalten“. Bei STOP mitten im Lied wird nichts behalten.
+- **Meine Auftritte** stehen im Karaoke unter „🎬 …“ zum Nachhören (höchstens 12, ist es voll, geht der älteste).
+- **Die Eltern bekommen jeden behaltenen Auftritt als Sprachnachricht** (Meldungsart „Kreatives“). Am Gerät packt ffmpeg die Aufnahme ohne Umrechnen in OGG um. Die Aufnahmen bleiben auf dem Gerät und sind nicht in der Sicherung.
+- **Sicherung:** Der Kalender und das Liederbuch sind jetzt mit drin.
+- **Sprachsteuerung:** „fertig“, „erledigt“, „geschafft“ wirken wie OK, praktisch zum Abhaken in Mein Tag.
+
+## 8.0.294 – Mein Liederbuch (22.12.2026)
+
+- **📝 Mein Liederbuch:** Im Karaoke öffnet → auf einem Band-Song den Schreibmodus. Das Kind dichtet zur Melodie einen eigenen Text: Titel und zu jeder Zeile der Original-Strophe eine eigene Zeile (die Originalzeile steht klein darüber, damit es passt). „Speichern und singen“ startet das Lied gleich mit der echten Band und dem eigenen Text.
+  - Die eigenen Lieder stehen als „📝 …“ ganz oben und lassen sich mit → weiter bearbeiten (höchstens 30).
+  - Die Eltern bekommen jedes neue Lied mit Text per Telegram (neue Meldungsart „Kreatives“, ab Werk an).
+- **Karaoke lädt schneller:** Band-Songs und Liederbuch sind sofort da, die Lieder der Klassenkiste kommen im Hintergrund dazu.
+- **Franzi fragt passend zum Kalender:** „Heute um 15:00 Uhr ist noch Bass-Unterricht. Bist du bereit?“ oder „In 2 Tagen ist Weihnachten! Freust du dich?“ (ein Kalender-Thema je Gespräch).
+- **Sprachsteuerung:** „nächstes Lied“, „Lied davor“ und „vorspulen“ in Musik, Hörbüchern und Karaoke.
+
+## 8.0.293 – Reaktionen im Messenger, Kalender in Mein Tag (22.12.2026)
+
+- **💛 Reagieren:** Im Messenger reagiert das Kind mit einem Emoji (👍 ❤ 😁 🤩 🎉 👏 🤗 😢 🎅 🎄) auf die letzte Nachricht eines Kontakts. Telegram zeigt die Reaktion direkt an der Nachricht (setMessageReaction).
+  - Das geht nur bei Kontakten, denen das Kind schreiben darf; es zählt nicht zum Tageslimit.
+  - Beim Mitlesen bekommen die Eltern Bescheid.
+  - Am Fernseher steht die Reaktion an der Sprechblase.
+- **📅 Mein Tag zeigt den Kalender:** Ein schmaler Streifen „Heute: 20:00 🎸 Bass-Unterricht · 🎂 Oma“ über der Liste, in jeder Liste von Mein Tag.
+- Franzis Neuigkeit zur Stimme sagt jetzt dazu, dass Mama und Papa die Stimme erst einrichten.
+
+## 8.0.292 – Franzi spricht (22.12.2026)
+
+- **🗣️ Franzi spricht im Gespräch:** Mit einer deutschen Piper-Stimme auf dem Fernseher liest Franzi ihre Fragen und Antworten vor. Erst wenn sie ausgeredet hat, hört sie zu, damit das Mikro sie nicht selbst hört.
+- **Ohne Wartezeit:** Beim Start des Gesprächs bereitet der Fernseher alle Sätze im Hintergrund vor. Jeder Satz wird nur einmal erzeugt und dann gemerkt (höchstens 600 Sätze). Emojis und „*gähn*“ liest sie nicht vor.
+- **Elternbereich** (Gerät & Hilfe → 🎤 Sprachsteuerung): Schalter „Franzi spricht im Gespräch“, Anzeige, ob eine Stimme gefunden wurde, und eine Anleitung, wohin die Stimme gehört: `piper/de/` im Datenordner, beide Dateien `.onnx` und `.onnx.json`.
+- **Geprüft für die Einrichtung der Sprachsteuerung:** Das Modell `vosk-model-small-de-0.15` (45 MB, Apache 2.0, „für RPi“) und `vosk 0.3.45` mit Paket für den 32-Bit-Pi.
+
+## 8.0.291 – Karaoke mit den Band-Songs (22.12.2026)
+
+- **🎤 Karaoke mit echter Band:** Band-Songs mit Liedtext stehen im Karaoke ganz oben („🤘 Band-Songs“). Der Text läuft groß mit, und die gerade gesungene Zeile leuchtet. Die Zeitmarken rechnet der Server aus Tempo, Takt 0 und den Strophen-Einsätzen (je Einsatz eine Strophe, die Zeilen gleichmäßig über die Melodie verteilt).
+- Die **Fassungen „zum Singen“** (ohne Gesang) sind damit echte Karaoke-Lieder; zu den Fassungen mit Gesang kann man mitsingen. Die Sterne fürs Mitsingen gibt es wie bisher mit dem Mikro.
+- Die **Karaoke-Kachel** erscheint jetzt auch ohne Klassenkiste, sobald ein Band-Song einen Text hat. Ist die Klassenkiste gerade nicht erreichbar, gehen die Band-Songs trotzdem.
+- **Elternbereich** (Band-Songs): je Song ein Feld „🎤 Liedtext (Karaoke)“, Strophen durch eine Leerzeile getrennt.
+- **Werkzeug:** schreibt den Text in die Pakete:
+  - Gesangsfassungen bekommen die gesungenen Abschnitte aus `lyrics.txt`. Intro, Solo, Outro und Spoken Word fallen weg, fehlt eine Strophe, wird die letzte wiederholt.
+  - „Zum Singen“ bekommt den gemeinfreien Text.
+
+## 8.0.290 – Ansicht „Studio“ für Große (22.12.2026)
+
+- **🎧 Studio (für Große):** eine zweite Ansicht der Startseite mit eigenem Aufbau, nicht nur anderen Farben.
+  - **Links ein Cockpit:** große Uhr mit Datum, „Heute & morgen“ aus dem Kalender, Mein Tag (Routinen mit Haken) und Vorfreude-Countdowns.
+  - **Rechts flache, ruhige Kacheln** mit kleineren Symbolen, gedämpften Farben (die volle Farbe nur an der gewählten Kachel) und schmaler Kopfzeile. Franzis Kopf und die zweite Uhr fallen dort weg.
+  - Die Bedienung bleibt gleich (dieselben Zeilen und Spalten).
+- **Auswählen:** in **Gestalten** in der neuen Zeile „Ansicht ◀ ▶“ (sofort sichtbar). Die Eltern legen unter Aussehen fest, welche Ansichten es gibt. Wer bisher alle erlaubt hatte, bekommt Studio einmal dazu.
+- **Aufgeräumt:** Die Ansichten „Seitenleiste“ und „Karussell“ wirkten seit dem Umbau der Startseite (6.0) gar nicht mehr. Sie werden nicht mehr angeboten, gespeicherte Werte zeigen die Konsole.
+
+## 8.0.289 – Kalender (22.12.2026)
+
+- **📅 Neue Kachel „Kalender“** (Mein Zimmer):
+  - **Monatsblatt** mit Symbolen an den Tagen. Ferien sind grün, Feiertage und Feste gelb. Pfeile wählen den Tag (auch über den Monatsrand), Bild ↑ ↓ (Controller LT/RT) blättert den Monat.
+  - **Vorfreude-Countdowns** für Kinder: „Weihnachten – noch 2× schlafen“, „Oma (70) – noch 8× schlafen“. Gezählt werden Geburtstage, Vorfreude-Einträge, Weihnachten, Silvester, Ostern und Ferienbeginn.
+  - **Der gewählte Tag und „Demnächst“** (die nächsten Ereignisse) stehen rechts daneben.
+  - **Selbst eintragen:** OK auf einen Tag und „➕ Etwas eintragen“. Was (16 Vorschläge wie Training, Übernachtung, Zahnarzt oder selbst tippen), Bild, Tag, Uhrzeit (ganzer Tag oder in 15-Minuten-Schritten), Erinnerung. Eigene Einträge kann das Kind wieder löschen, die der Eltern nicht.
+- **Von selbst im Kalender:** Feiertage (bundesweit, mit Bundesland auch die des Landes), Ferien aus Zeit & Regeln, Termine der Klassenkiste, Weihnachten, Silvester, Ostern.
+- **Erinnerungen am Fernseher:** Termine mit Uhrzeit 15 Minuten vorher; Geburtstage am Morgen („Heute hat Geburtstag: Oma (70)!“).
+- **Elternbereich** unter Mein Tag → 📅 Kalender:
+  - Termine, Geburtstage (mit Geburtsjahr, der Kalender zeigt das Alter) und Vorfreude eintragen, einmal, jede Woche oder jedes Jahr;
+  - die Einträge des Kindes sehen (🧒) und löschen;
+  - Schalter „Kind darf selbst eintragen“ und „Bescheid per Telegram“.
+- **Telegram:** `/termin 24.12. 18:00 Bescherung` (Uhrzeit darf fehlen; ist das Datum vorbei, nächstes Jahr) und `/termine` (die nächsten zwei Wochen).
+
+## 8.0.288 – Telegram mit Knöpfen (22.12.2026)
+
+- **Knöpfe statt Tipp-Befehle:** Fragen des Kindes kommen mit Knöpfen:
+  - Bitte um mehr Zeit: ➕ 15 min, ➕ 30 min, 🚫 Heute nicht;
+  - gesperrte Seite: ✅ Erlauben, 🚫 Ablehnen;
+  - erledigte Aufgabe aus Mein Tag: ✔ Stimmt, ✖ Noch nicht.
+- **Ein Ergebnis für alle:** Wer zuerst tippt, entscheidet. Bei allen anderen Eltern ändert sich dieselbe Nachricht auf das Ergebnis, mit Namen („+15 min (Mama)“). Das gilt auch, wenn über die Eltern-Seite oder einen Befehl geantwortet wird. Zweimal Zeit gibt es nicht mehr, wenn beide gleichzeitig tippen.
+- **Unbekannte Absender:** Die Eltern bekommen einmal eine Meldung mit ✅ Anlegen und 🙈 Ignorieren. Angelegt wird streng: Der Kontakt darf schreiben, das Kind kann noch nicht antworten, keine Medien.
+- **Befehlsmenü nur für Eltern:** Tippt man „/“, sehen nur Eltern-Chats die Befehle. Freunde und Großeltern sehen kein Steuermenü.
+- **/jetzt** zeigt, was gerade läuft, mit Knöpfen: ⏸️ 15 min Pause, ⏹️ Beenden, ➕ 15 min, 🌙 Gute Nacht (und 🔓 Freigeben, wenn gesperrt).
+- **/erinnern 18:00 Zähne putzen:** Um 18 Uhr erinnert der Fernseher (ist die Zeit schon vorbei: morgen). Höchstens 10 warten gleichzeitig, sie bleiben über einen Neustart erhalten.
+- Die alten Befehle (/zeit, /erlauben, /ja …) gehen weiter. Nur Eltern-Kontakte dürfen Knöpfe drücken.
+
+## 8.0.287 – Mit Franzi reden (22.12.2026)
+
+- **💬 Mit Franzi reden** (Franzis Zimmer): Franzi führt ein kleines Gespräch aus Ja/Nein-Fragen.
+  - Zuerst fragt sie, wie es dem Kind geht. Bei „Nein“ bietet sie eine Umarmung an.
+  - Dann etwas zum Tag: Läuft eine Routine, sagt sie, wie viele Schritte noch fehlen, und öffnet auf „Ja“ Mein Tag. Ist schon eine geschafft, lobt sie. Abends fragt sie, ob das Kind müde ist. Sonst fragt sie „Musik machen?“ und öffnet auf Wunsch Bass-Abenteuer, Karaoke oder das Tonstudio.
+  - Zum Schluss stellt sie zwei Kennenlern-Fragen (26 Stück: Pizza, Drachen, Band, eigene Lieder …).
+- **Franzi merkt sich die Antworten** und erzählt beim nächsten Gespräch davon („Ich weiß noch: Du magst Pizza 🍕!“). Schon Beantwortetes fragt sie nicht noch einmal.
+- **Antworten:** mit Knopf (👍 Ja, 👎 Nein, 🤷 Weiß nicht) oder, wenn die Sprachsteuerung an ist, einfach sprechen. Franzi hört dann nach jeder Frage von selbst zu, aber nur in dem Gespräch, das das Kind selbst begonnen hat.
+- Reden macht Franzi glücklich (Glück und Nähe, bis zu dreimal am Tag) und steht im Tagebuch.
+- Spiele können jetzt andere Kacheln öffnen (`api.oeffneApp`).
+
+## 8.0.286 – Sprachsteuerung (22.12.2026)
+
+- **🎤 Sprechen statt drücken:** Sprechtaste drücken (Controller **BACK** kurz und allein, Tastatur **F8**) und sagen, was man möchte:
+  - „Musik“, „öffne Malen“, „ich will Bass-Abenteuer“: öffnet jede Kachel beim Namen, auch Kacheln in Ordnern;
+  - „hoch“, „runter“, „links“, „rechts“, „okay“, „zurück“, „Startseite“, „Pause“: wie die Fernbedienung, auch in Spielen;
+  - „lauter“, „leiser“, „wie spät ist es“, „wie viel Zeit habe ich noch“, „Hilfe“.
+- Eine **Sprechblase** zeigt, dass zugehört wird (mit Pegel), dass überlegt wird, und was verstanden wurde.
+- **Ja/Nein** für Spiele und Franzi: `api.janein()` erkennt „Ja“, „Nein“ und „weiß nicht“ (mit Varianten wie „na klar“ oder „nö“).
+- **Datenschutz:**
+  - Erkannt wird nur auf dem Fernseher (Vosk mit kleinem deutschem Modell), nichts geht ins Internet, nichts wird gespeichert.
+  - Ohne Tastendruck hört niemand zu.
+  - Verstanden werden nur feste Sätze: Befehle, Kachelnamen, Ja/Nein. Das macht die Erkennung auf dem Pi 3 schnell und sicher.
+- **Sparsam:** Die Erkennung läuft als eigener Prozess mit eigener Python-Umgebung. Sie lädt erst nach dem ersten Tastendruck (schon während das Kind spricht) und schläft nach 10 Minuten wieder ein.
+- **Elternbereich** unter Gerät & Hilfe → 🎤 Sprachsteuerung: an/aus (ab Werk aus), Einrichtungsstand, was das Kind sagen kann, und welche Kachelnamen die Erkennung nicht kennt.
+- **Einrichten** (einmal, am Gerät): `bash install/sprache_einrichten.sh` legt Python-Umgebung und Modell im Datenordner an (`sprache/`).
+
+## 8.0.285 – Spaß-Fassungen und Band-Songs in der Liederbox (22.12.2026)
+
+- **🎉 Spaß-Fassungen:** Ein Band-Song kann als „Nur zum Spaß“ markiert werden, zum Beispiel eine andere Stilrichtung wie NDH, Soul oder Metal. Diese Fassung:
+  - läuft ohne Sterne und ohne Wertung, direkt auf „Leicht“, am Ende gibt es nur Applaus;
+  - steht außerhalb der Freischalt-Reihe;
+  - öffnet sich, sobald das Kind den normalen Song kann (⭐⭐ beim normalen Song derselben Linie). Das Ergebnis meldet „🎉 Zum Spaß frei“.
+  - Im Elternbereich ist es ein Häkchen beim Song und beim Hochladen.
+- **Liederbox in Franzis Zimmer:** Band-Songs kommen als „🤘 Band-Songs“ dazu, aber erst wenn alle Routine-Lieder frei sind (Stufe 5), dann einer je 5 gehörte Lieder. Franzi freut sich über jeden neuen.
+- **Werkzeug `band_song_yue.py --alle`:**
+  - Es erkennt selbst, welches Kinderlied in der Aufnahme steckt; ein Ordner mit falscher Nummer wird gemeldet und richtig zugeordnet.
+  - Gefundene Strophen überlappen nicht mehr (wichtig bei Liedern, die ihren ersten Teil wiederholen).
+  - Liegen die Strophen nicht auf vollen Takten, sucht es ein Tempo in der Nähe, bei dem sie es tun.
+  - Varianten in Klammern werden zu Spaß-Fassungen; eine Datei `privat.txt` hält einen Song aus dem Paket zum Weitergeben heraus. Es baut zwei Pakete: zum Weitergeben und für die Familie.
+  - Zu lange Titel werden gekürzt (höchstens 40 Zeichen); die Stimmungsmessung bricht bei Stille nicht mehr ab.
+
+## 8.0.284 – Band-Songs nach und nach freischalten (22.12.2026)
+
+- **Freischalten auf der Bass-Bühne:** Der erste Band-Song ist frei. Jeder weitere öffnet sich, sobald beim Song davor ⭐⭐ geschafft sind, egal auf welcher Stufe. Bis dahin steht er mit 🔒 und dem Hinweis „Erst ⭐⭐ bei …“ in der Liste. Das Ergebnis meldet „🔓 Neuer Band-Song frei“.
+- Die Reihenfolge ist die, in der die Songs angelegt wurden. Im Extras-Paket sind die Ordner nummeriert: je Lied erst die normale Fassung, dann die Stil-Varianten, zuletzt „zum Singen“.
+- **Werkzeug** `band_song_yue.py --alle`:
+  - Es legt Takt 0 an den sichersten Melodie-Einsatz. Groove hält die Intro-Länge nicht immer ein, und bisher wurden solche Aufnahmen abgelehnt.
+  - Ordner wie `k1-gesang (NDH)` werden zu „Alle meine Entchen (NDH)“.
+  - Es misst bis zu zwei Strophen mehr als geplant, falls Groove eine Strophe mehr spielt.
+- **Einsätze auf den Viertelschlag genau** (zum Beispiel `16.5`): Die KI-Band spielt Zwischenspiele nicht immer taktgenau. So passt jede Strophe für sich. Das Werkzeug meldet solche Stellen zum Gegenhören am TV.
+
+## 8.0.283 – Band-Songs als Extras-Paket (21.12.2026)
+
+- **Viele Band-Songs auf einmal:** Ein ZIP darf jetzt viele Songs enthalten, je Ordner `song.json` und Aufnahme. Gedacht ist das für das Extras-Paket `FernsehFranzi-Bandsongs.zip` mit selbst gemachten Begleitungen zu den Kinderliedern. Einmal hochladen, und alle Songs stehen auf der Bühne.
+- Ist ein Song im Paket fehlerhaft, wird keiner angelegt („alles oder nichts“).
+- Platz für bis zu 30 Band-Songs (vorher 12).
+- **Werkzeug** `werkzeuge/band_song_yue.py`, läuft auf dem Entwicklungsrechner:
+  - Es schreibt Vorlagen für YUE2 // GROOVE (Style, Lyrics, ABC-Score) zu jeder Linie, mit und ohne Gesang.
+  - `--alle` misst jeden fertig gerenderten Song nach (Tempo, Takt 0, Einsätze, Tonart, Stimmung) und baut das Extras-Paket.
+
+## 8.0.282 – Grafik-Tablets sind keine Controller (21.12.2026)
+
+- Ein Grafik-Tablet wurde bisher wie ein Joypad behandelt, wenn seine Tastenleiste die Gamepad-Taste „A“ meldet. Das tun XP-Pen und Huion ab der 11. Taste. Stiftbewegungen wären dann als Pfeiltasten angekommen.
+- Jetzt gilt ein Gerät mit Stift, Druckstufen, Tablet-Tasten (BTN_0 …) oder „Tablet“ im Namen nie als Controller. Das Tablet bleibt Zeiger der Oberfläche, wie eine Maus in Tux Paint und KolourPaint.
+
+## 8.0.281 – Band-Songs: echte Aufnahme auf der Bass-Bühne (21.12.2026)
+
+- **Band-Songs:** Auf der Bass-Bühne kann jetzt eine echte Aufnahme spielen, zum Beispiel ein selbst gemachter Song. Das Kind spielt die Bass-Linie dazu, mit Noten-Bahn, drei Stufen und Sternen wie bisher. Band-Songs stehen auf der Bühne vorn (🤘 „mit echter Band“).
+- **Im Elternbereich** unter Bass & Musik → 🤘 Bass-Bühne: Band-Songs:
+  - Aufnahme hochladen (OGG, MP3, FLAC, WAV oder WebM, bis 40 MB),
+  - die passende Linie aus „Meine Songs“ wählen (auch die Kinderlieder),
+  - Tempo eintragen, dazu den Beginn von Takt 0 in Sekunden und die Takte, in denen die Linie einsetzt.
+
+  Ein **Band-Song-Paket** (ZIP mit `song.json` und Aufnahme) bringt alle Angaben schon mit. Probehören geht direkt auf der Seite.
+- **Damit das Mikrofon das Kind hört:**
+  - Die Aufnahme läuft am Fernseher unten herum gefiltert (unter 220 Hz, 36 dB/Oktave). Bass und Kickdrum der Aufnahme sind dann fast weg.
+  - Für „richtiger Ton“ zählen nur Töne im Bass-Register, sodass der Gesang der Aufnahme nicht mitzählt.
+- Zwischen den Einsätzen ist Pause („🤫“). Vorgezählt wird im Takt vor dem ersten Einsatz. „Langsam üben“ gibt es bei Band-Songs nicht, weil die Aufnahme ein festes Tempo hat.
+- Die Aufnahmen liegen nur auf dem Gerät (`band-songs/`), nie im Repository.
+
+## 8.0.280 – Eltern-App zum Installieren (PWA) (21.12.2026)
+
+- **Die Eltern-Seite lässt sich auf Android als App installieren:**
+  - eigenes Symbol (Franzi winkt) ohne Adressleiste,
+  - Startbild und Farbe beim Öffnen,
+  - Verknüpfungen beim langen Drücken aufs Symbol: Heute, Zeit & Zusatzzeit, Telegram, Statistik,
+  - eine Zahl am Symbol für alles, was auf euch wartet: „Seite freigeben?“ und unbekannte Telegram-Kontakte.
+- **Teilen → „Franzi Eltern“:** Ein Link oder Text aus einer anderen App (Browser, YouTube …) kommt auf „Heute“ an. Von dort geht er als Nachricht an den Fernseher, oder ihr erlaubt die Seite mit einem Tipp für den Kinder-Browser.
+- **Ohne Heimnetz** zeigt die App „Der Fernseher ist gerade nicht erreichbar“ statt einer Fehlerseite. Gespeichert wird dafür nur die Oberfläche, nie Daten aus /api/ oder Bilder eures Kindes.
+- **HTTPS, dem das Handy vertraut:** Der Fernseher hat jetzt eine eigene Zertifizierungsstelle. Sie darf fest eingetragen nur Heimnetz-Adressen beglaubigen (192.168.…, 10.…, *.local), also keine fremden Seiten.
+  - Wer sie einmal aufs Handy lädt (Gerät & Hilfe → 📲 Als App aufs Handy), hat https:// ohne Warnung. Das ist auch die Voraussetzung, damit Android die App installieren lässt.
+  - Ändert sich die IP des Fernsehers, stellt er von selbst ein neues Zertifikat aus. Die Zertifizierungsstelle bleibt dieselbe, auf dem Handy ist also nichts neu zu installieren.
+  - Nach dem Update kommt die Browser-Warnung einmal neu, weil das Zertifikat jetzt von der neuen Zertifizierungsstelle stammt.
+- Ohne Zertifikat geht weiterhin „Zum Startbildschirm hinzufügen“; das Symbol öffnet die Seite dann im Browser.
+- Die Zeit-Seite frischt sich jetzt beim automatischen Neuladen mit auf.
+
+## 8.0.279 – Sticker-Seite repariert, eigene Sticker mit Bild (21.12.2026)
+
+- **Sticker-Seite im Elternbereich repariert:** Die gesammelten Sticker wurden in ein 48 px kleines Kästchen gequetscht und liefen über die Karte hinaus („Noch keine.“ in Riesenschrift). Die Ursache war eine Stilregel für Telegram-Sticker-Bilder mit demselben Namen. Sie heißt jetzt anders.
+- **Das Sticker-Album im Elternbereich ist ein Raster** mit Symbol, Name und Datum, die neuesten stehen vorn. „Noch offen“ klappt auf und zeigt blass, wofür es die übrigen Sticker gibt.
+- **Eigene Sticker mit eigenem Bild:** Unter Belohnungen → Sticker-Album gibt es bei jedem eigenen Sticker „🖼️ Eigenes Bild“.
+  - Das Bild kommt vom Handy oder PC als PNG, JPEG oder WebP.
+  - Es wird quadratisch auf 256 px gebracht, der durchsichtige Hintergrund bleibt.
+  - Das Kind sieht das Bild im Sticker-Album am Fernseher, sobald der Sticker vergeben ist.
+
+  „Bild entfernen“ kehrt zum Symbol zurück. Wird ein eigener Sticker gelöscht, verschwindet auch sein Bild.
+- Neue eigene Sticker beginnen mit dem Symbol 🌟. Die Zeile passt jetzt aufs Handy.
+- Die Protokollzeile der Sperrzeiten-Umstellung nennt die richtige Version (8.0.277 statt „8.1“).
+
+## 8.0.278 – Start-Pause überall, rechter Stick und LT/RT (21.12.2026)
+
+- **Start = Pause** gilt jetzt auch in diesen Spielen:
+  - den drei Duellen,
+  - Murmel-Labyrinth und RC-Wettrennen,
+  - der Franzi-Rakete, Pst! und Lauter-Leiser.
+
+  Bei Murmel und Wettrennen hält die Pause auch die Runden-Uhr an, die auf dem Server läuft. Die Handys verlieren also keine Zeit.
+- Die Spiele-Uhren von Rakete, Pst! und Lauter-Leiser zählen jetzt in Spieltakten statt in Echtzeit. Deshalb laufen sie in der Pause nicht weiter.
+- Der Start-Knopf wird vor dem Spiel ausgewertet. So pausiert er auch Spiele, die sonst jede Taste selbst nehmen.
+- **Rechter Stick:**
+  - ← → spult wie LB/RB.
+  - ↑ ↓ stellt die Lautstärke; bisher ging das nur mit Back + ↑ ↓.
+  - In freien Programmen (Tux Paint, LMMS …) ist ↑ ↓ das Mausrad.
+- **LT/RT** blättern auf der Startseite drei Reihen hoch oder runter. Mit der Tastatur geht das über Bild ↑ und Bild ↓.
+- Die Achsen werden erkannt, egal in welchem Modus das 8BitDo-Pad läuft:
+  - X-Modus: rechter Stick über RX/RY, LT/RT analog.
+  - D-Modus und Switch-Modus: rechter Stick über Z/RZ, LT/RT als Knöpfe.
+
+## 8.0.277 – Zeit & Limits neu geordnet (21.12.2026)
+
+- **Eine Seite für alles rund um die Zeit:** „⏳ Zeit, Zusatzzeit & Sperrzeiten“ zeigt
+  - den Stand heute je Zeit-Art,
+  - Zusatzzeit schenken, Tageszeiten und Sperrzeiten,
+  - Erst-dann und Ferien.
+
+  Dazu erklärt sie, was zuerst gilt.
+- **Zusatzzeit für jede Zeit-Art:** „für alles“, „Bildschirmzeit“ (alles außer Spiele), „nur Spiele“, „nur Internet“ und „nur Filme & Videos“. Das geht auf allen Wegen:
+  - per Knopf,
+  - per Telegram (`/zeit 15 filme`, `/zeit 30 spiele` …),
+  - per Gutschein (neue Arten 🎮, 🌐 und 🎬),
+  - per Diamanten-Tausch (die Eltern wählen, wogegen getauscht werden darf).
+
+  Gezielte Zusatzzeit kostet die übrige Bildschirmzeit nicht. „Für alles“ hebt auch die Limits einzelner Apps.
+- **Verdiente Zeit:** Lernbonus, Schatztruhe, Serie und „Franzi ist stolz“ gehen auf die Zeit-Art, die die Eltern wählen.
+- **Bildschirmzeit-Gutscheine und -Diamanten** gelten jetzt auch für Filme und Internet mit eigenem Limit. Vorher halfen sie dort nicht.
+- **Sperrzeiten:** An freien Tagen gelten andere Zeiten, also am Abend vor einem freien Tag und morgens an freien Tagen. Nacht-Sperrzeiten haben „Gute Nacht bis“: Danach gehen Hörbuch und Fernseher aus.
+- **Ausnahmen der Apps:** Wer eine Sperrzeit umbenennt oder löscht, behält bzw. räumt die Ausnahmen richtig auf, auch bei den eingebauten Spielen. Ausnahmen für Sperrzeiten, die es nicht mehr gibt, zeigt die Seite mit „Aufräumen“ an.
+- **„Mein Konto“ am Fernseher** zeigt die Restzeit für Spiele, Internet und Filme sowie die aktuelle oder nächste Sperrzeit.
+- **Behoben:**
+  - „wieder ab …“ zeigt bei aneinanderhängenden Sperrzeiten das echte Ende.
+  - Der Hinweis vor einer Sperrzeit nennt ihren Namen.
+  - Eine Sperrzeit gilt die ganze Zeit, auch wenn sie geändert wird, während eine App läuft.
+  - „nicht in den Ferien“ richtet sich bei Nacht-Sperrzeiten nach dem nächsten Morgen.
+  - Jede App bekommt ihre eigenen 2 Minuten zum Speichern.
+- **Umstellung:** Vorhandene Sperrzeiten bekommen einmalig eine feste Kennung. Die Umstellung wird ins Protokoll geschrieben und lässt sich gefahrlos wiederholen.
+
+## 8.0.276 – Filme & Musik: Ordner sind Kategorien, Cover prüfen (21.12.2026)
+
+- **Film-Scanner:** Ordner wie „Disney“ oder „Weihnachten“, auch mit Unterordnern je Film, galten bisher als Serie und wurden unter ihrem Ordnernamen gesucht. „Infos holen“ sucht jetzt jeden Film darin einzeln. Serien mit Staffel-Ordnern oder nummerierten Folgen bleiben eine Serie.
+- **Neu im Elternbereich unter 🎬 Filme & Musik:** „Prüfen & Cover“ zeigt alle gefundenen Cover je Kategorie und markiert unsichere Treffer. Ihr könnt
+  - einen anderen Treffer wählen oder neu suchen (auch bei Alben),
+  - ein eigenes Cover vom Handy hochladen, z. B. ein Foto der DVD-Hülle,
+  - oder bewusst kein Cover zeigen.
+- Jede Kategorie bekommt einen eigenen Namen und ein Symbol. So heißen die Reihen am Fernseher. Unterordner öffnen am Fernseher als eigene Seite, und „Meine Liste“ merkt sich einzelne Filme.
+- Die alte Liste „Filme einzeln prüfen“ ist entfallen, weil die neue Prüfliste sie ersetzt.
+- **Nach dem Update** bitte einmal „🔎 Infos holen“ drücken. Erst dann werden die Filme in Kategorie-Ordnern gesucht.
+- Plex als Quelle ist geprüft, aber nicht eingebaut: Der Plex-Schlüssel hätte volle Rechte und läge auf dem Kinder-Gerät.
+
+## 8.0.275 – Elternbereich: jede App mit eigenem Menüeintrag (21.12.2026)
+
+- In den App-Kacheln ist nichts mehr versteckt. YouTube, Filme & Musik, Gute Nacht, Wecker, Lernspiele & Englisch, Schule, Kinderwelten, Kinder-News, Wetter, Witze & Quiz, Malen, Sticker, Gutscheine, Handy-Spiele, Bass-Ecke, Lied-Bastler und Unser Netzwerk stehen jetzt direkt im Menü, sortiert in 16 Kategorien. Neu sind die Kategorien Belohnungen, Lernen, Spiele, Medien sowie Internet & Netzwerk.
+- „🧩 Apps“ regelt nur noch, was für alle Apps gleich ist: an/aus, Zeit, Lernzeit, Bewegungspause, Bereich und Reihenfolge. „Einstellungen ›“ führt zu den Inhalten einer App.
+- Jeder App-Eintrag zeigt oben die zugehörige Kachel mit Schalter und „Zeit & Regeln ›“.
+- Neue Suche: am Handy im Menü, am PC oben links.
+- Jedes Symbol kommt im Menü nur einmal vor. Alte Lesezeichen führen an die neue Stelle.
+- Am Handy bleibt die App-Liste ordentlich, „Franzi hüpft“ passt aufs Handy, und ausgeschaltete Schalter sind gestrichelt statt durchgestrichen. Im hellen Schema sind eingeschaltete App-Chips hell.
+
+## 8.0.274 – Eigene Bilder für alle Spiele, Füttern ist das große Korb-Fangen (21.12.2026)
+
+- **Eigene Bilder:** Unter Eigene Bilder → Bild-Plätze lässt sich jetzt jede Grafik dieser Spiele austauschen, insgesamt 89 neue Plätze:
+  - Korb-Fangen, Franzis Füttern, Franzi-Rallye, Keks-Wache, Franzis Garten, Vier in einer Reihe, Memory und Labyrinth,
+  - dazu die Hintergründe von Doktor spielen und Trick üben.
+
+  Je Spiel gibt es einen Hinweis, die beste Größe und alle Vorlagen als ZIP zum Übermalen. Ohne eigenes Bild bleibt alles wie bisher.
+- **Füttern ist jetzt das große Korb-Fangen:** Franzi hält den Korb, fährt auf sieben Bahnen und fängt ihr Essen.
+  - Gesundes gibt Punkte und macht satt. Süßes, Socken und Ähnliches kosten ein Herz.
+  - Goldsterne, Herzen, drei Tempo-Stufen und Pause funktionieren wie beim Korb-Fangen.
+  - Die Punkte zählen für den Korb-Rekord und die Sammelalbum-Sticker.
+- Solange Franzi eingeschaltet ist, verschwindet die Kachel Korb-Fangen, denn das Spiel steckt dann im Füttern.
+
+## 8.0.273 – Joypad überall (21.12.2026)
+
+- Jede Hilfezeile zeigt jetzt die Knöpfe des Joypads:
+  - grünes **A** vor „OK“ und rotes **B** vor „STOP“,
+  - **Start** vor Play/Pause,
+  - **LB/RB** vor dem Spulen.
+
+  Für Fernbedienung und Tastatur bleibt die Hilfe „OK“ und „STOP“.
+- **Start = Pause** gilt jetzt auch in Steine-Brecher, Franzi hüpft und Möwenflug. Auf dem Pause-Schild geht es mit Start oder A weiter, mit B zurück.
+- **Richtungen halten:** Hält das Kind das Steuerkreuz oder den Stick,
+  - gleitet der Schläger im Steine-Brecher,
+  - fliegt die Möwe weiter,
+  - lenkt das Kind am Fernseher in Murmel und Wettrennen ohne Ruckeln.
+- In Musik und Hörbuch ist Start jetzt Play/Pause.
+
+## 8.0.272 – Mikro: keine Rückkopplung nach LMMS, Stimm-Spiele in Franzi (21.12.2026)
+
+- **Rückkopplung nach LMMS:** Am 18.12. lief das Mikro nach dem Schließen von LMMS weiter über den Lautsprecher. LMMS hatte den Ton-Weg „SDL“ gewählt und damit auch das Mikro geöffnet (Einstellungsdatei 18.12. 12:58, Neustart 13:06). Zwei Gegenmittel:
+  - LMMS wird vor jedem Start fest auf „PulseAudio“ gestellt, das nur ausgibt.
+  - Nach jedem Programm trennt der Kiosk jede Verbindung Mikro → Lautsprecher und schreibt sie ins Protokoll („Mikro-Schleife … getrennt“).
+- **Stimm-Spiele in Franzis Zimmer:** Franzis Schreck-Wache hielt das Mikro offen, während ein Spiel ein zweites öffnete. Jetzt pausiert sie, solange ein Spiel läuft, und hört danach wieder hin.
+
+## 8.0.271 – TV-Feinschliff (21.12.2026)
+
+- Neues Stylesheet `web/css/tv-final.css` nach `start.css` für das „finale Produkt“:
+  - Hinweise wie „Mama oder Papa haben … noch nicht eingeschaltet“ stehen groß und mittig statt klein oben links.
+  - Die Frage-Titel über den Auswahlmenüs sind überall gleich groß.
+  - Internet zeigt den Hinweis über den Kacheln.
+  - Wecker und Mein Konto stehen mittig.
+  - Die Stimm-Spiele zeigen drei Spalten, ohne einsame Karte in der zweiten Reihe.
+  - Das Sticker-Album schneidet die letzte Reihe nicht mehr halb ab.
+  - Kachel-Texte laufen nicht mehr aus der Kachel, und bei 1600×900 sind die Ränder etwas enger.
+
+## 8.0.270 – Franzi erzählt, was es Neues gibt (17.12.2026)
+
+- Franzis Sprach-Archiv hat einen neuen Bereich mit Neuigkeiten, z. B. „Die Bass-Bühne ist offen! Spiel Lieder mit der Band und sammle Sterne.“. Die Sätze der fünf neuesten Versionen kommen öfter, ältere seltener.
+- Jedes kleine Update erweitert den Bereich um Sätze zur neuen Version. Bei einer größeren Version (z. B. 8.0 → 8.1) wird er ausgetauscht: Franzi sagt dann nur noch Sätze der neuen Reihe.
+- Zum Start enthält der Bereich 13 Sätze zu den Neuerungen seit 8.0.245.
+
+## 8.0.269 – Englisch: Stimme nach dem Richtig-Ton (17.12.2026)
+
+- Der Richtig- bzw. Fehler-Ton übertönte das Vorlesen. Jetzt beginnt die Stimme erst 0,6 Sekunden später, wenn der Ton vorbei ist.
+
+## 8.0.268 – Englisch liest die richtige Antwort vor (17.12.2026)
+
+- Sobald die richtige Antwort grün aufleuchtet (oder nach einer falschen Antwort markiert wird), liest der Fernseher sie vor. Das gilt jetzt auch für alle Grammatik- und Satz-Übungen: Vorgelesen wird der ganze Satz mit der Lösung, z. B. „She is my sister.“ oder „It's quarter to eleven.“.
+- Die nächste Aufgabe kommt erst, wenn fertig gesprochen ist (höchstens 5 Sekunden).
+- 70 neue Satz-Tondateien, mit Piper am PC erzeugt (`werkzeuge/englisch_ton.py` liest die Sätze jetzt mit aus).
+
+## 8.0.267 – Elternbereich aktualisiert sich selbst (17.12.2026)
+
+- Bisher zeigte der Elternbereich den Stand vom Anmelden. Was sich danach änderte (am Fernseher, per Telegram, im Hintergrund), sah man erst nach erneutem Anmelden. Jetzt holt die Seite alle 20 Sekunden und beim Zurückkehren in den Browser-Tab den aktuellen Stand.
+- Neu gezeichnet wird nur, wenn sich wirklich etwas geändert hat, und nie, während man tippt, etwas auswählt oder gerade bedient hat (15 Sekunden Ruhe). Die Scroll-Position bleibt erhalten.
+
+## 8.0.266 – Ton-Anzeige der Englisch-Wörter frischt sich auf (17.12.2026)
+
+- Die Zeile „🔊 Vorsprechen: x von y Wörtern haben Ton“ blieb nach dem Speichern auf dem alten Stand („0 von 0“), obwohl der Fernseher das Wort schon eingesprochen hatte. Jetzt lädt sie kurz nach dem Speichern neu und, solange der Fernseher einspricht, alle 10 Sekunden. Beim Tippen frischt sie nicht auf.
+
+## 8.0.265 – Englisch-Wörter: Zeilen ohne „=“ gehen nicht mehr verloren (17.12.2026)
+
+- Im Elternbereich verschwand ein Englisch-Wort ohne deutsche Übersetzung (z. B. nur „dog“) nach dem Speichern, obwohl „gespeichert“ erschien. Jetzt bleibt der Text stehen, gespeichert wird nichts, und ein Hinweis nennt die Zeile: „bitte englisch = deutsch schreiben“.
+
+## 8.0.264 – Bass-Bühne (17.12.2026)
+
+- Im Hauptmenü des Bass-Abenteuers wird aus dem gesperrten „Mit der Band spielen“ die **🎤 Bass-Bühne**. Dort spielt man die eingebauten Kinderlieder und „Meine Songs“ zusammen mit einer Band.
+- **Drei Stufen:**
+  - 🟢 Leicht: Nur der Takt zählt.
+  - 🟡 Mittel: Jeder Griff wird zur leeren Saite vereinfacht.
+  - 🔴 Profi: Der richtige Ton mit Griff zählt.
+  - Dazu gibt es 🐢 „Langsam üben“ mit 75 % Tempo.
+- **Band:** Nach vier Klicks zum Vorzählen spielt ein Schlagzeug (Hi-Hat, Snare, Becken). Es besteht nur aus hohem Rauschen ohne Bass-Trommel, damit das Mikro weiter nur den Bass hört.
+- **Ergebnis:** Je nach Treffern gibt es 1–3 Sterne und Applaus, langsam gespielt höchstens einen Stern. Die Bestwerte werden je Song und Stufe gespeichert.
+- Eigene Songs von Sebastian sind nicht nötig, weitere Songs kommen über „Meine Songs“ im Elternbereich dazu.
+
+## 8.0.263 – Eigene Englisch-Wörter mit Ton (17.12.2026)
+
+- Die Englisch-Wörter, die ihr im Elternbereich selbst eintragt, spricht der Fernseher jetzt selbst ein. Dafür nutzt er die Sprachausgabe Piper, sofern sie im Datenordner liegt (`~/fernsehfranzi-daten/piper/`).
+- Das Einsprechen läuft im Hintergrund, ein Wort nach dem anderen und mit niedriger Priorität, nach jedem Speichern und beim Start. Die Tondateien liegen in `~/fernsehfranzi-daten/englisch-ton/`.
+- Am Fernseher spricht das Englisch-Spiel diese Wörter wie die eingebauten.
+- Im Elternbereich steht, wie viele Wörter schon Ton haben. Ohne Piper bleibt alles wie bisher.
+
+## 8.0.262 – Hydrogen als Programm (17.12.2026)
+
+- Neue Programm-Kachel **Hydrogen**: ein Drumcomputer, mit dem man Schlagzeug-Muster baut und dazu Bass übt. Sie ist ab Werk aus und zählt als Lernzeit.
+- Hydrogen läuft wie Sonic Pi über pw-jack, die Ausgänge werden mit dem Standard-Ton verbunden.
+- Installation: `sudo apt install --no-install-recommends hydrogen pipewire-jack`.
+
+## 8.0.261 – Franzi erzählt noch mehr (17.12.2026)
+
+- 42 weitere Stimmungs-Sätze, jetzt 192 insgesamt.
+- Neu sind 30 „Wusstest du?“-Fakten für Kinder (Tiere, Natur, Weltraum, Bass). Sie kommen selten, aber jedes Mal ein anderer.
+- Dazu kommt je Wochentag ein eigener Satz, zum Beispiel „Mittwoch: Bergfest!“.
+
+## 8.0.260 – Bass-Spiele: nur mit dem Bass, fünf Level (17.12.2026)
+
+- **Nur noch mit dem Mikro:** Fernbedienung, Joypad und Tastatur steuern die Bass-Spiele nicht mehr. STOP führt weiter zurück. Ohne Mikro startet das Spiel nicht und verweist auf „Mikro einstellen“.
+- **Fünf Level je Spiel:** Level 1 bleibt bei den leeren Saiten E A D G. Ab Level 2 zählt auf jeder Saite nur noch der gegriffene Ton:
+  - Level 2: 1. Bund (F, A#, D#, G#).
+  - Level 3: 2. und 3. Bund (F#, H, F, A#).
+  - Level 4: 3. und 4. Bund (G#, C, F#, H).
+  - Level 5: Die Griffe werden bei jedem Start neu ausgewürfelt.
+- Spalten, Farben und Bilder bleiben der Saite zugeordnet, die Beschriftung zeigt den Ton. Über dem Spiel steht, wo jeder Ton gegriffen wird. Kein Level-Ton heißt wie eine leere Saite, deshalb zählt die leere Saite nicht als Treffer.
+- **Freischalten:** Ein Level öffnet sich, wenn im vorigen genug Punkte erreicht sind. Meist sind es 10, bei Saiten-Echo 5, Bass-Steine 3, Hüpf-Frosch 6, Mäuse-Flucht 8 und Raketen-Badewanne 4. Bestwerte werden je Level gespeichert.
+- **Hüpf-Frosch** springt ab Level 2 nur beim angezeigten Sprung-Ton, der nach jedem Sprung wechselt.
+
+## 8.0.259 – Drei neue Bass-Spiele (17.12.2026)
+
+- Unter Bass-Abenteuer → Bass-Spiele gibt es jetzt die letzten drei Spiele aus dem Konzept „Bass-Control Arcade“:
+  - **🌟 Sternen-Fänger:** Sterne fallen in die Spalten E, A, D und G. Die Saite fängt den Stern, sobald er unten im Netz ist. 💫 zählt doppelt.
+  - **🐭 Mäuse-Flucht:** Ein Loch bekommt Käse und die Katze schleicht heran. Wer die Saite des Lochs spielt, rettet die Maus. Die Katze wird mit der Zeit schneller, es gibt drei Herzen.
+  - **🚀 Raketen-Badewanne:** Wer die gezeigte Saiten-Folge spielt, füllt den Tank. Ist er voll, startet die Rakete. Alle drei Raketen wird die Folge länger.
+- Alle drei Spiele gehen auch mit den Pfeilen (← ↓ ↑ → = E A D G) und zeigen nur Emojis, also keine fremden Grafiken.
+- Die Karte „Bild & Auflösung“ markiert die empfohlene Stufe mit ⭐ statt ★, weil ★ nicht in der Emoji-Schrift steckt.
+
+## 8.0.258 – Figuren mit „Idle (5).png“ werden erkannt (17.12.2026)
+
+- Spielfiguren-ZIPs, deren Einzelbilder die Nummer in Klammern tragen (z. B. „Idle (1).png … Idle (16).png“), wurden nicht als Animation erkannt: Jedes Bild galt als eigener Name. Jetzt werden die Nummern in runden und eckigen Klammern abgetrennt, die Bilder ergeben je Pose eine Folge (Stehen, Laufen, Springen).
+
+## 8.0.257 – Bild & Auflösung an einer Stelle (17.12.2026)
+
+- Neue Karte Gerät → „🖥️ Bild & Auflösung“. Sie bündelt die Schalter, die vorher verstreut waren: Bildausgabe 720p/1080p (vorher unter Testen → Leistung), Animationen (vorher unter Farben), YouTube auf dem Pi 3 (vorher im YouTube-Bereich, mit veraltetem 480p-Text) und den Bildrand-Ausgleich (vorher bei Bildschirmschoner & Standby).
+- Geräte-Stufen als Vorlage: Pi 3 sparsam (720p, sparsam), Pi 4 ausgewogen (1080p, sparsam), Pi 5/PC volle Qualität (1080p, hoch). Die empfohlene Stufe für das erkannte Gerät ist mit ⭐ markiert. Danach lässt sich jeder Schalter einzeln ändern.
+- Der Menüpunkt „Farben & Animationen“ heißt jetzt „Farben & Themes“.
+
+## 8.0.256 – Mehr Inhalte im Bass-Abenteuer (17.12.2026)
+
+- 10 neue Missionen. Im Rhythmus-Studio: Pausen-Rätsel, A-Saite im Takt, Ein bisschen schneller (84 BPM). Im Griffbrett-Dschungel: E-Treppe, D-Saite greifen (D#), Ganz nah am Kopf (A#, H, C), Saiten-Springer. In der Basslinien-Arena: Wellen-Linie (lernen und im Takt) und Rock-Linie.
+- 3 neue Sticker: Tempo-Macherin, Saiten-Springerin, Rock-Bassistin.
+
+## 8.0.255 – Franzi sagt mehr verschiedene Sätze (17.12.2026)
+
+- Je Stimmung jetzt 4 bis 13 Sätze (150 statt rund 50), dazu neue Sätze für Wetter, Tageszeit, Wochenende, Lob, Aufgaben, Ordnung und Schule, 18 neue Witze, Jahreszeiten und Advent.
+- Franzi wiederholt sich nicht mehr so schnell: Die Stimmungs-Sätze sind über den Tag gestreut, die letzten 8 kommen nicht gleich wieder. Bei den Sprüchen auf der Startseite sind es die letzten 12.
+
+## 8.0.254 – YouTube ohne Eingriff der Erweiterung (17.12.2026)
+
+- **YouTube: Die Fernbedienungs-Erweiterung greift nicht mehr in YouTube ein.** 8.0.253 hatte nur das VP9-Verbot entfernt, Videos brachen weiter nach 45 Sekunden ab (Fehler 5). Das Skript überschrieb Video-Funktionen des Browsers, und das genügt YouTube, um nach einer Minute keine Daten mehr zu liefern. Am Fernseher vor diesem Deploy geprüft: Chromium mit allen Kiosk-Schaltern und der Erweiterung ohne ihr YouTube-Skript spielt das Video ohne Fehler. Das Skript ist entfernt; die Erweiterung kümmert sich nur noch um Plex und den Zoom.
+- Folge: Die feste Auflösungsgrenze für den Pi 3 (480p) gilt nicht mehr, YouTube wählt die Qualität selbst.
+
+## 8.0.253 – YouTube läuft durch, kein schwarzer Bildschirm (17.12.2026)
+
+- **YouTube läuft wieder durch.** Ursache gefunden: Die Fernbedienungs-Erweiterung zwang YouTube zu H.264 (früher der Trick für flüssige Videos auf dem Pi 3). Damit liefert YouTube heute nur noch etwa eine Minute, danach kam Fehler 5. Am Fernseher nachgewiesen: dieselbe Abspielseite läuft ohne die Erweiterung durch, mit ihr bricht sie ab. Jetzt ist nur noch AV1 verboten; Auflösung (Pi 3: 480p) und 30 Bilder/s bleiben begrenzt.
+- **Firefox ist wieder raus:** YouTube spielt wieder im Player auf der Startseite (Firefox war auf dem Pi 3 zu langsam).
+- **Kein schwarzer Bildschirm mehr nach Programmen und dem Eltern-Desktop:** Die Startseite wird nicht mehr minimiert. Unter Wayland darf sich ein Programm minimieren, aber nicht selbst wieder hervorholen; Chromium blieb dann unsichtbar (am Fernseher per Bildschirmfoto nachgewiesen). Jetzt wird sie nur klein hinter das Programm gelegt und danach wieder auf Vollbild gestellt.
+
+## 8.0.252 – YouTube in Firefox, Programme sicher beenden (17.12.2026)
+
+- **YouTube spielt jetzt in Firefox.** In Chromium lieferte YouTube nach etwa 60 Sekunden keine Daten mehr (Fehler 5). Auf dem Pi geprüft: Firefox lädt weiter nach. Die Videoliste bleibt wie gewohnt auf der Startseite. Beim Abspielen öffnet sich Firefox im Vollbild, mit dem gewählten Video und danach den übrigen Videos der Kategorie (bei Playlisten deren Videos). Zurück mit Home, Guide oder EXIT.
+- **Abgeschirmt wie die freien Programme:** Firefox läuft in derselben Sandbox und bekommt eigene Regeln aus `system/firefox-youtube/`. Erlaubt ist nur YouTube samt Prüfadressen, keine Entwicklerwerkzeuge, kein about:config, kein Privatmodus, H.264 statt VP9/AV1 für den Pi 3. Der Server startet nur Videos, die die Eltern für diese Kachel ausgesucht haben. Die Pfeiltasten von Fernbedienung und Controller gehen nicht an den Player (Navigation bleibt Navigation); PLAY/PAUSE und OK gehen.
+- Ist Firefox nicht installiert oder startet er nicht, spielt wie bisher der Player auf der Startseite.
+- **Programme werden sicher beendet:** Tux Paint fing das normale Beenden ab und blieb unsichtbar im Vollbild – schwarzer Bildschirm. Nach 3 Sekunden wird ein Programm jetzt hart beendet.
+
+## 8.0.251 – YouTube darf seine Prüfung laden (17.12.2026)
+
+- **YouTube-Versuch:** Die Browser-Sperre erlaubt mit YouTube jetzt die Hintergrund-Prüfung von YouTube: das Prüfskript unter `www.google.com/js/th` (nur dieser Pfad, die Google-Suche bleibt gesperrt) und die stille Anmeldeprüfung `accounts.google.com`. Beides war gesperrt. Verdacht: Ohne diese Prüfung liefert YouTube nach 60 Sekunden nichts mehr (Fehler 5). Beim Deploy werden die Browser-Regeln einmal neu geschrieben.
+
+## 8.0.250 – Tux Paint startet, Startseite kommt zurück (17.12.2026)
+
+- **Tux Paint startet:** Tux Paint 0.9.28 erwartet `--fullscreen=yes` statt `--fullscreen` und beendete sich sonst sofort.
+- **Kein schwarzer Bildschirm mehr, wenn ein Programm sofort endet:** Die minimierte Startseite kommt zurück (Chromium braucht den Umweg über „normal“). Auch Home, Guide und langes EXIT holen sie jetzt immer zurück.
+
+## 8.0.249 – YouTube-Fehlersuche (17.12.2026)
+
+- **Fehlersuche YouTube:** Der YouTube-Player schreibt jetzt ins Server-Protokoll, was er meldet: Zustände wie „spielt“, „puffert“ und „Ende“, Fehlercodes, Stelle und Qualität. Dazu kommt, wer den YouTube-Bereich oder das Video schließt (Taste, Meldung, Pause, Ende). Am TV brachen Videos nach 10–20 Sekunden ab, der Grund war von außen nicht zu sehen. Ansehen: `journalctl -u fernsehfranzi-server | grep YouTube-Player`.
+
+## 8.0.248 – Sonic Pi mit Ton (17.12.2026)
+
+- **Sonic Pi hat jetzt Ton:** Unter PipeWire verbindet sich SuperCollider (der Klangerzeuger von Sonic Pi) mit keinem Lautsprecher. Der Kiosk wartet, bis die Ausgänge da sind, und verbindet sie mit dem aktuellen Tonausgang (HDMI, Kopfhörer …). Schlägt das fehl, steht es im Kiosk-Protokoll.
+- Startet ein Programm, wird die Startseite jetzt wirklich minimiert (Chromium lehnte das im Vollbild ab und zeichnete im Hintergrund weiter).
+
+## 8.0.247 – Programme starten mit X11-Anmeldung, Fehlerprotokoll (17.12.2026)
+
+- **Programme starteten am Fernseher nicht:** Die Sandbox versteckte `~/.Xauthority`. Ohne diese Datei lässt XWayland keine X11-Fenster zu (Tux Mathe, Tux Tippen und andere). Die Datei wird jetzt nur lesend in den Ordner des Programms eingeblendet.
+- Jedes Programm schreibt seine Ausgaben nach `programme/<name>/programm.log`. Endet es in den ersten 15 Sekunden, steht das als Fehler im Kiosk-Protokoll.
+- Der Laufzeitordner in der Sandbox hat wieder die Rechte 0700 (Qt warnte sonst). Am Fernseher geprüft: Tux Mathe, GCompris, Sonic Pi und LMMS laufen in der Sandbox.
+
+## 8.0.246 – Programme in /usr/games werden gefunden (16.12.2026)
+
+- **Hotfix:** GCompris, Tux Mathe und Tux Tippen galten als „nicht installiert“, obwohl sie es waren. Sie liegen in `/usr/games`, und das fehlt im Suchpfad des Server-Dienstes. Die Prüfung sucht jetzt fest auch dort.
+
+## 8.0.245 – Freie Programme: Malen, Lernen, Musik (16.12.2026)
+
+- **Freie Programme als Kacheln:** Tux Paint und KolourPaint (Malen), GCompris, Tux Mathe, Tux Tippen und KTurtle (Lernen, Programmieren), Sonic Pi und LMMS (Musik). Alle sind **ab Werk ausgeschaltet**; die Eltern schalten jedes einzeln unter Apps ein. Zeit zählt wie bei jeder App (Bildschirmzeit, änderbar), Zeitende und Home/Guide/langes EXIT führen zurück zur Startseite.
+- **Abgeschirmt (Sandbox mit bubblewrap):** Ein Programm sieht das System nur lesend, statt der Benutzerordner nur seinen eigenen Ordner (`programme/<name>` im Datenordner, dort landen auch die Bilder), hat kein Internet und keinen Sitzungs-D-Bus. Terminals, Dateimanager, Browser, `xdg-open`, `sudo` und `systemctl` sind darin nicht startbar – auch nicht über einen Datei-Dialog oder einen Hilfe-Knopf.
+- **Controller als Maus:** In einem Programm bewegt der linke Stick den Mauszeiger (fein in der Mitte, schnell am Rand), A ist die linke Maustaste (halten = malen/ziehen), B die rechte. Steuerkreuz bleibt Pfeiltasten, Tastatur und echte Maus gehen wie immer.
+- **Elternbereich:** Jede Programm-Kachel zeigt, ob das Programm installiert ist, wie gut es auf dem Pi 3 läuft, und sonst den passenden `apt`-Befehl. Ist ein eingeschaltetes Programm nicht installiert, sagt die Kachel das dem Kind freundlich.
+- Installiert wird nichts automatisch – die Pakete kommen über einen eigenen Installationsschritt auf den Fernseher.
+
+## 8.0.244 – Neue Währung: 💎 Diamanten (16.12.2026)
+
+- **Die Belohnung heißt jetzt 💎 Diamanten** (bisher ⭐ Sterne). Diamanten gibt es nur außerhalb der Spiele – Mein Tag (Listen, Aufgaben, Ranzen, Lesepass), Bewegungspausen, Franzis Lern-Tagesaufgaben, Serie und Schatztruhe der Woche – und man gibt sie für Neues aus: Diamanten-Shop bei Franzi, Angebote der Eltern, Tausch gegen Bonuszeit. Spiele verdienen nie Diamanten (seit 8.0.242).
+- **⭐ Sterne bleiben, was sie in Spielen und beim Lernen sind:** Sammeln in Franzi hüpft und der Rallye, Bewertung einer Lernrunde (⭐⭐⭐), Lieblinge und Markierungen. So sieht die Währung nie mehr aus wie ein Spielpunkt.
+- Umgestellt sind alle Anzeigen und Texte am Fernseher (Mein Tag, Mein Konto, Franzis Shop und Aufgaben), im Elternbereich (Diamanten-Liste, Diamanten & Level, Diamanten-Shop, Statistik), Telegram-Meldungen und Franzis Sätze sowie Handbuch, Anleitungen und README. Kontostand, verdiente Diamanten, Level und die Liste der letzten 60 Tage bleiben unverändert erhalten – nur Name und Zeichen sind neu.
+
+## 8.0.243 – Englisch wird vorgesprochen, Nachsprechen ist zurück (16.12.2026)
+
+- **Jedes englische Wort wird richtig vorgesprochen** (britisches Englisch, Piper-Stimme „Cori“). Alle 203 Wörter der zwölf Themen liegen als kleine Tondateien bei (`web/klang/englisch/`, zusammen gut 400 KB); der Fernseher braucht dafür keine Sprachausgabe.
+- **🎤 Nachsprechen ist wieder da:** Erst spricht der Fernseher das Wort vor („👂 Hör gut zu …“), erst danach hört das Mikro zu („🎤 Jetzt du – sag es nach!“). Solange das Wort klingt, zählt nichts. PLAY spricht es noch einmal vor.
+- **Im Wörter-Quiz** hört das Kind nach jeder Antwort, wie das Wort richtig klingt; bei „… heißt auf Deutsch“ wird das Wort schon in der Frage vorgesprochen.
+- Wörter, die die Eltern selbst eintragen (Wörter aus der Schule), haben noch keinen Ton – sie bleiben stumm statt falsch.
+- Werkzeug `werkzeuge/englisch_ton.py` (nur am Entwicklungsrechner, Piper in `.local/piper/`): erzeugt fehlende Tondateien neu, z. B. für neue Wörter.
+
+## 8.0.242 – Spiele verdienen keine Sterne, „Sterne fangen“ und „Franzi wächst weiter“ entfernt (16.12.2026)
+
+- **Sterne sind die Belohnung außerhalb der Spiele.** Das Labyrinth gab bisher echte Sterne aufs Konto (Franzi im Versteck gefunden, bis zu drei Truhen am Tag) und nahm einen Stern für Franzis Tipp. Jetzt: Franzi finden und Truhen öffnen bleiben Spielspaß ohne Sterne, der Tipp ist kostenlos. Sterne gibt es weiter für Mein Tag, Aufgaben, Ranzen, Lesepass, Bewegungspausen, Lern-Tagesaufgaben und die Schatztruhe der Woche.
+- **„Sterne fangen“ ist weg** (Franzis Startspiel). Im Minispiel fängt Franzi ihr Essen (Füttern). Hat das Kind noch kein Spiel im Franzi-Shop gekauft, steht im Reiter „Spielen“ ein Hinweis auf den Shop.
+- **„Franzi wächst weiter“ ist weg.** Der Gegenstand stammte aus der alten Wachsen-Regel, hatte keine Wirkung mehr und verwirrte. Beim Start wird er (wie „Sterne fangen“) einmal aus Besitz, Kleidung und Zimmer entfernt, mit Protokoll-Eintrag. Franzi wächst wie bisher einmal, bei Level 25.
+
+## 8.0.241 – Englisch: Nachsprechen vorerst raus (16.12.2026)
+
+- „🎤 Nachsprechen“ ist aus dem Englisch-Menü genommen. Das Spiel zeigte nur das geschriebene Wort und ließ das Kind es laut sagen; ohne Vorsprechen lernte es die Aussprache falsch. Es kommt erst zurück, wenn jedes Wort vorher richtig vorgesprochen wird (dafür fehlt am Fernseher noch eine Sprachausgabe). Wörter mit Bildern, Grammatik, Wiederholen und Schulwörter bleiben.
+
+## 8.0.240 – Garten passt aufs Bild, Schule erst ab Level 25 (16.12.2026)
+
+- **Franzis Garten passt wieder auf den Fernseher:** Der Laden (neues Beet, sechs Deko-Stücke) war eine lange Liste großer Knöpfe und lief unten aus dem Bild, die ganze Seite rutschte nach oben. Laden und Samen stehen jetzt als kompaktes Raster in zwei Spalten. Ab 7 Beeten liegen die Beete in 4 Spalten statt 3, mit 12 Beeten waren es sonst 5 Reihen. Geprüft bei 1920 × 1080 (so rechnet der Fernseher) mit 6 und 12 Beeten, mit und ohne offenes Menü.
+- **Franzi geht erst ab Level 25 zur Schule,** also wenn sie Arme und Beine bekommt. Bisher genügte, dass sie gewachsen war; auch ein alter „Franzi wächst weiter“ aus früheren Versionen löste das aus. Eltern-Hilfe und Handbuch sagen es jetzt so.
+
+## 8.0.239 – Zeichenbögen für die neuen Spiele (16.12.2026)
+
+- Neues Werkzeug `werkzeuge/zeichenboegen.py` (nur am Entwicklungsrechner): erzeugt die Zeichenbögen für eigene Spielgrafiken (beschriftete Ebene, Zeichen-Ebene mit Eckmarken, Lage der Felder als JSON, große Hintergründe als Raster-Schablone) und schneidet abgegebene Bögen wieder in Einzelteile. Neu gibt es Bögen für Franzis Garten, Keks-Wache, Korb-Fangen, Vier in einer Reihe und Franzi-Rallye.
+
+## 8.0.238 – Franzi erschrickt bei lautem Krach (16.12.2026)
+
+- **Franzi erschrickt:** Ist ihre App offen, hört Franzi über das Mikro mit. Schreit jemand oder knallt es, reißt sie die Arme hoch, zittert und sagt z. B. „Huch! Das war aber laut!“. Nach 12 Sekunden beruhigt sie sich („Puh … jetzt ist es wieder ruhig“). Danach hört sie 40 Sekunden nicht hin, damit sie nicht dauernd erschrickt.
+- **Was als Krach zählt,** richtet sich nach der Mikro-Einmessung: Schreien mit mindestens 2,5-facher Sprechlautstärke (gut 150 ms lang) oder ein Knall mit 6-facher Sprechlautstärke. Normal laut sprechen zählt nie. Die Messung läuft im Audio-Faden, so gehen auch kurze Knalle nicht verloren.
+- Franzi hört nicht hin, solange ein Spiel läuft, Musik spielt, die Tagesgeschichte offen ist oder sie in der Schule bzw. auf Reisen ist. Aufgenommen wird nichts, gemessen wird nur die Lautstärke. Ist die App zu, ist auch das Mikro aus.
+- **Eltern → Mein Tag → Franzi:** neuer Schalter „Franzi erschrickt bei lautem Krach“ (ab Werk an). Das Handbuch nennt jetzt auch „Franzi geht zur Schule“.
+
+## 8.0.237 – YouTube spielt wieder (16.12.2026)
+
+- **Behoben: Viele YouTube-Videos starteten nicht** („Wer das Video gemacht hat, erlaubt es nur direkt auf YouTube“, Fehler 150) – auch solche, deren Ersteller das Einbetten ausdrücklich erlauben (Pixar-Kurzfilme, Musikvideos). Ursache: Die Startseite läuft unter der reinen IP-Adresse `http://127.0.0.1:8765`, und von einer IP-Adresse lehnt YouTube viele Videos ab. Unter `http://localhost` laufen sie. Lokal mit echtem YouTube und den Videos vom Fernseher geprüft: vorher Fehler 150, jetzt laufen sie.
+- Der Player sitzt deshalb in einem kleinen Rahmen unter `localhost` (`yt-rahmen.html`), den die Startseite einbettet und per Nachricht steuert. Die Startseite selbst bleibt unter 127.0.0.1, damit keine Spielstände des Browsers verloren gehen (Garten, Keks-Wache, gemerkte Videostellen). Nur die Startseite des Geräts darf den Rahmen einbetten; die Browser-Sperre erlaubt zusätzlich `localhost:8765`.
+- Auch die Videos der Bass-Ecke öffnen über diesen Rahmen.
+
+## 8.0.236 – Neues Spiel: Keks-Wache (16.12.2026)
+
+- **🍪 Keks-Wache (Tower Defense für Kinder):** Krabbler laufen zu Franzis Keksdose; am Wegrand stehen Helfer, die sie freundlich erschrecken, bis sie davonlaufen – niemand wird verletzt. 💨 Puster (schnell), 💧 Wasserspritze (bremst), ⭐ Sternwerfer (weit und stark), jeder bis Stufe 3 zu verbessern oder abzubauen. Bonbons gibt es fürs Verscheuchen. Drei Karten (Wiese, Küche, Garten bei Nacht) mit je 10 Wellen, am Ende kommt ein Waschbär; die nächste Karte öffnet sich nach der vorigen. Pfeile + OK, gut mit Fernbedienung und Joypad; Canvas mit vorgezeichnetem Hintergrund (Pi 3).
+- **Schwierigkeit per Simulation geprüft:** Mit nur vier Helfern geht die Wiese verloren, mit acht unverbesserten knapp gewonnen, wer weiter baut und verbessert, schafft alle drei Karten.
+- **Zwei neue Sticker:** „Keks-Wächterin“ (alle 10 Wellen) und „Keks-Heldin“ (Nacht-Karte).
+
+## 8.0.235 – Neues Spiel: Franzis Garten (16.12.2026)
+
+- **🌻 Franzis Garten:** Beete bepflanzen, gießen, ernten – der Garten wächst in echter Zeit weiter, auch wenn das Spiel zu ist, aber nur, solange die Pflanzen Wasser haben (einmal Gießen reicht 15 Minuten). Nichts geht kaputt, eine durstige Pflanze wartet nur. Sechs Pflanzen von Salat (4 Minuten) bis Kürbis (80 Minuten), Unkraut zupfen, Schnecken zur Hecke tragen. Ernte bringt Taler für Samen, bis zu 12 Beete und Deko am Zaun (Igel, Vogelhaus, Frosch, Apfelbaum, Brunnen, Regenbogen). Hat das Kind keine Taler mehr, schenkt Franzi Salat-Samen. Ruhig gebaut (keine Daueranimation) für den Pi 3.
+- **Zwei neue Sticker:** „Kleine Gärtnerin“ (erste Ernte) und „Garten-Profi“ (50 Ernten).
+
+## 8.0.234 – Franzi geht zur Schule (16.12.2026)
+
+- **Franzi geht zur Schule:** Ist Franzi gewachsen, ist sie an Schultagen (Mo–Fr, nicht in den Ferien) von 8 bis 12 Uhr in der Schule – am Fernseher dann nicht zu sehen, ihr Zimmer zeigt den Schulranzen und das Fach des Tages. Krank bleibt sie zu Hause.
+- **Nach der Schule** erzählt sie beim ersten Besuch, was sie gelernt hat (Mathe, Deutsch, Sachkunde, Englisch, Musik, Sport, Kunst), und bittet um Hilfe: „✏️ Hausaufgaben mit Franzi“ steht ganz oben – drei Fragen, ← → aussuchen, OK antworten. Richtige Antworten machen sie glücklich, alles kommt ins Tagebuch, nach 10 Hausaufgaben gibt es ein Zeugnis.
+- **Eltern → Mein Tag → Franzi:** Schalter „Franzi geht zur Schule“ (ab Werk an).
+
+## 8.0.233 – Warnung bei stummem Nacht-Mikro (16.12.2026)
+
+- Liefert das Mikro der Lärm-Wache eine Stunde lang nur Stille, bekommen die Eltern einmal je Nacht eine Telegram-Meldung („Regler zugedreht oder Stecker locker?“). In der Nacht vom 15. auf den 16.12. war der Regler zugedreht – die Wache lief die ganze Nacht, maß aber nichts, und niemand merkte es. Die Nacht-Statistik nennt in so einer Nacht ebenfalls Regler und Stecker.
+
+## 8.0.232 – Klassenkiste: Ausfall-Meldung mit Wochentag und Datum (16.12.2026)
+
+- Neue Ausfälle und Vertretungen aus der Klassenkiste kommen als ein Satz je Tag mit Wochentag, Datum und Fächern, z. B. „Donnerstag, 17.12.: 2.–5. Stunde fallen aus (Kunst, Musik, Deutsch, Sachunterricht)“. Vorher hieß es viermal „Morgen fällt die … Stunde aus“ – die Meldung kam um 00:01 und meinte den Donnerstag, gelesen wurde sie als Mittwoch.
+
+## 8.0.231 – Elternbereich repariert, Nachtruhe auch auf der Schlafseite, Handbuch für Amazon KDP (15.12.2026)
+
+- Elternbereich: Die Apps-Unterseiten (Spiele, Filme, Musik …) waren seit 8.0.230 am PC zerschossen – die neuen Kacheln der Übersichten griffen auch auf die App-Listen, der Text lief senkrecht. Die Kacheln gelten jetzt nur noch für die Übersichten. Die Bereichskarten der Apps-Seite nutzen die ganze Breite und sehen aus wie die übrigen Übersichten.
+- Anmeldung: Die Karte stand am PC links oben in der schmalen Spalte – jetzt mittig, mit großem PIN-Feld und Knopf (auch am Handy und dunkel).
+- „Heute“ am PC mit gleichmäßigen Abständen, Lautstärke-Knöpfe „−“/„+“ gut lesbar, keine leere Fläche mehr unter „Was läuft gerade?“, „Lernen & Üben“ als Zeilen. Franzis Laune (Eltern → Franzi als Haustier) war ein riesiger Satz – jetzt normale Schrift.
+- Franzis Nachtruhe (Lärm-Wache): Sie lief nur auf der Startseite und hörte auf, sobald der Fernseher zur Nachtruhe auf die schwarze Schlafseite wechselte (14.12.: Messung bis 21:10, dann bis 00:05 nichts). Die Schlafseite misst jetzt selbst weiter und fragt alle 5 Minuten nach, solange Franzi schläft.
+- Deploy-Prüfung: Läuft nach dem Neustart des Geräts die Fernseher-Oberfläche nicht (z. B. Linux-Anmeldebildschirm statt Kiosk), ist `make v3-pruefen` jetzt rot statt nur eine Warnung; es wartet bis zu 3 Minuten auf den Kiosk.
+- Handbuch: Lärm-Wache beschrieben, Lizenzhinweis an die Datei LICENSE angepasst (stand noch „MIT“), Version kommt automatisch aus VERSION. Kinder-Anleitung: Wissens-Quiz und Kinderlieder. Neue Bildschirmfotos vom Elternbereich.
+- Neu: `make kdp` baut das Handbuch als Taschenbuch für Amazon KDP – Innenteil (A4, Spiegelränder mit Bundsteg, Titelseite und Impressum, Inhalt/Vorwort/Teile auf rechten Seiten, gerade Seitenzahl) und Umschlag am Stück mit Beschnitt und passender Rückenbreite, dazu ein Prüfbericht (Schriften eingebettet, Bildauflösung, Maße). Das Impressum kommt privat aus `config/kdp.json`.
+
+## 8.0.230 – Elternbereich aufgewertet, Ausprobieren neu (14.12.2026)
+
+- Elternbereich: ruhiger Farbverlauf im Hintergrund, Kopfzeile mit Marke, weichere Karten. Die Übersichten (Zeit & Regeln, Mein Tag, Franzi, Gerät & Hilfe …) zeigen am PC und Tablet Kacheln mit farbigem Symbol und kurzer Beschreibung, am Handy eine Liste mit Beschreibung. Die Seitenleiste am PC markiert den aktiven Bereich, und Unterpunkte brechen um statt abgeschnitten zu werden. Das Handy-Menü hat Symbolfelder.
+- „Heute“ hat eine Überschrift mit Datum; „Lernen diese Woche“ zeigt ohne Runden einen sichtbaren Hinweis statt einer leeren Karte.
+- Apps ausprobieren: Kacheln mit Symbolfeld in der Farbe der Gruppe und einer Zeile „was ist das“, Suchfeld, Anzahl je Gruppe. Der Eintrag heißt jetzt kurz „Apps ausprobieren“ (war in der Seitenleiste abgeschnitten).
+- Am Fernseher heißt das Schiebepuzzle jetzt „Schiebe-Puzzle“ (der Name war auf der Kachel abgeschnitten).
+
+## 8.0.229 – Bass-Abenteuer: Kinderlieder in „Meine Songs“ (14.12.2026)
+
+- Vier eingebaute Kinderlieder zum Anhören und Mitspielen: 🎶 Alle meine Entchen, Hänschen klein, Morgen kommt der Weihnachtsmann und Bruder Jakob (gemeinfreie Volkslieder, nur die Melodie; C-Dur auf A-, D- und G-Saite, Bruder Jakob in Achteln). Sie stehen nach den Songs der Eltern und lassen sich im Elternbereich weder ändern noch löschen.
+- „Meine Songs“ ist damit nie mehr leer; die Songs der Eltern bleiben privat in `bass_linien.json`.
+- Die Bass-Bühne (v8.1, echte Songs mit Editor) bleibt wie besprochen ein eigener großer Teil für später.
+
+## 8.0.228 – Franzi hüpft: drei neue Welten (14.12.2026)
+
+- ❄️ Eiswelt (rutschiges Eis, Stege, Herz, Frosch), 🌻 Blumenwiese (Wunderblock, Münzen, Flügel, Biene, Spuckblumen, Frösche) und 🏰 Burg (Bröckelblöcke, Kisten, Igel, Burggraben, Stacheln) – jetzt acht eingebaute Level.
+- Eiswelt und Burg haben eigene, selbst gezeichnete Kacheln und Hintergründe (Schneeberge mit Tannen, Burgtürme mit Fahnen); wie Höhle und Wolken nehmen sie nur Bilder, die die Eltern wirklich hochgeladen haben.
+- tests/test_80207.py rechnet auch die neuen Level nach: Ziel und jeder Stern sind erreichbar.
+
+## 8.0.227 – Sticker für die neuen Spiele, Album passt wieder aufs Bild (14.12.2026)
+
+- Zehn neue Sticker: 🟡 Vierer-Reihe und 🥇 Vier-Gewinnt-Meisterin (Schwer), 🧩 Puzzle-Fan und 🏅 Puzzle-Profi (5×5), 🧺 30 und 🍓 100 Punkte beim Korb-Fangen, 🏎️ Rennfahrerin und 🌙 Nachtfahrerin (Rallye), 🔦 Taschenlampen-Ass (Memory im Dunkeln), 🦉 Schlaukopf (Quiz-Runde ohne Fehler). Die Spiele melden ihre Erfolge an `/api/erfolg`.
+- Sticker-Album: Bei fast 50 Stickern lief das Raster über die Kopfzeile und der Hinweistext war nicht mehr zu sehen. Jetzt acht Spalten mit eigenem Rollbereich, der gewählte Sticker bleibt sichtbar.
+
+## 8.0.226 – Wissens-Quiz mit Themen (14.12.2026)
+
+- Das Wissens-Quiz fragt zuerst nach dem Thema: 🐾 Tiere, 🌍 Natur und Weltall, 🫀 Mensch und Alltag, 🗺️ Länder und Geschichte, 🎵 Musik, Kunst und Sport – oder 🎲 Alles gemischt. Statt 28 gibt es jetzt 100 eingebaute Fragen (neue Datei `web/js/spiele/quiz-fragen.js`), Sterne je Thema.
+- Eigene Fragen der Eltern stehen zusätzlich unter „👪 Eure Fragen“.
+
+## 8.0.225 – Grundschule: viel mehr für die 4. Klasse (14.12.2026)
+
+- Mathe: neu 🔢 Stellenwerte (bis 999 999), 🔟 Mit Zehnern malnehmen, 📖 Sachaufgaben (immer neu erzeugt), ⚖️ Gewichte, Geld und Längen, 🧊 Körper und Formen.
+- Deutsch: neu 🏷️ Wortarten, 📈 Adjektive steigern, ⏪ Präteritum, ✍️ ss oder ß?, 💬 Wörtliche Rede, 🎯 Die vier Fälle; die vorhandenen Themen (Subjekt, das/dass, Perfekt, zusammengesetzte Nomen) haben je sechs Fragen mehr.
+- Englisch: neu 🔢 Zahlen bis 100, 🕐 Uhrzeit, 👕 Kleidung, ☀️ Wetter, 🍕 Essen und Trinken; „Kleine Sätze“ hat sechs Sätze mehr.
+- Sachkunde: neu 🚲 Fahrradprüfung, 🗺️ Bundesländer, 🫀 Körper und Organe, 🏰 Mittelalter, 🌲 Lebensraum Wald (je mindestens 15 Fragen).
+
+## 8.0.224 – Neues Spiel: Franzi-Rallye (14.12.2026)
+
+- 🏎️ Franzi-Rallye unter Spiele: Rennspiel mit 3D-Straße – Kurven, Hügel, Deko am Rand – auf drei Strecken (🌻 Blumenwiese, ⛰️ Bergpass, 🌙 Nachtfahrt). Für Fernbedienung und Controller: drei Spuren mit ← →, Gas automatisch, OK zündet den Turbo (lädt sich mit Sternen auf). Andere Autos bremsen aus, wer auffährt. Drei Runden gegen die Uhr mit Countdown, Bestzeit je Strecke.
+- Alles selbst gezeichnet (Auto, Straße, Himmel) bzw. Emoji; die Straßentechnik (projizierte Straßenstücke) ist selbst geschrieben, kein fremder Code. Mit Animationen „sparsam“ wird weniger weit gezeichnet (Pi 3).
+
+## 8.0.223 – Memory: Paare im Dunkeln (14.12.2026)
+
+- Neue Memory-Runde „🔦 Im Dunkeln (4×4)“: Nur die gewählte Karte und ihre Nachbarn sind beleuchtet. Eine aufgedeckte Karte sieht man nur im Lichtkegel – die erste Karte muss man sich also merken, während man die zweite sucht.
+
+## 8.0.222 – Neues Spiel: Korb-Fangen (14.12.2026)
+
+- 🧺 Korb-Fangen unter Spiele: Der Korb fährt mit ← → über sieben Bahnen (je Druck eine Bahn – passt gut zur Fernbedienung), fängt Obst und Sterne und weicht den Bienen aus. Drei Herzen, Tempo Gemütlich/Normal/Flott, mit den Punkten wird es schneller; 🌟 bringt 5 Punkte, 💖 ein Herz zurück. Rekord bleibt gespeichert, PAUSE/P/OK hält an.
+
+## 8.0.221 – Neues Spiel: Schiebepuzzle mit eigenen Bildern (14.12.2026)
+
+- 🧩 Schiebepuzzle unter Spiele: Bild wählen (Fotoalbum des Kindes, eigene Zeichnungen, Familien-Memory-Fotos und drei eingebaute Bilder), dann 3×3, 4×4 oder 5×5. Die Pfeile schieben ein Teil in die Lücke; eine kleine Vorschau zeigt das Ziel, oben zählen die Züge. Gemischt wird nur mit erlaubten Zügen – jedes Puzzle ist lösbar.
+
+## 8.0.220 – Neues Spiel: Vier in einer Reihe (14.12.2026)
+
+- 🟡 Vier in einer Reihe unter Spiele: 7 Spalten, ← → wählt die Spalte, OK (oder ↓, oder Ziffer 1–7) lässt den Stein fallen. Gegen den Fernseher in drei Stufen (Leicht blockt nur, Schwer denkt fünf Züge voraus) oder zu zweit. Zählt als Spielzeit.
+
+## 8.0.219 – RC-Rundgang: aufgeräumt und vereinheitlicht (14.12.2026)
+
+- Eigene Bilder nur noch an einer Stelle: Hüpf-Figuren, Hüpf-Texturen und Bass-Grafiken stehen ausschließlich unter „🖼️ Eigene Bilder“ (vorher doppelt). Kürzere Namen, die in die Seitenleiste passen.
+- Keine doppelten Symbole mehr: Drei Gewinnt ⭕, Gestalten 🌈, Klassenkiste 🧰 (wird beim Start umgestellt, wenn noch das alte Ab-Werk-Symbol eingestellt ist); unter „Mein Tag“ Ämter 🧹 und Schatztruhe 🎁.
+- „Gerät & Hilfe“: die Überschrift war grau und mittig (ein Fernseher-Stil gleichen Namens) – jetzt wie alle anderen.
+- Hinweise oben rechts in allen Spielen einheitlich geschrieben („Pfeile wählen · OK · STOP zurück“).
+- Handbuch: Menü-Übersicht auf den aktuellen Stand (Eigene Bilder, Ausprobieren unter Gerät & Hilfe).
+
+## 8.0.218 – Mehrere YouTube-Kacheln (14.12.2026)
+
+- Unter Apps → „➕ Neue App anlegen“ gibt es die Art „▶️ YouTube-Kachel“ – z. B. „Musik-Videos“ oder „Basteln“ als eigene Kachel.
+- Jede YouTube-Kategorie wählt unter YouTube „Auf der Kachel“, wo sie erscheint; ohne Wahl (oder wenn die Kachel gelöscht ist) steht sie auf der Haupt-Kachel „YouTube“. Am Fernseher zeigt jede Kachel nur ihre Kategorien und trägt ihren Namen im Titel.
+
+## 8.0.217 – Elternbereich am Fernseher versteckt (14.12.2026)
+
+- Unten auf der Startseite steht kein „🟡🔵 Eltern“ mehr – das Kind soll den Weg gar nicht finden.
+- GELB + BLAU öffnet den Elternbereich nicht mehr, BLAU im Retro-Spiel auch nicht. Es bleiben nur geheime Wege, die in der Anleitung stehen: Fernbedienung ↑ ↓ ↑ ↓ ← → ← → zügig nacheinander, Controller Back + Start lange halten, Tastatur dreimal die Menü-Taste.
+
+## 8.0.216 – Routinen: eigener 10-Minuten-Klang (14.12.2026)
+
+- Die Erinnerung alle 10 Minuten klingt jetzt anders als der Start der Liste (ohne Wahl: 🚲 Fahrradklingel) und sagt „10 Minuten sind um, noch 2 Sachen offen!“ – so hört euer Kind, dass wieder 10 Minuten vorbei sind.
+- Je Liste einstellbar: „Klang zum Beginn“ und „Klang alle 10 Minuten“ (Mein Tag → Listen).
+
+## 8.0.215 – Nacht-Statistik neu (14.12.2026)
+
+- Fehler gefunden: Die Lärm-Wache hat nachts nie wirklich gemessen. Mit dem Fernseher ging der Ton-Ausgang aus, und damit stand auch das Mikro still – es kamen nur Nullen, die als „ruhig“ zählten. Jetzt läuft das Mikro ohne Ton-Ausgang weiter; eine Minute ohne jedes Signal heißt „Mikro ohne Signal“ (nicht „ruhig“), und das Mikro wird neu geöffnet.
+- Neue Ansicht je Nacht: Zeitleiste von 21 bis 7 Uhr (ruhig, kurz laut, lange laut, ohne Signal, nicht gemessen) und ein Satz in klaren Worten, z. B. „Einmal lange laut (um 23:14 Uhr) – Franzi hat schlecht geschlafen. Gemessen: 10 Std.“. Ist nur ein Teil der Nacht gemessen, steht dort, dass die Zahlen unsicher sind; Nickerchen am Tag werden extra genannt.
+
+## 8.0.214 – Franzis Launen wirken am Fernseher (14.12.2026)
+
+- Die Launen, die ihr unter Mein Tag → Franzi vorgebt, haben jetzt Folgen am Fernseher (nur solange Franzi an ist):
+  - 😴 müde: Spiele sind zu – Filme, Bücher, Musik und Gute Nacht gehen.
+  - 😢 traurig: Spiele gehen erst, wenn euer Kind Franzi gestreichelt (getröstet) hat.
+  - 🥱 gelangweilt: Lern-Aufgaben und Bewegungspausen geben doppelte Sterne.
+  - 🤪 aufgedreht: jede Spielrunde höchstens 10 Minuten (eine Minute vorher Warnung), dann Pause.
+  - 🤒 neu „krank (gespielt)“: alle Zeiten des Tages halb so lang.
+  - 🤩 stolz: sofort 10 Minuten Bonus.
+- Gesperrte Spiel-Kacheln zeigen 🐾 „Franzi“ und sagen beim Öffnen, warum. Die Eltern-Karte listet, was jede Laune bewirkt.
+
+## 8.0.213 – Stimm-Spiele aufgeräumt (14.12.2026)
+
+- Sechs Stimm-Spiele bleiben: Möwenflug, Pst – Franzi schläft, Franzi-Rakete, Echo-Höhle, Lauter-Leiser und Mikro testen.
+- Aussortiert (wie besprochen): Ton-Kanone, Leise-Spiel, Ton halten, Klatsch-Läufer, Klatsch-Trommel, Pusteblume, Tier-Stimmen – samt Code und Stilen.
+- Nebenbei behoben: ein Stil der Klatsch-Trommel hatte die Zeilen im „Konto“ zu groß und fett gemacht.
+
+## 8.0.212 – Elternbereich aufgeräumt (14.12.2026)
+
+- Neuer Reiter „🖼️ Eigene Bilder“: alle Plätze für eigene Zeichnungen an einer Stelle – Bild-Plätze (Räume, Postkarten, Franzis Augen und Münder …), Franzi hüpft (Figuren, Welten, Texturen) und die Bass-Grafiken. Die Bild-Plätze sind nicht mehr hinter „Erweiterte Einstellungen“ versteckt.
+- Reiter „Ausprobieren“ aufgelöst: „TV-Apps hier ausprobieren“ und „Am Fernseher auslösen“ stehen unter „Gerät & Hilfe“, „Franzi ansehen und testen“ unter „Franzi“. Alte Lesezeichen führen weiter.
+
+## 8.0.211 – Musik und Filme wieder sichtbar (14.12.2026)
+
+- Fehler behoben: Musik- und Film-Seite öffneten sich unter dem Bildschirmrand – man sah nichts und konnte kein Lied wählen. Schuld war eine alte Stil-Regel für die Franzi-Ecke; sie ist entfernt, ein Test prüft jetzt, dass die Seite im Bild steht.
+
+## 8.0.210 – Spiel-Menüs im neuen Look (14.12.2026)
+
+- Spiele und Seiten tragen oben einen Hauch ihrer Kachelfarbe; die großen Auswahl-Karten haben Farbe, Tiefe und einen goldenen Rahmen für die Auswahl (nur Verläufe und feste Schatten, nichts, was den Pi 3 bremst).
+- Memory: Auswahl als Tabelle – links „Allein“, rechts „Zu zweit“, darunter „Familien-Memory mit euren Fotos“.
+- 3D-Labyrinth: Burg, Abenteuer und Dunkel-Runden stehen unter „✨ Besondere Runden“. Menüs können jetzt allgemein Zwischenüberschriften haben.
+
+## 8.0.209 – Neuer Bereich „Netzwerk“ mit Klassenkiste, Kinderwelten und Familienradar (14.12.2026)
+
+- **Bereich „Netzwerk“ auf der Startseite:** Sebastians eigene Projekte stehen gesammelt an einem Platz – Klassenkiste, Kinderwelten, „Geschichten & Rätsel“, „Schule“ und neu das Ausflugs-Radar. „Internet“ bleibt für eigene Lieblingsseiten.
+- **Neu: Ausflugs-Radar** (Familienradar, radar.familienfabrik.at): Ausflugstipps mit den Reitern „Alle“, „Bei Regen“, „Kostenlos“ und „Überrasch mich“. Jeder Ort zeigt Art, Stadtteil, Alter und Merkmale sowie einen QR-Code, mit dem die Eltern die Ortsseite am Handy öffnen. Nur lesen, ohne Anmeldung, 30 Minuten zwischengespeichert; auf dem Fernseher steht nur Text.
+- **Elternbereich → Apps → 🔗 Netzwerk:** Karte „Unser Netzwerk“ mit einem Hauptschalter je Projekt (schaltet alle seine Kacheln ein oder aus) und kurzer Beschreibung. Das Ausflugs-Radar hat eine eigene Karte (einschalten, nur ein Stadtteil, Anzahl der Orte). „Geschichten & Rätsel“ und „Ausflugs-Radar“ lassen sich jetzt auch direkt in der App-Liste ein- und ausschalten.
+- Ab Werk ist das Ausflugs-Radar aus. Kinderwelten und Klassenkiste wandern automatisch nach „Netzwerk“, außer ihr habt ihnen selbst einen Bereich gegeben.
+
+## 8.0.208 – Aufräumen: Retro unter Spiele, Bass-Menü passt ins Bild, neue Enten-Ampel (14.12.2026)
+
+- **Startseite:** Der Bereich „Retro“ (nur die Kachel „Games“) ist aufgelöst, Games steht jetzt unter „Spiele“. Damit passen alle Bereiche in eine Reihe, auch bei 1600 × 900 wird nichts mehr abgeschnitten. Apps, die im Elternbereich fest „Retro“ zugeordnet waren, landen automatisch bei Spiele.
+- **Bass-Abenteuer-Hauptmenü:** acht Karten in zwei Reihen zu je vier statt drei Reihen – die unterste Reihe ragt bei 1600 × 900 nicht mehr aus dem Bild.
+- **Menüs mit Karten-Raster:** ↑/↓ springt jetzt zur Karte darüber oder darunter (vorher immer zum nächsten Knopf der Reihe nach). In einfachen Listen bleibt alles wie gehabt.
+- **Enten-Ampel:** Sebastians neu gezeichnete Ente, Auto, Ampeln und Straße (doppelte Auflösung) ersetzen die Vorgaben.
+- Nachrichten: „Noch keine Nachrichten“ steht mittig.
+
+## 8.0.207 – Franzi hüpft: eingebaute Level wieder spielbar (14.12.2026)
+
+- **Wiese, Wald, Höhle und Wolken sind neu gebaut.** Die Level stammten aus der Zeit vor den festen Sprungmaßen (8.0.152). Seitdem waren sie nicht mehr zu schaffen:
+  - Plattformen lagen 3 Blöcke hoch, Franzi springt aber nur 2.
+  - Plattformen hingen genau in der Sprungbahn über Lücken. Franzi stieß seitlich dagegen und fiel hinein.
+  - Doppel-Stacheln `^^` waren nicht zu überspringen.
+  - Neu gilt: Stufen höchstens 2 Blöcke, Lücken 2–3 breit und darüber frei, Stacheln einzeln, Sterne über Lücken als Belohnung für den Sprung.
+- **Himmel & Erde:** Wunderblöcke `?!%` und die Kisten liegen eine Reihe tiefer. Man trifft sie von unten und kann daraufspringen, die Sterne liegen jetzt direkt darüber.
+- **Neuer Test `tests/test_80207.py`:** Er rechnet mit der Spielphysik (Sprung, Laufen, Schwerkraft, Schwimmen, Leiter, Ebenen) nach, ob jedes eingebaute Level sein Ziel und jeden Stern erreichbar hat. Die alte Wiese erkennt er als kaputt. `test_huepfen_8155` ist an die neue Lage der Blöcke angepasst.
+
+## 8.0.206 – Laune überall sichtbar (14.12.2026)
+
+- **Franzis Laune gilt jetzt für jede Franzi am Fernseher:** Kopf oben auf der Startseite, Kachel, Schoner, Mein Tag, Spiele und Zimmer. Bei Kein Bock, traurig, gelangweilt oder müde zeigt sie kein fröhliches Gesicht mehr, auch nicht nach einem Stern oder einem Spruch. Gemeldet hatte Sebastian: „sie grinst oben auf dem TV, wenn sie bockig ist“.
+- Die Sprechblase auf der Startseite sagt während einer Laune einen passenden Satz statt eines Witzes.
+- Test: `tests/test_80205.py` (Kopf oben grummelig, Zimmer ohne frohes Gesicht).
+
+## 8.0.205 – Franzis Laune aus dem Elternbereich (14.12.2026)
+
+- **🎭 Franzis Laune** (Elternbereich → Franzi → Franzi als Haustier, ganz oben):
+  - Die Eltern geben Franzi für 15 Minuten bis einen Tag eine Laune vor: 😤 Kein Bock, traurig, gelangweilt, müde, fröhlich, aufgedreht, kuschelig oder stolz.
+  - Die Laune überstimmt die berechnete Stimmung. Franzi zeigt das passende Gesicht und sagt passende Sätze, auch im Kopf der Startseite und auf der Kachel („hat keine Lust“).
+  - Läuft die Zeit ab, oder tippt man auf „Wieder normale Laune“, ist Franzi wieder wie sonst. Werte, Sterne und Level bleiben unberührt.
+- **Kein Bock:** Franzi wehrt sich gegen fast alles.
+  - Spiele, Musik & Tanzen, Ball, Tricks, Dinge anfassen, Shop, Schrank, Räume und Alben gehen gar nicht.
+  - Füttern, Waschen, Zähne putzen, Schlafen legen und das Schlaflied klappen erst nach dem fünften Bitten, und dann nur widerwillig.
+  - Streicheln klappt beim zweiten Versuch.
+- Test: `tests/test_80205.py` (Logik, Eltern-Karte, TV verweigert Tanzen).
+
+## 8.0.204 – Handbuch auf dem Stand von 8.0 (11.12.2026)
+
+- **Handbuch (`web/handbuch.pdf`, 63 Seiten):** Es zeigt jetzt den Stand 8.0.203.
+  - Neues Kapitel 9 „Das Bass-Abenteuer“: Hauptmenü, Missionen und Welten, Noten-Bahn, Bass-Spiele, „Meine Songs“ eintragen mit Tipps zum Tab einfügen.
+  - Die Eltern-Seite ist nach dem heutigen Menü beschrieben, alle Menüpfade sind angepasst (Zeit & Regeln, Familie & Fotos, Aussehen & Klang, Gerät & Hilfe).
+  - Neu beschrieben sind außerdem Bildrand-Ausgleich, Tonstudio und Lied-Bastler, Grundschule Klasse 1–4, Lernzeit je App, Franzi hüpft heute und die neuen Spiele.
+  - In „Wenn etwas nicht klappt“ stehen Einträge zu Bildrand, Tab-Rhythmus und Bass-Erkennung. Die Kapitelverweise sind korrigiert.
+- **Bildschirmfotos neu** (`make bildschirmfotos`): Das Werkzeug kennt das neue Eltern-Menü und die Canvas-Miniaturen im Fotoalbum. Spiele, die ein Mikro brauchen, lässt es aus. Neu sind Fotos vom Bass-Abenteuer (in TV-Größe 1920×1080) und vom Song-Editor.
+- Die Anleitungs-PDFs sind neu erzeugt (`make anleitung`).
+
+## 8.0.203 – Hotfix Meine Songs: hohe Bünde und Teilung (11.12.2026)
+
+- **Griffbrett zeigt alle gegriffenen Bünde:** Bisher waren es fest die Bünde 1–4, der Fingerpunkt für Bund 6 oder 7 lag deshalb neben dem Brett. Jetzt hat das Brett so viele Bünde, wie der Song braucht (bis 12).
+- **Griff je Schritt:** Kommt derselbe Ton an zwei Stellen vor (z. B. A als leere A-Saite und auf D7), zeigen Noten-Bahn und Fingerpunkt jetzt genau die Stelle aus dem Tab statt immer die erste.
+- **Teilung gröber stellen geht immer:** Statt „So grob geht nicht“ rücken Töne zwischen den Schritten auf den nächsten; eine Meldung sagt, wie viele (und ob welche wegfielen).
+- **Tabs ohne Takt-Raster:** Ein breiter Kasten mit ungleichen Abständen (mehrere Takte ohne Striche dazwischen, z. B. viele Riff-Tabs) wurde in einen Takt gequetscht und ergab „Sechzehntel“. Solche Tabs werden jetzt geschätzt: Die Töne kommen in der richtigen Reihenfolge auf den Schlag, und ein Hinweis bittet, den Rhythmus im Raster nachzubessern. Verlässlich gelesen wird der Rhythmus nur aus Takten mit 8, 16 oder 32 Zeichen (ggf. plus Füllstrich).
+- „| x2“ und ähnlicher Text hinter dem letzten Taktstrich zählt nicht mehr als Ton.
+- Test `tests/test_80203.py` (Griffbrett bis Bund 7 im Browser, Runden beim Teilungswechsel, Tab ohne Raster).
+
+## 8.0.202 – Tab-Rhythmus trifft jetzt den Schlag (11.12.2026)
+
+- **Tab einfügen:** Tab-Seiten schreiben jeden Takt als Füllstrich + 16 Zeichen und setzen Wiederholungszeichen („*“, „|:“, „:|“) an den Rand. Beides wurde bisher als Teil des Takts gezählt, die Töne lagen deshalb leicht neben dem Schlag (off-beat). Jetzt zählen Füllstrich und Wiederholungszeichen nicht mehr mit, und die Töne liegen auf dem Schlag.
+- Test `tests/test_80202.py` mit einem eigenen Riff (Achtel, zwei Blöcke, Doppelpunkt-Wiederholung).
+- Bereits gespeicherte Songs bitte den Tab noch einmal einfügen und speichern.
+
+## 8.0.201 – Mehr Sachkunde-Aufgaben (11.12.2026)
+
+- **Sachkunde Klasse 1–4:** Alle 12 Themen haben jetzt 19–22 Fragen statt 4–6, damit sich die Runden nicht nach wenigen Minuten wiederholen. Die Themen sind Jahreszeiten, Verkehr, Mein Körper, Tiere, Pflanzen, Wasser und Wetter, Deutschland, Himmelsrichtungen, Gesunde Ernährung, Weltall, Strom und Magnete sowie Umwelt.
+- Die neuen Fragen liegen in `web/js/spiele/grundschule-mehr.js` (gleicher Themenname = wird angehängt). So lassen sich weitere Fächer einfach ergänzen.
+- Test `tests/test_80201.py`: mindestens 15 Fragen je Sachkunde-Thema, keine doppelten Fragen, genug falsche Antworten, nur bekannte Themennamen.
+- Erster Schritt von Punkt 1 der Liste (Inhalte erweitern). Als Nächstes: Deutsch-Themen, Wissens-Quiz, Lesetexte, Witze.
+
+## 8.0.200 – Rhythmus aus der Tabulatur, Bildrand-Ausgleich (11.12.2026)
+
+- **Rhythmus aus Tabs:** Der Tab-Leser rechnet jetzt mit den Taktstrichen „|“. Jeder Takt hat 4 Schläge, gleich wie breit er im Text geschrieben ist, und die Stelle eines Tons im Takt wird auf Sechzehntel gerundet.
+  - Ein Song bekommt eine **Teilung**: Viertel, Achtel oder Sechzehntel, also 1, 2 oder 4 Schritte je Schlag. Der Leser wählt die gröbste Teilung, die alle Töne trifft.
+  - Bisher war jeder Schritt ein ganzer Schlag, und lange Pausen wurden auf 3 Schritte gekürzt. Achtel- und Sechzehntel-Linien klangen dadurch wie gleichmäßige Viertel.
+- **Am Fernseher:** Beim Mitspielen und Anhören klickt das Metronom nur auf den Schlägen, die Töne kommen auf den Achteln bzw. Sechzehnteln. Noten-Bahn, Bewertung und Vorspielen richten sich nach der Teilung, und ein vorgespielter Ton klingt bis zum nächsten.
+  - Lange Songs zeigen die Muster-Leiste mit kleinen Feldern. Sie lief vorher über den Bildschirm hinaus.
+- **Editor:** neue Auswahl „Teilung“. Das Raster zeigt Takte (T1, T2 …) und Schläge. „＋/− 1 Takt“ ersetzt „4 Schritte“. Ein Song kann jetzt bis zu 128 Schritte haben (8 Takte in Sechzehnteln), und das Tempo gilt in Schlägen pro Minute.
+  - Bereits gespeicherte Songs bleiben bei einem Schritt je Schlag. Für den richtigen Rhythmus den Tab einfach noch einmal einfügen.
+- **Bildrand-Ausgleich (Overscan):** Viele Fernseher vergrößern das Bild leicht und schneiden die Ränder ab, dann wirkt alles hineingezoomt.
+  - Neu unter Gerät → Bildschirm: „Bildrand-Ausgleich“ von 0 bis 8 % je Rand und ein Prüfbild mit Rahmen und gelben Ecken.
+  - Der Kiosk verkleinert damit **jede** Seite mittig, die eigenen und auch Plex und Internetseiten. Das wirkt sofort und ohne Neustart.
+  - Besser ist, wenn der Fernseher es kann: im TV-Menü „Bildgröße → An Bildschirm anpassen“ wählen.
+- **Prüfung aller Seiten:** Ein Rundgang durch alle 36 Fernseher-Apps, jeweils drei Bildschirme tief bei 1920×1080, fand keinen Überlauf. Am Pi rechnet Chromium seit 8.0.91 mit dieser Größe.
+
+## 8.0.199 – „Meine Songs“ zum Anhören, Lernzeit für jede App, kein „null“ mehr (11.12.2026)
+
+- **Meine Songs:** „Eigene Linien“ heißen jetzt „🎼 Meine Songs“, am Fernseher und im Elternbereich. Nach der Wahl eines Songs gibt es drei Möglichkeiten:
+  - **🎧 Anhören:** Franzi spielt den Song vor, mit Klick, Noten-Bahn und Fingerpunkt. Das geht ohne Mikro und lässt sich damit auch am PC ausprobieren.
+  - **🎸 Mitspielen:** wie bisher. Ohne Mikro spielt Franzi den Song mit einem Hinweis vor, statt nur eine Fehlerseite zu zeigen.
+  - **🐢 Langsam anhören:** mit 70 % des Tempos.
+  - STOP lässt auch schon geplante Töne sofort verstummen.
+- **Lernzeit für jede App:** In der App-Liste hat jede App den Schalter „🎓 Lernzeit“, auch die eingebauten Apps. In der Detailansicht steht dazu die Zeile „Zählt als Lernzeit“. Bisher ging das nur bei selbst hinzugefügten Internet-Apps.
+  - Lernzeit zählt wie bisher nur, solange Franzi bedient (ein paar Tasten pro Minute).
+  - Lern-Apps sind nie durch Erst-dann gesperrt.
+- **Kein „null“ mehr:** In mehreren Karten des Elternbereichs stand „null“, zum Beispiel bei Updates, Eigene Hintergründe und Bass-Fortschritt. Ursache: `append`/`replaceChildren` schreibt ein leeres Kind sichtbar als „null“. Behoben an 8 Stellen. Ein neuer Test findet solche Stellen künftig von selbst.
+
+## 8.0.198 – Bass-Spiel „🐣 Hühner-Hof“ (11.12.2026)
+
+- **Hühner-Hof:** Vier Nester, eins für jede Saite (E A D G).
+  - Guckt ein hungriges Küken heraus, wirft die Saite unter dem Nest Körner. Das Küken ist satt und gibt einen Punkt.
+  - Manchmal schläft Mama-Huhn in einem Nest. Diese Saite darf Franzi dann nicht spielen: Wer Mama weckt, verliert ein Herz. Das übt Abwarten.
+  - Ein Küken, das zu lange wartet, piepst weg. Das kostet kein Herz. Ein leeres Nest füttern kostet auch nichts.
+  - Es gibt drei Herzen, eine Runde dauert 90 Sekunden. Ohne Mikro geht es mit ← → und OK.
+- **Grafiken:** Bauernhof, Nest, Küken, Mama-Huhn und Körner sind selbst gezeichnet. Ersetzen geht unter Bass-Abenteuer → Grafiken → „Bass: Hühner-Hof“.
+
+## 8.0.197 – Bass-Spiel „🐸 Hüpf-Frosch“ (11.12.2026)
+
+- **Hüpf-Frosch:** Ein Endlos-Läufer auf der Teichwiese.
+  - Jeder Anschlag lässt den Frosch springen, egal welche Saite, schon beim Anschlag und ohne auf die Tonerkennung zu warten. Ein zweiter Anschlag in der Luft gibt einen Doppelsprung mit Salto.
+  - Baumstämme überspringen. Ab 25 Sekunden kommen hohe Büsche, die nur mit Doppelsprung gehen. Fliegen in der Luft fangen.
+  - Alle 30 Sekunden kommt ein „🌙 Mond-Hüpfer“: 6 Sekunden lang weniger Schwerkraft.
+  - Es gibt drei Herzen, eine Runde dauert 90 Sekunden. Ohne Mikro geht es mit OK oder ↑.
+- Die Bass-Spiele bekommen jetzt auch die Anschlag-Ereignisse, nicht nur erkannte Töne.
+- **Grafiken:** Teichwiese (läuft nahtlos endlos), Frosch, Baumstamm, Busch und Fliege sind selbst gezeichnet. Ersetzen geht unter Bass-Abenteuer → Grafiken → „Bass: Hüpf-Frosch“.
+
+## 8.0.196 – Bass-Spiel „🧙 Bass-Zauberin“ (11.12.2026)
+
+- **Bass-Zauberin:** Schleimis kriechen von rechts auf die Zauberin zu. Jeder hat die Farbe einer Saite und mag nur deren Zauber: E Feuer, A Stern, D Blatt, G Eis.
+  - Die Saite schickt den Zauber zum vordersten Schleimi. Bei passender Farbe macht es „puff“, bei falscher wackelt er, und Franzi bekommt einen Hinweis („Der Schleimi mag nur Feuer (E)!“).
+  - Ab 30 Sekunden tragen manche Schleimis zwei Farben hintereinander. So entstehen kleine Tonfolgen.
+  - Es gibt drei Herzen, eine Runde dauert 90 Sekunden, und es geht langsam los (gut 20 Sekunden bis zur Zauberin). Ohne Mikro geht es mit ← → und OK.
+- **Grafiken:** Zauberwald, Zauberin, vier Schleimis und vier Zauber sind selbst gezeichnet. Ersetzen geht unter Bass-Abenteuer → Grafiken → „Bass: Zauberin“.
+
+## 8.0.195 – Bass-Spiel „🦆 Enten-Ampel“ (11.12.2026)
+
+- **Enten-Ampel:** Vier Zebrastreifen mit Ampeln, eine je Saite (E A D G).
+  - Enten watscheln heran und warten am Streifen. Die Saite schaltet dessen Ampel 3,5 Sekunden grün, dann gehen die Enten nacheinander rüber.
+  - Autos halten an grünen Ampeln und solange eine Ente auf dem Streifen ist. Sie bleiben nie auf einem Streifen stehen, es passiert also nie ein Unfall.
+  - Wer zu lange wartet, wird erst ungeduldig (wackelt) und fliegt nach 14 Sekunden beleidigt weg.
+  - Eine Runde dauert 90 Sekunden. Ohne Mikro geht es mit ← → und OK.
+- **Grafiken:** Straße mit Zebrastreifen, Ente, Auto und Ampel rot/grün sind selbst gezeichnet. Ersetzen geht unter Bass-Abenteuer → Grafiken → „Bass: Enten-Ampel“, mit ZIP-Vorlagen und Hinweis, wo Straße und Streifen liegen müssen.
+
+## 8.0.194 – Elternbereich: eigener Menüeintrag „🎸 Bass-Abenteuer“ (11.12.2026)
+
+- **Bass-Abenteuer hat im Elternbereich einen eigenen Menüeintrag** wie „Franzi hüpft“, mit 📈 Fortschritt, 🎼 Eigene Linien und 🎨 Grafiken der Bass-Spiele (alle Bilder je Spiel, ZIP-Vorlagen).
+- Unter Apps → Bass-Abenteuer steht nur noch ein Knopf zum neuen Menüeintrag. Die Bass-Bilder stehen nicht mehr zusätzlich unter Bild-Plätze.
+
+## 8.0.193 – Bass-Spiele: Echo, Ballons, Bass-Steine und eigene Grafiken (11.12.2026)
+
+- **Drei neue Bass-Spiele** im Bass-Abenteuer unter „🎮 Bass-Spiele“, alle mit den vier leeren Saiten:
+  - **🎧 Saiten-Echo:** Der Fernseher spielt eine Folge von Saiten vor (Feld leuchtet, Ton klingt), Franzi spielt sie nach. Jede Runde kommt eine Saite dazu, es gibt zwei Leben. Was der Fernseher selbst spielt, wird überhört.
+  - **🎈 Ballon-Platzer:** In vier Spalten (E A D G) steigen Ballons auf. Die richtige Saite lässt den obersten platzen. Eine Runde dauert 60 Sekunden, anfangs langsam.
+  - **🧱 Bass-Steine:** Fallende Steine stapeln: E schiebt nach links, A nach rechts, D dreht, G lässt fallen. Ein Schatten zeigt, wo der Stein landet. Volle Reihen verschwinden. Es geht bewusst langsam los.
+  - Ohne Mikro geht alles auch mit den Pfeilen. Bestwerte gibt es je Spiel.
+- **Neue Grafik:** Bühne mit Vorhang und Lichtkegeln als Hintergrund, Stern und Stein mit Gesicht, Ballons und Bausteine in den Saitenfarben (E rot, A gelb, D grün, G blau). Der Saiten-Flitzer nutzt sie auch.
+- **Grafiken ersetzbar:** Neue Bild-Plätze „Bass-Spiele“ (11 Bilder) unter Aussehen → Bild-Plätze, mit „⬇ Alle Vorlagen (ZIP)“. Sie lassen sich auch am Fernseher nachmalen. Die Vorgaben sind selbst gezeichnet (`werkzeuge/bass_spiele_bilder.py`).
+
+## 8.0.192 – Bass-Abenteuer: Eigene Linien und Editor im Elternbereich (11.12.2026)
+
+- **Eltern-Editor:** Unter Apps → Bass-Abenteuer → „🎼 Eigene Linien für Franzi“ stellt ihr Bass-Linien aus Lieblingsliedern ein.
+  - Raster mit vier Saiten × Schritten: Bund-Zahl eintragen, leer = Pause.
+  - Name und Tempo frei wählbar.
+  - Bis zu 64 Schritte je Linie, bis zu 40 Linien.
+  - Gedacht für PC oder Tablet quer.
+- **Tabulatur einfügen:** Bass-Tab als Text einfügen (Zeilen G| D| A| E|).
+  - Der Text wird gelesen und ins Raster übernommen: Takt-Striche und mehrere Blöcke sind erlaubt. Bei Akkorden zählt der tiefste Ton, Bünde über 12 fallen weg.
+  - Den Text kopiert ihr selbst (z. B. von einer Tab-Seite). FernsehFranzi ruft keine fremden Seiten ab.
+- **Am Fernseher:** Die neue Karte „🎼 Eigene Linien“ ersetzt „Songs lernen 🔒“.
+  - Franzi übt jede Linie wie eine Basslinien-Mission: Klick vorweg, Noten-Bahn, Auswertung, „Langsamer“.
+  - Der Bestwert bleibt auf dem Fernseher gespeichert. Eigene Linien zählen nicht als Missionen.
+- **Privat:** Die Linien liegen nur im Datenordner des Fernsehers (`bass_linien.json`), nie im Repository.
+
+## 8.0.191 – Bass-Abenteuer: Noten-Bahn (11.12.2026)
+
+- **Kommende Saiten früh sehen:** Rhythmus-Übungen und Basslinien zeigen beim Spielen eine Noten-Bahn mit vier Saiten-Bahnen (G oben, E unten, wie man auf den Bass schaut).
+  - Die Töne laufen von rechts ruhig auf eine gelbe Trefferlinie zu, 6 Schläge im Voraus. Schon beim Vorzählen sind die ersten Töne zu sehen, so bleibt Zeit zum Greifen.
+  - Gegriffene Töne zeigen den Bund (z. B. „F#·2“).
+  - Bei „egal welche Saite“ steht ein Balken über alle Saiten.
+- **Bewusst ruhig:** keine Funken und kein Leuchten, nur eine gleichmäßige Bewegung (eine Verschiebung je Bild, sparsam für den Pi 3).
+- Der Baustein (`noten-bahn.js`) ist auch für die spätere Bass-Bühne gedacht.
+
+## 8.0.190 – Deploy mit Neustart, PIN-Abfrage einstellbar (11.12.2026)
+
+- **`make v3-deploy` startet das Gerät am Ende selbst sauber neu.** Das geschieht nur, wenn alles grün ist, und erst nach den beiden „ja“. Das Skript wartet, bis der Pi wieder erreichbar ist. Am Ende steht nur noch `make v3-pruefen`. Mit Admin-Konto fragt sudo für den Neustart noch einmal nach dem Passwort.
+- **Elternbereich: Die PIN wird seltener abgefragt.** Ab Werk bleibt man 1 Stunde ohne Tippen angemeldet (vorher 15 Minuten). Einstellbar unter Gerät → „PIN wieder abfragen nach“: 15 Minuten bis 4 Stunden.
+
+## 8.0.189 – Bass-Abenteuer: Bass-Spiele (11.12.2026)
+
+- **Neu im Hauptmenü: „🎮 Bass-Spiele“.** Hier steuert Franzi mit dem echten Bass:
+  - **🏃 Saiten-Flitzer:** vier Bahnen wie die Saiten (E unten, G oben). Zupft sie eine Saite, springt die Figur in deren Bahn. ⭐ einsammeln, 🪨 ausweichen, 60 Sekunden, drei Herzen, langsam schneller.
+  - **🎯 Ton-Flitzer:** Die Bahnen sind Töne auf der E-Saite (leer, 1., 2., 3. Bund = E F F# G). Er ist frei nach „Der F-Ton“ im Griffbrett.
+- Den Bestwert merkt sich der Fernseher. Ohne Mikro geht es mit ↑ ↓.
+- Ist Franzi ausgeschaltet, flitzt eine 🎸.
+
+## 8.0.188 – Bass-Abenteuer: freihändig, genaueres Stimmen (11.12.2026)
+
+- **Bass bleibt in der Hand:**
+  - Auf den Startseiten der Missionen und Rhythmus-Übungen genügt ein Zupfen, dann geht es los (OK geht weiterhin).
+  - Nach dem Ergebnis wählt ein Zupfen den markierten Knopf.
+  - Nach einer geschafften Mission läuft „▶️ Weiter“ nach 8 Sekunden von selbst; jede Pfeiltaste hält die Uhr an.
+  - Der Nachklang der letzten Übung zählt nicht (1,5 Sekunden Pause).
+- **Stimmen genauer:**
+  - Eine Saite gilt erst als gestimmt, wenn sie gut 2 Sekunden lang auf ±4 Cent genau ist (vorher 0,8 Sekunden und ±6 Cent). Fünf Punkte ●●●○○ zeigen, wie lange es noch dauert.
+  - Kurze Aussetzer beim Ausklingen fangen nicht mehr von vorn an.
+
+## 8.0.187 – Bass-Abenteuer: Bass stimmen (11.12.2026)
+
+- **Neu im Hauptmenü: „🎚️ Bass stimmen“.** Franzi stimmt Saite für Saite (E → A → D → G). Ein großer Zeiger zeigt „zu tief“ oder „zu hoch“, dazu kommt ein klarer Rat: „Saite etwas spannen ⤴“, „Etwa einen Halbton zu hoch – Saite lockern ⤵“, „Fast!“. Ist die Saite knapp eine Sekunde lang genau (±6 Cent), wird sie abgehakt, und es geht zur nächsten. Mit OK spielt Franzi den Ton der Saite vor. Mit ← → wählt man eine Saite selbst.
+- **Warum neu:** Das Stimmgerät im „Freien Spielen“ zeigt den nächstliegenden Ton. Eine Saite, die einen ganzen Halbton daneben liegt (wie beim Test am 11.12.), erschien dort als „D#, stimmt genau“. Das neue Stimmen misst immer den Abstand zur Zielsaite, die Oktave zählt dabei nicht.
+- Der Hinweis „deine Saite ist verstimmt“ in den Missionen verweist jetzt auf „Bass stimmen“.
+
+## 8.0.186 – Gerät: Hardware-Infos (11.12.2026)
+
+- **Elternbereich → Gerät → „📊 Hardware-Infos“** zeigt:
+  - Modell und CPU-Auslastung mit Kernen und Takt,
+  - Last über 1, 5 und 15 Minuten,
+  - Temperatur,
+  - freien Arbeitsspeicher und Auslagerung,
+  - freien Speicherplatz für System und Daten,
+  - Laufzeit seit dem Start,
+  - Strom (am Pi: Unterspannung oder Drosselung) und die fünf größten Programme.
+- **Systemschonend:** Es gibt nur eine kurze Abfrage auf Knopfdruck. Sie liest wenige Dateien aus /proc und /sys und misst die CPU über eine halbe Sekunde. Es läuft nichts im Hintergrund. „Neu abfragen“ fragt erneut ab.
+
+## 8.0.185 – Tonstudio: Samples nach Ordnern (11.12.2026)
+
+- **Samples wie auf dem Server:** Die Auswahl zeigt den Samples-Ordner der Eltern Ordner für Ordner (📁 Tiere → 📁 Bauernhof → 🥁 Kuh). Das gilt im Takt-Editor und beim Belegen des Soundboards. Unterordner sind die Kategorien, auch mehrere Ebenen tief. „↩ Zurück“ geht einen Ordner hoch.
+- **Klang-Auswahl nach Art:** Erst kommt die Wahl zwischen Eingebaute Klänge, Meine Aufnahmen, Klänge von Mama & Papa und Samples. Die Klänge von Mama & Papa sind nach ihrer Kategorie sortiert. Beim Durchblättern klingt jeder Klang kurz an.
+- **Sparsamer:** Bisher wurden beim Öffnen bis zu 200 Samples vorab abgefragt. Jetzt wird jeder Ordner erst beim Öffnen geladen.
+
+## 8.0.184 – Bereich „Internet“, jede App verschiebbar (11.12.2026)
+
+- **Neuer Bereich „🌐 Internet“ auf der Startseite.** Darin liegen der Browser und alle gespeicherten Internetseiten, zum Beispiel Klassenkiste, Kinderwelten und eigene Seiten. Plex, Familie und Bücher bleiben an ihrem Platz.
+- **Jede App lässt sich verschieben:** „Bereich auf der Startseite“ gibt es jetzt auch bei den eingebauten Apps (Elternbereich → Apps → App → Allgemein). Die Auswahl enthält alle Bereiche, auch „Internet“. „automatisch“ stellt den Bereich ab Werk wieder her.
+
+## 8.0.183 – Bass-Abenteuer: Die Basslinien-Arena (11.12.2026)
+
+- **Neuer Bereich „🏟️ Die Basslinien-Arena“** (bisher mit Schloss). Er ist frei, sobald die Ton-Treppe und „Viertel auf der E-Saite“ geschafft sind. Jede Linie wird erst langsam Ton für Ton gelernt und dann zum Metronom gespielt:
+  - Die Hüpf-Linie (E E A A), danach im Takt (60/min),
+  - Die Treppen-Linie (A H C H), danach im Takt,
+  - Die Band-Linie (E F# – A · E F# – H, 66/min) mit dem neuen Sticker 🎼 „Basslinien-Star“.
+- Alles sind eigene kurze Muster, keine fremden Lieder.
+- **Spielen im Takt:** In den Feldern stehen die Töne statt der Zählzeiten. Beim Spielen zeigt Franzi groß den Ton des Schlags, und der Fingerpunkt auf dem Griffbrett wandert mit. In Pausen zeigt er schon den nächsten Griff. Die Auswertung prüft je Schlag Takt und Ton: 🔵 heißt „anderer Ton“. Dann kommt der Tipp, die Linie erst langsam zu üben.
+- **Neue Fähigkeiten:** Basslinien lernen, Basslinien im Takt. Sie erscheinen in „Meine Erfolge“ und im Elternbereich.
+
+## 8.0.182 – Bonuszeit bleibt bis Sonntagabend (11.12.2026)
+
+- **Verdiente Bonuszeit verfällt nicht mehr um Mitternacht.** Gemeint ist Bonuszeit aus Lernbonus, Gutscheinen, Sterne-Tausch, Shop und von Mama und Papa. Was an einem Tag übrig bleibt, geht in den nächsten Tag derselben Woche mit. Erst in der Nacht von Sonntag auf Montag verfällt der Rest.
+- **Was als verbraucht zählt:** Bonus wird erst gebraucht, wenn die normale Tageszeit aufgebraucht ist. Maßgeblich ist der Topf, der am weitesten über seiner Grenze liegt (Bildschirmzeit, Gaming-, Internet- oder Multimedia-Zeit). Ein Gutschein „nur Bildschirmzeit“ wird dabei zuerst aufgebraucht. An einem Tag „ohne Limit“ geht nichts vom Bonus weg.
+- **Mein Konto:**
+  - Die Karte heißt jetzt „🎁 Bonus“.
+  - Der Übertrag steht als eigene Zeile da: „↪️ Übrig aus dieser Woche“.
+  - Darunter steht „Davon noch übrig“ und der Satz „Bonuszeit verfällt nicht – sie bleibt bis Sonntagabend“ (sonntags: „bis heute Abend“).
+- **Beim Deploy:** Der Bonus von heute geht schon heute Nacht in den neuen Tag mit.
+
+## 8.0.181 – Bass-Abenteuer: schöner und übersichtlicher (11.12.2026)
+
+- **Hauptmenü als Karten:** Oben steht groß „Weiterlernen“ mit der nächsten Mission („Als Nächstes: Jeder zweite Schlag“) und einem Fortschrittsbalken über alle Missionen. Darunter Karten mit Symbol und kurzer Zeile:
+  - Meine Missionen: 6 von 13 geschafft,
+  - Meine Erfolge: Punkte,
+  - Mikro einstellen: eingestellt am …,
+  - Songs und Band: „Kommt bald“, gedimmt und ans Ende gerückt.
+- **Missionskarte:** Jeder Bereich ist eine Karte mit Balken („1 von 4 geschafft“, fertige Bereiche grün). Gesperrte Bereiche sagen, was man erst schaffen muss. Die Auswahl steht gleich auf dem Bereich, in dem es weitergeht.
+- **Missionen:** Jede Karte sagt kurz, worum es geht, zum Beispiel „🥁 60 Schläge pro Minute · ●○●○●○●○“ oder „☝️ F: E-Saite, 1. Bund“, und wie oft sie schon geschafft ist.
+- **Meine Erfolge:**
+  - Oben vier Werte-Kacheln: Punkte, Missionen, Tage am Stück, Minuten Bass.
+  - Darunter die Fähigkeiten nach Bereichen, jede mit einem Balken, wie weit sie ist. Die Regel ist: 5 Treffer aus 2 Runden, meistens richtig.
+  - Unten nur die Sticker aus dem Abenteuer.
+
+## 8.0.180 – Schule: Kachel lädt nach einem Cookie-Fehler wieder (11.12.2026)
+
+- **Fehler am Fernseher:** Die Schul-Kachel zeigte „Anmeldung nicht lesbar (Storage.getCookies)“.
+  - Ursache: Kurz nach dem Hochfahren hat der Fernseher-Browser nicht innerhalb von 5 Sekunden die Anmeldung herausgegeben.
+  - Der Kiosk meldete das als Anmelde-Fehler. Der Server fasste deshalb nicht nach und zeigte den Fehler bis zu 5 Minuten lang.
+- **Jetzt:**
+  - Antwortet der Browser nicht rechtzeitig, meldet der Kiosk „Der Fernseher antwortet gerade nicht“. Der Server fragt dann sofort ein zweites Mal und versucht es sonst nach einer Minute wieder.
+  - Gibt es noch gar keinen Stand, nur einen Fehler, holt der Server beim Öffnen der Kachel neu (höchstens alle 30 Sekunden). Die Kachel zeigt solange „wird gerade gefragt ⏳“ und schaut nach 8 Sekunden wieder nach.
+
+## 8.0.179 – Bass-Abenteuer: still beim Zuhören, Hinweis auf verstimmte Saiten, Neustart des Lernstands (11.12.2026)
+
+- **Systemgeräusche still:** Solange das Bass-Abenteuer zuhört, bleiben die Systemgeräusche (Tasten, OK, Fehler, Jubel) aus, damit das Mikro nur den Bass hört. In den Menüs und auf der Jubel-Seite danach sind sie wieder da.
+- **Franzis Vorspielen zählt nicht:** Spielt Franzi eine Saite vor, hört das Mikro so lange weg. Ihr eigener Ton zählt weder als Treffer noch als Fehler.
+- **Verstimmte Saite:** Kommt zweimal hintereinander ein Ton genau einen Halbton neben der gesuchten leeren Saite, sagt Franzi, dass die Saite wohl verstimmt ist (zu tief oder zu hoch), und schlägt Nachstimmen im „Freien Spielen“ vor. Beim Test am Fernseher war die E-Saite verstimmt: 12 Versuche für 3 Treffer.
+- **Lernstand einmal zurückgesetzt:** Der erste Stand stammt vom Test am Fernseher. Beim ersten Start nach diesem Deploy werden Missionen, Fähigkeiten und Punkte geleert, ebenso die Sticker aus den Missionen (zum Beispiel „Erste Saite“).
+  - Die Mikro-Einstellung bleibt.
+  - Das Bass-Übungs-Tagebuch (Minuten, Serie) und die Sticker der Bass-Ecke bleiben ebenfalls.
+  - Das passiert genau einmal (Lernstand-Version 2).
+
+## 8.0.178 – Bass-Abenteuer: Der Griffbrett-Dschungel (11.12.2026)
+
+- **Neuer Bereich „🌴 Der Griffbrett-Dschungel“** (bisher mit Schloss). Er ist frei nach dem Saiten-Mix und hat vier Missionen:
+  - Der erste Bund (F auf der E-Saite),
+  - Zwei Bünde auf der A-Saite (H),
+  - Der dritte Bund (C),
+  - Die Ton-Treppe: A – H – C – H – A, mit dem neuen Sticker 🌴 „Griffbrett-Entdeckerin“.
+- **Griffbrett auf dem Bildschirm:** vier Saiten, Sattel und vier Bünde. Ein Punkt ☝️ zeigt, wo der Finger hin soll, darunter steht „E-Saite, 1. Bund“. Franzi spielt jeden Ton vor.
+- **Freundliche Hinweise:**
+  - Wer die Saite leer zupft statt zu greifen, hört: „Drück mit einem Finger den 1. Bund und zupf nochmal.“
+  - Bei einem anderen Ton sagt Franzi, welcher es war und wo der gesuchte liegt.
+- **Neue Fähigkeiten:** Greifen auf der E-Saite, Greifen auf der A-Saite, Erste Ton-Treppe. Sie erscheinen in „Meine Erfolge“ und im Elternbereich.
+- **Warum genau diese Töne:** Die Erkennung vergleicht nur den Tonnamen, die Oktave ist über das Raum-Mikro unsicher. Ein gegriffener Ton darf deshalb nie so heißen wie eine leere Saite. Sonst würde die leere G-Saite als „G gegriffen“ zählen.
+
+## 8.0.177 – Bass-Abenteuer: Mikro und Ergebnisse sicherer (11.12.2026)
+
+- **Mikro bleibt nicht mehr offen:** Wurde das Bass-Abenteuer geschlossen, während das Mikro noch startete, blieb es danach an. Jetzt merkt jede wartende Seite, dass die Kachel zu ist, und gibt das Mikro frei.
+- **Keine Ergebnisseite nach STOP:** Kam die Antwort vom Server erst nach STOP an, sprang trotzdem noch die Ergebnis- oder Erfolge-Seite auf. Sie bleibt jetzt weg.
+
+## 8.0.176 – Bass-Abenteuer: Fortschritt im Elternbereich (11.12.2026)
+
+- **Eltern → Apps → Bass-Abenteuer** zeigt jetzt, wie weit euer Kind ist:
+  - letzte Übung, Übungsserie und Bass-Minuten (aus dem Bass-Übungs-Tagebuch),
+  - geschaffte Missionen und Punkte, die nächste vorgeschlagene Mission,
+  - ob das Mikro schon eingestellt ist,
+  - jede geübte Fähigkeit mit „gelernt“ oder „übt noch“ sowie Treffern und Runden.
+- Nur zum Ansehen: Die Missionen stellt das Spiel selbst. Die Karte lädt erst nach der Eltern-Anmeldung (`/api/eltern/bass-abenteuer`).
+- Am Handy brechen die Zeilen um, nichts wird abgeschnitten.
+
+## 8.0.175 – Bass-Abenteuer: Rhythmus mit dem echten Bass (11.12.2026)
+
+- **Bass-Abenteuer – Das Rhythmus-Studio:** vier Missionen, gespielt auf dem echten Bass statt mit der Fernbedienung:
+  - Im Takt (8 Viertel, 60/min),
+  - Jeder zweite Schlag (Pausen),
+  - Viertel auf der E-Saite (70/min, die Saite zählt mit),
+  - Kleine Rhythmus-Folge (zupf, zupf, Pause, zupf).
+- **Ablauf:**
+  - Erst klickt das Metronom 4-mal vorweg (4 – 3 – 2 – 1). Dann leuchtet im Muster das Feld, auf dem gerade gezupft wird.
+  - Am Ende zeigt jedes Feld, wie es war: 🟢 Sehr gut (bis 80 ms daneben) · 🟡 Gut (bis 150 ms) · 🟠 Fast geschafft (bis 250 ms) · ⚪ Noch einmal probieren · ✋ in der Pause gezupft · 🔵 andere Saite.
+  - Geschafft ist eine Mission mit drei Vierteln der Schläge. Wer es noch nicht schafft, bekommt einen Tipp und kann es mit „🐢 Langsamer“ (10 Schläge weniger) noch einmal versuchen.
+- **Gerecht trotz Technik:**
+  - Die Anschläge kommen auf die Probe genau aus dem Audio-Faden (AudioWorklet) und nur aus dem Bass-Bereich (30–400 Hz). Der hohe Metronom-Klick zählt so nicht als Anschlag.
+  - Lautsprecher, Mikro und Reaktion verzögern immer etwa gleich viel. Diese Verzögerung wird herausgerechnet (bis 150 ms): Bewertet wird, wie gleichmäßig im Takt gespielt wird.
+  - Eine noch klingende Saite darf neu angeschlagen werden.
+- **Pausen zählen:** Wer bei „Jeder zweite Schlag“ einfach durchzupft, besteht nicht. Jeder Ton in einer Pause hebt einen Treffer auf.
+- **Für die anderen Mikro-Spiele bleibt alles gleich:** Die Einsatz-Erkennung (Klatschen, Stimm-Spiele) hat nur neue, wählbare Filter bekommen.
+- **Noch offen, am Fernseher zu prüfen:** Ob die Toleranzen mit dem echten Raum-Mikro passen und ob der Fernseher-Ton das Mikro stört (Konzept 7.3).
+
+## 8.0.174 – Bass-Abenteuer: die ersten fünf Missionen (11.12.2026)
+
+- **Bass-Abenteuer – Missionen zum Spielen:** Willkommen am Bass · Die E-Saite · Die A-Saite · Die D- und G-Saite · Saiten-Mix. Jede Mission läuft gleich ab:
+  1. Franzi begrüßt und erklärt.
+  2. Der Fernseher spielt die Saite einmal vor.
+  3. Das Kind übt, das Mikro hört zu.
+  4. Rückmeldung, dann Abschluss mit Konfetti, Punkten und Sticker.
+  5. Franzi schlägt die nächste Mission vor.
+- **Freundliche Rückmeldungen:** „Super! Du hast die A-Saite gefunden!“ – bei einer falschen Saite: „Das war die D-Saite. Gesucht ist die E-Saite – die dickste Saite. Versuch es noch einmal ganz in Ruhe.“ Es gibt keine Minuspunkte. Unklare Töne werden nicht gewertet.
+- **▶️ Weiterlernen** startet sofort die passende nächste Mission. Ist alles geschafft, kommt eine Wiederholung für eine Fähigkeit, die noch nicht sicher sitzt („Lass uns … noch einmal gemeinsam üben“). Vor der ersten Mission mit Mikro wird das Mikro einmal eingestellt.
+- **🗺️ Meine Missionen:** die Lernbereiche mit Fortschritt (z. B. „Die Saiten-Werkstatt · 2/4“). Gesperrte Missionen tragen ein Schloss und sagen, was vorher dran ist. Griffbrett, Basslinien und Bühne stehen mit Schloss da (kommt bald). Geschaffte Missionen lassen sich jederzeit wiederholen.
+- **🏅 Meine Erfolge:** Punkte, Übungsserie und Minuten aus dem Bass-Tagebuch, alle Fähigkeiten (✅ gelernt · 🔸 übst du noch · ⚪ kommt noch) und die Bass-Sticker.
+- **Abbrechen:** Wer mitten in einer Mission STOP drückt, dessen Übung zählt trotzdem für die Fähigkeiten, die Mission gilt dann nur nicht als geschafft. Das Mikro geht beim Verlassen immer aus.
+- Die Rhythmus-Missionen sind schon eingetragen, spielbar werden sie mit der nächsten Version.
+
+## 8.0.173 – Bass-Abenteuer: Lernstand und Mikro einstellen (11.12.2026)
+
+- **Bass-Abenteuer – 🎤 Mikro einstellen:**
+  - **Ablauf:** zwei Sekunden still sein, dann die E-Saite zupfen.
+  - **Rückmeldung:** „Ich höre dich! Das war ein E.“ Kommt ein anderer Ton an, weist Franzi aufs Nachstimmen hin. Ist der Bass zu leise, kommt der Tipp, das Mikro näher an den Bass zu stellen.
+  - Die Messung wird gespeichert und gilt danach für alle Missionen. Nötig ist das nur einmal oder wenn das Mikro an einen anderen Platz kommt.
+- **Eigener Lernstand** (`bass_lernen.json` im Datenordner, eigene Datei neben dem Übungs-Tagebuch). Gespeichert wird:
+  - welche Missionen geschafft sind,
+  - welche Fähigkeiten gelernt sind (jede Saite, Rhythmus …) und welche noch geübt werden,
+  - die Punkte.
+- **Wann eine Fähigkeit als gelernt gilt:** mindestens 5 Treffer aus mindestens zwei Runden, und meistens richtig.
+- **Missionen stehen auf dem Server, jede mit Voraussetzungen.** Er prüft jedes Ergebnis selbst: unbekannte oder noch gesperrte Missionen und unmögliche Zahlen werden abgelehnt.
+- **Punkte:** volle Punkte beim ersten Schaffen, beim Wiederholen höchstens 2 Punkte am Tag. Durchklicken lohnt sich nicht.
+- **Neue Sticker:** Erste Saite, Saiten-Kennerin, Im Takt mit dem Bass, Rhythmus-Profi.
+- **Im Probelauf** (Elternbereich → Ausprobieren) wird kein Lernstand gespeichert.
+- **Kaputte Datei:** Sie wird beiseitegelegt und protokolliert. Ältere oder fremde Felder werden beim Laden bereinigt.
+
+## 8.0.172 – Bass-Abenteuer: Freies Spielen, Bass-Tonerkennung (11.12.2026)
+
+- **Bass-Abenteuer – 🎸 Freies Spielen:** Ohne Bewertung einfach losspielen. Ein großes Stimmgerät zeigt den Ton, die passende leere Saite (E, A, D, G) leuchtet grün, ein Balken zeigt, wie laut das Mikro den Bass hört. Mit ← → spielt der Fernseher die leeren Saiten vor. Ohne Mikro gehen die Vorspiel-Töne trotzdem.
+- **Neue Tonerkennung für den Bass** (`bass-erkennung.js`): erkennt Töne von 30 bis 420 Hz, auch wenn das Raum-Mikro den tiefen Grundton kaum hört. Neu dabei:
+  - **Anschlag:** Zweimal dieselbe Saite zählt zweimal.
+  - **Unsicher:** Ist es laut, aber ohne klaren Ton (Musik, Klopfen), sagt das Spiel das, statt falsch zu bewerten.
+  - **Pi 3:** Gerechnet wird auf einer verkleinerten Abtastrate, etwa ein Viertel der Arbeit der Stimm-Erkennung.
+- **Eigene Audio-Schicht** (`bass-audio.js`): Es ist immer nur ein Mikro offen. Beim Verlassen werden Mikro und Audio ganz freigegeben. Später kann hier ein Audio-Interface statt des Mikros angeschlossen werden, ohne die Missionen zu ändern.
+- Die Musik-Akademie benutzt jetzt dieselbe Tonnamen-Rechnung.
+
+## 8.0.171 – Neue Kachel: Bass-Abenteuer (11.12.2026)
+
+- **Neu: 🎸 Bass-Abenteuer** – eine eigene Kachel im Bereich Musik. Hier lernt euer Kind mit Franzi Schritt für Schritt Bass spielen: Saiten kennenlernen, Rhythmus, später Griffbrett, Basslinien und Songs. Diese Version bringt das Grundgerüst:
+  - **Hauptmenü:** Weiterlernen · Meine Missionen · Songs lernen 🔒 · Mit der Band spielen 🔒 · Freies Spielen · Meine Erfolge · Mikro einstellen. Was noch nicht fertig ist, sagt freundlich „kommt bald“.
+  - **Franzi spricht oben in einer Sprechblase.** Ist Franzi ausgeschaltet, bleibt der Satz stehen, nur die Figur fehlt.
+  - **Zeit:** Bass-Abenteuer ist eine Lern-App wie die Musik-Akademie. Es zählt nicht zur Spielzeit, aber zur Lernzeit und ins Bass-Übungs-Tagebuch (Serie, Bass-Sticker).
+  - Ab Werk an. Unter Apps lässt es sich ausschalten wie jede Kachel, unter „Ausprobieren“ steht es auch.
+- Die Musik-Akademie bleibt unverändert.
+
+## 8.0.170 – Franzi: Spiele zählen zur Zeit (10.12.2026)
+
+- **Franzi – Spiele zählen jetzt zur Zeit:** Seit Franzi eingeschaltet ist, stehen Memory, Drei gewinnt, Farben-Echo, Snake, die Stimm-Spiele und Franzi hüpft in Franzis Reiter „Spielen“. Dort starteten sie, ohne es dem Server zu melden. Er sah nur „Franzi“, und Franzi ist ab Werk frei. So zählte keines dieser Spiele zu einem Limit (im Protokoll vom 10.12. zu sehen: nur „Start: spiel-franzi“, obwohl Franzi hüpft lief).
+  - Jetzt meldet Franzi jedes dieser Spiele wie seine Kachel. Gaming-Zeit, Sperrzeiten, „erst lernen“ und ausgeschaltete Spiele gelten. Ist die Zeit um, sagt Franzi das, statt das Spiel zu öffnen.
+  - Nach dem Spiel läuft wieder „Franzi“.
+  - Franzi selbst (füttern, Zimmer, Shop, Sterne fangen) bleibt, wie bei der App „Franzi“ eingestellt (ab Werk frei). Wer auch das anrechnen will: Apps → Franzi → Zeit.
+
+## 8.0.169 – Franzi hüpft stabil: Grafikspeicher, Schlieren, Portale; Ausprobieren lesbar (10.12.2026)
+
+- **Fernseher sekundenlang schwarz:** Laut Kernel-Protokoll des Pi lief der Grafikspeicher voll („Failed to allocate from GEM DMA helper“). Danach setzte sich der Grafikchip mehrmals zurück („Resetting GPU“, je etwa 12 Sekunden schwarz). Zwei Gegenmittel:
+  - Chromium bekommt eine feste Grenze für den Grafikspeicher (96 MB von 256 MB).
+  - Franzi hüpft legt seine vorbereiteten Bilder (Bildstreifen, Hintergründe, Kacheln) im normalen Arbeitsspeicher ab statt im knappen Grafikspeicher.
+- **Franzi hüpft – Schlieren über das ganze Level:** Brach ein Bild beim Zeichnen mittendrin ab, blieb die Kamera-Verschiebung stehen. Das nächste Bild saß versetzt, der Hintergrund deckte nicht mehr alles ab, und alle Bilder zogen Schlieren. Auslöser:
+  - eine Boden-Kachel, deren „Erde“-Bild noch nicht geladen war (bei jedem Levelstart einige Bilder lang),
+  - leere vorbereitete Bilder nach einem Neustart des Grafikchips.
+
+  Jetzt beginnt jedes Bild sauber, eine fehlende Erde nimmt das Gras, und durchsichtige eigene Hintergründe bekommen den Himmel darunter.
+- **Franzi hüpft – Portale über Ebenen hinweg:** Ein festes blaues Portal (o) findet sein oranges Gegenstück (O) auch im Himmel oder in der Erde. Zuerst zählt dieselbe Ebene, sonst die erste andere (Hauptebene, Himmel, Erde). Aus dem Portal kommt man heraus, ohne gleich wieder zurückzufallen. Im Level „Speed Run 2“ geprüft: unten o → Himmel O → zurück, Erde O → unten o.
+- **Ausprobieren und Level-Test im Elternbereich lesbar:** Die Apps übernahmen die hellen Farben der Eltern-Seite, mit weißer Schrift auf hellen Knöpfen. Jetzt gelten darin die dunklen Farben des Fernsehers.
+- Geprüft: alle 7 Level (Wiese, Wald, Höhle, Wolken, Himmel & Erde, Speed Run 1 und 2 vom Fernseher) automatisch gespielt, ohne Fehler.
+
+## 8.0.168 – Ausprobieren im Elternbereich, Menü neu, Aufnahme-Grenze (09.12.2026)
+
+- **Neu: 🎮 Ausprobieren** – jede App vom Fernseher läuft jetzt auch im Elternbereich, als genau dieselbe App mit euren Inhalten. Dazu gehören Tonstudio, Malen, Franzi hüpft, Labyrinth, Franzi, Mein Tag, Lernen, Wecker und noch rund 20 weitere.
+  - **Bedienung:** Tastatur wie die Fernbedienung (Pfeile, Enter = OK, Esc = STOP) oder die Knöpfe unten.
+  - **Was nicht zählt:** Spielzeit, Sterne, Highscores, Franzi, Mein Tag und Wecker merken sich nichts, und der Hilfe-Knopf schickt keine Nachricht.
+  - **Was gespeichert wird:** Werke wie Takte, Lieder, Aufnahmen, Bilder und Level. Sie erscheinen danach auch am Fernseher.
+  - **Auf der Apps-Seite:** Jede App hat zusätzlich „▶ Hier ausprobieren“.
+  - Unter „Ausprobieren“ stehen jetzt auch „Am Fernseher auslösen“ und „Franzi ansehen und testen“, ohne dass man „Erweiterte Einstellungen“ einschalten muss.
+  - **Technik:** Beim Öffnen setzt der Server ein kurzlebiges Cookie mit der Eltern-Anmeldung. Ohne Anmeldung bleibt die Fernseher-Schnittstelle im Heimnetz gesperrt.
+- **Menü neu sortiert:** Heute · Zeit & Regeln · Mein Tag · Franzi · Apps · Franzi hüpft · Ausprobieren · Familie & Fotos · Aussehen & Klang · Statistik · Gerät & Hilfe.
+  - „Klänge & Lautstärke“ ist zu „Aussehen & Klang“ umgezogen.
+  - Alte Lesezeichen führen weiter.
+  - Alle Menüpunkte sind durchgeklickt: keine Skriptfehler, nichts ragt heraus.
+- **Tonstudio – Grenze für Aufnahmen:** Die Höchstzahl der Mikro-Aufnahmen ist einstellbar (5 bis 100, Vorgabe 60), daneben steht der belegte Platz. Ist die Grenze erreicht, ersetzt eine neue Aufnahme die älteste ohne ⭐. Nach dem Verkleinern werden beim nächsten Aufnehmen so viele gelöscht, bis die Grenze stimmt (mit Rückfrage beim Einstellen).
+
+## 8.0.167 – Test-Schoner nachts, keine mitgelieferten Ausmalbilder (09.12.2026)
+
+- **Am Fernseher testen – Bildschirmschoner auch nachts:** Während der Nachtruhe hat die Startseite den Test-Bildschirmschoner gleich wieder ausgeschaltet. Nachts ist der Schoner sonst aus, und der Test war davon nicht ausgenommen. Jetzt bleibt er stehen, bis eine Taste gedrückt wird. Die anderen Test-Knöpfe kamen am Gerät an, „TV aus“ hat den CEC-Befehl gesendet (Log geprüft). Bewegungspause und Sonnenaufgang gehen auch nachts.
+- **Ausmalbilder: keine mitgelieferten mehr.** Am Fernseher unter „Malen“ erscheinen nur noch Bilder, die ihr selbst hochladet. Die mitgelieferten ließen sich nicht löschen und sind aus dem Projekt entfernt. Auf der Eltern-Seite hat jetzt jedes Ausmalbild „Löschen“.
+
+## 8.0.166 – Eltern-Seite: eine Spalte am PC (09.12.2026)
+
+- **Eltern-Seite am PC: keine zwei Kartenspalten mehr.** Alle Karten stehen untereinander in voller Breite, auch auf „Heute“. Im Kachel-Set-Editor waren die Bildnamen in der schmalen Spalte zerquetscht („B o (Gras)“), und die Knöpfe ragten aus der Karte. Jetzt steht jede Zeile lesbar in einer Reihe und bricht bei wenig Platz um.
+- Geprüft bei 1600 und 1100 Pixel Breite in allen Bereichen: nichts ragt aus Karte oder Seite.
+
+## 8.0.165 – Eltern-Seite: Spalten bleiben im Bild (09.12.2026)
+
+- **Eltern-Seite:** Bei zwei Karten nebeneinander drückt eine breite Karte die rechte Spalte nicht mehr über den Rand. Bei schmalerem Fenster oder Seitenleiste musste man dann seitlich scrollen. Die Gegner-Regler passen sich der Breite an.
+- **Durchgesehen:** alle Fernseher-Seiten in TV-Skalierung (kein Überstand, keine Fehler) und alle Bereiche der Eltern-Seite (keine Skriptfehler).
+
+## 8.0.164 – Franzi hüpft: Größen-Regler für Gegner (09.12.2026)
+
+- **Franzi hüpft – Größe der Gegner:** Neue Karte „🐌 Franzi hüpft – Größe der Gegner“ unter *Figuren & Kachel-Sets*. Je Gegner (Schnecke, Biene, Frosch, Igel, Spuckblume, Samen) gibt es einen Regler von 50 bis 200 %, mit Vorschau im Feld-Rahmen. Das gilt in allen Leveln, egal ob das Bild aus einem Set, einer eigenen Textur oder den Vorgaben kommt. Nur das Bild ändert seine Größe, die Stelle, an der man den Gegner trifft, bleibt gleich.
+- Tests an das gruppierte Menü angepasst: Dort springt ↓ jetzt in die nächste Gruppe.
+
+## 8.0.163 – Franzi hüpft: Level in Gruppen, Aussehen direkt im Level-Editor (09.12.2026)
+
+- **Franzi hüpft – Level besser sortiert:**
+  - **Am Fernseher:** Das Menü steht in Gruppen: 🌍 Welten, 🎨 Extra-Level (von den Eltern), 🧒 Meine Level (selbst gebaut) und ⚙️ Mehr (Level bauen, Nachmalen, Figur). ← → wählt, ↑ ↓ springt in die Gruppe darüber oder darunter.
+  - **Auf der Eltern-Seite:** Die Liste ist getrennt in „Eure Level“ und „Vom Kind gebaut“, jeweils mit Anzahl. ▲ ▼ verschiebt innerhalb der Gruppe. Am Eintrag stehen jetzt auch die Ebenen (Himmel, Erde) und das Aussehen.
+- **Aussehen (Kachel-Set) direkt am Level:** Im Level-Editor gibt es oben „🎨 Aussehen“. Das Set wird mit dem Level gespeichert, die Bausteine und die Karte zeigen gleich dessen Bilder, und „▶ Testen“ spielt mit dem Set. In der Level-Liste lässt es sich auch ohne Editor umstellen.
+- **Kinder-Level:** Das Kind ändert und löscht am Fernseher weiterhin nur seine eigenen Level. Der Server lehnt alles andere ab, ein Test prüft das jetzt.
+
+## 8.0.162 – Franzi hüpft: Set-Bilder in voller Größe, Bröckelblock zerfällt erst beim Betreten (09.12.2026)
+
+- **Franzi hüpft – Kachel-Sets: Gegenstände und Gegner in voller Größe:** Bilder aus Grafik-Paketen haben oft viel leeren Rand, etwa ein kleiner Frosch in einem 48×48-Feld. Bisher passte das Spiel das ganze Feld in eine Kachel ein, deshalb erschienen Frosch, Schnecke oder Schlüssel winzig. Jetzt schneidet es Set-Bilder mit sehr viel leerem Rand (sichtbar höchstens 40 % des Felds) auf den sichtbaren Teil zu, über alle Bilder einer Animation gleich, damit nichts wackelt. Vereinzelte Glitzer-Punkte am Rand zählen nicht. Felder wie Boden, Blöcke, Stege, Hänge und Wasser werden nie zugeschnitten, die mitgelieferten Bilder bleiben unverändert.
+- **Bröckelblock als Animation:** Ein Bildstreifen für den Bröckelblock läuft nicht mehr ständig im Kreis. Der Block zeigt das erste Bild und spielt die Animation ab, während er unter Franzi zerfällt.
+
+## 8.0.161 – Franzi hüpft: Schalter und Schlüssel über alle Ebenen (09.12.2026)
+
+- **Franzi hüpft – Schalter, Tore, Türen und Schlüssel über alle Ebenen:** Lag der Schalter im Himmel und das Tor in der Hauptkarte, meldete die Level-Prüfung fälschlich einen fehlenden Schlüssel. Sie zählte nur die Hauptkarte, und ein Schalter öffnete im Spiel nur die Tore seiner eigenen Ebene.
+  - Die Prüfung zählt jetzt Schlüssel, Türen, Schalter und Tore in Hauptkarte, Himmel und Erde zusammen.
+  - Ein Schalter öffnet alle Tore des Levels, auch in den anderen Ebenen.
+  - Steht eine Tür im Level, aber nur ein Schalter und kein Schlüssel, erklärt der Hinweis, dass der Schalter Tore öffnet und eine Tür nur ein Schlüssel. Neu ist auch der Hinweis „Tore, aber kein Schalter“.
+
+## 8.0.160 – Franzi hüpft: immer nur ein Werkzeug (09.12.2026)
+
+- **Franzi hüpft – immer nur ein Werkzeug:** Portalkanone, Batterie, Flügel und Magnet schließen sich jetzt aus. Franzi trägt nur das zuletzt aufgesammelte. Sammelt sie mit der Portalkanone eine Batterie ein, ist die Kanone weg und ↓ schießt nur noch Blitze. Vorher galten beide gleichzeitig und ↓ war doppelt belegt. Pilz, Herz, Skateboard, Schlüssel und Seifenblase gelten weiter zusätzlich. Die Level-Anleitung erklärt die Regel.
+
+## 8.0.159 – Kein gemerkter Zoom am Fernseher, Emojis ⏪ ⏩ ⏰, Stimm-Spiele-Menü passt (09.12.2026)
+
+- **Kein gemerkter Zoom mehr am Fernseher:** Chromium hatte sich für die FernsehFranzi-Seiten 150 % gemerkt (Strg+Plus oder Strg+Mausrad an einer Tastatur), für Seiten vom Server 125 %. Damit war der Faktor für 720p aufgehoben: Die Seiten hatten nur 1280×720 Platz, wirkten hineingezoomt, und Teile von Menüs fielen aus dem Bild. Der Kiosk löscht jetzt vor jedem Chromium-Start alle gemerkten Zoom-Stufen. Die Fernbedienungs-Erweiterung stellt einen neuen Zoom sofort wieder auf 100 %.
+- **Emojis ⏪ ⏩ ⏰ ⏳ ⏸ ⏹ am Fernseher:** Sie standen als leere Kästchen da, etwa in der Hinweiszeile von Gute Nacht. Die mitgelieferte Emoji-Schrift gilt jetzt auch für diese Zeichen.
+- **Stimm-Spiele:** Das Menü hat 5 statt 4 Spalten, die letzte Reihe ragt nicht mehr unten aus dem Bild.
+
+## 8.0.158 – Franzi hüpft: Kachel-Sets ordnen nach Dateinamen zu, animierte Teile, Level-Editor leichter (09.12.2026)
+
+- **Franzi hüpft – Kachel-Set wurde nicht angezeigt (z. B. „Papas Welt“):** Ein als ZIP hochgeladenes Set hatte noch keinem Bild eine Rolle zugeordnet. Deshalb zeigte das Spiel trotz gewähltem Set überall die Standardbilder.
+  - Die Bilder werden jetzt **nach dem Dateinamen zugeordnet**: Gras.png → Gras, Block_in_der_Luft.png → Block, Tanne.png → Tanne, Stacheln.png → Stacheln. Englische Namen aus Grafik-Paketen gehen auch (spikes, key, coin …).
+  - **Schon vorhandene Sets ohne Zuordnung** bekommen sie automatisch, ohne neues Hochladen.
+  - In der Set-Liste steht ein Hinweis, wenn einem Set noch nichts zugeordnet ist.
+- **Kachel-Sets haben jetzt alle Teile:** neben Boden, Deko und Hintergrund auch Gegenstände, Gegner, Ziel, Türen, Schalter und Portale. Ein Bild im Set geht im Spiel vor dem eigenen Texturen-Bild.
+- **Animierte Teile (Bildstreifen) werden erkannt:** Stacheln, Münzen, Schlüssel und Ähnliches aus Grafik-Paketen liegen oft als Streifen vor, alle Bilder der Animation nebeneinander.
+  - **Erkennung:** Beim Hochladen wird die Zahl der Bilder am Inhalt erkannt. Ein breites Einzelbild, etwa ein liegender Schlüssel, bleibt ein Bild. Die Zahl lässt sich danach in einer Auswahl ändern.
+  - **Mehrere Einzelbilder** (z. B. Münze 1 bis 6) zusammen auswählen: Sie werden zu einer Animation zusammengesetzt.
+  - **Wo das geht:** bei den Texturen, in den Kachel-Sets und bei den eigenen Kacheln. Die Vorschau läuft dort als Animation.
+  - **Im Spiel:** Die Streifen laufen mit 8 Bildern je Sekunde. Nicht quadratische Bilder werden ins Feld eingepasst (unten bündig) statt verzerrt.
+  - **Im Kinder-Archiv** „Bilder zum Nachmalen“ erscheint ein Streifen als ein Bild, in der Großansicht läuft die Animation.
+- **Level-Editor der Eltern leichter zu bedienen:**
+  - Die Palette zeigt beide Spalten ganz. Vorher waren u. a. Münze und Schlüssel abgeschnitten.
+  - Neu sind ein Suchfeld, „Zuletzt benutzt“ und eine Zeile mit dem gewählten Baustein und was er im Spiel tut.
+  - Mit „🖼 Bilder“ zeigt der Editor die echten Bilder (eigene Texturen, sonst die Beispiele) statt nur Farbe und Zeichen.
+  - Das Mausrad scrollt das Level seitwärts. Lange Namen stehen zweizeilig.
+- **Mehr Arten für eigene Kacheln:** Kiste, Wunderblöcke, leerer Block, Leiter, Schwimmwasser, Wind, Erdloch, Skateboard, Batterie, Magnet, Riesenpilz, Seifenblase, Portalkanone.
+- **Neuer Bild-Platz „Blitz“** für die Batterie-Blitze. Das Skateboard unter Franzi nimmt jetzt auch das eigene Skateboard-Bild.
+
+## 8.0.157 – Eigene Spielfigur: Pakete mit mehreren Figuren, sauberes Zuschneiden (09.12.2026)
+
+- **Franzi hüpft – eigene Spielfigur aus fertigen Paketen repariert:**
+  - **Mehrere Figuren in einem ZIP** (je Figur ein Ordner mit gleichen Dateinamen, z. B. Blue_Slime/, Green_Slime/, Red_Slime/) werden jetzt zu einzelnen Figuren mit dem Ordnernamen. Vorher landeten alle in einer Figur, und im Spiel tauchten viele Figuren gleichzeitig durcheinander auf.
+  - **Je Pose die passendste Datei:**
+    - Run.png gewinnt vor Run+Attack.png, und ein Bildstreifen vor einem Einzelbild.
+    - Angriff, Treffer und Tod werden nicht als Laufen oder Springen genommen.
+    - Eine Folge aus Einzelbildern entsteht nur aus nummerierten Dateien (run1, run2 …).
+  - **Im Spiel:**
+    - Nur der sichtbare Teil der Bilder wird gezeichnet; leerer Rand fällt weg. Die Größe kommt aus der Steh-Pose (höchstens 52 Pixel hoch, 60 breit), damit die Figur in jeder Pose gleich groß bleibt.
+    - Ohne eigene Fall-Pose wird der Sprung nach Flughöhe abgespielt (Absprung, oben, Landung), statt im Kreis zu laufen.
+  - **Bitte schon hochgeladene Pakete löschen und neu hochladen** – die alte Zuordnung bleibt sonst falsch.
+
+## 8.0.156 – Tonstudio: großes Lied, Aufnahmen-Regal, Soundboard, Sound-Archiv (09.12.2026)
+
+- **🎹 Tonstudio** (vorher Lied-Bastler). Oben gibt es jetzt vier Reiter (↑ in die Reiter-Leiste, ← → wechselt):
+  - **🥁 Takte:** das bekannte Raster. „Meine Takte“ kann jetzt öffnen, aufs Soundboard legen und löschen. Ein Takt, der in einem großen Lied steckt, lässt sich nicht löschen.
+  - **🎼 Großes Lied:**
+    - Takte hintereinanderlegen (＋ Takt). Jeden Takt kann man verdoppeln, verschieben, austauschen oder herausnehmen.
+    - Abspielen ist lückenlos, jeder Takt in seinem Tempo. Der laufende Takt hüpft mit.
+    - Speichern mit eigenem Namen über die Fernbedienungs-Tastatur. Öffnen und löschen unter „Meine großen Lieder“.
+  - **🎙 Aufnahmen:**
+    - Alle Aufnahmen als Regal. Jede kann man anhören, umbenennen, mit einem Bild versehen, mit ⭐ schützen, verschieben, aufs Soundboard legen oder löschen (mit Nachfrage).
+    - Sortieren nach neueste, älteste, A–Z, Bild oder geschützte zuerst.
+    - „Alle anhören“ spielt alle nacheinander.
+    - Neue Aufnahmen dauern 2, 5 oder 10 Sekunden; danach gleich Name und Bild aussuchen.
+    - Platz für 60 Aufnahmen. Ist er voll, wird die älteste nicht geschützte ersetzt.
+  - **🔊 Soundboard:**
+    - 12 große Felder. OK spielt, noch mal OK stoppt; „Alles still“ stoppt alles. Auf der Tastatur spielen 1 … 0 die Felder.
+    - Belegen mit Aufnahmen, eingebauten Klängen, Klängen von Mama & Papa, Takten oder großen Liedern. In der Auswahl hört man jeden Klang vorab.
+- **Eltern: 🎧 Sound-Archiv** in der Tonstudio-Karte:
+  - mp3, ogg, wav oder m4a hochladen (je bis 4 MB, mehrere auf einmal), mit Kategorie.
+  - Umbenennen, Kategorie ändern, am Fernseher ein- oder ausblenden, anhören, löschen.
+  - Die Klänge stehen am Fernseher in den Takten und auf dem Soundboard.
+  - Die Eltern-Karte zeigt außerdem die großen Lieder sowie Bild und Schutz der Aufnahmen.
+- Emoji-Schrift ergänzt (🧡 💔 😂 aus 8.0.155/156).
+
+## 8.0.155 – Franzi hüpft: Leben, Blöcke, Skateboard, Blitze, Himmel & Erde (09.12.2026)
+
+- **Franzi hüpft – großes Update** (Joypad zuerst; Fernbedienung und Tastatur gehen auch):
+  - **🧡 Leben:** Franzi startet mit 3 Leben. Jedes Zurück zum Fähnchen kostet eins, je 100 Sterne gibt es eins dazu. Sind alle weg, beginnt das Level ganz von vorn. Bei einem Ausgang in ein anderes Level gehen die Leben mit.
+  - **📦 Kiste und ❓ ❗ ⚡ Wunderblöcke:** Von unten anspringen. Die Kiste zerbricht. Aus den Wunderblöcken kommt eine Münze (5 Sterne), ein Riesenpilz oder eine Batterie. Pilz und Batterie springen heraus und rollen herunter. Danach bleibt ein leerer Block.
+  - **🛹 Skateboard:** Fährt von allein schnell in die Laufrichtung. Lenken geht nicht, nur springen, dafür 1 Feld höher. Ein Treffer kostet nur das Brett. An einer Wand bleibt es stehen.
+  - **🔋 Batterie:** Franzi schießt Blitze (Joypad X oder Y, Fernbedienung ↓, Tastatur M). Sie besiegen jeden Gegner, auch den Igel, und zerschlagen Kisten und Bröckelblöcke. Die Ladung hält, bis Franzi ein Leben verliert.
+  - **Im Schwimm-Wasser:** Sterne, Münzen, Ziel und Gegenstände liegen jetzt im Wasser, statt ein trockenes Loch hineinzureißen.
+  - **☁️ Himmel und 🪨 Erde (Ebenen):** Jedes Level kann eine Ebene darüber und eine darunter haben.
+    - In den Himmel: oben hinaus (Leiter, Feder, Wind). Zurück: unten herausfallen.
+    - In die Erde: durch ein Erdloch ⬇. Zurück: über eine Leiter oben hinaus.
+    - Gesammeltes und Zerschlagenes bleibt beim Wechsel erhalten.
+    - Der Himmel sieht aus wie die Wolken-Welt, die Erde wie die Höhle.
+  - Neues eingebautes Level **„🌈 Himmel & Erde“**, das alles einmal zeigt.
+  - **Editoren:**
+    - Der Eltern-Editor hat die neuen Bausteine (Gruppe „Blöcke“) und eine Auswahl „Ebene“.
+    - Im Kinder-Baukasten gibt es die neuen Bausteine und einen Knopf „🌍 Ebene“.
+    - Gespeichert wird alles in einem Level (JSON mit `ebenen`).
+  - Bild-Plätze für Kiste, Wunderblock, leeren Block, Erdloch, Skateboard und Batterie, mit selbst gezeichneten Vorgaben.
+  - Anleitung: neue Abschnitte 10 und 11.
+
+## 8.0.154 – Stimm-Spiele reifer (09.12.2026)
+
+- **„Pst – Franzi schläft“ geht nur noch durch Schleichen.** Ein Schritt gelingt erst, wenn der nächste Fuß wieder hell leuchtet (knapp 1 s Ruhe). Wer zu schnell drückt, macht keinen Schritt – der Boden knarzt laut und Franzi wird unruhig. Dauerklicken weckt sie sofort. Bevor sie sich umdreht, murmelt sie „mmh …“ (Vorwarnung), dann heißt es 2–3 s stillhalten. Mit Mikro stört schon normales Sprechen, nur Flüstern geht. 6 statt 8 Schritte je Ding.
+- **Tonhöhe genauer und ruhiger.** Die Erkennung arbeitet jetzt mit YIN, das verwechselt die Oktave viel seltener. Gemessen wird alle 70 ms, dann geglättet: Mittelwert aus den letzten drei Messungen, einzelne Oktavsprünge werden zurückgeholt, unklare Töne zählen nicht. Der eigene Tonbereich (Möwenflug, Mikro testen) richtet sich nach den letzten ~20 s und umfasst mindestens 8 Halbtöne. Ein einzelner Ausreißer macht ihn nicht mehr dauerhaft zu groß.
+- **Mehr Spanne bei der Lautstärke.** Normales Sprechen (eingemessen) füllt die Skala jetzt zu gut 60 %, erst Rufen füllt sie ganz. So unterscheiden Rakete, Lauter-Leiser und Pusteblume leise, normal und laut deutlich.
+- **🎵 Ton halten:** Ab Ballon 3 gibt es einen Zielton (C, E, G; die Oktave ist egal). Ein Pfeil zeigt „höher“ oder „tiefer“, OK spielt den Ton vor. Ein wackeliger oder falscher Ton lässt Luft aus dem Ballon.
+- **🤫 Leise-Spiel:** Stille zählt nur am Stück. Der Mond füllt sich erst nach etwa 3 s Ruhe richtig, Rascheln bremst, Sprechen wirft weit zurück. Tasten stören jetzt auch mit Mikro.
+- **📣 Lauter-Leiser:** Das Ziel wandert über fast die ganze Spanne, und das grüne Band wird mit der Zeit enger.
+
+## 8.0.153 – Mikrofon misst wieder sinnvoll (09.12.2026)
+
+- **Mikrofon misst wieder sinnvoll.** Die Ursache lag in zwei Dingen. Am Fernseher war eine Einmessung mit „Stille = 0,0“ gespeichert, weil das USB-Mikro beim Anlaufen erst Nullen liefert. Und die Skala passte sich laufend an die letzte Spitze an, sodass in der Stille schon leise Zimmergeräusche fast voll ausschlugen.
+- Neu gerechnet wird der Pegel in dB, mit Tiefen-Filter (85 Hz gegen Trittschall und Brummen) und einer ruhigen Anzeige: schnell hoch, sanft runter. Der Zimmer-Grundpegel folgt langsam und kann nicht auf null fallen. Die Skala ist fest: Erst 8 dB über dem Zimmer geht es los, voll ist sie bei der eingemessenen Sprechlautstärke.
+- Einmessen lässt das Mikro erst 0,8 s anlaufen und zählt Nullen nicht mit. Kommt kein Signal, gibt es eine klare Meldung. Der Server lehnt „Stille = 0“ ab, und eine alte solche Einmessung gilt nicht mehr (Vorgabewerte, bis neu eingemessen ist).
+- „Mikro testen“ zeigt zusätzlich Pegel und Zimmer in dB, oder „kein Signal vom Mikro“.
+
+## 8.0.152 – Franzi hüpft: Sprungmaße, Pilz, Feder, Igel, Spuckblume, Rutschen (09.12.2026)
+
+- **Feste Sprungmaße:** Franzi ist 1 Feld groß. Sie springt auf 2 Blöcke hinauf (nicht auf 3) und über eine Lücke von 3 Feldern (nicht über 4). Kurz nach der Kante zählt ein Sprung noch zwei Bilder lang, damit es auch mit der Fernbedienung klappt.
+- **Pilz neu:** Mit dem 🍄 wird Franzi 2 Felder groß und springt doppelt so hoch und doppelt so weit. Durch Gänge, die nur 1 Feld hoch sind, passt sie dann nicht mehr. Sie bleibt groß bis zum nächsten Treffer und wird dann wieder klein, statt zurück zum Fähnchen zu müssen. Fällt sie in ein Loch oder ins Wasser, ist der Pilz weg.
+- **Flügel:** Der Doppelsprung bleibt, bis Franzi zurück zum Fähnchen muss. Vorher blieb er auch danach.
+- **Sprungfeder schiebbar:** Läuft Franzi seitlich gegen die Feder, schiebt sie sie mit (etwas langsamer). An einer Wand oder einer anderen Feder bleibt alles stehen. Über eine Kante fällt die Feder hinunter, und landet sie in einem Loch, steht sie wieder an ihrem Anfang. Von oben federt sie Franzi etwa 5 Felder hoch.
+- **Zwei neue Gegner:** Der 🦔 **Igel** läuft langsam hin und her. Er hat Stacheln, draufspringen tut weh. Die 🌻 **Spuckblume** steht still, bläht sich auf und spuckt Samen in Franzis Richtung, wenn sie in der Nähe ist. Von oben ist sie zu besiegen. Beide gibt es im Kinder-Baukasten und im Level-Editor der Eltern, dazu als Bild-Plätze (Igel, Spuckblume, Samen), als Art für eigene Kacheln und bei den Bildern zum Nachmalen.
+- **Rutschen am Hang:** Auf einer Schräge ↓ drücken: Franzi rutscht den Hang hinunter und rollt unten noch ein Stück aus. Dabei ist sie unverwundbar und räumt jeden Gegner ab, auch den Igel. Springen beendet das Rutschen.
+- **Eigene Level des Kindes:** Den Namen tippt das Kind selbst ein (Buchstaben-Feld wie beim Highscore, oben ein paar Vorschläge). Ein geladenes Level lässt sich unter gleichem Namen, mit neuem Namen oder als Kopie speichern. Gleiche Namen bekommen eine Nummer.
+- Level-Anleitung und Eltern-Hinweise sind auf dem neuen Stand. Die Emoji-Schrift ist um 🦔 🌻 ergänzt.
+
+## 8.0.151 – Joypad wie bei Mario, Highscore je Level (09.12.2026)
+
+- **Joypad wie bei Mario:** In „Franzi hüpft“ läuft Franzi am Controller nur noch, solange ← oder → gedrückt ist. Sie läuft kurz an und bremst kurz ab, und A kurz antippen gibt einen kleinen Sprung, A länger halten einen großen. Dafür meldet `eingabe.py` im Jump'n'Run Halten und Loslassen (F16/F15, A los = F17). Wird das Loslassen verpasst, bleibt Franzi nach 0,65 s von selbst stehen. Fernbedienung und Tastatur bleiben bei „antippen = laufen/anhalten“.
+- **Highscore je Level:** Oben läuft die Zeit mit. Am Ziel gibt es Punkte: Sterne × 10 (Münze = 5 Sterne), Extras × 25 (Herz, Schlüssel, Flügel, Pilz, Blase, Magnet, Kanone) und einen Zeitbonus von 10 Punkten je Sekunde unter der Richtzeit (20 s + 0,4 s je Spalte). Wer in die Top 10 kommt, tippt seinen Namen mit der Fernbedienung ein (Buchstaben-Feld, zuletzt benutzte Namen mit einem OK). Danach zeigt das Spiel die Bestenliste. Die beste Punktzahl steht im Menü neben dem Level. Auf der Eltern-Seite löscht „🏆 Alle Highscores löschen“ alles. Bei verknüpften Leveln zählt nur das letzte.
+- **Kinder-Baukasten:** Die Bausteine stehen in einer Reihe, die mit dem gewählten Baustein mitrollt. Die Hintergrund-Deko (Baum, Tanne, Stein, Busch, Zaun, Schild) gibt es dort nicht mehr.
+
+## 8.0.150 – Kinder-Baukasten komplett, Bilder zum Nachmalen (09.12.2026)
+
+- **Kinder-Baukasten mit allen Bausteinen:** Beim „Level bauen“ am Fernseher gibt es jetzt 41 statt 20 Bausteine – neu sind Eis, Bröckelblock, Fahrbrett, Schrägen, Wind, Riesenpilz, Seifenblase, Magnet, Portal-Kanone, Gift-Wasser, Schalter und Tor, beide Portale sowie die Deko (Baum, Tanne, Stein, Busch, Zaun, Schild). Nur der Ausgang in ein anderes Level bleibt der Eltern-Seite vorbehalten. Die Bausteine stehen in mehreren Reihen; ↑/↓ springt zwischen den Reihen.
+- **Bilder zum Nachmalen:** Im Menü von „Franzi hüpft“ steht „🖍️ Bilder zum Nachmalen“. Dort sieht das Kind alle 64 Spielbilder (Franzi hüpft, Murmel-Labyrinth, RC-Wettrennen). OK zeigt ein Bild groß (kleine Pixelbilder scharf vergrößert), das Kind malt es auf Papier nach und setzt mit OK den Haken „fertig gemalt“. ← → blättert, ganz oben schaltet ↑ auf „nur noch offene“. Auf der Eltern-Seite steht bei den Bild-Plätzen „✏️ gemalt – bitte einfügen“, bis ein eigenes Bild hochgeladen ist.
+- **Kurzanleitung HTTPS auf dem Handy:** Gerät → „Verschlüsselt im Heimnetz (HTTPS)“ → „📱 So geht’s auf dem Handy“ erklärt die Zertifikats-Warnung für iPhone (Safari) und Android (Chrome) und das Einschalten der Neige-Steuerung.
+
+## 8.0.149 – RC-Wettrennen (09.12.2026)
+
+- **Neues Handyspiel „RC-Wettrennen“:** Jeder fährt sein Auto (in seiner Farbe) drei Runden um die Strecke. Drei Rennen auf drei Strecken (Bohne, Schlange, Haken), jede mit Bäumen und Reifenstapeln, die man umfahren muss. Auf der Wiese geht es nur halb so schnell, und Abkürzen bringt nichts, weil vier Kontrollpunkte der Reihe nach zählen. „Einfach“: das Auto fährt dahin, wohin man das Handy neigt (oder den Finger hält). „Profi“: links/rechts lenkt wie ein echtes RC-Auto, Gas gibt es selbst, nach hinten kippen bremst. Punkte: Platz 1 bekommt 3, Platz 2 bekommt 2, alle anderen im Ziel 1. Ist der Erste im Ziel, haben die anderen noch 25 s. Grafik „hoch“ mit rot-weißen Randsteinen, Schatten, Bremsspuren und Staub auf der Wiese. Bilder für Gras, Straße, Auto, Ziellinie, Reifen und Baum ersetzen die Eltern unter Aussehen → Bild-Plätze → „RC-Wettrennen“.
+- Bilder des Murmel-Labyrinths, die erst nach dem ersten Zeichnen fertig geladen sind, erscheinen jetzt sofort (vorher erst nach einer Größenänderung).
+
+## 8.0.148 – Neige-Steuerung und Murmel-Labyrinth (09.12.2026)
+
+- **Neige-Steuerung für Handyspiele:** Spiele können jetzt „lenken“ statt Knöpfe drücken. Am Handy erscheint ein rundes Lenkfeld. Über HTTPS lenkt man durch Neigen des Handys (iPhones fragen einmal nach Erlaubnis, „Mitte setzen“ merkt sich die Ruhelage), sonst oder ohne Sensor mit dem Finger auf dem Feld. Das Handy schickt nur x/y, höchstens etwa 12-mal je Sekunde und nur bei Änderung (in Ruhe einmal je Sekunde). Der Fernseher bekommt alle Lenkwerte als Ereignis-Strom (`/api/raum/neigung/strom`, höchstens 30-mal je Sekunde). Das Kind am Fernseher lenkt mit den Pfeilen.
+- **Neues Handyspiel „Murmel-Labyrinth“:** Jeder rollt seine Murmel (in seiner Farbe) durch dasselbe Labyrinth ins Ziel. Drei Labyrinthe, je 90 s. Platz 1 bekommt 3 Punkte, Platz 2 bekommt 2, alle anderen im Ziel 1, und jeder Stern gibt 1 Extrapunkt. „Leicht“ ist ohne Löcher, „Schwer“ hat Löcher (hineinrollen = zurück zum Start). Löcher und Sterne liegen nie auf dem kürzesten Weg. Wände und Murmeln stoßen sich ab. Grafik „sparsam“ ist flach, „hoch“ zeigt Schatten, wippende Sterne und Rollspuren. Das Kind am Fernseher spielt mit, sobald es einen Pfeil drückt, und hält sonst niemanden auf.
+- **Eigene Bilder für Murmel-Labyrinth und RC-Wettrennen:** Unter Aussehen → Bild-Plätze gibt es zwei neue Gruppen mit je 6 Plätzen (Brett, Wand, Loch, Ziel, Stern, Murmel bzw. Gras, Straße, Auto, Ziellinie, Reifen, Baum), dazu „Alle Vorlagen (ZIP)“ zum Übermalen. Die Vorgaben sind selbst gezeichnet (`werkzeuge/lenkspiele_bilder.py`). Murmel und Auto bleiben hell, das Spiel färbt sie je Spieler ein.
+
+## 8.0.147 – Server-Push (09.12.2026)
+
+- **Server-Push statt Abfrage alle 2 s:** Der Fernseher öffnet einen Ereignis-Strom (`/api/status/strom`). Der Server rechnet den Status nach jeder Änderung (Eltern-Seite, Handy, Telegram-Befehl, Takt) sofort neu und schickt ihn nur, wenn sich wirklich etwas geändert hat. Wecker, Nachrichten, Sperren und Einstellungen erscheinen damit sofort statt nach bis zu 2–6 s; die HTTP-Anfrage alle 2 s (am Pi je ein neuer Faden plus Auswerten) entfällt. Ruhepausen bekommen alle 15 s ein Lebenszeichen, nach 10 min verbindet sich der Strom neu. Bricht er ab, fragt der Fernseher wie früher.
+
+## 8.0.146 – Eltern-Seite weiter geteilt (09.12.2026)
+
+- **Eltern-Seite weiter geteilt (intern):** Apps (Übersicht, Bereiche, Detailseite, Ordner, Reihenfolge) in `eltern-apps.js`, Mein Tag in `eltern-meintag.js`, Statistik in `eltern-statistik.js`. Die Seite legt die Teile am Ende an und leitet mit kleinen Weiterleitungen dorthin (so dürfen sich die Teile gegenseitig aufrufen). `eltern-handy.js` schrumpft von 2.650 auf rund 1.500 Zeilen (vor Block 5: 3.706).
+
+## 8.0.145 – Spiele räumen sauber auf (09.12.2026)
+
+- **Spiele räumen sauber auf:** Franzi-Pflege (Essen fangen, Schrubben, Sterne), Franzi-Minispiele (Zähne putzen, Schlaflied, Doktor, Trick, Pst), Mikro-Spiele (Trommel, Pusteblume, Echo-Höhle, Rakete, Tier-Quiz), die Stimmspiele und Steine-Brecher nutzen `hafter()`. Behoben: Wer ein Spiel kurz nach „Geschafft!“ schloss, bekam das Ergebnis trotzdem noch nachgereicht (verzögertes `fertig()`/Menü lief weiter).
+
+## 8.0.144 – Eltern-Seite in Modulen, Vorrang-Tabelle, Fehler sichtbar (09.12.2026)
+
+- **Eltern-Seite in Module geteilt (intern):** `eltern-helfer.js` (Bausteine: Karte, Schalter, Uhrzeit, Speichern …) und `eltern-inhalte.js` (Designs, Hintergründe, Wetter, Schule, Kinderwelten, News, Franzi hüpft, Ausmalbilder, Bildplätze, Lied-Bastler, Motivation, Testen) sind eigene Dateien; `eltern-handy.js` schrumpft von 3.706 auf rund 2.650 Zeilen.
+- **Spiele räumen gesammelt auf:** `hafter()` im Spiele-Kern merkt sich Ereignisse, Zeitgeber und Takte und baut sie beim Schließen gemeinsam ab (zuerst im Level-Bau).
+- **Vorrang der Bildschirm-Ebenen als Tabelle** (`vorrang.js`): Wecker vor Sonnenaufgang vor Eltern-Bereich vor Bewegungspause vor Nacht-Frage vor Apps. Neu: die Nacht-Frage verdrängt keinen klingelnden Wecker mehr.
+- **Fehler werden sichtbar:** „Wecker aus/schlummern“ und die Nacht-Wahl werden bei Netzfehlern bis zu dreimal gesendet; klappt es nicht, sagt der Fernseher Bescheid. Hintergrund-Meldungen (Erfolge, gelesen, Lernstand) landen bei Fehlern im Protokoll statt im Nichts. Die Eltern-Seite zeigt, wenn Bilder, Wecktöne oder der Metadaten-Stand nicht laden.
+
+## 8.0.143 – kern.py zerlegt (09.12.2026)
+
+- **kern.py zerlegt (intern, keine sichtbare Änderung):** Wecker (`weckerverwaltung.py`), Hüpfen-Baukasten (`huepfen_baukasten.py`), Franzi-Welt (`franzi_welt.py`), Medien-Archiv (`medienarchiv.py`), Spielraum (`spielraum.py`) und Mein Tag (`meintag_verwaltung.py`) sind eigene Module. Muster wie bei Familie/Telegram: der Hub wird hineingereicht, die Sperre bleibt beim Hub, der Hub behält dünne Weiterleitungen – alle Tests laufen unverändert über die Hub-Schnittstelle. kern.py schrumpft von 4.578 auf rund 3.660 Zeilen.
+
+## 8.0.142 – Server entlastet (09.12.2026)
+
+- **Server entlastet (spürbar am Pi 3):** Die Eltern-Seite zählt Album und Zeichnungen, liest Dateien und fragt Adressen/Zertifikat jetzt außerhalb der zentralen Sperre ab – der Fernseher muss bei seiner Abfrage alle 2 s nicht mehr darauf warten. Die Angaben zum HTTPS-Zertifikat werden zwischengespeichert (kein openssl-Aufruf je Seitenaufruf).
+- **Routen einmal gebaut:** Die rund 250 Wege der Server-Schnittstelle werden einmal je Server angelegt statt bei jeder Anfrage. Eine doppelt vergebene Route fällt beim Start sofort auf, statt still eine andere zu überdecken.
+- **Uploads an einer Stelle:** Bilder (Hintergründe, Ausmalbilder, Bildplätze, Farbkarten, Kacheln, Set-Bilder) und rohe Dateien (Sicherung, Sprachnachricht, Lied-Aufnahme, ZIP) laufen durch zwei geprüfte Helfer mit einheitlichen Grenzen und Meldungen.
+- **Einstellungs-Prüfung als Tabelle:** Die einfachen Schalter und Auswahlen (Internet, Hilfe, Updates, Erst-dann, Chromium, Bildschirmschoner, Speicher, Fotoalbum, Handy-Spiele, Eltern-Seite …) prüft eine Tabelle; jede Gruppe lehnt unbekannte Felder ab.
+- **Statische Dateien mit ETag:** Skripte, Stile und Bilder antworten mit „304 Nicht geändert“, solange sie gleich sind – die Startseite lädt am Pi schneller, ohne dass nach einem Update alte Dateien hängen bleiben.
+
+## 8.0.141 – HTTPS im Heimnetz (09.12.2026)
+
+- **HTTPS im Heimnetz (Schalter, Standard aus):** Eltern-Seite und Mitspielen laufen auf Wunsch über https://. Einschalten am Handy unter „Gerät → 🔒 Verschlüsselt im Heimnetz“ oder am Fernseher im Elternbereich („HTTPS einschalten“). Beim ersten Einschalten stellt der Fernseher ein eigenes Zertifikat aus (EC, 825 Tage, im Datenordner nur für den Kiosk-Benutzer lesbar). Der Browser warnt beim ersten Öffnen einmal – der Fingerabdruck im Elternbereich am Fernseher zeigt, dass es wirklich dieses Gerät ist. QR-Code und Adressen beginnen dann mit https://. Klartext-Anfragen an den HTTPS-Port stören den Server nicht; der Handschlag läuft je Anfrage, ein langsames Handy hält niemanden auf.
+- **Lautstärke-Rakete mit Handy-Mikro:** Ist HTTPS an, kann jeder bei der Rakete „🎤 Handy-Mikro an“ tippen; ist man dran, misst das eigene Handy und der Fernseher hört nicht mit. Ohne HTTPS oder ohne Erlaubnis bleibt alles wie bisher (USB-Mikro am Fernseher). Das Kind an der Fernbedienung spielt weiter über den Fernseher.
+- **Pi-Check:** warnt 30 Tage vor Ablauf des HTTPS-Zertifikats (ein Neustart stellt es ab 14 Tagen vorher neu aus).
+
+## 8.0.140 – Sicherheit im Heimnetz (08.12.2026)
+
+- **Mitspielen: Raum-Code jetzt 6 Zeichen** und höchstens 10 Fehlversuche pro Gerät und Minute – Raten im Heimnetz wird damit praktisch unmöglich. Der Code wird zeitkonstant verglichen.
+- **Eltern-PIN: Sperre je Gerät.** Ein Handy, das sich verschreibt, sperrt nicht mehr alle anderen Eltern-Handys aus. Zusätzlich gibt es eine Notbremse: nach 30 Fehlversuchen aus dem ganzen Heimnetz binnen 15 Minuten pausiert die Anmeldung kurz. Neue PIN hebt alle Sperren auf.
+- **Fernbedienung (CEC) robuster:** Beim Start prüft ein Selbsttest die Erkennungsmuster. Ändert ein Systemupdate das Ausgabeformat von libcec, erkennt ein weiteres Muster die Tasten trotzdem und schreibt einmal eine Warnung ins Protokoll statt lautlos auszufallen.
+- **Kiosk wählt die richtige Seite:** Seiten von Browser-Erweiterungen und DevTools werden übergangen, die eigene Startseite wird bevorzugt.
+- **Testlauf:** Ausreißer (einzeln grün) werden am Ende gesammelt genannt; veralteter „90 Minuten“-Hinweis im Makefile korrigiert.
+
 ## 8.0.139 – Eigene Welten statt Grafik-Paketen (08.12.2026)
 
 - **Franzi hüpft: keine fremden Grafik-Pakete mehr.** Die automatische Zuordnung des craftpix-Pakets ist entfernt, ebenso alle Hinweise darauf. Texturen aus dem privaten Ordner `web/bilder/privat/huepfen/` werden nicht mehr benutzt – es zählen nur noch Bilder, die die Eltern hochladen (Texturen, Kachel-Sets, Spielfigur), sonst die selbst gezeichneten Vorgaben.

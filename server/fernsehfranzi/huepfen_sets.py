@@ -18,6 +18,8 @@ import shutil
 import struct
 import zipfile
 
+from . import bilder as bilder_mod
+
 # Rolle → (Anzeige, Gruppe). Gruppe: kachel (Spielfeld), deko (steht auf dem Boden), hinten (Hintergrund, von hinten nach vorn)
 ROLLEN = {
     "gras": ("Boden oben (Gras)", "kachel"), "erde": ("Boden innen (Erde)", "kachel"),
@@ -31,6 +33,64 @@ ROLLEN = {
     "huegel": ("Hügel hinten 1", "hinten"), "huegel2": ("Hügel hinten 2", "hinten"),
     "hinten-1": ("Hintergrund ganz hinten", "hinten"), "hinten-2": ("Hintergrund Mitte", "hinten"), "hinten-3": ("Hintergrund vorn", "hinten"),
 }
+# 8.0.158: alle übrigen Teile (Gegenstände, Gegner, Ziel, Türen …) - dieselben Namen wie die Bild-Plätze; ein Set geht im Spiel vor
+for _n, _t, _teil, _m, _a in bilder_mod.HUEPFEN_NEU:
+    if _n != "hintergrund" and _n not in ROLLEN:
+        ROLLEN[_n] = (_t, "ding")
+
+# 8.0.158: Zuordnung nach Dateinamen (deutsch wie die Rollen und Bild-Plätze, dazu gängige englische Namen aus Grafik-Paketen)
+SYNONYME = {
+    "grass": "gras", "ground": "erde", "dirt": "erde", "soil": "erde", "earth": "erde", "blockinderluft": "block", "box": "kiste", "crate": "kiste",
+    "spike": "stacheln", "spikes": "stacheln", "stachel": "stacheln", "water": "wasser", "ice": "eis", "spring": "feder", "trampoline": "feder",
+    "ladder": "leiter", "vine": "leiter", "tree": "baum", "pine": "baum2", "tanne": "baum2", "rock": "stein", "stone": "stein", "bush": "busch",
+    "fence": "zaun", "sign": "schild", "grashalm": "halm", "star": "stern", "coin": "muenze", "heart": "herz", "key": "schluessel", "goldenkey": "schluessel",
+    "silverkey": "schluessel", "wings": "fluegel", "wing": "fluegel", "magnet": "magnet", "mushroom": "pilz", "bubble": "seifenblase",
+    "snail": "schnecke", "bee": "biene", "frog": "frosch", "hedgehog": "igel", "flag": "faehnchen", "checkpoint": "faehnchen", "goal": "ziel",
+    "finish": "ziel", "door": "tuer", "switch": "schalter", "lever": "schalter", "gate": "tor", "exit": "ausgang", "chest": "kiste",
+    "skateboard": "skateboard", "battery": "batterie", "platform": "plattform", "bridge": "steg", "wind": "wind",
+}
+
+
+def _norm(text):
+    text = str(text).lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        text = text.replace(a, b)
+    text = re.sub(r"\(.*?\)", "", text)
+    return re.sub(r"[^a-z0-9]", "", text)
+
+
+def _namen_zu_rollen():
+    """normierter Name → Rolle (Rollen-Schlüssel, Rollen-Titel, Titel der Bild-Plätze, Synonyme)."""
+    aus = {}
+    for r, (titel, _) in ROLLEN.items():
+        aus.setdefault(_norm(r), r)
+        aus.setdefault(_norm(titel), r)
+        platz = bilder_mod.BILDPLAETZE.get("spiele/huepfen/%s.png" % r)
+        if platz:
+            aus.setdefault(_norm(platz[0]), r)
+    for k, r in SYNONYME.items():
+        if r in ROLLEN:
+            aus.setdefault(k, r)
+    return aus
+
+
+def rollen_raten(dateien):
+    """8.0.158: {datei: Pfad im ZIP} → {rolle: datei} nach Dateinamen (Gras.png → gras, Block_in_der_Luft.png → block,
+    „… - Golden Key.png“ → schluessel). Genaue Treffer gehen vor; je Rolle das erste Bild (sortiert)."""
+    namen = _namen_zu_rollen()
+    aus, gut = {}, {}
+    for datei, pfad in sorted(dateien.items(), key=lambda e: str(e[1]).lower()):
+        basis = os.path.splitext(os.path.basename(str(pfad)))[0]
+        if basis.startswith("eigen/"):
+            continue
+        kandidaten = [(_norm(basis), 0), (_norm(re.sub(r"[\s_-]*\d+$", "", basis)), 1), (_norm(basis.rsplit(" - ", 1)[-1]), 1),
+                      (_norm(re.sub(r"[\s_-]*\d+$", "", basis.rsplit(" - ", 1)[-1])), 2)]
+        for name, guete in kandidaten:
+            r = namen.get(name)
+            if r and (r not in aus or guete < gut[r]):
+                aus[r], gut[r] = datei, guete
+                break
+    return aus
 
 ID = re.compile(r"^s[0-9]{1,3}$")
 DATEI = re.compile(r"^[0-9]{3}\.png$")
@@ -62,7 +122,11 @@ def _lies(ordner):
             s = json.load(f)
     except (OSError, ValueError):
         return None
-    return s if isinstance(s, dict) and ID.match(str(s.get("id", ""))) else None
+    if not isinstance(s, dict) or not ID.match(str(s.get("id", ""))):
+        return None
+    if not s.get("rollen") and s.get("dateien"):                   # 8.0.158: alte ZIP-Sets ohne Zuordnung → nach Dateinamen
+        s["rollen"] = rollen_raten(s["dateien"])
+    return s
 
 
 def _schreibe(ordner, s):
@@ -127,7 +191,8 @@ def anlegen(wurzel, name, zip_pfad):
         shutil.rmtree(ordner, ignore_errors=True)
         raise
     s = {"id": sid, "name": str(name or "").strip()[:40] or "Kachel-Set %d" % nr, "vorlage": "",
-         "groesse": max(groessen, key=groessen.get) if groessen else 0, "dateien": dateien, "rollen": {}, "himmel": ["#8fd3ff", "#e6f7ff"]}
+         "groesse": max(groessen, key=groessen.get) if groessen else 0, "dateien": dateien, "rollen": rollen_raten(dateien),   # 8.0.158
+         "himmel": ["#8fd3ff", "#e6f7ff"]}
     _schreibe(ordner, s)
     return s
 
@@ -151,7 +216,7 @@ def leer_anlegen(wurzel, name):
     return s
 
 
-def rollen_bild(wurzel, sid, rolle, daten):
+def rollen_bild(wurzel, sid, rolle, daten, bilder=None):
     """8.0.139: ein einzelnes eigenes PNG für eine Rolle - wird als nächste Datei gespeichert und gleich zugeordnet."""
     s = holen(wurzel, sid)
     if not s:
@@ -172,6 +237,8 @@ def rollen_bild(wurzel, sid, rolle, daten):
     alt = s["rollen"].get(rolle)
     s["dateien"][datei] = "eigen/%s.png" % rolle
     s["rollen"][rolle] = datei
+    if bilder is not None:
+        _bilder_setzen(s, wurzel, {datei: bilder})
     if alt and alt not in s["rollen"].values() and str(s["dateien"].get(alt, "")).startswith("eigen/"):   # altes Einzelbild aufräumen
         s["dateien"].pop(alt, None)
         try:
@@ -182,10 +249,33 @@ def rollen_bild(wurzel, sid, rolle, daten):
     return s
 
 
-def aendern(wurzel, sid, rollen=None, himmel=None, name=None):
+def _bilder_setzen(s, wurzel, bilder):
+    """8.0.158: Bilder im Streifen je Datei (Animation) - 1 = Einzelbild; die Breite muss sich glatt teilen lassen.
+    Ohne Eintrag erkennt das Spiel selbst, ob ein Bild ein Streifen ist."""
+    if not isinstance(bilder, dict):
+        raise ValueError("Bilder im Streifen: ungültig.")
+    alle = dict(s.get("bilder") or {})
+    for datei, n in bilder.items():
+        if datei not in s["dateien"]:
+            raise ValueError("Unbekanntes Bild.")
+        if n in (None, "", 0):                 # wieder automatisch erkennen
+            alle.pop(datei, None)
+            continue
+        n = bilder_mod.streifen_zahl(n)
+        with open(os.path.join(wurzel, s["id"], datei), "rb") as f:
+            g = png_groesse(f.read(24))
+        if not g or g[0] % n:
+            raise ValueError("%d Bilder passen nicht in diesen Streifen (Breite %d)." % (n, g[0] if g else 0))
+        alle[datei] = n                     # auch 1: dann zählt die Wahl der Eltern, nicht die Erkennung im Spiel
+    s["bilder"] = alle
+
+
+def aendern(wurzel, sid, rollen=None, himmel=None, name=None, bilder=None):
     s = holen(wurzel, sid)
     if not s:
         raise ValueError("Dieses Kachel-Set gibt es nicht.")
+    if bilder is not None:
+        _bilder_setzen(s, wurzel, bilder)
     if rollen is not None:
         if not isinstance(rollen, dict) or any(r not in ROLLEN for r in rollen) or \
                 any(d not in s["dateien"] for d in rollen.values() if d):
@@ -218,5 +308,9 @@ def bild_pfad(wurzel, sid, datei):
 def fuer_spiel(s):
     """Für den Fernseher: Rollen als Adressen der Bilder."""
     url = lambda d: "/api/huepfen/set-bild?set=%s&datei=%s" % (s["id"], d)
+    # 8.0.158: ein Set ganz ohne Zuordnung (ZIP vor 8.0.158) bekommt sie nach Dateinamen - sonst zeigte das Spiel nur die Vorgaben
+    rollen = (s.get("rollen") or {}) or rollen_raten(s.get("dateien") or {})
+    bilder = s.get("bilder") or {}
     return {"id": s["id"], "name": s["name"], "vorlage": s.get("vorlage", ""), "himmel": s.get("himmel") or ["#8fd3ff", "#e6f7ff"],
-            "rollen": {r: url(d) for r, d in (s.get("rollen") or {}).items() if r in ROLLEN}}
+            "rollen": {r: url(d) for r, d in rollen.items() if r in ROLLEN},
+            "bilder": {r: bilder[d] for r, d in rollen.items() if r in ROLLEN and d in bilder}}

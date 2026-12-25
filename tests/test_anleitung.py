@@ -7,6 +7,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "werkzeuge"))
 
 import anleitung_pdf  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (Eltern-Seite in Modulen)
 
 
 class Anleitung(unittest.TestCase):
@@ -17,12 +19,11 @@ class Anleitung(unittest.TestCase):
             self.assertEqual(f.read().strip(), anleitung_pdf.pruefsumme(), "make anleitung ausführen")
 
     def test_verlinkt_und_im_heimnetz_erreichbar(self):
-        with open(os.path.join(REPO, "web", "js", "eltern-handy.js"), encoding="utf-8") as f:   # 3.3: neue Eltern-Seite
-            inhalt = f.read()
+        inhalt = eltern_seite()
         self.assertGreaterEqual(inhalt.count('"/anleitung.pdf"'), 2)
         self.assertIn('"/kinder-anleitung.pdf"', inhalt)
         with open(os.path.join(REPO, "server", "fernsehfranzi", "web.py"), encoding="utf-8") as f:
-            self.assertIn('("/anleitung.pdf", "/kinder-anleitung.pdf", "/handbuch.pdf", "/kurzanleitung.pdf", "/level-anleitung.html", "/datenschutz.html")', f.read())   # 8.0.58
+            self.assertIn('("/anleitung.pdf", "/kinder-anleitung.pdf", "/handbuch.pdf", "/kurzanleitung.pdf", "/level-anleitung.html", "/datenschutz.html", "/urkunde.html")', f.read())   # 8.0.58, v9: Urkunde
         self.assertIn('"/handbuch.pdf"', inhalt)
         self.assertIn('"/kurzanleitung.pdf"', inhalt)
 

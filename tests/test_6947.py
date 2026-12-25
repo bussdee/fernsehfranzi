@@ -27,7 +27,7 @@ class Standby(unittest.TestCase):
         self.hub.auftrag = lambda art, **k: (self.auftraege.append((art, k)), alt(art, **k))
 
     def test_ab_werk_aus(self):
-        self.assertEqual(self.hub.bildschirm(), {"schoner_min": 5, "standby_min": 0})
+        self.assertEqual(self.hub.bildschirm(), {"schoner_min": 5, "standby_min": 0, "rand_prozent": 0})
         self.hub._standby_takt(False, 99999)
         self.assertEqual(self.befehle, [])
 
@@ -85,7 +85,7 @@ class Schoner(unittest.TestCase):
             fehler = []
             s.on("pageerror", lambda e: fehler.append(str(e)))
             s.goto(URL + "/")
-            s.wait_for_function("window.FernsehFranzi && FernsehFranzi.zustand.bildschirm")
+            s.wait_for_function("() => window.FernsehFranzi && FernsehFranzi.zustand.bildschirm")
             s.evaluate("FernsehFranzi.zustand.letzteTaste = Date.now() - 3 * 60 * 1000")
             s.wait_for_selector("#schoner.franzi-schoner .franzi", timeout=35000)
             self.assertIn(":", s.inner_text("#schoner .fs-uhr b"))

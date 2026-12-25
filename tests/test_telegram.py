@@ -37,6 +37,8 @@ class TelegramAttrappe(BaseHTTPRequestHandler):
         daten = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if not self.path.startswith("/bot%s/" % TOKEN):
             antwort = {"ok": False, "description": "Unauthorized"}
+        elif self.path.endswith("/setMyCommands"):                   # 8.0.288: Befehlsmenü beim Start - zählt nicht
+            antwort = {"ok": True, "result": True}
         elif self.path.endswith("/getUpdates"):
             neu = [u for u in TelegramAttrappe.warteschlange if u["update_id"] >= daten.get("offset", 0)]
             if not neu:
@@ -195,28 +197,32 @@ class Telegram(unittest.TestCase):
         self.addCleanup(server.shutdown)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            seite = browser.new_page(viewport={"width": 1600, "height": 900})
+            seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
             seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
             seite.click(".kachel[data-id=spiel-nachrichten]")
-            seite.wait_for_selector(".ms-zeile.ms-neu.gewaehlt")
-            self.assertIn("0 / 60", seite.inner_text(".overlay-kopf"), "8.0.18: Zähler sichtbar")
-            seite.keyboard.press("Enter")                                   # „Neue Nachricht“ - nur Papa: gleich das Gespräch
-            seite.wait_for_selector(".ms-knoepfe")
-            seite.keyboard.press("ArrowRight")                              # ⌨️ Tippen
+            seite.wait_for_selector(".pf-neu.gewaehlt")                     # noch keine Nachrichten: „Neue Nachricht“ ist gewählt
+            self.assertIn("0 von 60", seite.inner_text(".pf-stand"), "8.0.18: Zähler sichtbar")
             seite.keyboard.press("Enter")
-            seite.wait_for_selector(".nachricht.tippen")
+            seite.wait_for_selector(".pf-fenster .pf-wahl")                  # „Wem möchtest du schreiben?“
+            seite.click(".pf-fenster .pf-wahl:has(b:text-is('Papa'))")
+            seite.wait_for_selector(".pf-feld-text.gewaehlt")
+            seite.keyboard.press("Enter")
+            seite.wait_for_selector(".pf-schreiben .pf-tasten")
             seite.keyboard.type("Hallo Papa!x")
             seite.keyboard.press("Backspace")
-            for pfeil in ("ArrowLeft", "ArrowUp", "ArrowDown"):              # Pfeile tun nichts, kein Cursor
+            self.assertEqual(seite.inner_text(".pf-feld-text .pf-wert"), "Hallo Papa!")
+            for pfeil in ("ArrowLeft", "ArrowUp", "ArrowDown"):              # Pfeile wählen Tasten, sie ändern den Text nicht
                 seite.keyboard.press(pfeil)
-            self.assertEqual(seite.inner_text(".nachricht.tippen .nachricht-text span"), "Hallo Papa!")
+            self.assertEqual(seite.inner_text(".pf-feld-text .pf-wert"), "Hallo Papa!")
+            seite.keyboard.press("Escape")
+            seite.wait_for_function("() => document.querySelector('.pf-schreiben .gewaehlt')?.innerText.includes('Abschicken')", timeout=5000)
             seite.keyboard.press("Enter")
             self.assertTrue(self.warte(lambda: TelegramAttrappe.gesendet and "Hallo Papa!" in TelegramAttrappe.gesendet[-1]["text"]))
-            seite.wait_for_selector(".ms-blase.raus")
-            self.assertIn("1 / 60", seite.inner_text(".overlay-kopf"))
+            seite.wait_for_selector(".pf-nachricht.raus")
+            seite.wait_for_function("() => document.querySelector('.pf-stand').innerText.includes('1 von 60')", timeout=5000)
             self.assertEqual(fehler, [])
             browser.close()
     @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
@@ -232,21 +238,22 @@ class Telegram(unittest.TestCase):
         self.hub.telegram.empfangen({"chat": {"id": 333}, "text": "Hallo!"})
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            seite = browser.new_page(viewport={"width": 1600, "height": 900})
+            seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
             seite.goto(URL + "/")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-nachrichten')")
             self.assertEqual(seite.locator("#meldungen").count(), 0, "8.0.18: kein Fenster für Freunde-Nachrichten")
             seite.click(".kachel[data-id=spiel-nachrichten]")
-            seite.wait_for_selector(".ms-zeile.ungelesen")
-            self.assertIn("Lena", seite.inner_text(".ms-zeile.ungelesen"))
-            seite.keyboard.press("ArrowDown")                               # Gespräch mit Lena (ungelesen oben)
+            seite.wait_for_selector(".pf-zeile.neu.gewaehlt")
+            self.assertIn("Lena", seite.inner_text(".pf-zeile.neu"))
             seite.keyboard.press("Enter")
-            seite.wait_for_selector(".ms-blase.rein")
-            self.assertNotIn("Tippen", seite.inner_text(".ms-knoepfe"))
-            seite.keyboard.press("Enter")                                   # ↩ Antworten
-            seite.wait_for_selector("text=An 🦄 Lena")
+            seite.wait_for_selector(".pf-nachricht.rein")
+            seite.wait_for_selector(".pf-knoepfe .gewaehlt")
+            self.assertNotIn("Antworten", seite.inner_text(".pf-knoepfe"), "keine eigenen Texte an Lena")
+            self.assertIn("Fertige Antwort", seite.inner_text(".pf-knoepfe .gewaehlt"))
+            seite.keyboard.press("Enter")
+            seite.wait_for_selector(".pf-wahl.gewaehlt")
             seite.keyboard.press("Enter")                                   # „👍 Okay!“
             self.assertTrue(self.warte(lambda: any(g.get("chat_id") == 333 for g in TelegramAttrappe.gesendet)))
             self.assertTrue(self.warte(lambda: any(g.get("chat_id") == 111 and "Lena" in g.get("text", "") for g in TelegramAttrappe.gesendet)),

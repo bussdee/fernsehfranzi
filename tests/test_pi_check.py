@@ -61,6 +61,16 @@ class Nach(unittest.TestCase):
         self.assertIn("rot", stufen(pi_check.pruefe_nach(VOR, nach)))
         self.assertNotIn("rot", stufen(pi_check.pruefe_nach(VOR, nach, neustart_erlaubt=True)))
 
+    def test_kein_kiosk_nach_neustart_ist_rot(self):
+        """8.0.231: Nach dem Deploy-Neustart stand der Linux-Anmeldebildschirm da - das ist rot, nicht nur eine Warnung."""
+        nach = copy.deepcopy(VOR)
+        nach.update(boot_id="b", chromium_laeuft=False, uptime_s=233.0)
+        punkte = pi_check.pruefe_nach(VOR, nach, neustart_erlaubt=True)
+        self.assertIn("rot", stufen(punkte))
+        self.assertTrue(any("Anmeldebildschirm" in t for s, t in punkte if s == "rot"))
+        nach["uptime_s"] = 60.0                       # gerade erst gestartet: nur Warnung
+        self.assertNotIn("rot", stufen(pi_check.pruefe_nach(VOR, nach, neustart_erlaubt=True)))
+
     def test_server_antwortet_nicht_mehr(self):
         nach = copy.deepcopy(VOR)
         nach["server_status"] = None

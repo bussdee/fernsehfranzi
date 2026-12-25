@@ -5,20 +5,23 @@
  *   PLAY: abspielen - vorher IMMER die Sleep-Zeit wählen · PAUSE: anhalten (Sleep-Timer endet)
  *   ⏩ / ⏪: 30 Sekunden vor/zurück
  * Nach dem Start zählt 30 Sekunden herunter, dann wird das Bild schwarz (zum Einschlafen). Eine Taste weckt es.
- * Läuft der Sleep-Timer ab: leiser werden, anhalten, Stelle merken, Fernseher aus.
+ * Läuft der Sleep-Timer ab: eine Minute lang unmerklich leiser werden, anhalten, Stelle merken, Fernseher aus.
  * 3.4: Einschlafbild = dunkler Sternenhimmel. Gute Nacht (opt.weiter) fragt sofort nach der Zeit und hört weiter,
  * wo am Vorabend aufgehört wurde. Automatisch geöffnet (opt.automatisch) und niemand wählt: kleiner Alarm nach
  * 5, 15 und 25 Minuten, nach 30 Minuten ein Countdown, dann Fernseher aus.
  */
-import { el } from "./gemeinsam.js";
+import { el, tastenHilfe } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
 import { starte as sternenhimmel } from "./sternenhimmel.js";
+import { fehlerZeile } from "./spiele/seite.js";
 
-const SCHLAF_WAHL = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+const SCHLAF_WAHL = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180];   /* v9: 3 Stunden (für freie Tage einstellbar) */
 const TEST = globalThis.__ffHoerbuch || {};          /* nur die Browser-Tests verkürzen damit die Zeiten */
 const SCHWARZ_NACH_S = TEST.schwarzS ?? 30;
 const MINUTE_MS = TEST.minuteMs ?? 60000;
 const SPRUNG_S = 30;
+const AUSBLENDEN_S = TEST.ausblendenS ?? 60;          /* v9: so lange wird der Ton am Ende leiser, höchstens ein Fünftel der Hörzeit */
+const ENDE_S = 5;                                    /* v9: so nah am Schluss gilt ein Titel als fertig gehört */
 const ALARM_MIN = [5, 15, 25];                       /* automatische Gute Nacht ohne Wahl (Entscheidung 8.2) */
 const AUS_NACH_MIN = 30;
 const AUS_COUNTDOWN_S = 30;
@@ -38,7 +41,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
   audio.preload = "auto";
   const kopfTitel = el("h2", { text: "🎧 " + app.name });
   const ort = el("div", { class: "hb-ort" });
-  const hilfe = el("div", { class: "hilfe", text: "↑ ↓ wählen · OK öffnen · PLAY abspielen · PAUSE anhalten · ⏪ ⏩ 30 s · STOP schließen" });
+  const hilfe = tastenHilfe(el("div", { class: "hilfe", text: "↑ ↓ wählen · OK öffnen · PLAY/PAUSE · ⏪ ⏩ 30 s · STOP schließen" }));
   const liste = el("div", { class: "hb-liste" });
   const titelAnzeige = el("div", { class: "hb-titel", text: "Such dir ein Hörbuch aus" });
   const ordnerAnzeige = el("div", { class: "hb-ordner" });
@@ -79,7 +82,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
   const z = {
     pfad: "", eintraege: [], wahl: 0, stand: null, maxMin: 60,
     wiedergabe: [], nr: -1, ordner: "",      /* was gerade läuft */
-    schlafEnde: 0, schwarzAb: 0, wahlOffen: null, zuletztGemerkt: 0, ausblenden: false, geschlossen: false,
+    schlafEnde: 0, ausblendenMs: 0, laenger: false, schwarzAb: 0, wahlOffen: null, zuletztGemerkt: 0, geschlossen: false,
     erstesLaden: true, offenSeit: Date.now(), alarme: 0, ausCountdown: 0, gestartet: false,
   };
 
@@ -88,12 +91,12 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     liste.replaceChildren(el("div", { class: "leise", text: "Einen Moment …" }));
     try {
       const d = await api.hole(`/api/hoerbuch/liste?app=${encodeURIComponent(app.id)}&pfad=${encodeURIComponent(pfad)}`);
-      z.pfad = d.pfad; z.stand = d.stand; z.maxMin = d.schlaf_max_min || 60;
+      z.pfad = d.pfad; z.stand = d.stand; z.maxMin = d.schlaf_max_min || 60; z.laenger = Boolean(d.schlaf_laenger);
       if (z.nr < 0) zeigeCover(d.cover ? d.pfad : "");
       z.eintraege = [];
       if (d.eltern !== null && d.eltern !== undefined) z.eintraege.push({ art: "hoch", text: "⬆ Zurück", pfad: d.eltern });
       if (!d.pfad && d.stand && d.stand.titel) {
-        z.eintraege.push({ art: "weiter", text: `▶ Weiterhören: ${ohneEndung(d.stand.titel.split("/").pop())} (${zeit(d.stand.sekunde)})` });
+        z.eintraege.push({ art: "weiter", klasse: "weiter", stelle: stelleVon(d.stand, d.fortschritt) });
       }
       for (const o of d.ordner) z.eintraege.push({ art: "ordner", text: "📁 " + o.name, pfad: o.pfad });
       d.titel.forEach((t, i) => z.eintraege.push({ art: "titel", text: "🎵 " + ohneEndung(t.name), pfad: t.pfad, i, alle: d.titel }));
@@ -107,14 +110,16 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
       }
       z.erstesLaden = false;
     } catch (fehler) {
-      liste.replaceChildren(el("div", { class: "meldung-fehler", text: fehler.message }));
+      liste.replaceChildren(fehlerZeile(fehler, "🌙"));
     }
   }
 
   function zeigeListe() {
     liste.replaceChildren(...z.eintraege.map((e, i) => {
-      const k = el("div", { class: "hb-eintrag" + (i === z.wahl ? " gewaehlt" : "") +
-                                   (e.art === "titel" && z.wiedergabe[z.nr]?.pfad === e.pfad ? " laeuft" : "") }, el("span", { text: e.text }));
+      const k = el("div", { class: "hb-eintrag" + (e.klasse ? " " + e.klasse : "") + (i === z.wahl ? " gewaehlt" : "") +
+                                   (e.art === "titel" && z.wiedergabe[z.nr]?.pfad === e.pfad ? " laeuft" : "") }, el("span", { text: e.text || "" }));
+      if (e.art === "weiter") k.replaceChildren(coverKlein(z.stand.ordner, "hb-weiter-klein"), el("div", { class: "hb-name" },
+        el("b", { text: "▶ Weiter, wo du warst" }), el("div", { text: [e.stelle.buch, e.stelle.titel].filter(Boolean).join(" – ") }), el("small", { text: stelleText(e.stelle) })));
       if (e.art === "ordner") {                               /* 4.0: Cover statt Ordner-Symbol, wenn es eins gibt */
         k.replaceChildren(el("span", { class: "hb-symbol-klein", text: "📁" }), el("span", { class: "hb-name", text: e.text.replace(/^📁 /, "") }));
         const bild = el("img", { class: "hb-cover", alt: "",
@@ -132,36 +137,67 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     if (!e) return;
     if (e.art === "hoch" || e.art === "ordner") { z.wahl = 0; ton("bewegen"); return lade(e.pfad); }
     if (e.art === "weiter") {
-      const s = z.stand;
-      const ordner = s.ordner;
+      const s = z.stand, ordner = s.ordner;
       return api.hole(`/api/hoerbuch/liste?app=${encodeURIComponent(app.id)}&pfad=${encodeURIComponent(ordner)}`)
         .then((d) => {
-          const nr = d.titel.findIndex((t) => t.pfad === s.titel);
+          let nr = d.titel.findIndex((t) => t.pfad === s.titel), ab = s.sekunde;
           if (nr < 0) { api.hinweis("Das Hörbuch gibt es nicht mehr."); return; }
-          frageSchlaf(() => spiele(d.titel, nr, ordner, s.sekunde));
+          /* v9: fertig gehört (zu Ende eingeschlafen): der nächste Titel, nach dem letzten wieder von vorn.
+             Im allerletzten Titel zählt auch die letzte Minute, sonst wäre gleich nach dem Start schon Schluss. */
+          const { dauer } = e.stelle, fertig = e.stelle.fertig || (nr === d.titel.length - 1 && dauer > 120 && ab > dauer - 60);
+          if (fertig) { nr = (nr + 1) % d.titel.length; ab = 0; }
+          frageSchlaf(() => spiele(d.titel, nr, ordner, ab), weiterKarte(ordner, d.titel[nr], ab, { ...e.stelle, fertig }, nr));
         }).catch((f) => api.hinweis(f.message));
     }
     if (e.art === "titel") frageSchlaf(() => spiele(e.alle, e.i, z.pfad, 0));
   }
 
+  /* v9: „Weiter, wo du warst“ - Buch, Titel und Stelle, so groß, dass man es auch müde erkennt */
+  function stelleVon(stand, fortschritt) {
+    const teile = stand.titel.split("/"), titel = ohneEndung(teile.pop()), dauer = fortschritt?.[stand.titel]?.dauer || 0;
+    return { buch: teile.pop() || "", titel, sekunde: stand.sekunde, dauer, fertig: dauer > 0 && stand.sekunde >= dauer - ENDE_S };
+  }
+  const stelleText = (s) => (s.fertig ? "fertig gehört" : zeit(s.sekunde) + (s.dauer ? " von " + zeit(s.dauer) : ""));
+  const coverUrl = (ordner) => `/api/hoerbuch/cover?app=${encodeURIComponent(app.id)}&pfad=${encodeURIComponent(ordner)}`;
+  function coverKlein(ordner, klasse) {
+    const platz = el("div", { class: klasse, text: "🌙" });
+    if (ordner) {
+      const bild = el("img", { class: klasse, alt: "", src: coverUrl(ordner) });
+      bild.addEventListener("load", () => platz.replaceWith(bild), { once: true });
+    }
+    return platz;
+  }
+  function weiterKarte(ordner, titel, ab, stelle, nr) {
+    const dauer = stelle.fertig ? 0 : stelle.dauer;
+    return el("div", { class: "hb-weiter-karte" }, coverKlein(ordner, "hb-weiter-cover"),
+      el("div", { class: "hb-weiter-text" },
+        el("div", { class: "hb-weiter-kopf", text: !stelle.fertig ? "Weiter, wo du warst" : nr ? "Weiter mit dem nächsten Titel" : "Noch einmal von vorn" }),
+        el("div", { class: "hb-weiter-buch", text: stelle.buch || ohneEndung(titel.name) }),
+        stelle.buch ? el("div", { class: "hb-weiter-titel", text: ohneEndung(titel.name) }) : null,
+        ab ? el("div", { class: "hb-weiter-stelle" }, dauer ? el("div", { class: "hb-balken" }, el("span", { style: `width:${Math.min(100, ab / dauer * 100)}%` })) : null,
+          el("span", { text: zeit(ab) + (dauer ? " von " + zeit(dauer) : "") })) : null));
+  }
+
   /* ---------------------------------------------------------------- Sleep-Zeit wählen (Pflicht bei PLAY) */
-  function frageSchlaf(weiter) {
+  function frageSchlaf(weiter, karte = null) {
     const zeiten = SCHLAF_WAHL.filter((m) => m <= z.maxMin);
     if (!zeiten.length) zeiten.push(z.maxMin);
     let i = Math.min(zeiten.indexOf(30) >= 0 ? zeiten.indexOf(30) : zeiten.length - 1, zeiten.length - 1);
     const knoepfe = zeiten.map((m) => el("div", { class: "knopf", text: m < 60 ? `${m} min` : `${m / 60} h`.replace(".5", ",5") }));
     knoepfe.forEach((k, n) => k.addEventListener("click", () => { i = n; bestaetige(); }));
     const zeige = () => knoepfe.forEach((k, n) => k.classList.toggle("gewaehlt", n === i));
-    wahlBox.replaceChildren(el("div", { class: "hb-wahl-karte" },
+    wahlBox.replaceChildren(el("div", { class: "hb-wahl-karte" }, karte,
       el("h3", { text: "🌙 Wie lange möchtest du hören?" }),
       el("div", { class: "knopfreihe" }, ...knoepfe),
-      el("p", { class: "leise", text: "← → wählen · OK starten · STOP abbrechen. Danach geht das Bild aus, das Hörbuch hört von allein auf." })));
+      z.laenger ? el("p", { class: "hb-laenger", text: "✨ Morgen ist frei – heute darfst du länger hören." }) : null,
+      tastenHilfe(el("p", { class: "leise", text: `← → wählen · OK starten · STOP ${karte ? "anderes Hörbuch" : "abbrechen"}. Danach geht das Bild aus, das Hörbuch hört von allein auf.` }))));
     wahlBox.hidden = false;
     zeige();
     const bestaetige = () => {
       wahlBox.hidden = true; z.wahlOffen = null;
       z.gestartet = true; z.ausCountdown = 0;
       z.schlafEnde = Date.now() + zeiten[i] * MINUTE_MS;
+      z.ausblendenMs = Math.min(AUSBLENDEN_S * 1000, zeiten[i] * MINUTE_MS / 5);
       weiter();
     };
     z.wahlOffen = (t) => {
@@ -174,12 +210,18 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
   }
 
   /* ---------------------------------------------------------------- Wiedergabe */
+  /* v9: Lautstärke aus der restlichen Hörzeit - am Ende unmerklich leiser (Quadrat: das Ohr hört es gleichmäßig). Gilt auch,
+     wenn mitten im Leiserwerden der nächste Titel beginnt: Er startet leise, nicht laut. */
+  const soll = () => {
+    const rest = z.schlafEnde ? z.schlafEnde - Date.now() : Infinity;
+    return rest >= z.ausblendenMs ? 1 : Math.max(0, rest / z.ausblendenMs) ** 2;
+  };
   function spiele(titel, nr, ordner, ab) {
     z.wiedergabe = titel; z.nr = nr; z.ordner = ordner;
     if (!z.startZeit || nr === 0) z.startZeit = Date.now();
     const t = titel[nr];
     audio.src = `/api/hoerbuch/datei?app=${encodeURIComponent(app.id)}&pfad=${encodeURIComponent(t.pfad)}`;
-    audio.volume = 1;
+    audio.volume = soll();
     if (ab) audio.addEventListener("loadedmetadata", () => { audio.currentTime = Math.min(ab, (audio.duration || ab + 1) - 1); }, { once: true });
     audio.play().catch((f) => api.hinweis("Abspielen geht gerade nicht: " + f.message));
     titelAnzeige.textContent = ohneEndung(t.name);
@@ -191,7 +233,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
 
   function weiterAbspielen() {
     if (z.nr < 0) return;
-    audio.volume = 1;
+    audio.volume = soll();
     audio.play().catch(() => {});
     z.schwarzAb = Date.now() + SCHWARZ_NACH_S * 1000;
   }
@@ -209,6 +251,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     z.zuletztGemerkt = Date.now();
     api.sende("/api/hoerbuch/stand", { app: app.id, ordner: t ? z.ordner : "", titel: t ? t.pfad : "",
                                         sekunde: t ? Math.floor(audio.currentTime || 0) : 0,
+                                        dauer: t && Number.isFinite(audio.duration) ? Math.floor(audio.duration) : 0,
                                         spielt: Boolean(t) && !audio.paused, dunkel: !schwarz.hidden }).catch(() => {});
   }
 
@@ -276,20 +319,15 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     if (!schwarz.hidden) merke(false);                     /* Server weiß: Einschlafbild, keine Töne */
     if (opt.automatisch && !z.gestartet) automatik();
     if (laeuft) merke(false);
-    if (laeuft && z.schlafEnde && rest <= 8 && !z.ausblenden) {
-      /* sanft leiser werden, dann aus */
-      z.ausblenden = true;
-      const schritt = setInterval(() => {
-        audio.volume = Math.max(0, audio.volume - 0.07);
-        if (audio.volume <= 0.01 || audio.paused) {
-          clearInterval(schritt);
-          audio.pause();
-          z.schlafEnde = 0; z.ausblenden = false;
-          merke(true);
-          dunkel(true);
-          schlafEnde();
-        }
-      }, 500);
+    if (laeuft && z.schlafEnde) {
+      audio.volume = soll();
+      if (rest <= 0) {
+        audio.pause();
+        z.schlafEnde = 0;
+        merke(true);
+        dunkel(true);
+        schlafEnde();
+      }
     }
   }, 1000);
 

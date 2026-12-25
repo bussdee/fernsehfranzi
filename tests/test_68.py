@@ -34,6 +34,14 @@ class StimmSpiele(unittest.TestCase):
         self.ordner = tempfile.mkdtemp(prefix="ff-68-")
         self.addCleanup(shutil.rmtree, self.ordner, True)
         self.hub = neuer_hub(self.ordner, Uhr(datetime(2026, 11, 18, 15, 0)))
+        # 8.1: Die Stimm-Spiele haben keine Kachel mehr - sie wohnen bei Franzi (Reiter „Spielen“, gekauft im Shop)
+        from fernsehfranzi import franzi as franzi_mod
+        self.hub.einstellungen["franzi"] = {"aktiv": True, "abenteuer_tage": 4, "preise": {}, "angebote": []}
+        self.hub.franzi_zustand = franzi_mod._vollstaendig({}, self.hub.uhr())
+        self.hub.franzi_zustand["wunsch"] = {"tag": self.hub.uhr().date().isoformat()}
+        self.hub.franzi_zustand["geschichte"] = {"tag": self.hub.uhr().date().isoformat(), "nr": 0, "antwort": True}   # keine Karte, die Tasten fängt
+        self.hub.franzi_zustand["besitz"].append("spiel-stimme")
+        self.hub.franzi_stand(besuch=True)                       # Begrüßung vorab erledigen (wie test_698)
         server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
@@ -45,11 +53,14 @@ class StimmSpiele(unittest.TestCase):
         self.fehler = []
         seite.on("pageerror", lambda e: self.fehler.append(str(e)))
         seite.add_init_script(skript)
-        seite.goto(URL + "/")
-        seite.wait_for_selector(".kachel")
-        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-stimme')")
-        seite.click("[data-id=spiel-stimme]")
+        seite.goto(URL + "/#spiel-franzi")
+        seite.wait_for_selector(".fz-raum .fz-figur")
+        seite.wait_for_timeout(600)                            # Sperre gegen das Öffnungs-OK
+        seite.keyboard.press("ArrowRight")                     # Reiter „Spielen“: die Stimm-Spiele stehen oben
+        seite.wait_for_function("() => document.querySelector('.fz-wurzel')?.innerText.includes('Mit Franzi singen')")
+        seite.keyboard.press("Enter")
         seite.wait_for_selector(".sp-raster .sp-karte")        # 8.0.55: Menü als Karten
+        seite.wait_for_timeout(700)
         return browser, seite
 
     def test_drache_ohne_mikro_mit_tasten(self):
@@ -60,9 +71,15 @@ class StimmSpiele(unittest.TestCase):
             seite.keyboard.press("Enter")
             seite.wait_for_selector(".pst-balken")
             seite.evaluate("() => { Math.random = () => 0.99; }")  # Franzi dreht sich nicht gleich um
-            for _ in range(24):                                   # 3 Dinge × 8 Schritte
+            for _ in range(90):                                   # 3 Dinge × 6 Schritte (8.0.154); 8.0.166: dreht Franzi sich genau
+                if seite.locator(".sp-raster .sp-karte").count():   # beim Schritt um, geht es von vorn los - weiter schleichen bis fertig
+                    break
                 if seite.locator(".pst-blase:not([hidden])").count():
                     seite.wait_for_selector(".pst-blase", state="hidden")
+                try:
+                    seite.wait_for_selector(".pst-tapse.bereit", timeout=3000)   # 8.0.154: erst schleichen, wenn der Fuß hell ist
+                except Exception:
+                    continue
                 seite.keyboard.press("ArrowRight")
             seite.wait_for_selector(".sp-raster .sp-karte", timeout=8000)   # geschafft -> zurück zur Auswahl
             self.assertIn("Zugedeckt", seite.inner_text(".overlay") + "Zugedeckt" * ("nichts gemerkt" in seite.inner_text(".overlay")))
@@ -78,9 +95,11 @@ class StimmSpiele(unittest.TestCase):
             seite.wait_for_selector("canvas.spielfeld")
             seite.wait_for_timeout(2500)
             seite.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "68-moewenflug.png"))
-            self.assertIn("⏱", seite.inner_text(".overlay .punkte"))
+            self.assertIn("⏱", seite.inner_text(".fz-spiel .punkte"))
             seite.keyboard.press("Escape")                        # STOP: zurück zur Auswahl
             seite.wait_for_selector(".sp-raster .sp-karte")        # 8.0.55: Menü als Karten
+            seite.keyboard.press("Escape")                        # zurück in Franzis Zimmer, dann zur Startseite
+            seite.wait_for_selector(".fz-spiel", state="detached")
             seite.keyboard.press("Escape")
             seite.wait_for_selector(".overlay", state="detached")
             self.assertEqual(self.fehler, [])
@@ -111,32 +130,22 @@ class StimmSpiele(unittest.TestCase):
             self.assertIsNone(ergebnis["rauschen"])
             browser.close()
 
-    def test_klatsch_laeufer_und_ton_kanone_mit_tasten(self):
+    def test_aussortiert_und_rakete_mit_tasten(self):
+        """8.0.213: sechs Stimm-Spiele bleiben; die Franzi-Rakete fliegt ohne Mikro mit OK."""
         with sync_playwright() as pw:
             browser, seite = self.oeffnen(pw, KEIN_MIKRO)
+            namen = seite.locator(".sp-karte").all_inner_texts()
+            self.assertEqual(len(namen), 6, namen)
+            for weg in ("Ton-Kanone", "Klatsch", "Pusteblume", "Tier-Stimmen", "Leise-Spiel", "Ton halten"):
+                self.assertNotIn(weg, " ".join(namen))
             seite.keyboard.press("ArrowRight")
-            seite.keyboard.press("ArrowRight")                    # Klatsch-Läufer
+            seite.keyboard.press("ArrowRight")                    # Franzi-Rakete
             seite.keyboard.press("Enter")
-            seite.wait_for_selector("canvas.spielfeld")
-            seite.keyboard.press("Enter")                         # springen
-            seite.wait_for_timeout(500)
-            self.assertIn("🏅", seite.inner_text(".overlay .punkte"))
-            seite.keyboard.press("Escape")
-            seite.wait_for_selector(".sp-raster .sp-karte")        # 8.0.55: Menü als Karten
-            seite.keyboard.press("ArrowRight")                    # 8.0.55: die Auswahl bleibt beim letzten Spiel -> Ton-Kanone
-            seite.keyboard.press("Enter")
-            seite.wait_for_selector("canvas.spielfeld")
-            treffer = 0
-            for _ in range(40):                                   # alle Töne durchfeuern, bis etwas platzt
-                for _ in range(5):
-                    seite.keyboard.press("Enter")
-                    seite.keyboard.press("ArrowRight")
-                seite.wait_for_timeout(250)
-                treffer = int(seite.inner_text(".overlay .punkte").split("🎈")[1].split("·")[0])
-                if treffer:
-                    break
-            self.assertGreater(treffer, 0)
-            seite.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "681-ton-kanone.png"))
+            seite.wait_for_selector(".fr-wurzel")
+            seite.keyboard.down("Enter")
+            seite.wait_for_timeout(600)
+            seite.keyboard.up("Enter")
+            self.assertIn("⭐", seite.inner_text(".fz-spiel .punkte"))
             self.assertEqual(self.fehler, [])
             browser.close()
 

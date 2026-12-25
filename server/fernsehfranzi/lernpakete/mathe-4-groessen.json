@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "id": "mathe-4-groessen",
+ "titel": "Größen und Geometrie",
+ "fach": "mathe",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "groessen", "name": "Gewichte, Geld und Längen", "symbol": "⚖️", "ziel": "Ich rechne alle Größen um.", "tipp": "Kilo heißt tausend: 1 km = 1000 m, 1 kg = 1000 g.", "alt": ["gs:4:mathe:Gewichte, Geld und Längen"],
+   "aufgaben": [
+    {"id": "af21d200", "art": "wahl", "frage": "1 kg = ? g", "richtig": "1000 g", "falsch": ["100 g", "10 g", "500 g"]},
+    {"id": "ab4e06ab", "art": "wahl", "frage": "1 t = ? kg", "richtig": "1000 kg", "falsch": ["100 kg", "10 kg", "10.000 kg"]},
+    {"id": "a6cde7b3", "art": "wahl", "frage": "2,5 kg = ? g", "richtig": "2500 g", "falsch": ["250 g", "2050 g", "25 g"]},
+    {"id": "abb53d39", "art": "wahl", "frage": "1500 g = ? kg", "richtig": "1,5 kg", "falsch": ["15 kg", "150 kg", "0,15 kg"]},
+    {"id": "a838b2fd", "art": "wahl", "frage": "Ein halbes Kilogramm = ? g", "richtig": "500 g", "falsch": ["50 g", "250 g", "5000 g"]},
+    {"id": "ae954d2c", "art": "wahl", "frage": "1 € = ? ct", "richtig": "100 ct", "falsch": ["10 ct", "1000 ct", "50 ct"]},
+    {"id": "a936e1d4", "art": "wahl", "frage": "3,50 € = ? ct", "richtig": "350 ct", "falsch": ["35 ct", "3500 ct", "305 ct"]},
+    {"id": "a71f77a5", "art": "wahl", "frage": "250 ct = ? €", "richtig": "2,50 €", "falsch": ["25 €", "0,25 €", "250 €"]},
+    {"id": "a4cdabac", "art": "wahl", "frage": "1 km = ? m", "richtig": "1000 m", "falsch": ["100 m", "10 m", "10.000 m"]},
+    {"id": "a00c1af5", "art": "wahl", "frage": "3 km 200 m = ? m", "richtig": "3200 m", "falsch": ["3020 m", "320 m", "32.000 m"]},
+    {"id": "a3754159", "art": "wahl", "frage": "1 Tag = ? Stunden", "richtig": "24", "falsch": ["12", "60", "100"]},
+    {"id": "af37b914", "art": "wahl", "frage": "1 Minute = ? Sekunden", "richtig": "60", "falsch": ["100", "24", "30"]},
+    {"id": "a76dcb84", "art": "wahl", "frage": "2 Stunden = ? Minuten", "richtig": "120", "falsch": ["200", "60", "100"]},
+    {"id": "ae67e773", "art": "wahl", "frage": "Was ist schwerer: 1 kg Federn oder 1 kg Steine?", "richtig": "beide gleich", "falsch": ["die Steine", "die Federn", "kann man nicht sagen"]}
+   ],
+   "muster": [
+    {"m": "umrechnen", "einheiten": [["t", "kg", 1000], ["kg", "g", 1000], ["km", "m", 1000], ["l", "ml", 1000]]},
+    {"m": "umrechnen", "einheiten": [["t", "kg", 1000], ["kg", "g", 1000], ["km", "m", 1000]], "art": "gemischt"},
+    {"m": "groessen", "einheiten": [["t", "kg", 1000], ["kg", "g", 1000], ["km", "m", 1000]]}
+   ]
+  },
+  {"id": "flaeche", "name": "Fläche und Umfang", "symbol": "⬜", "ziel": "Ich berechne Rechtecke.", "tipp": "Umfang: einmal außen herum. Fläche: alles, was drin ist.", "alt": ["gs:4:mathe:Fläche und Umfang"],
+   "aufgaben": [
+    {"id": "a8c2ac59", "art": "zahl", "frage": "Ein Quadrat hat 5 cm lange Seiten. Wie lang ist der Umfang?", "richtig": 20, "einheit": "cm", "erklaerung": "4 · 5 = 20."},
+    {"id": "ae38c070", "art": "wahl", "frage": "Ein Zaun rund um den Garten: Was brauchst du?", "richtig": "den Umfang", "falsch": ["die Fläche", "das Gewicht", "die Höhe"]},
+    {"id": "ac7c4d6b", "art": "wahl", "frage": "Teppich für ein ganzes Zimmer: Was brauchst du?", "richtig": "die Fläche", "falsch": ["den Umfang", "die Höhe", "die Zeit"]},
+    {"id": "a64340e8", "art": "zahl", "frage": "Ein Rechteck hat 24 cm² Fläche und ist 6 cm lang. Wie breit ist es?", "richtig": 4, "einheit": "cm", "erklaerung": "24 : 6 = 4."},
+    {"id": "a7bfed8c", "art": "zahl", "frage": "Ein Quadrat hat einen Umfang von 36 cm. Wie groß ist seine Fläche?", "richtig": 81, "einheit": "cm²", "erklaerung": "36 : 4 = 9. 9 · 9 = 81.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "rechteck", "bis": 12}
+   ]
+  },
+  {"id": "zeit", "name": "Zeitspannen", "symbol": "⏱️", "ziel": "Ich rechne mit Stunden und Minuten.", "tipp": "Springe erst zur vollen Stunde.", "alt": ["gs:4:mathe:Zeitspannen"],
+   "aufgaben": [
+    {"id": "aad8d398", "art": "zahl", "frage": "Wie viele Minuten sind 2 Stunden und 15 Minuten?", "richtig": 135, "einheit": "Minuten"},
+    {"id": "ab3b1747", "art": "wahl", "frage": "Der Zug fährt um 22:50 Uhr und braucht 30 Minuten. Wann kommt er an?", "richtig": "23:20 Uhr", "falsch": ["22:80 Uhr", "23:10 Uhr", "0:20 Uhr"]},
+    {"id": "a7fd75a6", "art": "zahl", "frage": "Wie viele Stunden sind 3 Tage?", "richtig": 72, "einheit": "Stunden", "erklaerung": "3 · 24 = 72."},
+    {"id": "a473424d", "art": "wahl", "frage": "In Berlin ist es 12 Uhr, in London eine Stunde früher. Wie spät ist es in London?", "richtig": "11 Uhr", "falsch": ["13 Uhr", "12 Uhr", "10 Uhr"]}
+   ],
+   "muster": [
+    {"m": "zeitspanne", "bis": 90},
+    {"m": "zeitspanne", "bis": 90, "art": "dauer"},
+    {"m": "umrechnen", "einheiten": [["h", "min", 60], ["min", "s", 60]], "art": "gemischt"}
+   ]
+  },
+  {"id": "koerper", "name": "Körper und Formen", "symbol": "🧊", "ziel": "Ich kenne Körper, Winkel und Symmetrie.", "tipp": "Stell dir den Körper in deiner Hand vor.", "alt": ["gs:4:mathe:Körper und Formen"],
+   "aufgaben": [
+    {"id": "a146f402", "art": "wahl", "frage": "Wie viele Ecken hat ein Würfel?", "richtig": "8", "falsch": ["6", "12", "4"]},
+    {"id": "a5c2ac3a", "art": "wahl", "frage": "Wie viele Kanten hat ein Würfel?", "richtig": "12", "falsch": ["8", "6", "10"]},
+    {"id": "a2a86a0c", "art": "wahl", "frage": "Wie viele Flächen hat ein Würfel?", "richtig": "6", "falsch": ["8", "4", "12"]},
+    {"id": "a16b9acd", "art": "wahl", "frage": "Wie viele Flächen hat ein Quader?", "richtig": "6", "falsch": ["4", "8", "12"]},
+    {"id": "ada78e1a", "art": "wahl", "frage": "Welcher Körper rollt in jede Richtung?", "richtig": "die Kugel", "falsch": ["der Würfel", "die Pyramide", "der Quader"]},
+    {"id": "ad918976", "art": "wahl", "frage": "Wie viele Ecken hat eine Pyramide mit quadratischer Grundfläche?", "richtig": "5", "falsch": ["4", "6", "8"]},
+    {"id": "a2e2df72", "art": "wahl", "frage": "Wie viele Symmetrieachsen hat ein Quadrat?", "richtig": "4", "falsch": ["2", "1", "0"]},
+    {"id": "a0b68b4f", "art": "wahl", "frage": "Wie viele Symmetrieachsen hat ein Rechteck (kein Quadrat)?", "richtig": "2", "falsch": ["4", "1", "0"]},
+    {"id": "a7f2c827", "art": "wahl", "frage": "Ein Rechteck mit vier gleich langen Seiten heißt …", "richtig": "Quadrat", "falsch": ["Dreieck", "Kreis", "Trapez"]},
+    {"id": "a87fd96b", "art": "wahl", "frage": "Wie viel Grad hat ein rechter Winkel?", "richtig": "90°", "falsch": ["180°", "45°", "60°"]},
+    {"id": "a502199b", "art": "wahl", "frage": "Wie viele Ecken hat ein Kreis?", "richtig": "keine", "falsch": ["eine", "zwei", "vier"]},
+    {"id": "a6ca5727", "art": "wahl", "frage": "Welcher Körper sieht aus wie eine Dose?", "richtig": "der Zylinder", "falsch": ["der Kegel", "die Kugel", "der Würfel"]},
+    {"id": "a2996332", "art": "sortieren", "frage": "Rechter Winkel oder nicht?", "koerbe": ["rechter Winkel", "kein rechter Winkel"], "dinge": [["Ecke eines Blatts", 0], ["Ecke einer Tür", 0], ["Spitze einer Pizza", 1], ["Spitze eines Sterns", 1]]},
+    {"id": "a8979c7f", "art": "wahl", "frage": "Zwei Linien laufen immer im gleichen Abstand. Sie sind …", "richtig": "parallel", "falsch": ["senkrecht", "rund", "gleich lang"]},
+    {"id": "a002639c", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["Mittelpunkt bis Rand", "Radius"], ["einmal quer durch", "Durchmesser"], ["ganz herum", "Umfang"]]},
+    {"id": "aaa1a65f", "art": "zahl", "frage": "Der Radius eines Kreises ist 4 cm. Wie lang ist der Durchmesser?", "richtig": 8, "einheit": "cm", "erklaerung": "Der Durchmesser ist doppelt so lang wie der Radius."}
+   ]
+  },
+  {"id": "massstab", "name": "Maßstab und Karten", "symbol": "🗺️", "ziel": "Ich rechne mit dem Maßstab.", "tipp": "Die zweite Zahl sagt, wievielmal größer die Wirklichkeit ist.",
+   "aufgaben": [
+    {"id": "ad27f6b2", "art": "wahl", "frage": "Maßstab 1 : 100 bedeutet: 1 cm auf dem Plan ist in Wirklichkeit …", "richtig": "1 m", "falsch": ["1 km", "10 cm", "100 m"], "erklaerung": "100 cm sind 1 m."},
+    {"id": "ab66c500", "art": "zahl", "frage": "Auf dem Plan (1 : 100) ist das Zimmer 4 cm lang. Wie lang ist es wirklich?", "richtig": 4, "einheit": "m"},
+    {"id": "a3d1274f", "art": "zahl", "frage": "Auf der Karte ist 1 cm in Wirklichkeit 2 km. Wie weit sind 6 cm?", "richtig": 12, "einheit": "km"},
+    {"id": "a9491543", "art": "wahl", "frage": "Maßstab 2 : 1 heißt …", "richtig": "doppelt so groß gezeichnet", "falsch": ["halb so groß gezeichnet", "gleich groß gezeichnet"]},
+    {"id": "a282eb18", "art": "wahl", "frage": "Was zeichnet man vergrößert?", "richtig": "einen Käfer im Tierbuch", "falsch": ["eine Stadt", "ein Haus", "ein Land"]},
+    {"id": "a4ca1094", "art": "zahl", "frage": "Auf der Karte ist 1 cm in Wirklichkeit 5 km. Zwei Orte sind 40 km entfernt. Wie viele cm sind das?", "richtig": 8, "einheit": "cm", "erklaerung": "40 : 5 = 8.", "knobel": true}
+   ]
+  },
+  {"id": "daten", "name": "Daten und Zufall", "symbol": "📊", "ziel": "Ich lese Tabellen und schätze Chancen.", "tipp": "Lies zuerst, was in jeder Zeile steht.",
+   "aufgaben": [
+    {"id": "aa417d10", "art": "zahl", "frage": "Mo 3 Tore, Di 5 Tore, Mi 4 Tore. Wie viele Tore sind es zusammen?", "richtig": 12},
+    {"id": "ab982988", "art": "wahl", "frage": "Mo 12 °C, Di 9 °C, Mi 15 °C, Do 11 °C. Welcher Tag war am wärmsten?", "richtig": "Mittwoch", "falsch": ["Montag", "Dienstag", "Donnerstag"]},
+    {"id": "a142d527", "art": "zahl", "frage": "Noten: 2, 2, 3, 1. Wie oft kommt die 2 vor?", "richtig": 2, "einheit": "-mal"},
+    {"id": "abc83d12", "art": "wahl", "frage": "Wie wahrscheinlich ist eine 6 beim Würfeln?", "richtig": "1 von 6 Möglichkeiten", "falsch": ["1 von 2 Möglichkeiten", "6 von 6 Möglichkeiten", "1 von 12 Möglichkeiten"]},
+    {"id": "a12f8ca5", "art": "wahl", "frage": "Glücksrad: 4 Felder rot, 2 blau, 2 gelb. Welche Chance hat Rot?", "richtig": "die Hälfte", "falsch": ["ein Viertel", "ein Achtel", "alle Felder"]},
+    {"id": "a761180c", "art": "wahl", "frage": "Mit zwei Würfeln: Welche Summe kommt am häufigsten?", "richtig": "7", "falsch": ["2", "12", "3"], "erklaerung": "Für 7 gibt es die meisten Möglichkeiten: 1+6, 2+5, 3+4 und umgekehrt.", "knobel": true},
+    {"id": "a83a8534", "art": "zahl", "frage": "4 Kinder geben sich alle einmal die Hand. Wie oft werden Hände geschüttelt?", "richtig": 6, "erklaerung": "3 + 2 + 1 = 6.", "knobel": true}
+   ]
+  }
+ ]
+}

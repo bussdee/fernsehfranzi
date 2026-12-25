@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FernsehFranzi – Demo zum Ausprobieren</title>
+<link rel="icon" type="image/png" href="__BASIS__symbole/app/favicon-32.png">
+<style>
+  :root { --bg: #0b1020; --karte: #151d33; --text: #eef2fa; --leise: #9aa6bd; --akzent: #f5c542; --blau: #4f8cff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -10%, #1d2a4d, var(--bg)); color: var(--text);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: clamp(20px, 2.4vw, 30px); }
+  header p { margin: 4px 0 0; color: var(--leise); font-size: 15px; }
+  .band { background: var(--akzent); color: #1b1300; font-weight: 700; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; padding: 0 28px 28px; align-items: start; }
+  .fernseher { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 18px; overflow: hidden;
+               box-shadow: 0 0 0 10px #1a1a1f, 0 0 0 12px #2a2a32, 0 30px 60px rgba(0, 0, 0, .5); }
+  .fernseher iframe { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; border: 0; transform-origin: 0 0; }
+  .fuss { width: 30%; height: 14px; margin: 14px auto 0; background: #1a1a1f; border-radius: 0 0 12px 12px; }
+  aside { width: 300px; display: flex; flex-direction: column; gap: 16px; }
+  .karte { background: var(--karte); border-radius: 18px; padding: 16px; }
+  .karte h2 { margin: 0 0 10px; font-size: 16px; color: var(--akzent); letter-spacing: .02em; }
+  .karte p, .karte li { color: var(--leise); font-size: 14px; line-height: 1.45; }
+  .karte ul { padding-left: 18px; margin: 6px 0 0; }
+  kbd { background: #222c47; border: 1px solid #36426a; border-radius: 6px; padding: 1px 6px; color: var(--text); font-size: 13px; }
+  .fernbedienung { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 8px; justify-content: center; margin: 6px 0 12px; }
+  .fernbedienung button, .knopf { border: 0; border-radius: 14px; background: #24304f; color: var(--text); font-size: 22px; cursor: pointer; }
+  .fernbedienung button:active, .knopf:active { transform: scale(.96); background: #2f3d63; }
+  .fernbedienung .ok { background: var(--blau); font-size: 16px; font-weight: 700; }
+  .reihe { display: flex; gap: 8px; }
+  .knopf { flex: 1; font-size: 15px; font-weight: 700; padding: 12px; }
+  .knopf.stop { background: #b23a48; }
+  .knopf.haupt { background: var(--akzent); color: #1b1300; }
+  .handy { position: fixed; right: 24px; bottom: 24px; width: 390px; height: min(780px, calc(100vh - 48px)); border-radius: 36px; overflow: hidden;
+           background: #fff; box-shadow: 0 0 0 10px #1a1a1f, 0 30px 80px rgba(0, 0, 0, .6); display: none; z-index: 5; }
+  .handy.offen { display: block; }
+  .handy iframe { width: 100%; height: 100%; border: 0; }
+  .handy .zu { position: absolute; top: 10px; right: 14px; z-index: 2; border: 0; border-radius: 999px; background: #1a1a1f; color: #fff;
+               width: 34px; height: 34px; font-size: 18px; cursor: pointer; }
+  footer { color: var(--leise); font-size: 13px; text-align: center; padding: 0 28px 24px; }
+  footer a { color: var(--leise); }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } aside { width: 100%; } .handy { left: 12px; right: 12px; width: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📺 FernsehFranzi – zum Ausprobieren</h1>
+    <p>So sieht FernsehFranzi auf dem Fernseher aus. Mit Beispieldaten von „Mia“ – nichts wird gespeichert, nichts geht ins Internet.</p>
+  </div>
+  <span class="band">Demo</span>
+</header>
+<main>
+  <div>
+    <div class="fernseher" id="fernseher"><iframe id="tv" src="__BASIS__tv.html" title="FernsehFranzi am Fernseher" allow="microphone; autoplay"></iframe></div>
+    <div class="fuss"></div>
+  </div>
+  <aside>
+    <section class="karte">
+      <h2>🎮 Fernbedienung</h2>
+      <div class="fernbedienung">
+        <span></span><button data-taste="ArrowUp" aria-label="hoch">▲</button><span></span>
+        <button data-taste="ArrowLeft" aria-label="links">◀</button><button class="ok" data-taste="Enter">OK</button><button data-taste="ArrowRight" aria-label="rechts">▶</button>
+        <span></span><button data-taste="ArrowDown" aria-label="runter">▼</button><span></span>
+      </div>
+      <div class="reihe"><button class="knopf stop" data-taste="Escape">STOP / zurück</button><button class="knopf" data-taste="Home">⌂ Start</button></div>
+      <p>Oder mit der Tastatur: erst ins Bild klicken, dann <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd>, <kbd>Enter</kbd> = OK, <kbd>Esc</kbd> = STOP.</p>
+    </section>
+    <section class="karte">
+      <h2>👪 Für Eltern</h2>
+      <p>Der Elternbereich läuft sonst am Handy im Heimnetz. Hier zum Ansehen – Kacheln ein- und ausblenden geht.</p>
+      <div class="reihe"><button class="knopf haupt" id="eltern">Elternbereich öffnen</button></div>
+    </section>
+    <section class="karte">
+      <h2>💡 Ausprobieren</h2>
+      <ul>
+        <li><b>Franzi</b> – das Haustier mit Minispielen</li>
+        <li><b>Mein Tag</b> – Routinen abhaken</li>
+        <li><b>Kalender</b>, <b>Malen</b>, <b>Sticker</b>, <b>Gestalten</b></li>
+        <li><b>Mein Musikstudio</b> – mit Mikrofon am Computer</li>
+      </ul>
+      <div class="reihe" style="margin-top:10px"><button class="knopf" id="zurueck">↺ Demo zurücksetzen</button></div>
+    </section>
+  </aside>
+</main>
+<div class="handy" id="handy"><button class="zu" id="handy-zu" aria-label="Elternbereich schließen">✕</button><iframe id="eltern-rahmen" title="Elternbereich"></iframe></div>
+<footer>FernsehFranzi läuft zu Hause auf einem Raspberry Pi am Fernseher. <span id="version"></span></footer>
+<script>
+  const tv = document.getElementById("tv"), kasten = document.getElementById("fernseher");
+  function passen() { tv.style.transform = `scale(${kasten.clientWidth / 1600})`; }
+  new ResizeObserver(passen).observe(kasten);
+  passen();
+  document.querySelectorAll("[data-taste]").forEach((k) => k.addEventListener("click", () => {
+    const d = tv.contentWindow;
+    d.document.dispatchEvent(new d.KeyboardEvent("keydown", { key: k.dataset.taste, bubbles: true, cancelable: true }));
+    tv.focus();
+  }));
+  tv.addEventListener("load", () => tv.focus());
+  const handy = document.getElementById("handy"), rahmen = document.getElementById("eltern-rahmen");
+  document.getElementById("eltern").addEventListener("click", () => {
+    if (!rahmen.src) rahmen.src = "__BASIS__eltern.html";
+    handy.classList.add("offen");
+  });
+  document.getElementById("handy-zu").addEventListener("click", () => handy.classList.remove("offen"));
+  document.getElementById("zurueck").addEventListener("click", () => {
+    localStorage.clear(); sessionStorage.clear();
+    tv.contentWindow.location.reload();
+    if (rahmen.src) rahmen.contentWindow.location.reload();
+  });
+  fetch("__BASIS__demo/version.txt").then((a) => a.text()).then((t) => { document.getElementById("version").textContent = t; }).catch(() => {});
+</script>
+</body>
+</html>

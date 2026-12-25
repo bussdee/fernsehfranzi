@@ -14,34 +14,44 @@ Fernseher und auf dem Handy. Bedient wird alles mit der normalen TV-Fernbedienun
 **[🗒️ Kurzanleitung zum Ausdrucken (PDF)](web/kurzanleitung.pdf)** ·
 **[📖 Anleitung für Eltern (PDF)](web/anleitung.pdf)** ·
 **[🧒 Anleitung für Kinder (PDF)](web/kinder-anleitung.pdf)** ·
+**[▶️ Demo im Browser](https://fernsehfranzi.familienfabrik.at/)** ·
 **[🧰 Installation](docs/INSTALLATION.md)** ·
 **[🛠️ Entwickler-Dokumentation](docs/ENTWICKLUNG.md)** ·
 **[📝 Änderungen](CHANGELOG.md)**
 
 ![Die Startseite am Fernseher](docs/bilder/startseite.png)
 
+> **Neu in 9:** 👨‍👩‍👧 **Profile für die ganze Familie**, auch für Jugendliche · 🎬 **Videothek** – Filme ausleihen mit selbst verdienten
+> Diamanten · 🎓 **Lernort** mit Tagesrunde und Lernpfad · 🎛️ **Musikstudio** mit eigenen Aufnahmen · 🗣️ **Musik per Sprache** ·
+> 🖨️ **Drucken** nach Freigabe der Eltern · 🦷 **Zahnputz-Helden** · 🔒 Seiten „Eure Daten“ und „Über und Lizenzen“ ·
+> 📕 **Handbuch** komplett neu.
+
 ## Was FernsehFranzi kann
 
 | | |
 |---|---|
-| 🐾 **Franzi (neu in v8)** | Ein kleiner Fernseher mit Armen und Antennen als Haustier: füttern, waschen, streicheln, schlafen legen, spielen. Eigene Räume (Kinderzimmer bis Bad), gezeichnete Gegenstände aus dem Sterne-Shop frei platzieren und anfassen (Mikrofon, Gitarre, Musikbox …), Franzi tanzt und spielt Gitarre, schickt Postkarten von Abenteuerreisen, wird mit Level 10 golden und wächst. Sie spricht auf der Startseite (Witze, Tipps, eigene Sätze der Eltern), zeigt passende Gefühle und taucht in Musik, Filmen, Wetter und Spielen auf. |
+| 🐾 **Franzi** | Ein kleiner Fernseher mit Armen und Antennen als Haustier: füttern, waschen, streicheln, schlafen legen, spielen. Eigene Räume (Kinderzimmer bis Bad), gezeichnete Gegenstände aus dem Diamanten-Shop frei platzieren und anfassen (Mikrofon, Gitarre, Musikbox …), Franzi tanzt und spielt Gitarre, schickt Postkarten von Abenteuerreisen, wird mit Level 10 golden und wächst. Sie spricht auf der Startseite (Witze, Tipps, eigene Sätze der Eltern), zeigt passende Gefühle und taucht in Musik, Filmen, Wetter und Spielen auf. |
 | 🏠 **Startseite** | Große Kacheln in Bereichen (Start, Spiele, Lernen, Musik, Filme & YouTube, Retro). Uhr, Begrüßung und die Restzeit („Noch 90 Minuten“) immer im Blick. |
 | 🎬 **Filme & YouTube** | Plex und eigene Video-Ordner aus dem Heimnetz im Stil einer Streaming-App (Weiterschauen, Serien mit Staffeln, Meine Liste, nächste Folge); Musik wie in einer Musik-App; Archiv-Ordner als Belohnung. YouTube nur mit den Videos und Playlisten, die die Eltern ausgesucht haben, in einem eigenen Player ohne Vorschläge. |
 | 📚 **Bücher & Hörbücher** | Kavita für Bücher und Comics, Hörbücher aus einem freigegebenen Ordner, „Gute Nacht“ mit Einschlaf-Timer. |
 | 🕹️ **Retro-Spiele** | RetroPie mit C64, Amiga, N64 und mehr. „Zuletzt gespielt“ direkt auf der Startseite, Spielbilder per Knopfdruck. Während eines Spiels ist der Browser ganz aus, damit der Pi genug Speicher hat. |
-| 🎮 **Spielzimmer** | Eigene kleine Spiele: Snake, Memory (auch mit selbst gemalten Bildern), Drei gewinnt, Farben-Echo, Spiele zu zweit, Sticker-Album. **Malen** mit Werkzeugleiste (Stift, Füllen, Radierer, Linie, Kreis, Rechteck, Sticker von Franzi und ihren Sachen), Rückgängig und eigenen Ausmalbildern der Eltern. |
-| 🎸 **Musik & Lernen** | Musik-Akademie, Bass-Ecke mit Mikrofon (Stimmgerät, Nachspielen, Tagebuch), Lernspiele in Runden mit Sternen je Thema, „Lesen & verstehen“, Lernwoche für die Eltern. Lernzeit kann Spielzeit verdienen. |
-| ⭐ **Franzis Aufgaben** | Jeden Tag bis zu drei kleine Aufgaben (immer eine Lernrunde), Serie 🔥, Schatztruhe der Woche mit Bonuszeit und Lern-Sticker – ab Werk aus, die Eltern stellen Ziel und Belohnung ein. |
+| 🎮 **Spielzimmer** | Eigene kleine Spiele: Memory (auch mit selbst gemalten Bildern), Vier in einer Reihe, Schiebe-Puzzle mit eigenen Fotos, Franzis Garten, Keks-Wache; „Mein Konto“ mit Zeit, Diamanten, Sticker-Album und Gutschein. **Malen** mit Werkzeugleiste (Stift, Füllen, Radierer, Linie, Kreis, Rechteck, Sticker von Franzi und ihren Sachen), Rückgängig und eigenen Ausmalbildern der Eltern. |
+| 🎸 **Bass-Abenteuer** | Mit Franzi Schritt für Schritt E-Bass lernen, mit dem echten Bass am USB-Mikro: Missionen in fünf Welten (Instrumenten-Start bis Basslinien-Arena), Bass stimmen, freies Spielen, eine Noten-Bahn mit Griffbrett und Fingerpunkt, neun Spiele zum Steuern mit dem Bass (Ballon-Platzer, Enten-Ampel, Bass-Zauberin, Hüpf-Frosch, Hühner-Hof, Bass-Steine …) und „Meine Songs“: Die Eltern fügen einen Bass-Tab ein, Franzi spielt ihn vor oder hört beim Mitspielen zu. |
+| 🎛️ **Musik** | Musik-Akademie (Bass, Gitarre, Keyboard, Singen), Musikstudio mit Takt-Raster, großem Lied, Aufnahmen und Klang-Tasten, Karaoke mit den Liedern der Klassenkiste. |
+| 🏫 **Lernen** | Grundschule Klasse 1–4 (Mathe, Deutsch, Englisch, Sachkunde), Englisch mit Bildern und Nachsprechen, „Lesen & verstehen“, Einmaleins, Uhr, Wissens-Quiz – in Runden mit Sternen je Thema, Lernwoche für die Eltern. Jede App lässt sich als Lernzeit zählen; Lernzeit kann Diamanten bringen. |
+| ⭐ **Franzis Aufgaben** | Jeden Tag bis zu drei kleine Aufgaben (immer eine Lernrunde), Serie 🔥, Schatztruhe der Woche mit Diamanten und Lern-Sticker – ab Werk aus, die Eltern stellen Ziel und Belohnung ein. |
+| 💎 **Diamanten** | Gibt es fürs Schaffen im Alltag, fürs Lernen und fürs Bass-Üben; wie viele, stellen die Eltern ein. Stand und Sparziel stehen auf der Startseite, neue werden gefeiert. Ausgegeben werden sie in der Videothek und im Shop. |
+| 🗣️ **Sprachsteuerung** | „Spiel …“ und der Name der Band, „Wie wird das Wetter?“, „Öffne Malen“ – mit USB-Mikrofon, verarbeitet nur im Gerät. |
 | ⏱️ **Zeitkonto** | Bildschirmzeit und Gaming-Zeit für Schultage und Wochenende, „Erst-dann“ (Spiele erst nach Lernen oder Mein Tag), Limits je App, Sperrzeiten, Ferien des Bundeslandes per Knopf, Gutschein-Codes zum Ausdrucken. |
 | 🎨 **Farben** | Sechs Welten (Hügel, Ostsee, Wald, Rockband, Cyber, Werkstatt) mit eigenen Hintergründen; Startseite „Zuhause“ mit Lieblingen, „Weiter“ und Bereichen. |
 | 🌤️ **Wetter** | Wetter und Regenzeiten oben auf der Startseite und als eigene Seite: „Wann können wir raus?“ (Open-Meteo, ohne Konto). |
-| 🏫 **Schule** | Stundenplan, Hausaufgaben, Termine und Klassennachrichten aus der Klassenkiste, nur lesen, mit Meldung bei Neuem und Morgen-Check. |
+| 🏫 **Schule** | Stundenplan, Hausaufgaben, Termine und Klassennachrichten aus der Klassenkiste, mit Meldung bei Neuem und Morgen-Check. Eltern lesen und beantworten die Schulpost auf der Eltern-Seite und im Telegram-Bot. |
 | 📖 **Geschichten & News** | Geschichten, Bücher und Rätsel der Kinderwelten (Familienfabrik) zum Selberlesen, Kinder-News nur aus freigeschalteten Quellen. |
-| 📱 **Mit Handys spielen** | Der Fernseher zeigt einen QR-Code, jeder spielt am eigenen Handy mit: Buzzer-Runde, Familien-Quizrennen, Malen & Raten, Raumschiff-Rettung (gemeinsam), dazu die Mikro-Spiele Ton-Treffer, Lautstärke-Rakete und Klatsch-Rhythmus. Das Kind spielt mit der Fernbedienung. |
+| 📱 **Mit Handys spielen** | Der Fernseher zeigt einen QR-Code, jeder spielt am eigenen Handy mit: Buzzer-Runde, Familien-Quizrennen, Malen & Raten, Raumschiff-Rettung (gemeinsam), dazu die Mikro-Spiele Ton-Treffer, Lautstärke-Rakete und Klatsch-Rhythmus und die Lenkspiele Murmel-Labyrinth, RC-Wettrennen, Ball-Duell und Sternen-Abwehr (Handy neigen oder Finger aufs Feld). Das Kind spielt mit der Fernbedienung. |
 | 🔔 **Familie** | Nachrichten, Fotos, Sprachnachrichten und Videos am Fernseher, auch über Telegram – mit Absender, „An wen?“ und Grenzen je Kontakt (z. B. für die beste Freundin). Die Eltern lesen mit, steuern per Befehl (`/zeit 30`, `/foto` …) und bekommen Meldungen und einen Tagesbericht. Wecker. |
-| 🧱 **Eigene Spiele** | Neben Snake, Memory & Co. auch Steine-Brecher (Level als Bilder aus Steinen), ein 3D-Labyrinth mit Franzis Burg (fünf Stockwerke) und Zufalls-Abenteuern und das Jump'n'Run „Franzi hüpft“ (Texturen können die Eltern durch eigene Bilder ersetzen). |
-| 🎤 **Stimm-Spiele** | Möwenflug (je höher der Ton, desto höher die Möwe), „Pst – der Drache schläft“, Klatsch-Läufer und Ton-Kanone – mit dem USB-Mikro, ohne Mikro mit den Pfeilen. |
-| 📋 **Mein Tag** | Morgen- und Abend-Listen der Eltern, die das Kind mit der Fernbedienung abhakt – mit Zeit-Scheibe („noch 10 Minuten“), Zahnputz-Timer mit Musik; die Liste öffnet sich zur Uhrzeit von selbst (auch nach dem Wecker), erinnert alle 10 Minuten bis geschafft und meldet den Eltern, wenn nicht; Ranzen-Check aus dem Stundenplan, Aufgaben mit Sternen (die Eltern bestätigen, auch per Telegram); Sterne für Listen nur, wenn sie rechtzeitig geschafft sind; eine Sterne-Liste zeigt den Eltern jeden Stern mit Grund (Erschummeltes lässt sich zurücknehmen); mit Sternen steigt Franzi im Level (neue Räume, goldene Franzi); Vorlese-Zeit mit Lesepass (das Mikro misst nur, nimmt nichts auf). |
+| 🧱 **Eigene Spiele** | Neben Memory & Co. ein 3D-Labyrinth mit Franzis Burg (fünf Stockwerke) und Zufalls-Abenteuern und das Jump'n'Run „Franzi hüpft“ für den Controller: Leitern, Schwimmen, Wind, Federn, Skateboard, Schalter und Schlüssel, Highscore je Level. Die Eltern bauen eigene Level im Level-Editor (auch am Fernseher), eigene Welten aus Kachel-Sets und eine eigene Spielfigur; Texturen lassen sich durch selbst gezeichnete Bilder ersetzen (das Kind sucht sich am Fernseher aus, welches Bild es auf Papier nachmalt). |
+| 🎤 **Stimm-Spiele** (bei Franzi) | Möwenflug (je höher der Ton, desto höher die Möwe), „Pst – Franzi schläft“, Franzi-Rakete, Echo-Höhle, Lauter-Leiser und Mikro testen – mit dem USB-Mikro, ohne Mikro mit den Pfeilen. |
+| 📋 **Mein Tag** | Morgen- und Abend-Listen der Eltern, die das Kind mit der Fernbedienung abhakt – mit Zeit-Scheibe („noch 10 Minuten“), Zahnputz-Timer mit Musik; die Liste öffnet sich zur Uhrzeit von selbst (auch nach dem Wecker), erinnert alle 10 Minuten bis geschafft und meldet den Eltern, wenn nicht; Ranzen-Check aus dem Stundenplan, Aufgaben mit Diamanten (die Eltern bestätigen, auch per Telegram); Diamanten für Listen nur, wenn sie rechtzeitig geschafft sind; eine Diamanten-Liste zeigt den Eltern jeden Diamanten mit Grund (Erschummeltes lässt sich zurücknehmen); mit Diamanten steigt Franzi im Level (neue Räume, goldene Franzi); Vorlese-Zeit mit Lesepass (das Mikro misst nur, nimmt nichts auf). |
 | 🎤 **Karaoke** | Die Lieder der Klassenkiste mit großem Text im Takt, Musik und Mikro-Sternen. |
 | 🖼️ **Fotoalbum** | Das Kind wählt Bilder aus einem Ordner der Eltern, seinem Album und seinen Zeichnungen und zeigt sie als Bildschirmschoner. |
 | 🎧 **Ton** | HDMI oder Klinke per Farbtaste; ein Bluetooth-Kopfhörer bekommt den Ton automatisch, sobald er verbunden ist. |
@@ -51,9 +61,18 @@ Fernseher und auf dem Handy. Bedient wird alles mit der normalen TV-Fernbedienun
 
 ![Franzis Zimmer: pflegen, einrichten, anfassen](docs/bilder/franzi.png)
 
+### Bass-Abenteuer
+
+Franzi erklärt, spielt vor und hört zu: Die kommenden Töne laufen auf einer Noten-Bahn heran, darunter zeigt ein Griffbrett,
+wo der Finger hinkommt. Eigene Songs tragen die Eltern im Elternbereich ein – als Raster oder einfach als kopierten Bass-Tab.
+
+![Bass-Abenteuer: Hauptmenü](docs/bilder/buch/bass-abenteuer.png)
+
+![Ein eigener Song mit Noten-Bahn und Griffbrett](docs/bilder/buch/bass-anhoeren.png)
+
 ### Spielzimmer
 
-![Snake, Drei gewinnt, Malen und Memory](docs/bilder/spielzimmer.png)
+![Das Spielzimmer](docs/bilder/spielzimmer.png)
 
 ### Farben
 
@@ -87,9 +106,10 @@ zurück. EXIT auf der Fernbedienung führt von überall zurück zur Startseite.
 
 ### Eltern-Seite am Handy
 
-Im Heimnetz mit PIN, aufgebaut wie eine App: unten die Reiter 🏠 Heute, ⏰ Regeln, 🧩 Apps, ⭐ Franzi, 🎨 Aussehen und
-⚙️ Mehr, jeder Bereich klappt mit einem Tipp auf; am PC zweispaltig. Zeit gutschreiben oder sperren, eine Nachricht an den Fernseher schicken, Regeln und Apps
-einstellen, die Statistik ansehen (nach Bereich, Lernen, Sterne, Wochentag × Uhrzeit, Vergleich mit dem Zeitraum davor), Ausmalbilder hochladen, ein Bild vom Fernseher abrufen (am Fernseher erscheint dann ein 📷), Bluetooth-Geräte
+Im Heimnetz mit PIN (auf Wunsch über HTTPS), aufgebaut wie eine App und nach Aufgaben geordnet: 🏠 Heute, ⏰ Zeit & Regeln,
+📋 Mein Tag, 🧩 Apps, 🐾 Franzi, 🦘 Franzi hüpft, 🎸 Bass-Abenteuer, 🧪 Ausprobieren, 💬 Familie & Fotos, 🎨 Aussehen & Klang,
+📊 Statistik und ⚙️ Gerät & Hilfe – am Handy unten als Reiter plus Menü, am PC als Seitenleiste. Zeit gutschreiben oder sperren, eine Nachricht an den Fernseher schicken, Regeln und Apps
+einstellen, die Statistik ansehen (nach Bereich, Lernen, Diamanten, Wochentag × Uhrzeit, Vergleich mit dem Zeitraum davor), Ausmalbilder hochladen, ein Bild vom Fernseher abrufen (am Fernseher erscheint dann ein 📷), Bluetooth-Geräte
 koppeln, eine Sicherung herunterladen. Dasselbe gibt es als Elternbereich direkt am Fernseher (BLAU auf der Fernbedienung).
 
 ![Eltern-Seite](docs/bilder/eltern-seite.png)

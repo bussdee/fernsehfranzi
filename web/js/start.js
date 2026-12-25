@@ -4,29 +4,33 @@
  * Zeitkonto). Eingabe: Tastatur-Ereignisse - Fernbedienung und Controller übersetzt
  * eingabe.py in Tasten, die Startseite liest keine Gamepads selbst (ein Besitzer pro Aufgabe).
  */
-import { hole, sende, el, pause, bild, mitBild, franzi, setzeFranzi, kleidungZuSachen, BEREICHE, bereichVon } from "./gemeinsam.js";
+import { anrede, sachlichSetzen } from "./jugend.js";
+import { hole, sende, sendeSicher, protokoll, el, pause, bild, mitBild, franzi, setzeFranzi, setzeFranziLaune, kleidungZuSachen, bereichVon, profilErwarten, profilMerken, profilGeht, tastenHilfe } from "./gemeinsam.js";
 import { oeffneElternbereich } from "./eltern.js";
 import { starte as sternenhimmel } from "./sternenhimmel.js";
 import { starte as weckklang, melodie as weckmelodie } from "./weckklang.js";
-import { ton, setzeKlaenge } from "./spiele/kern.js";
-import { designZeigen } from "./spiele/gestalten.js";
+import { ton, setzeKlaenge, pauseTaste, pauseEingabe, spielPausiert } from "./spiele/kern.js";
+import { designZeigen, lichtStellen } from "./spiele/gestalten.js";
 import { nachtwacheStarten } from "./nachtwache.js";
+import { ersetzt, ueberSperre, verdecktMeldungen } from "./vorrang.js";              /* 8.0.144: Vorrang der Ebenen als Tabelle */
+import { zuhoeren, janein, sprachBlase, sprachBereit, sage } from "./sprache.js";           /* 8.0.286: Sprachsteuerung */
+import { studioStart } from "./studio.js";                                             /* 8.0.290: Ansicht für Große */
+import { oeffneRekorde, RETRO_FARBE } from "./retro.js";                               /* 8.1: Retro-Bereich */
+import { startseite, tagHolen, FARBEN } from "./startseite.js";                       /* v9: Aufbau, Kacheln und Fokus */
+import { waehlbar, zeichen, knopf } from "./bausteine.js";
+import { diamantenZeigen } from "./diamanten.js";                                      /* 9.0.6: Marke, Feier, Karte */
 
 /* 8.0.73: Spiele und Player werden erst beim Öffnen geladen (vorher alle ~40 Module bei jedem Chromium-Start, auch
    nach jedem Retro-Spiel). Symbol und Ladeweg stehen hier, damit die Kacheln ohne Laden gezeichnet werden; ein Test
    vergleicht die Symbole mit den Modulen. Lieblinge und „Weiter, wo du warst“ werden im Leerlauf vorgeladen. */
-const SPIEL_INFO = {
-  "spiel-snake": ["🐍", "snake"], "spiel-memory": ["🧠", "memory"], "spiel-drei": ["⭐", "drei"],
-  "spiel-echo": ["🔴", "echo"], "spiel-malen": ["🎨", "malen"], "spiel-witz": ["😄", "witz"], "spiel-bass": ["🎼", "bass"],
-  "spiel-duell": ["🤝", "duell"], "spiel-sticker": ["🏅", "sticker"], "spiel-lernen": ["🎓", "lernen"],
-  "spiel-gutschein": ["🎟️", "gutschein"], "spiel-wecker": ["⏰", "wecker"], "spiel-nachrichten": ["🔔", "nachrichten"],
-  "spiel-gestalten": ["🎨", "gestalten"], "spiel-handys": ["📱", "handys"], "spiel-fotoalbum": ["🖼️", "fotoalbum"],
+const SPIEL_INFO = { "spiel-memory": ["🧠", "memory"], "spiel-vier": ["🟡", "vier"], "spiel-puzzle": ["🧩", "puzzle"], "spiel-garten": ["🌻", "garten"], "spiel-keks": ["🍪", "keks"], "spiel-malen": ["🎨", "malen"], "spiel-lernen": ["🎓", "lernen"], "spiel-wecker": ["⏰", "wecker"], "spiel-nachrichten": ["📨", "nachrichten"], "spiel-kalender": ["📅", "kalender"],
+  "spiel-gestalten": ["🌈", "gestalten"], "spiel-handys": ["📱", "handys"], "spiel-fotoalbum": ["🖼️", "fotoalbum"],
   "spiel-karaoke": ["🎤", "karaoke"], "spiel-wetter": ["🌤️", "wetter"], "spiel-schule": ["🏫", "schule"],
-  "spiel-kinderwelten": ["📖", "kinderwelten"], "spiel-news": ["📰", "news"], "spiel-meintag": ["📋", "meintag"],
-  "spiel-stimme": ["🎤", "stimmspiele"], "spiel-steine": ["🧱", "steine"], "spiel-labyrinth": ["🏰", "labyrinth"],
+  "spiel-kinderwelten": ["📖", "kinderwelten"], "spiel-detektiv": ["🔎", "detektiv"], "spiel-radar": ["🗺️", "radar"], "spiel-news": ["📰", "news"], "spiel-meintag": ["📋", "meintag"], "spiel-labyrinth": ["🏰", "labyrinth"],
   "spiel-huepfen": ["🦘", "huepfen"], "spiel-hilfe": ["🆘", "hilfe"], "spiel-franzi": ["🐾", "franzi"],
   "spiel-konto": ["📊", "konto"], "spiel-browser": ["🌐", "browser"], "spiel-aufgaben": ["⭐", "aufgaben"],
-  "spiel-lieder": ["🎹", "liedbastler"],                                                             /* 8.0.129 */
+  "spiel-lieder": ["🎹", "liedbastler"], "spiel-bassabenteuer": ["🎸", "bass-abenteuer"],
+  "spiel-musikstudio": ["🎵", "musikstudio"],                                                                                                 /* 8.1 */                                                             /* 8.0.129 */
 };
 const geladen = new Map();          // Pfad -> Promise des Moduls
 function lade(pfad) {
@@ -54,21 +58,14 @@ function vorladen() {
   naechstes();
 }
 
-const SYMBOLE = { video: "▶️", film: "🎬", spiel: "🕹️", haus: "🏠", buch: "📚", lernen: "🎓", musik: "🎵",
-                  malen: "🎨", web: "🌐", stern: "⭐", mond: "🌙", tier: "🐾", ball: "⚽" };
-const FARBEN = { "spiel-snake": "#1d7a5e", "spiel-memory": "#8a3b8a", "spiel-drei": "#a8791c",
-                 "spiel-echo": "#2a6b9e", "spiel-malen": "#6d3fa8", "spiel-witz": "#b06520",
-                 "spiel-bass": "#8d2f2f", "spiel-duell": "#2f6d8d", "spiel-sticker": "#8d7a2f", "spiel-lernen": "#00897b", "spiel-handys": "#2f5fa8", "spiel-fotoalbum": "#2f7a8d", "spiel-karaoke": "#a8326b",
-                 "spiel-gutschein": "#c2453a", "spiel-wecker": "#d0782a", "spiel-nachrichten": "#c99a1e", "spiel-gestalten": "#8a4fc2",
-                 "spiel-wetter": "#2f86c9", "spiel-schule": "#3a7d44", "spiel-kinderwelten": "#e07b1a", "spiel-news": "#6b4fb3", "spiel-meintag": "#e0a020", "spiel-stimme": "#2f8ab0", "spiel-steine": "#b0472f", "spiel-labyrinth": "#6b5a2f", "spiel-huepfen": "#3f9a4f", "spiel-hilfe": "#c62f3e", "spiel-franzi": "#ff7a59", "spiel-konto": "#2f7a5e", "spiel-browser": "#2f6db5", "spiel-aufgaben": "#e0a020", "spiel-lieder": "#c2477a",
-                 "archiv-video": "#b23a3a", "archiv-musik": "#a8326b",
-                 "gute-nacht": "#2b2f6b", "retro": "#4a2b6b" };
 const TON_NAMEN = { hdmi: "Fernseher (HDMI)", klinke: "Klinke (Kopfhörer / Anlage)", kopfhoerer: "🎧 Bluetooth-Kopfhörer" };
 
 const zustand = {
   reihen: [[], [], []],      // [Apps, Spielzimmer, Zuletzt gespielt] - je eine Liste von {daten, knoten}
   letzteTaste: Date.now(), schoner: null, meldungen: null, nachtSchwarz: null, still: false,
-  zeile: 0, spalte: 0,
+  zeile: 0, spalte: 0, zone: "reihen", fokus: null,     // Fokuszone: reihen, kopf oder spalte (startseite.js)
+  profil: null, oberflaeche: "konsole",                 // v9: aus /api/status (P1), ohne Profile die gewählte Ansicht
+  spaeter: new Set(),                                   // Meldungen, die „Später“ haben: nicht noch einmal zeigen, nur zählen
   overlay: null,             // offenes Spiel oder Elternbereich: {taste(key) -> bool, schliesse()}
   meldungNr: null, tonNr: null, retropie: false, retropieMarke: null,
   gesperrt: null, letzteEingabeGemeldet: 0,
@@ -78,7 +75,10 @@ const zustand = {
 let hinweisTimer = 0;
 export function hinweis(text, ms = 3500) {
   const box = document.getElementById("hinweis");
-  box.textContent = text;
+  /* 8.1: höchstens eine Blase - Franzis Kopf-Blase und die Sprech-Blase machen Platz */
+  document.querySelector("#franzi-kopf .kopf-blase")?.remove();
+  document.getElementById("sprach-blase")?.classList.remove("zeigen");
+  box.textContent = anrede(text);
   box.classList.add("zeigen");
   clearTimeout(hinweisTimer);
   hinweisTimer = setTimeout(() => box.classList.remove("zeigen"), ms);
@@ -87,8 +87,15 @@ export function hinweis(text, ms = 3500) {
 /* ------------------------------------------------------------ Uhr und Gruß */
 /* 8.0.74: Text nur schreiben, wenn er sich ändert - jede Änderung zwingt Chromium zum Neuzeichnen (am Pi 3 teuer) */
 function setzeText(id, text) {
+  text = anrede(text);
   const knoten = typeof id === "string" ? document.getElementById(id) : id;
   if (knoten && knoten.textContent !== text) knoten.textContent = text;
+}
+
+/* v9: dasselbe für „versteckt“ - der Status läuft alle 2 s durch, meist unverändert */
+function zeigeWenn(id, ja) {
+  const knoten = typeof id === "string" ? document.getElementById(id) : id;
+  if (knoten && knoten.hidden === ja) knoten.hidden = !ja;
 }
 
 function uhrStellen() {
@@ -97,69 +104,43 @@ function uhrStellen() {
   setzeText("datum", jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }));
 }
 
+const NAME_LANG = 16;                                     /* längere Namen passen nicht neben Zeit, Eingang und Profil; das Profil nennt sie */
 function gruessen(name) {
   const h = new Date().getHours();
   const gruss = h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend";
-  setzeText("gruss", name ? `${gruss}, ${name}!` : `${gruss}!`);
+  zustand.name = name || "";
+  setzeText("gruss", name && name.length <= NAME_LANG ? `${gruss}, ${name}!` : `${gruss}!`);
 }
 
 /* ------------------------------------------------------------ Kacheln */
-/* 6.0: Startseite „Zuhause + Ordner“ - auf „Zuhause“ die Lieblinge, „Weiter, wo du warst“ und je eine Kachel pro Bereich;
-   OK auf einen Bereich öffnet sein Raster, STOP geht zurück. Freie Kacheln zuerst, gesperrte am Ende mit Grund. */
-const SPERR_SYMBOL = { lernen: "📚", zeit: "⏳", nacht: "🌙", schule: "🏫", sperrzeit: "🚫", eltern: "🔒", uhr: "🕐" };
-const SPERR_KURZ = { lernen: "erst lernen", zeit: "Zeit um", nacht: "Nachtruhe", schule: "Schulzeit", sperrzeit: "Sperrzeit", eltern: "gesperrt", uhr: "gleich" };
-function baueKachel(app, nummer) {
-  const istSpiel = app.typ === "spiel";
-  const farbe = app.farbe || FARBEN[app.id] || "#2a3550";
-  const symbol = app.ordnerSymbol || SYMBOLE[app.symbol] || (istSpiel && symbolVon(app.id)) || "⭐";
-  const knoten = el("button", { class: "kachel" + (app.frei === false ? " gesperrt" : "") + (app.ordner ? " ordner-kachel" : ""),
-                                type: "button", tabindex: "-1", "data-id": app.ordner ? "ordner-" + app.ordner : app.id },
-    el("div", { class: "bg", style: `--farbe: ${farbe}; background: linear-gradient(130deg, var(--kachel-anfang), ${farbe})` }),
-    nummer ? el("span", { class: "taste", text: nummer }) : null,
-    app.franziBild ? el("div", { class: "symbol franzi-symbol" }, franzi(franziGesicht(), "", null)) : el("div", { class: "symbol" }, bild(symbol)),
-    el("div", { class: "unten" },
-      el("div", { class: "name", text: app.name }),
-      app.zusatz ? el("div", { class: "zusatz", text: app.zusatz }) : null));
-  const symbolSperre = app.frei === false ? (SPERR_SYMBOL[app.sperre] || "🔒") : app.eingerichtet === false ? "⚙️" : "";
-  if (symbolSperre) {
-    knoten.classList.add("gesperrt");
-    knoten.append(el("div", { class: "sperr-symbol" }, bild(symbolSperre)),     /* 8.0.50: als Bild - am TV fehlte ⏳ in der Schrift (▯) */
-      el("div", { class: "grund", text: app.frei === false ? (SPERR_KURZ[app.sperre] || "geht gerade nicht") : "nicht eingerichtet" }));
-  }
-  if (app.hinweis) knoten.append(el("div", { class: "kachel-hinweis", text: app.hinweis }));
-  knoten.addEventListener("click", () => (app.ordner ? oeffneOrdner(app.ordner) : oeffne(app)));
-  return knoten;
-}
+/* 6.0: „Zuhause + Ordner“, v9: Aufbau, Kacheln und Fokus stehen in startseite.js */
+const seite = startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz: () => franziZusatz(), franziGesicht: () => franziGesicht(), franziZuSehen: () => franziZuSehen(), vorladenMerken });
+const { baueSeite, markiere, bewege, zuhause } = seite;
 
-/* Bereiche („Ordner“): 6.9.38 nach gemeinsam.js umgezogen (die Eltern-Seite gruppiert die Apps genauso) */
-const BESCHREIBUNG = { "gute-nacht": "Hörbuch zum Einschlafen", "spiel-wecker": "Deine Wecker", "spiel-gutschein": "Code vom Zettel einlösen",
-                       "spiel-bass": "Bass, Gitarre, Keyboard, Singen", youtube: "Deine Videos", games: "Alle Retro-Spiele",
-                       "spiel-wetter": "Wann kann ich raus?", "spiel-schule": "Stundenplan und Hausaufgaben",
-                       "spiel-kinderwelten": "Geschichten lesen, Rätsel, Draußen-Spiele", "spiel-news": "Nachrichten für Kinder", "spiel-meintag": "Deine Listen für heute", "spiel-franzi": "Dein Haustier – pflegen, spielen, Shop", "archiv-video": "Filme von Mama und Papa", "archiv-musik": "Deine Musik", "spiel-stimme": "Möwenflug und Drache – mit der Stimme",
-                       "spiel-steine": "Bilder aus Steinen abräumen", "spiel-labyrinth": "Finde den Schatz in 3D", "spiel-huepfen": "Laufen, springen, Sterne sammeln", "spiel-konto": "Meine Zeit, mein Bonus, meine Sterne", "spiel-browser": "Seiten, die Mama und Papa erlauben", "spiel-aufgaben": "Heute für dich, Schatztruhe, Lern-Sticker", "spiel-lieder": "Eigene Lieder aus Klängen bauen",
-                       "spiel-hilfe": "Mama und Papa sofort Bescheid sagen",
-                       "spiel-gestalten": "Lieblinge und Farben aussuchen", "spiel-fotoalbum": "Deine Bilder und die Diashow" };
-const LIEBLINGE_MAX = 6, ZULETZT_MAX = 4, SPALTEN = 6;
-const freiZuerst = (liste) => liste.filter((a) => a.frei !== false && a.eingerichtet !== false)
-  .concat(liste.filter((a) => a.frei === false || a.eingerichtet === false));
-
+let kachelStand = "";
 async function ladeKacheln() {
   let apps;
   try {
     apps = (await hole("/api/apps")).apps;
   } catch (_) {
-    hinweis("Die Startseite wartet auf den Server ...");
+    if (!zustand.alle) setzeText(document.querySelector("#reihen .b-warten"), "Die Startseite wartet auf den Server …");
     return false;
   }
-  /* 3.1: Zuletzt gespielt / Lieblingsspiele aus RetroPie - in den Bereich Retro */
-  let retro = [];
-  try { retro = (await hole("/api/retro")).spiele; } catch (_) { /* ohne */ }
-  const gamesFrei = apps.find((a) => a.id === "games");
-  const alle = apps.concat(retro.map((spiel) => ({ id: "retro", typ: "retro", name: spiel.name, symbol: spiel.favorit ? "stern" : "spiel",
-    frei: gamesFrei ? gamesFrei.frei : true, grund: gamesFrei?.grund, sperre: gamesFrei?.sperre, zaehlt: true, spiel })));
+  /* 8.1: Retro-Bereich (Weiter spielen, Lieblinge, Zuletzt, Konsolen, Rekorde) - eine Anfrage; ohne RetroPie bleibt er aus */
+  try { zustand.retro = await hole("/api/retro/bereich"); } catch (fehler) { protokoll("/api/retro/bereich")(fehler); zustand.retro = zustand.retro || { da: false }; }
   let gestaltung = { lieblinge: [], thema: "huegel", zuletzt: [] };
   try { gestaltung = await hole("/api/startseite"); } catch (_) { /* Vorgabe */ }
-  designZeigen(gestaltung.design?.jetzt || gestaltung.thema, gestaltung.design?.hell);   /* 6.0: Farbe (abends dunkel) */
+  if (zustand.profil === null) await profilHolen();
+  const oberflaeche = zustand.profil?.oberflaeche || gestaltung.design?.ansicht || "konsole";
+  if (oberflaeche === "klar" || oberflaeche === "franzis-welt") zustand.tag = await tagHolen();
+  if (oberflaeche !== zustand.oberflaeche) { zustand.oberflaeche = oberflaeche; if (!zustand.ordner || zustand.ordner === "welt") zustand.ordner = seite.grundseite(); }
+  /* v9: Das stille Nachladen jede Minute baut die Seite nur neu, wenn der Server wirklich etwas anderes meldet */
+  const stand = JSON.stringify([apps, zustand.retro, gestaltung, oberflaeche, zustand.tag || null]);
+  if (stand === kachelStand && zustand.gezeigteSeite === seite.seitenName()) return true;
+  kachelStand = stand;
+  designZeigen(gestaltung.design?.jetzt || gestaltung.thema, gestaltung.design?.hell,   /* 6.0: Farbe (abends dunkel) */
+               oberflaeche, gestaltung.design?.eigen);                                       /* 8.0.290: Ansicht; v9: aus dem Profil */
+  lichtStellen(gestaltung.design?.eigen, gestaltung.design?.abend_ab);                 /* v9: „Klar“ hell oder dunkel */
   document.documentElement.dataset.animation = gestaltung.design?.animation || "sparsam";   /* 6.8.12: aus/sparsam/hoch */
   setzeKlaenge(gestaltung.klang);                                   /* 6.9.40: Klang je Ereignis */
   zustand.bildschirm = gestaltung.bildschirm || { schoner_min: 5 };    /* 6.9.47: Franzi-Schoner nach X Minuten */
@@ -169,174 +150,103 @@ async function ladeKacheln() {
     `linear-gradient(rgba(0,0,0,${gestaltung.design.hell ? ".18" : ".38"}), rgba(0,0,0,${gestaltung.design.hell ? ".18" : ".38"})), url("${gestaltung.design.bild}")`);
   else document.body.style.removeProperty("--motiv");
   zustand.musik = gestaltung.klang?.musik || {};
-  zustand.alle = alle;
+  zustand.alle = apps;
   zustand.gestaltung = gestaltung;
-  const vorherId = zustand.reihen[zustand.zeile]?.[zustand.spalte]?.knoten?.dataset.id;
-  baueSeite(vorherId);
+  baueSeite(seite.fokusId());
   return true;
 }
-
-/* Eine Seite zeichnen: „Zuhause“ (zustand.ordner = null) oder das Raster eines Bereichs */
-function baueSeite(fokusId) {
-  const alle = zustand.alle || [], st = zustand.gestaltung || {};
-  const reihenBox = document.getElementById("reihen");
-  reihenBox.replaceChildren();
-  reihenBox.style.transform = "none";
-  /* 6.0: Kacheln gleiten nur beim Wechsel der Seite herein, nicht beim stillen Nachladen jede Minute */
-  const seite = zustand.ordner || "zuhause", neueSeite = zustand.gezeigteSeite !== seite;
-  zustand.gezeigteSeite = seite;
-  reihenBox.classList.toggle("rein", neueSeite);
-  let nr = 0;
-  zustand.reihen = [];
-  const neueReihe = (titel, eintraege, art) => {
-    if (!eintraege.length) return;
-    const zeile = el("div", { class: "zeile-kacheln" + (art ? " " + art : "") });
-    const reihe = [];
-    let z = 0;
-    eintraege.forEach((app) => {
-      const taste = app.ohneTaste ? "" : (z < 9 ? String(++z) : "");          /* 8.0.78: Franzi-Kachel ohne Ziffer */
-      const knoten = baueKachel(app, taste);
-      knoten.style.setProperty("--i", String(Math.min(nr++, 14)));
-      zeile.append(knoten);
-      reihe.push({ daten: app, knoten, taste });
-    });
-    const abschnitt = el("section", { class: "zeile", "data-art": art || "" }, titel ? el("h2", { class: "reihe-titel", text: titel }) : null, zeile);
-    reihenBox.append(abschnitt);
-    reihe.abschnitt = abschnitt;
-    zustand.reihen.push(reihe);
-  };
-  const pfad = document.getElementById("pfad");
-  document.getElementById("reihen-fenster").classList.toggle("im-ordner", Boolean(zustand.ordner));
-  if (!zustand.ordner) {
-    pfad.textContent = "";
-    /* 8.0.78: Ist Franzi zu sehen, steht sie vorne in der Reihe (zählt nicht zu den 6 Lieblingen, keine Ziffer) */
-    const franziApp = franziZuSehen() ? alle.find((a) => a.id === "spiel-franzi") : null;
-    const franziKachel = franziApp ? { ...franziApp, name: "Franzi", zusatz: franziZusatz(), ohneTaste: true, franziBild: true } : null;
-    const lieb = (st.lieblinge || []).filter((id) => !(franziKachel && id === "spiel-franzi"))
-      .map((id) => alle.find((a) => a.id === id)).filter(Boolean).slice(0, LIEBLINGE_MAX);
-    neueReihe("⭐ Meine Lieblinge", [franziKachel].concat(lieb.length ? lieb : [{ id: "spiel-gestalten-hinweis", name: "Lieblinge aussuchen", ordnerSymbol: "⭐",
-      zusatz: "unter Gestalten", farbe: "#a8791c", frei: true, verweis: "spiel-gestalten" }]).filter(Boolean), "lieblinge");
-    const zuletzt = (st.zuletzt || []).map((id) => alle.find((a) => a.id === id)).filter((a) => a && a.frei !== false)
-      .filter((a) => !lieb.includes(a)).slice(0, ZULETZT_MAX);
-    neueReihe("▶ Weiter, wo du warst", zuletzt, "zuletzt");
-    vorladenMerken([...lieb, ...zuletzt].map((a) => a.id));                       /* 8.0.73 */
-    const neu = (zustand.meldungenAnzahl || 0);
-    neueReihe("Bereiche", BEREICHE.map((b) => {
-      const drin = alle.filter((a) => bereichVon(a) === b.id);
-      if (!drin.length) return null;
-      const frei = drin.filter((a) => a.frei !== false).length;
-      return { id: "ordner-" + b.id, ordner: b.id, name: b.name, ordnerSymbol: b.symbol, farbe: b.farbe, frei: true,
-               zusatz: frei === drin.length ? "" : drin.some((a) => a.sperre === "lernen") ? `📚 erst lernen · ${frei} von ${drin.length} frei`   /* 8.0.49 */
-                 : `${frei} von ${drin.length} frei`,
-               hinweis: b.id === "zimmer" && neu ? `🔔 ${neu} neu` : "" };
-    }).filter(Boolean), "bereiche");
-  } else {
-    const b = BEREICHE.find((x) => x.id === zustand.ordner);
-    pfad.textContent = `🏠 Zuhause  ›  ${b.symbol} ${b.name}`;
-    /* 6.9.52: Reihenfolge der Eltern je Bereich (Elternbereich → Apps, ↑↓); nicht Genannte danach wie bisher */
-    const reihe = (st.reihenfolge || {})[b.id] || [];
-    const rang = (a) => { const i = reihe.indexOf(a.id); return i < 0 ? 1e6 : i; };
-    const drin = freiZuerst(alle.filter((a) => bereichVon(a) === b.id).map((a, i) => [a, i])
-      .sort((x, y) => rang(x[0]) - rang(y[0]) || x[1] - y[1]).map(([a]) => a));
-    for (let i = 0; i < drin.length; i += SPALTEN) neueReihe("", drin.slice(i, i + SPALTEN), "raster");
-    if (!drin.length) reihenBox.append(el("div", { class: "seite-leer" }, franzi("traurig", "franzi-leer"), el("div", { text: "Hier ist gerade nichts." })));
-  }
-  /* Fokus: dieselbe Kachel wie vorher, sonst die erste */
-  let z = 0, s = 0;
-  if (fokusId) zustand.reihen.forEach((r, ri) => r.forEach((k, ki) => { if (k.knoten.dataset.id === fokusId) { z = ri; s = ki; } }));
-  if (zustand.reihen.length) markiere(z, s);
-  else { document.getElementById("held-name").textContent = ""; document.getElementById("held-info").textContent = ""; }
+/* v9: Wer schaut? Steht im Status (P1). Ohne Profile bleibt alles wie bisher. */
+async function profilHolen() {
+  try { const s = await hole("/api/status"); zustand.name = s.name || ""; profilUebernehmen(s.profil); } catch (_) { /* der Status bringt es später */ }
 }
-
-function oeffneOrdner(id) {
-  zustand.ordner = id;
-  baueSeite();
+function profilUebernehmen(p) {
+  const neu = p || false, alt = zustand.profil;
+  profilMerken(neu?.id);                                                        /* gilt nur beim ersten Mal */
+  /* Anderes Profil dran oder Rückfall nach Leerlauf: frisch laden, damit nichts von der vorigen Person bleibt */
+  if (alt && neu && (alt.id !== neu.id || (neu.auswahl_noetig && !alt.auswahl_noetig))) return neuLaden();
+  zustand.profil = neu;
+  sachlichSetzen(neu?.sachlich);
+  const knoten = document.getElementById("profil");
+  zeigeWenn(knoten, Boolean(neu?.mehrere));
+  if (neu) { setzeText(knoten.querySelector("span"), neu.name || "Profil"); knoten.dataset.info = "OK wechselt das Profil"; }
+  document.documentElement.dataset.franziArt = neu?.franzi || "begleiterin";
+  if (alt && (alt.oberflaeche !== neu?.oberflaeche || alt.franzi !== neu?.franzi || alt.sachlich !== neu?.sachlich)) { kachelStand = ""; if (!zustand.overlay) ladeKacheln(); }
+}
+/* Laufendes beenden, letzte Stände noch unter der alten ID senden, dann neu laden */
+let laedtNeu = false;
+function neuLaden() {
+  if (laedtNeu) return;
+  laedtNeu = true;
+  profilGeht();
+  try { zustand.overlay?.schliesse?.(); } catch (_) { /* weiter */ }
+  setTimeout(() => { history.replaceState(null, "", location.pathname); location.reload(); }, 150);
+}
+window.addEventListener("ff-anderes-profil", neuLaden);
+/* Nach Start und Rückfall hat noch niemand gewählt: bis dahin startet nichts, und die Auswahl lässt sich nicht wegdrücken */
+const auswahlNoetig = () => Boolean(zustand.profil?.auswahl_noetig && zustand.profil.mehrere);
+function oeffneWerSchaut() {
+  if (zustand.overlay) { if (zustand.overlay.id === "wer-schaut") return; schliesseOverlay(); }
+  const box = el("section");
+  document.getElementById("overlay-wurzel").replaceChildren(box);
+  const platz = zustand.overlay = { id: "wer-schaut", taste: () => true };
+  lade("./wer-schaut.js").then(({ werSchaut }) => { if (zustand.overlay === platz) zustand.overlay = { ...werSchaut(box, { schliessen: schliesseOverlay, hinweis, muss: auswahlNoetig() }), id: "wer-schaut" }; })
+    .catch((f) => { console.error("wer-schaut", f); if (zustand.overlay === platz) schliesseOverlay(); hinweis("Das hat gerade nicht geklappt."); });
+}
+/* v9 P18: Benachrichtigungs-Center - über allen eigenen Seiten; ein laufendes Spiel macht so lange Pause */
+function centerZu() { const c = zustand.center; zustand.center = null; c?.schliesse(); }
+function centerSchalten() {
+  if (zustand.center) { ton("bewegen"); return centerZu(); }
+  if (zustand.gesperrt || zustand.still || ueberSperre(zustand.overlay?.id) || verdecktMeldungen(zustand.overlay?.id) || ["wer-schaut", "pause", "nacht"].includes(zustand.overlay?.id)) return;
+  if (zustand.overlay && !spielPausiert()) pauseTaste();
   ton("ok");
+  const platz = zustand.center = { taste(t) { if (t === "Escape" || t === "Backspace") centerZu(); }, schliesse() {} };
+  const app = (id) => (zustand.alle || []).find((a) => a.id === id);
+  lade("./mitteilungen.js").then((m) => {
+    if (zustand.center !== platz) return;
+    zustand.center = m.mitteilungen({ hinweis, zu: centerZu, darfOeffnen: (id) => Boolean(app(id)) && app(id).frei !== false,
+      oeffneZiel: (id) => { centerZu(); if (zustand.overlay?.id === id) return; const a = app(id); if (!a) return; if (zustand.overlay) schliesseOverlay(); oeffne(a); } });
+  }).catch((f) => { console.error("mitteilungen", f); if (zustand.center === platz) centerZu(); hinweis("Das hat gerade nicht geklappt."); });
 }
-function zuhause() {
-  const war = zustand.ordner;
-  zustand.ordner = null;
-  baueSeite(war ? "ordner-" + war : null);
-  ton("bewegen");
+/* Kopf: Restzeit, Nachrichten, Benachrichtigungen, Profil - mit ↑ erreichbar */
+function kopfBauen() {
+  const app = (id) => (zustand.alle || []).find((a) => a.id === id);
+  const glocke = document.getElementById("glocke"), profil = document.getElementById("profil");
+  waehlbar(document.getElementById("restzeit"), () => { const a = app("spiel-konto"); if (a) oeffne(a); }, { name: "Deine Zeit", info: "OK zeigt dein Konto" });
+  const dia = document.getElementById("dia-marke");                            /* 9.0.6 */
+  dia.append(el("i", { class: "als-text", text: "💎" }), el("span"));
+  waehlbar(dia, () => { const a = app("spiel-konto"); if (a && a.frei !== false) oeffneSpiel(a, "verdienen"); }, { name: "Deine Diamanten", info: "OK zeigt, wo es heute noch welche gibt" });
+  const post = document.getElementById("post-marke");
+  post.append(zeichen("post"), el("span", { text: "Post" }));
+  waehlbar(post, () => {
+    const a = app("spiel-nachrichten");
+    if (a) return oeffne(a);
+    zustand.spaeter.clear();                                                  /* ohne Nachrichten-Kachel: die offenen noch einmal zeigen */
+    return zustand.meldungenOffen?.length ? zeigeMeldungen(zustand.meldungenOffen) : hinweis("Gerade gibt es nichts Neues.");
+  }, { name: "Nachrichten", info: "E-Mail, Telegram, Familie und Umfragen" });
+  glocke.append(zeichen("glocke"), el("span"));
+  waehlbar(glocke, centerSchalten, { name: "Benachrichtigungen", info: "Zeit, Wecker, System, Erinnerungen und Belohnungen" });
+  profil.append(zeichen("profil"), el("span"));
+  waehlbar(profil, oeffneWerSchaut, { name: "Profil", info: "OK wechselt das Profil" });
 }
-
-function markiere(zeile, spalte) {
-  if (!zustand.reihen[zeile]?.length) zeile = zustand.reihen.findIndex((r) => r.length);
-  if (zeile < 0) return;
-  const reihe = zustand.reihen[zeile] || [];
-  if (!reihe.length) return;
-  zustand.zeile = zeile;
-  zustand.spalte = Math.max(0, Math.min(spalte, reihe.length - 1));
-  for (const r of zustand.reihen) {
-    r.abschnitt.classList.toggle("aktiv", r === reihe);
-    for (const k of r) k.knoten.classList.remove("gewaehlt");
-  }
-  const k = reihe[zustand.spalte];
-  k.knoten.classList.add("gewaehlt");
-  /* senkrecht nur so weit schieben, dass die gewählte Reihe ganz zu sehen ist */
-  const fenster = document.getElementById("reihen-fenster"), box = document.getElementById("reihen");
-  let versatz = Number(box.dataset.versatz || 0);
-  const oben = reihe.abschnitt.offsetTop, unten = oben + reihe.abschnitt.offsetHeight, sicht = fenster.clientHeight;
-  if (oben - versatz < 0) versatz = Math.max(0, oben - 8);
-  if (unten - versatz > sicht) versatz = unten - sicht + 8;
-  box.dataset.versatz = String(versatz);
-  box.style.transform = `translateY(${-versatz}px)`;
-  /* Info-Zeile unten: Name und ein Satz (bei gesperrten Kacheln der Grund) */
-  const d = k.daten;
-  document.getElementById("held-name").textContent = d.name;
-  document.getElementById("held-info").textContent = d.ordner ? "OK öffnet den Bereich" : d.verweis ? "Unter „Gestalten“ suchst du dir bis zu 6 Lieblinge aus"
-    : d.frei === false ? d.grund : d.eingerichtet === false ? "Noch nicht eingerichtet"
-    : BESCHREIBUNG[d.id] || (d.typ === "retro" ? "Zuletzt gespielt" : d.zaehlt ? "Mit Spielzeit" : "Ohne Zeit");
-  document.body.style.setProperty("--held-farbe", d.farbe || FARBEN[d.id] || "#2a3550");
-}
-
-function anschlag(dx, dy) {
-  const k = zustand.reihen[zustand.zeile][zustand.spalte]?.knoten;
-  if (!k) return;
-  k.style.setProperty("--stoss-x", dx * 10 + "px");
-  k.style.setProperty("--stoss-y", dy * 10 + "px");
-  k.classList.remove("anschlag");
-  void k.offsetWidth;
-  k.classList.add("anschlag");
-  ton("anschlag");
-}
-
-function bewege(dx, dy) {
-  if (dy) {
-    const ziel = zustand.zeile + dy;
-    if (ziel < 0 || ziel >= zustand.reihen.length) return anschlag(0, dy);
-    /* dieselbe Spalte (vorhersehbar), höchstens bis zur letzten Kachel der Zielreihe */
-    markiere(ziel, Math.min(zustand.spalte, zustand.reihen[ziel].length - 1));
-  } else {
-    let z = zustand.zeile, s = zustand.spalte + dx;
-    /* im Raster am Zeilenende in die nächste Zeile weiter */
-    if (zustand.ordner && s >= zustand.reihen[z].length && z + 1 < zustand.reihen.length) { z++; s = 0; }
-    else if (zustand.ordner && s < 0 && z > 0) { z--; s = zustand.reihen[z].length - 1; }
-    if (s < 0 || s >= zustand.reihen[z].length) return anschlag(dx, 0);
-    markiere(z, s);
-  }
-  ton("bewegen");
-}
-
-/* Für Tests und Fehlersuche: zur Kachel einer App springen (öffnet ihren Bereich) und sie wählen */
-function zeigeKachel(id) {
-  const app = (zustand.alle || []).find((a) => a.id === id);
-  if (!app) return false;
-  const imZuhause = !zustand.ordner && zustand.reihen.some((r) => r.some((k) => k.knoten.dataset.id === id));
-  if (!imZuhause) { zustand.ordner = bereichVon(app); baueSeite(id); }
-  zustand.reihen.forEach((r, ri) => r.forEach((k, ki) => { if (k.knoten.dataset.id === id) markiere(ri, ki); }));
-  return true;
+function oeffneRetroRekorde() {
+  if (zustand.overlay) schliesseOverlay();
+  const box = el("section", { class: "overlay spiel-seite", style: `--spielfarbe: ${RETRO_FARBE}` });
+  document.getElementById("overlay-wurzel").replaceChildren(box);
+  zustand.overlay = { ...oeffneRekorde(box, zustand.retro), id: "retro-rekorde" };
+  ton("ok");
 }
 
 /* ------------------------------------------------------------ Öffnen */
 async function oeffne(app) {
-  if (app.ordner) return oeffneOrdner(app.ordner);                                  /* 6.0: Bereich öffnen */
+  if (app.ordner) return seite.oeffneOrdner(app.ordner);                                  /* 6.0: Bereich öffnen */
   if (app.verweis) { const ziel = (zustand.alle || []).find((a) => a.id === app.verweis); return ziel && oeffne(ziel); }
   if (!app.frei) { hinweis(app.grund); ton("fehler"); return; }
   if (app.eingerichtet === false) { hinweis(`${app.name} ist noch nicht eingerichtet. Bitte Mama oder Papa fragen.`); ton("fehler"); return; }
+  if (app.typ === "retro-system") return seite.oeffneRetroSystem(app);                   /* 8.1 */
+  if (app.typ === "retro-rekorde") return oeffneRetroRekorde();
   if (app.typ === "retro") {
     try {
-      hinweis((await sende("/api/retro/start", { system: app.spiel.system, rom: app.spiel.rom })).meldung);
+      hinweis((await sende("/api/retro/start", { system: app.spiel.system, rom: app.spiel.rom, weiter: Boolean(app.weiter) })).meldung);
       zustand.retropieAngefordert = Date.now();
       zustand.retropieMarke = zustand.letzteMarke;
       ton("ok");
@@ -347,6 +257,7 @@ async function oeffne(app) {
   if (app.id === "archiv-musik") return oeffneMusikSeite(app);                     /* 6.9.48: Musik-App statt Hörbuch-Player */
   if (app.typ === "hoerbuch") return oeffneHoerbuecher(app, { weiter: app.id === GUTE_NACHT });
   if (app.typ === "youtube") return oeffneYoutubeBereich(app);
+  if (app.id === "archiv-video") return oeffneVideothekBereich(app);               /* v9 */
   if (app.typ === "video") return oeffneVideoBereich(app);
   try {
     const antwort = await sende("/api/start", { id: app.id });
@@ -360,14 +271,14 @@ async function oeffne(app) {
   }
 }
 
-async function oeffneSpiel(app) {
+async function oeffneSpiel(app, start = "") {
   if (!SPIEL_INFO[app.id]) return;
   /* Sofort öffnen (Tasten direkt danach gehören schon dem Spiel), anmelden im Hintergrund */
   sende("/api/start", { id: app.id }).catch((fehler) => {
     if (zustand.overlay?.id === app.id) { schliesseOverlay(); hinweis(fehler.message); ton("fehler"); }
   });
   const wurzel = document.getElementById("overlay-wurzel");
-  const box = el("section", { class: "overlay" });
+  const box = el("section", { class: "overlay spiel-seite", style: `--spielfarbe: ${FARBEN[app.id] || "#2b4a7a"}` });   /* 8.0.210: Farbe der Kachel */
   wurzel.replaceChildren(box);
   /* 8.0.73: solange das Modul lädt, steht schon der Rahmen da; STOP schließt auch jetzt */
   const name = (zustand.alle || []).find((a) => a.id === app.id)?.name || "";
@@ -378,6 +289,7 @@ async function oeffneSpiel(app) {
   const platzhalter = { id: app.id, laedt: true,
                         taste: (t) => { if (t === "Escape" || t === "Backspace") return false; if (gepuffert.length < 10) gepuffert.push(t); return true; } };
   zustand.overlay = platzhalter;
+  if (app.id === "spiel-nachrichten") zeigeMeldungen(zustand.meldungenOffen || []);
   let spiel;
   try { spiel = await spielModul(app.id); } catch (fehler) {
     console.error("Spiel lädt nicht:", app.id, fehler);
@@ -386,7 +298,9 @@ async function oeffneSpiel(app) {
   }
   if (zustand.overlay !== platzhalter) return;          /* inzwischen geschlossen oder etwas anderes geöffnet */
   box.replaceChildren();
-  const steuerung = spiel.oeffne(box, { hinweis, sende, hole, schliessen: schliesseOverlay,
+  const steuerung = spiel.oeffne(box, { hinweis, sende, hole, schliessen: schliesseOverlay, hoere: zuhoeren, janein, start,   /* 8.0.286; 8.1: start = Ziel im Spiel */
+                                       oeffneApp: (id) => sprachAktion({ aktion: "oeffne", app: id }),   /* 8.0.287: z. B. Franzi schlägt Bass vor */
+                                       oeffneOrdner: (id) => { schliesseOverlay(); seite.oeffneOrdner(id, true); },          /* v9: vom Lernort zu Klassenkiste, Tux Math … */
                                        diashow: () => { schliesseOverlay(); schonerPruefen(true); } });   /* 6.0 */
   zustand.overlay = { ...steuerung, id: app.id };
   for (const t of gepuffert) { if (zustand.overlay?.id !== app.id) break; try { zustand.overlay.taste?.(t); } catch (e) { console.error(e); } }
@@ -412,13 +326,13 @@ async function oeffneHoerbuecher(app, opt = {}) {
 }
 
 /* 6.9.48: Musik-Seite (Musik-Archiv) - ohne Schlaf-Timer, mit Alben, Lieblingsliedern, Zufall und Wiederholen */
-async function oeffneMusikSeite(app) {
+async function oeffneMusikSeite(app, ziel = null) {
   if (zustand.overlay) schliesseOverlay();
   try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
   const { oeffneMusik } = await lade("./musik.js");                 /* 8.0.73: erst jetzt laden */
-  zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole }, app), id: app.id };
+  zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole }, app, ziel), id: app.id };
   ton("ok");
 }
 
@@ -429,7 +343,19 @@ async function oeffneYoutubeBereich(app) {
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
   const { oeffneYoutube } = await lade("./youtube.js");                 /* 8.0.73: erst jetzt laden */
-  zustand.overlay = { ...oeffneYoutube(box, { hinweis, sende, hole }), id: app.id };
+  zustand.overlay = { ...oeffneYoutube(box, { hinweis, sende, hole }, app.id, app.name || "YouTube"), id: app.id, youtube: true };
+  ton("ok");
+}
+
+/* v9: Videothek - Filme und Serien der Familie ansehen und ausleihen */
+async function oeffneVideothekBereich(app) {
+  if (zustand.overlay) schliesseOverlay();
+  try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
+  const box = el("section", { class: "overlay" });
+  document.getElementById("overlay-wurzel").replaceChildren(box);
+  const oeffneApp = (id) => { const ziel = (zustand.alle || []).find((x) => x.id === id); if (ziel) oeffne(ziel); };
+  const { oeffneVideothek } = await lade("./videothek.js");
+  zustand.overlay = { ...oeffneVideothek(box, { hinweis, sende, hole, oeffneApp }), id: app.id };
   ton("ok");
 }
 
@@ -476,6 +402,7 @@ export function funkeln() {
 }
 
 function nachtFrage() {
+  if (!ersetzt("nacht", zustand.overlay?.id)) return;                /* 8.0.144: ein klingelnder Wecker bleibt */
   if (zustand.overlay) schliesseOverlay();
   const box = el("section", { class: "overlay nacht-frage" });
   const zahl = el("div", { class: "nacht-zahl" });
@@ -502,7 +429,8 @@ function nachtFrage() {
     clearInterval(timer);
     zustand.overlay = null;
     box.remove();
-    sende("/api/nacht", { wahl: w === "gute-nacht" ? "an" : w }).catch(() => {});
+    sendeSicher("/api/nacht", { wahl: w === "gute-nacht" ? "an" : w })                 /* 8.0.144 (F4): nicht still verlieren */
+      .then((ok) => { if (!ok) hinweis("Das hat gerade nicht geklappt. Bitte Mama oder Papa Bescheid sagen."); });
     if (w === "aus") nachtSchwarz();
     else if (w === "gute-nacht") guteNachtOeffnen(false);
     else ladeKacheln();
@@ -518,7 +446,7 @@ function nachtFrage() {
 
 /* 3.5: Wecker klingelt - große Uhr, Ton wird langsam lauter. OK = schlummern (5 min), STOP = aus. */
 function weckerKlingelt(info) {
-  if (zustand.overlay?.id === "wecker-klingelt") return;
+  if (!ersetzt("wecker-klingelt", zustand.overlay?.id)) return;
   meldungBoxWeg();                                                  /* 8.0.93: der Wecker geht vor */
   if (zustand.overlay) schliesseOverlay();
   nachtSchwarzWeg();
@@ -556,7 +484,8 @@ function weckerKlingelt(info) {
     szeneKlang?.(); mel?.stopp();
     zustand.overlay = null;
     box.remove();
-    sende("/api/wecker/aktion", { aktion }).catch(() => {});
+    sendeSicher("/api/wecker/aktion", { aktion })                                       /* 8.0.144 (F4): sonst klingelt er gleich wieder */
+      .then((ok) => { if (!ok) hinweis("Der Wecker hat das nicht gehört – bitte gleich noch einmal drücken.", 6000); });
     hinweis(aktion === "schlummern" ? "😴 Noch 5 Minuten …" : "☀️ Einen schönen Tag!");
     ladeKacheln();
   }
@@ -619,6 +548,16 @@ function nachtSchwarzWeg() {
 
 /* 3.4: Erinnerungen und Nachrichten bleiben stehen, bis OK gedrückt wird */
 function zeigeMeldungen(liste) {
+  zustand.meldungenOffen = liste;
+  liste = liste.filter((m) => !zustand.spaeter.has(m.nr));
+  /* v9: Was bei „Franzi aus“ erscheint, entscheidet nur der Server (eingang.darstellung) */
+  /* 8.0.305: Eine Frage der Eltern (/umfrage) steht allein da, mit Antwort-Knöpfen; STOP schiebt sie 5 Minuten auf */
+  /* v9 P18: Im offenen Postfach stehen Nachrichten und Umfragen schon da - keine Karte darüber; beim Schreiben unterbricht gar nichts */
+  if (zustand.overlay?.id === "spiel-nachrichten") liste = liste.filter((m) => !["eltern", "umfrage"].includes(m.art));
+  if (zustand.overlay?.ungestoert?.()) liste = [];
+  if (zustand.umfrageSpaeter > Date.now()) liste = liste.filter((m) => !m.umfrage);
+  const frage = liste.find((m) => m.umfrage);
+  if (frage) liste = [frage];
   const nummern = liste.map((m) => m.nr).join(",");
   if (!liste.length || zustand.still) {
     if (zustand.meldungen) { zustand.meldungen.box.remove(); zustand.meldungen = null; }
@@ -626,18 +565,23 @@ function zeigeMeldungen(liste) {
   }
   /* 8.0.93: Sonnenaufgang und Weckbildschirm gehen vor - offene Nachrichten (z. B. aus der Nacht) warten, bis der Wecker
      aus ist oder schlummert (vorher stand morgens nur die Nachricht da, der Wecker war verdeckt) */
-  if (zustand.overlay?.id === "sonne" || zustand.overlay?.id === "wecker-klingelt") {
+  if (verdecktMeldungen(zustand.overlay?.id)) {
     if (zustand.meldungen) { zustand.meldungen.box.remove(); zustand.meldungen = null; }
     return;
   }
   if (zustand.meldungen?.nummern === nummern) return;
   /* 8.0.39: Nachrichten „als Franzi“ sagt Franzi selbst in ihrer Sprechblase oben (eine Minute lang), statt in der Box */
-  const vonFranzi = franziZuSehen() && !zustand.overlay ? liste.filter((m) => m.quelle === "Franzi" && !m.medium) : [];
-  if (vonFranzi.length && document.getElementById("franzi-kopf")) {
+  if (frage && !verdecktMeldungen(zustand.overlay?.id)) return zeigeUmfrage(frage, nummern);
+  /* 8.0.317: nur wenn ihr Kopf wirklich zu sehen ist - in „Studio“ war er ausgeblendet, die Meldung galt trotzdem als gesehen */
+  const kopfSichtbar = Boolean(document.getElementById("franzi-kopf")?.getClientRects().length);
+  /* v9: nachts schläft sie und sagt nichts - dann steht die Meldung in der Box (vorher galt sie ungesehen als gesehen) */
+  const vonFranzi = franziZuSehen() && kopfSichtbar && franziGesicht() !== "schlaf" && !zustand.overlay ? liste.filter((m) => m.quelle === "Franzi" && !m.medium) : [];
+  if (vonFranzi.length) {
     spruchJetzt = { text: vonFranzi.map((m) => m.text).join("  ·  "), gesicht: "hallo", bis: Date.now() + 60000 };
     spruchZuletzt = Date.now();
+    document.getElementById("hinweis")?.classList.remove("zeigen");      /* 8.0.317: nur einmal - ihre Blase reicht */
     kopfFranzi();
-    sende("/api/meldungen/gesehen", { nummern: vonFranzi.map((m) => m.nr) }).catch(() => {});
+    sende("/api/meldungen/gesehen", { nummern: vonFranzi.map((m) => m.nr) }).catch(protokoll("/api/meldungen/gesehen"));
     ton("ok");
     liste = liste.filter((m) => !vonFranzi.includes(m));
     if (!liste.length) { zustand.meldungen?.box.remove(); zustand.meldungen = null; return; }
@@ -646,24 +590,88 @@ function zeigeMeldungen(liste) {
   if (zustand.overlay?.sagen && liste.every((m) => !m.medium) && zustand.overlay.sagen(liste.map((m) => (m.quelle && m.quelle !== "Franzi" ? m.quelle + ": " : "") + m.text).join("  ·  "))) {
     zustand.meldungen?.box.remove();
     zustand.meldungen = null;
-    sende("/api/meldungen/gesehen", { nummern: liste.map((m) => m.nr) }).catch(() => {});
+    sende("/api/meldungen/gesehen", { nummern: liste.map((m) => m.nr) }).catch(protokoll("/api/meldungen/gesehen"));
     ton("ok");
     return;
   }
   zustand.meldungen?.box.remove();
-  const uhr = (iso) => iso.slice(11, 16);
-  const box = el("div", { id: "meldungen" },
-    el("div", { class: "meldungen-karte" },
-      /* 4.3: Wer schreibt? Symbol und Name des Telegram-Kontakts (sonst „Nachricht von Mama oder Papa“) */
-      el("div", { class: "meldungen-symbol" }, bild(liste.every((m) => m.symbol && m.symbol === liste[0].symbol) ? liste[0].symbol : "📣")),
-      ...liste.map((m) => el("div", { class: "meldung-zeile" }, el("span", { class: "meldung-uhr", text: uhr(m.zeit) }),
-        el("span", {}, el("b", { text: (m.quelle ? (m.symbol ? m.symbol + " " : "") + m.quelle + ": " : "") }), m.text))),
-      mediumAnzeige(liste.filter((m) => m.medium).pop()?.medium),
-      el("button", { class: "knopf gewaehlt", type: "button", tabindex: "-1", text: "OK, gesehen" })));
-  box.querySelector("button").addEventListener("click", meldungenBestaetigen);
+  meldungsKarte(liste, nummern);
+}
+
+/* v9: Eine Meldung, zwei Gesichter: Ist Franzi Begleiterin, sagt sie es in ihrer Sprechblase; im Hintergrund oder ohne Franzi
+   steht eine schlichte Karte oben rechts. „Später“ und STOP lassen die Meldung neu, sie wartet dann im Eingang. */
+const MELDUNG_SCHUTZ_MS = 700;                                /* ein OK, das noch dem Film galt, darf nichts wegklicken */
+function meldungsRahmen(symbol, ...inhalt) {
+  const mitFranzi = franziZuSehen() && document.documentElement.dataset.franziArt === "begleiterin";
+  return el("div", { id: "meldungen", class: "b-wurzel " + (mitFranzi ? "mit-franzi" : "schlicht"), role: "alertdialog" },
+    el("div", { class: "meldungen-karte b-rein" + (mitFranzi ? " b-papier" : "") }, symbol ? el("div", { class: "meldungen-symbol" }, bild(symbol)) : null, ...inhalt),
+    mitFranzi ? franzi("hallo", "melde-franzi") : null);
+}
+function meldungsKarte(liste, nummern) {
+  const symbol = liste.every((m) => m.symbol && m.symbol === liste[0].symbol) ? liste[0].symbol : "";      /* 4.3: Wer schreibt? */
+  const zeigen = liste.slice(-3), mehr = liste.length - zeigen.length;
+  const box = meldungsRahmen(symbol, el("div", { class: "meldungen-text" },
+    mehr ? el("div", { class: "meldung-wer", text: mehr === 1 ? "Und eine ältere" : `Und ${mehr} ältere` }) : null,
+    ...zeigen.map((m) => el("div", { class: "meldung-zeile" }, el("div", { class: "meldung-wer", text: [m.quelle || "Nachricht", m.zeit.slice(11, 16)].join(" · ") }), el("div", { class: "meldung-text", text: m.text }))),
+    mediumAnzeige(liste.filter((m) => m.medium).pop()?.medium),
+    el("div", { class: "meldung-knoepfe" }, knopf("OK, gesehen", meldungenBestaetigen, "gewaehlt"), knopf("Später", meldungenSpaeter))));
   document.body.append(box);
-  zustand.meldungen = { box, nummern, liste };
+  zustand.meldungen = { box, nummern, liste, seit: Date.now(), wahl: 0 };
   ton("ok");
+}
+function meldungsTaste(taste) {
+  const m = zustand.meldungen, knoepfe = [...m.box.querySelectorAll(".b-knopf")];
+  if (taste.startsWith("Arrow")) {
+    m.wahl = taste === "ArrowLeft" || taste === "ArrowUp" ? 0 : 1;
+    knoepfe.forEach((k, i) => k.classList.toggle("gewaehlt", i === m.wahl));
+    ton("bewegen");
+    return true;
+  }
+  if (taste === "Escape" || taste === "Backspace") { meldungenSpaeter(); return true; }
+  if (taste !== "Enter" && taste !== " ") return false;
+  if (Date.now() - m.seit >= MELDUNG_SCHUTZ_MS) knoepfe[m.wahl].__ok();
+  return true;
+}
+function meldungenSpaeter() {
+  zustand.meldungen?.liste.forEach((m) => zustand.spaeter.add(m.nr));
+  meldungBoxWeg();
+  ton("bewegen");
+}
+
+function zeigeUmfrage(m, nummern) {
+  zustand.meldungen?.box.remove();
+  const u = { m, wahl: 0, knoepfe: [] };
+  u.knoepfe = m.umfrage.optionen.map((o, i) => knopf(o, () => { u.wahl = i; umfrageAntworten(); }, "knopf" + (i === 0 ? " gewaehlt" : "")));
+  const box = meldungsRahmen("", el("div", { class: "meldungen-text" },
+    el("div", { class: "meldung-zeile" }, el("div", { class: "meldung-wer", text: m.quelle || "Frage" }), el("div", { class: "meldung-text", text: m.text })),
+    el("div", { class: "meldung-knoepfe umfrage-knoepfe" }, ...u.knoepfe),
+    el("div", { class: "b-hilfe" }, el("span", {}, el("b", { text: "OK" }), " antworten"), el("span", {}, el("b", { text: "STOP" }), " später"))));
+  box.classList.add("umfrage");
+  document.body.append(box);
+  zustand.meldungen = { box, nummern, liste: [m], umfrage: u };
+  ton("ok");
+}
+function umfrageTaste(taste) {
+  const u = zustand.meldungen?.umfrage;
+  if (!u) return false;
+  const n = u.knoepfe.length;
+  if (/^Arrow(Left|Up)$/.test(taste) || /^Arrow(Right|Down)$/.test(taste)) {
+    u.wahl = (u.wahl + (/Left|Up/.test(taste) ? n - 1 : 1)) % n;
+    u.knoepfe.forEach((k, i) => k.classList.toggle("gewaehlt", i === u.wahl));
+    ton("bewegen");
+    return true;
+  }
+  if (taste === "Enter" || taste === " ") { umfrageAntworten(); return true; }
+  if (taste === "Escape" || taste === "Backspace") { zustand.umfrageSpaeter = Date.now() + 5 * 60000; meldungBoxWeg(); return true; }
+  return true;                                       /* solange die Frage steht, gehören die Tasten ihr */
+}
+function umfrageAntworten() {
+  const u = zustand.meldungen?.umfrage;
+  if (!u || u.sendet) return;
+  u.sendet = true;
+  sende("/api/umfrage", { nr: u.m.nr, wahl: u.wahl })
+    .then((a) => { meldungBoxWeg(); ton("sieg"); hinweis(`Danke! Deine Antwort „${a.antwort}“ ist unterwegs. 📊`); })
+    .catch((f) => { u.sendet = false; protokoll("/api/umfrage")(f); meldungBoxWeg(); });
 }
 
 /* 4.4: Foto, Sprachnachricht, Musik oder Video von Telegram - groß in der Meldung, Ton/Video spielt einmal von selbst */
@@ -680,22 +688,31 @@ function meldungenBestaetigen() {
   const nummern = zustand.meldungen.liste.map((m) => m.nr);
   zustand.meldungen.box.remove();
   zustand.meldungen = null;
-  sende("/api/meldungen/gesehen", { nummern }).catch(() => {});
+  sende("/api/meldungen/gesehen", { nummern }).catch(protokoll("/api/meldungen/gesehen"));
 }
 
 function schliesseOverlay() {
   if (!zustand.overlay) return;
+  if (zustand.overlay.id === "spiel-meintag") zustand.meintagZu = Date.now();          /* 8.1: B4 - nicht gleich wieder öffnen */
+  if (zustand.overlay.youtube) {     /* 8.0.249: wer schließt YouTube? (brach am TV nach Sekunden ab) */
+    const wer = (new Error().stack || "").split("\n").slice(2, 5).map((z) => z.trim().replace(/\(.*\//, "(")).join(" < ");
+    sende("/api/youtube/protokoll", { text: "Bereich geschlossen durch " + wer }).catch(() => null);
+  }
   try { zustand.overlay.schliesse?.(); } catch (_) { /* weiter */ }
   const war = zustand.overlay.id;
   zustand.overlay = null;
+  window.dispatchEvent(new Event("ff-zu"));       /* v9: die Musik-Spiele legen ihre Ton-Ausgabe schlafen */
   document.getElementById("overlay-wurzel").replaceChildren();
-  if (war && war !== "eltern") sende("/api/ort", { app: null }).catch(() => {});
+  if (war && war !== "eltern") sende("/api/ort", { app: null }).catch(protokoll("/api/ort"));
   if (location.hash) history.replaceState(null, "", location.pathname);
+  if (laedtNeu) return;
   ladeKacheln();
+  if (auswahlNoetig() && war !== "wer-schaut") setTimeout(() => { if (!zustand.overlay) oeffneWerSchaut(); }, 0);   /* z. B. nach Wecker oder Elternbereich */
   kopfFranzi();                                    /* 6.9.59: z. B. nach Mein Tag gleich mit Herzaugen */
 }
 
 function oeffneEltern() {
+  centerZu();
   if (zustand.overlay) schliesseOverlay();
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
@@ -704,6 +721,25 @@ function oeffneEltern() {
 
 /* ------------------------------------------------------------ Tasten */
 /* Tastendrücke gesammelt melden (Server: aktive Lernminuten, „Bist du noch da?“-Prüfung) */
+/* Joypad-Knöpfe in Hilfezeilen und Pause-Schild (eigene Datei, damit index.html unverändert bleibt) */
+if (!document.querySelector('link[href="/css/joypad.css"]')) document.head.append(el("link", { rel: "stylesheet", href: "/css/joypad.css" }));
+if (!document.querySelector('link[href="/css/retro.css"]')) document.head.append(el("link", { rel: "stylesheet", href: "/css/retro.css" }));   /* 8.1 */
+/* Joypad überall: jede Hilfezeile in Spielen und Seiten bekommt die Joypad-Knöpfe (Ⓐ vor OK, Ⓑ vor STOP …), auch die,
+   die ein Spiel selbst baut. Nur neu eingefügte Elemente werden angesehen - Spiele zeichnen fast nur auf Leinwände. */
+const HILFE_WAHL = ".hilfe, .leise, .pk-hilfe, .fz-tasten-hilfe p";
+function hilfenAusstatten(wurzel) {
+  if (!(wurzel instanceof Element)) return;
+  if (wurzel.matches(HILFE_WAHL)) tastenHilfe(wurzel);
+  if (wurzel.firstElementChild) wurzel.querySelectorAll(HILFE_WAHL).forEach(tastenHilfe);
+}
+{
+  const wurzel = document.getElementById("overlay-wurzel");
+  if (wurzel && window.MutationObserver) {
+    new MutationObserver((liste) => { for (const m of liste) m.addedNodes.forEach(hilfenAusstatten); })
+      .observe(wurzel, { childList: true, subtree: true });
+  }
+}
+const HALTE_SPIELE = new Set(["spiel-huepfen", "spiel-franzi"]);     /* wie HALTE_SPIELE in eingabe.py */
 const TASTEN_NAME = { ArrowLeft: "LEFT", ArrowRight: "RIGHT", ArrowUp: "UP", ArrowDown: "DOWN", Enter: "ENTER", Escape: "ESC" };
 let gedrueckt = [];
 function eingabeMelden(taste) {
@@ -713,7 +749,7 @@ function eingabeMelden(taste) {
     zustand.letzteEingabeGemeldet = jetzt;
     const tasten = gedrueckt.slice(0, 60);
     gedrueckt = [];
-    sende("/api/eingabe", { tasten }).catch(() => {});
+    sende("/api/eingabe", { tasten }).catch(protokoll("/api/eingabe"));
   }
 }
 
@@ -734,24 +770,45 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   /* 4.1: „Zurück“ einer Tastatur ist wie STOP (sonst ginge Chromium im Verlauf zurück) */
-  const taste = event.key === "BrowserBack" ? "Escape" : event.key;
+  /* 8.0.151: F15/F16/F17 = Controller lässt ← → los / hält sie / lässt A los (nur im Jump'n'Run, von eingabe.py) - nach dem Tastencode,
+     weil die Tastenbelegung F13–F24 je nach System anders benennt */
+  /* 8.0.311: eingabe.py legt Zurück/Suche nur hier auf Escape/F21 um - kommt die Taste doch einmal unverändert, gilt dasselbe */
+  const taste = event.key === "BrowserBack" ? "Escape" : event.key === "BrowserSearch" ? "F21"
+    : /^F1[5-9]$/.test(event.code) ? event.code : event.key;
   if (taste !== event.key || /^(BrowserHome|BrowserSearch|ContextMenu)$/.test(taste)) event.preventDefault();
+  /* Joypad-Marken F15/F16 (gehalten/losgelassen, siehe kern.js gehalten()) bekommt nur das Jump'n'Run selbst zu sehen -
+     sonst würde eine Marke wie „irgendeine Taste“ wirken (Meldung weg, Bildschirmschoner aus, Spiel weiter …) */
+  if ((taste === "F15" || taste === "F16") && !HALTE_SPIELE.has(zustand.overlay?.id)) return;
+  /* 9.0.4: F18/F19 = die zwei Tasten am Stift des Zeichentabletts - nur „Malen“ und die Prüfseite hören darauf */
+  if (taste === "F18" || taste === "F19") {
+    event.preventDefault();
+    if (["spiel-malen", "spiel-gestalten"].includes(zustand.overlay?.id) && !zustand.gesperrt && !zustand.schoner) { zustand.letzteTaste = Date.now(); zustand.overlay.taste(taste); }
+    return;
+  }
   eingabeMelden(taste);
   zustand.letzteTaste = Date.now();
   if (zustand.nachtSchwarz) { event.preventDefault(); nachtSchwarzWeg(); ladeKacheln(); return; }
-  if (zustand.meldungen && (taste === "Enter" || taste === " " || taste === "Escape" || taste === "Backspace")) {
-    event.preventDefault(); meldungenBestaetigen(); return;
-  }
+  if ((taste === "F9" || taste === "ContextMenu") && !zustand.schoner) { event.preventDefault(); if (!event.repeat) centerSchalten(); return; }     /* v9 P18: Tastatur Menü oder F9, Fernbedienung Info, Joypad BACK + Y */
+  if (zustand.center) { event.preventDefault(); zustand.center.taste(taste); return; }                                      /* liegt auch über Karten */
+  if (zustand.meldungen?.umfrage && umfrageTaste(taste)) { event.preventDefault(); return; }   /* 8.0.305 */
+  if (zustand.meldungen && meldungsTaste(taste)) { event.preventDefault(); return; }
   if (zustand.schoner) { event.preventDefault(); schonerAus(); return; }
+  if (taste === "F8") { event.preventDefault(); sprechTaste(); return; }       /* 8.0.286: Sprechtaste (Controller BACK, Tastatur F8; 8.0.302: Fernbedienung 0) */
   if (taste === "F13") { event.preventDefault(); return tonAusgang("hdmi"); }
   if (taste === "F14") { event.preventDefault(); return tonAusgang("klinke"); }
   /* Enter/Leertaste: kein natives Auslösen der fokussierten Kachel (sonst öffnet sie ein zweites Mal) */
-  if (taste === "F7" || taste === "Tab" || taste.startsWith("Arrow") || taste === " " || taste === "Enter" ||
+  if (taste === "F7" || taste === "Tab" || taste.startsWith("Arrow") || taste.startsWith("Page") || taste === " " || taste === "Enter" ||
       taste === "Backspace" || /^[0-9]$/.test(taste) || /^F(9|1[0-2])$/.test(taste)) event.preventDefault();
-  if (zustand.gesperrt && !(zustand.overlay && zustand.overlay.id === "eltern")) return;
+  if (zustand.gesperrt && !ueberSperre(zustand.overlay?.id)) return;
 
   if (zustand.overlay) {
+    if (pauseEingabe(taste)) return;                  /* Spiel per Start-Knopf angehalten: nur weiter oder zurück */
+    if ((taste === "p" || taste === "P") && pauseTaste()) return;   /* Start-Knopf (Joypad) / P: Pause im Spiel (8.0.278: vor dem Spiel) */
+    /* 8.0.302: 0 der Fernbedienung = Sprechtaste - hört das Spiel gerade selbst zu (Franzi fragt), zuerst dorthin;
+       braucht das Spiel Ziffern (PIN, Gutschein, Tonstudio), behält es die 0 */
+    if (taste === "0" && zustand.overlay.sprechTaste?.(taste)) return;
     if (zustand.overlay.taste(taste)) return;
+    if (taste === "0") { sprechTaste(); return; }
     if (taste === "Escape" || taste === "Backspace") schliesseOverlay();
     return;
   }
@@ -760,24 +817,82 @@ document.addEventListener("keydown", (event) => {
     case "ArrowRight": return bewege(1, 0);
     case "ArrowUp": return bewege(0, -1);
     case "ArrowDown": return bewege(0, 1);
-    case "Enter": case " ": {
-      const k = zustand.reihen[zustand.zeile][zustand.spalte];
-      return k && oeffne(k.daten);
+    case "PageUp": case "PageDown": {                  /* 8.0.278: Joypad LT/RT (Tastatur Bild ↑ ↓) blättert drei Reihen */
+      const d = taste === "PageUp" ? -3 : 3;
+      return zustand.zone === "reihen" && !seite.inWelt() ? bewege(0, d) : bewege(0, Math.sign(d));
     }
-    case "Home": return zustand.ordner ? zuhause() : markiere(0, 0);
-    case "Escape": case "Backspace": return zustand.ordner ? zuhause() : undefined;   /* 6.0: STOP = eine Ebene zurück */
+    case "Enter": case " ": return seite.ok();
+    case "Home": return seite.ganzNachHause();
+    case "Escape": case "Backspace":                  /* 6.0: STOP = eine Ebene zurück, aus Kopf und Spalte zurück in die Reihen */
+      if (zustand.zone !== "reihen") return markiere(zustand.zeile, zustand.spalte);
+      return zustand.ordner && zustand.ordner !== seite.grundseite() || zustand.retroSystem ? zuhause() : undefined;
     case "F21": {                                     /* 4.1: Suche-Taste der Tastatur = Nachrichten */
       const app = (zustand.alle || []).find((a) => a.id === "spiel-nachrichten");
       return app && oeffne(app);
     }
     default:
-      if (/^[0-9]$/.test(taste)) {                     /* 3.5: Ziffern gelten in der gewählten Reihe */
-        const reihe = zustand.reihen[zustand.zeile] || [];
-        const i = reihe.findIndex((k) => k.taste === taste);
-        if (i >= 0) { markiere(zustand.zeile, i); return oeffne(reihe[i].daten); }
-      }
+      if (/^[1-9]$/.test(taste) && seite.ziffer(taste)) return undefined;     /* 3.5: Ziffern gelten in der gewählten Reihe */
+      if (taste === "0") return sprechTaste();       /* 8.0.302: Kacheln haben nur 1 … 9 - die 0 ist die Sprechtaste */
   }
 }, true);
+
+/* ------------------------------------------------------------ 8.0.286: Sprachsteuerung */
+/** Gesprochenes wirkt wie die Fernbedienung: dieselbe Taste geht durch denselben Weg (Startseite oder offenes Spiel). */
+function tasteAusloesen(taste) {
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: taste, bubbles: true, cancelable: true }));
+}
+async function sprechTaste() {
+  if (zustand.overlay?.sprechTaste?.()) return;          /* ein Spiel hört selbst zu (z. B. Franzi fragt etwas) */
+  const d = await zuhoeren("befehl");
+  if (d?.aktion) sprachAktion(d.aktion);
+}
+function sprachAktion(a) {
+  switch (a.aktion) {
+    case "taste": return tasteAusloesen(a.taste);
+    case "startseite": if (zustand.overlay) schliesseOverlay(); return seite.ganzNachHause();
+    case "oeffne": {
+      const app = (zustand.alle || []).find((x) => x.id === a.app);
+      if (!app) return sprachBlase("Das gibt es hier gerade nicht.", "nichts", 3000);
+      if (zustand.overlay) schliesseOverlay();
+      for (let z = 0; z < zustand.reihen.length; z++) {
+        const sp = zustand.reihen[z].findIndex((k) => k.daten?.id === app.id);
+        if (sp >= 0) { markiere(z, sp); break; }
+      }
+      return oeffne(app);
+    }
+    case "lautstaerke": return sende("/api/lautstaerke", { richtung: a.richtung }).catch(protokoll("lautstaerke"));
+    case "uhrzeit": {
+      const d = new Date();
+      return sprachBlase(`Es ist ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")} Uhr.`, "ok", 5000);
+    }
+    case "restzeit": {
+      const box = document.getElementById("restzeit");
+      return sprachBlase(box && !box.hidden && box.textContent.trim() ? box.textContent.trim() : "Heute hast du kein Zeitlimit. 🙂", "ok", 5000);
+    }
+    case "sagen": sprachBlase(a.text, "ok", Math.max(5000, a.text.length * 80)); return zustand.still ? undefined : sage(a.text);   /* 9.0.6: Antwort auf eine Frage */
+    case "musik": case "musik_wahl": case "musik_unbekannt": case "musik_aus": case "was_laeuft":
+      return lade("./sprachmusik.js").then((m) => m.musikAktion(a, { app: (zustand.alle || []).find((x) => x.id === "archiv-musik"), overlay: () => zustand.overlay,
+        oeffne: oeffneMusikSeite, zu: schliesseOverlay, ton, setzeOverlay: (o) => { zustand.overlay = o; } })).catch(protokoll("sprachmusik"));
+    case "hilfe": return sprachBlase(a.hilfe, "ok", 12000);
+    case "hallo": return sprachBlase("Hallo! Schön, dass du da bist! 👋", "ok", 4000);
+    default: return undefined;
+  }
+}
+/* Ist die Sprachsteuerung bereit, steht die Sprechtaste unten in der Tastenhilfe (einmal nach dem Laden, dann alle 10 min) */
+async function sprechHinweis() {
+  const da = await sprachBereit(true);
+  const hilfe = document.getElementById("hilfe");
+  let k = document.getElementById("sprech-hinweis");
+  if (da && hilfe && !k) hilfe.append(k = el("span", { id: "sprech-hinweis" }, el("b", { text: "🎤 0" }), " Sprechen"));
+  if (!da && k) k.remove();
+}
+window.addEventListener("load", () => { setTimeout(sprechHinweis, 5000); setInterval(sprechHinweis, 10 * 60 * 1000); });
+studioStart((ziele) => {                                          /* v9: OK auf eine Karte der Seitenspalte */
+  if (ziele[0] === "ordner-retro") return seite.oeffneOrdner("retro");
+  if (ziele[0] === "verdienen") return document.getElementById("dia-marke").__ok();
+  const a = ziele.map((id) => (zustand.alle || []).find((x) => x.id === id)).find(Boolean);
+  return a ? oeffne(a) : hinweis("Das ist gerade ausgeschaltet.");
+});
 
 /* ------------------------------------------------------------ Status (alle 2 s) */
 let restzeitStand = "";
@@ -790,12 +905,14 @@ function zeigeRestzeit(rest, budget, bonus = 0, erstDann = null) {
   box.hidden = false;
   box.replaceChildren(...[rest === null || rest === undefined ? null :
     el("span", { text: rest <= 0 ? "Spielzeit für heute vorbei" : `Noch ${rest} ${rest === 1 ? "Minute" : "Minuten"}` },
-      bonus > 0 ? el("small", { class: "rest-bonus", text: ` · 🎁 +${bonus} Bonus` }) : null),
+      bonus > 0 ? el("small", { class: "rest-bonus", text: ` · +${bonus} Bonus` }) : null),
     rest === null || rest === undefined ? null :
     el("span", { class: "balken" }, el("span", { style: `width: ${budget ? Math.max(0, Math.min(100, Math.round((100 * rest) / budget))) : 100}%` })),
     /* 8.0.49: Erst-dann - das Kind sieht, dass die Spiele nach dem Lernen gehen (nicht „Zeit um“) */
-    erstDann ? el("span", { class: "rest-erst", text: "📚 " + erstDann }) : null].filter(Boolean));
-  box.className = rest <= 0 ? "aus" : rest <= 10 ? "knapp" : "";
+    erstDann ? el("span", { class: "rest-erst", text: erstDann }) : null].filter(Boolean));
+  const zahl = rest === null || rest === undefined ? 99 : rest;
+  box.classList.toggle("aus", zahl <= 0);
+  box.classList.toggle("knapp", zahl > 0 && zahl <= 10);
 }
 
 /* 5.0: Wetter oben rechts (alle 5 Minuten; der Server fragt Open-Meteo höchstens alle 30 Minuten) */
@@ -807,16 +924,38 @@ async function wetterKopf() {
   box.hidden = !d;
   if (!d) return;
   box.replaceChildren(bild(d.symbol, "icon wk-icon"), el("span", { class: "wk-temp", text: `${d.temp}°` }),
-    el("span", { class: "wk-satz" + (d.regen.nass || d.regen.ab ? " nass" : ""), text: "· " + d.regen.text }));
+    el("span", { class: "wk-satz" + (d.regen.nass || d.regen.ab ? " nass" : ""), text: d.regen.text }));
 }
 
 async function statusAbfrage() {
   let s;
   try { s = await hole("/api/status"); } catch (_) { return; }
+  statusVerarbeiten(s);
+}
+
+/* 8.0.147: Server-Push - der Server schickt den Status nur, wenn sich etwas geändert hat (sofort nach Änderungen, sonst
+   spätestens alle 2 s geprüft). Bricht der Strom ab, verbindet EventSource von selbst neu; solange er weg ist, fragt der
+   Fernseher wie früher alle 2 s (bzw. 6 s, wenn eine App läuft). */
+const strom = { quelle: null, offen: false, zuletzt: 0, letzter: null };
+function statusStromStarten() {
+  if (!window.EventSource) return;
+  try { strom.quelle = new EventSource("/api/status/strom"); } catch (e) { console.warn("[status/strom]", e); return; }
+  strom.quelle.onopen = () => { strom.offen = true; };
+  strom.quelle.onerror = () => { strom.offen = false; };           /* EventSource versucht es nach 3 s erneut */
+  strom.quelle.onmessage = (ev) => {
+    strom.offen = true; strom.zuletzt = Date.now();
+    let s; try { s = JSON.parse(ev.data); } catch (e) { console.warn("[status/strom]", e); return; }
+    strom.letzter = s;
+    statusVerarbeiten(s);
+  };
+}
+
+function statusVerarbeiten(s) {
   setzeText("version", "FERNSEHFRANZI · V" + s.version);
   window.__ffYoutubeMax = s.youtube_max || 720;            /* 8.0.19 */
   window.__ffLeistung = s.leistung || "pc";
   if (s.untertitel) setzeText("untertitel", s.untertitel);
+  if ("profil" in s) profilUebernehmen(s.profil);
   gruessen(s.name);
   zeigeRestzeit(s.rest_min, s.budget_min, s.bonus_min, s.erst_dann);
 
@@ -846,40 +985,47 @@ async function statusAbfrage() {
   if (s.pause_rest > 0 && !zustand.pauseLaeuft) bewegungspause(Math.min(900, s.pause_rest));   /* 4.2.1: ohne Neuladen */
 
   zustand.still = Boolean(s.still);
+  diamantenZeigen(s.diamanten, { leise: Boolean(s.still || s.nachtruhe || s.gesperrt || s.wecker || s.running) });
   /* 6.1: Sperrzeit und Nacht - keine Diashow; nachts statt dessen der Nachthimmel */
   zustand.sperrzeit = s.sperrzeit || null;
   zustand.nacht = Boolean(s.nachtruhe || s.still || s.sperrzeit?.nacht);
   zustand.nachthimmel = Boolean(s.nachthimmel);
-  if (zustand.schoner && !zustand.schoner.nacht && (zustand.nacht || zustand.sperrzeit || s.gesperrt)) schonerAus();
+  if (zustand.schoner && !zustand.schoner.nacht && !zustand.schoner.test && (zustand.nacht || zustand.sperrzeit || s.gesperrt)) schonerAus();
   if (zustand.nachthimmel && zustand.nachtSchwarz && !zustand.nachtSchwarz.stopp) himmelIn(zustand.nachtSchwarz);
   zeigeMeldungen(s.meldungen || []);
   /* 3.5: Glocke oben mit Zahl der neuen Nachrichten (und auf der Kachel) */
   /* 4.4: Nachrichten von Freunden in der Sperrzeit zählen nur mit (lesen erst danach) */
-  const anzahl = (s.meldungen || []).length + (s.freunde_spaeter || 0) + (s.freunde_neu || 0);     /* 8.0.18: + Freunde ungelesen */
-  if (anzahl !== (zustand.meldungenAnzahl || 0)) {          /* 6.0: „🔔 2 neu“ auf der Kachel „Mein Zimmer“ */
+  /* v9 P18: zwei Zähler - Nachrichten von Menschen (Postfach) und Benachrichtigungen (Glocke) */
+  const anzahl = (s.eingang?.nachrichten || 0) + (s.freunde_spaeter || 0), leise = s.eingang?.benachrichtigungen || 0;
+  if (anzahl !== (zustand.meldungenAnzahl || 0)) {          /* 6.0: „2 neu“ auf der Kachel „Familie“ */
     zustand.meldungenAnzahl = anzahl;
-    const z = document.querySelector('.kachel[data-id="ordner-zimmer"]');
-    if (z) { z.querySelector(".kachel-hinweis:not(.routine)")?.remove(); if (anzahl) z.append(el("div", { class: "kachel-hinweis", text: `🔔 ${anzahl} neu` })); }
+    window.dispatchEvent(new Event("ff-post"));             /* v9: die Seitenspalte zeigt es auch */
+    const k = document.querySelector('.kachel[data-id="ordner-familie"]');
+    k?.querySelector(".kachel-hinweis:not(.routine)")?.remove();
+    if (k && anzahl && document.body.dataset.ansicht !== "klar") k.append(el("div", { class: "kachel-hinweis", text: `${anzahl} neu` }));
   }
-  const glocke = document.getElementById("glocke");
-  glocke.hidden = !anzahl;
-  glocke.textContent = `🔔 ${anzahl}`;
+  const post = document.getElementById("post-marke"), glocke = document.getElementById("glocke");
+  post.classList.toggle("hat-neue", anzahl > 0);
+  setzeText(post.querySelector("span"), anzahl ? `${anzahl} neu` : "Post");
+  glocke.classList.toggle("hat-neue", leise > 0);
+  setzeText(glocke.querySelector("span"), leise ? String(leise) : "");
+  if (zustand.center && (s.gesperrt || s.still || s.wecker || s.wartung?.rest_s)) centerZu();
+  if (leise !== zustand.leiseAnzahl) { zustand.leiseAnzahl = leise; zustand.center?.laden?.(); }
   document.querySelector('.kachel[data-id="spiel-nachrichten"]')?.classList.toggle("hat-neue", anzahl > 0);
-  if (s.wecker && zustand.overlay?.id !== "wecker-klingelt") weckerKlingelt(s.wecker);
+  if (s.wecker && ersetzt("wecker-klingelt", zustand.overlay?.id)) weckerKlingelt(s.wecker);
   routineJetzt(s);
 
   /* 5.3: Wartungsmodus (Ausliefern läuft) - Warnbildschirm über allem, offene Spiele und Player schließen */
   const warAn = Boolean(zustand.wartung);
   vorwarnung(s.wartung?.vorwarnung_s);
   zustand.wartung = s.wartung?.rest_s ? s.wartung : null;
-  document.getElementById("wartung").hidden = !zustand.wartung;
+  zeigeWenn("wartung", Boolean(zustand.wartung));
   if (zustand.wartung && !warAn) { if (zustand.overlay) schliesseOverlay(); if (zustand.schoner) schonerAus(); }
   if (!zustand.wartung && warAn) { hinweis("Fertig – weiter geht's! 🎉"); ladeKacheln(); }
 
-  const sperre = document.getElementById("sperre");
   zustand.gesperrt = s.gesperrt;
-  sperre.hidden = !s.gesperrt || (zustand.overlay && zustand.overlay.id === "eltern");
-  if (s.gesperrt) document.getElementById("sperre-text").textContent = s.gesperrt.text;
+  zeigeWenn("sperre", Boolean(s.gesperrt) && !ueberSperre(zustand.overlay?.id));
+  if (s.gesperrt) setzeText("sperre-text", s.gesperrt.text);
   auszeitZeigen(s.gesperrt);
 }
 
@@ -888,6 +1034,7 @@ async function statusAbfrage() {
    selbst - zu Beginn und bei jeder Erinnerung (alle 10 Minuten), auch direkt nach dem Wecker. Je Runde nur einmal: wer
    Mein Tag schließt, wird erst bei der nächsten Erinnerung wieder geholt. Eltern schalten das je Liste ab („oeffnen“). */
 const routineGeoeffnet = new Set();
+const MEINTAG_RUHE_MS = 15 * 60000;
 function routineJetzt(s) {
   const r = s.routine;
   /* liegt Mein Tag in einem Bereich, leuchtet der Ordner (und im Ordner die Kachel selbst) */
@@ -900,13 +1047,15 @@ function routineJetzt(s) {
   for (const kachel of document.querySelectorAll(`.kachel[data-id="spiel-meintag"]${app ? `, .kachel[data-id="ordner-${bereichVon(app)}"]` : ""}`)) {
     kachel.classList.toggle("routine-jetzt", Boolean(r));
     const alt = kachel.querySelector(".kachel-hinweis.routine");
-    const text = r ? `⏰ ${r.name} · ${r.offen}` : "";
+    const text = r ? `${r.name} · ${r.offen}` : "";
     if (alt && alt.textContent !== text) alt.remove();
-    if (r && (!alt || alt.textContent !== text)) kachel.append(el("div", { class: "kachel-hinweis routine", text }));
+    if (r && (!alt || alt.textContent !== text)) kachel.append(el("div", { class: "kachel-hinweis routine" },
+      el("span", { class: "hinweis-name", text: `${r.name} · ` }), el("span", { text: String(r.offen) })));      /* schmale Bereichs-Kacheln zeigen nur „noch 3“ */
   }
   if (!r || !r.oeffnen || !SPIEL_INFO["spiel-meintag"]) return;
   const runde = `${r.schluessel}-${r.runde}`;
   if (routineGeoeffnet.has(runde)) return;
+  if (Date.now() - (zustand.meintagZu || 0) < MEINTAG_RUHE_MS) return;      /* 8.1: nach STOP 15 Minuten Ruhe */
   /* Sperrzeit (auch nachts) hält Mein Tag nicht auf - es kostet keine Zeit; nur Nachtruhe/Still, Spiel, Player, Auszeit */
   if (zustand.overlay || s.aktuell || s.running || zustand.gesperrt || zustand.wartung || s.nachtruhe || s.still || zustand.nachtSchwarz) return;
   routineGeoeffnet.add(runde);
@@ -918,7 +1067,7 @@ function routineJetzt(s) {
 let vorwarnEnde = 0, vorwarnTimer = 0;
 function vorwarnung(sekunden) {
   const box = document.getElementById("wartung-bald");
-  if (!sekunden) { box.hidden = true; clearInterval(vorwarnTimer); vorwarnTimer = 0; return; }
+  if (!sekunden) { zeigeWenn(box, false); clearInterval(vorwarnTimer); vorwarnTimer = 0; return; }
   if (!vorwarnTimer) ton("fehler");
   vorwarnEnde = Date.now() + sekunden * 1000;
   box.hidden = false;
@@ -942,9 +1091,9 @@ function auszeitZeigen(g) {
     sym.replaceChildren(auszeit ? el("span", { class: "sperre-auszeit" }, franzi("muede", "franzi-sperre"), el("span", { class: "fe-zeichen", text: "⏳" }))   /* 6.9.62 */
       : franzi("schlaf", "franzi-sperre"));
   }
-  document.getElementById("sperre-klein").textContent = auszeit
-    ? `Bis ${g.bis_uhr} Uhr · Mama oder Papa können sie früher beenden.` : "Mama oder Papa können ihn wieder freigeben.";
-  uhr.hidden = !auszeit;
+  setzeText("sperre-klein", auszeit
+    ? `Bis ${g.bis_uhr} Uhr · Mama oder Papa können sie früher beenden.` : "Mama oder Papa können ihn wieder freigeben.");
+  zeigeWenn(uhr, auszeit);
   if (!auszeit) { clearInterval(auszeitTimer); auszeitTimer = 0; return; }
   auszeitEnde = Date.now() + g.rest_s * 1000;
   const zeichne = () => {
@@ -982,7 +1131,7 @@ async function bildFuerSchirm(url, breite, hoehe) {
   return klein;
 }
 async function schonerPruefen(sofort = false) {
-  if (zustand.schoner || zustand.overlay || zustand.gesperrt?.auszeit || zustand.wartung || zustand.nachtSchwarz) return;
+  if (zustand.schoner || zustand.overlay || zustand.center || zustand.gesperrt?.auszeit || zustand.wartung || zustand.nachtSchwarz) return;
   /* 6.1: In Sperrzeiten keine Diashow (stört beim Schlafen); nachts nach einer Minute der dunkle Nachthimmel */
   if (zustand.nacht || zustand.sperrzeit || zustand.gesperrt) {
     if (zustand.nacht && Date.now() - zustand.letzteTaste >= NACHTHIMMEL_NACH_MS) nachthimmelSchoner();
@@ -1047,7 +1196,7 @@ async function schonerPruefen(sofort = false) {
 
 /* 6.9.47: Bildschirmschoner tagsüber - ruhig: große Uhr, Franzi döst (später schläft sie). Alle 30 s wandert alles sanft
    an eine andere Stelle (schont den Fernseher vor Einbrennen), sonst bewegt sich nichts - kaum Last für den Pi 3. */
-function franziSchoner() {
+function franziSchoner(test = false) {
   const box = el("div", { id: "schoner", class: "franzi-schoner" });
   const wandern = el("div", { class: "fs-wandern" });
   const figur = el("div", { class: "fs-franzi" }, franzi("muede", "fs-figur"));
@@ -1065,7 +1214,7 @@ function franziSchoner() {
     wandern.style.transform = `translate(${x}vw, ${y}vh)`;
   };
   takt();
-  zustand.schoner = { box, timer: setInterval(takt, 30000) };
+  zustand.schoner = { box, timer: setInterval(takt, 30000), test };   /* 8.0.167: Test der Eltern bleibt auch nachts */
 }
 
 function schonerAus() {
@@ -1141,7 +1290,8 @@ function hashPruefen() {
   if (location.hash === "#eltern") oeffneEltern();
   const gn = location.hash.match(/^#gute-nacht(-auto)?$/);
   if (gn) { history.replaceState(null, "", location.pathname); guteNachtOeffnen(Boolean(gn[1])); }
-  if (location.hash === "#schoner") { history.replaceState(null, "", location.pathname); setTimeout(franziSchoner, 800); }   /* 8.0.42: Test-Seite */
+  if (location.hash === "#bildrand") { history.replaceState(null, "", location.pathname); bildrandPruefen(); }   /* 8.0.200 */
+  if (location.hash === "#schoner") { history.replaceState(null, "", location.pathname); setTimeout(() => franziSchoner(true), 800); }   /* 8.0.42: Test-Seite */
   if (location.hash === "#nacht") { history.replaceState(null, "", location.pathname); nachtFrage(); }
   const sonne = location.hash.match(/^#sonne-(\d+)(?:-(huegel|ostsee|wald))?$/);
   if (sonne) { history.replaceState(null, "", location.pathname); sonnenaufgang(Math.min(60, Math.max(1, +sonne[1])), sonne[2] || "huegel"); }
@@ -1150,8 +1300,8 @@ function hashPruefen() {
   const pause = location.hash.match(/^#pause-(\d+)$/);
   if (pause) { history.replaceState(null, "", location.pathname); bewegungspause(Math.min(900, +pause[1])); }
   /* 6.9.8: ein Spiel direkt öffnen (#spiel-franzi) - der Server prüft beim Start, ob es gerade erlaubt ist */
-  const spiel = location.hash.match(/^#(spiel-[a-z]+)$/);
-  if (spiel && SPIEL_INFO[spiel[1]]) { history.replaceState(null, "", location.pathname); oeffneSpiel({ id: spiel[1] }); }
+  const spiel = location.hash.match(/^#(spiel-[a-z]+)(?:\/([a-z-]+))?$/);                     /* 8.1: #spiel-musikstudio/songbuch */
+  if (spiel && SPIEL_INFO[spiel[1]]) { history.replaceState(null, "", location.pathname); oeffneSpiel({ id: spiel[1] }, spiel[2] || ""); }
 }
 
 /* 6.4: was Franzi trägt (aus „Mein Tag“) - danach den Kopf neu zeichnen */
@@ -1165,19 +1315,22 @@ export async function franziAnziehen() {
 const KOPF_GESICHT = { muede: "muede", schlaefrig: "schlaf", vertraeumt: "schlaf", hungrig: "traurig", gelangweilt: "traurig", schmutzig: "traurig",   /* 8.0.38 */
                        anhaenglich: "verliebt", trotzig: "grummelig", genervt: "genervt", grummelig: "grummelig",
                        stolz: "jubel", neugierig: "froh", gestresst: "schwindelig", krank: "muede", aufgedreht: "frech",   /* 8.0.27 */
-                       verschlafen: "muede", kuschelig: "verliebt" };   /* 8.0.36 */
+                       verschlafen: "muede", kuschelig: "verliebt", bockig: "grummelig", traurig: "traurig" };   /* 8.0.36, 8.0.205 */
 const WETTER_GESICHT = { sonne: "jubel", schnee: "staunen", regen: "muede", kalt: "grummelig" };
 if (typeof window !== "undefined" && !window.__ffKopf) window.__ffKopf = setInterval(() => { if (!document.hidden && !zustand.overlay) kopfFranzi(); }, 30000);
 /* 8.0.78: Was Franzi gerade braucht - für die Franzi-Kachel auf „Zuhause“ (Text ohne Emoji, ruhiges Bild) */
 const FRANZI_BRAUCHT = { hungrig: "hat Hunger", schmutzig: "möchte baden", gelangweilt: "langweilt sich", muede: "ist müde",
                          schlaefrig: "ist müde", verschlafen: "ist noch müde", gestresst: "braucht Ruhe", krank: "ist krank", genervt: "braucht Ruhe",
-                         grummelig: "ist grummelig", trotzig: "ist trotzig", stolz: "ist stolz", kuschelig: "will kuscheln" };
+                         grummelig: "ist grummelig", trotzig: "ist trotzig", stolz: "ist stolz", kuschelig: "will kuscheln",
+                         bockig: "hat keine Lust", traurig: "ist traurig" };   /* 8.0.205 */
 function franziZusatz() {
   const f = zustand.franziLage;
   if (!f?.aktiv) return "Dein Haustier";
+  if (f.schule?.jetzt) return "ist in der Schule";                    /* 8.0.234 */
+  if (f.schule?.hausaufgabe) return "braucht dich kurz";
   if (FRANZI_BRAUCHT[f.stimmung]) return FRANZI_BRAUCHT[f.stimmung];
-  if (f.wunsch?.item) return "wünscht sich etwas";
-  return "freut sich auf dich";
+  if (f.wunsch?.item) return "hat einen Wunsch";
+  return "hat gute Laune";
 }
 function franziGesicht() {
   const f = zustand.franziLage, stunde = new Date().getHours();
@@ -1198,12 +1351,14 @@ async function kopfFranzi() {
   try {
     f = await hole("/api/franzi");
     zustand.franziLage = f;                                       /* 8.0.78: für die Franzi-Kachel */
+    setzeFranziLaune(f?.aktiv && !f.abenteuer && !f.schule?.jetzt ? f.laune : null);   /* 8.0.205: Laune gilt für jede Franzi */
     franziKachelAktualisieren();
     /* 6.9.59: Reihenfolge - Schlafenszeit, Lob (Stern in den letzten 45 Min. = Herzaugen), was Franzi braucht, Wetter, Uhrzeit */
-    if (f?.aktiv && !f.abenteuer) {
+    if (f?.aktiv && !f.abenteuer && !f.schule?.jetzt) {
       sachen = { ...kleidungZuSachen(f.angezogen) };
       setzeFranzi(sachen);                                        /* 8.0.94: auch Schoner, Mein Tag, Weckbild tragen das */
-      if (gesicht !== "schlaf") gesicht = f.lob ? "verliebt" : KOPF_GESICHT[f.stimmung] || WETTER_GESICHT[f.wetter] || gesicht;
+      if (gesicht !== "schlaf") gesicht = f.laune ? KOPF_GESICHT[f.laune] || "froh"
+        : f.lob ? "verliebt" : KOPF_GESICHT[f.stimmung] || WETTER_GESICHT[f.wetter] || gesicht;
     }
   } catch (_) { /* dann eben nach der Uhr */ }
   /* 6.9.61: Franzi sagt etwas - alle paar Minuten für ein paar Sekunden (nur auf der Startseite, nicht nachts) */
@@ -1212,9 +1367,12 @@ async function kopfFranzi() {
   const blase = spruchJetzt && Date.now() < spruchJetzt.bis && gesicht !== "schlaf" ? spruchJetzt : null;
   if (blase) gesicht = blase.gesicht || gesicht;
   const kopf = document.getElementById("franzi-kopf");
+  const bildStand = JSON.stringify([gesicht, sachen, blase?.text || "", f?.laune || ""]);       /* v9: nur neu zeichnen, wenn sie anders aussieht */
+  if (kopf && kopf.dataset.stand === bildStand && !neu) return;
+  if (kopf) kopf.dataset.stand = bildStand;
   kopf?.replaceChildren(franzi(gesicht, "", sachen && Object.keys(sachen).length ? sachen : null),
     ...(blase ? [el("div", { class: "kopf-blase" + (neu ? "" : " ruhig"), text: blase.text })] : []));
-  if (blase) { clearTimeout(kopfFranzi.blaseWeg); kopfFranzi.blaseWeg = setTimeout(() => kopf?.querySelector(".kopf-blase")?.classList.add("weg"), blase.bis - Date.now()); }
+  if (blase) { clearTimeout(kopfFranzi.blaseWeg); kopfFranzi.blaseWeg = setTimeout(() => kopf?.querySelector(".kopf-blase")?.remove(), blase.bis - Date.now()); }
 }
 /* 8.0.39: Franzi aus, Kachel ausgeblendet oder auf Reise = überall unsichtbar (html[data-franzi="aus"] in start.css).
    Ab Start versteckt, bis der Server Bescheid gibt; danach jede Minute nachfragen. */
@@ -1224,8 +1382,7 @@ async function franziSichtbarPruefen() {
   const vorher = document.documentElement.dataset.franzi;
   document.documentElement.dataset.franzi = neu;
   /* 8.0.78: Franzi-Kachel auf „Zuhause“ erscheint/verschwindet sofort (nicht erst beim Nachladen jede Minute) */
-  if (vorher !== neu && zustand.alle && !zustand.ordner && !zustand.overlay)
-    baueSeite(zustand.reihen[zustand.zeile]?.[zustand.spalte]?.knoten?.dataset.id);
+  if (vorher !== neu && zustand.alle && !zustand.overlay && (!zustand.ordner || seite.inWelt())) baueSeite(seite.fokusId());
 }
 const franziZuSehen = () => document.documentElement.dataset.franzi === "an";
 if (typeof window !== "undefined" && !window.__ffSichtbar) window.__ffSichtbar = setInterval(() => { if (!document.hidden) franziSichtbarPruefen(); }, 60000);
@@ -1234,6 +1391,8 @@ const SPRUCH_ABSTAND_MS = 3 * 60 * 1000, SPRUCH_SICHTBAR_MS = 12000;
 let spruchZuletzt = Date.now() - SPRUCH_ABSTAND_MS + 20000;      /* erster Satz kurz nach dem Start */
 function spruchFaellig(f, gesicht) {
   if (!f?.spruch?.text || gesicht === "schlaf" || zustand.overlay || zustand.schoner || document.hidden) return null;
+  if (!document.getElementById("franzi-kopf")?.getClientRects().length) return null;       /* v9: ihr Kopf ist gar nicht da */
+  if (zustand.meldungen || document.querySelector("#hinweis.zeigen, #sprach-blase.zeigen")) return null;   /* 8.1: nur eine Blase */
   if (Date.now() - spruchZuletzt < SPRUCH_ABSTAND_MS) return null;
   spruchZuletzt = Date.now();
   return f.spruch;
@@ -1260,10 +1419,14 @@ function musikPruefen() {
 }
 
 async function start() {
+  profilErwarten();
   franziSichtbarPruefen();
   /* 6.0: feste Symbole der Seite als 3D-Bilder */
   document.querySelectorAll("#wartung .gross, #sperre .gross").forEach((g) => g.replaceChildren(bild(g.textContent.trim())));
   document.getElementById("franzi-kopf").replaceChildren(franzi("hallo"));    /* 6.0: Maskottchen winkt zur Begrüßung (6.9.45: danach Arme unten) */
+  /* fehlt ein Bild (Karte voll, Datei weg), bleibt der Platz leer statt mit dem Zeichen für „kaputt“ */
+  document.querySelector("main").addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden"; }, true);
+  kopfBauen();
   uhrStellen();
   document.getElementById("sperre")?.prepend(funkeln());            /* 8.0.31: Sterne auch bei Sperre/Auszeit */
   /* 8.0.19: Ist ein Overlay (App, Spiel, Video) offen, ruht die Startseite dahinter: kein Sternenhimmel, keine Franzi-
@@ -1272,12 +1435,14 @@ async function start() {
     const offen = document.getElementById("overlay-wurzel").childElementCount > 0;
     if (offen) document.documentElement.dataset.app = "1"; else delete document.documentElement.dataset.app;
   }).observe(document.getElementById("overlay-wurzel"), { childList: true });
-  setInterval(uhrStellen, 10000);
+  const uhrTakt = () => { uhrStellen(); lichtStellen(zustand.gestaltung?.design?.eigen, zustand.gestaltung?.design?.abend_ab); setTimeout(uhrTakt, 60050 - (Date.now() % 60000)); };   /* v9: einmal je Minute, genau beim Wechsel */
+  uhrTakt();
   setInterval(musikPruefen, 2000);                                  /* 6.9.40: billig, nur ein Vergleich */
   nachtwacheStarten();                                              /* 8.0.123: Lärm, während Franzi schläft (fragt alle 5 min) */
   document.addEventListener("visibilitychange", musikPruefen);
   gruessen("");
   while (!(await ladeKacheln())) await pause(2000);
+  if (auswahlNoetig() && !location.hash) oeffneWerSchaut();
   window.FernsehFranzi.startMs = Math.round(performance.now());   /* 8.0.73: Zeit bis zu den ersten Kacheln (Leistung messen) */
   setTimeout(vorladen, 10000);
   franziAnziehen();
@@ -1285,14 +1450,40 @@ async function start() {
   setInterval(kopfFranzi, 15 * 60 * 1000);
   await statusAbfrage();
   let statusZaehler = 0;                                           /* 8.0.19: läuft eine App, nur alle 6 s */
-  setInterval(() => { if (!document.hidden && (!document.documentElement.dataset.app || ++statusZaehler % 3 === 0)) statusAbfrage(); }, 2000);
+  statusStromStarten();                                            /* 8.0.147: Server-Push */
+  setInterval(() => {
+    if (document.hidden || (document.documentElement.dataset.app && ++statusZaehler % 3 !== 0)) return;
+    /* Strom offen: den letzten Status lokal erneut anwenden (ohne Netz) - Dinge wie „Mein Tag öffnen, sobald nichts mehr
+       offen ist“ hängen am Zustand des Fernsehers und reagieren so weiter im gewohnten Takt */
+    if (strom.offen && strom.letzter) statusVerarbeiten(strom.letzter);
+    else statusAbfrage();
+  }, 2000);
   setInterval(() => { if (!document.hidden && !zustand.overlay) ladeKacheln(); }, 60000);
   wetterKopf();
   setInterval(() => { if (!document.hidden) wetterKopf(); }, 5 * 60 * 1000);
   window.addEventListener("hashchange", hashPruefen);
   hashPruefen();
+  if (auswahlNoetig() && !zustand.overlay) oeffneWerSchaut();
   setInterval(schonerPruefen, 30000);
 }
 
-window.FernsehFranzi = { zustand, ladeKacheln, oeffneEltern, zeige: zeigeKachel, zuhause };   // für Tests und Fehlersuche
+window.FernsehFranzi = { zustand, ladeKacheln, oeffneEltern, zeige: seite.zeigeKachel, zuhause };   // für Tests und Fehlersuche
 start();
+
+/* 8.0.200: Prüfbild für den Bildrand-Ausgleich - Rahmen genau am Bildschirmrand, Pfeile in den Ecken. Schneidet der
+   Fernseher etwas ab (Overscan), fehlen Teile der Pfeile; dann im Elternbereich den Bildrand erhöhen. */
+function bildrandPruefen() {
+  document.getElementById("ff-bildrand")?.remove();
+  const ecke = (cls) => el("b", { class: `ff-br-ecke ${cls}` });         /* Winkel per CSS (Pfeil-Zeichen fehlen in der Schrift) */
+  const box = el("div", { id: "ff-bildrand", class: "ff-bildrand" },
+    ecke("lo"), ecke("ro"), ecke("lu"), ecke("ru"),
+    el("div", { class: "ff-br-text" },
+      el("strong", { text: "Prüfbild: Bildrand" }),
+      el("p", { text: "Siehst du den weißen Rahmen und alle vier gelben Ecken ganz?" }),
+      el("p", { text: "Fehlt ein Stück, im Elternbereich unter Gerät → Bildschirm den Bildrand-Ausgleich erhöhen." }),
+      el("small", { text: "Eine Taste drücken zum Schließen." })));
+  document.body.append(box);
+  const zu = () => { box.remove(); removeEventListener("keydown", zu, true); };
+  setTimeout(() => addEventListener("keydown", zu, true), 400);
+  setTimeout(zu, 60000);
+}

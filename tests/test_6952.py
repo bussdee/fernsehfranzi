@@ -40,8 +40,8 @@ class Pruefung(unittest.TestCase):
                 bilder.pruefe_bildplatz(platz, daten)
 
     def test_vorgaben_existieren(self):
-        for platz in bilder.BILDPLAETZE:
-            self.assertTrue(os.path.isfile(os.path.join(REPO, "web", "bilder", platz)), platz)
+        for platz in bilder.BILDPLAETZE:                       # Spiel-Grafiken „nur eigen“: Vorgabe unter web/bilder/vorgaben/
+            self.assertTrue(os.path.isfile(os.path.join(REPO, "web", bilder.vorgabe_url(platz)[1:])), platz)
 
 
 class Web(unittest.TestCase):

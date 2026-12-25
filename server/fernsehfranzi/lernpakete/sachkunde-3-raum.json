@@ -1,0 +1,99 @@
+{
+ "format": 1,
+ "id": "sachkunde-3-raum",
+ "titel": "Raum und Zeit",
+ "fach": "sachkunde",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "richtungen", "name": "Himmelsrichtungen", "symbol": "🧭", "ziel": "Ich finde Norden, Osten, Süden und Westen.", "tipp": "Im Osten geht die Sonne auf, im Süden nimmt sie ihren Lauf, im Westen wird sie untergehn, im Norden ist sie nie zu sehn.", "alt": ["gs:3:sachkunde:Himmelsrichtungen"],
+   "aufgaben": [
+    {"id": "a5465b30", "art": "wahl", "frage": "Wo geht die Sonne auf?", "richtig": "im Osten", "falsch": ["im Westen", "im Norden", "im Süden"]},
+    {"id": "a5d05c56", "art": "wahl", "frage": "Wo geht die Sonne unter?", "richtig": "im Westen", "falsch": ["im Osten", "im Norden", "im Süden"]},
+    {"id": "ac2ba9eb", "art": "wahl", "frage": "Wohin zeigt die Kompassnadel?", "richtig": "nach Norden", "falsch": ["nach Süden", "nach Osten", "nach Westen"]},
+    {"id": "a38c52bb", "art": "wahl", "frage": "Wie viele Haupt-Himmelsrichtungen gibt es?", "richtig": "4", "falsch": ["2", "3", "8"]},
+    {"id": "a824eac1", "art": "wahl", "frage": "Wo steht die Sonne mittags?", "richtig": "im Süden", "falsch": ["im Norden", "im Osten", "im Westen"]},
+    {"id": "af46f418", "art": "wahl", "frage": "Was liegt gegenüber von Norden?", "richtig": "Süden", "falsch": ["Osten", "Westen", "Norden"]},
+    {"id": "ab9e591e", "art": "wahl", "frage": "Was liegt gegenüber von Osten?", "richtig": "Westen", "falsch": ["Süden", "Norden", "Osten"]},
+    {"id": "a47ba1a4", "art": "wahl", "frage": "Wie heißt die Richtung zwischen Norden und Osten?", "richtig": "Nordosten", "falsch": ["Südwesten", "Nordwesten", "Südosten"]},
+    {"id": "a78bdff1", "art": "wahl", "frage": "Wie heißt die Richtung zwischen Süden und Westen?", "richtig": "Südwesten", "falsch": ["Nordosten", "Südosten", "Nordwesten"]},
+    {"id": "a75bec4a", "art": "wahl", "frage": "Auf einer Karte ist Norden meistens …", "richtig": "oben", "falsch": ["unten", "links", "rechts"]},
+    {"id": "a697a201", "art": "wahl", "frage": "Auf einer Karte ist Osten meistens …", "richtig": "rechts", "falsch": ["links", "oben", "unten"]},
+    {"id": "a39b9d9f", "art": "wahl", "frage": "Womit findet man die Himmelsrichtungen?", "richtig": "mit einem Kompass", "falsch": ["mit einer Waage", "mit einem Thermometer", "mit einem Lineal"]},
+    {"id": "a0487df1", "art": "wahl", "frage": "Wofür steht das „N“ auf dem Kompass?", "richtig": "Norden", "falsch": ["Nacht", "Nebel", "Nase"]},
+    {"id": "aed09af5", "art": "wahl", "frage": "Wofür steht das „W“ auf dem Kompass?", "richtig": "Westen", "falsch": ["Wind", "Wasser", "Wald"]},
+    {"id": "a53caccf", "art": "wahl", "frage": "Welcher Stern zeigt nachts nach Norden?", "richtig": "der Polarstern", "falsch": ["die Sonne", "der Mond", "der Mars"]},
+    {"id": "aed5ef76", "art": "wahl", "frage": "Wenn du nach Norden schaust, wo ist dann Osten?", "richtig": "rechts", "falsch": ["links", "hinter dir", "vor dir"]},
+    {"id": "a5f8081f", "art": "wahl", "frage": "Wenn du nach Norden schaust, was ist hinter dir?", "richtig": "Süden", "falsch": ["Osten", "Westen", "Norden"]},
+    {"id": "a87461f4", "art": "wahl", "frage": "Wie viele Richtungen hat eine Windrose mit Zwischenrichtungen?", "richtig": "8", "falsch": ["4", "6", "12"]},
+    {"id": "a5b0f108", "art": "wahl", "frage": "Wo liegt die Nordsee von Deutschland aus?", "richtig": "im Norden", "falsch": ["im Süden", "im Osten", "im Westen"]},
+    {"id": "a71c8e1c", "art": "ordnen", "frage": "Der Lauf der Sonne am Tag.", "reihe": ["Osten", "Süden", "Westen"]},
+    {"id": "ae0a8813", "art": "paare", "frage": "Was liegt gegenüber?", "paare": [["Norden", "Süden"], ["Osten", "Westen"], ["Nordost", "Südwest"], ["Nordwest", "Südost"]]},
+    {"id": "afb907eb", "art": "wahl", "frage": "Du gehst nach Norden und biegst zweimal rechts ab. Wohin gehst du jetzt?", "richtig": "nach Süden", "falsch": ["nach Osten", "nach Westen", "nach Norden"], "knobel": true}
+   ]
+  },
+  {"id": "karte", "name": "Karten lesen", "symbol": "🗺️", "ziel": "Ich verstehe Karten und Pläne.", "tipp": "Such zuerst Norden und die Legende.",
+   "aufgaben": [
+    {"id": "a676e003", "art": "paare", "frage": "Was bedeutet die Farbe auf der Karte?", "paare": [["blau", "Wasser"], ["dunkelgrün", "Wald"], ["rot", "Straße oder Haus"], ["braun", "Berge"]]},
+    {"id": "aee132e5", "art": "wahl", "frage": "Was erklärt die Zeichen auf einer Karte?", "richtig": "die Legende", "falsch": ["der Kompass", "das Lineal", "die Überschrift"]},
+    {"id": "a26d0373", "art": "wahl", "frage": "Von wo aus ist eine Karte gezeichnet?", "richtig": "von oben", "falsch": ["von der Seite", "von unten", "von hinten"]},
+    {"id": "aa9a4d9c", "art": "wahl", "frage": "Wozu braucht man einen Stadtplan?", "richtig": "um Straßen zu finden", "falsch": ["um das Wetter zu sehen", "um zu rechnen", "um Musik zu hören"]},
+    {"id": "a9eea1f1", "art": "wahl", "frage": "Was zeigt ein Globus?", "richtig": "die ganze Erde", "falsch": ["nur Deutschland", "den Mond", "dein Zimmer"]},
+    {"id": "a5b7b46b", "art": "wahl", "frage": "Was ist eine Skizze?", "richtig": "eine einfache Zeichnung", "falsch": ["ein Foto", "ein Buch", "ein Lied"]},
+    {"id": "afdda884", "art": "sortieren", "frage": "Was findest du auf einer Wanderkarte?", "koerbe": ["ja", "nein"], "dinge": [["Wege", 0], ["Flüsse", 0], ["Berge", 0], ["Uhrzeiten", 1], ["Preise", 1], ["Telefonnummern", 1]]}
+   ]
+  },
+  {"id": "deutschland", "name": "Deutschland", "symbol": "⚫", "ziel": "Ich kenne Städte, Flüsse und Nachbarn.", "tipp": "Im Norden das Meer, im Süden die Alpen.", "alt": ["gs:3:sachkunde:Deutschland"],
+   "aufgaben": [
+    {"id": "a470a8a4", "art": "wahl", "frage": "Hauptstadt von Deutschland?", "richtig": "Berlin", "falsch": ["München", "Hamburg", "Köln"]},
+    {"id": "a329fe40", "art": "wahl", "frage": "Wie viele Bundesländer hat Deutschland?", "richtig": "16", "falsch": ["12", "10", "20"]},
+    {"id": "a326aa04", "art": "wahl", "frage": "Welche Farben hat die deutsche Flagge?", "richtig": "Schwarz, Rot, Gold", "falsch": ["Rot, Weiß, Blau", "Grün, Weiß, Rot", "Blau, Gelb"]},
+    {"id": "a2d2b0b1", "art": "wahl", "frage": "Welcher Fluss fließt durch Köln?", "richtig": "der Rhein", "falsch": ["die Elbe", "die Donau", "die Spree"]},
+    {"id": "a7536274", "art": "wahl", "frage": "Welches Meer liegt im Norden Deutschlands?", "richtig": "die Nordsee", "falsch": ["das Mittelmeer", "der Atlantik", "das Schwarze Meer"]},
+    {"id": "aaea14a6", "art": "wahl", "frage": "Welches ist das größte Bundesland?", "richtig": "Bayern", "falsch": ["Bremen", "Saarland", "Berlin"]},
+    {"id": "af4e20fd", "art": "wahl", "frage": "Welches ist das kleinste Bundesland?", "richtig": "Bremen", "falsch": ["Bayern", "Niedersachsen", "Sachsen"]},
+    {"id": "a9a46f71", "art": "wahl", "frage": "Welcher Fluss fließt durch Hamburg?", "richtig": "die Elbe", "falsch": ["der Rhein", "die Donau", "der Main"]},
+    {"id": "a4e883c1", "art": "wahl", "frage": "Welcher Fluss fließt durch Berlin?", "richtig": "die Spree", "falsch": ["der Rhein", "die Elbe", "die Mosel"]},
+    {"id": "a0667c4a", "art": "wahl", "frage": "Wie heißt der höchste Berg Deutschlands?", "richtig": "die Zugspitze", "falsch": ["der Brocken", "der Feldberg", "der Mont Blanc"]},
+    {"id": "afc5f10b", "art": "wahl", "frage": "Welches Meer liegt im Nordosten Deutschlands?", "richtig": "die Ostsee", "falsch": ["die Nordsee", "das Mittelmeer", "der Atlantik"]},
+    {"id": "a3ffdef8", "art": "wahl", "frage": "Wie heißt die Hauptstadt von Bayern?", "richtig": "München", "falsch": ["Nürnberg", "Augsburg", "Berlin"]},
+    {"id": "a9fbe197", "art": "wahl", "frage": "Wie heißt die Hauptstadt von Sachsen?", "richtig": "Dresden", "falsch": ["Leipzig", "Chemnitz", "Berlin"]},
+    {"id": "a01b907a", "art": "wahl", "frage": "Welche Stadt ist für den Kölner Dom bekannt?", "richtig": "Köln", "falsch": ["Hamburg", "Dresden", "Bremen"]},
+    {"id": "af6ef2f9", "art": "wahl", "frage": "Welches Gebirge liegt ganz im Süden Deutschlands?", "richtig": "die Alpen", "falsch": ["der Harz", "die Eifel", "der Taunus"]},
+    {"id": "abd15614", "art": "wahl", "frage": "Mit welchem Geld bezahlt man in Deutschland?", "richtig": "mit Euro", "falsch": ["mit Dollar", "mit Franken", "mit Pfund"]},
+    {"id": "a94879b7", "art": "wahl", "frage": "Welches Land grenzt im Süden an Deutschland?", "richtig": "Österreich", "falsch": ["Dänemark", "Polen", "Niederlande"]},
+    {"id": "af179b14", "art": "wahl", "frage": "Welches Land grenzt im Norden an Deutschland?", "richtig": "Dänemark", "falsch": ["Italien", "Österreich", "Schweiz"]},
+    {"id": "a6ff61ad", "art": "wahl", "frage": "Wie heißt der größte See Deutschlands (an der Grenze)?", "richtig": "der Bodensee", "falsch": ["der Chiemsee", "die Müritz", "der Starnberger See"]},
+    {"id": "a8041af8", "art": "wahl", "frage": "Welche Tiere sieht man an der Nordsee im Watt oft?", "richtig": "Seehunde", "falsch": ["Kängurus", "Elefanten", "Pinguine"]},
+    {"id": "a29a7ce3", "art": "paare", "frage": "Welcher Fluss fließt durch die Stadt?", "paare": [["Köln", "Rhein"], ["Hamburg", "Elbe"], ["Berlin", "Spree"], ["Frankfurt am Main", "Main"]]},
+    {"id": "aa4172ae", "art": "sortieren", "frage": "Nachbarland von Deutschland?", "koerbe": ["ja", "nein"], "dinge": [["Polen", 0], ["Dänemark", 0], ["Frankreich", 0], ["Spanien", 1], ["Italien", 1], ["Schweden", 1]]},
+    {"id": "a1e5c6a7", "art": "ordnen", "frage": "Ordne: Vom Kleinsten zum Größten.", "reihe": ["Haus", "Dorf", "Stadt", "Bundesland", "Deutschland"]}
+   ]
+  },
+  {"id": "steinzeit", "name": "Steinzeit", "symbol": "🦣", "ziel": "Ich weiß, wie die Menschen früher lebten.", "tipp": "Alles kam aus der Natur: Stein, Holz, Knochen und Fell.",
+   "aufgaben": [
+    {"id": "a8205580", "art": "wahl", "frage": "Woraus machten Steinzeitmenschen ihre Messer?", "richtig": "aus Feuerstein", "falsch": ["aus Plastik", "aus Eisen", "aus Glas"]},
+    {"id": "aaa975a0", "art": "wahl", "frage": "Wie bekamen die Menschen der Altsteinzeit ihr Essen?", "richtig": "durch Jagen und Sammeln", "falsch": ["im Supermarkt", "aus der Dose", "mit dem Traktor"]},
+    {"id": "a35c8509", "art": "wahl", "frage": "Wozu brauchten sie das Feuer?", "richtig": "für Wärme, Licht und zum Kochen", "falsch": ["zum Fernsehen", "für Strom", "zum Schreiben"]},
+    {"id": "a3183c82", "art": "wahl", "frage": "Welches große Tier jagten sie?", "richtig": "das Mammut", "falsch": ["den Dinosaurier", "den Elefanten im Zoo", "das Känguru"], "erklaerung": "Dinosaurier waren schon Millionen Jahre vorher ausgestorben."},
+    {"id": "a2873baf", "art": "wahl", "frage": "Was malten sie an Höhlenwände?", "richtig": "Tiere und Jäger", "falsch": ["Autos", "Buchstaben", "Häuser"]},
+    {"id": "aa0857b5", "art": "sortieren", "frage": "Gab es das in der Steinzeit?", "koerbe": ["ja", "nein"], "dinge": [["Speer", 0], ["Lederkleidung", 0], ["Feuer", 0], ["Bleistift", 1], ["Fahrrad", 1], ["Papier", 1]]},
+    {"id": "aeb41cdc", "art": "ordnen", "frage": "Was gab es zuerst?", "reihe": ["Dinosaurier", "Steinzeitmenschen", "Ritter", "Eisenbahn", "Computer"], "knobel": true},
+    {"id": "a82b1878", "art": "wahl", "frage": "Was lernten die Menschen in der Jungsteinzeit?", "richtig": "Felder anlegen und Tiere halten", "falsch": ["Auto fahren", "lesen im Internet", "Flugzeuge bauen"]}
+   ]
+  },
+  {"id": "gemeinde", "name": "Meine Stadt", "symbol": "🏘️", "ziel": "Ich weiß, wer in der Stadt was tut.", "tipp": "Im Rathaus wird entschieden, was in der Stadt passiert.",
+   "aufgaben": [
+    {"id": "a7564021", "art": "wahl", "frage": "Wer leitet eine Stadt?", "richtig": "die Bürgermeisterin oder der Bürgermeister", "falsch": ["der König", "die Lehrerin", "der Kapitän"]},
+    {"id": "a1be3ddb", "art": "wahl", "frage": "Wo bekommt man einen Ausweis?", "richtig": "im Rathaus oder Bürgeramt", "falsch": ["in der Bücherei", "im Museum", "beim Bäcker"]},
+    {"id": "a9b7a1eb", "art": "wahl", "frage": "Wo kann man Bücher ausleihen?", "richtig": "in der Bücherei", "falsch": ["in der Apotheke", "im Rathaus", "auf dem Markt"]},
+    {"id": "a5718f0e", "art": "paare", "frage": "Wer kümmert sich darum?", "paare": [["Müll abholen", "Müllabfuhr"], ["Verbrechen aufklären", "Polizei"], ["Brände löschen", "Feuerwehr"], ["Kranke versorgen", "Krankenhaus"]]},
+    {"id": "a4a8c7a9", "art": "wahl", "frage": "Wovon bezahlt eine Stadt Schulen und Straßen?", "richtig": "von Steuern", "falsch": ["vom Taschengeld der Kinder", "von Eintrittskarten", "von Pfandflaschen"]},
+    {"id": "abf10197", "art": "sortieren", "frage": "Für alle da oder privat?", "koerbe": ["für alle", "privat"], "dinge": [["Spielplatz", 0], ["Bücherei", 0], ["Park", 0], ["Nachbars Garten", 1], ["dein Zimmer", 1], ["Papas Auto", 1]]},
+    {"id": "a38de8db", "art": "wahl", "frage": "Was ist eine gute Idee, wenn auf dem Spielplatz etwas kaputt ist?", "richtig": "der Stadt Bescheid sagen", "falsch": ["es ganz kaputt machen", "nie mehr rausgehen", "es nachts holen"]}
+   ]
+  }
+ ]
+}

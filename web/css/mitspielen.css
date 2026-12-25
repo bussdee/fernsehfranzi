@@ -24,7 +24,7 @@ h1 { margin: 6px 0 4px; font-size: 26px; } h2 { margin: 4px 0; font-size: 22px; 
 .rest { font-size: 16px; color: #ffd76a; font-weight: 700; }
 .optionen { display: grid; grid-template-columns: 1fr; gap: 12px; flex: 1; }
 .option { font-size: 22px; font-weight: 700; padding: 18px 14px; border-radius: 16px; border: 0; color: #fff; min-height: 70px; }
-.option.o0 { background: #c9473d; } .option.o1 { background: #2f74c9; } .option.o2 { background: #2f9a5c; } .option.o3 { background: #c98d1d; }
+.option.o0 { background: #c9473d; } .option.o1 { background: #2f74c9; } .option.o2 { background: #2f9a5c; } .option.o3 { background: #a8700e; }
 .option:active, .schalter-knopf:active, .buzzer:active, .daumen:active { transform: scale(.97); }
 .buzzer-box { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
 .buzzer { width: min(70vw, 300px); height: min(70vw, 300px); flex: 0 0 auto; padding: 0; border-radius: 50%; border: 8px solid #ff9a8f; background: radial-gradient(circle at 35% 30%, #ff6b5e, #b81f14);
@@ -94,3 +94,24 @@ h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
 .rangliste li.ich { background: linear-gradient(135deg, color-mix(in srgb, var(--akzent) 45%, var(--karte)), var(--karte)); color: #fff; outline: 2px solid var(--akzent2); }
 .daumen { border-radius: 40px; box-shadow: 0 8px 0 rgba(0, 0, 0, .35); }
 @media (prefers-reduced-motion: reduce) { .warten-bild, .pokal, .warten-punkte i { animation: none; } }
+
+/* 8.0.141: Handy-Mikro bei der Lautstärke-Rakete */
+.mk-leiste { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); text-align: center;
+  background: rgba(10, 16, 32, .92); font-size: 17px; }
+.mk-leiste .knopf { width: auto; padding: 10px 22px; }
+.mk-balken { position: relative; margin: 18px auto; width: 70px; height: 42vh; border-radius: 35px; background: #1b2440; overflow: hidden;
+  box-shadow: inset 0 0 0 3px #33406a; }
+.mk-balken i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(#ffd34d, #ff6b3d); transition: height .05s linear; }
+
+/* 8.0.148: Lenkfeld (Neigen oder Finger) */
+.ng-box { margin: 14px auto 0; max-width: 420px; text-align: center; }
+.ng-feld { position: relative; margin: 0 auto; width: min(78vw, 42vh, 360px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#26345e, #141c33);
+  box-shadow: inset 0 0 0 3px #33406a; touch-action: none; overflow: hidden; }
+.ng-kreuz::before, .ng-kreuz::after { content: ""; position: absolute; background: #33406a; }
+.ng-kreuz::before { left: 50%; top: 10%; bottom: 10%; width: 2px; }
+.ng-kreuz::after { top: 50%; left: 10%; right: 10%; height: 2px; }
+.ng-punkt { position: absolute; left: 41%; top: 41%; width: 18%; height: 18%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #ffd34d 40%, #e08a1e);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .5); transition: transform .06s linear; }
+.ng-info { margin: 10px 0; }
+.ng-knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.ng-knoepfe .knopf { width: auto; padding: 10px 18px; }

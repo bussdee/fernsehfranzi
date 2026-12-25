@@ -1,0 +1,142 @@
+{
+ "format": 1,
+ "id": "deutsch-4-sprache",
+ "titel": "Grammatik",
+ "fach": "deutsch",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "wortarten", "name": "Wortarten", "symbol": "🏷️", "ziel": "Ich bestimme alle Wortarten.", "tipp": "Präposition: Wo? Pronomen: steht für einen Namen. Konjunktion: verbindet Sätze.", "alt": ["gs:4:deutsch:Wortarten"],
+   "aufgaben": [
+    {"id": "aae6acdc", "art": "wahl", "frage": "Welche Wortart ist „springen“?", "richtig": "Verb", "falsch": ["Nomen", "Adjektiv", "Artikel"]},
+    {"id": "af10c8ab", "art": "wahl", "frage": "Welche Wortart ist „Baum“?", "richtig": "Nomen", "falsch": ["Verb", "Adjektiv", "Artikel"]},
+    {"id": "a63abb5c", "art": "wahl", "frage": "Welche Wortart ist „schnell“?", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb", "Artikel"]},
+    {"id": "aa26e807", "art": "wahl", "frage": "Welche Wortart ist „der“?", "richtig": "Artikel", "falsch": ["Nomen", "Verb", "Adjektiv"]},
+    {"id": "a9170083", "art": "wahl", "frage": "Welche Wortart ist „Freude“?", "richtig": "Nomen", "falsch": ["Verb", "Adjektiv", "Artikel"]},
+    {"id": "a35185f4", "art": "wahl", "frage": "Welche Wortart ist „glücklich“?", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb", "Artikel"]},
+    {"id": "ac112531", "art": "wahl", "frage": "Welche Wortart ist „schreiben“?", "richtig": "Verb", "falsch": ["Nomen", "Adjektiv", "Artikel"]},
+    {"id": "af0a3067", "art": "wahl", "frage": "Welche Wortart ist „eine“?", "richtig": "Artikel", "falsch": ["Nomen", "Verb", "Adjektiv"]},
+    {"id": "a67931a9", "art": "wahl", "frage": "Welche Wortart ist „Mut“?", "richtig": "Nomen", "falsch": ["Verb", "Adjektiv", "Artikel"]},
+    {"id": "a638e880", "art": "wahl", "frage": "Welche Wortart ist „leise“?", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb", "Artikel"]},
+    {"id": "a608133a", "art": "wahl", "frage": "Welche Wortart ist „träumen“?", "richtig": "Verb", "falsch": ["Nomen", "Adjektiv", "Artikel"]},
+    {"id": "a4099f72", "art": "wahl", "frage": "Welche Wortart ist „bunt“?", "richtig": "Adjektiv", "falsch": ["Nomen", "Verb", "Artikel"]},
+    {"id": "a7748bae", "art": "wahl", "frage": "Was schreibt man immer groß?", "richtig": "Nomen", "falsch": ["Verben", "Adjektive", "alle Wörter"]},
+    {"id": "a8e73788", "art": "finden", "frage": "Tipp auf die Präposition (das Verhältniswort).", "satz": "Die Katze liegt unter dem Tisch.", "richtig": "unter"},
+    {"id": "ac20aef6", "art": "finden", "frage": "Tipp auf die Präposition (das Verhältniswort).", "satz": "Wir warten vor der Schule.", "richtig": "vor"},
+    {"id": "a750dc2f", "art": "finden", "frage": "Tipp auf die Konjunktion (das Bindewort).", "satz": "Ich bleibe hier, weil es regnet.", "richtig": "weil"},
+    {"id": "a4f023ef", "art": "finden", "frage": "Tipp auf das Pronomen (Fürwort).", "satz": "Gestern hat er lange geschlafen.", "richtig": "er"},
+    {"id": "aecad0a2", "art": "sortieren", "frage": "Welche Wortart ist es?", "koerbe": ["Präposition", "Pronomen", "Konjunktion"], "dinge": [["auf", 0], ["unter", 0], ["neben", 0], ["ich", 1], ["wir", 1], ["ihr", 1], ["weil", 2], ["aber", 2], ["denn", 2]]},
+    {"id": "af5ee8d0", "art": "wahl", "frage": "Welches Wort ist ein Nomen, obwohl man es nicht anfassen kann?", "richtig": "Mut", "falsch": ["mutig", "rennen", "blau"]},
+    {"id": "a3419d1b", "art": "finden", "frage": "Welches Wort muss groß geschrieben werden?", "satz": "Beim lesen vergesse ich die Zeit.", "richtig": "lesen", "erklaerung": "Beim = bei dem. Nach „beim“ wird das Verb zum Nomen: das Lesen.", "knobel": true}
+   ]
+  },
+  {"id": "steigern", "name": "Adjektive steigern", "symbol": "📈", "ziel": "Ich steigere auch unregelmäßige Adjektive.", "tipp": "Grundstufe, Vergleichsstufe, Höchststufe.", "alt": ["gs:4:deutsch:Adjektive steigern"],
+   "aufgaben": [
+    {"id": "a35b8aee", "art": "wahl", "frage": "groß – größer – ?", "richtig": "am größten", "falsch": ["am großesten", "am größer", "am meisten groß"]},
+    {"id": "a2ddbb99", "art": "wahl", "frage": "gut – besser – ?", "richtig": "am besten", "falsch": ["am gutesten", "am besseren", "am guten"]},
+    {"id": "a1c5ec45", "art": "wahl", "frage": "viel – mehr – ?", "richtig": "am meisten", "falsch": ["am vielsten", "am mehrsten", "am viel"]},
+    {"id": "a3d4f31c", "art": "wahl", "frage": "hoch – höher – ?", "richtig": "am höchsten", "falsch": ["am hochsten", "am höhersten", "am hohen"]},
+    {"id": "a810fc9f", "art": "wahl", "frage": "gern – lieber – ?", "richtig": "am liebsten", "falsch": ["am gernsten", "am lieberen", "am gernen"]},
+    {"id": "a85cab22", "art": "wahl", "frage": "schnell – ? – am schnellsten", "richtig": "schneller", "falsch": ["schnellerer", "mehr schnell", "schnellst"]},
+    {"id": "a12e5f10", "art": "wahl", "frage": "warm – ? – am wärmsten", "richtig": "wärmer", "falsch": ["warmer", "mehr warm", "wärmster"]},
+    {"id": "aecdd44d", "art": "wahl", "frage": "nah – näher – ?", "richtig": "am nächsten", "falsch": ["am nahsten", "am näheren", "am nahen"]},
+    {"id": "a9179c92", "art": "wahl", "frage": "klein – ? – am kleinsten", "richtig": "kleiner", "falsch": ["kleinerer", "mehr klein", "kleinst"]},
+    {"id": "a15c5128", "art": "wahl", "frage": "laut – lauter – ?", "richtig": "am lautesten", "falsch": ["am lautsten", "am lauteren", "am laut"]},
+    {"id": "ad98bc92", "art": "ordnen", "frage": "Ordne die Steigerung.", "reihe": ["viel", "mehr", "am meisten"]},
+    {"id": "a92d5a3d", "art": "ordnen", "frage": "Ordne die Steigerung.", "reihe": ["nah", "näher", "am nächsten"]},
+    {"id": "a7bd40c1", "art": "paare", "frage": "Grundstufe und Vergleichsstufe", "paare": [["gut", "besser"], ["hoch", "höher"], ["gern", "lieber"], ["viel", "mehr"]]},
+    {"id": "ac5bbe40", "art": "legen", "frage": "kalt – … – am kältesten", "richtig": "kälter"}
+   ]
+  },
+  {"id": "praeteritum", "name": "Präteritum", "symbol": "⏪", "ziel": "Ich erzähle schriftlich in der Vergangenheit.", "tipp": "Präteritum ist die Zeit für geschriebene Geschichten: Es war einmal …", "alt": ["gs:4:deutsch:Präteritum"],
+   "aufgaben": [
+    {"id": "a0a64383", "art": "wahl", "frage": "„ich gehe“ in der Vergangenheit?", "richtig": "ich ging", "falsch": ["ich gehte", "ich gang", "ich bin"]},
+    {"id": "ad701e76", "art": "wahl", "frage": "„ich laufe“ in der Vergangenheit?", "richtig": "ich lief", "falsch": ["ich laufte", "ich lauf", "ich lauft"]},
+    {"id": "ae24233c", "art": "wahl", "frage": "„wir singen“ in der Vergangenheit?", "richtig": "wir sangen", "falsch": ["wir singten", "wir sungen", "wir sang"]},
+    {"id": "ac5bd2f7", "art": "wahl", "frage": "„er isst“ in der Vergangenheit?", "richtig": "er aß", "falsch": ["er esste", "er iss", "er ass"]},
+    {"id": "a7741830", "art": "wahl", "frage": "„sie kommt“ in der Vergangenheit?", "richtig": "sie kam", "falsch": ["sie kommte", "sie kom", "sie kamte"]},
+    {"id": "ae209ca5", "art": "wahl", "frage": "„ich bin“ in der Vergangenheit?", "richtig": "ich war", "falsch": ["ich bin gewesen", "ich warte", "ich bis"]},
+    {"id": "a8c6e2b8", "art": "wahl", "frage": "„wir haben“ in der Vergangenheit?", "richtig": "wir hatten", "falsch": ["wir habten", "wir haben gehabt", "wir hätten"]},
+    {"id": "ab55653f", "art": "wahl", "frage": "„er sieht“ in der Vergangenheit?", "richtig": "er sah", "falsch": ["er siehte", "er seh", "er sahte"]},
+    {"id": "a8b25d35", "art": "wahl", "frage": "„ich trinke“ in der Vergangenheit?", "richtig": "ich trank", "falsch": ["ich trinkte", "ich trunk", "ich tranke"]},
+    {"id": "a18f1f22", "art": "wahl", "frage": "„sie fährt“ in der Vergangenheit?", "richtig": "sie fuhr", "falsch": ["sie fahrte", "sie fuhrte", "sie fahr"]},
+    {"id": "aad33c7e", "art": "wahl", "frage": "„ich spiele“ in der Vergangenheit?", "richtig": "ich spielte", "falsch": ["ich spiel", "ich spielete", "ich spol"]},
+    {"id": "ad86c050", "art": "wahl", "frage": "„wir lachen“ in der Vergangenheit?", "richtig": "wir lachten", "falsch": ["wir lachen", "wir luchen", "wir lachteten"]},
+    {"id": "a51aa962", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["ziehen", "zog"], ["bringen", "brachte"], ["werfen", "warf"], ["bleiben", "blieb"]]},
+    {"id": "a30010ad", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["denken", "dachte"], ["fallen", "fiel"], ["schwimmen", "schwamm"], ["kennen", "kannte"]]},
+    {"id": "ac7e258b", "art": "legen", "frage": "Präteritum: er springt – er …", "richtig": "sprang", "dazu": "u"},
+    {"id": "adcc166d", "art": "legen", "frage": "Präteritum: sie vergisst – sie …", "richtig": "vergaß", "dazu": "s"},
+    {"id": "a926a4a1", "art": "finden", "frage": "Tipp auf das Verb im Präteritum.", "satz": "Der König verlor in einer Nacht sein Schloss.", "richtig": "verlor"}
+   ]
+  },
+  {"id": "perfekt", "name": "Perfekt", "symbol": "🕰️", "ziel": "Ich bilde das Perfekt mit haben und sein.", "tipp": "Mündlich erzählen wir im Perfekt: Ich bin gelaufen. Ich habe gegessen.", "alt": ["gs:4:deutsch:Perfekt"],
+   "aufgaben": [
+    {"id": "ae6753ad", "art": "wahl", "frage": "Perfekt von „ich laufe“?", "richtig": "ich bin gelaufen", "falsch": ["ich habe gelaufen", "ich bin gelauft", "ich lief"]},
+    {"id": "af9569eb", "art": "wahl", "frage": "Perfekt von „wir essen“?", "richtig": "wir haben gegessen", "falsch": ["wir sind gegessen", "wir haben geesst", "wir aßen"]},
+    {"id": "aebba2ab", "art": "wahl", "frage": "Perfekt von „du schwimmst“?", "richtig": "du bist geschwommen", "falsch": ["du hast geschwimmt", "du bist geschwimmt", "du schwammst"]},
+    {"id": "a8d7e61c", "art": "wahl", "frage": "Perfekt von „sie schreibt“?", "richtig": "sie hat geschrieben", "falsch": ["sie ist geschrieben", "sie hat geschreibt", "sie schrieb"]},
+    {"id": "acdc2e2f", "art": "wahl", "frage": "Perfekt von „ich gehe“?", "richtig": "ich bin gegangen", "falsch": ["ich habe gegangen", "ich bin gegeht", "ich ging"]},
+    {"id": "addb3df6", "art": "wahl", "frage": "Perfekt von „er trinkt“?", "richtig": "er hat getrunken", "falsch": ["er ist getrunken", "er hat getrinkt", "er trank"]},
+    {"id": "ac273e69", "art": "wahl", "frage": "Perfekt von „wir spielen“?", "richtig": "wir haben gespielt", "falsch": ["wir sind gespielt", "wir haben gespielen", "wir spielten"]},
+    {"id": "ab1f7d8e", "art": "wahl", "frage": "Perfekt von „du kommst“?", "richtig": "du bist gekommen", "falsch": ["du hast gekommen", "du bist gekommt", "du kamst"]},
+    {"id": "af491020", "art": "wahl", "frage": "Perfekt von „ich sehe“?", "richtig": "ich habe gesehen", "falsch": ["ich bin gesehen", "ich habe gesieht", "ich sah"]},
+    {"id": "ada049b1", "art": "wahl", "frage": "Perfekt von „sie fährt“?", "richtig": "sie ist gefahren", "falsch": ["sie hat gefahrt", "sie ist gefahrt", "sie fuhr"]},
+    {"id": "a3e33274", "art": "sortieren", "frage": "haben oder sein?", "koerbe": ["ich habe …", "ich bin …"], "dinge": [["gegessen", 0], ["gelesen", 0], ["gespielt", 0], ["gelaufen", 1], ["geflogen", 1], ["gekommen", 1]], "erklaerung": "Bei Bewegung von einem Ort zum anderen steht meist „sein“."}
+   ]
+  },
+  {"id": "zeiten", "name": "Alle Zeitformen", "symbol": "🧭", "ziel": "Ich erkenne Präsens, Präteritum, Perfekt und Futur.", "tipp": "Futur bildet man mit „werden“, Perfekt mit „haben“ oder „sein“.",
+   "aufgaben": [
+    {"id": "acf46163", "art": "paare", "frage": "Welche Zeitform ist das?", "paare": [["ich lese", "Präsens"], ["ich las", "Präteritum"], ["ich habe gelesen", "Perfekt"], ["ich werde lesen", "Futur"]]},
+    {"id": "a9945384", "art": "paare", "frage": "Welche Zeitform ist das?", "paare": [["sie rennt", "Präsens"], ["sie rannte", "Präteritum"], ["sie ist gerannt", "Perfekt"], ["sie wird rennen", "Futur"]]},
+    {"id": "aa8cc210", "art": "wahl", "frage": "„Morgen werde ich schwimmen gehen.“ Welche Zeitform?", "richtig": "Futur", "falsch": ["Perfekt", "Präteritum", "Präsens"]},
+    {"id": "a3694f1f", "art": "wahl", "frage": "„Ich habe gut geschlafen.“ Welche Zeitform?", "richtig": "Perfekt", "falsch": ["Futur", "Präteritum", "Präsens"]},
+    {"id": "a9c62a67", "art": "wahl", "frage": "„Der Wind wehte.“ Welche Zeitform?", "richtig": "Präteritum", "falsch": ["Futur", "Perfekt", "Präsens"]},
+    {"id": "a5fffc86", "art": "sortieren", "frage": "Was ist schon vorbei?", "koerbe": ["vorbei", "noch nicht vorbei"], "dinge": [["ich ging", 0], ["wir haben gelacht", 0], ["er schlief", 0], ["ich gehe", 1], ["wir werden lachen", 1], ["er schläft", 1]]},
+    {"id": "a8b5e42e", "art": "wahl", "frage": "Welcher Satz steht im Futur?", "richtig": "Wir werden gewinnen.", "falsch": ["Wir gewannen.", "Wir haben gewonnen.", "Wir gewinnen gerade."]}
+   ]
+  },
+  {"id": "subjekt", "name": "Subjekt finden", "symbol": "🔍", "ziel": "Ich finde das Subjekt sicher.", "tipp": "Frag: Wer oder was tut etwas?", "alt": ["gs:4:deutsch:Subjekt finden"],
+   "aufgaben": [
+    {"id": "ab41e293", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Der Hund|bellt|laut.", "richtig": "Der Hund"},
+    {"id": "a1dbefa2", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Am Morgen|frühstückt|Lena.", "richtig": "Lena"},
+    {"id": "a03c951e", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Morgen|fährt|Papa|nach Berlin.", "richtig": "Papa"},
+    {"id": "ada36439", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Im Wald|wohnt|ein Fuchs.", "richtig": "ein Fuchs"},
+    {"id": "af01afa5", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Nach der Schule|isst|Tom|einen Apfel.", "richtig": "Tom"},
+    {"id": "a2981d8a", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Am Wochenende|besuchen|uns|Oma und Opa.", "richtig": "Oma und Opa"},
+    {"id": "a5315040", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Heute|regnet|es|nicht.", "richtig": "es"},
+    {"id": "a4ca7147", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Meine Schwester|malt|ein Bild.", "richtig": "Meine Schwester"},
+    {"id": "a273230b", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Den Dieb|erkannte|sofort|die Polizistin.", "richtig": "die Polizistin", "knobel": true}
+   ]
+  },
+  {"id": "satzglieder", "name": "Satzglieder und Objekte", "symbol": "🧱", "ziel": "Ich bestimme Objekte, Ort und Zeit.", "tipp": "Stell den Satz um. Was zusammenbleibt, ist ein Satzglied.",
+   "aufgaben": [
+    {"id": "ae9aef32", "art": "finden", "frage": "Wo? Tipp auf die Ortsangabe.", "satz": "Die Kinder|spielen|am Nachmittag|im Park.", "richtig": "im Park"},
+    {"id": "a552c347", "art": "finden", "frage": "Wann? Tipp auf die Zeitangabe.", "satz": "Die Kinder|spielen|am Nachmittag|im Park.", "richtig": "am Nachmittag"},
+    {"id": "a309e64b", "art": "finden", "frage": "Wen oder was? Tipp auf das Akkusativobjekt.", "satz": "Der Gärtner|gießt|die Rosen.", "richtig": "die Rosen"},
+    {"id": "a5f0c5de", "art": "finden", "frage": "Wem? Tipp auf das Dativobjekt.", "satz": "Das Buch|gehört|meiner Schwester.", "richtig": "meiner Schwester"},
+    {"id": "a4eba167", "art": "finden", "frage": "Wem? Tipp auf das Dativobjekt.", "satz": "Lena|schenkt|ihrem Opa|ein Bild.", "richtig": "ihrem Opa"},
+    {"id": "a271fe4d", "art": "finden", "frage": "Wen oder was? Tipp auf das Akkusativobjekt.", "satz": "Lena|schenkt|ihrem Opa|ein Bild.", "richtig": "ein Bild"},
+    {"id": "aa225b79", "art": "paare", "frage": "Welche Frage passt?", "paare": [["Subjekt", "Wer oder was?"], ["Dativobjekt", "Wem?"], ["Akkusativobjekt", "Wen oder was?"], ["Ortsangabe", "Wo?"]]},
+    {"id": "a1124a79", "art": "wahl", "frage": "Mit welcher Probe findest du Satzglieder?", "richtig": "mit der Umstellprobe", "falsch": ["mit der Reimprobe", "mit dem Lineal", "mit dem ABC"]}
+   ]
+  },
+  {"id": "faelle", "name": "Die vier Fälle", "symbol": "🎯", "ziel": "Ich bestimme die vier Fälle.", "tipp": "Wer? Wessen? Wem? Wen? – so heißen die Fragen der Reihe nach.", "alt": ["gs:4:deutsch:Die vier Fälle"],
+   "aufgaben": [
+    {"id": "a1229135", "art": "wahl", "frage": "„Der Hund bellt.“ – In welchem Fall steht „Der Hund“?", "richtig": "Wer-Fall (Nominativ)", "falsch": ["Wen-Fall (Akkusativ)", "Wem-Fall (Dativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "a44482e2", "art": "wahl", "frage": "„Ich sehe den Hund.“ – In welchem Fall steht „den Hund“?", "richtig": "Wen-Fall (Akkusativ)", "falsch": ["Wer-Fall (Nominativ)", "Wem-Fall (Dativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "a96d9d09", "art": "wahl", "frage": "„Ich gebe dem Hund einen Knochen.“ – „dem Hund“?", "richtig": "Wem-Fall (Dativ)", "falsch": ["Wer-Fall (Nominativ)", "Wen-Fall (Akkusativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "a2f007ab", "art": "wahl", "frage": "„Das ist der Ball des Hundes.“ – „des Hundes“?", "richtig": "Wessen-Fall (Genitiv)", "falsch": ["Wer-Fall (Nominativ)", "Wen-Fall (Akkusativ)", "Wem-Fall (Dativ)"]},
+    {"id": "aa81b65f", "art": "wahl", "frage": "„Ich helfe meiner Oma.“ – „meiner Oma“?", "richtig": "Wem-Fall (Dativ)", "falsch": ["Wer-Fall (Nominativ)", "Wen-Fall (Akkusativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "a262a63e", "art": "wahl", "frage": "„Wir besuchen den Zoo.“ – „den Zoo“?", "richtig": "Wen-Fall (Akkusativ)", "falsch": ["Wer-Fall (Nominativ)", "Wem-Fall (Dativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "ad00a121", "art": "wahl", "frage": "„Das Fahrrad meines Bruders ist rot.“ – „meines Bruders“?", "richtig": "Wessen-Fall (Genitiv)", "falsch": ["Wer-Fall (Nominativ)", "Wen-Fall (Akkusativ)", "Wem-Fall (Dativ)"]},
+    {"id": "a2d92e96", "art": "wahl", "frage": "„Die Katze schläft.“ – „Die Katze“?", "richtig": "Wer-Fall (Nominativ)", "falsch": ["Wen-Fall (Akkusativ)", "Wem-Fall (Dativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "ad9e307f", "art": "wahl", "frage": "„Er dankt seinem Lehrer.“ – „seinem Lehrer“?", "richtig": "Wem-Fall (Dativ)", "falsch": ["Wer-Fall (Nominativ)", "Wen-Fall (Akkusativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "a9c37db4", "art": "wahl", "frage": "„Ich streichle die Katze.“ – „die Katze“?", "richtig": "Wen-Fall (Akkusativ)", "falsch": ["Wer-Fall (Nominativ)", "Wem-Fall (Dativ)", "Wessen-Fall (Genitiv)"]},
+    {"id": "a1fcc323", "art": "paare", "frage": "Welche Frage passt zum Fall?", "paare": [["Nominativ", "Wer oder was?"], ["Genitiv", "Wessen?"], ["Dativ", "Wem?"], ["Akkusativ", "Wen oder was?"]]},
+    {"id": "adba4fb4", "art": "ordnen", "frage": "Ordne: 1. bis 4. Fall von „der Hund“.", "reihe": ["der Hund", "des Hundes", "dem Hund", "den Hund"]}
+   ]
+  }
+ ]
+}

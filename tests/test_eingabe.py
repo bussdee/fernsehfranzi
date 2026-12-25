@@ -91,7 +91,7 @@ class Logik(unittest.TestCase):
                                          ("halte", "UP")])
 
     def test_tastatur_sondertasten(self):
-        for n in ("VOLUMEUP", "VOLUMEDOWN", "MUTE", "F20", "F22"):
+        for n in ("VOLUMEUP", "VOLUMEDOWN", "MUTE", "F20", "F22", "F22", "F22"):   # 8.0.217: Menü dreimal = Eltern
             self.logik.tastatur(n)
         self.assertEqual(self.aktionen, [("server", "/api/lautstaerke", {"richtung": "lauter"}),
                                          ("server", "/api/lautstaerke", {"richtung": "leiser"}),
@@ -99,20 +99,31 @@ class Logik(unittest.TestCase):
                                          ("server", "/api/zurueck", {}),
                                          ("server", "/api/zurueck", {"eltern": True})])
 
-    def test_tastatur_home_im_spiel_beendet_das_spiel(self):
-        self.lage(running=True, retroarch=True)
-        self.logik.tastatur("F20")
-        self.lage(running=True, retroarch=False)
-        self.logik.tastatur("F20")
-        self.assertEqual(self.aktionen, [("retroarch_beenden",), ("server", "/api/zurueck", {})])
+    def test_menue_taste_einmal_tut_nichts(self):
+        self.logik.tastatur("F22")
+        self.assertEqual(self.aktionen, [])
 
-    def test_hwdb_legt_die_sondertasten_um(self):
-        with open(os.path.join(REPO, "system", "udev", "90-fernsehfranzi-tastatur.hwdb"), encoding="utf-8") as f:
-            regeln = [z for z in f.read().splitlines() if z and not z.startswith("#")]
-        self.assertEqual(regeln[0], "evdev:input:b0005v04E8p7021*")
-        self.assertEqual(sorted(z.strip() for z in regeln[1:]), ["KEYBOARD_KEY_70065=f22", "KEYBOARD_KEY_c0221=f21",
-                                                                 "KEYBOARD_KEY_c0223=f20", "KEYBOARD_KEY_c0224=esc"])
-        self.assertTrue(all(z.startswith(" ") for z in regeln[1:]), "hwdb: Eigenschaften mit Leerzeichen einrücken")
+    def test_tastatur_in_retropie_ganz_frei(self):
+        """8.0.311: in RetroPie (Spiel und Spieleliste) gehört die Tastatur dem Programm - auch Home und Lautstärke."""
+        for retroarch in (True, False):
+            self.lage(running=True, retroarch=retroarch)
+            for taste in ("F20", "HOMEPAGE", "VOLUMEUP", "MUTE", "F22", "F22", "F22", "F21"):
+                self.logik.tastatur(taste)
+        self.assertEqual(self.aktionen, [])
+
+    def test_tastatur_auf_der_startseite_auch_ohne_umlegung(self):
+        self.logik.tastatur("HOMEPAGE")
+        for _ in range(3):
+            self.logik.tastatur("COMPOSE")
+        self.assertEqual(self.aktionen, [("server", "/api/zurueck", {}), ("server", "/api/zurueck", {"eltern": True})])
+
+    def test_keine_feste_tasten_umlegung_mehr(self):
+        """8.0.311: die hwdb-Datei ist weg - install.sh entfernt sie, eingabe.py legt nur auf Franzis Seiten um."""
+        self.assertFalse(os.path.exists(os.path.join(REPO, "system", "udev", "90-fernsehfranzi-tastatur.hwdb")))
+        with open(os.path.join(REPO, "install", "install.sh"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn('rm -f "$HWDB"', text)
+        self.assertNotIn("90-fernsehfranzi-tastatur.hwdb\" \"$HWDB\"", text)
 
     def test_labwc_kiosk_ohne_tastenkuerzel(self):
         import xml.etree.ElementTree as ET
@@ -130,6 +141,16 @@ class Logik(unittest.TestCase):
         self.logik.pad_richtung("UP")
         self.assertEqual(self.aktionen, [("server", "/api/lautstaerke", {"richtung": "lauter"}), ("taste", "UP")])
 
+    def test_benachrichtigungen_nur_auf_eigenen_seiten(self):
+        """v9: INFO am Fernseher und BACK+Y am Controller öffnen das Center; in Retro und fremden Programmen passiert nichts."""
+        self.logik.cec_druck(eingabe.CEC_INFO)
+        self.logik.pad_knopf("Y", True, {"BACK", "Y"})
+        self.assertEqual(self.aktionen, [("taste", "F9"), ("taste", "F9")])
+        self.aktionen.clear()
+        self.lage(running=True, retroarch=True, aktuell="games")
+        self.logik.cec_druck(eingabe.CEC_INFO)
+        self.assertEqual(self.aktionen, [])
+
     def test_farbtasten(self):
         self.logik.cec_druck(eingabe.CEC_ROT)
         self.logik.cec_druck(eingabe.CEC_GRUEN)
@@ -138,12 +159,11 @@ class Logik(unittest.TestCase):
                                          ("server", "/api/audio", {"ziel": "klinke"}),
                                          ("server", "/api/kind-foto", {})])          # 8.0.18: BLAU = Foto
 
-    def test_gelb_dann_blau_ist_elternbereich(self):
+    def test_gelb_dann_blau_ist_kein_elternbereich(self):
+        """8.0.217: GELB + BLAU war für das Kind zu leicht zu finden - jetzt nur noch lauter und Foto."""
         self.logik.cec_druck(eingabe.CEC_GELB)
         self.logik.cec_druck(eingabe.CEC_BLAU)
-        self.assertEqual(self.aktionen, [("server", "/api/lautstaerke", {"richtung": "lauter"}),
-                                         ("server", "/api/lautstaerke", {"richtung": "leiser"}),
-                                         ("server", "/api/zurueck", {"eltern": True})])
+        self.assertNotIn(("server", "/api/zurueck", {"eltern": True}), self.aktionen)
 
     def test_pfeilfolge_ist_elternbereich(self):
         """8.0.33: ↑ ↓ ↑ ↓ ← → ← → in 5 s = Elternbereich; Pfeile bleiben Navigation; zu langsam/falsch = nichts."""
@@ -163,11 +183,11 @@ class Logik(unittest.TestCase):
             self.logik.cec_druck(code)
         self.assertEqual(self.aktionen.count(eltern), 1)
 
-    def test_farbtasten_im_farben_echo(self):
+    def test_farbtasten_ohne_farben_echo(self):
+        """8.1: Farben-Echo ist weg - ROT/GRÜN haben in Spielen wieder ihre normale Aufgabe (Tonausgang)."""
         self.lage(aktuell="spiel-echo", aktuell_typ="spiel")
-        for code in (eingabe.CEC_ROT, eingabe.CEC_GRUEN, eingabe.CEC_GELB, eingabe.CEC_BLAU):
-            self.logik.cec_druck(code)
-        self.assertEqual(self.aktionen, [("taste", "F9"), ("taste", "F10"), ("taste", "F11"), ("taste", "F12")])
+        self.logik.cec_druck(eingabe.CEC_ROT)
+        self.assertNotIn(("taste", "F9"), self.aktionen)
 
     def test_controller_im_hub(self):
         self.logik.pad_knopf("A", True, {"A"})
@@ -178,10 +198,57 @@ class Logik(unittest.TestCase):
         self.assertEqual(self.aktionen, [("taste", "ENTER"), ("taste", "ESC"), ("taste", "LEFT"),
                                          ("taste", "FASTFORWARD")])
 
-    def test_xbox_taste_in_der_spieleliste_zur_startseite(self):
-        self.lage(running=True, retroarch=False, aktuell="games")
+    def test_jump_and_run_controller_haelt_und_laesst_los(self):
+        """8.0.151: In „Franzi hüpft“ meldet der Controller Halten (F16) und Loslassen (F15) von ← →, A los = F17."""
+        self.lage(aktuell="spiel-huepfen")
+        self.logik.pad_richtung("RIGHT", neu=True)
+        self.logik.pad_richtung("RIGHT")                  # Wiederholung beim Halten: ohne Marke
+        self.logik.pad_los("RIGHT")
+        self.logik.pad_richtung("UP", neu=True)           # ↑ ↓ bleiben wie bisher
+        self.logik.pad_los("UP")
+        self.logik.pad_knopf("A", True, {"A"})
+        self.logik.pad_knopf("A", False, set())
+        self.assertEqual(self.aktionen, [("taste", "F16"), ("taste", "RIGHT"), ("taste", "RIGHT"), ("taste", "F15"),
+                                         ("taste", "UP"), ("taste", "ENTER"), ("taste", "F17")])
+
+    def test_joypad_haelt_in_jedem_spiel_alle_richtungen(self):
+        """Joypad überall: In jedem Spiel der Startseite melden F16/F15 Halten und Loslassen - alle vier Richtungen."""
+        self.lage(aktuell="spiel-keks")
+        self.logik.pad_richtung("LEFT", neu=True)
+        self.logik.pad_richtung("LEFT")
+        self.logik.pad_los("LEFT")
+        self.logik.pad_richtung("UP", neu=True)
+        self.logik.pad_los("UP")
+        self.logik.pad_knopf("A", False, set())                 # A los: nur im Jump'n'Run eine Marke
+        self.assertEqual(self.aktionen, [("taste", "F16"), ("taste", "LEFT"), ("taste", "LEFT"), ("taste", "F15"),
+                                         ("taste", "F16"), ("taste", "UP"), ("taste", "F15")])
+
+    def test_joypad_knoepfe_einheitlich(self):
+        """A = OK, B = zurück, X = Leertaste, Y = M, Start = P (Pause), LB/RB = spulen."""
+        for knopf in ("A", "B", "X", "Y", "START", "LB", "RB"):
+            self.logik.pad_knopf(knopf, True, {knopf})
+        self.assertEqual([a[1] for a in self.aktionen], ["ENTER", "ESC", "SPACE", "M", "P", "REWIND", "FASTFORWARD"])
+
+    def test_ausserhalb_der_spiele_keine_marken(self):
+        for lage in ({"aktuell": None}, {"aktuell": "plex", "aktuell_typ": "web"},
+                     {"aktuell": "spiel-keks", "running": True}, {"aktuell": "spiel-huepfen", "running": True}):
+            self.aktionen.clear()
+            self.lage(**lage)
+            self.logik.pad_richtung("LEFT", neu=True)
+            self.logik.pad_los("LEFT")
+            self.logik.pad_knopf("A", False, set())
+            self.assertNotIn(("taste", "F16"), self.aktionen)
+            self.assertNotIn(("taste", "F15"), self.aktionen)
+        self.aktionen.clear()
+        self.lage(aktuell="spiel-huepfen")
+        self.logik.pad_richtung("LEFT", spieler=2, neu=True)   # zweiter Controller: nichts Neues
+        self.assertEqual(self.aktionen, [("taste", "A")])
+
+    def test_xbox_taste_in_der_spieleliste_bleibt_bei_retropie(self):
+        self.lage(running=True, retroarch=False, aktuell="games")       # 8.0.311: zurück nur noch mit EXIT
         self.logik.pad_knopf("GUIDE", True, {"GUIDE"})
-        self.assertEqual(self.aktionen, [("server", "/api/zurueck", {})])
+        self.logik.pad_richtung("UP", gehalten={"BACK"})
+        self.assertEqual(self.aktionen, [])
 
     def test_controller_in_retropie_bleibt_nativ(self):
         self.lage(running=True, retroarch=True, aktuell="games")
@@ -199,6 +266,25 @@ class Logik(unittest.TestCase):
         self.logik.pad_knopf("BACK", True, {"BACK"})
         self.logik.pad_knopf("START", True, {"BACK", "START"})
         self.assertEqual(self.aktionen, [])
+
+    def test_back_kurz_allein_ist_sprechtaste(self):
+        """8.0.286: BACK kurz und allein = F8 (Sprachsteuerung); mit START, ↑ ↓ oder zu lang nicht."""
+        self.logik.pad_knopf("BACK", True, {"BACK"})
+        self.uhr.t += 0.3
+        self.logik.pad_knopf("BACK", False, set())
+        self.assertEqual(self.aktionen, [("taste", "F8")])
+        del self.aktionen[:]
+        self.logik.pad_knopf("BACK", True, {"BACK"})
+        self.logik.pad_knopf("START", True, {"BACK", "START"})
+        self.logik.pad_knopf("START", False, {"BACK"})
+        self.logik.pad_knopf("BACK", False, set())
+        self.logik.pad_knopf("BACK", True, {"BACK"})
+        self.logik.pad_richtung("UP", gehalten={"BACK"})
+        self.logik.pad_knopf("BACK", False, set())
+        self.logik.pad_knopf("BACK", True, {"BACK"})
+        self.uhr.t += 2
+        self.logik.pad_knopf("BACK", False, set())
+        self.assertNotIn(("taste", "F8"), self.aktionen)
 
     def test_fernseher_aus_nur_bei_neuem_befehl(self):
         self.logik.neuer_status({"running": False, "cec": {"nr": 3, "befehl": "standby"}})

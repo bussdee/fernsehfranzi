@@ -11,15 +11,29 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import franzi, meintag  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from diamanten_hilfe import setze  # noqa: E402
 
 MITTAG = datetime(2026, 11, 25, 16, 0)          # Mittwoch
 EIN = franzi.einstellungen({"aktiv": True})
 
 
 class Modul(unittest.TestCase):
+    def test_abgeschafftes_wird_aufgeraeumt(self):
+        """8.0.242: „Sterne fangen“ und „Franzi wächst weiter“ verschwinden aus alten Ständen (einmal, mit Protokoll)."""
+        z, _ = franzi.besuch(EIN, {}, MITTAG)
+        z["besitz"] += ["spiel-fangen", "franzi-wachsen-2"]
+        z["angezogen"] = ["franzi-wachsen-2", "kleid-gold"]
+        z["besitz"].append("kleid-gold")
+        aenderungen = franzi.aufraeumen_migration(z)
+        self.assertIn("entfernt: spiel-fangen", aenderungen)
+        self.assertIn("entfernt: franzi-wachsen-2", aenderungen)
+        self.assertNotIn("franzi-wachsen-2", z["besitz"] + z["angezogen"])
+        self.assertEqual(z["angezogen"], ["kleid-gold"])
+        self.assertEqual(franzi.aufraeumen_migration(z), [], "idempotent")
+
     def test_neu_mit_startausstattung(self):
         z, satz = franzi.besuch(EIN, {}, MITTAG)
-        self.assertIn("spiel-fangen", z["besitz"])
+        self.assertNotIn("spiel-fangen", z["besitz"])                    # 8.0.242: „Sterne fangen“ gibt es nicht mehr
         self.assertIn("raum-zimmer", z["besitz"])
         self.assertNotIn("spiel-memory", z["besitz"])
         self.assertEqual(franzi.stimmung(z, MITTAG), "froehlich")
@@ -75,10 +89,13 @@ class Modul(unittest.TestCase):
 
     def test_minispiel_ohne_sterne_nur_besessene(self):
         z, _ = franzi.besuch(EIN, {}, MITTAG)
-        z = franzi.gespielt(z, MITTAG, "spiel-fangen", 42)
-        self.assertEqual(z["rekorde"]["spiel-fangen"], 42)
         with self.assertRaises(ValueError):
             franzi.gespielt(z, MITTAG, "spiel-memory")
+        z["besitz"].append("spiel-memory")
+        z = franzi.gespielt(z, MITTAG, "spiel-memory", 42)
+        self.assertEqual(z["rekorde"]["spiel-memory"], 42)
+        with self.assertRaises(ValueError):
+            franzi.gespielt(z, MITTAG, "spiel-fangen")
 
     def test_kaufen(self):
         e = franzi.einstellungen({"aktiv": True, "preise": {"spiel-memory": 3}})
@@ -143,9 +160,10 @@ class Modul(unittest.TestCase):
         z, _ = franzi.besuch(e, {}, MITTAG)
         self.assertIn("Geburtstag", franzi.fuer_tv(e, z, MITTAG, 0)["satz"])
         self.assertNotIn("Geburtstag", franzi.fuer_tv(e, z, MITTAG + timedelta(days=1), 0)["satz"])
+        z["besitz"].append("spiel-memory")
         for _ in range(3):
-            z = franzi.gespielt(z, MITTAG, "spiel-fangen", 5)
-        self.assertIn("Sterne fangen", franzi.erinnerung(z, MITTAG))
+            z = franzi.gespielt(z, MITTAG, "spiel-memory", 5)
+        self.assertIn("Memory", franzi.erinnerung(z, MITTAG))
         for falsch in ("31.02.", "1.13.", "abc", "2026-11-25"):
             with self.assertRaises(ValueError):
                 franzi.pruefe({"geburtstag": falsch})
@@ -162,7 +180,9 @@ class Modul(unittest.TestCase):
 
     def test_pruefe(self):
         ok = franzi.pruefe({"aktiv": True, "abenteuer_tage": 4, "preise": {"raum-garten": 20},
-                            "angebote": [{"nr": 1, "name": "30 Minuten", "art": "minuten", "minuten": 30, "preis": 5, "pro_woche": 2}]})
+                            "angebote": [{"nr": 1, "name": "Eis essen", "art": "frei", "preis": 5, "pro_woche": 2}]})
+        self.assertEqual(franzi.einstellungen({"aktiv": True, "angebote": [{"nr": 1, "name": "30 Minuten", "art": "minuten", "minuten": 30, "preis": 5}]})["angebote"], [],
+                         "9.0.6: alte Angebote mit Zeit fallen weg")
         self.assertEqual(ok["preise"]["raum-garten"], 20)
         for schlecht in ({"preise": {"gibtsnicht": 1}}, {"abenteuer_tage": 0},
                          {"angebote": [{"nr": 1, "name": "x", "art": "zauber", "preis": 1}]}):
@@ -178,9 +198,7 @@ class Hub(unittest.TestCase):
         self.hub = neuer_hub(self.ordner, self.uhr)
 
     def sterne(self, n):
-        z = meintag.zustand_fuer(self.hub.meintag_zustand, MITTAG.date())
-        z["sterne"] = n
-        self.hub.meintag_zustand = z
+        setze(self.hub, n)
 
     def test_aus_ab_werk(self):
         self.assertFalse(self.hub.franzi()["aktiv"])
@@ -189,7 +207,7 @@ class Hub(unittest.TestCase):
 
     def test_shop_und_angebot(self):
         self.hub.einstellungen["franzi"] = {"aktiv": True, "angebote": [
-            {"nr": 1, "name": "Extra-Zeit", "art": "minuten", "minuten": 20, "preis": 4, "pro_woche": 1},
+            {"nr": 1, "name": "Kinoabend", "art": "frei", "preis": 4, "pro_woche": 1},
             {"nr": 2, "name": "Eis essen", "art": "frei", "preis": 2, "pro_woche": 0}]}
         self.sterne(20)
         st = self.hub.franzi_stand(besuch=True)

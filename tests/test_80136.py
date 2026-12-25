@@ -8,6 +8,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 
 from fernsehfranzi import bilder  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 def lies(*t):
@@ -34,10 +36,10 @@ class Texturen(unittest.TestCase):
 
     def test_spiel_und_eltern(self):
         js = lies("web", "js", "spiele", "huepfen.js")
-        for teil in ("texLaden(d.texturen)", "TEX_ZEICHEN", 'tex("hintergrund")', 'tex("schnecke")'):
+        for teil in ("texLaden(d.texturen)", "TEX_ZEICHEN", 'tex("hintergrund")', 'tx("schnecke")'):
             self.assertIn(teil, js)
-        self.assertIn("texturen=self._huepfen_texturen_eigen()", lies("server", "fernsehfranzi", "web.py"))
-        e = lies("web", "js", "eltern-handy.js")
+        self.assertIn("texturen=s._huepfen_texturen_eigen()", lies("server", "fernsehfranzi", "web.py"))
+        e = eltern_seite()
         self.assertIn("function karteHuepfenTexturen()", e)
         self.assertIn("/api/eltern/huepfen-vorlagen.zip", e)
 

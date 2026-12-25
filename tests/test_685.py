@@ -32,7 +32,7 @@ class Hilfe(unittest.TestCase):
         self.uhr = Uhr(datetime(2026, 11, 18, 15, 0))
         self.hub = neuer_hub(self.ordner, self.uhr)
         self.gesendet = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: (self.gesendet.append((art, text)), ["Papa"])[1]
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: (self.gesendet.append((art, text)), ["Papa"])[1]
         self.addCleanup(lambda: self.hub.einstellungen_aendern({"telegram": {"aktiv": False, "token": TOKEN}}))
 
     def ids(self):

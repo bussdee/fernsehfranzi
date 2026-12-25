@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import huepfen_level as hl  # noqa: E402
 from test_v3_server import Uhr, neuer_hub, MITTWOCH  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 def karte(breite=30, start=True, ziel=True):
@@ -49,7 +51,7 @@ class Modul(unittest.TestCase):
             hl.editor_karte(karte()[:11], [])
         with self.assertRaises(ValueError):
             hl.editor_karte(karte(10), [])                       # zu schmal
-        k = karte(); k[3] = "Y" + k[3][1:]
+        k = karte(); k[3] = "q" + k[3][1:]      # 8.0.152: „Y“ ist jetzt die Spuckblume
         with self.assertRaises(ValueError):
             hl.editor_karte(k, [])
         k = karte(); k[9] = "tTrbzp/\\" + k[9][8:]
@@ -138,7 +140,7 @@ class Oberflaeche(unittest.TestCase):
         js = self.lies("web", "js", "eltern-level-editor.js")    # Name beginnt mit eltern- (sonst liefert die Eltern-Seite ihn nicht)
         for wort in ("rueckgaengig", "fuellen", "rechteck", "pipette", "Kinder-Modus", "levelVorschau", "alsPng", "huepfen-level-editor"):
             self.assertIn(wort, js)
-        eh = self.lies("web", "js", "eltern-handy.js")
+        eh = eltern_seite()
         self.assertIn('import("./eltern-level-editor.js")', eh)
         self.assertIn("Neues Level malen", eh)
         self.assertIn(".le-schicht", self.lies("web", "css", "eltern.css"))

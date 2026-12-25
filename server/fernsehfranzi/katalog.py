@@ -12,12 +12,16 @@ import re
 from urllib.parse import urlsplit
 
 from . import hoerbuch
+from . import programme
 
 TYPEN = ("web", "desktop", "konsole", "hoerbuch", "youtube", "video")   # hoerbuch (3.3): Player auf der Startseite, start = Freigabelink
 ZEIT = ("zaehlt", "gaming", "internet", "multimedia", "frei", "nie")   # "nie" = zählt nie (Plex, Dashboard - Grundsatz 8); 4.6: "gaming" = Teil der
                                             # Bildschirmzeit mit eigener Gaming-Zeit
 EINGABE = ("tasten", "maus")
-BEREICHE = ("", "start", "spiele", "lernen", "musik", "filme", "retro")   # 3.5: Startseite (leer = automatisch)
+BEREICHE = ("", "start", "spiele", "lernen", "internet", "netzwerk", "musik", "filme", "retro", "tag", "familie", "ruhe")   # 8.0.209: netzwerk   # 3.5: Startseite (leer = automatisch)
+# 9.0.2: Diese Apps haben seit Version 9 einen eigenen Ort (gemeinsam.js ORT), den man vorher nicht wählen konnte
+NEUER_ORT = ("gute-nacht", "kinderwelten", "familie", "spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-schule", "spiel-wetter", "spiel-aufgaben",
+             "spiel-konto", "spiel-gestalten", "spiel-franzi", "spiel-nachrichten", "spiel-fotoalbum", "spiel-hilfe", "spiel-radar", "spiel-kinderwelten")
 KENNUNG = re.compile(r"[a-z][a-z0-9-]{0,31}\Z")
 FARBE = re.compile(r"#[0-9a-fA-F]{6}\Z")
 DOMAIN = re.compile(r"(?=.{1,253}\Z)(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\Z")
@@ -39,7 +43,7 @@ VORGABE = [
     # Öffentliche Lernangebote. Lernen zählt nicht zur Zeit (änderbar).
     {"id": "klassenkiste", "name": "Klassenkiste", "typ": "web", "start": "https://klassenkiste.eu/",
      "zeit": "frei", "sperr_erlaubt": [], "lernen": True, "eingabe": "tasten", "domains": ["klassenkiste.eu"],
-     "aktiv": True, "symbol": "lernen", "farbe": "#00897b", "reihenfolge": 50},
+     "aktiv": True, "symbol": "kiste", "farbe": "#00897b", "reihenfolge": 50},   # 8.0.219: 🧰 statt 🎓 (das trugen schon Lernen und Lernspiele)
     {"id": "kinderwelten", "name": "Kinderwelten", "typ": "web", "start": "https://app.familienfabrik.at/",
      "zeit": "frei", "sperr_erlaubt": [], "lernen": True, "eingabe": "tasten", "domains": ["familienfabrik.at"],
      "aktiv": True, "symbol": "stern", "farbe": "#f57c00", "reihenfolge": 60},
@@ -52,11 +56,13 @@ VORGABE = [
 ]
 # Vorgabe-Apps, die nach der ersten Einrichtung dazugekommen sind: werden einmal ergänzt
 # (löschen die Eltern sie danach, bleiben sie weg). "hoerspiele" (3.2/3.3) wurde in 3.4 zu "gute-nacht".
-NACHTRAEGLICH = {"gute-nacht": "3.4", "youtube": "3.5"}
-SYMBOLE = ("film", "spiel", "haus", "buch", "lernen", "musik", "malen", "web", "stern", "mond", "tier", "ball", "video")
+VORGABE += programme.katalog_eintraege()           # 8.0.245: freie Programme (ab Werk aus)
+NACHTRAEGLICH = {"gute-nacht": "3.4", "youtube": "3.5", **{e["id"]: programme.VERSION for e in programme.katalog_eintraege()}}
+SYMBOLE = ("film", "spiel", "haus", "buch", "lernen", "musik", "malen", "web", "stern", "mond", "tier", "ball", "video", "kiste")
 
 
 # Korrekturen an früheren Vorgabe-Adressen (werden beim Laden einmalig übernommen).
+SYMBOL_KORREKTUREN = {("klassenkiste", "lernen"): "kiste"}   # 8.0.219: Ab-Werk-Symbol geändert (nur wenn noch das alte)
 ADRESS_KORREKTUREN = {"https://apps.familienfabrik.at/": "https://app.familienfabrik.at/"}
 
 
@@ -98,6 +104,8 @@ def _pruefe_eintrag(eintrag, nr):
             fehler.append("%s: Adresse %s." % (wo, hoerbuch.pruefe_freigabe(start)))
         elif typ == "konsole" and start not in KONSOLE_UNITS:
             fehler.append("%s: Konsolen-Apps dürfen nur %s starten." % (wo, ", ".join(KONSOLE_UNITS)))
+        elif typ == "desktop" and start.startswith(programme.PRAEFIX) and not programme.aus_start(start)[0]:
+            fehler.append("%s: unbekanntes Programm %s." % (wo, start))
         elif typ == "desktop" and (start.startswith("-") or "\n" in start):
             fehler.append("%s: start ist kein gültiger Befehl." % wo)
     if eintrag.get("zeit") not in ZEIT:
@@ -163,6 +171,21 @@ def pruefe_katalog(katalog):
     return sorted(katalog, key=lambda e: (e.get("reihenfolge", 0), e["id"]))
 
 
+KEIN_INTERNET = ("plex", "familie", "buecher")
+NETZWERK = ("klassenkiste", "kinderwelten")          # 8.0.209: Sebastians Projekte stehen im Bereich „Netzwerk“      # 8.0.184: Web-Apps mit eigenem Platz, auch wenn sie eine Adresse haben
+
+
+def bereich(eintrag):
+    """8.0.184: gewählter Bereich; ohne Wahl kommen gespeicherte Internetseiten in „Internet“ (leer = Startseite entscheidet)."""
+    if eintrag.get("bereich"):
+        return eintrag["bereich"]
+    if eintrag.get("id") in NETZWERK:
+        return "netzwerk"
+    if eintrag.get("typ") == "web" and re.match(r"https?://", eintrag.get("start") or "") and eintrag["id"] not in KEIN_INTERNET:
+        return "internet"
+    return ""
+
+
 def kacheln(katalog):
     """Was die Startseite zeigt: aktive Einträge; ohne ``start`` mit Hinweis statt Ziel."""
     ergebnis = []
@@ -173,6 +196,6 @@ def kacheln(katalog):
             "id": eintrag["id"], "name": eintrag["name"], "typ": eintrag["typ"],
             "symbol": eintrag.get("symbol", ""), "farbe": eintrag.get("farbe", ""),
             "eingerichtet": bool(eintrag.get("start")) or eintrag["typ"] == "youtube",
-            "lernen": bool(eintrag.get("lernen")), "bereich": eintrag.get("bereich", ""),
+            "lernen": bool(eintrag.get("lernen")), "bereich": bereich(eintrag),
         })
     return ergebnis

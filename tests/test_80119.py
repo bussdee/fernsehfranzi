@@ -38,6 +38,34 @@ class Stufen(unittest.TestCase):
         self.assertIn("spielzeug-liederbox", [k[0] for k in fm.KATALOG])
 
 
+class BandSongs(unittest.TestCase):
+    def test_erst_nach_allen_routine_liedern_einer_nach_dem_anderen(self):
+        """8.0.284: Band-Songs kommen erst auf Stufe 5 dazu (alle Routine-Lieder frei), dann einer je 5× Hören."""
+        z = fm._vollstaendig({}, datetime(2026, 12, 7, 18))
+        z["besitz"].append("spielzeug-liederbox")
+        z["liederbox"] = {"gehoert": 49, "tag": "", "heute": 0}
+        info = fm.liederbox_info(z, 3)
+        self.assertEqual((info["stufe"], info["band_frei"], info["naechste"]), (4, 0, 1))
+        z = fm.lied_gehoert(z, datetime(2026, 12, 8, 18), 3)
+        info = fm.liederbox_info(z, 3)
+        self.assertEqual((info["stufe"], info["frei"], info["band_frei"], info["naechste"]), (5, None, 1, 5))
+        for _ in range(5):
+            z = fm.lied_gehoert(z, datetime(2026, 12, 8, 18), 3)
+        self.assertEqual(fm.liederbox_info(z, 3)["band_frei"], 2)
+        self.assertIn("Band-Song", z["reaktion"]["text"])
+        z["liederbox"]["gehoert"] = 500
+        self.assertEqual((fm.liederbox_info(z, 3)["band_frei"], fm.liederbox_info(z, 3)["naechste"]), (3, None))
+        self.assertEqual(fm.liederbox_info(z)["band_frei"], 0)              # ohne Band-Songs nichts
+
+    def test_liederbox_spielt_band_songs_ueber_eigene_adresse(self):
+        with open(os.path.join(REPO, "web", "js", "spiele", "franzi.js"), encoding="utf-8") as f:
+            js = f.read()
+        for teil in ('"band:" + b.url', "band_frei", "merken: false"):
+            self.assertIn(teil, js)
+        with open(os.path.join(REPO, "web", "js", "musik.js"), encoding="utf-8") as f:
+            self.assertIn("t.merken === false", f.read())
+
+
 class Hub(unittest.TestCase):
     def setUp(self):
         self.ordner = tempfile.mkdtemp(prefix="ff-80119-")

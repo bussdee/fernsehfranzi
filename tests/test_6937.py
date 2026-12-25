@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 from fernsehfranzi import franzi, meintag  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+from diamanten_hilfe import buche  # noqa: E402
 
 MITTAG = datetime(2026, 11, 25, 16, 0)
 EIN = franzi.einstellungen({"aktiv": True})
@@ -58,7 +59,7 @@ class Modul(unittest.TestCase):
     def test_mein_tag_sachen_nur_bis_level_4(self):
         self.assertEqual(sorted(lv for lv, *_ in meintag.SACHEN), [2, 3, 4])
         z = meintag.zustand_fuer({}, MITTAG.date())
-        meintag.sterne_geben(z, MITTAG, 200)
+        buche(z, MITTAG, 200)
         with self.assertRaises(ValueError):
             meintag.franzi_setzen(z, "hut", "krone")                 # Krone gibt es nur noch im Shop
 
@@ -79,10 +80,10 @@ class Sammeltage(unittest.TestCase):
         from datetime import timedelta
         z = meintag.zustand_fuer({}, MITTAG.date())
         self.assertEqual(z["sammeltage"], 0)
-        meintag.sterne_geben(z, MITTAG, 5)
-        meintag.sterne_geben(z, MITTAG, 5)
+        buche(z, MITTAG, 5)
+        buche(z, MITTAG, 5)
         self.assertEqual(z["sammeltage"], 1)
-        meintag.sterne_geben(z, MITTAG + timedelta(days=1), 1)
+        buche(z, MITTAG + timedelta(days=1), 1)
         self.assertEqual(z["sammeltage"], 2)
         z2 = meintag.zustand_fuer(z, (MITTAG + timedelta(days=3)).date())   # neuer Tag: bleibt erhalten
         self.assertEqual(z2["sammeltage"], 2)
@@ -99,9 +100,8 @@ class Hub(unittest.TestCase):
 
     def verdienen(self, n, tage_zurueck=0):
         from datetime import timedelta
-        z = meintag.zustand_fuer(self.hub.meintag_zustand, MITTAG.date())
-        meintag.sterne_geben(z, MITTAG - timedelta(days=tage_zurueck), n)
-        self.hub.meintag_zustand = z
+        self.hub.diamanten.geben(MITTAG - timedelta(days=tage_zurueck), n, "Test", "test")
+        self.hub.meintag_verwaltung.spiegeln(MITTAG)
 
     def test_franzi_bekommt_raum_mit_level(self):
         self.hub.einstellungen["franzi"] = {"aktiv": True}

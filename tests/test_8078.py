@@ -40,7 +40,7 @@ class Zuhause(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        self.hub.einstellungen["startseite"] = {"lieblinge": ["spiel-steine", "spiel-labyrinth"], "thema": "huegel"}
+        self.hub.einstellungen["startseite"] = {"lieblinge": ["spiel-puzzle", "spiel-labyrinth"], "thema": "huegel"}
 
     def franzi_an(self, hunger=None):
         self.hub.einstellungen["franzi"] = {"aktiv": True, "abenteuer_tage": 30, "preise": {}, "angebote": []}
@@ -64,14 +64,14 @@ class Zuhause(unittest.TestCase):
             seite.wait_for_selector('.zeile-kacheln.lieblinge .kachel[data-id="spiel-franzi"]')
             seite.wait_for_timeout(5500)                                    # Kopf-Franzi holt die Lage
             liste = self.lieblinge(seite)
-            self.assertEqual([x[0] for x in liste], ["spiel-franzi", "spiel-steine", "spiel-labyrinth"])
+            self.assertEqual([x[0] for x in liste], ["spiel-franzi", "spiel-puzzle", "spiel-labyrinth"])
             self.assertEqual([x[1] for x in liste], ["", "1", "2"])
             self.assertEqual(liste[0][2], "hat Hunger")
             os.makedirs(FOTOS, exist_ok=True)
             seite.screenshot(path=os.path.join(FOTOS, "zuhause-franzi-1280.png"))
             seite.keyboard.press("1")                                      # Ziffer 1 = erster echter Liebling
             seite.wait_for_selector(".overlay")
-            self.assertEqual(seite.evaluate("FernsehFranzi.zustand.overlay.id"), "spiel-steine")
+            self.assertEqual(seite.evaluate("FernsehFranzi.zustand.overlay.id"), "spiel-puzzle")
             seite.keyboard.press("Escape")
             seite.wait_for_timeout(400)
             seite.evaluate("FernsehFranzi.zuhause()")
@@ -89,7 +89,7 @@ class Zuhause(unittest.TestCase):
             seite.goto(URL + "/")
             seite.wait_for_selector(".zeile-kacheln.lieblinge .kachel")
             seite.wait_for_timeout(800)
-            self.assertEqual([x[0] for x in self.lieblinge(seite)], ["spiel-steine", "spiel-labyrinth"])
+            self.assertEqual([x[0] for x in self.lieblinge(seite)], ["spiel-puzzle", "spiel-labyrinth"])
             b.close()
 
     def test_auf_reise_keine_kachel(self):

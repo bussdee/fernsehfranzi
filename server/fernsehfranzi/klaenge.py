@@ -66,10 +66,10 @@ EREIGNISSE = [
     ("tasten", "Bedienung", "Pfeiltasten (wählen)", "tasten"),
     ("ok", "Bedienung", "OK (öffnen, abhaken)", "tasten"),
     ("fehler", "Bedienung", "Geht nicht", "tasten"),
-    ("stern", "Belohnung", "Stern bekommen", "belohnung"),
+    ("stern", "Belohnung", "Diamant bekommen", "belohnung"),
     ("geschafft", "Belohnung", "Liste geschafft", "belohnung"),
     ("franzi", "Franzi", "Franzi freut sich (Pflege)", "franzi"),
-    ("kauf", "Franzi", "Im Sterne-Shop gekauft", "franzi"),
+    ("kauf", "Franzi", "Im Diamanten-Shop gekauft", "franzi"),
     ("meldung", "Meldungen", "Nachrichten und Erinnerungen ohne eigenen Klang", "klingel"),
 ]
 EREIGNIS_IDS = [e[0] for e in EREIGNISSE]

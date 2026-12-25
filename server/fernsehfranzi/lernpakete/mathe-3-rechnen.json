@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "id": "mathe-3-rechnen",
+ "titel": "Rechnen bis 1000",
+ "fach": "mathe",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "zahlen", "name": "Zahlen bis 1000", "symbol": "🏛️", "ziel": "Ich kenne Hunderter, Zehner und Einer.", "tipp": "Hunderter, Zehner, Einer: Jede Stelle ist zehnmal so viel wert wie die rechts daneben.", "alt": ["gs:3:mathe:Hunderter, Zehner, Einer"],
+   "muster": [
+    {"m": "stellen", "bis": 1000},
+    {"m": "stellen", "bis": 1000, "art": "ziffer"},
+    {"m": "stellen", "bis": 1000, "art": "wert"},
+    {"m": "strahl", "bereiche": [[0, 1000, 100], [0, 1000, 50], [400, 500, 10]]},
+    {"m": "zahlenordnen", "bis": 1000}
+   ]
+  },
+  {"id": "nachbarn", "name": "Nachbarzehner und Nachbarhunderter", "symbol": "👫", "ziel": "Ich finde die Nachbarn einer Zahl.", "tipp": "Zwischen welchen glatten Zahlen liegt die Zahl?",
+   "muster": [
+    {"m": "nachbar", "bis": 1000},
+    {"m": "nachbar", "bis": 1000, "art": "10"},
+    {"m": "nachbar", "bis": 1000, "art": "100"},
+    {"m": "ergaenzen", "auf": [1000], "schritt": 10}
+   ]
+  },
+  {"id": "plusminus", "name": "Plus und Minus bis 1000", "symbol": "➕", "ziel": "Ich rechne sicher bis 1000.", "tipp": "Zerlege die zweite Zahl in Hunderter, Zehner und Einer.", "alt": ["gs:3:mathe:Rechnen bis 1000"],
+   "muster": [
+    {"m": "plusminus", "bis": 1000, "schritt": 10},
+    {"m": "plusminus", "bis": 1000},
+    {"m": "plusminus", "bis": 1000, "form": "wahl"},
+    {"m": "plusminus", "bis": 1000, "schritt": 10, "form": "luecke"}
+   ]
+  },
+  {"id": "einmaleins", "name": "Einmaleins schnell", "symbol": "⚡", "ziel": "Ich kann alle Reihen auswendig.", "tipp": "Schwere Aufgaben umdrehen: 8 · 3 ist so viel wie 3 · 8.", "alt": ["gs:3:mathe:Einmaleins schnell"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [3, 4, 6, 7, 8, 9]},
+    {"m": "einmaleins", "reihen": [6, 7, 8, 9], "form": "luecke"},
+    {"m": "malpaare", "reihen": [6, 7, 8, 9]},
+    {"m": "einmaleins", "reihen": [3, 4, 6, 7, 8, 9], "op": ":"}
+   ]
+  },
+  {"id": "zehner", "name": "Mal Zehner", "symbol": "✖️", "ziel": "Ich nehme mit Zehnerzahlen mal.", "tipp": "Rechne ohne Nullen und häng sie am Schluss wieder an.", "alt": ["gs:3:mathe:Mal Zehner"],
+   "muster": [
+    {"m": "gross", "a": [2, 9], "b": [2, 9], "mal": [10]},
+    {"m": "gross", "a": [2, 9], "b": [2, 9], "mal": [1, 10]},
+    {"m": "gross", "a": [2, 9], "b": [2, 9], "mal": [1, 10], "op": ":"}
+   ]
+  },
+  {"id": "halbschriftlich", "name": "Große Malaufgaben", "symbol": "🧩", "ziel": "Ich zerlege große Malaufgaben.", "tipp": "Zerlege: 23 · 4 = 20 · 4 + 3 · 4.",
+   "muster": [
+    {"m": "gross", "a": [11, 40], "b": [2, 6]},
+    {"m": "gross", "a": [11, 40], "b": [2, 6], "form": "wahl"},
+    {"m": "gross", "a": [11, 40], "b": [2, 6], "op": ":"}
+   ]
+  },
+  {"id": "rest", "name": "Teilen mit Rest", "symbol": "➗", "ziel": "Ich kann mit Rest teilen.", "tipp": "Such die größte Zahl der Reihe, die noch hineinpasst. Was fehlt, ist der Rest.", "alt": ["gs:3:mathe:Geteilt mit Rest"],
+   "aufgaben": [
+    {"id": "ad2a85c9", "art": "zahl", "frage": "17 Kinder fahren mit Autos. In jedes Auto passen 4 Kinder. Wie viele Autos brauchen sie?", "richtig": 5, "erklaerung": "17 : 4 = 4 Rest 1. Das letzte Kind braucht auch ein Auto.", "knobel": true},
+    {"id": "a704f99a", "art": "zahl", "frage": "20 Kekse, 6 Kinder. Jedes bekommt gleich viele ganze Kekse. Wie viele bleiben übrig?", "richtig": 2, "erklaerung": "6 · 3 = 18. 20 − 18 = 2."}
+   ],
+   "muster": [
+    {"m": "rest"},
+    {"m": "rest", "form": "zahl"},
+    {"m": "koerbe", "bis": 60, "teiler": 3},
+    {"m": "koerbe", "bis": 60, "teiler": 4}
+   ]
+  },
+  {"id": "runden", "name": "Runden", "symbol": "🎯", "ziel": "Ich runde auf Zehner und Hunderter.", "tipp": "Schau auf die Ziffer rechts daneben: 0 bis 4 abrunden, 5 bis 9 aufrunden.",
+   "aufgaben": [
+    {"id": "af0f5e9f", "art": "sortieren", "frage": "Auf Zehner gerundet: 40 oder 50?", "koerbe": ["40", "50"], "dinge": [["38", 0], ["41", 0], ["44", 0], ["45", 1], ["47", 1], ["53", 1]], "erklaerung": "Bei 5 wird aufgerundet."},
+    {"id": "a54a33cb", "art": "wahl", "frage": "Was rundet man besser nicht?", "richtig": "eine Telefonnummer", "falsch": ["die Zuschauer im Stadion", "die Einwohner einer Stadt", "die Länge eines Flusses"], "erklaerung": "Bei einer Telefonnummer zählt jede Ziffer."}
+   ],
+   "muster": [
+    {"m": "runden", "von": 11, "bis": 99, "auf": [10]},
+    {"m": "runden", "von": 101, "bis": 999, "auf": [10, 100]}
+   ]
+  },
+  {"id": "folgen", "name": "Zahlenfolgen", "symbol": "🔁", "ziel": "Ich finde die Regel.", "tipp": "Wie weit ist es von einer Zahl zur nächsten?", "alt": ["gs:3:mathe:Zahlenfolgen"],
+   "muster": [
+    {"m": "folge", "bis": 300, "schritte": [3, 4, 6, 7, 8, 9, 15, 25, 50]},
+    {"m": "folge", "art": "mal"},
+    {"m": "folge", "bis": 200, "schritte": [3, 5, 10, 20], "art": "wechsel", "knobel": true}
+   ]
+  },
+  {"id": "sachen", "name": "Sachaufgaben", "symbol": "📖", "ziel": "Ich löse Aufgaben in mehreren Schritten.", "tipp": "Schreib auf: Was weiß ich? Was wird gefragt?",
+   "aufgaben": [
+    {"id": "a4bd3345", "art": "wahl", "frage": "Was brauchst du NICHT für die Rechnung? „Lea ist 9 Jahre alt. Sie kauft 3 Hefte zu je 2 €. Wie viel zahlt sie?“", "richtig": "das Alter", "falsch": ["die Anzahl der Hefte", "den Preis"]},
+    {"id": "a10c29e3", "art": "wahl", "frage": "4 Kisten mit je 12 Flaschen, 5 sind kaputt. Welche Rechnung passt?", "richtig": "4 · 12 − 5", "falsch": ["4 + 12 − 5", "4 · 5 − 12", "12 : 4 − 5"]},
+    {"id": "ad5ee256", "art": "zahl", "frage": "Ein Eintritt kostet 4 € für Kinder und 7 € für Erwachsene. Was zahlen 3 Kinder und 1 Erwachsener?", "richtig": 19, "einheit": "€", "erklaerung": "3 · 4 = 12. 12 + 7 = 19."},
+    {"id": "a5afecaa", "art": "zahl", "frage": "Paul hat doppelt so viele Murmeln wie Mia. Zusammen haben sie 36. Wie viele hat Mia?", "richtig": 12, "erklaerung": "Drei gleiche Teile: 36 : 3 = 12.", "knobel": true},
+    {"id": "adf1685f", "art": "zahl", "frage": "Ein Frosch sitzt in einem 5 m tiefen Brunnen. Am Tag klettert er 3 m hoch, nachts rutscht er 2 m zurück. Am wievielten Tag ist er oben?", "richtig": 3, "erklaerung": "Nach zwei Tagen und Nächten ist er auf 2 m. Am 3. Tag schafft er die letzten 3 m.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "sachen", "stufe": 3},
+    {"m": "raetsel", "stufe": 3, "knobel": true}
+   ]
+  }
+ ]
+}

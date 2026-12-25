@@ -69,9 +69,9 @@ class Startseite3(unittest.TestCase):
         seite = self.seite()
         # 6.0: „Zuhause“ zeigt die Bereiche, die Apps liegen in den Bereichen
         self.assertEqual(seite.locator(".zeile-kacheln.bereiche .kachel .name").all_text_contents(),
-                         ["Spiele", "Filme", "Musik", "Lernen", "Mein Zimmer", "Retro"])
+                         ["Videothek", "Musik", "Spiele", "Lernen", "Mein Tag", "Familie", "Ruhe"])   # v9: feste Orte; Internet nur mit Inhalt
         namen = seite.evaluate("FernsehFranzi.zustand.alle.map(a => a.name)")
-        for name in ("Plex", "Games", "Klassenkiste", "Kinderwelten", "Snake", "Farben-Echo", "Musik-Akademie"):
+        for name in ("Plex", "Games", "Klassenkiste", "Kinderwelten", "Memory", "Keks-Wache", "Mein Musikstudio"):   # 8.1
             self.assertIn(name, namen)
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('plex')")
         self.assertTrue(seite.locator("[data-id=plex] .sperr-symbol img").get_attribute("src").endswith("/2699.png"))   # ⚙️ (8.0.50: als Bild)   # 3.4: Symbol statt Text
@@ -80,17 +80,25 @@ class Startseite3(unittest.TestCase):
 
     def test_spiel_oeffnen_und_schliessen(self):
         seite = self.seite()
-        seite.keyboard.press("ArrowDown")      # 6.0: Reihe „Bereiche“, erste Kachel „Spiele“
-        seite.keyboard.press("Enter")          # Bereich öffnen: Snake steht vorne
+        for _ in range(4):                     # Reihe „Bereiche“ (darüber Lieblinge, vielleicht Weitermachen)
+            if seite.locator(".zeile.aktiv .bereiche").count():
+                break
+            seite.keyboard.press("ArrowDown")
+        for _ in range(8):
+            if seite.locator(".kachel.gewaehlt[data-id=ordner-spiele]").count():
+                break
+            seite.keyboard.press("ArrowLeft" if seite.evaluate("FernsehFranzi.zustand.spalte") > 2 else "ArrowRight")
+        seite.keyboard.press("Enter")          # Bereich öffnen: Memory steht vorne (8.1)
         seite.wait_for_selector("#pfad:has-text('Spiele')")
+        # 8.1: „Games“ steht im eigenen Retro-Bereich (ohne RetroPie gar nicht) - Memory ist vorne
         seite.keyboard.press("Enter")
-        seite.keyboard.press("Enter")          # gleich danach: gehört schon dem Spiel (Tempostufe)
-        seite.wait_for_selector("canvas.spielfeld")
+        seite.keyboard.press("Enter")          # gleich danach: gehört schon dem Spiel (klein, allein)
+        seite.wait_for_selector(".memory-feld")
         for _ in range(100):                   # der Start-Auftrag kommt unter Last etwas später beim Server an
-            if self.hub.aktuell == "spiel-snake":
+            if self.hub.aktuell == "spiel-memory":
                 break
             seite.wait_for_timeout(100)
-        self.assertEqual(self.hub.aktuell, "spiel-snake")
+        self.assertEqual(self.hub.aktuell, "spiel-memory")
         seite.keyboard.press("Escape")
         seite.wait_for_selector(".overlay", state="detached")
         seite.keyboard.press("Escape")         # 6.0: STOP führt zurück nach „Zuhause“

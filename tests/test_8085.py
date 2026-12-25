@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import meintag, web  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (Eltern-Seite in Modulen)
 
 try:
     from playwright.sync_api import sync_playwright
@@ -27,8 +29,7 @@ JS = os.path.join(REPO, "web", "js", "eltern-handy.js")
 
 class Quelltext(unittest.TestCase):
     def test_jede_klangwahl_hat_eine_art(self):
-        with open(JS, encoding="utf-8") as f:
-            text = f.read()
+        text = eltern_seite()
         aufrufe = [m.start() for m in re.finditer(r"klangWahl\(", text) if not text[m.start() - 9:m.start()].endswith("function ")]
         for pos in aufrufe:
             self.assertIn("art:", text[pos:pos + 320], "klangWahl ohne art: %s" % text[pos:pos + 80])

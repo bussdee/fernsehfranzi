@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from test_v3_server import Uhr, neuer_hub, MITTWOCH  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 def karte():
@@ -75,7 +77,7 @@ class KindLevel(unittest.TestCase):
         self.assertIn('import("./levelbau.js")', hu)
         self.assertIn("🛠 Level bauen", hu)
         self.assertIn("if (bau && !spiel) return bau.taste(t);", hu)
-        self.assertIn("/api/eltern/huepfen-kind-bauen", lies("web", "js", "eltern-handy.js"))
+        self.assertIn("/api/eltern/huepfen-kind-bauen", eltern_seite())
         self.assertIn(".lb2-palette", lies("web", "css", "start.css"))
 
 

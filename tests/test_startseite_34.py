@@ -78,8 +78,8 @@ class Startseite34(unittest.TestCase):
         ids = seite.evaluate("[...document.querySelectorAll('.zeile-kacheln .kachel')].map(k => k.dataset.id + (k.classList.contains('gesperrt') ? '!' : ''))")
         gesperrt = [i.endswith("!") for i in ids]
         self.assertEqual(gesperrt, sorted(gesperrt), "erst freie, dann gesperrte: %s" % ids)
-        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-snake')")
-        snake = seite.locator(".kachel[data-id=spiel-snake]")
+        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-keks')")
+        snake = seite.locator(".kachel[data-id=spiel-keks]")
         self.assertTrue(snake.locator(".sperr-symbol img").get_attribute("src").endswith("/1f319.png"))
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('gute-nacht')")
         self.assertNotIn("gesperrt", seite.locator(".kachel[data-id=gute-nacht]").get_attribute("class"))
@@ -159,18 +159,18 @@ class Startseite34(unittest.TestCase):
         seite.wait_for_selector(".gestalten-zeile.thema")
         seite.keyboard.press("ArrowRight")                                       # 6.0: Farbe Blau -> Grün
         seite.wait_for_function("() => document.body.dataset.thema === 'ostsee'")
-        for _ in range(40):                                                      # bis Snake gewählt ist, dann ⭐
+        for _ in range(40):                                                      # bis die Keks-Wache gewählt ist, dann ⭐
             seite.keyboard.press("ArrowDown")
-            if seite.inner_text(".gestalten-zeile.gewaehlt span") == "Snake":
+            if seite.inner_text(".gestalten-zeile.gewaehlt span") == "Keks-Wache":
                 break
         seite.keyboard.press("Enter")
         seite.wait_for_timeout(400)
-        self.assertEqual(self.hub.einstellungen["startseite"], {"lieblinge": ["spiel-snake"], "thema": "ostsee", "ansicht": "konsole"})   # 5.0: + Ansicht
+        self.assertEqual(self.hub.einstellungen["startseite"], {"lieblinge": ["spiel-keks"], "thema": "ostsee", "ansicht": "konsole"})   # 5.0: + Ansicht
         seite.keyboard.press("Escape")                                           # Gestalten zu
         seite.keyboard.press("Escape")                                           # 6.0: zurück nach „Zuhause“
-        seite.wait_for_selector(".zeile-kacheln.lieblinge .kachel[data-id=spiel-snake]")
+        seite.wait_for_selector(".zeile-kacheln.lieblinge .kachel[data-id=spiel-keks]")
         erste = seite.locator(".zeile-kacheln.lieblinge .kachel").first.get_attribute("data-id")
-        self.assertEqual(erste, "spiel-snake", "Liebling steht ganz oben auf Zuhause")
+        self.assertEqual(erste, "spiel-keks", "Liebling steht ganz oben auf Zuhause")
         seite.screenshot(path=os.path.join(FOTOS, "start40-gestaltet.png"))
         self.hub.einstellungen_aendern({"startseite": {"lieblinge": [], "thema": "blau"}})
         self.assertEqual(self.fehler, [])

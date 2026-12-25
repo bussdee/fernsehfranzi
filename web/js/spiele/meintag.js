@@ -1,15 +1,23 @@
-/* FernsehFranzi 6.2 - Mein Tag: die Listen der Eltern (Morgen, Abend …) am Fernseher abhaken.
+/* FernsehFranzi 9 - Mein Tag: die Listen der Eltern (Morgen, Abend …) am Fernseher abhaken, dazu der Tag auf einen Blick.
  *
  * ← → andere Liste · ↑ ↓ Schritt wählen · OK abhaken (oder Timer starten) · STOP zurück
- * Schritte mit Timer (z. B. Zähne putzen, 2 Minuten): eine Zeit-Scheibe läuft ab, ein kleines Lied spielt, Franzi macht mit.
+ * Oben steht groß, was gerade gewählt ist (nach jedem Haken der nächste Schritt), daneben die Zeit-Scheibe: wie lange noch bis
+ * „fertig um“. Rechts Termine, Ranzen und Woche, nur zum Ansehen. Morgens und abends steht davor ein kurzer Blick auf den Tag.
+ * Schritte mit Timer (z. B. Zähne putzen, 2 Minuten): eine Zeit-Scheibe läuft ab, ein kleines Lied spielt.
  * 6.8.9: Wer früher fertig ist, drückt OK - der Schritt ist abgehakt, der nächste kommt (STOP bricht ohne Haken ab).
- * Oben zeigt eine kleine Zeit-Scheibe, wie lange noch bis „fertig um“ ist. Freundlich, nie beschämend.
- * Das Kind kann nur abhaken - die Listen legen die Eltern auf der Eltern-Seite an.
+ * Franzi begleitet nur: Ohne sie fehlen ihre Figur und ihre Sätze, sonst nichts. Freundlich, nie beschämend.
+ * Das Kind kann nur abhaken - die Listen legen die Eltern auf der Eltern-Seite an. Aussehen: css/mein-tag.css.
  */
-import { el, bild, franzi, setzeFranzi } from "../gemeinsam.js";
-import { kopf, ton, ereignis, konfetti, liedSpielen, liedFuerSchritt } from "./kern.js";
-import { reiter, hinweisZeile } from "./seite.js";
+import { protokoll, el, bild, franzi, setzeFranzi, persoenlich, tastenHilfe } from "../gemeinsam.js";
+import { ton, ereignis, konfetti, liedSpielen, liedFuerSchritt } from "./kern.js";
+import { reiter } from "./seite.js";
 import { pegel } from "./stimme.js";
+import { zeichen } from "../bausteine.js";
+import { meinPlan } from "./mein-plan.js";
+
+if (typeof document !== "undefined" && document.head && !document.querySelector('link[href="/css/mein-tag.css"]')) {
+  document.head.append(el("link", { rel: "stylesheet", href: "/css/mein-tag.css" }));
+}
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -32,189 +40,369 @@ export function scheibe(anteil, text, klasse = "") {
 const minuten = (s) => (s >= 60 ? `${Math.ceil(s / 60)} ${Math.ceil(s / 60) === 1 ? "Minute" : "Minuten"}` : `${s} Sekunden`);
 const uhrText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+const ohneFerien = (name) => String(name || "").replace(/\s*\(Ferien\)$/, "");      /* die Marke oben sagt schon „Ferien“ */
+const viele = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
+const datumText = (iso) => new Date(iso + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+/* Franzi ist nur dabei, wenn sie an, gerade da und Begleiterin ist */
+const mitFranzi = () => { const d = document.documentElement.dataset; return d.franzi === "an" && (d.franziArt || "begleiterin") === "begleiterin"; };
+
+const HILFE = "← → Liste · ↑ ↓ wählen · OK abhaken · STOP zurück";
+const HILFE_BLICK = "OK weiter · STOP zurück";
+const BLICK_WEITER_MS = 20000;            /* läuft gerade eine Liste, wartet der Morgen-Blick nicht ewig auf OK */
+const BLICK_NACH_LISTE_MS = 4000;         /* nach der letzten Liste am Abend: erst jubeln, dann der Abend-Blick */
+const TAG_FRISCH_MS = 5 * 60 * 1000;
+
 export default {
   symbol: "📋",
   oeffne(box, api) {
-    const { inhalt, punkte, hilfe } = kopf(box, "📋 Mein Tag", "← → Liste · ↑ ↓ wählen · OK abhaken · STOP zurück");
-    const z = { daten: null, liste: 0, wahl: 0, timer: null, geladen: 0 };
+    box.className = "overlay b-wurzel b-seite mt b-rein";
+    const punkte = el("span", { class: "mt-punkte" }), marken = el("div", { class: "mt-marken" }), datum = el("span", { class: "mt-datum" });
+    const inhalt = el("div", { class: "mt-inhalt" }), hilfe = tastenHilfe(el("div", { class: "b-hilfe hilfe", text: HILFE }));
+    box.append(el("header", { class: "mt-kopf" }, el("h1", { text: "Mein Tag" }), datum, marken, punkte), inhalt, hilfe);
+    const z = { daten: null, tag: null, liste: 0, wahl: 0, timer: null, geladen: 0, tagGeladen: 0, folge: 0, sendet: false, bild: "", zu: false, blickUhr: 0 };
+    const leer = (symbol, text, unter = "") => el("div", { class: "b-leer" }, mitFranzi() ? franzi("froh") : el("div", { class: "mt-leer-bild" }, bild(symbol)),
+      el("div", { text }), unter ? el("div", { class: "leise", text: unter }) : null);
 
-    /* 6.3: Reiter = Listen der Eltern, dazu „🎒 Ranzen“ (Packliste für den nächsten Schultag) und „⭐ Aufgaben“ */
+    /* v9: „Meins“ (Jugend) - eigene Listen, Prüfungen, Lern-Timer. Das Modul liefert Zeilen, gezeichnet wird hier. */
+    const plan = meinPlan({ api, senden: (tun) => senden(tun, false), inhalt, scheibe, timer: (an) => { z.timer = an; if (!an) z.bild = ""; },
+      hilfe: (text) => { hilfe.textContent = text; }, zeige: (wahl) => { if (wahl !== undefined) z.wahl = wahl; if (!z.zu && !z.timer) zeige(); } });
+
+    /* Reiter: der Blick auf den Tag, die Listen der Eltern, 🎒 Ranzen, ⭐ Aufgaben, 📖 Lesen, Diamanten */
     const seiten = () => {
-      const d = z.daten;
-      if (!d?.aktiv) return [];
-      return [...d.routinen.map((r) => ({ art: "routine", r })), d.ranzen ? { art: "ranzen" } : null,
-              d.aufgaben?.length ? { art: "aufgaben" } : null, d.lesen ? { art: "lesen" } : null,
-              d.sachen ? { art: "franzi" } : null].filter(Boolean);
+      const d = z.daten, eigen = z.tag?.eigenes && plan.da() ? [{ art: "eigen" }] : [];
+      if (!d?.aktiv) return eigen;
+      return [z.tag?.blick ? { art: "blick" } : null, ...d.routinen.map((r) => ({ art: "routine", r })), d.ranzen ? { art: "ranzen" } : null,
+              d.aufgaben?.length ? { art: "aufgaben" } : null, ...eigen, d.lesen ? { art: "lesen" } : null,
+              d.sachen && d.diamanten !== false ? { art: "franzi" } : null].filter(Boolean);
     };
     const seite = () => seiten()[z.liste];
     const routine = () => (seite()?.art === "routine" ? seite().r : null);
     const SACH_SYMBOL = { hut: "🎩", brille: "🕶️", extra: "🎀", farbe: "🎨" };
-    const AUFGABE_STAND = { wartet: "⏳ Mama oder Papa schauen nach", ja: "⭐ bestätigt", nein: "Fast – nochmal schauen?" };
+    const ohneDia = () => z.daten?.diamanten === false;                              /* v9: Erwachsene haben keine Diamanten */
+    const AUFGABE_STAND = { wartet: "⏳ Mama oder Papa schauen nach", ja: "💎 bestätigt", nein: "Fast – nochmal schauen?" };
     function eintraege() {
       const s = seite(), d = z.daten;
-      if (!s) return [];
+      if (!s || s.art === "blick") return [];
       if (s.art === "routine") return s.r.schritte;
+      if (s.art === "eigen") return plan.zeilen();
       if (s.art === "ranzen") return d.ranzen.sachen.map((x) => ({ text: x.text, symbol: "", erledigt: x.erledigt, chip: x.fach }));
       if (s.art === "lesen") return [{ text: d.lesen.stempel_heute ? "Weiter vorlesen" : `Vorlesen starten (${d.lesen.ziel_min} Minuten)`,
                                          symbol: "🎤", lesen: true, chip: `heute ${Math.floor(d.lesen.heute_min)} min` }];
       if (s.art === "franzi") {
-        /* 6.9.37: Ist Franzi als Haustier an, zeigt die Liste nur, was die Level bringen (angezogen wird bei Franzi) */
-        const sachen = d.sachen.map((x) => ({ text: x.name, symbol: x.symbol || SACH_SYMBOL[x.art], erledigt: x.an || (x.belohnung && x.frei),
+        /* 6.9.37: Die Liste zeigt, was die Level bringen (angezogen wird bei Franzi). v9: ohne Franzi gibt es nichts anzuziehen */
+        const sachen = d.franzi_an === false ? [] : d.sachen.map((x) => ({ text: x.name, symbol: x.symbol || SACH_SYMBOL[x.art], erledigt: x.an || (x.belohnung && x.frei),
                                                gesperrt: !x.frei, sache: x, belohnung: x.belohnung,
-                                               chip: !x.frei ? `🔒 ab Level ${x.level}` + (x.tage > (d.sammeltage || 0) ? ` · ${x.tage} Sternentage` : "")
+                                               chip: !x.frei ? `🔒 ab Level ${x.level}` + (x.tage > (d.sammeltage || 0) ? ` · ${x.tage} Diamanten-Tage` : "")
                                                  : x.belohnung ? "✔ bei Franzi" : x.an ? "trägt Franzi" : "OK = anziehen" }));
-        if (!d.tausch) return sachen;
-        const chip = d.tausch.rest_min ? `heute noch ${d.tausch.rest_min} min` : "heute genug";
-        return [{ text: `1 Stern gegen ${d.tausch.minuten} Minuten Spielzeit`, symbol: "⭐", tausch: "spiel", chip },
-                ...(d.tausch.bildschirm ? [{ text: `1 Stern gegen ${d.tausch.minuten} Minuten Bildschirmzeit (Filme, Musik …)`, symbol: "📺",
-                                             tausch: "bildschirm", chip }] : []), ...sachen];   /* 8.0.120 */
+        return sachen;
       }
       return d.aufgaben.map((a) => ({ text: a.text, symbol: a.symbol, erledigt: a.stand === "ja", wartet: a.stand === "wartet",
-                                      chip: AUFGABE_STAND[a.stand] || "⭐".repeat(a.sterne || 1) }));
+                                      chip: (ohneDia() && a.stand === "ja" ? "✔ bestätigt" : AUFGABE_STAND[a.stand]) || (ohneDia() ? "" : "💎".repeat(a.sterne || 1)) }));
     }
+    const ersterOffene = () => Math.max(0, eintraege().findIndex((s) => !s.erledigt));
+    const zurListe = () => {                                   /* zur laufenden (sonst nächsten) Liste, sonst zum ersten Reiter nach dem Blick */
+      const alle = seiten(), i = alle.findIndex((x) => x.art === "routine" && x.r.nr === z.daten.aktuell);
+      return i >= 0 ? i : Math.max(0, alle.findIndex((x) => x.art !== "blick"));
+    };
 
+    /* ------------------------------------------------ Laden */
+    const BLICK_GESEHEN = persoenlich("ff-meintag-blick");
+    const blickNeu = () => { try { return Boolean(z.tag?.blick) && localStorage.getItem(BLICK_GESEHEN) !== `${z.tag.datum} ${z.tag.blick.art}`; } catch (_) { return Boolean(z.tag?.blick); } };
+    const blickMerken = () => { try { localStorage.setItem(BLICK_GESEHEN, `${z.tag.datum} ${z.tag.blick.art}`); } catch (_) { /* egal */ } };
+    async function tagLaden() {                                /* Termine, Wetter, Blick: Zugabe - ohne sie laufen die Listen weiter */
+      try { z.tag = await api.hole("/api/meintag/tag"); z.tagGeladen = Date.now(); } catch (f) { protokoll("/api/meintag/tag")(f); }
+      const folge = z.folge;
+      if (z.tag?.eigenes) await plan.laden(() => folge === z.folge && !z.sendet && !z.timer).catch(protokoll("/api/meintag/plan"));
+    }
     async function lade(ersteMal = false) {
-      try {
-        z.daten = await api.hole("/api/meintag");
-        z.geladen = Date.now();
-      } catch (fehler) { inhalt.replaceChildren(hinweisZeile(fehler.message, "⚠️")); return; }
+      const folge = z.folge, war = seite();
+      const [daten] = await Promise.all([api.hole("/api/meintag").catch((f) => f), ersteMal || Date.now() - z.tagGeladen > TAG_FRISCH_MS ? tagLaden() : null]);
+      if (z.zu) return;
+      if (daten instanceof Error) { if (!z.daten) inhalt.replaceChildren(leer("⚠️", daten.message, "Bitte später noch einmal versuchen.")); return; }
+      if (folge !== z.folge || z.sendet) return;               /* inzwischen abgehakt: diese Antwort ist älter */
+      z.daten = daten;
+      z.geladen = Date.now();
       if (ersteMal) {
-        const i = (z.daten.routinen || []).findIndex((r) => r.nr === z.daten.aktuell);
-        z.liste = Math.max(0, i);
-        if (z.daten.woche) z.liste = seiten().findIndex((x) => x.art === "franzi");      /* Sonntag: Wochenrückblick zuerst */
-        z.wahl = Math.max(0, eintraege().findIndex((s) => !s.erledigt));
+        z.liste = zurListe();
+        if (daten.woche) { const i = seiten().findIndex((x) => x.art === "franzi"); if (i >= 0) z.liste = i; }      /* Sonntag: Wochenrückblick zuerst */
+        if (blickNeu() && (z.tag.blick.art === "morgen" || !daten.routinen.some((r) => r.laeuft && !r.geschafft))) z.liste = 0;
+        z.wahl = ersterOffene();
+      } else if (war) {                                        /* der Blick kam dazu oder fiel weg: bei derselben Liste bleiben */
+        const i = seiten().findIndex((x) => x.art === war.art && x.r?.nr === war.r?.nr);
+        if (i >= 0) z.liste = i; else { z.liste = zurListe(); z.wahl = ersterOffene(); }
       }
       if (!z.timer) zeige();
     }
 
+    /* ------------------------------------------------ Teile der Seite */
+    /* 8.1: Wochen-Streifen - Mo bis So, geschaffte Tage leuchten, dazu „🔥 3 Tage am Stück“ */
+    const WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    function serieZeile(d) {
+      if (!d.wochen_tage) return null;
+      return el("section", { class: "b-karte mt-serie" }, el("h3", { text: "Diese Woche" }),
+        el("div", { class: "mt-serie-tage" }, ...d.wochen_tage.map((t, i) => el("span", {
+          class: "mt-serie-tag" + (t.geschafft ? " geschafft" : "") + (t.heute ? " heute" : "") + (t.kommt ? " kommt" : "") }, t.geschafft ? zeichen("haken") : WT[i]))),
+        el("div", { class: "mt-serie-text", text: d.serie >= 2 ? `🔥 ${d.serie} Tage am Stück!` : d.serie === 1 ? "🔥 1 Tag – mach weiter!" : "Schaffst du heute eine Liste?" }));
+    }
+    const terminText = (x) => [x.zeit, x.symbol, x.titel].filter(Boolean).join(" ");
+    function terminKarte() {
+      const t = z.tag, heute = t?.termine || [], morgen = t?.termine_morgen?.[0];
+      if (!t) return null;
+      return el("section", { class: "b-karte mt-kalender" }, el("h3", { text: "Heute" }),
+        ...(heute.length ? heute.slice(0, 3).map((x) => el("div", { class: "mt-termin", text: terminText(x) })) : [el("div", { class: "leise", text: "Keine Termine" })]),
+        heute.length > 3 ? el("div", { class: "leise", text: `und ${heute.length - 3} weitere` }) : null,
+        morgen ? el("div", { class: "leise mt-morgen", text: `Morgen: ${terminText(morgen)}` }) : null);
+    }
+    function ranzenKarte(d) {
+      if (!d.ranzen || seite()?.art === "ranzen") return null;
+      const offen = d.ranzen.sachen.filter((x) => !x.erledigt).map((x) => x.text);
+      return el("section", { class: "b-karte" }, el("h3", { text: `Ranzen für ${d.ranzen.name || "morgen"}` }),
+        el("div", { class: "b-zeile" + (offen.length ? "" : " fertig") }, bild("🎒"), el("span", { text: offen.length ? offen.join(", ") : "alles eingepackt" }),
+          el("b", { text: `${d.ranzen.erledigt} / ${d.ranzen.sachen.length}` })));
+    }
+    function franziSatz(r) {
+      if (!r) return "Schön, dass du da bist!";
+      if (r.geschafft) return r.puenktlich ? "Ich bin stolz auf dich!" : "Du hast es geschafft!";
+      if (!r.laeuft) return r.vorbei ? "Komm, den Rest schaffen wir auch noch." : "Bis dahin ist noch Zeit.";
+      return r.erledigt === 0 ? "Los geht's, ich mache mit!" : r.erledigt * 2 >= r.anzahl ? "Schon mehr als die Hälfte!" : "Weiter so!";
+    }
+    function spalte(d) {
+      const r = routine();
+      return el("aside", { class: "mt-spalte" }, terminKarte(), ranzenKarte(d), serieZeile(d),
+        mitFranzi() && !r?.geschafft ? el("div", { class: "mt-begleitung" }, franzi("froh"), el("p", { class: "b-papier", text: franziSatz(r) })) : null);
+    }
+    function kopfzeile() {
+      const t = z.tag, w = t?.wetter;
+      datum.textContent = datumText(t?.datum || new Date().toLocaleDateString("sv-SE"));
+      marken.replaceChildren(...[z.daten?.ferien ? el("span", { class: "b-marke", text: "🏖️ Ferien" }) : null,
+        w && w.temp !== undefined ? el("span", { class: "b-marke" }, bild(w.symbol), `${w.temp}°`) : null].filter(Boolean));
+    }
+    const reiterName = (x) => { const d = z.daten;
+      return x.art === "blick" ? (z.tag.blick.art === "morgen" ? "🌅 Morgen-Blick" : "🌙 Abend-Blick")
+        : x.art === "routine" ? `${x.r.symbol || "📋"} ${ohneFerien(x.r.name)}`
+        : x.art === "ranzen" ? "🎒 Ranzen"
+        : x.art === "eigen" ? "🎯 Meins"
+        : x.art === "franzi" ? `${d.franzi_an === false ? "💎 Diamanten" : "🌟 Franzi"} · Level ${d.level}`
+        : x.art === "lesen" ? "📖 Lesen" : "⭐ Aufgaben"; };
+
+    const reiterFertig = (x) => (x.art === "routine" ? Boolean(x.r.geschafft) : x.art === "ranzen" ? z.daten.ranzen.erledigt === z.daten.ranzen.sachen.length
+      : x.art === "lesen" && z.daten.lesen.stempel_heute);
+
     const gestartet = new Set();                       /* 8.0.8: Listen, deren Zeitmessung schon läuft */
+    /** Zeichnet nur neu, wenn sich etwas geändert hat (Pi 3: im Leerlauf bleibt alles stehen). */
     function zeige() {
-      const d = z.daten;
       const alle = seiten();
+      z.liste = Math.max(0, Math.min(z.liste, alle.length - 1));
+      z.wahl = Math.max(0, Math.min(z.wahl, eintraege().length - 1));
+      clearTimeout(z.blickUhr);
+      const r = routine();
+      /* 8.0.8: ab dem Öffnen misst Mein Tag die Zeit für den ersten Schritt (einmal je Liste und Tag) */
+      if (r?.laeuft && !r.geschafft && !gestartet.has(r.nr)) { gestartet.add(r.nr); api.sende("/api/meintag/start", { nr: r.nr }).catch(protokoll("/api/meintag/start")); }
+      if (seite()?.art === "blick") {
+        blickMerken();
+        if (z.daten.routinen.some((x) => x.laeuft && !x.geschafft)) z.blickUhr = setTimeout(blickWeiter, BLICK_WEITER_MS);
+      }
+      const stand = JSON.stringify([z.daten.routinen?.map((x) => ({ ...x, rest_s: x.rest_s > 60 ? Math.ceil(x.rest_s / 60) * 60 : x.rest_s })), { ...z.daten, routinen: 0 }, z.tag, z.liste, z.wahl, mitFranzi(), seite()?.art === "eigen" ? plan.stand() : 0]);
+      if (stand === z.bild && inhalt.querySelector(".mt-seite")) return;
+      z.bild = stand;
+      kopfzeile();
+      hilfe.textContent = seite()?.art === "blick" ? HILFE_BLICK : seite()?.art === "eigen" ? plan.hilfe() : HILFE;
+      const leiste = alle.length > 1 ? reiter(alle.map(reiterName), z.liste) : null;
+      alle.forEach((x, i) => { if (leiste && reiterFertig(x)) leiste.children[i].append(zeichen("haken")); });
       if (!alle.length) {
         punkte.textContent = "";
-        inhalt.replaceChildren(hinweisZeile("Heute gibt es keine Liste. Einen schönen Tag!", "🌈"));
+        inhalt.replaceChildren(el("div", { class: "mt-seite" }, el("div", { class: "mt-haupt" }, leer("🌈", "Heute gibt es keine Liste.", "Einen schönen Tag!")), spalte(z.daten)));
         return;
       }
-      z.liste = Math.min(z.liste, alle.length - 1);
-      const liste = eintraege();
-      z.wahl = Math.max(0, Math.min(z.wahl, liste.length - 1));
-      const namen = alle.map((x) => x.art === "routine" ? `${x.r.symbol || "📋"} ${x.r.name}${x.r.geschafft ? " ✔" : ""}`
-        : x.art === "ranzen" ? `🎒 Ranzen${d.ranzen.erledigt === d.ranzen.sachen.length ? " ✔" : ""}`
-        : x.art === "franzi" ? `🌟 Franzi · Level ${d.level}` : x.art === "lesen" ? `📖 Lesen${d.lesen.stempel_heute ? " ✔" : ""}` : "⭐ Aufgaben");
-      const r = routine();
-      if (!r) return zeigeAndere(alle, namen, liste);
-      /* 8.0.8: ab dem Öffnen misst Mein Tag die Zeit für den ersten Schritt (einmal je Liste und Tag) */
-      if (r.laeuft && !r.geschafft && !gestartet.has(r.nr)) { gestartet.add(r.nr); api.sende("/api/meintag/start", { nr: r.nr }).catch(() => {}); }
-      const vergangen = (Date.now() - z.geladen) / 1000;
-      const rest = Math.max(0, Math.round(r.rest_s - vergangen));
-      let oben;
-      if (r.geschafft) oben = el("div", { class: "mt-oben geschafft" }, franzi("verliebt", "mt-franzi"),      /* 6.9.62: Herzaugen */
-        el("div", { class: "mt-oben-text", text: r.puenktlich ? `Super, pünktlich geschafft! (${r.geschafft} Uhr) ⭐⭐`
-                                                                : `Fertig um ${r.geschafft} Uhr – das war nach ${r.fertig} Uhr, darum gibt es diesmal keine Sterne.` }));
-      else if (r.laeuft) oben = el("div", { class: "mt-oben" }, scheibe(rest / Math.max(1, r.dauer_s), "", "klein"),
-        el("div", { class: "mt-oben-text", text: rest > 0 ? `Noch ${minuten(rest)} bis ${r.fertig} Uhr – bis dahin gibt's ⭐⭐!`
-                                                       : `Gleich ${r.fertig} Uhr` }));
-      else if (!r.vorbei) oben = el("div", { class: "mt-oben" }, el("div", { class: "mt-oben-text", text: `Ab ${r.zeit} Uhr · fertig um ${r.fertig} Uhr` }));
-      else oben = el("div", { class: "mt-oben" }, el("div", { class: "mt-oben-text",
-        text: `Die Zeit ist um (${r.fertig} Uhr). Abhaken geht noch, aber Sterne gibt es nur, wenn du rechtzeitig fertig bist.` }));   /* 8.0.69 */
-      punkte.textContent = `${r.erledigt} / ${r.anzahl} ✔`;
-      const schritte = el("div", { class: "mt-schritte" }, ...r.schritte.map((s, i) =>
-        el("div", { class: "mt-schritt" + (i === z.wahl ? " gewaehlt" : "") + (s.erledigt ? " erledigt" : "") + (s.gesperrt ? " gesperrt" : "") },
-          el("div", { class: "mt-haken", text: s.erledigt ? "✔" : s.gesperrt ? "🔒" : "" }),
-          s.symbol ? el("div", { class: "mt-symbol" }, bild(s.symbol)) : null,
-          el("div", { class: "mt-text", text: s.text }),
-          s.timer ? el("div", { class: "mt-timer-chip", text: `⏱ ${uhrText(s.timer)}` }) : null)));
-      const fortschritt = el("div", { class: "mt-balken" }, el("span", { style: `width:${Math.round(100 * r.erledigt / r.anzahl)}%` }));
-      inhalt.replaceChildren(el("div", { class: "mt-seite" },
-        alle.length > 1 ? reiter(namen, z.liste) : null,
-        oben, fortschritt, schritte));
-      requestAnimationFrame(() => schritte.querySelector(".gewaehlt")?.scrollIntoView({ block: "nearest" }));
-    }
-
-    function zeileVon(s, i) {
-      return el("div", { class: "mt-schritt" + (i === z.wahl ? " gewaehlt" : "") + (s.erledigt ? " erledigt" : "") + (s.wartet ? " wartet" : "") + (s.sache ? " sache" : "") },
-        el("div", { class: "mt-haken", text: s.erledigt ? "✔" : s.wartet ? "⏳" : "" }),
-        s.symbol ? el("div", { class: "mt-symbol" }, bild(s.symbol)) : null,
-        el("div", { class: "mt-text", text: s.text }),
-        s.chip ? el("div", { class: "mt-timer-chip", text: s.chip }) : null);
-    }
-
-    /* 6.3: Ranzen und Aufgaben */
-    function zeigeAndere(alle, namen, liste) {
-      const d = z.daten, art = seite().art;
-      let oben;
-      if (art === "ranzen") {
-        const fertig = d.ranzen.erledigt === d.ranzen.sachen.length;
-        punkte.textContent = `${d.ranzen.erledigt} / ${d.ranzen.sachen.length} ✔`;
-        oben = el("div", { class: "mt-oben" + (fertig ? " geschafft" : "") }, fertig ? franzi("verliebt", "mt-franzi") : null,
-          el("div", { class: "mt-oben-text", text: fertig ? "Ranzen fertig gepackt – super!"
-            : `Für ${d.ranzen.name || "morgen"}: ${d.ranzen.faecher.join(", ")}` }));
-      } else if (art === "lesen") {
-        punkte.textContent = `📖 ${d.lesen.stempel} Stempel`;
-        oben = el("div", { class: "mt-lesepass" },
-          el("div", { class: "mt-oben-text", text: d.lesen.stempel_heute ? "Heute hast du deinen Stempel – super gelesen!"
-            : `Lies ${d.lesen.ziel_min} Minuten laut vor, dann bekommst du einen Stempel und einen Stern.` }),
-          el("div", { class: "mt-stempel-reihe" }, ...d.lesen.tage.map((t) => el("div", { class: "mt-stempel" + (t.stempel ? " an" : "") },
-            el("div", { class: "mt-stempel-kreis", text: t.stempel ? "📖" : "" }), el("small", { text: t.kurz })))),
-          el("div", { class: "mt-timer-chip", text: "Das Mikro hört nur, ob du vorliest – es nimmt nichts auf." }));
-      } else if (art === "franzi") {
-        punkte.textContent = `⭐ ${d.sterne}`;
-        const im = d.verdient - (d.level - 1) * 10;
-        oben = el("div", { class: "mt-franzi-oben" }, franzi("froh", "mt-franzi-gross"),
-          el("div", { class: "mt-franzi-info" },
-            d.woche ? el("div", { class: "mt-woche", text: "🎉 Diese Woche geschafft: " + [d.woche.listen ? `${d.woche.listen} ${d.woche.listen === 1 ? "Liste" : "Listen"}` : "",
-                                                       `⭐ ${d.woche.sterne} ${d.woche.sterne === 1 ? "Stern" : "Sterne"}`].filter(Boolean).join(" und ") + "!" }) : null,
-            el("div", { class: "mt-oben-text", text: `Level ${d.level} · noch ${d.naechstes_bei - d.verdient} ⭐ bis Level ${d.level + 1}` }),
-            el("div", { class: "mt-balken" }, el("span", { style: `width:${im * 10}%` }))));
-      } else {
-        punkte.textContent = `⭐ ${d.sterne}`;
-        oben = el("div", { class: "mt-oben" }, el("div", { class: "mt-oben-text",
-          text: `OK = „Hab ich gemacht!“ · Mama oder Papa bestätigen, dann gibt es Sterne. Heute: ⭐ ${d.sterne_heute || 0}` }));
+      if (seite().art === "blick") inhalt.replaceChildren(el("div", { class: "mt-seite breit" }, leiste, blickSeite()));
+      else {
+        const teile = r ? listenSeite(r) : andereSeite();
+        inhalt.replaceChildren(el("div", { class: "mt-seite" + (leiste ? " mit-reiter" : "") }, leiste, el("div", { class: "mt-haupt" }, ...teile), spalte(z.daten)));
       }
-      const zeilen = el("div", { class: "mt-schritte" }, ...liste.map(zeileVon));
-      inhalt.replaceChildren(el("div", { class: "mt-seite" }, alle.length > 1 ? reiter(namen, z.liste) : null, oben, zeilen));
-      requestAnimationFrame(() => zeilen.querySelector(".gewaehlt")?.scrollIntoView({ block: "nearest" }));
+      const an = leiste?.querySelector(".an");
+      if (an) leiste.scrollLeft = an.offsetLeft - leiste.clientWidth / 2 + an.offsetWidth / 2;
+      if (leiste) {                                            /* passt nicht alles hinein, läuft der Rand weich aus */
+        leiste.classList.toggle("mehr-links", leiste.scrollLeft > 2);
+        leiste.classList.toggle("mehr-rechts", leiste.scrollLeft + leiste.clientWidth < leiste.scrollWidth - 2);
+      }
+      insBild();
+    }
+    function insBild() {
+      const rollt = inhalt.querySelector(".mt-schritte"), k = rollt?.querySelector(".gewaehlt");
+      if (!k) return;
+      const a = k.getBoundingClientRect(), b = rollt.getBoundingClientRect(), rand = a.height * 0.3;
+      if (a.top < b.top + rand) rollt.scrollTop -= b.top + rand - a.top; else if (a.bottom > b.bottom - rand) rollt.scrollTop += a.bottom - b.bottom + rand;
     }
 
+    const hakenFeld = (s) => el("div", { class: "mt-haken" }, s.erledigt ? zeichen("haken") : s.gesperrt ? "🔒" : s.wartet ? "⏳" : null);
+    function zeileVon(s, i) {
+      const k = el("div", { "data-f": true, class: "mt-schritt" + (i === z.wahl ? " gewaehlt" : "") + (s.erledigt ? " erledigt" : "") + (s.gesperrt ? " gesperrt" : "") +
+                                    (s.wartet ? " wartet" : "") + (s.sache || s.ruhig ? " sache" : "") },
+        s.ohne || (seite()?.art === "eigen" && s.erledigt === undefined) ? null : hakenFeld(s), s.symbol ? el("div", { class: "mt-symbol" }, bild(s.symbol)) : null, el("div", { class: "mt-text", text: s.text }),
+        s.timer ? el("div", { class: "mt-timer-chip", text: `⏱ ${uhrText(s.timer)}` }) : s.chip ? el("div", { class: "mt-timer-chip", text: s.chip }) : null);
+      k.addEventListener("click", () => { z.wahl = i; ok(); });
+      return k;
+    }
+    const zeilen = () => el("div", { class: "mt-schritte" }, ...eintraege().map(zeileVon));
+    const balken = (anteil) => el("div", { class: "mt-balken" }, el("span", { style: `transform:scaleX(${Math.max(0, Math.min(1, anteil))})` }));
+
+    /* ------------------------------------------------ Liste: groß der gewählte Schritt, daneben die Zeit */
+    function listenSeite(r) {
+      const rest = Math.max(0, Math.round(r.rest_s - (Date.now() - z.geladen) / 1000)), s = r.schritte[z.wahl];
+      punkte.textContent = `${r.erledigt} von ${r.anzahl}`;
+      let zeit, wort, gross, unter;
+      if (r.geschafft) {
+        zeit = r.puenktlich ? `Super, pünktlich geschafft! (${r.geschafft} Uhr)${ohneDia() ? "" : " 💎💎"}`
+          : ohneDia() ? `Fertig um ${r.geschafft} Uhr.` : `Fertig um ${r.geschafft} Uhr – das war nach ${r.fertig} Uhr, darum gibt es diesmal keine Diamanten.`;
+      } else if (r.laeuft) zeit = rest > 0 ? `Noch ${minuten(rest)} bis ${r.fertig} Uhr${ohneDia() ? "." : " – bis dahin gibt's 💎💎!"}` : `Gleich ${r.fertig} Uhr`;
+      else if (!r.vorbei) zeit = `Ab ${r.zeit} Uhr · fertig um ${r.fertig} Uhr`;
+      else zeit = `Die Zeit ist um (${r.fertig} Uhr). Abhaken geht noch${ohneDia() ? "." : ", aber Diamanten gibt es nur, wenn du rechtzeitig fertig bist."}`;   /* 8.0.69 */
+      if (r.geschafft) [wort, gross, unter] = ["Alles erledigt", `${ohneFerien(r.name)} geschafft!`, mitFranzi() ? franziSatz(r) : ""];
+      else if (s.erledigt) [wort, gross, unter] = ["Schon erledigt", s.text, "OK nimmt den Haken zurück"];
+      else if (s.gesperrt) [wort, gross, unter] = ["Kommt noch", s.text, "Schritt für Schritt, der Reihe nach"];
+      else [wort, gross, unter] = [r.laeuft || r.vorbei ? "Jetzt dran" : "Als Erstes", s.text, s.timer ? `OK startet den Timer (${uhrText(s.timer)})` : "OK, wenn du fertig bist"];
+      const held = el("section", { class: "mt-held" + (r.geschafft ? " geschafft" : "") },
+        el("div", { class: "mt-held-bild" }, r.geschafft && mitFranzi() ? franzi("verliebt") : bild(r.geschafft ? "🎉" : s.symbol || r.symbol || "📋")),
+        el("div", { class: "mt-held-text" }, el("div", { class: "mt-wort", text: wort }), el("div", { class: "mt-gross", text: gross }),
+          unter ? el("div", { class: "mt-unter", text: unter }) : null, balken(r.erledigt / r.anzahl)),
+        el("div", { class: "mt-oben" + (r.geschafft ? " geschafft" : "") },
+          r.laeuft && !r.geschafft ? scheibe(rest / Math.max(1, r.dauer_s), "", "klein") : null, el("div", { class: "mt-oben-text", text: zeit })));
+      return [held, zeilen()];
+    }
+
+    /* ------------------------------------------------ 6.3: Ranzen, Aufgaben, Lesen, Diamanten */
+    function andereSeite() {
+      const d = z.daten, art = seite().art;
+      const held = (symbol, wort, gross, unten, mehr = null) => el("section", { class: "mt-held" }, el("div", { class: "mt-held-bild" }, typeof symbol === "string" ? bild(symbol) : symbol),
+        el("div", { class: "mt-held-text mt-oben" }, el("div", { class: "mt-wort", text: wort }), el("div", { class: "mt-gross", text: gross }),
+          unten ? el("div", { class: "mt-unter", text: unten }) : null, mehr));
+      if (art === "eigen") {
+        const alle = eintraege(), x = alle[z.wahl], offen = alle.filter((y) => y.erledigt !== undefined && !y.ruhig);
+        punkte.textContent = offen.length ? `${offen.filter((y) => y.erledigt).length} von ${offen.length}` : "";
+        return [held(x.bild || x.symbol, x.wort, x.gross || x.text, x.unter), zeilen()];
+      }
+      if (art === "ranzen") {
+        const n = d.ranzen.sachen.length, fertig = d.ranzen.erledigt === n;
+        punkte.textContent = `${d.ranzen.erledigt} von ${n}`;
+        return [held(fertig && mitFranzi() ? franzi("verliebt") : "🎒", `Für ${d.ranzen.name || "morgen"}`, fertig ? "Ranzen fertig gepackt – super!" : d.ranzen.faecher.join(", "), "",
+          balken(d.ranzen.erledigt / n)), zeilen()];
+      }
+      if (art === "lesen") {
+        punkte.textContent = `📖 ${d.lesen.stempel} Stempel`;
+        return [held("📖", "Lesepass", d.lesen.stempel_heute ? "Heute hast du deinen Stempel – super gelesen!" : `Lies ${d.lesen.ziel_min} Minuten laut vor.`,
+          d.lesen.stempel_heute ? "" : `Dann bekommst du einen Stempel${ohneDia() ? "" : " und einen Diamanten"}.`),
+        el("div", { class: "mt-stempel-reihe" }, ...d.lesen.tage.map((t) => el("div", { class: "mt-stempel" + (t.stempel ? " an" : "") },
+          el("div", { class: "mt-stempel-kreis", text: t.stempel ? "📖" : "" }), el("span", { text: t.kurz })))),
+        zeilen(), el("p", { class: "mt-klein", text: "Das Mikro hört nur, ob du vorliest – es nimmt nichts auf." })];
+      }
+      if (art === "franzi") {
+        punkte.textContent = `💎 ${d.sterne}`;
+        const im = d.verdient - (d.level - 1) * 10;
+        const k = held(d.franzi_an !== false && mitFranzi() ? franzi("froh") : "💎", `Level ${d.level}`, `Noch ${d.naechstes_bei - d.verdient} 💎 bis Level ${d.level + 1}`, "", balken(im / 10));
+        k.querySelector(".mt-held-text").classList.add("mt-franzi-info");
+        if (d.woche) k.querySelector(".mt-gross").before(el("div", { class: "mt-woche", text: "🎉 Diese Woche geschafft: " +
+          [d.woche.listen ? viele(d.woche.listen, "Liste", "Listen") : "", `💎 ${viele(d.woche.sterne, "Diamant", "Diamanten")}`].filter(Boolean).join(" und ") + "!" }));
+        return [k, zeilen()];
+      }
+      punkte.textContent = ohneDia() ? "" : `💎 ${d.sterne}`;
+      const x = eintraege()[z.wahl];
+      return [held(x?.symbol || "⭐", x?.erledigt ? "Bestätigt" : x?.wartet ? "Mama oder Papa schauen nach" : "Aufgabe", x?.text || "",
+        ohneDia() ? "OK = „Hab ich gemacht!“" : `OK = „Hab ich gemacht!“ · Mama oder Papa bestätigen. Heute: 💎 ${d.sterne_heute || 0}`), zeilen()];
+    }
+
+    /* ------------------------------------------------ Morgen-Blick und Abend-Blick: kurz, jede Taste führt weiter */
+    const blickKarte = (titel, ...teile) => el("section", { class: "b-karte mt-blick-karte" }, el("h3", { text: titel }), ...teile.filter(Boolean));
+    const punkt = (symbol, text, klasse = "") => el("div", { class: "mt-punkt " + klasse }, bild(symbol), el("span", { text }));
+    function wetterKarte(titel, w) {
+      return blickKarte(titel, el("div", { class: "mt-wetter" }, bild(w.symbol), el("b", { text: w.temp !== undefined ? `${w.temp}°` : `${w.max}°` }), el("span", { text: w.text })),
+        w.temp !== undefined ? punkt("🌡️", `heute ${w.min}° bis ${w.max}°`) : w.regen >= 50 ? punkt("☔", "Regen ist wahrscheinlich") : null, w.anziehen ? punkt("👕", w.anziehen) : null);
+    }
+    const mehrPunkte = (liste, n, wie) => [...liste.slice(0, n).map(wie), liste.length > n ? el("div", { class: "leise", text: `und ${liste.length - n} mehr` }) : null];
+    function blickSeite() {
+      const t = z.tag, b = t.blick, morgens = b.art === "morgen", karten = [];
+      punkte.textContent = "";
+      if (morgens) {
+        if (t.wetter) karten.push(wetterKarte("Draußen", t.wetter));
+        karten.push(blickKarte("Heute", ...(t.termine.length ? mehrPunkte(t.termine, 5, (x) => punkt(x.symbol || "📌", [x.zeit, x.titel].filter(Boolean).join(" · ")))
+          : [punkt("🌈", "Keine Termine")])));
+        if (b.mit.length) karten.push(blickKarte("Das muss mit", ...mehrPunkte(b.mit, 6, (x) => punkt(x.gepackt ? "✅" : "🎒", x.text, x.gepackt ? "fertig" : ""))));
+      } else {
+        karten.push(blickKarte("Das war gut", ...(b.gut.length ? mehrPunkte(b.gut, 5, (x) => punkt(x.symbol, ohneFerien(x.text.replace(" (Ferien)", ""))))
+          : [punkt("🌙", "Ruh dich gut aus.")]), b.diamanten && !ohneDia() ? punkt("💎", `Heute verdient: ${viele(b.diamanten, "Diamant", "Diamanten")}`) : null));
+        const morgen = [b.ferien ? punkt("🏖️", "Ferien") : null, b.faecher.length ? punkt("🏫", b.faecher.join(", ")) : null,
+          ...mehrPunkte(t.termine_morgen, 4, (x) => punkt(x.symbol || "📌", [x.zeit, x.titel].filter(Boolean).join(" · "))), b.ranzen_offen ? punkt("🎒", "Der Ranzen ist noch nicht gepackt") : null].filter(Boolean);
+        karten.push(blickKarte(`Morgen, ${b.tag}`, ...(morgen.length ? morgen : [punkt("🌈", "Nichts geplant")])));
+        if (b.wetter) karten.push(wetterKarte("Wetter morgen", b.wetter));
+      }
+      const wohin = seiten()[zurListe()], ziel = wohin?.art === "routine" && !wohin.r.geschafft ? `Weiter: ${ohneFerien(wohin.r.name)}` : morgens ? "Los geht's" : "Weiter";
+      const k = el("button", { class: "b-knopf gewaehlt", type: "button", tabindex: "-1", "data-f": true, text: ziel });
+      k.addEventListener("click", blickWeiter);
+      return el("div", { class: "mt-blick" },
+        el("div", { class: "mt-blick-kopf" }, mitFranzi() ? franzi(morgens ? "hallo" : "schlaf") : null, el("h2", { class: "mt-gruss", text: `${morgens ? "Guten Morgen" : "Guten Abend"}${b.name ? ", " + b.name : ""}!` })),
+        el("div", { class: "mt-blick-karten" }, ...karten), k);
+    }
+    function blickWeiter() {
+      clearTimeout(z.blickUhr);
+      if (seite()?.art !== "blick" || z.timer) return;
+      if (seiten().length < 2) { api.schliessen(); return; }
+      z.liste = zurListe();
+      z.wahl = ersterOffene();
+      zeige();
+    }
+    /** Die letzte Liste am Abend ist geschafft: kurz jubeln, dann kommt der Abend-Blick - außer jemand drückt vorher eine Taste */
+    async function vielleichtAbendBlick() {
+      if (z.daten.routinen.some((r) => !r.geschafft && !r.vorbei)) return;
+      await tagLaden();
+      if (z.zu || z.tag?.blick?.art !== "abend") return;
+      const war = routine()?.nr;
+      if (war !== undefined) z.liste = seiten().findIndex((x) => x.art === "routine" && x.r.nr === war);      /* der neue Reiter schiebt sich davor */
+      zeige();
+      if (!blickNeu()) return;
+      z.blickUhr = setTimeout(() => { if (!z.timer && !z.zu) { z.liste = 0; z.wahl = 0; zeige(); } }, BLICK_NACH_LISTE_MS);
+    }
+
+    /* ------------------------------------------------ OK */
+    /** Eine Änderung senden: währenddessen zählt kein zweites OK, und ältere Antworten überschreiben den neuen Stand nicht. */
+    async function senden(tun, listen = true) {
+      if (z.sendet) return false;
+      z.sendet = true;
+      z.folge += 1;
+      try {
+        const neu = await tun();
+        if (listen) { z.daten = neu; z.geladen = Date.now(); }
+        return !z.zu;
+      } catch (fehler) { if (!z.zu) { api.hinweis(fehler.message, 5000); ton("fehler"); } return false; } finally { z.sendet = false; }
+    }
     async function andereOk() {
       const art = seite().art, x = eintraege()[z.wahl];
       if (!x) return;
-      try {
-        if (art === "ranzen") {
-          const vorher = z.daten.ranzen.erledigt === z.daten.ranzen.sachen.length;
-          z.daten = await api.sende("/api/meintag/ranzen", { nr: z.wahl, an: !x.erledigt });
-          const fertig = z.daten.ranzen && z.daten.ranzen.erledigt === z.daten.ranzen.sachen.length;
-          if (fertig && !vorher) { ereignis("geschafft", "sieg"); konfetti(box); } else ton(x.erledigt ? "bewegen" : "ok");
-          if (!x.erledigt) { const w = eintraege().findIndex((y, i) => i > z.wahl && !y.erledigt); if (w >= 0) z.wahl = w; }
-        } else if (art === "lesen") {
-          leseStart();
+      if (art === "lesen") { leseStart(); return; }
+      if (art === "eigen") { x.tun(); return; }
+      if (art === "ranzen") {
+        const gepackt = () => Boolean(z.daten.ranzen) && z.daten.ranzen.erledigt === z.daten.ranzen.sachen.length, vorher = gepackt();
+        if (!await senden(() => api.sende("/api/meintag/ranzen", { nr: z.wahl, an: !x.erledigt }))) return;
+        if (gepackt() && !vorher) { ereignis("geschafft", "sieg"); konfetti(box); } else ton(x.erledigt ? "bewegen" : "ok");
+        if (!x.erledigt) { const w = eintraege().findIndex((y, i) => i > z.wahl && !y.erledigt); if (w >= 0) z.wahl = w; }
+      } else if (art === "franzi") {
+        if (x.gesperrt) {
+          api.hinweis(`Noch ${z.daten.naechstes_bei - z.daten.verdient} Diamanten bis Level ${z.daten.level + 1} – du schaffst das!`);
           return;
-        } else if (art === "franzi") {
-          if (x.tausch) {
-            z.daten = await api.sende("/api/meintag/tauschen", { art: x.tausch });
-            ton("sieg");
-          } else if (x.gesperrt) {
-            api.hinweis(`Noch ${z.daten.naechstes_bei - z.daten.verdient} Sterne bis Level ${z.daten.level + 1} – du schaffst das!`);
-            return;
-          } else if (x.belohnung) {
-            api.hinweis(`${x.text} wartet bei Franzi – schau in ihrem Schrank vorbei!`);
-            return;
-          } else {
-            z.daten = await api.sende("/api/meintag/franzi", { art: x.sache.art, id: x.erledigt ? "" : x.sache.id });
-            setzeFranzi(z.daten.franzi);
-            document.getElementById("franzi-kopf")?.replaceChildren(franzi("froh"));
-            ton("ok");
-          }
+        } else if (x.belohnung) {
+          api.hinweis(`${x.text} wartet bei Franzi – schau in ihrem Schrank vorbei!`);
+          return;
         } else {
-          if (x.erledigt) { api.hinweis("Schon bestätigt – toll gemacht! ⭐"); return; }
-          if (x.wartet) { api.hinweis("Mama oder Papa schauen gleich nach."); return; }
-          z.daten = await api.sende("/api/meintag/aufgabe", { nr: z.daten.aufgaben[z.wahl].nr });
-          api.hinweis("Prima! Mama oder Papa schauen gleich nach.");
+          if (!await senden(() => api.sende("/api/meintag/franzi", { art: x.sache.art, id: x.erledigt ? "" : x.sache.id }))) return;
+          setzeFranzi(z.daten.franzi);
+          document.getElementById("franzi-kopf")?.replaceChildren(franzi("froh"));
           ton("ok");
         }
-        z.geladen = Date.now();
-      } catch (fehler) { api.hinweis(fehler.message, 5000); ton("fehler"); return; }
+      } else {
+        if (x.erledigt) { api.hinweis(ohneDia() ? "Schon bestätigt." : "Schon bestätigt – toll gemacht! 💎"); return; }
+        if (x.wartet) { api.hinweis("Mama oder Papa schauen gleich nach."); return; }
+        if (!await senden(() => api.sende("/api/meintag/aufgabe", { nr: z.daten.aufgaben[z.wahl].nr }))) return;
+        api.hinweis("Prima! Mama oder Papa schauen gleich nach.");
+        ton("ok");
+      }
       zeige();
     }
 
@@ -228,24 +416,29 @@ export default {
         return;
       }
       const vorher = r.geschafft;
-      try {
-        z.daten = await api.sende("/api/meintag/abhaken", { nr: r.nr, schritt: z.wahl, an });
-        z.geladen = Date.now();
-      } catch (fehler) { api.hinweis(fehler.message, 5000); ton("fehler"); return; }
-      const neu = routine();
-      if (an && neu?.geschafft && !vorher && neu.puenktlich) { ereignis("geschafft", "sieg"); konfetti(box); }   /* 8.0.69: zu spät = kein Jubel */
+      if (!await senden(() => api.sende("/api/meintag/abhaken", { nr: r.nr, schritt: z.wahl, an }))) { if (!z.zu) zeige(); return; }
+      const neu = routine(), fertig = Boolean(an && neu?.geschafft && !vorher);
+      if (fertig && neu.puenktlich) { ereignis("geschafft", "sieg"); konfetti(box); }   /* 8.0.69: zu spät = kein Jubel */
       else ton(an ? "ok" : "bewegen");
       if (an && neu) {                       /* zum nächsten offenen Schritt */
         const weiter = neu.schritte.findIndex((x, i) => i > z.wahl && !x.erledigt);
         if (weiter >= 0) z.wahl = weiter;
       }
       zeige();
+      if (fertig) vielleichtAbendBlick();
+    }
+    function ok() {
+      const r = routine();
+      if (seite()?.art === "blick") { blickWeiter(); return; }
+      if (!r) { andereOk(); return; }
+      const s = r.schritte[z.wahl];
+      if (s.timer && !s.erledigt && !s.gesperrt) timerStart(s); else haken(!s.erledigt);
     }
 
     /* ------------------------------------------------ Timer (z. B. Zähne putzen) */
     /* 6.8.10: Ton im Timer am Fernseher aus- und einschalten (↓), merkt sich der Fernseher */
-    const tonAus = () => { try { return localStorage.getItem("ff-meintag-ton") === "aus"; } catch (_) { return false; } };
-    const setzeTonAus = (aus) => { try { localStorage.setItem("ff-meintag-ton", aus ? "aus" : "an"); } catch (_) { /* egal */ } };
+    const tonAus = () => { try { return localStorage.getItem(persoenlich("ff-meintag-ton")) === "aus"; } catch (_) { return false; } };
+    const setzeTonAus = (aus) => { try { localStorage.setItem(persoenlich("ff-meintag-ton"), aus ? "aus" : "an"); } catch (_) { /* egal */ } };
     function timerStart(s) {
       /* "stumm" = ohne, "lied:<id>" = eingebautes Lied (8.0.4), sonst ein Klang; ein Schritt darf ein eigenes Lied haben.
        * 8.0.32: "" (keine Wahl) = jeder Timer der Liste ein eigenes Lied; „ohne Lied“ je Schritt; keine Listen-Musik mehr */
@@ -258,9 +451,9 @@ export default {
       const satz = el("div", { class: "mt-timer-text", text: "Los geht's!" });
       const anzeige = el("div", { class: "mt-timer" },
         el("div", { class: "mt-timer-titel" }, s.symbol ? bild(s.symbol) : null, el("span", { text: s.text })),
-        el("div", { class: "mt-timer-mitte" }, sch, el("div", { class: "mt-franzi-platz" }, franzi("froh", "mt-franzi-gross"),
+        el("div", { class: "mt-timer-mitte" }, sch, mitFranzi() ? el("div", { class: "mt-franzi-platz" }, franzi("froh", "mt-franzi-gross"),
           /* 6.9.34: beim Zähneputzen hält Franzi eine Zahnbürste (schrubbt nur in der Stufe „hoch“) */
-          /zahn|zähne/i.test(s.text) ? el("div", { class: "mt-buerste" }, bild("🪥")) : null)), satz);
+          /zahn|zähne/i.test(s.text) ? el("div", { class: "mt-buerste" }, bild("🪥")) : null) : null), satz);
       let audio = null, lied = null;
       const tonAn = () => {
         if (tonAus() || musik === "stumm") return;
@@ -293,7 +486,7 @@ export default {
         if (!z.timer) return;
         z.timer.stopp();
         z.timer = null;
-        hilfe.textContent = "← → Liste · ↑ ↓ wählen · OK abhaken · STOP zurück";
+        hilfe.textContent = HILFE;
         if (geschafft) haken(true); else zeige();
       }
       z.timer.abbrechen = () => fertig(false);
@@ -308,6 +501,7 @@ export default {
       } catch (_) {
         api.hinweis("Kein Mikrofon gefunden – bitte Mama oder Papa fragen.", 5000); ton("fehler"); return;
       }
+      if (z.zu || z.timer) { strom.getTracks().forEach((t) => t.stop()); return; }         /* inzwischen geschlossen: Mikro gleich wieder frei */
       const ziel = z.daten.lesen.ziel_min * 60, schon = z.daten.lesen.heute_min * 60;
       const ac = new AudioContext(), analyse = ac.createAnalyser();
       analyse.fftSize = 2048;
@@ -315,11 +509,11 @@ export default {
       const puffer = new Float32Array(analyse.fftSize);
       const sch = scheibe(Math.max(0, 1 - schon / ziel), uhrText(Math.max(0, Math.ceil(ziel - schon))) || "✔", "gross");
       const rest_ = sch.querySelector(".mt-scheibe-rest"), zahl = sch.querySelector(".mt-scheibe-text");
-      const satz = el("div", { class: "mt-timer-text", text: "Lies laut vor – Franzi hört zu!" });
+      const satz = el("div", { class: "mt-timer-text", text: mitFranzi() ? "Lies laut vor – Franzi hört zu!" : "Lies laut vor!" });
       if (ac.state === "suspended") ac.resume().catch(() => {});
       inhalt.replaceChildren(el("div", { class: "mt-timer" },
         el("div", { class: "mt-timer-titel" }, bild("📖"), el("span", { text: "Vorlese-Zeit" })),
-        el("div", { class: "mt-timer-mitte" }, sch, franzi("froh", "mt-franzi-gross")), satz));
+        el("div", { class: "mt-timer-mitte" }, sch, mitFranzi() ? el("div", { class: "mt-franzi-platz" }, franzi("froh", "mt-franzi-gross")) : null), satz));
       hilfe.textContent = "STOP beenden";
       let gelesen = 0, gesendet = 0, still = 0, zuletzt = performance.now(), gemeldet = false;
       const id = setInterval(() => {
@@ -333,7 +527,7 @@ export default {
         const gesamt = schon + gelesen, rest = Math.max(0, Math.ceil(ziel - gesamt));
         rest_.setAttribute("stroke-dasharray", `${(100 * rest / ziel).toFixed(2)} 100`);
         zahl.textContent = rest ? uhrText(rest) : "✔";
-        satz.textContent = rest === 0 ? "Geschafft – toll vorgelesen! Du darfst weiterlesen." : still >= 2 ? "Lies weiter laut vor …" : "Franzi hört zu …";
+        satz.textContent = rest === 0 ? "Geschafft – toll vorgelesen! Du darfst weiterlesen." : still >= 2 ? "Lies weiter laut vor …" : mitFranzi() ? "Franzi hört zu …" : "Schön, weiter so …";
         if (rest === 0 && !gemeldet && schon < ziel) { gemeldet = true; melden(); }
       }, 250);
       z.timer = { stopp() { clearInterval(id); strom.getTracks().forEach((t) => t.stop()); ac.close(); } };
@@ -347,45 +541,45 @@ export default {
       }
       z.timer.abbrechen = async () => {
         z.timer.stopp(); z.timer = null;
-        hilfe.textContent = "← → Liste · ↑ ↓ wählen · OK abhaken · STOP zurück";
+        hilfe.textContent = HILFE;
         if (gelesen - gesendet >= 10) await melden();
         await lade();
       };
     }
 
-    inhalt.replaceChildren(hinweisZeile("Einen Moment …"));
+    inhalt.replaceChildren(el("p", { class: "b-warten", text: "Einen Moment …" }));
     lade(true);
-    const auffrischen = setInterval(() => lade(), 30 * 1000);     /* Zeit-Scheibe oben und neue Listen */
+    const auffrischen = setInterval(() => lade(), 30 * 1000);     /* Zeit-Scheibe und neue Listen */
 
     return {
       taste(t) {
+        const zurueck = t === "Escape" || t === "Backspace", bestaetigt = t === "Enter" || t === " ";
         if (z.timer) {
-          if (t === "Escape" || t === "Backspace") { z.timer.abbrechen(); return true; }
-          if (t === "Enter" || t === " ") { z.timer.frueh(); return true; }                 /* 6.8.9: schon fertig */
-          if (t === "ArrowDown") { z.timer.ton(); return true; }                            /* 6.8.10: Ton aus/an */
+          if (z.timer.taste) return z.timer.taste(t);                                        /* v9: Tastatur in „Meins“ */
+          if (zurueck) z.timer.abbrechen();
+          else if (bestaetigt) z.timer.frueh?.();                                           /* 6.8.9: schon fertig */
+          else if (t === "ArrowDown") z.timer.ton?.();                                       /* 6.8.10: Ton aus/an */
           return true;                                    /* während des Timers keine anderen Tasten */
         }
+        if (seite()?.art === "eigen" && !z.sendet && (zurueck ? plan.zurueck() : plan.taste(t))) return true;
+        if (zurueck) return false;
         const n = seiten().length;
-        if (!n) return t !== "Escape" && t !== "Backspace";
+        if (!n || z.sendet) return true;
+        clearTimeout(z.blickUhr);
         if (t === "ArrowLeft" || t === "ArrowRight") {
-          if (n > 1) { z.liste = (z.liste + (t === "ArrowLeft" ? n - 1 : 1)) % n; z.wahl = Math.max(0, eintraege().findIndex((s) => !s.erledigt)); ton("bewegen"); zeige(); }
+          if (n > 1) { z.liste = (z.liste + (t === "ArrowLeft" ? n - 1 : 1)) % n; plan.anfang(); z.wahl = ersterOffene(); ton("bewegen"); zeige(); }
           return true;
         }
+        if (seite().art === "blick" && (bestaetigt || t === "ArrowDown")) { ton("ok"); blickWeiter(); return true; }
         if (t === "ArrowUp" || t === "ArrowDown") {
           const m = eintraege().length;
-          if (m) { z.wahl = (z.wahl + (t === "ArrowUp" ? m - 1 : 1)) % m; ton("bewegen"); zeige(); }
+          if (m > 1) { z.wahl = (z.wahl + (t === "ArrowUp" ? m - 1 : 1)) % m; ton("bewegen"); zeige(); }
           return true;
         }
-        const r = routine();
-        if ((t === "Enter" || t === " ") && !r) { andereOk(); return true; }
-        if (t === "Enter" || t === " ") {
-          const s = r.schritte[z.wahl];
-          if (s.timer && !s.erledigt) timerStart(s); else haken(!s.erledigt);
-          return true;
-        }
-        return t !== "Escape" && t !== "Backspace";
+        if (bestaetigt) ok();
+        return true;
       },
-      schliesse() { clearInterval(auffrischen); z.timer?.stopp(); z.timer = null; },
+      schliesse() { z.zu = true; clearInterval(auffrischen); clearTimeout(z.blickUhr); z.timer?.stopp(); z.timer = null; },
     };
   },
 };

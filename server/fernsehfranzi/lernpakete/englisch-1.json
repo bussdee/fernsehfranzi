@@ -1,0 +1,106 @@
+{
+ "format": 1,
+ "id": "englisch-1",
+ "titel": "Erste Wörter",
+ "fach": "englisch",
+ "stufe": 1,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "farben", "name": "Farben", "symbol": "🎨", "ziel": "Ich kenne die Farben auf Englisch.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:farben:1", "en:farben:2", "en:farben:3", "en:sprechen:farben", "gs:1:englisch:Farben", "gs:2:englisch:Farben"],
+   "aufgaben": [
+    {"id": "ac09d8d0", "art": "paare", "frage": "Welche Farbe passt?", "paare": [["banana", "yellow"], ["tomato", "red"], ["tree", "green"], ["snow", "white"]]}
+   ],
+   "woerter": [
+    ["🟥", "red", "rot"],
+    ["🟦", "blue", "blau"],
+    ["🟨", "yellow", "gelb"],
+    ["🟩", "green", "grün"],
+    ["⬛", "black", "schwarz"],
+    ["⬜", "white", "weiß"],
+    ["🟧", "orange", "orange"],
+    ["🟪", "purple", "lila"],
+    ["🟫", "brown", "braun"],
+    ["🩷", "pink", "rosa"],
+    ["🩶", "grey", "grau"],
+    ["🌈", "colourful", "bunt"],
+    ["🥇", "gold", "golden"],
+    ["🥈", "silver", "silbern"],
+    ["🌑", "dark", "dunkel"]
+   ]
+  },
+  {"id": "tiere", "name": "Tiere", "symbol": "🐶", "ziel": "Ich kenne viele Tiere auf Englisch.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:tiere:1", "en:tiere:2", "en:tiere:3", "en:sprechen:tiere", "gs:1:englisch:Tiere und Dinge", "gs:2:englisch:Tiere und Dinge"],
+   "aufgaben": [
+    {"id": "a4dbe537", "art": "sortieren", "frage": "Wo lebt das Tier?", "koerbe": ["farm", "zoo"], "dinge": [["cow", 0], ["pig", 0], ["sheep", 0], ["lion", 1], ["elephant", 1], ["penguin", 1]], "erklaerung": "farm = Bauernhof, zoo = Zoo."},
+    {"id": "a28f0438", "art": "paare", "frage": "Wer macht das?", "paare": [["woof", "dog"], ["miaow", "cat"], ["moo", "cow"], ["baa", "sheep"]]}
+   ],
+   "woerter": [
+    ["🐶", "dog", "Hund"],
+    ["🐱", "cat", "Katze"],
+    ["🐭", "mouse", "Maus"],
+    ["🐴", "horse", "Pferd"],
+    ["🐮", "cow", "Kuh"],
+    ["🐷", "pig", "Schwein"],
+    ["🐸", "frog", "Frosch"],
+    ["🐟", "fish", "Fisch"],
+    ["🐦", "bird", "Vogel"],
+    ["🐝", "bee", "Biene"],
+    ["🦁", "lion", "Löwe"],
+    ["🐘", "elephant", "Elefant"],
+    ["🐵", "monkey", "Affe"],
+    ["🐰", "rabbit", "Hase"],
+    ["🐻", "bear", "Bär"],
+    ["🦊", "fox", "Fuchs"],
+    ["🐢", "turtle", "Schildkröte"],
+    ["🦋", "butterfly", "Schmetterling"],
+    ["🐧", "penguin", "Pinguin"],
+    ["🦉", "owl", "Eule"],
+    ["🐑", "sheep", "Schaf"],
+    ["🐔", "chicken", "Huhn"]
+   ]
+  },
+  {"id": "zahlen", "name": "Zahlen", "symbol": "🔢", "ziel": "Ich zähle auf Englisch.", "tipp": "Hör das Wort an und sprich es laut nach.", "alt": ["en:zahlen:1", "en:zahlen:2", "en:zahlen:3", "en:sprechen:zahlen", "gs:2:englisch:Zahlen bis 12", "gs:3:englisch:Zahlen bis 12"],
+   "aufgaben": [
+    {"id": "a8b15346", "art": "ordnen", "frage": "Zähle auf Englisch.", "reihe": ["one", "two", "three", "four", "five"]},
+    {"id": "ac6ed0a4", "art": "ordnen", "frage": "Zähle rückwärts.", "reihe": ["ten", "nine", "eight", "seven", "six"]},
+    {"id": "aade7786", "art": "zahl", "frage": "How many legs has a dog got?", "richtig": 4, "erklaerung": "How many = wie viele, legs = Beine. Four!", "bild": "🐶"},
+    {"id": "ab0cc94b", "art": "wahl", "frage": "two + three = ?", "richtig": "five", "falsch": ["four", "six", "seven"], "knobel": true, "sprich": "five"}
+   ],
+   "woerter": [
+    ["0️⃣", "zero", "null"],
+    ["1️⃣", "one", "eins"],
+    ["2️⃣", "two", "zwei"],
+    ["3️⃣", "three", "drei"],
+    ["4️⃣", "four", "vier"],
+    ["5️⃣", "five", "fünf"],
+    ["6️⃣", "six", "sechs"],
+    ["7️⃣", "seven", "sieben"],
+    ["8️⃣", "eight", "acht"],
+    ["9️⃣", "nine", "neun"],
+    ["🔟", "ten", "zehn"],
+    ["1️⃣1️⃣", "eleven", "elf"],
+    ["1️⃣2️⃣", "twelve", "zwölf"],
+    ["1️⃣3️⃣", "thirteen", "dreizehn"],
+    ["1️⃣5️⃣", "fifteen", "fünfzehn"],
+    ["2️⃣0️⃣", "twenty", "zwanzig"],
+    ["5️⃣0️⃣", "fifty", "fünfzig"],
+    ["💯", "one hundred", "hundert"]
+   ]
+  },
+  {"id": "hallo", "name": "Hello!", "symbol": "👋", "ziel": "Ich kann grüßen und danken.", "tipp": "Hör dir den Satz mehrmals an und sprich ihn nach.",
+   "aufgaben": [
+    {"id": "a0305a9c", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Hallo!", "falsch": ["Tschüss!", "Danke!", "Bitte!"], "erklaerung": "„Hello!“ heißt „Hallo!“", "ton": "en:Hello!"},
+    {"id": "a2ccf9aa", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Auf Wiedersehen!", "falsch": ["Guten Morgen!", "Danke!", "Hallo!"], "erklaerung": "„Goodbye!“ heißt „Auf Wiedersehen!“", "ton": "en:Goodbye!"},
+    {"id": "a3a50ad1", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Guten Morgen!", "falsch": ["Gute Nacht!", "Guten Abend!", "Auf Wiedersehen!"], "erklaerung": "„Good morning!“ heißt „Guten Morgen!“", "ton": "en:Good morning!"},
+    {"id": "a37f5bc2", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Gute Nacht!", "falsch": ["Guten Morgen!", "Hallo!", "Danke!"], "erklaerung": "„Good night!“ heißt „Gute Nacht!“", "ton": "en:Good night!"},
+    {"id": "a840e892", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Danke!", "falsch": ["Bitte!", "Entschuldigung!", "Hallo!"], "erklaerung": "„Thank you!“ heißt „Danke!“", "ton": "en:Thank you!"},
+    {"id": "a4d6a6e8", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Wie geht es dir?", "falsch": ["Wie heißt du?", "Wie alt bist du?", "Wo bist du?"], "erklaerung": "„How are you?“ heißt „Wie geht es dir?“", "ton": "en:How are you?"},
+    {"id": "a7628903", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Ich heiße Mia.", "falsch": ["Ich mag Mia.", "Wo ist Mia?", "Das ist nicht Mia."], "erklaerung": "„My name is Mia.“ heißt „Ich heiße Mia.“", "ton": "en:My name is Mia."},
+    {"id": "adbfe7f9", "art": "wahl", "frage": "Was sagst du, wenn dir jemand etwas schenkt?", "richtig": "Thank you!", "falsch": ["Goodbye!", "Good night!", "Sorry!"], "sprich": "Thank you!"},
+    {"id": "a0aa3af7", "art": "wahl", "frage": "Was sagst du am Morgen?", "richtig": "Good morning!", "falsch": ["Good night!", "Goodbye!", "Good evening!"], "sprich": "Good morning!"},
+    {"id": "a0584f7a", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["yes", "ja"], ["no", "nein"], ["please", "bitte"], ["sorry", "Entschuldigung"]]}
+   ]
+  }
+ ]
+}

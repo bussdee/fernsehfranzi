@@ -1,0 +1,39 @@
+{
+ "format": 1,
+ "id": "mathe-1-formen",
+ "titel": "Formen und Uhr",
+ "fach": "mathe",
+ "stufe": 1,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "formen", "name": "Formen", "symbol": "🔺", "ziel": "Ich kenne Kreis, Dreieck, Viereck und Quadrat.", "tipp": "Zähle die Ecken mit dem Finger.",
+   "aufgaben": [
+    {"id": "acefc470", "art": "zahl", "frage": "Wie viele Ecken hat ein Dreieck?", "richtig": 3, "erklaerung": "Dreieck heißt: drei Ecken."},
+    {"id": "af4984d8", "art": "zahl", "frage": "Wie viele Ecken hat ein Quadrat?", "richtig": 4},
+    {"id": "a6a904d6", "art": "wahl", "frage": "Welche Form hat ein Rad?", "richtig": "Kreis", "falsch": ["Dreieck", "Quadrat", "Rechteck"]},
+    {"id": "ac9d1ca9", "art": "wahl", "frage": "Welche Form hat keine Ecken?", "richtig": "Kreis", "falsch": ["Dreieck", "Rechteck", "Quadrat"]},
+    {"id": "afcf702b", "art": "wahl", "frage": "Was ist beim Quadrat besonders?", "richtig": "Alle Seiten sind gleich lang.", "falsch": ["Es hat drei Ecken.", "Es ist rund.", "Es hat keine Seiten."]},
+    {"id": "a60a0dc0", "art": "paare", "frage": "Welche Form passt?", "paare": [["Ball", "Kugel"], ["Dose", "Zylinder"], ["Spielwürfel", "Würfel"], ["Eistüte", "Kegel"]]},
+    {"id": "a280e305", "art": "sortieren", "frage": "Rund oder eckig?", "koerbe": ["rund", "eckig"], "dinge": [["Teller", 0], ["Münze", 0], ["Rad", 0], ["Buch", 1], ["Tür", 1], ["Fernseher", 1]]},
+    {"id": "af21f953", "art": "sortieren", "frage": "Kann das rollen?", "koerbe": ["rollt", "rollt nicht"], "dinge": [["Ball", 0], ["Dose", 0], ["Murmel", 0], ["Würfel", 1], ["Buch", 1], ["Schuhkarton", 1]]},
+    {"id": "acf7a6cf", "art": "wahl", "frage": "Wie viele gleiche Seiten hat ein Quadrat?", "richtig": "4", "falsch": ["2", "3", "0"]},
+    {"id": "a44a1324", "art": "wahl", "frage": "Du faltest ein Quadrat von Ecke zu Ecke. Was entsteht?", "richtig": "ein Dreieck", "falsch": ["ein Kreis", "ein Fünfeck", "eine Kugel"], "knobel": true}
+   ]
+  },
+  {"id": "uhr", "name": "Volle Stunden", "symbol": "🕐", "ziel": "Ich kann die vollen Stunden lesen.", "tipp": "Bei vollen Stunden steht der große Zeiger oben auf der 12.", "alt": ["uhr:60"],
+   "aufgaben": [
+    {"id": "a99e226c", "art": "wahl", "frage": "Wo steht der große Zeiger bei einer vollen Stunde?", "richtig": "auf der 12", "falsch": ["auf der 6", "auf der 3", "auf der 9"]},
+    {"id": "ad755213", "art": "wahl", "frage": "Wann gehen die meisten Kinder zur Schule?", "richtig": "um 8 Uhr morgens", "falsch": ["um 3 Uhr nachts", "um 10 Uhr abends", "um Mitternacht"]},
+    {"id": "a18a3877", "art": "ordnen", "frage": "Was kommt am Tag zuerst?", "reihe": ["Morgen", "Mittag", "Nachmittag", "Abend", "Nacht"]},
+    {"id": "acc780b5", "art": "wahl", "frage": "Es ist 2 Uhr. Wie spät ist es eine Stunde später?", "richtig": "3 Uhr", "falsch": ["1 Uhr", "2 Uhr", "12 Uhr"]},
+    {"id": "aa63f303", "art": "wahl", "frage": "Es ist 5 Uhr. Wie spät war es zwei Stunden vorher?", "richtig": "3 Uhr", "falsch": ["7 Uhr", "4 Uhr", "2 Uhr"], "knobel": true}
+   ],
+   "muster": [
+    {"m": "uhr", "raster": 60},
+    {"m": "uhr", "raster": 60, "art": "stellen"}
+   ]
+  }
+ ]
+}

@@ -153,4 +153,5 @@ def main():
 
 
 if __name__ == "__main__":
+    raise SystemExit("v9 P19: abgelöst durch werkzeuge/spielgrafik.py - dieses Skript würde die neuen Bilder überschreiben.")
     main()

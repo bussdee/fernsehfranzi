@@ -1,14 +1,15 @@
 /* FernsehFranzi 8.0.107 - Franzis feste Tabellen (Reiter, Aktionen, Werte, Gesichter, Räume, Dinge, Beschreibungen) aus franzi.js gelöst. */
 export const REITER = [["zimmer", "🏠 Zimmer"], ["spielen", "🎮 Spielen"], ["shop", "🛍️ Shop"], ["schrank", "👗 Schrank & Zimmer"], ["tagebuch", "📔 Tagebuch"]];
-export const AKTIONEN = [["fuettern", "🍎", "Füttern"], ["waschen", "🛁", "Waschen"], ["streicheln", "🤗", "Streicheln"],
+export const AKTIONEN = [["fuettern", "🍎", "Füttern"], ["waschen", "🛁", "Waschen"], ["zaehne", "🪥", "Zähne putzen"], ["streicheln", "🤗", "Streicheln"],
                   ["schlafen", "🛏️", "Schlafen legen"], ["ball", "⚽", "Ball spielen"],
-                  ["zaehne", "🪥", "Zähne putzen"], ["schlaflied", "🎶", "Schlaflied singen"]];   /* 8.0.53: Minispiele */
+                  ["schlaflied", "🎶", "Schlaflied singen"]];   /* 8.0.53: Minispiele */
 export const WERTE = [["hunger", "🍎", "Satt"], ["sauber", "🫧", "Sauber"], ["energie", "⚡", "Energie"], ["glueck", "💛", "Glück"], ["ruhe", "😌", "Ruhe"]];   /* 8.0.27: Ruhe */
 export const GESICHT = { froehlich: "froh", anhaenglich: "verliebt", muede: "muede", schlaefrig: "schlaf", vertraeumt: "schlaf",
                   hungrig: "traurig", schmutzig: "traurig", gelangweilt: "traurig", trotzig: "grummelig", unterwegs: "froh",   /* 8.0.38 */
                   genervt: "genervt", grummelig: "grummelig",   /* 6.9.45: neue Gesichter */
                   stolz: "jubel", neugierig: "froh", gestresst: "schwindelig", krank: "muede", aufgedreht: "frech",   /* 8.0.27 */
-                  verschlafen: "muede", kuschelig: "verliebt" };   /* 8.0.36: Tagesrhythmus */
+                  verschlafen: "muede", kuschelig: "verliebt",   /* 8.0.36: Tagesrhythmus */
+                  bockig: "grummelig", traurig: "traurig" };   /* 8.0.205: Laune der Eltern */
 /* 6.9.45: Gesicht nach einer Pflege (statt immer Jubel) */
 export const PFLEGE_GESICHT = { fuettern: "jubel", waschen: "jubel", streicheln: "verliebt", schlafen: "muede", ball: "frech" };
 /* 8.0.112: mehrere Antworten je Aktion - reaktion() nimmt reihum die nächste */
@@ -57,9 +58,8 @@ export const BESCHREIBUNG = {
   "spielzeug-liederbox": "Lieder für Zähneputzen, Aufräumen, Essen & Co. – je öfter du hörst, desto mehr Lieder schaltet sie frei! 🎵",
   "spielzeug-musikbox": "Spielt Musik aus deinem Musik-Archiv – und Franzi tanzt dazu mit Discolicht! 💃",
   "spielzeug-ball": "Damit kannst du mit Franzi Ball spielen.", "moebel-bett": "Hier schläft Franzi am besten.",
-  "spiel-memory": "Merkspiel: Finde die Paare.", "spiel-dreigewinnt": "Drei in eine Reihe – gegen Franzi.",
-  "spiel-simon": "Farben-Echo: Merk dir die Reihenfolge der Farben.", "spiel-snake": "Sammle Futter, werde immer länger.",
-  "spiel-stimme": "Spiele mit deiner Stimme (Mikrofon): Möwenflug, Drache und Ton-Kanone.", "spiel-huepfen": "Laufen, springen, Sterne sammeln mit Franzi.",
+  "spiel-memory": "Merkspiel: Finde die Paare.",
+  "spiel-stimme": "Spiele mit deiner Stimme (Mikrofon): Möwenflug, Rakete und Echo-Höhle.", "spiel-huepfen": "Laufen, springen, Sterne sammeln mit Franzi.",
   "raum-hell": "Ein heller Raum mit zwei großen Fenstern.", "raum-probe": "Eine Bühne mit Schlagzeug und Boxen – hier wird Musik gemacht!",
   "raum-garten": "Draußen auf der Terrasse, mit Blick aufs Meer.", "raum-bad": "Im Bad wird Franzi besonders sauber.",
   "raum-kueche": "Eine gemütliche Küche mit Herd – hier schmeckt das Essen am besten.",
@@ -80,10 +80,9 @@ export const BESCHREIBUNG = {
 /* 6.9.59/6.9.60: Gegenstände im Zimmer starten passende Spiele und Seiten (zusätzlich zu den Kacheln) */
 export const DING_AKTIONEN = [
   { ding: "moebel-mikrofon", spiel: "spiel-stimme", symbol: "🎤", titel: "Ins Mikrofon singen" },
-  { ding: "spielzeug-gitarre", spiel: "spiel-bass", symbol: "🎸", titel: "Gitarre spielen" },
-  { ding: "spielzeug-keyboard", spiel: "spiel-bass", symbol: "🎹", titel: "Keyboard spielen" },
-  { ding: "moebel-gitarrenwand", spiel: "spiel-bass", symbol: "🎸", titel: "Gitarre von der Wand nehmen" },
-  { ding: "spielzeug-trommel", spiel: "spiel-simon", symbol: "🥁", titel: "Trommel-Echo (Töne nachspielen)" },
+  { ding: "spielzeug-gitarre", spiel: "spiel-bassabenteuer", symbol: "🎸", titel: "Bass spielen" },              /* 8.1: statt Musik-Akademie */
+  { ding: "spielzeug-keyboard", spiel: "spiel-lieder", symbol: "🎹", titel: "Musik machen im Musikstudio" },
+  { ding: "moebel-gitarrenwand", spiel: "spiel-bassabenteuer", symbol: "🎸", titel: "Bass von der Wand nehmen" },
   { ding: "spielzeug-puzzle", spiel: "spiel-memory", symbol: "🧩", titel: "Bilder-Memory" },
   { ding: "moebel-rahmen", spiel: "spiel-fotoalbum", symbol: "🖼️", titel: "Fotos ansehen" },
 ];

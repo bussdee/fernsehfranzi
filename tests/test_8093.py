@@ -10,6 +10,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 
 from fernsehfranzi import system  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg fehlt")
@@ -37,7 +39,7 @@ class Quelltext(unittest.TestCase):
         return open(os.path.join(REPO, p), encoding="utf-8").read()
 
     def test_eltern_seite(self):
-        js = self.lies("web/js/eltern-handy.js")
+        js = eltern_seite()
         self.assertIn('m.medium?.art === "sticker"', js)
         self.assertIn("format=m4a", js)
 
@@ -47,7 +49,8 @@ class Quelltext(unittest.TestCase):
     def test_wecker_vor_meldungen(self):
         js = self.lies("web/js/start.js")
         self.assertIn("meldungBoxWeg()", js)
-        self.assertIn('zustand.overlay?.id === "wecker-klingelt"', js)
+        self.assertIn("verdecktMeldungen(zustand.overlay?.id)", js)          # 8.0.144: Vorrang steht in vorrang.js
+        self.assertIn('"wecker-klingelt": { rang: 100, verdecktMeldungen: true }', self.lies("web/js/vorrang.js"))
 
 
 if __name__ == "__main__":

@@ -5,11 +5,15 @@
  * Klänge: eingebaut (im Browser erzeugt, gehen immer), eigene Aufnahmen (USB-Mikro, 2 s) und Samples aus dem Klang-Ordner
  * „Samples“ der Eltern (Unterordner = Kategorie). Gespeichert wird das Lied als Liste (verweist auf die Klänge).
  * Pi 3: Web-Audio mit vorab dekodierten Puffern, Zeitplan 120 ms voraus, höchstens 6 Spuren.
+ * 8.0.156 Tonstudio: Reiter oben - 🥁 Takte (das Raster), 🎼 Großes Lied (Takte hintereinander), 🎙 Aufnahmen (beschriften,
+ * sortieren, löschen), 🔊 Soundboard (tonstudio.js). Klänge auch aus dem Sound-Archiv der Eltern (arc:).
  */
 import { el, sichtbarMachen, franzi as franziFigur, anfrageKopf } from "../gemeinsam.js";
 import { kopf, ton } from "./kern.js";
 import { mikroOeffnen } from "./mikro.js";
 import { musikQuelle } from "../musik.js";
+import { MODI, liedAnsicht, aufnahmenAnsicht, boardAnsicht } from "./tonstudio.js";
+import { namensTastatur } from "./huepfen-highscore.js";
 
 export const EINGEBAUT = {
   trommel: ["🥁", "Trommel"], klatschen: ["👏", "Klatschen"], hihat: ["✨", "Zischen"], bass: ["🎸", "Bass"],
@@ -20,6 +24,7 @@ const AUFNAHME_MS = 2000;
 
 let ac = null;
 const acHolen = () => { ac = ac || new AudioContext(); if (ac.state === "suspended") ac.resume().catch(() => {}); return ac; };
+window.addEventListener("ff-zu", () => ac?.suspend?.()?.catch?.(() => {}));   /* v9: Ton-Ausgabe schlafen legen */
 const puffer = new Map();                                    /* Klang → AudioBuffer (oder Promise beim Laden) */
 let rauschen = null;
 function rauschPuffer(a) {
@@ -29,7 +34,7 @@ function rauschPuffer(a) {
 
 /** eingebauten Klang zur Zeit t spielen */
 function synth(name, t, laut, ziel) {
-  const a = acHolen(), g = a.createGain();
+  const a = ziel.context, g = a.createGain();                  /* v9: auch in einem Rechen-Kontext (folgeRechnen) */
   g.connect(ziel);
   const osz = (typ, f0, f1, dauer, v = 1) => {
     const o = a.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f0, t);
@@ -59,7 +64,8 @@ function synth(name, t, laut, ziel) {
 /** Klang laden (Aufnahme oder Sample) - eingebaute brauchen nichts */
 function laden(klang, quelle) {
   if (klang.startsWith("ein:") || puffer.has(klang)) return Promise.resolve(puffer.get(klang));
-  const url = klang.startsWith("auf:") ? `/api/lieder/aufnahme?id=${encodeURIComponent(klang.slice(4))}` : quelle?.datei(klang.slice(4));
+  const url = klang.startsWith("auf:") ? `/api/lieder/aufnahme?id=${encodeURIComponent(klang.slice(4))}`
+    : klang.startsWith("arc:") ? `/api/lieder/archiv?id=${encodeURIComponent(klang.slice(4))}` : quelle?.datei(klang.slice(4));
   if (!url) return Promise.resolve(null);
   const p = fetch(url).then((a) => (a.ok ? a.arrayBuffer() : Promise.reject(new Error("fehlt"))))
     .then((b) => acHolen().decodeAudioData(b)).then((buf) => { puffer.set(klang, buf); return buf; })
@@ -69,32 +75,65 @@ function laden(klang, quelle) {
 }
 
 export function klangSpielen(klang, t, laut = 1, ziel = null) {
-  const a = acHolen();
-  ziel = ziel || a.destination;
+  ziel = ziel || acHolen().destination;
+  const a = ziel.context;
   if (klang.startsWith("ein:")) { synth(klang.slice(4), t, laut, ziel); return; }
   const buf = puffer.get(klang);
   if (!(buf instanceof AudioBuffer)) return;
   const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = laut;
   s.connect(g).connect(ziel); s.start(t);
+  return s;
 }
 
 /** Abspieler für ein Lied: beiSchritt(nr) wird passend zum Klang gerufen. Rückgabe {stopp, tempo(neu)} */
 export function liedAbspielen(lied, quelle, beiSchritt = () => {}, schleife = true) {
+  return folgeAbspielen([lied], quelle, (nr) => beiSchritt(nr), schleife);
+}
+
+/** 8.0.156: mehrere Takte lückenlos hintereinander (jeder mit seinem Tempo). beiSchritt(schritt, taktNr); am Ende (-1, -1). */
+export function folgeAbspielen(takte, quelle, beiSchritt = () => {}, schleife = true) {
   const a = acHolen();
-  lied.spuren.forEach((s) => laden(s.klang, quelle));
-  const laenge = lied.spuren[0]?.schritte.length || 16;
-  let schritt = 0, naechste = a.currentTime + 0.08, aus = false, tempo = lied.tempo;
+  takte.forEach((l) => l.spuren.forEach((s) => laden(s.klang, quelle)));
+  let t = 0, schritt = 0, naechste = a.currentTime + 0.1, aus = false, tempo = null;
   const uhr = setInterval(() => {
     while (!aus && naechste < a.currentTime + 0.12) {
+      const lied = takte[t], laenge = lied.spuren[0]?.schritte.length || 16;
       for (const s of lied.spuren) if (s.schritte[schritt] === "x") klangSpielen(s.klang, naechste, s.laut ?? 1);
-      const nr = schritt, wann = (naechste - a.currentTime) * 1000;
-      setTimeout(() => { if (!aus) beiSchritt(nr); }, Math.max(0, wann));
-      naechste += 60 / tempo / 4;
-      schritt = (schritt + 1) % laenge;
-      if (schritt === 0 && !schleife) { aus = true; setTimeout(() => beiSchritt(-1), Math.max(0, (naechste - a.currentTime) * 1000)); }
+      const nr = schritt, tn = t, wann = (naechste - a.currentTime) * 1000;
+      setTimeout(() => { if (!aus) beiSchritt(nr, tn); }, Math.max(0, wann));
+      naechste += 60 / (tempo ?? lied.tempo) / 4;
+      if (++schritt >= laenge) {
+        schritt = 0;
+        if (++t >= takte.length) {
+          t = 0;
+          if (!schleife) { aus = true; clearInterval(uhr); setTimeout(() => beiSchritt(-1, -1), Math.max(0, (naechste - a.currentTime) * 1000)); }
+        }
+      }
     }
   }, 25);
-  return { stopp() { aus = true; clearInterval(uhr); }, tempo(t) { tempo = t; }, get laeuft() { return !aus; } };
+  return { stopp() { aus = true; clearInterval(uhr); }, tempo(neu) { tempo = neu; }, get laeuft() { return !aus; } };
+}
+
+/** v9: Takte hintereinander als Proben (mono) rechnen - die Begleitung für die Mehrspur-Aufnahme. Jeder Takt wird nur einmal
+ *  gerechnet und dann aneinandergelegt, Ausklänge überlappen. Rückgabe Int16Array, höchstens sekunden lang. */
+export async function folgeRechnen(takte, quelle, rate, sekunden) {
+  const lange = (l) => (l.spuren[0]?.schritte.length || 16) * 15 / l.tempo, AUSKLANG = 1.5, fertig = new Map();
+  for (const l of new Set(takte)) {
+    await Promise.all(l.spuren.map((s) => laden(s.klang, quelle)));
+    const oc = new OfflineAudioContext(1, Math.ceil((lange(l) + AUSKLANG) * rate), rate);
+    for (const s of l.spuren) [...s.schritte].forEach((x, i) => { if (x === "x") klangSpielen(s.klang, i * 15 / l.tempo, s.laut ?? 1, oc.destination); });
+    fertig.set(l, (await oc.startRendering()).getChannelData(0));
+  }
+  const gesamt = Math.min(sekunden, takte.reduce((a, l) => a + lange(l), 0)), summe = new Float32Array(Math.round(gesamt * rate));
+  let t = 0, spitze = 0.001;
+  for (const l of takte) {
+    const o = Math.round(t * rate), d = fertig.get(l);
+    for (let i = 0, n = Math.min(d.length, summe.length - o); i < n; i++) summe[o + i] += d[i];
+    t += lange(l);
+  }
+  for (const x of summe) if (Math.abs(x) > spitze) spitze = Math.abs(x);
+  const mal = 32767 * Math.min(1, 0.9 / spitze);
+  return Int16Array.from(summe, (x) => x * mal);
 }
 
 /** 8.0.130: selbst gebaute Lieder wie eine Musikliste abspielen (für Franzis Liederbox) - gleiche Schnittstelle wie
@@ -139,27 +178,59 @@ export default {
   symbol: "🎹",
   oeffne(box, api) {
     box.classList.add("liedbastler");
-    const { inhalt, punkte, hilfe } = kopf(box, "🎹 Lied-Bastler", "Pfeile wählen · OK setzt einen Klotz · OK auf dem Klang links: anderer Klang");
+    const { inhalt, punkte, hilfe } = kopf(box, "🎹 Tonstudio", "Pfeile wählen · OK setzt einen Klotz · OK auf dem Klang links: anderer Klang · ↑ oben: Reiter");
     const quelle = musikQuelle(api, "lied-samples");
-    let stand = { lieder: [], aufnahmen: [], samples: false }, samples = [];
+    let stand = { lieder: [], aufnahmen: [], samples: false };
     let lied = { id: "", name: "Mein Lied", tempo: 100, spuren: VORLAGE.map(([klang, schritte]) => ({ klang, schritte, laut: 1 })) };
     let zeile = 0, spalte = 1, spieler = null, kopfSchritt = -1, auswahl = null, nimmt = false, aus = false;
     const KNOEPFE = [["spielen", "▶ Abspielen"], ["langsamer", "🐢 −"], ["schneller", "🐇 +"], ["aufnehmen", "🎙 Aufnehmen"],
-                     ["speichern", "💾 Speichern"], ["lieder", "📂 Meine Lieder"], ["leeren", "🧹 Leeren"]];
+                     ["speichern", "💾 Speichern"], ["lieder", "📂 Meine Takte"], ["leeren", "🧹 Leeren"]];
     const tanz = el("div", { class: "lb-tanz" }, franziFigur("froh", "lb-franzi"));
     const raster = el("div", { class: "lb-raster" });
     const knopfLeiste = el("div", { class: "lb-knoepfe" });
     const info = el("div", { class: "lb-info" });
     const ebene = el("div", { class: "lb-ebene", hidden: true });
-    inhalt.replaceChildren(el("div", { class: "lb" }, el("div", { class: "lb-oben" }, info, tanz), raster, knopfLeiste, ebene));
+    /* 8.0.156: Reiter oben; zeile -1 = in der Reiter-Leiste */
+    let modus = "takt", ansicht = null;
+    /* v9: Im Tonstudio ist jeder Bereich eine eigene Tür - dann ohne Reiter */
+    const EINZELN = { takt: "Takt bauen", lied: "Lied bauen", aufnahmen: "Kurze Geräusche", board: "Klang-Tasten" };
+    const einzeln = api.imStudio && EINZELN[api.start] ? api.start : "";
+    const reiter = el("div", { class: "ts-reiter" });
+    const taktBox = el("div", { class: "ts-taktbox" }, raster, knopfLeiste);
+    const bereich = el("div", { class: "ts-bereich" });
+    inhalt.replaceChildren(el("div", { class: "lb" }, el("div", { class: "lb-oben" }, reiter, info, tanz), taktBox, bereich, ebene));
+    const hops = () => { tanz.classList.remove("hops"); void tanz.offsetWidth; tanz.classList.add("hops"); };
+    function reiterZeigen() {
+      if (einzeln) return;
+      reiter.replaceChildren(...MODI.map(([id, text]) => el("button", { type: "button", tabindex: "-1",
+        class: "knopf ts-r" + (modus === id ? " aktiv" : "") + (zeile === -1 && modus === id ? " gewaehlt" : ""), text,
+        onclick: () => modusWechseln(id) })));
+    }
+    function modusWechseln(id) {
+      ansicht?.weg(); abspielen(false);
+      modus = id; ansicht = null;
+      taktBox.hidden = id !== "takt"; info.hidden = id !== "takt"; bereich.hidden = id === "takt";
+      if (id !== "takt") {
+        ansicht = ansichten[id]; bereich.replaceChildren(ansicht.wurzel); ansicht.zeichne();
+        neuLaden().catch(() => {});                              /* frisch vom Server (z. B. neue Archiv-Klänge der Eltern) */
+        hilfe.textContent = { lied: "OK auf ＋ legt einen Takt dazu · OK auf einem Takt: verdoppeln, verschieben, austauschen",
+          aufnahmen: "OK auf einer Aufnahme: anhören, Name, Bild, schützen, verschieben, löschen",
+          board: "OK spielt ab · ✏️ Felder belegen · Tastatur 1 … 0" }[id];
+      } else hilfe.textContent = "Pfeile wählen · OK setzt einen Klotz · OK auf dem Klang links: anderer Klang · ↑ oben: Reiter";
+      zeichne();
+    }
 
     const klangName = (k) => {
       if (k.startsWith("ein:")) { const e = EINGEBAUT[k.slice(4)]; return e ? `${e[0]} ${e[1]}` : k; }
-      if (k.startsWith("auf:")) return "🎙 " + (stand.aufnahmen.find((x) => x.id === k.slice(4))?.name || "Aufnahme");
-      const s = samples.find((x) => "smp:" + x.pfad === k);
-      return "🥁 " + (s ? s.name : k.split("/").pop().replace(/\.[a-z0-9]+$/i, ""));
+      if (k.startsWith("auf:")) { const a = stand.aufnahmen.find((x) => x.id === k.slice(4)); return (a?.bild || "🎙") + " " + (a?.name || "Aufnahme"); }
+      if (k.startsWith("arc:")) return "🎧 " + (stand.archiv?.find((x) => x.id === k.slice(4))?.name || "Klang");
+      if (k.startsWith("lied:")) return "🥁 " + (stand.lieder.find((x) => x.id === k.slice(5))?.name || "Takt");
+      if (k.startsWith("song:")) return "🎼 " + (stand.songs?.find((x) => x.id === k.slice(5))?.name || "Lied");
+      return "🥁 " + k.split("/").pop().replace(/\.[a-z0-9]+$/i, "");          /* 8.0.185: Name aus dem Dateinamen */
     };
     function zeichne() {
+      reiterZeigen();
+      if (modus !== "takt") { ansicht?.zeichne(); return; }
       info.textContent = `„${lied.name}“ · Tempo ${lied.tempo}` + (lied.id ? "" : " · noch nicht gespeichert");
       punkte.textContent = spieler ? "▶ spielt" : "";
       const laenge = lied.spuren[0].schritte.length;
@@ -177,7 +248,7 @@ export default {
       kopfSchritt = nr;
       for (const f of raster.querySelectorAll(".lb-feld.kopf")) f.classList.remove("kopf");
       if (nr >= 0) for (const f of raster.querySelectorAll(`.lb-feld[data-x="${nr}"]`)) f.classList.add("kopf");
-      if (nr % 4 === 0) { tanz.classList.remove("hops"); void tanz.offsetWidth; tanz.classList.add("hops"); }
+      if (nr % 4 === 0) hops();
     }
     function abspielen(an) {
       spieler?.stopp(); spieler = null; kopfZeigen(-1);
@@ -196,14 +267,14 @@ export default {
     }
 
     /* ---------- Auswahl-Ebene (Klang wählen, Lieder, Name) */
-    function ebeneZeigen(titel, eintraege, gewaehlt = 0) {
+    function ebeneZeigen(titel, eintraege, gewaehlt = 0, klasse = "") {
       ebene.hidden = false;
       let i = Math.max(0, gewaehlt);
-      const liste = el("div", { class: "lb-liste" });
+      const liste = el("div", { class: "lb-liste " + klasse });
       const knoepfe = eintraege.map((e, n) => el("button", { type: "button", tabindex: "-1", class: "knopf", text: e.text, onclick: () => { i = n; e.aktion(); } }));
       liste.append(...knoepfe);
       ebene.replaceChildren(el("h3", { text: titel }), liste);
-      const zeige = () => { knoepfe.forEach((k, n) => k.classList.toggle("gewaehlt", n === i)); if (knoepfe[i]) sichtbarMachen(knoepfe[i]); };
+      const zeige = () => { knoepfe.forEach((k, n) => k.classList.toggle("gewaehlt", n === i)); if (knoepfe[i]) sichtbarMachen(knoepfe[i]); eintraege[i]?.vorher?.(); };
       zeige();
       auswahl = {
         taste(t) {
@@ -215,21 +286,66 @@ export default {
       };
     }
     const ebeneZu = () => { ebene.hidden = true; auswahl = null; zeichne(); };
+    /* 8.0.156: Namen eintippen (Fernbedienung/Joypad) und Ja/Nein-Frage in der Auswahl-Ebene */
+    function tastatur(opt) {
+      ebene.hidden = false;
+      const f = namensTastatur(ebene, { ...opt, ok: (n) => { auswahl = null; opt.ok(n); }, abbruch: () => { (opt.abbruch || ebeneZu)(); } });
+      auswahl = { taste: f, eigenesStop: true };
+    }
+    function frage(text, ja) {
+      ebeneZeigen(text, [{ text: "↩ Nein, lieber nicht", aktion: ebeneZu }, { text: "✔ Ja", aktion: async () => { ebeneZu(); await ja(); zeichne(); } }]);
+    }
+    /* 8.0.185: Samples Ordner für Ordner wie auf dem Server (Unterordner = Kategorie), erst beim Öffnen geladen */
+    async function samplesZeigen(pfad, nimm, zurueck) {
+      let d;
+      try { d = await quelle.liste(pfad); }
+      catch (e) { hilfe.textContent = "⚠ Samples: " + e.message; ton("fehler"); return; }
+      const name = pfad ? pfad.split("/").pop() : "Samples";
+      const hoch = () => (pfad ? samplesZeigen(pfad.split("/").slice(0, -1).join("/"), nimm, zurueck) : zurueck());
+      const eintraege = [
+        ...d.ordner.map((o) => ({ text: `📁 ${o.name}`, aktion: () => samplesZeigen(o.pfad, nimm, () => samplesZeigen(pfad, nimm, zurueck)) })),
+        ...d.titel.map((t) => {
+          const k = "smp:" + t.pfad;
+          return { text: klangName(k), aktion: () => nimm(k), vorher: () => laden(k, quelle).then(() => klangSpielen(k, acHolen().currentTime + 0.02)) };
+        }),
+        { text: "↩ Zurück", aktion: hoch }];
+      if (eintraege.length === 1) eintraege.unshift({ text: "(dieser Ordner ist leer)", aktion: hoch });
+      ebeneZeigen(`📁 ${name}`, eintraege);
+    }
+    /* 8.0.185: erst die Art wählen (eingebaut, Aufnahmen, Mama & Papa nach Kategorie, Samples nach Ordnern) */
     function klangWaehlen(y) {
-      const jetzt = lied.spuren[y].klang;
-      const alle = [...Object.keys(EINGEBAUT).map((k) => "ein:" + k), ...stand.aufnahmen.slice().reverse().map((a) => "auf:" + a.id), ...samples.map((s) => "smp:" + s.pfad)];
-      ebeneZeigen("Welcher Klang für diese Spur?", alle.map((k) => ({
-        text: k.startsWith("smp:") ? `${klangName(k)}${samples.find((s) => "smp:" + s.pfad === k)?.kategorie ? " · " + samples.find((s) => "smp:" + s.pfad === k).kategorie : ""}` : klangName(k),
-        aktion: () => { lied.spuren[y].klang = k; laden(k, quelle).then(() => klangSpielen(k, acHolen().currentTime + 0.02)); ebeneZu(); },
-      })), alle.indexOf(jetzt));
+      const nimm = (k) => { lied.spuren[y].klang = k; laden(k, quelle).then(() => klangSpielen(k, acHolen().currentTime + 0.02)); ebeneZu(); };
+      const probe = (k) => () => laden(k, quelle).then(() => klangSpielen(k, acHolen().currentTime + 0.02));
+      const zurueck = () => klangWaehlen(y);
+      const gruppe = (titel, ks) => () => ebeneZeigen(titel, [...ks.map((k) => ({ text: klangName(k), aktion: () => nimm(k), vorher: probe(k) })),
+        { text: "↩ Zurück", aktion: zurueck }], Math.max(0, ks.indexOf(lied.spuren[y].klang)));
+      const archiv = stand.archiv || [];
+      const kategorien = [...new Set(archiv.map((a) => a.kategorie || ""))];
+      const archivGruppe = () => (kategorien.length <= 1 ? gruppe("Klänge von Mama & Papa", archiv.map((a) => "arc:" + a.id))()
+        : ebeneZeigen("Klänge von Mama & Papa", [...kategorien.map((kat) => ({ text: `📁 ${kat || "Ohne Kategorie"}`,
+          aktion: () => ebeneZeigen(kat || "Ohne Kategorie", [...archiv.filter((a) => (a.kategorie || "") === kat).map((a) => ({ text: klangName("arc:" + a.id), aktion: () => nimm("arc:" + a.id), vorher: probe("arc:" + a.id) })),
+            { text: "↩ Zurück", aktion: archivGruppe }]) })), { text: "↩ Zurück", aktion: zurueck }]));
+      ebeneZeigen("Welcher Klang für diese Spur?", [
+        { text: "🥁 Eingebaute Klänge", aktion: gruppe("Eingebaute Klänge", Object.keys(EINGEBAUT).map((k) => "ein:" + k)) },
+        ...(stand.aufnahmen.length ? [{ text: "🎙 Meine Aufnahmen", aktion: gruppe("Meine Aufnahmen", stand.aufnahmen.map((a) => "auf:" + a.id)) }] : []),
+        ...(archiv.length ? [{ text: "🎧 Klänge von Mama & Papa", aktion: archivGruppe }] : []),
+        ...(stand.samples ? [{ text: "📁 Samples", aktion: () => samplesZeigen("", nimm, zurueck) }] : []),
+        { text: "↩ Zurück", aktion: ebeneZu }]);
     }
     function liederZeigen() {
       if (!stand.lieder.length) { hilfe.textContent = "Noch keine gespeicherten Lieder – bau eins und drück 💾."; ton("fehler"); return; }
-      ebeneZeigen("Meine Lieder", [...stand.lieder.slice().reverse().map((l) => ({ text: `🎵 ${l.name}`, aktion: () => {
-        abspielen(false);
-        lied = JSON.parse(JSON.stringify(l)); zeile = 0; spalte = 1; ebeneZu(); hilfe.textContent = `„${l.name}“ geladen – ▶ zum Anhören.`;
-        lied.spuren.forEach((s) => laden(s.klang, quelle));
-      } })), { text: "↩ Zurück", aktion: ebeneZu }]);
+      ebeneZeigen("Meine Takte", [...stand.lieder.slice().reverse().map((l) => ({ text: `🥁 ${l.name}`, aktion: () => ebeneZeigen(l.name, [
+        { text: "📂 Öffnen", aktion: () => {
+          abspielen(false);
+          lied = JSON.parse(JSON.stringify(l)); zeile = 0; spalte = 1; ebeneZu(); hilfe.textContent = `„${l.name}“ geladen – ▶ zum Anhören.`;
+          lied.spuren.forEach((s) => laden(s.klang, quelle));
+        } },
+        { text: "🔊 Auf eine Klang-Taste", aktion: () => { ebeneZu(); ansichten.board.belegeMit("lied:" + l.id, "🥁"); } },
+        { text: "🗑 Löschen", aktion: () => frage(`Takt „${l.name}“ wirklich löschen?`, async () => {
+          try { await api.sende("/api/lieder/lied-loeschen", { id: l.id }); if (lied.id === l.id) lied.id = ""; await neuLaden(); hilfe.textContent = "🗑 Gelöscht."; }
+          catch (e) { hilfe.textContent = "⚠ " + e.message; ton("fehler"); }
+        }) },
+        { text: "↩ Zurück", aktion: ebeneZu }]) })), { text: "↩ Zurück", aktion: ebeneZu }]);
     }
     function nameUndSpeichern() {
       const namen = ["Mein Lied", "Franzis Tanz", "Trommel-Party", "Gute-Laune-Lied", "Pups-Konzert", "Schlaflied", "Hüpf-Lied", "Zauber-Melodie"];
@@ -239,7 +355,7 @@ export default {
     }
     async function speichern(name, id) {
       try {
-        const r = await api.sende("/api/lieder/lied", { ...lied, name, id });
+        const r = await api.sende("/api/lieder/lied", { ...lied, name, id, projekt: api.projekt });
         lied = r.lied; stand = await api.hole("/api/lieder");
         ebeneZu(); ton("sieg"); hilfe.textContent = `💾 „${lied.name}“ ist gespeichert.`;
       } catch (e) { ebeneZu(); hilfe.textContent = "⚠ " + e.message; ton("fehler"); }
@@ -247,29 +363,44 @@ export default {
 
     /* ---------- Aufnehmen (2 s vom USB-Mikro → Aufnahme → neuer Klang der gewählten Spur) */
     async function aufnehmen() {
-      if (nimmt) return;
-      const y = Math.min(zeile, lied.spuren.length - 1);
+      const y = Math.max(0, Math.min(zeile, lied.spuren.length - 1));
+      const a = await aufnahmeMachen(AUFNAHME_MS / 1000);
+      if (!a) return;
+      const k = "auf:" + a.id;
+      lied.spuren[y].klang = k;
+      await laden(k, quelle);
+      klangSpielen(k, acHolen().currentTime + 0.05);
+      hilfe.textContent = "🎙 Aufgenommen! Dein Geräusch ist jetzt in der Spur. Name und Bild: Reiter 🎙 Aufnahmen.";
+      zeichne();
+    }
+    /* 8.0.156: Aufnahme von 2, 5 oder 10 Sekunden → Eintrag vom Server (oder null) */
+    async function aufnahmeMachen(sekunden) {
+      if (nimmt) return null;
       abspielen(false);
       nimmt = true;
       const mik = await mikroOeffnen();
-      if (!mik) { nimmt = false; hilfe.textContent = "🎙 Kein Mikrofon gefunden."; ton("fehler"); return; }
+      if (!mik) { nimmt = false; hilfe.textContent = "🎙 Kein Mikrofon gefunden."; ton("fehler"); return null; }
       try {
-        for (const n of ["3", "2", "1"]) { if (aus) return; hilfe.textContent = `🎙 Gleich geht's los … ${n}`; ton("bewegen"); await new Promise((f) => setTimeout(f, 600)); }
-        hilfe.textContent = "🔴 Jetzt! Mach ein Geräusch …";
+        for (const n of ["3", "2", "1"]) { if (aus) return null; hilfe.textContent = `🎙 Gleich geht's los … ${n}`; ton("bewegen"); await new Promise((f) => setTimeout(f, 600)); }
+        hilfe.textContent = sekunden > 2 ? `🔴 Jetzt! ${sekunden} Sekunden …` : "🔴 Jetzt! Mach ein Geräusch …";
         box.classList.add("lb-nimmt");
-        const q = mik.ac, n = Math.round(q.sampleRate * AUFNAHME_MS / 1000), daten = new Float32Array(n);
+        const q = mik.ac, n = Math.round(q.sampleRate * sekunden), daten = new Float32Array(n);
         let pos = 0;
         const proc = q.createScriptProcessor(2048, 1, 1), still = q.createGain(); still.gain.value = 0;
         proc.onaudioprocess = (e) => { const ein = e.inputBuffer.getChannelData(0), k = Math.min(ein.length, n - pos);
           for (let i = 0; i < k; i++) daten[pos + i] = ein[i] / 4; pos += k; };
         mik.knoten.connect(proc); proc.connect(still).connect(q.destination);
-        await new Promise((f) => setTimeout(f, AUFNAHME_MS + 120));
+        for (let rest = sekunden; rest > 0; rest--) {
+          if (sekunden > 2) hilfe.textContent = `🔴 Aufnahme … noch ${rest} s`;
+          await new Promise((f) => setTimeout(f, 1000));
+        }
+        await new Promise((f) => setTimeout(f, 120));
         mik.knoten.disconnect(proc); proc.disconnect(); still.disconnect();
         box.classList.remove("lb-nimmt");
-        if (aus) return;
+        if (aus) return null;
         /* Stille vorn weg, lauter machen, auf 22 kHz verkleinern */
         let start = daten.findIndex((x) => Math.abs(x) > 0.02);
-        if (start < 0) { hilfe.textContent = "🤫 Das war zu leise – noch mal!"; ton("fehler"); return; }
+        if (start < 0) { hilfe.textContent = "🤫 Das war zu leise – noch mal!"; ton("fehler"); return null; }
         start = Math.max(0, start - Math.round(q.sampleRate * 0.01));
         const teil = daten.subarray(start, pos);
         let spitze = 0; for (const x of teil) spitze = Math.max(spitze, Math.abs(x));
@@ -281,24 +412,38 @@ export default {
         const d = await antwort.json();
         if (!antwort.ok) throw new Error(d.fehler || "Speichern ging nicht.");
         stand = await api.hole("/api/lieder");
-        const k = "auf:" + d.aufnahme.id;
-        lied.spuren[y].klang = k;
-        await laden(k, quelle);
-        klangSpielen(k, acHolen().currentTime + 0.05);
-        hilfe.textContent = "🎙 Aufgenommen! Dein Geräusch ist jetzt in der Spur.";
+        hilfe.textContent = "🎙 Aufgenommen!";
         ton("sieg");
-      } catch (e) { hilfe.textContent = "⚠ " + e.message; ton("fehler"); }
+        return d.aufnahme;
+      } catch (e) { hilfe.textContent = "⚠ " + e.message; ton("fehler"); return null; }
       finally { nimmt = false; box.classList.remove("lb-nimmt"); mik.stopp(); zeichne(); }
+    }
+
+    /* ---------- 8.0.156: die Tonstudio-Bereiche */
+    async function neuLaden() { stand = await api.hole("/api/lieder"); zeichne(); }
+    const ctx = {
+      api, stand: () => stand, neuLaden, hops, eingebaut: EINGEBAUT, klangName,
+      hilfe: (t) => { hilfe.textContent = t; },
+      liste: ebeneZeigen, zu: ebeneZu, tastatur, frage,
+      klangLaden: (k) => laden(k, quelle),
+      klangSpielen: (k) => klangSpielen(k, acHolen().currentTime + 0.02),
+      folgeAbspielen: (takte, bei, schleife) => folgeAbspielen(takte, stand.samples ? quelle : null, bei, schleife),
+      aufnehmen: aufnahmeMachen,
+      aufsBoard: (k, bild) => ansichten.board.belegeMit(k, bild),
+      samplesZeigen,                                                 /* 8.0.185: auch fürs Soundboard */
+    };
+    const ansichten = { lied: liedAnsicht(ctx), aufnahmen: aufnahmenAnsicht(ctx), board: boardAnsicht(ctx) };
+    bereich.hidden = true;
+    if (einzeln) {
+      box.classList.add("lb-einzeln");                               /* v9: ohne Reiter gehört der ganze Platz diesem Bereich */
+      box.querySelector(".overlay-kopf h2").textContent = EINZELN[einzeln];
+      hilfe.textContent = "Pfeile wählen · OK setzt einen Klotz · OK auf dem Klang links: anderer Klang";
+      if (einzeln !== "takt") { modusWechseln(einzeln); zeile = 0; zeichne(); }
     }
 
     /* ---------- Laden */
     api.hole("/api/lieder").then(async (d) => {
       stand = d;
-      if (d.samples) {
-        try {
-          samples = (await quelle.titelTief("", 200, 2)).map((t) => ({ pfad: t.pfad, name: t.name, kategorie: t.albumPfad ? t.album : "" }));
-        } catch (_) { samples = []; }
-      }
       zeichne();
     }).catch(() => {});
     zeichne();
@@ -306,11 +451,23 @@ export default {
     return {
       taste(t) {
         if (auswahl) {
-          if (t === "Escape" || t === "Backspace") { ebeneZu(); return true; }
+          if ((t === "Escape" || t === "Backspace") && !auswahl.eigenesStop) { ebeneZu(); return true; }
           return auswahl.taste(t);
         }
+        if (zeile === -1) {                                      /* Reiter-Leiste */
+          const i = MODI.findIndex(([id]) => id === modus);
+          if (t === "ArrowLeft" || t === "ArrowRight") { modusWechseln(MODI[(i + (t === "ArrowLeft" ? MODI.length - 1 : 1)) % MODI.length][0]); ton("bewegen"); return true; }
+          if (t === "ArrowDown" || t === "Enter") { zeile = 0; spalte = modus === "takt" ? 1 : spalte; zeichne(); return true; }
+          if (t === "ArrowUp") return true;
+          return false;
+        }
+        if (ansicht) {
+          const r = ansicht.taste(t);
+          if (r === "oben") { if (einzeln) return true; zeile = -1; zeichne(); ton("bewegen", { laut: 0.3 }); return true; }
+          return r;
+        }
         const n = lied.spuren.length, laenge = lied.spuren[0].schritte.length;
-        if (t === "ArrowUp") { if (zeile === n) spalte = 1; zeile = Math.max(0, zeile - 1); }
+        if (t === "ArrowUp") { if (zeile === 0) { if (einzeln) return true; zeile = -1; zeichne(); return true; } if (zeile === n) spalte = 1; zeile = zeile - 1; }
         else if (t === "ArrowDown") { if (zeile === n - 1) spalte = 0; zeile = Math.min(n, zeile + 1); }   /* in die Knopfleiste: auf „Abspielen“ */
         else if (t === "ArrowLeft") spalte = zeile === n ? (spalte + KNOEPFE.length - 1) % KNOEPFE.length : Math.max(0, spalte - 1);
         else if (t === "ArrowRight") spalte = zeile === n ? (spalte + 1) % KNOEPFE.length : Math.min(laenge, spalte + 1);
@@ -327,7 +484,7 @@ export default {
         zeichne();
         return true;
       },
-      schliesse() { aus = true; spieler?.stopp(); },
+      schliesse() { aus = true; spieler?.stopp(); ansicht?.weg(); ansichten.board.weg(); },
     };
   },
 };

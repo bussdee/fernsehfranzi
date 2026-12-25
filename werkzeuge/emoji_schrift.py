@@ -2,7 +2,7 @@
 """Emoji-Schrift für die Weboberfläche erzeugen (seit 3.1).
 
 Der Fernseh-Pi hat keine Emoji-Schrift (am 21.11. gemessen: fc-list kennt kein Zeichen ab U+1F000) - ohne sie zeigt Chromium Memory-Bilder, ⭕ usw. nicht an.
-Dieses Werkzeug sucht alle Emojis in web/ und schneidet sie aus Noto Color Emoji (SIL Open Font
+Dieses Werkzeug sucht alle Emojis in web/, den Servertexten und den Lernpaketen und schneidet sie aus Noto Color Emoji (SIL Open Font
 License 1.1) aus. Ergebnis: web/fonts/emoji.ttf (klein), die Startseite lädt sie per @font-face.
 
     .venv/bin/python werkzeuge/emoji_schrift.py [--quelle /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf]
@@ -17,6 +17,9 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.path.join(REPO, "web", "fonts", "emoji.ttf")
 QUELLE = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+# 9.0.2: Symbole aus den nachgeladenen Spieldaten der Familienfabrik (fabrikspiele.py) - sie stehen in keiner Datei hier. Etwas Vorrat für neue Fälle.
+NACHGELADEN = set("☠🎳🏚🏪🏴🏸👠💍💳💼📞📧📹🔰🕵🕷🗄😔😿🚐🚔🚤🚴🛣🤕🤥🤰🦮🧓🧵🪢"
+                  "🔎🔍🔦🔒🔑🗝📋📌📎📜📝📞📷📸🧩🧤🧪🩹🧭🗺💎👣🐾👮👻🏰🏝🌲🚪🚲🚂⚓⛵⚖♂♀")
 
 
 def ist_emoji(zeichen):
@@ -26,8 +29,8 @@ def ist_emoji(zeichen):
 
 
 def emojis_in_web():
-    gefunden = set()
-    for muster in ("web/**/*.js", "web/**/*.html", "web/**/*.css", "server/fernsehfranzi/*.py"):
+    gefunden = set(NACHGELADEN)
+    for muster in ("web/**/*.js", "web/**/*.html", "web/**/*.css", "server/fernsehfranzi/*.py", "server/fernsehfranzi/lernpakete/*.json"):
         for pfad in glob.glob(os.path.join(REPO, muster), recursive=True):
             with open(pfad, encoding="utf-8") as f:
                 gefunden.update(z for z in f.read() if ist_emoji(z))

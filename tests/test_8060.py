@@ -22,7 +22,7 @@ class WeckerTest(unittest.TestCase):
         self.hub.cec_befehl = lambda b: None
         self.hub.system.lautstaerke_setzen = lambda v: 30
         self.meldungen = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.meldungen.append(text)
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.meldungen.append(text)
         self.hub.einstellungen_aendern({"wecker": {"aktiv": True, "liste": [
             {"nr": 1, "zeit": "06:55", "tage": [0], "sonne": 10, "szene": "wald", "laut": 70},
             {"nr": 2, "zeit": "07:30", "tage": [0], "laut": 60}]}})

@@ -51,7 +51,7 @@
     <!-- 8.0.106: neue Elemente -->
     <tr><td><span class="fk" style="background:#80c8ff"></span> Hellblau</td><td><code>#80C8FF</code></td><td>Eis – rutschig, Franzi bremst langsam</td></tr>
     <tr><td><span class="fk" style="background:#c8c8c8"></span> Hellgrau</td><td><code>#C8C8C8</code></td><td>Steg – dünne Plattform, von unten kann man durchspringen</td></tr>
-    <tr><td><span class="fk" style="background:#008000"></span> Dunkelgrün</td><td><code>#008000</code></td><td>Sprungfeder – schleudert Franzi hoch</td></tr>
+    <tr><td><span class="fk" style="background:#008000"></span> Dunkelgrün</td><td><code>#008000</code></td><td>Sprungfeder – schleudert Franzi hoch (etwa 5 Felder); läuft Franzi seitlich dagegen, schiebt sie die Feder</td></tr>
     <tr><td><span class="fk" style="background:#404040"></span> Dunkelgrau</td><td><code>#404040</code></td><td>Bröckelblock – fällt kurz nach dem Betreten, kommt nach 4 Sekunden zurück</td></tr>
     <tr><td><span class="fk" style="background:#000080"></span> Dunkelblau</td><td><code>#000080</code></td><td>Fahrende Plattform – fährt 3 Felder hin und her und nimmt Franzi mit</td></tr>
     <tr><td><span class="fk" style="background:#ff69b4"></span> Pink</td><td><code>#FF69B4</code></td><td>Herz – schützt einmal vor Stacheln, Wasser oder Gegnern</td></tr>
@@ -60,14 +60,15 @@
     <tr><td><span class="fk" style="background:#ffff80"></span> Hellgelb</td><td><code>#FFFF80</code></td><td>Münze – zählt 5 Sterne</td></tr>
     <tr><td><span class="fk" style="background:#8000ff"></span> Lila</td><td><code>#8000FF</code></td><td>Biene – fliegt auf und ab, von oben besiegbar</td></tr>
     <tr><td><span class="fk" style="background:#80ff00"></span> Hellgrün</td><td><code>#80FF00</code></td><td>Frosch – hüpft hin und her, von oben besiegbar</td></tr>
-    <tr><td><span class="fk" style="background:#4080ff"></span> Himmelblau</td><td><code>#4080FF</code></td><td>Flügel – danach kann Franzi doppelt springen (in der Luft nochmal OK)</td></tr>
+    <tr><td><span class="fk" style="background:#4080ff"></span> Himmelblau</td><td><code>#4080FF</code></td><td>Flügel – danach kann Franzi doppelt springen (in der Luft nochmal OK), bis sie zurück zum Fähnchen muss</td></tr>
     <tr><td><span class="fk" style="background:#ffffff"></span> Weiß oder durchsichtig</td><td><code>#FFFFFF</code></td><td>Luft</td></tr>
   </table>
   <p class="leise">Ein wenig daneben ist kein Problem – jede Farbe wird der nächstliegenden zugeordnet. Ganz andere Farben meldet die Prüfung.</p></div>
 
   <h2>3. Regeln, damit es spielbar ist</h2>
   <div class="karte"><ul>
-    <li>Franzi springt etwa <b>3 Felder hoch</b> und <b>4 Felder weit</b>. Lücken also höchstens 3 breit, Stufen höchstens 3 hoch.</li>
+    <li>Franzi ist <b>1 Feld groß</b>. Sie springt auf <b>2 Blöcke</b> hinauf (aber nicht auf 3) und über eine Lücke von <b>3 Feldern</b> (aber nicht über 4).</li>
+    <li>Mit 🍄 Pilz ist sie <b>2 Felder groß</b> und springt <b>doppelt so hoch und weit</b> (etwa 5 Blöcke hinauf, über 6 Felder) – passt dann aber nicht mehr durch Gänge, die nur 1 Feld hoch sind.</li>
     <li>Nach Stacheln, Wasser oder schweren Stellen ein Fähnchen (Türkis) setzen – sonst geht es ganz von vorn los.</li>
     <li>Das Ziel muss erreichbar sein (am besten am rechten Ende, auf Boden).</li>
     <li>Die oberste Zeile ist Himmel – dort Luft lassen, außer ihr baut eine Höhle.</li>
@@ -126,13 +127,44 @@
 
   <h2>9. Extras und Wege zwischen Leveln</h2>
   <ul>
+    <li><b>Immer nur ein Werkzeug:</b> 🔫 Portalkanone, 🔋 Batterie, 🪽 Flügel und 🧲 Magnet schließen sich aus – Franzi trägt nur das zuletzt
+        aufgesammelte. Pilz, Herz, Skateboard, Schlüssel und Seifenblase gelten zusätzlich.</li>
     <li><b>🔫 Portalkanone:</b> Aufheben, dann schießt ↓ ein Portal an die nächste Wand – erst blau, dann orange. Wer in ein Portal läuft, kommt aus dem anderen.
         Feste Portale (🔵 blau ↔ 🟠 orange) kann man auch direkt ins Level setzen.</li>
     <li><b>🫧 Seifenblase:</b> trägt Franzi ein Stück nach oben (Sprung lässt sie platzen). <b>🧲 Magnet:</b> zieht Sterne in der Nähe an.
-        <b>🍄 Riesenpilz:</b> Franzi wird groß, Gegner und Stacheln können ihr eine Weile nichts tun.</li>
-    <li><b>🕹 Schalter und ▥ Tor:</b> Ein Schalter öffnet alle Tore im Level.</li>
+        <b>🍄 Pilz:</b> Franzi wird 2 Felder groß und springt doppelt so hoch und weit. Ein Treffer macht sie wieder klein (statt zurück zum Fähnchen).</li>
+    <li><b>🦔 Igel:</b> läuft langsam hin und her und hat Stacheln – draufspringen tut weh. <b>🌻 Spuckblume:</b> steht still und spuckt Samen,
+        sobald Franzi in der Nähe ist; von oben draufspringen besiegt sie.</li>
+    <li><b>Rutschen:</b> Auf einer Schräge ↓ drücken – Franzi rutscht den Hang hinunter, ist dabei unverwundbar und räumt jeden Gegner ab
+        (auch den Igel). Unten rollt sie aus; springen beendet das Rutschen.</li>
+    <li><b>🕹 Schalter und ▥ Tor:</b> Ein Schalter öffnet alle Tore im Level, auch in Himmel und Erde. Eine 🚪 Tür öffnet dagegen nur ein Schlüssel (auch einer aus einer anderen Ebene).</li>
     <li><b>➡ Ausgang:</b> führt in ein anderes Level (beim Setzen wählst du, wohin). Oben im Editor stellst du außerdem ein, wohin es nach dem Ziel 🏁 weitergeht.</li>
-    <li>Extras, Deko und Schrägen gibt es nur im Editor (sie haben keine Farbe in der Farbkarte).</li>
+    <li>Extras, Igel, Spuckblume, Deko und Schrägen gibt es nur im Editor (sie haben keine Farbe in der Farbkarte).</li>
+  </ul>
+
+  <h2>10. Leben, Blöcke, Skateboard, Batterie</h2>
+  <ul>
+    <li><b>🧡 Leben:</b> Franzi startet mit 3 Leben. Jeder Treffer, der sie zum Fähnchen zurückschickt, kostet eins. Je 100 Sterne gibt es ein Leben dazu.
+        Sind alle weg, fängt das Level ganz von vorn an.</li>
+    <li><b>📦 Kiste:</b> von unten anspringen – sie zerbricht (Blitze zerschlagen sie auch). <b>❓ ❗ ⚡ Wunderblöcke:</b> von unten anspringen –
+        heraus kommt eine Münze (5 Sterne), ein Riesenpilz oder eine Batterie; Pilz und Batterie rollen herunter. Danach ist es ein leerer Block.</li>
+    <li><b>🛹 Skateboard:</b> Draufsteigen – es fährt von allein schnell in die Laufrichtung. Man kann nur springen, dafür 1 Feld höher als sonst.
+        Ein Treffer kostet nur das Brett. An einer Wand bleibt es stehen und Franzi steigt ab.</li>
+    <li><b>🔋 Batterie:</b> Franzi ist geladen und schießt kleine Blitze (Joypad X oder Y, Fernbedienung ↓, Tastatur M) – sie besiegen jeden Gegner, auch den Igel,
+        und zerschlagen Kisten und Bröckelblöcke. Die Ladung hält, bis Franzi ein Leben verliert.</li>
+    <li><b>Im Schwimm-Wasser:</b> Sterne, Münzen, Ziel und Gegenstände dürfen mitten im Wasser liegen – um sie herum bleibt Wasser.</li>
+  </ul>
+
+  <h2>11. Himmel und Erde (Ebenen)</h2>
+  <ul>
+    <li>Jedes Level kann zwei weitere Ebenen haben: <b>☁️ Himmel</b> über und <b>🪨 Erde</b> unter der Hauptkarte. Im Editor oben „Ebene“ wählen;
+        jede Ebene hat 12 Zeilen und eine eigene Länge.</li>
+    <li><b>In den Himmel:</b> oben aus der Hauptkarte hinaus – mit einer Leiter, einer Sprungfeder oder Wind. Franzi kommt im Himmel unten an derselben Stelle herein
+        (am besten liegt dort ein Steg). <b>Zurück:</b> im Himmel unten herausfallen – sie fällt oben in die Hauptkarte.</li>
+    <li><b>In die Erde:</b> durch ein <b>⬇ Erdloch</b> in der Hauptkarte – Franzi fällt in der Erde oben herein. <b>Zurück:</b> eine Leiter oben aus der Erde hinaus –
+        Franzi steht dann auf dem Boden der Hauptkarte an derselben Stelle. Normale Löcher bleiben gefährlich.</li>
+    <li>Gesammeltes und Zerschlagenes bleibt beim Wechsel erhalten. Start und Ausgang gehören in die Hauptkarte; ein Ziel darf auch im Himmel oder in der Erde liegen.</li>
+    <li>Das eingebaute Level „🌈 Himmel &amp; Erde“ zeigt alles einmal.</li>
   </ul>
 
   <h2>Grafiken</h2>

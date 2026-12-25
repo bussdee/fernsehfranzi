@@ -31,7 +31,7 @@ class ZuSpaet(unittest.TestCase):
                                         "franzi": {"aktiv": True}})
         self.hub.franzi_stand()
         self.meldungen = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.meldungen.append(text)
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.meldungen.append(text)
 
     def test_keine_belohnung_nach_fertig_um(self):
         franzi_vorher = dict(self.hub.franzi_zustand.get("werte", {}))
@@ -45,7 +45,7 @@ class ZuSpaet(unittest.TestCase):
         ok, grund, _ = self.hub._start_app({"id": "x", "name": "X", "typ": "spiel", "zeit": "gaming"}, self.uhr(), True)
         self.assertFalse(ok, "Erst-dann bleibt zu")
         self.assertIn("rechtzeitig", grund)
-        self.assertIn("keine Sterne", self.meldungen[-1])
+        self.assertIn("keine Diamanten", self.meldungen[-1])
         self.assertFalse(self.hub._motivation_kontext(self.uhr())["liste"])
 
     def test_puenktlich_wie_bisher(self):
@@ -54,7 +54,7 @@ class ZuSpaet(unittest.TestCase):
         z = meintag.zustand_fuer(self.hub.meintag_zustand, MITTWOCH_ABEND.date())
         self.assertEqual(z["sterne"], 2)
         self.assertTrue(self.hub._start_app({"id": "x", "name": "X", "typ": "spiel", "zeit": "gaming"}, self.uhr(), True)[0])
-        self.assertIn("2 Sterne", self.meldungen[-1])
+        self.assertIn("2 Diamanten", self.meldungen[-1])
         self.assertTrue(self.hub._motivation_kontext(self.uhr())["liste"])
 
 

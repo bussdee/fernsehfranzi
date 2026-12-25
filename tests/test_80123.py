@@ -9,6 +9,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 
 from fernsehfranzi import laerm, franzi  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (Eltern-Seite in Modulen)
 
 
 def minuten(daten, ab, folge, stufe="mittel"):
@@ -89,8 +91,7 @@ class Oberflaeche(unittest.TestCase):
     def test_kiosk_und_eltern(self):
         with open(os.path.join(REPO, "web", "js", "start.js"), encoding="utf-8") as f:
             self.assertIn("nachtwacheStarten()", f.read())
-        with open(os.path.join(REPO, "web", "js", "eltern-handy.js"), encoding="utf-8") as f:
-            s = f.read()
+        s = eltern_seite()
         self.assertIn("karteFranziLaerm()", s)
         self.assertIn("/api/eltern/franzi-laerm", s)
 

@@ -162,6 +162,65 @@ class System:
     def retroarch_laeuft(self):
         return self._run(["pgrep", "-x", "retroarch"], timeout=5).returncode == 0
 
+    # ------------------------------------------------------------ 8.1: Retro-Bereich
+    RUNCOMMAND_INFO = "/dev/shm/runcommand.info"     # runcommand.sh schreibt sie bei jedem Spielstart (System, Emulator, ROM, Befehl)
+    EMULATOREN = ("retroarch", "amiberry", "scummvm")
+    PROC = "/proc"
+
+    def _emulator_pid(self):
+        """PID eines laufenden Emulators - ohne Prozessstart (wie eingabe.py: /proc/*/comm), gemerkte PID zuerst."""
+        alt = getattr(self, "_emu_pid", None)
+        if alt:
+            try:
+                with open(os.path.join(self.PROC, alt, "comm")) as f:
+                    if f.read().strip() in self.EMULATOREN:
+                        return alt
+            except OSError:
+                pass
+        self._emu_pid = None
+        try:
+            nummern = [n for n in os.listdir(self.PROC) if n.isdigit()]
+        except OSError:
+            return None
+        for nr in nummern:
+            try:
+                with open(os.path.join(self.PROC, nr, "comm")) as f:
+                    if f.read().strip() in self.EMULATOREN:
+                        self._emu_pid = nr
+                        return nr
+            except OSError:
+                continue
+        return None
+
+    def retro_laufend(self, roms):
+        """(system, rom relativ zu roms/system) des Spiels, das gerade läuft, sonst None.
+        Nur aufrufen, wenn RetroPie läuft (der Takt prüft das vorher) - dann ist es ein Blick in /proc und eine kleine Datei."""
+        if not self._emulator_pid():
+            return None
+        try:
+            with open(self.RUNCOMMAND_INFO, encoding="utf-8", errors="replace") as f:
+                zeilen = f.read().split("\n")
+        except OSError:
+            return None
+        if len(zeilen) < 3:
+            return None
+        system, rom = zeilen[0].strip(), zeilen[2].strip()
+        basis = os.path.join(os.path.normpath(roms), system)
+        pfad = os.path.normpath(rom) if rom else ""
+        if not system or not pfad.startswith(basis + os.sep):
+            return None
+        return system, os.path.relpath(pfad, basis)
+
+    def retroarch_status(self):
+        """8.1: „GET_STATUS PLAYING snes,Name,crc32=…“ von RetroArch (Netzwerkbefehl, Antwort per UDP) oder ""."""
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.settimeout(0.6)
+                s.sendto(b"GET_STATUS", ("127.0.0.1", RETROARCH_PORT))
+                return s.recvfrom(4096)[0].decode("utf-8", "replace").strip()
+        except OSError:
+            return ""
+
     # ------------------------------------------------------------ Ton (pactl, nicht wpctl)
     def ton_ausgaenge(self):
         antwort = self._run(["pactl", "list", "short", "sinks"], timeout=5, sitzung=True)

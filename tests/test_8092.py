@@ -17,7 +17,7 @@ from test_v3_server import Uhr, neuer_hub  # noqa: E402
 
 
 class Herkunft(unittest.TestCase):
-    def test_nur_startseite(self):
+    def test_nur_abspielseite(self):
         ordner = tempfile.mkdtemp(prefix="ff-8092-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(datetime(2026, 12, 5, 15)))
@@ -30,13 +30,14 @@ class Herkunft(unittest.TestCase):
         def kopf(pfad):
             with urllib.request.urlopen(basis + pfad, timeout=10) as a:
                 return a.headers.get_all("Referrer-Policy")
-        self.assertEqual(kopf("/"), ["strict-origin-when-cross-origin"])
+        self.assertEqual(kopf("/yt-rahmen.html"), ["strict-origin-when-cross-origin"])
+        self.assertEqual(kopf("/"), ["no-referrer"])                # v9: YouTube läuft nur noch in yt-rahmen.html
         self.assertEqual(kopf("/api/status"), ["no-referrer"])
         self.assertEqual(kopf("/eltern.html"), ["no-referrer"])
         self.assertEqual(kopf("/js/start.js"), ["no-referrer"])
 
     def test_fehlergruende_im_player(self):
-        with open(os.path.join(REPO, "web", "js", "youtube.js"), encoding="utf-8") as f:
+        with open(os.path.join(REPO, "web", "js", "yt-rahmen.js"), encoding="utf-8") as f:
             text = f.read()
         for code in ("101:", "150:", "153:"):
             self.assertIn(code, text)

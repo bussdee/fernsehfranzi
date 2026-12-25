@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import kinderwelten as kinderwelten_mod, schule as schule_mod, web  # noqa: E402
+import bildschirmfotos_v9  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
@@ -51,13 +52,13 @@ def beispiel_hub(ordner):
         {"name": "Basteln", "eintraege": [{"art": "video", "id": "ddddddddddd", "titel": "Papierflieger"}]}]}})
     hub.einstellungen.pop("zeit_pruefen", None)       # Hinweis nach einem Update, hier nicht gewollt
     # 6.0: „Zuhause“ mit Lieblingen und „Weiter, wo du warst“
-    hub.einstellungen_aendern({"startseite": {"lieblinge": ["youtube", "spiel-snake", "spiel-malen", "spiel-memory", "buecher", "spiel-lernen"],
+    hub.einstellungen_aendern({"startseite": {"lieblinge": ["youtube", "spiel-vier", "spiel-malen", "spiel-memory", "buecher", "spiel-lernen"],
                                               "thema": "blau"}})
-    for app in ("spiel-drei", "spiel-witz", "spiel-bass"):
+    for app in ("spiel-puzzle", "spiel-konto", "spiel-musikstudio"):
         hub._zuletzt_merken(app)
     hub.pin_festlegen(PIN, erster_start_am_tv=True)
-    for tag, app, stunde, sek in ((0, "spiel-snake", 14, 1200), (0, "youtube", 15, 1500), (0, "buecher", 13, 900),
-                                  (1, "spiel-bass", 17, 1200), (1, "games", 16, 2700), (1, "gute-nacht", 19, 1800),
+    for tag, app, stunde, sek in ((0, "spiel-keks", 14, 1200), (0, "youtube", 15, 1500), (0, "buecher", 13, 900),
+                                  (1, "spiel-bassabenteuer", 17, 1200), (1, "games", 16, 2700), (1, "gute-nacht", 19, 1800),
                                   (2, "plex", 17, 3000), (2, "spiel-memory", 15, 900)):
         jetzt = hub.uhr().replace(hour=stunde) - timedelta(days=tag)
         for _ in range(sek // 60):
@@ -65,8 +66,16 @@ def beispiel_hub(ordner):
     return hub
 
 
-def tv_seite(browser):
+def beispieluhr(seite, jetzt=MITTWOCH):
+    """9.0: Die Uhr im Bild läuft ab der Beispielzeit weiter, egal wann die Fotos entstehen."""
+    seite.add_init_script("""(() => { const Echt = Date, plus = %d - Echt.now();
+      window.Date = class extends Echt { constructor(...a) { a.length ? super(...a) : super(Echt.now() + plus); }
+                                         static now() { return Echt.now() + plus; } }; })()""" % int(jetzt.timestamp() * 1000))
+
+
+def tv_seite(browser, jetzt=MITTWOCH):
     seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
+    beispieluhr(seite, jetzt)
     seite.goto("http://127.0.0.1:8765/")
     seite.wait_for_selector(".kachel")
     seite.evaluate("""async () => { await document.fonts.load('16px "FF Emoji"', '🎬'); await document.fonts.ready; }""")
@@ -115,16 +124,30 @@ def collage(browser, bilder, name, spalten, breite, hintergrund="#0b1020"):
     print("  ✓ docs/bilder/%s (%d KB)" % (name, os.path.getsize(pfad) // 1024))
 
 
+def eltern_zu(seite, reiter_id, bereich=None):
+    """8.0.203: Reiter über die Adresse (#regeln, #familie …) öffnen, dann den Bereich aufklappen (falls es ihn gibt)."""
+    seite.evaluate("id => { location.hash = '#' + id; }", reiter_id)
+    seite.wait_for_timeout(700)
+    if bereich:
+        kopf = seite.locator(".eh-abschnitt[data-bereich=%s] .eh-abschnitt-kopf" % bereich)
+        if kopf.count() and not seite.locator(".eh-abschnitt.offen[data-bereich=%s]" % bereich).count():
+            kopf.first.click()
+            seite.wait_for_timeout(500)
+        if kopf.count():
+            seite.evaluate("(b) => document.querySelector(`.eh-abschnitt[data-bereich='${b}']`).scrollIntoView()", bereich)
+    else:
+        seite.evaluate("window.scrollTo(0, 0)")
+
+
 def buch_bilder(browser, hub, lan_url):
     """Bilder fürs Handbuch: einzelne Kacheln, Elternbereich am TV, Bewegungspause, Nachricht, Eltern-Seite."""
     os.makedirs(BUCH, exist_ok=True)
     gelesen = lambda: hub.familie.meldungen_gesehen([m["nr"] for m in hub.familie.offene_meldungen()])  # noqa: E731
     gelesen()
-    for kachel, tasten, name in (("spiel-nachrichten", [], "nachrichten"), ("spiel-gutschein", [], "gutschein"),
+    for kachel, tasten, name in (("spiel-nachrichten", [], "nachrichten"), ("spiel-konto", ["1", 200, "2", 200, "3", 400], "gutschein"),
                                  ("spiel-wecker", [], "wecker"), ("spiel-gestalten", [], "gestalten"),
-                                 ("spiel-sticker", [], "sticker"), ("spiel-bass", [], "musik-akademie"),
-                                 ("spiel-lernen", [], "lernspiele"), ("spiel-duell", [], "zu-zweit"),
-                                 ("spiel-echo", ["Enter", 900], "farben-echo"), ("spiel-witz", [], "witz"),
+                                 ("spiel-konto", ["ArrowLeft", 300, "ArrowLeft", 300, "ArrowDown", 500], "sticker"), ("spiel-musikstudio", [], "musikstudio"),
+                                 ("spiel-konto", [], "mein-konto"),
                                  ("youtube", [], "youtube"), ("youtube", ["Enter", 500], "youtube-videos")):
         seite = tv_seite(browser)
         seite.wait_for_function("k => window.FernsehFranzi && FernsehFranzi.zeige(k)", arg=kachel)
@@ -135,13 +158,6 @@ def buch_bilder(browser, hub, lan_url):
             seite.wait_for_timeout(t) if isinstance(t, int) else seite.keyboard.press(t)
         foto(seite, name + ".png", BUCH)
         seite.close()
-    # 6.0: der Bereich „Filme & Musik“ als Raster
-    seite = tv_seite(browser)
-    seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('youtube')")
-    seite.evaluate("FernsehFranzi.zuhause(); document.querySelector('.kachel[data-id=ordner-filme]').click()")
-    seite.wait_for_timeout(600)
-    foto(seite, "bereich-filme.png", BUCH)
-    seite.close()
     # Elternbereich am Fernseher: PIN, dann die Knöpfe
     seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
     seite.goto("http://127.0.0.1:8765/#eltern")
@@ -170,19 +186,56 @@ def buch_bilder(browser, hub, lan_url):
     gelesen()
     # Eltern-Seite: Menü und einige Bereiche
     seite = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
+    beispieluhr(seite)
     seite.goto(lan_url)
     seite.fill(".eh-pin", PIN)
     seite.click("text=Anmelden")
     seite.wait_for_selector(".eh-leiste")
     seite.wait_for_timeout(400)
     foto(seite, "eltern-menue.png", BUCH)                        # 6.0: „Heute“ (Dateiname bleibt fürs Handbuch)
-    for reiter, bereich in (("Zeit", "zeit"), ("Familie", "telegram"), ("Inhalte", "apps")):
-        seite.click(".eh-leiste >> text=" + reiter)
-        seite.click(".eh-abschnitt[data-bereich=%s] .eh-abschnitt-kopf" % bereich)
-        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=%s] .eh-abschnitt-inhalt" % bereich)
-        seite.wait_for_timeout(500)
-        seite.evaluate("(b) => document.querySelector(`.eh-abschnitt[data-bereich='${b}']`).scrollIntoView()", bereich)
-        foto(seite, "eltern-%s.png" % bereich, BUCH)
+    for reiter_id, bereich in (("regeln", "zeit"), ("familie", "telegram"), ("apps", None)):     # 8.0.203: neues Menü
+        eltern_zu(seite, reiter_id, bereich)
+        foto(seite, "eltern-%s.png" % (bereich or "apps"), BUCH)
+    seite.close()
+
+
+def bass_bilder(browser, hub, lan_url):
+    """8.0.203: Bass-Abenteuer fürs Handbuch - Hauptmenü, eigener Song beim Anhören (Noten-Bahn + Griffbrett), Song-Editor.
+    Beispielsong ist ein eigenes Riff (kein fremdes Lied)."""
+    riff = [["A", 0], None, None, ["A", 0], None, None, ["D", 2], ["A", 3]] + [["E", 5], None, None, ["E", 5], None, None, ["A", 7], ["D", 5]]
+    hub.bass_linie_speichern({"linie": {"titel": "Unser Riff", "tempo": 70, "teilung": 2, "schritte": riff * 2}})
+    seite = browser.new_page(viewport={"width": 1920, "height": 1080}, bypass_csp=True)    # so ordnet der Fernseher die Seite an
+    seite.goto("http://127.0.0.1:8765/")
+    seite.wait_for_selector(".kachel")
+    seite.evaluate("""async () => { await document.fonts.load('16px "FF Emoji"', '🎬'); await document.fonts.ready; }""")
+    seite.goto("http://127.0.0.1:8765/#spiel-bassabenteuer")             # 8.1: wohnt im Musikstudio (keine eigene Kachel)
+    seite.wait_for_selector(".ba-seite .knopfreihe")
+    seite.wait_for_timeout(800)
+    foto(seite, "bass-abenteuer.png", BUCH)
+
+    def waehle(text):
+        seite.wait_for_function("t => [...document.querySelectorAll('.ba-seite .knopfreihe .knopf')].some(k => k.textContent.includes(t))", arg=text)
+        seite.locator(".ba-seite .knopfreihe .knopf", has_text=text).first.click()
+    for text in ("Meine Songs", "Unser Riff", "Anhören"):
+        waehle(text)
+    seite.wait_for_selector(".ba-punkt:not([hidden])")
+    seite.wait_for_timeout(5200)                               # nach dem Vorzählen, Noten unterwegs
+    foto(seite, "bass-anhoeren.png", BUCH)
+    seite.close()
+    # Song-Editor am PC (breit), mit dem Beispiel-Riff
+    seite = browser.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=1.5)
+    beispieluhr(seite)
+    seite.goto(lan_url)
+    seite.fill(".eh-pin", PIN)
+    seite.click("text=Anmelden")
+    seite.wait_for_selector(".eh-leiste")
+    eltern_zu(seite, "bass", "bass_linien")
+    karte = seite.locator(".eh-karte:has-text('Meine Songs für Franzi')")
+    karte.locator("button:has-text('Bearbeiten'), button:has-text('✏')").first.click()
+    seite.wait_for_selector(".bl-feld")
+    seite.wait_for_timeout(500)
+    seite.evaluate("document.querySelector('.bl-editor').scrollIntoView()")
+    foto(seite, "eltern-bass-songs.png", BUCH)
     seite.close()
 
 
@@ -216,13 +269,14 @@ def handy_bilder(browser, hub):
             handy.wait_for_timeout(1500)
             bilder_handy.append(foto(handy, "handy-%s.png" % spiel, BUCH))
         hub.raum_tv_aktion({"art": "lobby"})
-    for spiel, zeichen in (("rakete", ".hs-himmel"), ("klatsch", ".hs-takt")):
+    for spiel, zeichen in (("rakete", ".hs-himmel"), ("klatsch", ".kl-bahn")):
         hub.raum_tv_aktion({"art": "start", "spiel": spiel})
         try:
             tv.wait_for_selector(zeichen, timeout=8000)
-        except Exception:
-            print("FEHLT", spiel, tv.inner_text(".overlay")[:300])
-            raise
+        except Exception:                                  # 8.0.203: z. B. Klatsch braucht ein Mikro - Foto auslassen
+            print("FEHLT", spiel, tv.inner_text(".overlay")[:200].replace("\n", " "))
+            hub.raum_tv_aktion({"art": "lobby"})
+            continue
         tv.wait_for_timeout(700)
         foto(tv, "handys-%s.png" % spiel, BUCH)
         hub.raum_tv_aktion({"art": "lobby"})
@@ -285,22 +339,22 @@ def aussen_bilder(browser, hub):
                         "morgen": {"datum": None, "name": "", "frei": [], "stunden": [], "satz": ""}}
     hub.schule.geholt = time.time()
     try:
-        hub.startseite_setzen({"lieblinge": [], "thema": "hellblau"})
-        seite = tv_seite(browser)
+        hub.startseite_setzen({"lieblinge": [], "thema": "ostsee"})
+        seite = tv_seite(browser, hub.uhr())
         seite.wait_for_selector("#wetter-kopf:not([hidden])", timeout=6000)
-        seite.wait_for_timeout(500)
+        seite.wait_for_timeout(2500)                              # 9.0: das Hintergrundbild blendet über
         foto(seite, "startseite-hell.png", BUCH)
         seite.close()
-        for thema in ("rosa", "mint"):                           # 6.0: zwei weitere Farben für die Übersicht im README
+        for thema in ("rockband", "wald"):                       # 9.0: zwei weitere Themes für die Übersicht im README
             hub.startseite_setzen({"lieblinge": [], "thema": thema})
-            seite = tv_seite(browser)
-            seite.wait_for_timeout(500)
+            seite = tv_seite(browser, hub.uhr())
+            seite.wait_for_timeout(2500)
             foto(seite, "farbe-%s.png" % thema, ZWISCHEN)
             seite.close()
         hub.startseite_setzen({"lieblinge": [], "thema": "blau"})
         for kachel, tasten, name in (("spiel-wetter", [], "wetter"), ("spiel-schule", [], "schule"),
                                      ("spiel-kinderwelten", [], "geschichten"), ("spiel-kinderwelten", ["Enter", 1200], "lesen")):
-            seite = tv_seite(browser)
+            seite = tv_seite(browser, hub.uhr())
             seite.wait_for_function("k => window.FernsehFranzi && FernsehFranzi.zeige(k)", arg=kachel)
             seite.locator("[data-id=%s]" % kachel).click()
             seite.wait_for_selector(".overlay")
@@ -310,7 +364,7 @@ def aussen_bilder(browser, hub):
             foto(seite, name + ".png", BUCH)
             seite.close()
         b = lambda n: os.path.join(BUCH, n + ".png")  # noqa: E731
-        collage(browser, [b("startseite-hell"), os.path.join(ZWISCHEN, "farbe-mint.png"), os.path.join(ZWISCHEN, "farbe-rosa.png")],
+        collage(browser, [b("startseite-hell"), os.path.join(ZWISCHEN, "farbe-wald.png"), os.path.join(ZWISCHEN, "farbe-rockband.png")],
                 "designs.png", 3, 1800, "#ffffff")
         collage(browser, [b("wetter"), b("schule"), b("lesen")], "wetter-schule-geschichten.png", 3, 1800)
     finally:
@@ -333,17 +387,17 @@ def medien_bilder(browser, hub):
         hub.album_uebernehmen(name)
     hub.fotoalbum_kind({"auswahl": ["album:" + hub.album_liste()[0]["datei"]]})
     hub.familie.nachricht("Schöne Grüße vom Strand!", quelle="Oma", bleibt=True, chat=1, symbol="👵", medium={"art": "foto", "datei": namen[0]})
-    seite = tv_seite(browser)
+    seite = tv_seite(browser, hub.uhr())
     seite.wait_for_selector("#meldungen .meldung-foto")
     seite.wait_for_timeout(800)
     foto(seite, "nachricht-foto.png", BUCH)
     seite.click("#meldungen button")
     hub.familie.meldungen_gesehen([m["nr"] for m in hub.familie.offene_meldungen()])
     seite.close()
-    seite = tv_seite(browser)
+    seite = tv_seite(browser, hub.uhr())
     seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-fotoalbum')")
     seite.locator("[data-id=spiel-fotoalbum]").click()
-    seite.wait_for_selector(".fa-kachel img")
+    seite.wait_for_selector(".fa-kachel canvas, .fa-kachel img")   # 8.0.203: Miniatur als Canvas
     seite.keyboard.press("ArrowDown")
     seite.wait_for_timeout(900)
     foto(seite, "fotoalbum.png", BUCH)
@@ -370,9 +424,8 @@ def medien_bilder(browser, hub):
     next(a for a in apps if a["id"] == "klassenkiste")["start"] = "http://127.0.0.1:%d/" % lieder.server_address[1]
     hub.katalog_aendern(apps)
     hub._kk.update(cookie="beispiel", zeit=hub.monoton() + 10 ** 6)
-    seite = tv_seite(browser)
-    seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-karaoke')")
-    seite.locator("[data-id=spiel-karaoke]").click()
+    seite = tv_seite(browser, hub.uhr())
+    seite.goto("http://127.0.0.1:8765/#spiel-karaoke")                     # 8.1: wohnt im Musikstudio (keine eigene Kachel)
     seite.wait_for_selector(".ka-eintrag.gewaehlt")
     foto(seite, "karaoke-liste.png", BUCH)
     seite.keyboard.press("Enter")
@@ -398,7 +451,7 @@ def main():
         threading.Thread(target=s.serve_forever, daemon=True).start()
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
+            browser = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
 
             # Startseite und die Bereiche
             seite = tv_seite(browser)
@@ -410,9 +463,8 @@ def main():
 
             # Spiele
             spiele = []
-            for kachel, tasten, name in (("spiel-snake", ["Enter", 1500, "ArrowDown", 700, "ArrowLeft", 700], "snake"),
-                                         ("spiel-drei", ["Enter", 500, "Enter", 900], "drei"),
-                                         ("spiel-malen", ["Enter", 600] + ["ArrowRight"] * 14 + ["ArrowDown"] * 6 + ["3"] + ["ArrowLeft"] * 14 + ["5"] + ["ArrowUp"] * 6 + ["6"] + ["ArrowRight"] * 7 + ["ArrowDown"] * 3, "malen"),
+            for kachel, tasten, name in (("spiel-vier", ["Enter", 500, "Enter", 900], "vier"),
+                                         ("spiel-malen", [900, "Enter", 900] + ["ArrowRight"] * 14 + ["ArrowDown"] * 6 + ["3"] + ["ArrowLeft"] * 14 + ["5"] + ["ArrowUp"] * 6 + ["6"] + ["ArrowRight"] * 7 + ["ArrowDown"] * 3, "malen"),
                                          ("spiel-memory", ["Enter", 600], "memory")):
                 seite = tv_seite(browser)
                 seite.wait_for_function("k => window.FernsehFranzi && FernsehFranzi.zeige(k)", arg=kachel)
@@ -435,14 +487,13 @@ def main():
             handy = []
             seite = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True,
                                      device_scale_factor=2)
+            beispieluhr(seite)
             seite.goto(url)
             seite.fill(".eh-pin", PIN)
             seite.click("text=Anmelden")
             seite.wait_for_selector(".eh-leiste")
-            for name, datei in (("Heute", "heute"), ("Zeit", "zeit"), ("Inhalte", "inhalte")):   # 6.0: Reiter
-                seite.click(".eh-leiste >> text=" + name)
-                seite.wait_for_timeout(500)
-                seite.evaluate("window.scrollTo(0, 0)")
+            for reiter_id, datei in (("heute", "heute"), ("regeln", "zeit"), ("apps", "inhalte")):   # 8.0.203: neues Menü
+                eltern_zu(seite, reiter_id)
                 pfad = os.path.join(roh, "eltern-%s.png" % datei)
                 seite.screenshot(path=pfad)
                 handy.append(pfad)
@@ -450,8 +501,10 @@ def main():
             collage(browser, handy, "eltern-seite.png", 3, 1400)
             buch_bilder(browser, hub, url)
             handy_bilder(browser, hub)
+            bass_bilder(browser, hub, url)
             medien_bilder(browser, hub)
             aussen_bilder(browser, hub)
+            bildschirmfotos_v9.alle(browser, lambda seite, name: foto(seite, name, BUCH))     # 9.0: Videothek, Lernen, Mein Tag, Jugend …
             browser.close()
     finally:
         for s in (kiosk, lan):

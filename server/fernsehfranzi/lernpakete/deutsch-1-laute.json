@@ -1,0 +1,144 @@
+{
+ "format": 1,
+ "id": "deutsch-1-laute",
+ "titel": "Laute und Wörter",
+ "fach": "deutsch",
+ "stufe": 1,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "anlaute", "name": "Womit fängt es an?", "symbol": "🔤", "ziel": "Ich höre den ersten Laut.", "tipp": "Sprich das Wort langsam: Mmmm-aus.", "alt": ["gs:1:deutsch:Anlaut – womit fängt es an?"],
+   "aufgaben": [
+    {"id": "a509f4d7", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "H", "falsch": ["R", "O", "T"], "erklaerung": "H wie Hund.", "bild": "🐶", "ton": "de:Hund"},
+    {"id": "a2dc8fd2", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "A", "falsch": ["O", "T", "P"], "erklaerung": "A wie Apfel.", "bild": "🍎", "ton": "de:Apfel"},
+    {"id": "a8ffc0b2", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "F", "falsch": ["T", "P", "U"], "erklaerung": "F wie Fisch.", "bild": "🐟", "ton": "de:Fisch"},
+    {"id": "a9b54ef4", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "M", "falsch": ["P", "U", "G"], "erklaerung": "M wie Maus.", "bild": "🐭", "ton": "de:Maus"},
+    {"id": "a80ebd44", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "H", "falsch": ["U", "G", "N"], "erklaerung": "H wie Haus.", "bild": "🏠", "ton": "de:Haus"},
+    {"id": "a82c5878", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "L", "falsch": ["G", "N", "S"], "erklaerung": "L wie Löwe.", "bild": "🦁", "ton": "de:Löwe"},
+    {"id": "ae72c1fd", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "B", "falsch": ["N", "S", "K"], "erklaerung": "B wie Baum.", "bild": "🌳", "ton": "de:Baum"},
+    {"id": "af21ad69", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "F", "falsch": ["S", "K", "L"], "erklaerung": "F wie Frosch.", "bild": "🐸", "ton": "de:Frosch"},
+    {"id": "a1cd148b", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "B", "falsch": ["R", "O", "T"], "erklaerung": "B wie Ball.", "bild": "⚽", "ton": "de:Ball"},
+    {"id": "ad865cb8", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "M", "falsch": ["O", "T", "P"], "erklaerung": "M wie Mond.", "bild": "🌙", "ton": "de:Mond"},
+    {"id": "a59826b5", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "B", "falsch": ["T", "P", "U"], "erklaerung": "B wie Biene.", "bild": "🐝", "ton": "de:Biene"},
+    {"id": "af4afec7", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "K", "falsch": ["P", "U", "G"], "erklaerung": "K wie Katze.", "bild": "🐱", "ton": "de:Katze"},
+    {"id": "a404c2c3", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "B", "falsch": ["U", "G", "N"], "erklaerung": "B wie Blume.", "bild": "🌸", "ton": "de:Blume"},
+    {"id": "a453cbf5", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "S", "falsch": ["G", "N", "K"], "erklaerung": "S wie Stern.", "bild": "⭐", "ton": "de:Stern"},
+    {"id": "a04e8a4b", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "A", "falsch": ["N", "S", "K"], "erklaerung": "A wie Auto.", "bild": "🚗", "ton": "de:Auto"},
+    {"id": "a29e20cc", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "E", "falsch": ["S", "K", "L"], "erklaerung": "E wie Eule.", "bild": "🦉", "ton": "de:Eule"},
+    {"id": "aae521a2", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "K", "falsch": ["R", "O", "T"], "erklaerung": "K wie Karotte.", "bild": "🥕", "ton": "de:Karotte"},
+    {"id": "ad42289d", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "B", "falsch": ["O", "T", "P"], "erklaerung": "B wie Banane.", "bild": "🍌", "ton": "de:Banane"},
+    {"id": "aa049e3f", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "E", "falsch": ["T", "P", "U"], "erklaerung": "E wie Elefant.", "bild": "🐘", "ton": "de:Elefant"},
+    {"id": "a6be4045", "art": "wahl", "frage": "Womit fängt das Wort an?", "richtig": "E", "falsch": ["P", "U", "G"], "erklaerung": "E wie Erdbeere.", "bild": "🍓", "ton": "de:Erdbeere"},
+    {"id": "a98ed3af", "art": "sortieren", "frage": "Womit fängt das Wort an?", "koerbe": ["mit M", "mit B"], "dinge": [["Maus", 0], ["Mond", 0], ["Milch", 0], ["Ball", 1], ["Baum", 1], ["Bus", 1]]},
+    {"id": "a9061690", "art": "sortieren", "frage": "Womit fängt das Wort an?", "koerbe": ["mit S", "mit F"], "dinge": [["Sonne", 0], ["Sofa", 0], ["Salat", 0], ["Fisch", 1], ["Fuß", 1], ["Feder", 1]]}
+   ]
+  },
+  {"id": "silben", "name": "Silben klatschen", "symbol": "👏", "ziel": "Ich kann Wörter in Silben teilen.", "tipp": "Klatsch bei jeder Silbe einmal in die Hände.", "alt": ["gs:1:deutsch:Silben klatschen"],
+   "aufgaben": [
+    {"id": "a051dd2c", "art": "wahl", "frage": "Wie viele Silben hat „Ba-na-ne“?", "richtig": "3", "falsch": ["1", "2", "4"]},
+    {"id": "a8e27e27", "art": "wahl", "frage": "Wie viele Silben hat „Haus“?", "richtig": "1", "falsch": ["2", "3", "4"]},
+    {"id": "aba01ea6", "art": "wahl", "frage": "Wie viele Silben hat „Ta-sche“?", "richtig": "2", "falsch": ["1", "3", "4"]},
+    {"id": "ab3657a0", "art": "wahl", "frage": "Wie viele Silben hat „E-le-fant“?", "richtig": "3", "falsch": ["2", "4", "1"]},
+    {"id": "aee49b4c", "art": "wahl", "frage": "Wie viele Silben hat „Scho-ko-la-de“?", "richtig": "4", "falsch": ["3", "2", "5"]},
+    {"id": "a96ed22c", "art": "wahl", "frage": "Wie viele Silben hat „Ball“?", "richtig": "1", "falsch": ["2", "3", "4"]},
+    {"id": "a0aa2a2b", "art": "wahl", "frage": "Wie viele Silben hat „Blu-me“?", "richtig": "2", "falsch": ["1", "3", "4"]},
+    {"id": "ab507289", "art": "wahl", "frage": "Wie viele Silben hat „Kro-ko-dil“?", "richtig": "3", "falsch": ["2", "4", "1"]},
+    {"id": "a9d35e05", "art": "wahl", "frage": "Wie viele Silben hat „Fens-ter“?", "richtig": "2", "falsch": ["1", "3", "4"]},
+    {"id": "a4271180", "art": "wahl", "frage": "Wie viele Silben hat „Ra-ke-te“?", "richtig": "3", "falsch": ["2", "4", "1"]},
+    {"id": "a76f356c", "art": "ordnen", "frage": "Setz das Wort zusammen.", "reihe": ["Scho", "ko", "la", "de"]},
+    {"id": "a45ded55", "art": "ordnen", "frage": "Setz das Wort zusammen.", "reihe": ["Ba", "na", "ne"]},
+    {"id": "a92cb08b", "art": "ordnen", "frage": "Setz das Wort zusammen.", "reihe": ["To", "ma", "te"]},
+    {"id": "a12d1e0a", "art": "sortieren", "frage": "Eine Silbe oder zwei?", "koerbe": ["eine", "zwei"], "dinge": [["Hund", 0], ["Ball", 0], ["Tisch", 0], ["Ha-se", 1], ["Blu-me", 1], ["Lam-pe", 1]]},
+    {"id": "a40ecaa4", "art": "wahl", "frage": "Welches Wort hat die meisten Silben?", "richtig": "Schmetterling", "falsch": ["Maus", "Vogel", "Hund"], "erklaerung": "Schmet-ter-ling hat 3 Silben.", "knobel": true}
+   ]
+  },
+  {"id": "reime", "name": "Reimwörter", "symbol": "🎶", "ziel": "Ich finde Reime.", "tipp": "Reimwörter klingen am Ende gleich.", "alt": ["gs:1:deutsch:Reimwörter"],
+   "aufgaben": [
+    {"id": "a970af17", "art": "wahl", "frage": "Was reimt sich auf „Maus“?", "richtig": "Haus", "falsch": ["Hund", "Baum", "Mond"]},
+    {"id": "a9cd0e5a", "art": "wahl", "frage": "Was reimt sich auf „Hose“?", "richtig": "Rose", "falsch": ["Hase", "Hand", "Tisch"]},
+    {"id": "abb69a28", "art": "wahl", "frage": "Was reimt sich auf „Kind“?", "richtig": "Wind", "falsch": ["Kuh", "Kamm", "Kopf"]},
+    {"id": "a1b273c9", "art": "wahl", "frage": "Was reimt sich auf „Tanne“?", "richtig": "Kanne", "falsch": ["Tante", "Tasse", "Tür"]},
+    {"id": "a56906d2", "art": "wahl", "frage": "Was reimt sich auf „Bein“?", "richtig": "Stein", "falsch": ["Bank", "Bus", "Buch"]},
+    {"id": "a574bb90", "art": "wahl", "frage": "Was reimt sich auf „Fisch“?", "richtig": "Tisch", "falsch": ["Fuß", "Fass", "Frosch"]},
+    {"id": "aafcb01f", "art": "wahl", "frage": "Was reimt sich auf „Sonne“?", "richtig": "Tonne", "falsch": ["Sand", "Suppe", "Seil"]},
+    {"id": "a552106d", "art": "wahl", "frage": "Was reimt sich auf „Nase“?", "richtig": "Vase", "falsch": ["Nest", "Nuss", "Note"]},
+    {"id": "a017adae", "art": "paare", "frage": "Was reimt sich?", "paare": [["Haus", "Maus"], ["Hose", "Dose"], ["Tisch", "Fisch"], ["Hand", "Sand"]]},
+    {"id": "a712efbc", "art": "paare", "frage": "Was reimt sich?", "paare": [["Katze", "Tatze"], ["Hut", "Mut"], ["Topf", "Knopf"], ["Wanne", "Kanne"]]},
+    {"id": "a8cfa7f5", "art": "wahl", "frage": "Welches Wort reimt sich NICHT auf „Haus“?", "richtig": "Hose", "falsch": ["Maus", "Laus", "raus"], "knobel": true},
+    {"id": "a1b94de2", "art": "wahl", "frage": "Im Haus sitzt eine …", "richtig": "Maus", "falsch": ["Ente", "Kuh", "Biene"], "erklaerung": "Haus und Maus reimen sich."}
+   ]
+  },
+  {"id": "luecken", "name": "Welcher Buchstabe fehlt?", "symbol": "🔡", "ziel": "Ich höre jeden Laut im Wort.", "tipp": "Sprich das ganze Wort und hör genau auf die Lücke.", "alt": ["gs:1:deutsch:Welcher Buchstabe fehlt?"],
+   "aufgaben": [
+    {"id": "a44710e6", "art": "wahl", "frage": "Hu_d", "richtig": "n", "falsch": ["m", "r", "l"]},
+    {"id": "af5f3c43", "art": "wahl", "frage": "M_us", "richtig": "a", "falsch": ["o", "e", "i"]},
+    {"id": "a8dbb132", "art": "wahl", "frage": "Bal_", "richtig": "l", "falsch": ["t", "n", "k"]},
+    {"id": "a623f484", "art": "wahl", "frage": "_aum", "richtig": "B", "falsch": ["D", "P", "R"]},
+    {"id": "a4e75ad3", "art": "wahl", "frage": "Ap_el", "richtig": "f", "falsch": ["p", "t", "b"]},
+    {"id": "aa0f630d", "art": "wahl", "frage": "So_ne", "richtig": "n", "falsch": ["m", "l", "r"]},
+    {"id": "ad220877", "art": "wahl", "frage": "Ti_ch", "richtig": "s", "falsch": ["f", "r", "z"]},
+    {"id": "a9e66d66", "art": "wahl", "frage": "Aut_", "richtig": "o", "falsch": ["a", "u", "e"]},
+    {"id": "a8b04e08", "art": "wahl", "frage": "Fis_h", "richtig": "c", "falsch": ["s", "k", "z"]},
+    {"id": "aee0acbc", "art": "wahl", "frage": "Ma_a", "richtig": "m", "falsch": ["n", "p", "l"]}
+   ]
+  },
+  {"id": "schreiben", "name": "Erste Wörter schreiben", "symbol": "✏️", "ziel": "Ich kann kleine Wörter legen.", "tipp": "Hör den ersten Laut, dann den nächsten.",
+   "aufgaben": [
+    {"id": "a7d949a7", "art": "legen", "frage": "Leg das Wort.", "richtig": "Hund", "bild": "🐶", "ton": "de:Hund"},
+    {"id": "a65ed025", "art": "legen", "frage": "Leg das Wort.", "richtig": "Apfel", "bild": "🍎", "ton": "de:Apfel"},
+    {"id": "af51a70d", "art": "legen", "frage": "Leg das Wort.", "richtig": "Fisch", "bild": "🐟", "ton": "de:Fisch"},
+    {"id": "a3e86c65", "art": "legen", "frage": "Leg das Wort.", "richtig": "Maus", "bild": "🐭", "ton": "de:Maus"},
+    {"id": "a73b056d", "art": "legen", "frage": "Leg das Wort.", "richtig": "Haus", "bild": "🏠", "ton": "de:Haus"},
+    {"id": "a7ff636e", "art": "legen", "frage": "Leg das Wort.", "richtig": "Baum", "bild": "🌳", "ton": "de:Baum"},
+    {"id": "ae3f7b72", "art": "legen", "frage": "Leg das Wort.", "richtig": "Ball", "bild": "⚽", "ton": "de:Ball"},
+    {"id": "a48f50a3", "art": "legen", "frage": "Leg das Wort.", "richtig": "Mond", "bild": "🌙", "ton": "de:Mond"},
+    {"id": "a7e4ab48", "art": "legen", "frage": "Leg das Wort.", "richtig": "Biene", "bild": "🐝", "ton": "de:Biene"},
+    {"id": "ab3ea2e9", "art": "legen", "frage": "Leg das Wort.", "richtig": "Katze", "bild": "🐱", "ton": "de:Katze"},
+    {"id": "abbe5fec", "art": "legen", "frage": "Leg das Wort.", "richtig": "Blume", "bild": "🌸", "ton": "de:Blume"},
+    {"id": "a84eebf7", "art": "legen", "frage": "Leg das Wort.", "richtig": "Stern", "bild": "⭐", "ton": "de:Stern"},
+    {"id": "a23c0484", "art": "legen", "frage": "Leg das Wort.", "richtig": "Auto", "bild": "🚗", "ton": "de:Auto"},
+    {"id": "ab6160fc", "art": "legen", "frage": "Leg das Wort.", "richtig": "Eule", "bild": "🦉", "ton": "de:Eule"},
+    {"id": "a7391022", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Oma", "ton": "de:Oma"},
+    {"id": "a27ba90b", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Opa", "ton": "de:Opa"},
+    {"id": "ab0cf0f4", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Mama", "ton": "de:Mama"},
+    {"id": "a65ca6f8", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "rot", "ton": "de:rot"},
+    {"id": "a0ec5d64", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Nase", "ton": "de:Nase"}
+   ]
+  },
+  {"id": "lesen-woerter", "name": "Wörter lesen", "symbol": "👀", "ziel": "Ich lese Wörter und finde das Bild.", "tipp": "Lies vom Anfang bis zum Ende, nicht nur den ersten Buchstaben.",
+   "aufgaben": [
+    {"id": "a6f1d696", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Hund", "falsch": ["Hand", "Hut", "Mund"], "bild": "🐶"},
+    {"id": "abca75ed", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Haus", "falsch": ["Maus", "Hase", "Hals"], "bild": "🏠"},
+    {"id": "ab961fb1", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Fisch", "falsch": ["Tisch", "Frisch", "Fass"], "bild": "🐟"},
+    {"id": "a64289a3", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Mond", "falsch": ["Mund", "Hund", "Wort"], "bild": "🌙"},
+    {"id": "a9def60a", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Baum", "falsch": ["Raum", "Bauch", "Schaum"], "bild": "🌳"},
+    {"id": "a9d1398f", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Banane", "falsch": ["Rakete", "Tomate", "Ananas"], "bild": "🍌"},
+    {"id": "a9ad48b3", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Katze", "falsch": ["Kanne", "Tasse", "Kasse"], "bild": "🐱"},
+    {"id": "ad0cf4d3", "art": "wahl", "frage": "Welches Wort passt zum Bild?", "richtig": "Rose", "falsch": ["Hose", "Dose", "Nase"], "bild": "🌹"},
+    {"id": "ad19f54f", "art": "paare", "frage": "Welches Bild passt?", "paare": [["🐸", "Frosch"], ["🐝", "Biene"], ["🦊", "Fuchs"], ["🐻", "Bär"]]},
+    {"id": "af69052f", "art": "paare", "frage": "Welches Bild passt?", "paare": [["🚲", "Fahrrad"], ["✈️", "Flugzeug"], ["🚂", "Zug"], ["⛵", "Boot"]]}
+   ]
+  },
+  {"id": "saetze", "name": "Sätze bauen", "symbol": "🧩", "ziel": "Ich kann kleine Sätze ordnen.", "tipp": "Das Wort mit dem großen Anfang steht vorn, das mit dem Punkt hinten.",
+   "aufgaben": [
+    {"id": "aa56cf51", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Mia", "hat", "einen", "Hund."]},
+    {"id": "ae31f85a", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Der", "Ball", "ist", "rot."]},
+    {"id": "ae412a9c", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Oma", "backt", "einen", "Kuchen."]},
+    {"id": "aec6fba3", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Die", "Sonne", "scheint", "hell."]},
+    {"id": "a962f424", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Tom", "spielt", "mit", "Bausteinen."]},
+    {"id": "a872e5d1", "art": "wahl", "frage": "Was fehlt am Satzende? „Ich gehe nach Hause“", "richtig": "ein Punkt", "falsch": ["ein Komma", "nichts", "ein Herz"]},
+    {"id": "ab418907", "art": "wahl", "frage": "Wie fängt ein Satz an?", "richtig": "mit einem großen Buchstaben", "falsch": ["mit einem Punkt", "mit einer Zahl", "mit einem kleinen Buchstaben"]},
+    {"id": "a4f19d58", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Im Garten", "sitzt", "eine kleine Katze."], "knobel": true}
+   ]
+  },
+  {"id": "lesen", "name": "Lesen und verstehen", "symbol": "📖", "ziel": "Ich verstehe kurze Geschichten.", "tipp": "Lies jeden Satz zweimal. Die Antwort steht im Text.",
+   "texte": [
+    {"id": "k1-ball", "titel": "Der rote Ball", "text": ["Mia hat einen roten Ball.", "Sie wirft den Ball zu Tom.", "Tom fängt den Ball und lacht.", "Dann rollt der Ball in den Garten. Der Hund Bello holt ihn zurück."], "fragen": [{"id": "a2010e35", "art": "wahl", "frage": "Welche Farbe hat der Ball?", "richtig": "rot", "falsch": ["blau", "gelb", "grün"]}, {"id": "ab73a8d9", "art": "wahl", "frage": "Wer fängt den Ball?", "richtig": "Tom", "falsch": ["Mia", "Bello", "Oma"]}, {"id": "a50c7b58", "art": "wahl", "frage": "Wer holt den Ball aus dem Garten?", "richtig": "der Hund Bello", "falsch": ["Mia", "die Katze", "Tom"]}]},
+    {"id": "k1-mond", "titel": "Franzi und der Mond", "text": ["Es ist Abend. Franzi schaut aus dem Fenster.", "Am Himmel steht ein runder, heller Mond.", "„Gute Nacht, Mond!“, sagt Franzi.", "Dann kuschelt sie sich ins Bett und schläft ein."], "fragen": [{"id": "abfa4424", "art": "wahl", "frage": "Wann schaut Franzi aus dem Fenster?", "richtig": "am Abend", "falsch": ["am Morgen", "am Mittag", "in der Schule"]}, {"id": "a1ae1aca", "art": "wahl", "frage": "Wie sieht der Mond aus?", "richtig": "rund und hell", "falsch": ["klein und rot", "dunkel", "eckig"]}, {"id": "a2e37438", "art": "wahl", "frage": "Was macht Franzi zum Schluss?", "richtig": "sie schläft ein", "falsch": ["sie isst", "sie tanzt", "sie geht raus"]}]},
+    {"id": "k1-pfuetze", "titel": "Die Pfütze", "text": ["Es hat geregnet.", "Auf dem Weg ist eine große Pfütze.", "Ali hat neue rote Stiefel an.", "Er springt in die Pfütze. Platsch! Alle lachen."], "fragen": [{"id": "a5121ed5", "art": "wahl", "frage": "Was hat Ali an?", "richtig": "rote Stiefel", "falsch": ["blaue Schuhe", "Sandalen", "Socken"]}, {"id": "a5c37f37", "art": "wahl", "frage": "Was macht Ali?", "richtig": "Er springt in die Pfütze.", "falsch": ["Er weint.", "Er geht ins Haus.", "Er trinkt Saft."]}, {"id": "adf0967f", "art": "wahl", "frage": "Warum gibt es eine Pfütze?", "richtig": "Es hat geregnet.", "falsch": ["Jemand hat Saft verschüttet.", "Es ist Winter.", "Der Bach ist voll."]}]},
+    {"id": "k1-nest", "titel": "Das Nest", "text": ["Im Baum ist ein Nest.", "Drei kleine Vögel sitzen darin.", "Sie haben Hunger und piepsen laut.", "Da kommt die Vogelmama mit einem Wurm."], "fragen": [{"id": "a1941304", "art": "wahl", "frage": "Wie viele kleine Vögel sind im Nest?", "richtig": "drei", "falsch": ["zwei", "vier", "fünf"]}, {"id": "a31328f1", "art": "wahl", "frage": "Warum piepsen die Vögel?", "richtig": "Sie haben Hunger.", "falsch": ["Sie sind müde.", "Es regnet.", "Sie singen ein Lied."]}, {"id": "adb19faa", "art": "wahl", "frage": "Was bringt die Mama?", "richtig": "einen Wurm", "falsch": ["einen Apfel", "ein Blatt", "Brot"]}]}
+   ]
+  }
+ ]
+}

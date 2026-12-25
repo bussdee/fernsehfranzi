@@ -1,0 +1,325 @@
+/* FernsehFranzi 9 - Lernort. Baut auf css/bausteine.css (rem = 1/192 der Bildbreite, Werte je Oberfläche), geladen erst beim Öffnen.
+ * Bewegung nur als Antwort auf eine Taste. .ruhig = Jugendliche und Erwachsene. */
+.overlay.lernort { padding: 0; background: var(--schleier), #12131f; color: var(--schrift);
+  --gut: #2f9e63; --gut-schrift: #fff; --ueben: #c8741a; --ueben-schrift: #fff; --gold: #f5c04a; }
+.lernort .lo-seite { position: absolute; inset: 0; padding: 4.2rem 9.6rem 2.6rem; display: flex; flex-direction: column; gap: 2.2rem; min-height: 0; }
+.lernort .lo-seite > .b-hilfe { margin-top: auto; }
+.lernort .icon.als-text { font-family: "FF Emoji", "FF Text", sans-serif; }
+
+/* ------------------------------------------------ Kopf */
+.lo-kopf { display: flex; align-items: center; gap: 2.4rem; min-height: 7rem; flex: none; }
+.lo-kopf .unter { font-size: 3rem; font-weight: 600; color: var(--leise); padding-top: 1.2rem; }
+.lo-kopf .rechts { margin-left: auto; display: flex; gap: 1.4rem; align-items: center; }
+.lernort .b-marke .als-text { font-size: 2.8rem; line-height: 1; width: auto; }
+.lernort .b-marke.an { background: var(--flaeche-2); border-color: var(--akzent); }
+.lo-fach { display: grid; place-items: center; flex: none; width: 8.4rem; height: 8.4rem; border-radius: 2.4rem; background: var(--fach); color: #14182a; }
+.lo-fach svg { width: 62%; height: 62%; }
+.lo-fach.klein { width: 4.6rem; height: 4.6rem; border-radius: 1.3rem; }
+.lo-balken { height: 1.2rem; border-radius: 1rem; background: var(--flaeche-2); overflow: hidden; }
+.lo-balken i { display: block; height: 100%; border-radius: inherit; background: var(--fach, var(--akzent)); transform-origin: 0 50%; }
+
+/* ------------------------------------------------ Übersicht */
+.lo-start { gap: 2.4rem !important; }
+.lo-oben { display: grid; grid-template-columns: 1.65fr 1fr; gap: 2.8rem; height: 39rem; flex: none; }
+.lernort .lo-held { background: linear-gradient(105deg, color-mix(in srgb, var(--akzent) 26%, var(--flaeche)), var(--flaeche) 72%); border: var(--rahmen) solid var(--linie); border-radius: calc(var(--ecke) * 1.4); --ecke: 2.4rem;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 5rem; min-width: 0; }
+.lernort .lo-held.gewaehlt { background: var(--fokus); border-color: var(--fokus); }
+.lo-held-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-width: 0; }
+.lernort .lo-held h2 { font-size: 5.6rem; font-weight: var(--gewicht); line-height: 1.1; color: var(--schrift); letter-spacing: -.01em; }
+.lo-held p { font-size: 3rem; color: var(--leise); }
+.lo-los { margin-top: 1.6rem; font-size: 3rem; font-weight: 600; padding: 1rem 3.4rem 1.2rem; border-radius: 99rem; background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); }
+.lo-held .lo-franzi { width: 29rem; height: 29rem; flex: none; }
+.lo-faecherbild { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; }
+.lo-faecherbild .lo-fach { width: 10rem; height: 10rem; }
+.lo-woche { display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding: 2rem 3rem !important; }
+.lernort .lo-woche h3 { margin: 0; font-size: 2.8rem; color: var(--schrift); }
+.lo-tage { display: flex; justify-content: space-between; gap: .8rem; }
+.lo-tage div { display: flex; flex-direction: column; align-items: center; gap: .5rem; font-size: 2.4rem; line-height: 1.2; color: var(--leise); }
+.lo-tage i { width: 5.6rem; height: 5.6rem; border-radius: 50%; border: .4rem solid var(--linie); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 3.2rem; color: var(--gut-schrift); }
+.lo-tage .etwas i { border-style: dashed; border-color: var(--gut); }
+.lo-tage .fertig i { background: var(--gut); border-color: var(--gut); }
+.lo-tage .heute { color: var(--schrift); font-weight: 700; }
+.lo-tage .heute:not(.fertig) i { border-color: var(--akzent); }
+.lo-truhe .icon { width: 5.2rem; height: 5.2rem; font-size: 4.4rem; line-height: 5.2rem; flex: none; }
+.lo-truhe { display: flex; align-items: center; gap: 1.4rem; font-size: 2.6rem; font-weight: 600; }
+.lo-serie { font-size: 2.4rem; color: var(--leise); }
+.lernort .lo-titel { margin: .4rem 0 -.6rem; }
+.lo-faecher { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2.2rem; flex: none; max-width: calc(var(--n) * 46rem); }
+.lernort .lo-fachkarte { background: var(--flaeche); border: var(--rahmen) solid var(--linie); border-radius: var(--ecke); padding: 2.4rem 2.2rem 2.2rem; display: grid; grid-template-columns: auto 1fr; gap: 1.6rem 1.8rem; align-items: center; min-width: 0; }
+.lernort .lo-fachkarte.gewaehlt { background: var(--fokus); }
+.lo-fachkarte b { font-size: 2.9rem; letter-spacing: -.02em; font-weight: var(--gewicht); overflow: hidden; text-overflow: ellipsis; }
+.lo-fachkarte .lo-balken, .lo-fachkarte .stand { grid-column: 1 / -1; }
+.lo-fachkarte.gewaehlt .lo-balken i { background: var(--fokus-schrift); }
+.lo-fachkarte .stand { font-size: 2.4rem; color: var(--leise); white-space: nowrap; }
+.lo-unten { display: flex; gap: 2.2rem; flex: none; padding-top: .6rem; }
+.lernort .lo-unten .b-knopf, .lernort .leise-knopf { background: var(--flaeche); border: var(--rahmen) solid var(--linie); }
+.lernort :is(.lo-unten .b-knopf, .leise-knopf).gewaehlt { background: var(--fokus); border-color: var(--fokus); }
+.lo-fehler { font-size: 2.4rem; color: var(--mahnung); }
+.lernort .lo-leer { flex: 1; min-height: 0; }
+.lo-leer .lb-bild { width: 18rem; height: 18rem; font-size: 14rem; line-height: 18rem; }
+.lo-schatz p { font-size: 3.6rem; }
+
+/* ------------------------------------------------ Klasse wählen */
+.lo-klassen { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; text-align: center; }
+.lo-klassen .lo-franzi { width: 24rem; height: 24rem; }
+.lo-klassen .leise { font-size: 3rem; color: var(--leise); }
+.lo-klassenreihe { display: flex; gap: 3rem; margin-top: 3rem; }
+.lernort .lo-klasse { width: 28rem; height: 24rem; border-radius: var(--ecke); background: var(--flaeche); border: var(--rahmen) solid var(--linie); display: grid; place-content: center; justify-items: center; }
+.lernort .lo-klasse.gewaehlt { background: var(--fokus); }
+.lo-klasse b { font-size: 10rem; line-height: 1; font-weight: 800; }
+.lo-klasse span { font-size: 3rem; }
+
+/* ------------------------------------------------ Lernpfad */
+.lo-karte { padding-left: 8rem !important; padding-right: 8rem !important; gap: 1.4rem !important; }
+.lp-klassen { display: flex; gap: 1.2rem; }
+.lp-rahmen { flex: 1; min-height: 0; overflow: hidden; padding: 1.6rem 2rem; margin: 0 -2rem; }
+.lp-feld { position: relative; width: 172rem; margin: 0 auto; }
+.lp-weg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp-weg path { fill: none; stroke: var(--linie); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: .1 3.4; }
+.lernort .lp-station { position: absolute; transform: translate(-50%, -7.4rem); width: 26rem; background: none; display: flex; flex-direction: column; align-items: center; gap: .6rem; text-align: center; padding: 0; }
+.lernort .lp-station::after { inset: -.9rem auto auto 50%; width: 16.4rem; height: 16.4rem; margin-left: -8.2rem; border-radius: 50%; box-sizing: border-box; }
+.lp-station .kreis { position: relative; width: 14.6rem; height: 14.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--flaeche); }
+.lp-station .icon { width: 7.4rem; height: 7.4rem; font-size: 6.2rem; line-height: 7.4rem; text-align: center; object-fit: contain; }
+.lp-station .ring { position: absolute; inset: 0; }
+.lp-station .ring path { fill: none; stroke: var(--linie); stroke-width: 7; stroke-linecap: round; }
+.lp-station .ring .voll { stroke: var(--gut); }
+.lp-station:is(.gekonnt, .wackelt) .ring .voll { stroke: var(--gold); }
+.lp-station.gekonnt .kreis { background: color-mix(in srgb, var(--gold) 30%, var(--flaeche)); }
+.lp-station.neu .icon { opacity: .62; }
+.lp-station .zeichen { position: absolute; right: -.4rem; bottom: -.2rem; width: 4.8rem; height: 4.8rem; border-radius: 50%; background: var(--gold); color: #2b1a08; font: 800 3.2rem/4.8rem "FF Text", sans-serif; }
+.lp-station.wackelt .zeichen { background: var(--ueben); color: #fff; }
+.lp-station .name { font-size: 2.5rem; font-weight: 600; line-height: 1.16; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .3rem; max-width: 26rem; }
+.lernort .lp-station.gewaehlt { color: var(--fokus); }
+.lp-station .hier { position: absolute; z-index: 4; top: -2.6rem; font-size: 2.4rem; font-weight: 700; line-height: 1; padding: .6rem 1.6rem .8rem; border-radius: 99rem; background: var(--gut); color: #fff; white-space: nowrap; }
+.lp-info { flex: none; min-height: 8.4rem; display: flex; flex-direction: column; justify-content: center; font-size: 2.6rem; line-height: 1.35; color: var(--leise); }
+.lp-info b { font-size: 3.2rem; font-weight: 600; color: var(--schrift); }
+
+/* ------------------------------------------------ Runde: Kopf, Aufgabe, Fuß */
+.lo-runde { gap: 1.6rem !important; padding-top: 3.2rem !important; }
+.lr-kopf { display: flex; align-items: center; gap: 2rem; flex: none; }
+.lr-kopf .lo-fach { width: 6.6rem; height: 6.6rem; border-radius: 1.8rem; }
+.lr-name { display: flex; flex-direction: column; width: 48rem; line-height: 1.25; }
+.lr-name b { font-size: 2.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lr-name span { font-size: 2.4rem; color: var(--leise); }
+.lr-weg { flex: 1; display: flex; gap: .7rem; }
+.lr-weg i { flex: 1; height: 1.5rem; border-radius: 1rem; background: var(--flaeche-2); }
+.lr-weg .gut { background: var(--gut); } .lr-weg .ueben { background: var(--ueben); } .lr-weg .jetzt { background: var(--schrift); }
+.lr-nr { font-size: 2.6rem; font-weight: 600; color: var(--leise); min-width: 9rem; text-align: right; }
+.lr-mitte { flex: 1; min-height: 0; display: grid; place-items: center; }
+.lr-mitte.mit-text { grid-template-columns: 1fr 1fr; gap: 5rem; }
+.lr-aufgabe { display: flex; flex-direction: column; align-items: center; gap: 2.8rem; width: 100%; min-width: 0; text-align: center; }
+.lernort .lr-aufgabe h1 { font-size: 5.6rem; max-width: 150rem; text-wrap: balance; overflow-wrap: anywhere; }
+.lernort .lr-aufgabe h1.lang, .lernort .mit-text h1 { font-size: 4.2rem; line-height: 1.25; }
+.lr-text { background: var(--flaeche); border-radius: calc(var(--ecke) * 1.2); padding: 2.6rem 3.6rem 3rem; font-size: 2.9rem; line-height: 1.42; align-self: center; max-height: 100%; overflow: hidden; }
+.lr-text h2 { font-size: 3.4rem; margin-bottom: 1rem; }
+.lr-text p + p { margin-top: 1rem; }
+.lr-lesen { flex: 1; min-height: 0; display: grid; place-items: center; }
+.lr-lesen .lr-text { max-width: 128rem; font-size: 3.6rem; padding: 4rem 6rem; }
+.lr-lesen .lr-text h2 { font-size: 4.6rem; }
+.lr-merk { font-size: 3.6rem; font-weight: 600; min-height: 4.8rem; color: var(--akzent); }
+.lr-fuss { flex: none; min-height: 14.8rem; display: flex; align-items: flex-end; justify-content: center; gap: 2.2rem; padding-bottom: .8rem; }
+.lr-rueck { flex: none; min-height: 14.8rem; border-radius: calc(var(--ecke) * 1.2); padding: 1.4rem 3.4rem 1.4rem 2.4rem; display: flex; align-items: center; gap: 2.6rem; background: var(--gut); color: var(--gut-schrift); }
+.lr-rueck.ueben { background: var(--ueben); color: var(--ueben-schrift); }
+.lr-rueck .lr-franzi { width: 13rem; height: 13rem; flex: none; margin: -2.6rem 0 -1rem; }
+.lr-haken { width: 7rem; height: 7rem; border-radius: 50%; background: rgba(255, 255, 255, .22); display: grid; place-items: center; font-size: 4.4rem; font-weight: 800; flex: none; }
+.lr-satz { flex: 1; min-width: 0; font-size: 2.8rem; line-height: 1.32; }
+.lr-satz b { font-size: 3.8rem; font-weight: 800; line-height: 1.2; }
+.lr-satz .sitzt { font-weight: 700; }
+.lernort .lr-rueck .b-knopf.gewaehlt { background: #fff; color: #14182a; }
+.lernort .lr-rueck .b-knopf.gewaehlt::after { border-color: #fff; }
+html:not([data-animation="aus"]) .lr-rueck { animation: b-rein .2s ease-out 1; }
+
+/* ------------------------------------------------ Bilder zur Aufgabe */
+.lb-bild { width: 17rem; height: 17rem; font-size: 14rem; line-height: 17rem; object-fit: contain; text-align: center; }
+.lb-reihe { font-size: 9rem; line-height: 1.2; font-family: "FF Emoji", "FF Text", sans-serif; }
+.lb-menge { display: grid; grid-template-columns: auto auto; gap: 1.6rem 5rem; font-size: 6.4rem; line-height: 1.1; }
+.lb-menge div { display: flex; gap: 1rem; }
+.lb-menge span { width: 7.4rem; text-align: center; font-family: "FF Emoji", sans-serif; }
+.lb-mauer { display: flex; flex-direction: column; gap: .8rem; align-items: center; }
+.lb-mauer div { display: flex; gap: .8rem; }
+.lb-mauer span { width: 17rem; height: 8.6rem; display: grid; place-items: center; border-radius: 1.2rem; background: var(--flaeche-2); font-size: 4.6rem; font-weight: 700; }
+.lb-mauer .frage { background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); }
+.lb-uhr { width: 38rem; height: 38rem; }
+.lb-uhr .rand { fill: #2b3a5c; } .lb-uhr .blatt { fill: #fffaf0; }
+.lb-uhr .strich { stroke: #1b2436; stroke-width: 3; } .lb-uhr .fein { stroke-width: 1.2; }
+.lb-uhr .zahl { font: 700 17px "FF Text", sans-serif; fill: #1b2436; text-anchor: middle; dominant-baseline: central; }
+.lb-uhr .stunde { stroke: #1b2436; stroke-width: 9; stroke-linecap: round; } .lb-uhr .minute { stroke: #d3421f; stroke-width: 5.5; stroke-linecap: round; }
+.lb-uhr .nabe { fill: #1b2436; }
+.lb-uhr .wahl { paint-order: stroke; filter: drop-shadow(0 0 3px #ffb300) drop-shadow(0 0 1px #ffb300); }
+.lb-strahl { width: 150rem; height: 25rem; display: block; }
+.lb-strahl .linie { stroke: var(--schrift); stroke-width: 5; stroke-linecap: round; } .lb-strahl .fein { stroke-width: 3; }
+.lb-strahl .spitze { fill: var(--schrift); }
+.lb-strahl .zahl { font: 600 38px "FF Text", sans-serif; fill: var(--schrift); text-anchor: middle; }
+.lb-strahl .zeiger { fill: var(--akzent); } .lb-strahl .zeiger.gut { fill: var(--gut); } .lb-strahl .zeiger.falsch { fill: var(--ueben); }
+.lb-strahl .marke { font: 800 34px "FF Text", sans-serif; fill: var(--flaeche); text-anchor: middle; dominant-baseline: central; }
+.lb-strahl .gut .marke, .lb-strahl .falsch .marke { fill: #fff; }
+
+/* ------------------------------------------------ Antworten: gemeinsame Fläche */
+.lernort :is(.la-antwort, .la-teil, .la-stein, .la-wort, .la-taste, .la-korb) { background: var(--flaeche); border: var(--rahmen) solid var(--linie); border-radius: var(--ecke); font-weight: 600; }
+.lernort :is(.la-antwort, .la-teil, .la-stein, .la-wort, .la-taste, .la-korb).gewaehlt { background: var(--fokus); border-color: var(--fokus); }
+.lernort .gut:is(.la-antwort, .la-teil, .la-stein, .la-wort, .la-feld, .platz) { background: var(--gut); border-color: var(--gut); color: var(--gut-schrift); }
+.lernort .l:is(.la-teil, .la-stein, .platz) { border: .4rem solid var(--gut); background: var(--flaeche); }
+.lernort .falsch:is(.la-antwort, .la-wort) { background: var(--flaeche); border: .4rem solid var(--ueben); }
+.lernort .blass { opacity: .4; }
+.la-tipp { font-size: 2.6rem; color: var(--leise); }
+.la-spalte { display: flex; flex-direction: column; align-items: center; gap: 2rem; width: 100%; }
+.la-knoepfe { display: flex; gap: 2.4rem; justify-content: center; }
+.lernort .la-fertig { min-width: 26rem; background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); }
+
+.la-wahl { display: grid; gap: 2.2rem; }
+.la-wahl.w-reihe { grid-template-columns: repeat(var(--n), minmax(26rem, auto)); }
+.la-wahl.w-zwei { grid-template-columns: repeat(2, minmax(58rem, 74rem)); }
+.la-wahl.w-eins { grid-template-columns: minmax(70rem, 130rem); gap: 1.6rem; width: 100%; justify-content: center; }
+.mit-text .la-wahl { grid-template-columns: 1fr; }
+.lernort .la-antwort { padding: 2rem 3.4rem 2.2rem; font-size: 4rem; line-height: 1.22; min-height: 10rem; display: flex; align-items: center; gap: 2rem; }
+.la-antwort .t { overflow-wrap: anywhere; min-width: 0; }
+.lernort .mit-text .la-antwort, .lernort .la-wahl.w-eins .la-antwort { font-size: 3.2rem; min-height: 8rem; padding: 1.3rem 2.8rem 1.5rem; }
+.la-wahl.w-reihe .la-antwort { justify-content: center; font-size: 4.8rem; min-height: 13rem; }
+.la-antwort::before { content: attr(data-nr); font-size: 2.4rem; font-weight: 600; color: var(--leise); flex: none; }
+.ohne-nr .la-antwort::before { display: none; }
+
+.la-zahl { display: flex; align-items: center; gap: 7rem; }
+.la-feld { min-width: 46rem; min-height: 15rem; padding: 0 3rem; border-radius: calc(var(--ecke) * 1.3); border: .4rem solid var(--akzent); background: var(--flaeche); display: flex; align-items: center; justify-content: center; gap: 2rem; font-size: 8.4rem; font-weight: 700; }
+.la-feld .leer { color: var(--leise); } .la-feld small { font-size: 4rem; font-weight: 600; color: var(--leise); }
+.la-feld.gut small { color: inherit; } .la-feld.falsch { border-color: var(--ueben); } .la-feld s { font-size: 5rem; color: var(--leise); text-decoration-color: var(--ueben); text-decoration-thickness: .5rem; }
+.la-block { display: grid; grid-template-columns: repeat(3, 13rem); grid-auto-rows: 8.6rem; gap: 1.4rem; }
+.lernort .la-taste { font-size: 4rem; text-align: center; padding: 0; } .lernort .la-taste.ok { font-size: 2.9rem; background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); }
+.lernort .la-taste.ok.gewaehlt { background: var(--fokus); color: var(--fokus-schrift); }
+
+.lernort .la-strahl { padding: 1rem 2rem; border-radius: var(--ecke); }
+.lernort .la-strahl.gewaehlt { color: inherit; --schrift: inherit; --flaeche: #14182a; --akzent: var(--fokus); --linie: inherit; }
+.la-uhr { display: flex; align-items: center; gap: 8rem; }
+.la-uhrblatt .lb-uhr { width: 46rem; height: 46rem; display: block; }
+.la-uhr .la-knoepfe { flex-direction: column; }
+.lernort .la-zeiger { display: flex; justify-content: space-between; gap: 3rem; min-width: 38rem; }
+.la-zeiger .pfeile { opacity: 0; letter-spacing: .4rem; } .la-zeiger.gewaehlt .pfeile { opacity: 1; }
+
+.la-satz { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem 1.6rem; max-width: 160rem; }
+.lernort .la-wort { font-size: 4.6rem; padding: 1.2rem 2.4rem 1.5rem; }
+
+.la-stapel { display: flex; flex-direction: column; align-items: center; gap: 2.2rem; width: 100%; }
+.la-gelegt, .la-vorrat { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem; max-width: 168rem; min-height: 8.4rem; }
+.lernort .la-teil { font-size: 3.6rem; line-height: 1.2; padding: 1.5rem 2.6rem 1.8rem; min-width: 12rem; min-height: 8.4rem; text-align: center; display: grid; place-items: center; }
+.lernort .la-teil.leer, .lernort .la-stein.leer { border: .3rem dashed var(--linie); background: none; color: var(--leise); }
+.la-stapel .la-teil.leer { min-width: 18rem; }
+.lernort .la-stein { width: 10rem; height: 11rem; font-size: 6rem; padding: 0; text-align: center; display: grid; place-items: center; }
+.la-gelegt .luecke { width: 4rem; }
+.la-stapel.hoch { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 5rem; align-items: start; }
+.la-stapel.hoch :is(.la-gelegt, .la-vorrat) { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 1rem; }
+.lernort .la-stapel.hoch .la-teil { font-size: 3rem; min-height: 7rem; padding: 1rem 2.4rem 1.2rem; text-align: left; justify-content: start; }
+.la-stapel.hoch .la-fertig { grid-column: 1 / -1; justify-self: center; }
+
+.la-paare { display: flex; gap: 8rem; align-items: start; }
+.la-gitter { display: grid; grid-template-columns: auto minmax(34rem, auto); gap: 1.4rem 1.6rem; }
+.la-vorrat.hoch { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.lernort .la-paare .la-teil { min-height: 8.6rem; min-width: 26rem; font-family: "FF Emoji", "FF Text", sans-serif; }
+.lernort .la-paare .platz { border: .3rem dashed var(--linie); border-radius: var(--ecke); background: none; }
+.lernort .la-paare .platz.voll { border-style: solid; background: var(--flaeche-2); }
+.lernort .la-paare .dran:not(.gewaehlt) { border: .4rem solid var(--akzent); }
+.lernort .la-paare .platz:is(.gut, .l) { border-style: solid; border-color: var(--gut); } .lernort .la-paare .platz.gut { background: var(--gut); }
+
+.la-dran { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.la-ding { min-width: 40rem; padding: 1.4rem 4rem 1.8rem; border-radius: var(--ecke); background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); font: 700 5rem/1.2 "FF Emoji", "FF Text", sans-serif; }
+.la-ding.alle { background: var(--gut); color: #fff; }
+.la-koerbe { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2.6rem; width: 100%; max-width: 156rem; }
+.lernort .la-korb { min-height: 24rem; padding: 1.6rem 2.4rem 2rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 1.4rem; border-top-width: 1rem; border-top-color: var(--akzent); }
+.la-korb > .t { font-size: 3.4rem; font-weight: 700; text-align: center; }
+.la-korb .drin { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.la-korb .drin span { font: 600 2.7rem/1.2 "FF Emoji", "FF Text", sans-serif; padding: .6rem 1.6rem .8rem; border-radius: 1.2rem; background: var(--flaeche-2); }
+.la-korb .drin .gut { background: var(--gut); color: #fff; } .la-korb .drin .l { box-shadow: inset 0 0 0 .4rem var(--ueben); }
+
+.lernort .la-vorlage { font: 600 5rem/1.5 "DejaVu Sans Mono", monospace; padding: 1.6rem 3rem; border-radius: var(--ecke); background: var(--flaeche); max-width: 160rem; }
+.lernort .la-vorlage.gewaehlt { --flaeche: inherit; --leise: inherit; --akzent: inherit; color: inherit; }
+.lernort .bildchen { font-size: 5.6rem; line-height: 1; padding: .6rem 2rem .8rem; }
+.la-vorlage span { color: var(--leise); border-bottom: .5rem solid transparent; display: inline-block; line-height: 1.25; }
+.la-vorlage .fertig { color: var(--gut); } .la-vorlage .daneben.fertig { color: var(--ueben); } .la-vorlage .dran { border-color: var(--akzent); color: var(--akzent); }
+.la-brett { display: flex; flex-direction: column; gap: .9rem; align-items: center; }
+.la-brett div { display: flex; gap: .9rem; } .la-brett div:nth-child(2) { margin-left: 3rem; } .la-brett div:nth-child(3) { margin-left: 5rem; } .la-brett div:nth-child(4) { margin-left: 3rem; }
+.la-brett span { width: 7.4rem; height: 6.2rem; border-radius: 1.1rem; background: var(--flaeche); display: grid; place-items: center; font-size: 2.6rem; font-weight: 600; color: var(--leise); }
+.la-brett .breit { width: 24rem; } .la-brett .leertaste { width: 52rem; }
+.la-brett .dran { background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); }
+
+/* ------------------------------------------------ Ergebnis */
+.lo-ende { gap: 2.6rem !important; padding-top: 6rem !important; }
+.le-oben { display: flex; align-items: center; justify-content: center; gap: 5rem; }
+.le-oben .le-franzi { width: 25rem; height: 25rem; flex: none; }
+.lernort .le-oben h1 { font-size: 7rem; }
+.le-oben p { font-size: 3rem; color: var(--leise); }
+.le-sterne { display: flex; gap: 1.6rem; margin: 1.4rem 0 1rem; }
+.le-sterne span { filter: grayscale(1); opacity: .28; } .le-sterne .icon { width: 9rem; height: 9rem; display: block; }
+.le-sterne .an { filter: none; opacity: 1; }
+html:not([data-animation="aus"]) .le-sterne .an { animation: le-stern .32s cubic-bezier(.3, 1.5, .6, 1) calc(var(--i) * .22s) backwards; }
+@keyframes le-stern { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
+.le-karten { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8rem; }
+.le-karte { display: flex; align-items: center; gap: 1.8rem; background: var(--flaeche); border: var(--rahmen) solid var(--linie); border-radius: var(--ecke); padding: 1.6rem 2.8rem 1.6rem 2rem; min-width: 50rem; max-width: 78rem; }
+.le-karte.gold { border-color: var(--gold); }
+.le-karte .icon { width: 6.4rem; height: 6.4rem; font-size: 5.4rem; line-height: 6.4rem; text-align: center; flex: none; }
+.le-karte div { display: flex; flex-direction: column; min-width: 0; }
+.le-karte b { font-size: 3rem; font-weight: 700; line-height: 1.25; } .le-karte span:not(.icon) { font-size: 2.4rem; color: var(--leise); line-height: 1.3; }
+.le-woche { display: flex; align-items: center; justify-content: center; gap: 4rem; font-size: 2.8rem; font-weight: 600; }
+.lo-ende .lr-fuss { min-height: 9rem; }
+
+/* ------------------------------------------------ Was kann ich? */
+.ls-gitter { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1.05fr; grid-template-rows: 1fr auto; gap: 2.2rem; }
+.ls-gitter .b-karte { padding: 2rem 2.6rem 2.2rem; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.lernort .ls-gitter h2 { font-size: 3rem; margin-bottom: 1.2rem; color: var(--schrift); }
+.ls-liste .rollt { overflow: hidden; display: flex; flex-direction: column; gap: 1rem; padding: 1.3rem 1.4rem; margin: -1.3rem -1.4rem; min-height: 0; }
+.lernort .ls-eintrag { background: var(--flaeche-2); border-radius: var(--ecke); padding: 1rem 1.6rem; display: flex; align-items: center; gap: 1.6rem; font-size: 2.7rem; font-weight: 600; flex: none; min-width: 0; }
+.lernort .ls-eintrag.gewaehlt { background: var(--fokus); }
+.ls-eintrag span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lernort .ls-liste .leise { display: block; }
+.ls-saeulen { display: flex; justify-content: space-between; align-items: flex-end; flex: 1; min-height: 0; }
+.ls-saeulen div { display: flex; flex-direction: column; align-items: center; gap: .6rem; width: 5.4rem; font-size: 2.4rem; color: var(--leise); }
+.ls-saeulen i { width: 3.8rem; border-radius: 1rem 1rem .3rem .3rem; background: var(--gut); } .ls-saeulen small { font-size: 2.4rem; color: var(--schrift); font-weight: 600; }
+.ls-saeulen .heute { color: var(--schrift); font-weight: 700; }
+.ls-woche p { font-size: 2.6rem; font-weight: 600; margin-top: 1rem; }
+.ls-faecher { grid-column: span 2; display: grid !important; grid-template-columns: 1fr 1fr; gap: 1.2rem 4rem; }
+.ls-faecher > div { display: grid; grid-template-columns: auto 17rem 1fr auto; align-items: center; gap: 1.4rem; font-size: 2.6rem; font-weight: 600; }
+.ls-faecher b { font-weight: 600; font-size: 2.4rem; color: var(--leise); min-width: 8.6rem; text-align: right; }
+.ls-zahlen { justify-content: space-around; } .ls-zahlen div { display: flex; align-items: baseline; gap: 1.4rem; font-size: 2.5rem; color: var(--leise); } .ls-zahlen b { font-size: 3.8rem; color: var(--schrift); min-width: 8rem; text-align: right; }
+
+/* ------------------------------------------------ Abzeichen */
+.lo-medaillen { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.4rem 1.6rem; align-content: start; padding: 1.6rem 1.8rem; margin: 0 -1.8rem; }
+.lernort .lo-medaille { background: none; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.4rem .6rem 1rem; border-radius: var(--ecke); }
+.lernort .lo-medaille.gewaehlt { background: var(--flaeche); }
+.lo-medaille .band { width: 8rem; height: 7rem; background: linear-gradient(90deg, var(--fach) 34%, #fff 34% 66%, var(--fach) 66%); clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%); margin-bottom: -2rem; }
+.lo-medaille .muenze { width: 14rem; height: 14rem; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 36% 30%, #ffe9a8, #f5c04a 46%, #c98a1b); border: .7rem solid #fbd976; box-shadow: 0 .5rem 1.2rem rgba(0, 0, 0, .35); }
+.lo-medaille .icon { width: 7.6rem; height: 7.6rem; font-size: 6.2rem; line-height: 7.6rem; color: #3a2507; object-fit: contain; }
+.lo-medaille .name { margin-top: 1.2rem; font-size: 2.5rem; font-weight: 600; line-height: 1.2; }
+
+/* ------------------------------------------------ Nachsprechen */
+.ls-bild .lb-bild { width: 22rem; height: 22rem; font-size: 18rem; line-height: 22rem; }
+.lo-sprechen h1 { font-size: 8rem !important; } .ls-satz { font-size: 3.4rem; font-weight: 600; min-height: 4.6rem; }
+.ls-balken { width: 60rem; height: 2.4rem; border-radius: 2rem; background: var(--flaeche-2); overflow: hidden; } .ls-balken i { display: block; height: 100%; background: var(--gut); transform-origin: 0 50%; }
+
+/* ------------------------------------------------ Ruhig: Jugendliche und Erwachsene */
+.ruhig .lp-station .icon.als-text { color: var(--schrift); }
+.ruhig .lo-held { background: var(--flaeche) !important; } .ruhig .lo-held.gewaehlt { background: var(--fokus) !important; }
+.lernort.ruhig .lo-held h2 { font-weight: 700; }
+
+/* ------------------------------------------------ Lernszene (nur Kinder): Klassenzimmer von P19, die Aufgabe steht auf der Tafel.
+ * Die Tafel ist aus derselben Szene geschnitten und wächst mit dem Inhalt (Ecken bleiben scharf). Farben nach dem Steckbrief „Lernen“. */
+.lernort .szene { --kontur: #4a1808; --schrift: #fffaf0; --leise: #d8ebe0; --flaeche: #fff4d8; --flaeche-2: rgba(255, 250, 240, .22); --linie: #4a1808; --akzent: #ffd35c; --akzent-schrift: #3a1408;
+  --fokus: #ffc93c; --fokus-schrift: #3a1408; --fokus-leise: #6b3a12; --gut: #1f8a4f; --ueben: #b85c0f;
+  background: #f6dfae url("../bilder/lernen/zimmer.jpg") center / cover; gap: 1rem !important; }
+.szene .lr-kopf { --schrift: #3a1408; --leise: #6b3a12; --flaeche-2: #dcb878; color: var(--schrift); }
+.szene :is(.lr-mitte, .lr-lesen) { justify-self: center; align-self: center; width: fit-content; min-width: 122rem; max-width: 100%; padding: 6rem 7rem 7.4rem; border-image: url("../bilder/lernen/tafel.webp") 44 44 72 44 fill / 6.6rem 6.6rem 10.8rem 6.6rem; }
+.szene :is(.lr-mitte, .lr-lesen):has(.la-koerbe, .la-stapel, .la-zahl, .la-satz) { width: 100%; }
+.szene :is(.la-antwort, .la-teil, .la-stein, .la-wort, .la-taste, .la-korb, .la-feld, .la-vorlage, .lr-text):not(.gewaehlt, .gut) { --schrift: #3a1408; --leise: #7a4a20; --flaeche-2: #f3dba4; color: #3a1408; }
+.szene :is(.la-teil, .la-stein).leer { color: var(--leise); --leise: #d8ebe0; --linie: #a9cdbb; border-color: #a9cdbb; }
+.szene .la-paare .platz:not(.gut) { border-color: #a9cdbb; } .szene .la-paare .platz.voll { background: #fff4d8; }
+.szene .lr-aufgabe h1 { text-shadow: 0 .2rem .4rem rgba(0, 0, 0, .35); }
+.szene .lr-fuss > .b-knopf:not(.gewaehlt) { background: #fff4d8; border: var(--rahmen) solid var(--kontur); color: #3a1408; }
+.szene .lr-fuss { min-height: 11rem; align-items: center; } .szene .lr-rueck { min-height: 11rem; border: .4rem solid var(--kontur); padding-top: 1rem; padding-bottom: 1rem; }
+.szene .lr-rueck .lr-franzi { width: 11rem; height: 11rem; }
+.szene > .b-hilfe { --leise: #ffe9c4; text-shadow: 0 .2rem .3rem rgba(58, 20, 8, .8); }
+.szene .lr-aufgabe .lb-strahl { width: 142rem; }
+.szene .lr-text h2 { color: #1f5f43; }
+.szene .mit-text .lr-text { font-size: 2.7rem; line-height: 1.38; padding: 2rem 3rem 2.2rem; } .szene .mit-text .lr-text h2 { font-size: 3.2rem; margin-bottom: .6rem; }
+.szene .mit-text .lr-text p + p { margin-top: .7rem; }
+.szene .lr-lesen .lr-text { font-size: 3.4rem; padding: 2.4rem 5rem 2.8rem; }
+.lb-haken { width: 1.2em; height: 1.2em; display: block; margin: auto; }
+.lp-station .zeichen .lb-haken { height: 100%; }
+body[data-ansicht] .lernort .lo-held h2 { color: var(--schrift); }
+/* ➕ ➖ ✖ ➗ sind in der Emoji-Schrift dunkelgrau: auf dunklem Grund hell zeigen */
+body:not([data-licht="tag"]) .lp-station.dunkel:not(.gewaehlt) .icon { filter: invert(1) brightness(1.3); }

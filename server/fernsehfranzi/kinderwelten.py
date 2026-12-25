@@ -151,6 +151,9 @@ class Kinderwelten:
 
     def spiele(self):
         self._pflicht("spiele")
+        eigene = self.hub.fabrikspiele.karten()               # 9.0.2: eigene Seiten am Fernseher; ohne Spieldaten die Webseite
+        if eigene:
+            return eigene
         return [{"adresse": k, "titel": t, "anriss": u} for k, (t, u, _) in SPIELE.items()]
 
     def spiel_adresse(self, art):

@@ -28,7 +28,21 @@ ALT = {"weltall": "blau", "ozean": "blau", "sonne": "rot",   # 8.0.31: „wald�
        "system": "cyber", "weltraum": "cyber"}
 ALT.update({k: "huegel" for k in ("blau", "gruen", "lila", "rot", "schwarz", "hellblau", "mint", "rosa", "gelb", "weiss")})
 ALT.update({k: "huegel" for k, v in list(ALT.items()) if v not in BILD_DESIGNS})     # alte Namen, die auf Farben zeigten
-ANSICHTEN = (("konsole", "🎮 Konsole"), ("seitenleiste", "📋 Seitenleiste"), ("karussell", "🎠 Karussell"))
+ANSICHTEN = (("konsole", "🎮 Konsole"), ("seitenleiste", "📋 Seitenleiste"), ("karussell", "🎠 Karussell"),
+             ("studio", "🎧 Studio (für Große)"),           # 8.0.290: eigener Aufbau mit Cockpit (Uhr, Kalender, Vorfreude)
+             ("kino", "🎬 Kino"), ("buehne", "🎸 Bühne"),     # 8.0.316: große ruhige Kacheln im Dunkeln / Bandbühne im Scheinwerfer
+             ("eigen", "✨ Meine eigene"))                     # 8.0.317: baut sich das Kind selbst (EIGEN)
+ALTE_ANSICHTEN = ["konsole", "seitenleiste", "karussell"]     # bis 8.0.289 alle - wer alle erlaubt hatte, bekommt Studio dazu
+NEUE_ANSICHTEN = ["kino", "buehne", "eigen"]       # 8.0.316/317: wer Konsole und Studio erlaubt hat, bekommt sie einmal dazu
+# 8.0.290: Seitenleiste und Karussell wirken seit dem Umbau der Startseite (6.0, Zuhause + Ordner) nicht mehr - angeboten
+# werden nur Ansichten, die die Startseite wirklich zeigt. Alte gespeicherte Werte bleiben gültig und zeigen die Konsole.
+AKTIV = ("konsole", "studio", "kino", "buehne", "eigen")
+# 8.0.317: „Meine eigene“ - was das Kind unter Gestalten → „Meine Ansicht bauen“ einstellt (der erste Wert ist die Vorgabe).
+# Gespeichert in startseite.eigen, das Aussehen steht in tv-final.css (body[data-ansicht="eigen"]).
+EIGEN = {"spalte": ("links", "rechts", "aus"), "groesse": ("mittel", "klein", "gross"), "form": ("rund", "eckig"),
+         "farbe": ("gold", "pink", "tuerkis", "gruen", "blau", "lila", "rot"), "szene": ("mittel", "hell", "dunkel"),
+         "licht": ("auto", "hell", "dunkel")}                     # v9: „Klar“ nach Tageszeit oder fest (8.x liest es nicht)
+INFOS = ("diamanten", "bass", "kalender", "post", "meintag", "vorfreude", "retro")      # Karten der Seitenspalte (web/js/studio.js)
 ANSICHT_IDS = tuple(k for k, _ in ANSICHTEN)
 HELL = frozenset(k for k, _, h, _ in DESIGNS if h)
 DUNKEL = tuple(k for k, _, h, _ in DESIGNS if not h)
@@ -38,6 +52,25 @@ ANIMATIONEN = ("aus", "sparsam", "hoch")   # 6.8.12: aus = still, sparsam = Pi 3
 FELDER = set(VORGABE) | {"abend_design"}     # abend_design: bis 5.3, wird nicht mehr gebraucht (abends: dunkle Schwester)
 UHRZEIT = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]\Z")
 BILDNAME = re.compile(r"\Ahg-[0-9a-f]{12}\.(png|jpg|webp)\Z")
+
+
+def eigen_einstellungen(roh):
+    """Vollständige Angaben für „Meine eigene“ - Fehlendes und Unbekanntes wird zur Vorgabe."""
+    roh = roh if isinstance(roh, dict) else {}
+    aus = {k: roh[k] if roh.get(k) in werte else werte[0] for k, werte in EIGEN.items()}
+    infos = roh.get("infos")
+    aus["infos"] = [x for x in INFOS if x in infos] if isinstance(infos, list) else list(INFOS)
+    return aus
+
+
+def pruefe_eigen(roh):
+    if not isinstance(roh, dict) or set(roh) - set(EIGEN) - {"infos"}:
+        raise ValueError("Meine Ansicht: unbekannte Felder.")
+    if any(roh[k] not in EIGEN[k] for k in EIGEN if k in roh):
+        raise ValueError("Meine Ansicht: unbekannte Auswahl.")
+    infos = roh.get("infos", [])
+    if not isinstance(infos, list) or any(x not in INFOS for x in infos) or len(set(infos)) != len(infos):
+        raise ValueError("Meine Ansicht: unbekannte Karten.")
 
 
 def neu(kennung):
@@ -77,6 +110,28 @@ def migriere(einst):
         if isinstance(d.get("erlaubt"), list) and not einst.get("migration_8031"):
             d["erlaubt"] = list(dict.fromkeys(d["erlaubt"] + list(BILD_DESIGNS)))
             geaendert = True
+    if isinstance(d, dict) and d.get("ansichten") == ALTE_ANSICHTEN and not einst.get("migration_80290"):   # 8.0.290
+        d["ansichten"] = ALTE_ANSICHTEN + ["studio"]
+        geaendert = True
+    if not einst.get("migration_80290"):
+        einst["migration_80290"] = True
+        geaendert = True
+    # 8.0.316: Kino und Bühne - wer alle bisher wirksamen Ansichten (Konsole, Studio) erlaubt hat, bekommt sie einmal dazu.
+    # Eine bewusste Auswahl (z. B. nur Konsole) bleibt. Danach entscheiden die Eltern (Farben & Themes → Ansichten).
+    if isinstance(d, dict) and isinstance(d.get("ansichten"), list) and not einst.get("migration_ansichten_kino") \
+            and {"konsole", "studio"} <= set(d["ansichten"]):
+        d["ansichten"] = list(dict.fromkeys(d["ansichten"] + NEUE_ANSICHTEN))
+        geaendert = True
+    if not einst.get("migration_ansichten_kino"):
+        einst["migration_ansichten_kino"] = True
+        geaendert = True
+    # 9.0.6: Die Karte „Meine Diamanten“ kommt einmal in die selbst gebaute Ansicht; danach entscheidet das Kind
+    if not einst.get("migration_diamantenkarte"):
+        eigen = st.get("eigen") if isinstance(st, dict) else None
+        if isinstance(eigen, dict) and isinstance(eigen.get("infos"), list) and "diamanten" not in eigen["infos"]:
+            eigen["infos"] = ["diamanten"] + eigen["infos"]
+        einst["migration_diamantenkarte"] = True
+        geaendert = True
     if not einst.get("migration_8031"):              # nur einmal (danach entscheiden die Eltern)
         einst["migration_8031"] = True
         geaendert = True
@@ -132,7 +187,8 @@ def jetzt_design(roh, gewaehlt, jetzt):
 
 def jetzt_ansicht(roh, gewaehlt):
     d = einstellungen(roh)
-    return gewaehlt if gewaehlt in d["ansichten"] else d["ansichten"][0]
+    erlaubt = [a for a in d["ansichten"] if a in AKTIV] or ["konsole"]
+    return gewaehlt if gewaehlt in erlaubt else erlaubt[0]
 
 
 def fuer_startseite(roh, startseite, jetzt):
@@ -142,8 +198,9 @@ def fuer_startseite(roh, startseite, jetzt):
     return {"designs": [{"id": k, "name": n, "hell": h, "abends": SCHWESTER[k] if h else k}
                         for k, n, h, _ in DESIGNS if k in d["erlaubt"]],
             "gewaehlt": gewaehlt,
-            "ansichten": [{"id": k, "name": n} for k, n in ANSICHTEN if k in d["ansichten"]],
+            "ansichten": [{"id": k, "name": n} for k, n in ANSICHTEN if k in d["ansichten"] and k in AKTIV] or [{"id": "konsole", "name": "🎮 Konsole"}],
             "ansicht": jetzt_ansicht(d, (startseite or {}).get("ansicht", "konsole")),
+            "eigen": eigen_einstellungen((startseite or {}).get("eigen")),                      # 8.0.317
             "jetzt": aktuell, "hell": aktuell in HELL, "abend": ist_abend(d, jetzt),
             "abend_ab": d["abend_ab"] if d["abend_aktiv"] else None,
             "animation": d["animation"] if d["animation"] in ANIMATIONEN else "sparsam",

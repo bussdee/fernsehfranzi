@@ -1,7 +1,10 @@
 """8.0.105: Uploads senden den Kiosk-Token mit (Sprachnachricht „Token fehlt“), Level-Karte unter Aussehen mit Testen."""
 import os
+import sys
 import re
 import unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 WEB = os.path.join(os.path.dirname(__file__), "..", "web", "js")
 
@@ -22,13 +25,14 @@ class TokenBeiUploads(unittest.TestCase):
                     self.assertTrue("anfrageKopf" in m.group(0) or "kopf(true)" in m.group(0), (n, m.group(0)[:120]))
 
     def test_sprachnachricht(self):
-        self.assertIn("anfrageKopf(false)", lies("spiele", "nachrichten.js"))
+        self.assertIn("anfrageKopf(false)", lies("postfach-beigaben.js"))
 
 
 class LevelKarte(unittest.TestCase):
     def test_unter_aussehen_nicht_bei_bildern(self):
-        s = lies("eltern-handy.js")
-        self.assertIn('huepfen: { titel: "Franzi hüpft", bereiche: ["huepfen_level", "huepfen_sets", "huepfen"] }', s)   # 8.0.120: eigener Reiter (8.0.125 Sets)
+        s = eltern_seite()
+        self.assertIn('spiele: { titel: "Spiele", bereiche: ["retro", "huepfen_level"', s)   # 8.0.275: Level im Menü „Spiele“ (8.1: nach Retro)
+        self.assertIn('huepfen: "spiele/huepfen_level"', s)                        # alte Lesezeichen führen dorthin
         self.assertNotIn("karteAusmalbilder(), karteHuepfenLevel()", s)
         self.assertIn("levelTesten(l)", s)
 

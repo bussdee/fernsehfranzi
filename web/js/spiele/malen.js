@@ -4,9 +4,13 @@
    Sticker (Franzi-Posen und Franzis Gegenstände - nur freigeschaltete - und gesammelte Sticker); 16 Farben, 4 Größen,
    Rückgängig. Die Leiste rechts erreicht man mit 0 (Menü-Taste), dort Pfeile + OK.
    Ausmalbild: die Linien liegen auf einer eigenen Ebene obendrauf (Weiß wird durchsichtig) - Füllen hält an den Linien,
-   Stift und Radierer malen nie über die Linien. Gespeichert wird beides zusammen in die Galerie. */
+   Stift und Radierer malen nie über die Linien. Gespeichert wird beides zusammen in die Galerie.
+   9.0.4: Zeichentablett und Maus - direkt aufs Bild malen, mit dem Stift je nach Druck dünner oder dicker; die zwei Tasten am
+   Stift (F18/F19 von eingabe.py) tun, was das Kind unter „Mein Zeichentablett“ gewählt hat. */
 import { el, franziEbenen, FRANZI_MUND_MITTE_Y } from "../gemeinsam.js";
 import { kopf, ton, menue } from "./kern.js";
+import { druckBreite } from "./zeichentablett.js";
+import { druckAuswahl, druckFrage, druckStand } from "./druckblatt.js";      /* 9.0.4 */
 
 const FARBEN = ["#222222", "#ff4d4d", "#ff9f1c", "#ffd23f", "#3ecf6f", "#3a86ff", "#9b5de5", "#ffffff",
                 "#8a5a3b", "#ff8fc7", "#ffd9a8", "#b8f06a", "#117a65", "#7fd6ff", "#1f3a93", "#9e9e9e"];
@@ -16,7 +20,7 @@ const WERKZEUGE = [{ id: "stift", sym: "✏️", name: "Stift" }, { id: "fuellen
                    { id: "radierer", sym: "🧽", name: "Radierer" }, { id: "linie", sym: "📏", name: "Linie" },
                    { id: "kreis", sym: "⭕", name: "Kreis" }, { id: "rechteck", sym: "⬜", name: "Rechteck" },
                    { id: "sticker", sym: "⭐", name: "Sticker" }];
-const AKTIONEN = [{ id: "zurueck", sym: "↩️", name: "Rückgängig" }, { id: "speichern", sym: "💾", name: "Speichern" },
+const AKTIONEN = [{ id: "zurueck", sym: "↩️", name: "Rückgängig" }, { id: "wieder", sym: "↪️", name: "Doch wieder hin" }, { id: "speichern", sym: "💾", name: "Speichern" },
                   { id: "neu", sym: "🧹", name: "Alles weg" }, { id: "auswahl", sym: "🏠", name: "Andere Bilder" }];
 const SCHRITTE_ZURUECK = 10;
 const LINIE = 100;                       // ab dieser Deckkraft ist ein Punkt des Ausmalbilds „Linie“ (Füllen hält dort an)
@@ -82,10 +86,12 @@ export default {
     const s = {
       ansicht: "auswahl", fokus: "bild", auswahl: { i: 0, kacheln: [], eintraege: [] },
       x: 0, y: 0, stift: false, werkzeug: "stift", farbe: 0, groesse: 1, tempo: 7, richtung: "", zeit: 0,
-      anker: null, sticker: null, verlauf: [], geaendert: false, leisteI: 0, unter: null, galerie: null,
+      anker: null, sticker: null, verlauf: [], wieder: [], geaendert: false, leisteI: 0, unter: null, galerie: null,
     };
     let W = 0, H = 0, farbe = null, g = null, linien = null, maske = null, zeiger = null, z = null, leiste = null, zellen = [], nameZeile = null;
     let stickerDaten = null;
+    let tablett = { tasten: { 1: "rueckgaengig", 2: "radierer" }, druck: "normal" }, zug = null, vorher = "stift";
+    api.hole("/api/tablett").then((d) => { tablett = d; }).catch(() => {});       /* sonst gilt die Vorgabe */
 
     /* ============================================================ Auswahl */
     async function zeigeAuswahl() {
@@ -95,16 +101,18 @@ export default {
       inhalt.replaceChildren(el("div", { class: "leise", text: "Einen Moment …" }));
       let bilder = [];
       try { bilder = (await api.hole("/api/ausmalbilder")).bilder || []; } catch (_) { /* ohne Ausmalbilder */ }
+      const druck = (await druckStand(api)).aktiv;                      /* 9.0.4: nur, wenn die Eltern einen Drucker eingerichtet haben */
       if (s.ansicht !== "auswahl") return;
       const eintraege = [{ art: "frei", titel: "Frei malen", sym: "✏️" },
                          ...bilder.map((b, n) => ({ art: "bild", titel: `Ausmalbild ${n + 1}`, url: b.url })),
-                         { art: "galerie", titel: "Meine Bilder", sym: "🖼️" }];
+                         { art: "galerie", titel: "Meine Bilder", sym: "🖼️" },
+                         ...(druck ? [{ art: "drucken", titel: "Ausdrucken", sym: "🖨️" }] : [])];
       const kacheln = eintraege.map((e) => el("div", { class: "ml-kachel" + (e.art === "bild" ? " ml-vorlage" : "") },
         e.url ? el("img", { src: e.url, alt: "", loading: "lazy" }) : el("span", { class: "ml-sym", text: e.sym }),
         el("b", { text: e.titel })));
       const raster = el("div", { class: "ml-auswahl" }, ...kacheln);
       inhalt.replaceChildren(el("div", { class: "ml-auswahl-rahmen" }, raster,
-        bilder.length ? null : el("p", { class: "leise ml-tipp", text: "Ausmalbilder können Mama oder Papa auf der Eltern-Seite hochladen (Bilder & Fotoalbum)." })));
+        bilder.length ? null : el("p", { class: "leise ml-tipp", text: "Ausmalbilder können Mama oder Papa auf der Eltern-Seite hochladen (Spiele → Malen & Ausmalbilder)." })));
       s.auswahl = { i: Math.min(s.auswahl.i, kacheln.length - 1), kacheln, eintraege, raster };
       markiereAuswahl();
     }
@@ -118,14 +126,20 @@ export default {
       if (!e) return;
       ton("ok");
       if (e.art === "galerie") oeffneGalerie();
+      else if (e.art === "drucken") {
+        s.ansicht = "drucken";
+        const seite = druckAuswahl(inhalt, api, { hilfe, nachbar: naechstes, fertig: () => { ton("bewegen"); zeigeAuswahl(); } });
+        s.unter = { box: { remove: () => seite.schliesse() }, taste: (t) => seite.taste(t) };
+      }
       else starteMalen(e.art === "bild" ? e.url : null);
     }
 
     /* ============================================================ Malen: Aufbau */
     async function starteMalen(url) {
-      s.ansicht = "malen"; s.fokus = "bild"; s.verlauf = []; s.geaendert = false; s.anker = null; s.stift = false;
+      s.ansicht = "malen"; s.fokus = "bild"; s.verlauf = []; s.wieder = []; zug = null; s.geaendert = false; s.anker = null; s.stift = false;
       if (s.werkzeug === "sticker" && !s.sticker) s.werkzeug = "stift";
       hilfe.textContent = "Pfeile bewegen (festhalten = schneller) · OK malen · 1–8 Farbe · 9 Größe · 0 Leiste · STOP zurück";
+      if (tablett.geraet) hilfe.textContent = "Mal mit dem Stift: fester drücken = dicker · Farben und Werkzeuge rechts antippen · STOP zurück";
       const platzB = Math.floor(innerWidth * 0.72), platzH = Math.floor(innerHeight * 0.76);
       let vorlage = null;
       if (url) {
@@ -155,6 +169,7 @@ export default {
       }
       s.x = Math.round(W / 2); s.y = Math.round(H / 2);
       const buehne = el("div", { class: "ml-buehne", style: `width:${W}px;height:${H}px` }, farbe, linien, zeiger);
+      stiftAn(buehne);
       leiste = baueLeiste();
       inhalt.replaceChildren(el("div", { class: "ml-malen" }, buehne, leiste));
       zeichneZeiger();
@@ -165,6 +180,7 @@ export default {
       const zelle = (art, wert, inhaltKnoten, name) => {
         const k = el("span", { class: `ml-zelle ml-${art}`, "data-art": art, "data-wert": String(wert), title: name }, inhaltKnoten);
         k.dataset.name = name;
+        k.addEventListener("click", () => { if (s.unter || s.galerie) return; s.leisteI = zellen.indexOf(k); leisteTaste("Enter"); });
         zellen.push(k);
         return k;
       };
@@ -197,7 +213,73 @@ export default {
     function merke() {
       s.verlauf.push(g.getImageData(0, 0, W, H));
       if (s.verlauf.length > SCHRITTE_ZURUECK) s.verlauf.shift();
+      s.wieder = [];
       s.geaendert = true;
+    }
+
+    /* ============================================================ 9.0.4: Stift und Maus */
+    function stiftAn(buehne) {
+      const ort = (e) => { const b = buehne.getBoundingClientRect();
+        return { x: Math.max(0, Math.min(W - 1, (e.clientX - b.left) * W / b.width)), y: Math.max(0, Math.min(H - 1, (e.clientY - b.top) * H / b.height)) }; };
+      const dicke = (e) => breite() * (e.pointerType === "pen" ? druckBreite(e.pressure, tablett.druck) : 1);
+      const frei = () => !s.unter && !s.galerie && s.ansicht === "malen";
+      buehne.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); });    /* Taste am Stift ist hier kein „Zurück“ */
+      buehne.addEventListener("pointerdown", (e) => {
+        /* Drückt der Stift auf, während seine Taste gehalten wird, meldet der Browser eine andere Maustaste - gemalt wird trotzdem */
+        if (!frei() || zug || !(e.button === 0 || (e.pointerType === "pen" && e.pressure > 0))) return;
+        e.preventDefault();
+        try { buehne.setPointerCapture(e.pointerId); } catch (_) { /* nur bei echten Zeigern */ }
+        s.fokus = "bild"; s.stift = false; Object.assign(s, ort(e));
+        const w = s.werkzeug;
+        if (w === "stift" || w === "radierer") {
+          merke(); zug = { art: w, id: e.pointerId, x: s.x, y: s.y, d: dicke(e) };
+          g.fillStyle = pinselFarbe(); g.beginPath(); g.arc(s.x, s.y, zug.d / 2, 0, Math.PI * 2); g.fill();
+        } else if (w === "fuellen" || w === "sticker") { s.x = Math.round(s.x); s.y = Math.round(s.y); ok(); return; }
+        else { zug = { art: w, id: e.pointerId }; s.anker = { x: s.x, y: s.y }; }
+        zeichneZeiger();
+      });
+      buehne.addEventListener("pointermove", (e) => {
+        if (!frei()) return;
+        wach();
+        if (zug && zug.id === e.pointerId && (zug.art === "stift" || zug.art === "radierer")) {
+          g.strokeStyle = pinselFarbe(); g.lineCap = "round"; g.lineJoin = "round";
+          const teile = e.getCoalescedEvents?.() || [];
+          for (const t of teile.length ? teile : [e]) {
+            const n = ort(t);
+            zug.d += (dicke(t) - zug.d) * .4;                     /* weich, damit der Strich nicht flattert */
+            g.lineWidth = zug.d; g.beginPath(); g.moveTo(zug.x, zug.y); g.lineTo(n.x, n.y); g.stroke();
+            zug.x = n.x; zug.y = n.y;
+          }
+        }
+        Object.assign(s, ort(e));
+        zeigerBald();
+      });
+      const ende = (e) => { if (zug && zug.id === e.pointerId) zugEnde(e.type === "pointerup"); };
+      buehne.addEventListener("pointerup", ende);
+      buehne.addEventListener("pointercancel", ende);
+    }
+    function zugEnde(fertig) {
+      const z0 = zug;
+      zug = null;
+      if (z0 && s.anker) { if (fertig) { merke(); form(g, z0.art, s.anker, s); } s.anker = null; }
+      if (z) zeichneZeiger();
+    }
+    let bald = 0;
+    const zeigerBald = () => { bald ||= requestAnimationFrame(() => { bald = 0; if (z && s.ansicht === "malen") zeichneZeiger(); }); };
+    const wach = () => { const ff = window.FernsehFranzi?.zustand; if (ff) ff.letzteTaste = Date.now(); };     /* sonst käme mitten im Malen der Bildschirmschoner */
+
+    function stiftTaste(nr) {
+      const f = tablett.tasten?.[nr];
+      if (s.unter || s.galerie || s.ansicht !== "malen" || !g || !f || f === "nichts") return;
+      if (zug) zugEnde(true);
+      s.fokus = "bild";
+      const umschalten = (w) => { if (s.werkzeug === w) werkzeugWaehlen(vorher); else { vorher = s.werkzeug === "sticker" ? "stift" : s.werkzeug; werkzeugWaehlen(w); } ton("ok"); };
+      if (f === "rueckgaengig") aktion("zurueck");
+      else if (f === "wiederholen") aktion("wieder");
+      else if (f === "radierer" || f === "fuellen") umschalten(f);
+      else if (f === "farbe") { s.farbe = (s.farbe + 1) % FARBEN.length; if (s.werkzeug === "radierer") s.werkzeug = "stift"; ton("bewegen"); }
+      else if (f === "groesse") { s.groesse = (s.groesse + 1) % GROESSEN.length; ton("bewegen"); }
+      zeichneZeiger();
     }
     const pinselFarbe = () => (s.werkzeug === "radierer" ? "#ffffff" : FARBEN[s.farbe]);
     const breite = () => GROESSEN[s.groesse].px * (s.werkzeug === "radierer" ? 2 : 1);
@@ -322,7 +404,10 @@ export default {
     }
 
     function aktion(id) {
-      if (id === "zurueck") { const b = s.verlauf.pop(); if (b) { g.putImageData(b, 0, 0); ton("bewegen"); } else ton("fehler"); }
+      if (id === "zurueck" || id === "wieder") {
+        const [von, nach] = id === "zurueck" ? [s.verlauf, s.wieder] : [s.wieder, s.verlauf], b = von.pop();
+        if (b) { nach.push(g.getImageData(0, 0, W, H)); g.putImageData(b, 0, 0); s.geaendert = true; ton("bewegen"); } else ton("fehler");
+      }
       else if (id === "speichern") speichern();
       else if (id === "neu") { merke(); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); }
       else if (id === "auswahl") verlassen();
@@ -375,6 +460,8 @@ export default {
         teile.push(el("h4", { text: titel }), el("div", { class: "ml-st-raster" }, ...liste.map((e) => {
           const k = el("div", { class: "ml-st" }, e.text ? el("span", { text: e.text })
             : el("img", { src: e.bild.toDataURL ? e.bild.toDataURL() : e.bild.src, alt: "" }));
+          const nr = unter.kacheln.length;
+          k.addEventListener("click", () => { unter.i = nr; unter.taste?.("Enter"); });
           unter.kacheln.push(k); unter.eintraege.push(e);
           return k;
         })));
@@ -414,9 +501,11 @@ export default {
       if (!b) return;
       let kontakte = [];
       try { const t = await api.hole("/api/telegram"); if (t.aktiv) kontakte = t.kontakte || []; } catch (_) { /* ohne Telegram */ }
+      try { kontakte = [...kontakte, ...((await api.hole("/api/post/kontakte")).kontakte || [])]; } catch (_) { /* ohne E-Mail (8.0.304) */ }
       ga.menue = { wahl: 0, eintraege: [
         ...kontakte.map((k) => ({ text: `📤 an ${k.symbol} ${k.name}`, tun: () => api.sende("/api/bild/teilen", { art: "zeichnung", name: b.datei, chat: k.id })
           .then((a) => { api.hinweis(a.meldung); ton("sieg"); }) })),
+        ...((await druckStand(api)).aktiv ? [{ text: "🖨️ Ausdrucken", tun: () => { ga.druck = druckFrage(ga.box, api, { art: "malen", titel: `Mein Bild ${ga.i + 1}`, url: b.url }, () => { ga.druck = null; }); return Promise.resolve(); } }] : []),
         { text: "🗑 Löschen", tun: () => api.sende("/api/kind/loeschen", { art: "zeichnung", name: b.datei }).then(() => {
           ga.bilder.splice(ga.i, 1); ga.i = Math.max(0, Math.min(ga.i, ga.bilder.length - 1)); api.hinweis("Gelöscht."); }) },
         { text: "Zurück", tun: () => Promise.resolve() },
@@ -426,7 +515,10 @@ export default {
 
     function zeigeGaleriebild() {
       const ga = s.galerie;
-      ga.aktionen.replaceChildren(...(ga.menue ? ga.menue.eintraege.map((e, n) => el("span", { class: "knopf" + (n === ga.menue.wahl ? " gewaehlt" : ""), text: e.text })) : []));
+      const knopf = (klasse, text, tun) => { const k = el("span", { class: "knopf" + klasse, text }); k.addEventListener("click", tun); return k; };
+      ga.aktionen.replaceChildren(...(ga.menue
+        ? ga.menue.eintraege.map((e, n) => knopf(n === ga.menue.wahl ? " gewaehlt" : "", e.text, () => { ga.menue.wahl = n; galerieTaste("Enter"); }))
+        : !ga.bilder.length ? [] : [["◀", "ArrowLeft"], ["Was soll damit passieren?", "Enter"], ["▶", "ArrowRight"]].map(([t, taste]) => knopf("", t, () => galerieTaste(taste)))));
       if (!ga.bilder.length) { ga.titel.textContent = "Noch keine Bilder gespeichert."; ga.bild.hidden = true; return; }
       ga.bild.hidden = false;
       ga.bild.src = ga.bilder[ga.i].url;
@@ -435,6 +527,7 @@ export default {
 
     function galerieTaste(t) {
       const ga = s.galerie;
+      if (ga.druck) return ga.druck.taste(t);
       if (ga.menue) {
         const m = ga.menue, n = m.eintraege.length;
         if (t === "ArrowLeft" || t === "ArrowUp") { m.wahl = (m.wahl + n - 1) % n; zeigeGaleriebild(); }
@@ -476,6 +569,7 @@ export default {
     zeigeAuswahl();
     return {
       taste(t) {
+        if (t === "F18" || t === "F19") { stiftTaste(t === "F18" ? 1 : 2); return true; }       /* 9.0.4 */
         if (s.galerie) return galerieTaste(t);
         if (s.unter) return s.unter.taste ? s.unter.taste(t) : true;
         if (s.ansicht === "auswahl") {

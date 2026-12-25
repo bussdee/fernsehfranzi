@@ -25,7 +25,7 @@ class Browser(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.ordner, True)
         self.hub = neuer_hub(self.ordner, Uhr(datetime(2026, 12, 1, 15, 0)))
         self.gesendet = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: (self.gesendet.append(text), ["Papa"])[1]
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: (self.gesendet.append(text), ["Papa"])[1]
         self.addCleanup(lambda: self.hub.einstellungen_aendern({"telegram": {"aktiv": False, "token": TOKEN}}))
 
     def test_ab_werk_aus(self):

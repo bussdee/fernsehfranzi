@@ -6,8 +6,9 @@
  * Tasten: Pfeile wählen · OK · PLAY/PAUSE · ⏩/⏭ nächster Titel · ⏪/⏮ vorheriger · STOP zurück/schließen.
  * Der Server liefert nur Freigegebenes (archiv.py); gemerkt werden Stand (Weiterhören) und Lieblingslieder.
  */
-import { el, franziEcke, sichtbarMachen } from "./gemeinsam.js";
+import { el, franziEcke, sichtbarMachen, tastenHilfe } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
+import { fehlerZeile } from "./spiele/seite.js";
 
 const ohneEndung = (n) => String(n).replace(/\.[^.]+$/, "");
 /* 8.0.13/8.0.17: Pfade aus der 2., 3. … Quelle beginnen mit "@2/" - für Anzeige und Album weglassen */
@@ -15,7 +16,7 @@ const ohneQuelle = (p) => String(p).replace(/^@\d\//, "");
 const alsTitel = (p) => ({ pfad: p, name: ohneEndung(p.split("/").pop()), album: ohneQuelle(p).includes("/") ? ohneQuelle(p).split("/")[0] : "Einzelne Lieder",
                            albumPfad: p.includes("/") ? p.split("/").slice(0, -1).join("/") : "" });
 const zeit = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const ABSPIELEN = new Set(["MediaPlay", "MediaPlayPause"]);
+const ABSPIELEN = new Set(["MediaPlay", "MediaPlayPause", "p", "P"]);     /* p/P: Start-Knopf am Joypad */
 const ANHALTEN = new Set(["MediaPause"]);
 const SPALTEN = 5;
 const ZUFALL_ALBEN_MAX = 12;
@@ -53,7 +54,7 @@ export function musikSpieler(api, quelle, beiWechsel = () => {}) {
   const aktuell = () => s.liste[s.nr] || null;
   const merke = (sofort = false) => {
     const t = aktuell();
-    if (!t || (!sofort && Date.now() - s.gemerkt < 15000)) return;
+    if (!t || t.merken === false || (!sofort && Date.now() - s.gemerkt < 15000)) return;   /* 8.0.285: Band-Songs der Liederbox */
     s.gemerkt = Date.now();
     api.sende("/api/hoerbuch/stand", { app: quelle.appId, ordner: t.albumPfad || "", titel: t.pfad,
                                         sekunde: Math.floor(audio.currentTime || 0), spielt: !audio.paused }).catch(() => {});
@@ -107,10 +108,11 @@ export function musikSpieler(api, quelle, beiWechsel = () => {}) {
   };
 }
 
-export function oeffneMusik(box, api, app) {
+/** ziel (9.0.6, Sprachsteuerung): {art: "zufall" | "lieblinge" | "weiter" | "ordner" | "playlist" | "lied", pfade, name} - spielt gleich los */
+export function oeffneMusik(box, api, app, ziel = null) {
   const quelle = musikQuelle(api, app.id);
   const kopf = el("div", { class: "overlay-kopf" }, el("h2", { text: "🎵 " + (app.name || "Musik") }),
-    el("div", { class: "hilfe", text: "Pfeile wählen · OK · PLAY/PAUSE · ⏩ ⏪ Titel · STOP zurück" }));
+    tastenHilfe(el("div", { class: "hilfe", text: "Pfeile wählen · OK · PLAY/PAUSE · ⏪ ⏩ Titel · STOP zurück" })));
   const flaeche = el("div", { class: "mu-flaeche" });
   const leiste = el("div", { class: "mu-leiste", hidden: true });
   box.classList.add("musik");
@@ -118,7 +120,11 @@ export function oeffneMusik(box, api, app) {
   box.append(kopf, flaeche, leiste);
 
   const z = { ansicht: "start", alben: [], einzeln: [], stand: null, favoriten: [], listen: [], album: null, titel: [], zeile: 0, spalte: 0, reihen: [], wahl: null };
+  let zu = false;
   const spieler = musikSpieler(api, quelle, () => zeigeLeiste());
+  const sicht = "IntersectionObserver" in window ? new IntersectionObserver((alle) => alle.forEach((x) => {
+    if (x.isIntersecting) { sicht.unobserve(x.target); x.target.laden(); }
+  }), { rootMargin: "200px" }) : null;
 
   /* ---------------------------------------------------------------- Laden */
   async function ladeStart() {
@@ -128,11 +134,14 @@ export function oeffneMusik(box, api, app) {
                                             api.hole(`/api/hoerbuch/playlisten?app=${encodeURIComponent(app.id)}`).catch(() => ({ listen: [] }))]);
       z.listen = pl.listen || [];
       if (app.id === "archiv-musik") api.hole("/api/metadaten?art=musik").then((m) => { z.meta = m.eintraege || {}; }).catch(() => {});   /* 8.0.25 */
-      z.alben = d.ordner.map((o) => ({ pfad: o.pfad, name: o.name }));
+      /* Kategorien: Name und Symbol, die Mama oder Papa im Elternbereich vergeben haben */
+      const kat = app.id === "archiv-musik" ? (await api.hole("/api/katalog?art=musik").catch(() => ({}))).kategorien || {} : {};
+      z.alben = d.ordner.map((o) => ({ pfad: o.pfad, name: kat[o.pfad] ? `${kat[o.pfad].symbol ? kat[o.pfad].symbol + " " : ""}${kat[o.pfad].name}` : o.name }));
       z.einzeln = d.titel.map((t) => ({ pfad: t.pfad, name: ohneEndung(t.name), album: "Einzelne Lieder", albumPfad: "" }));
       z.stand = d.stand; z.favoriten = f.favoriten || [];
       zeigeStart();
-    } catch (fehler) { flaeche.replaceChildren(el("div", { class: "meldung-fehler", text: fehler.message })); }
+      if (ziel) { const x = ziel; ziel = null; await spieleZiel(x); }
+    } catch (fehler) { flaeche.replaceChildren(fehlerZeile(fehler, "🎵")); }
   }
 
   /* ---------------------------------------------------------------- Ansichten */
@@ -159,8 +168,11 @@ export function oeffneMusik(box, api, app) {
   function albumKarte(a) {
     const bild = el("div", { class: "mu-cover" }, el("span", { text: "💿" }));
     if (!a.einzeln) {
-      const img = el("img", { alt: "", src: quelle.cover(a.pfad) });
-      img.addEventListener("load", () => bild.replaceChildren(img));
+      bild.laden = () => {
+        const img = el("img", { alt: "", decoding: "async", src: quelle.cover(a.pfad) });
+        img.addEventListener("load", () => bild.replaceChildren(img));
+      };
+      if (sicht) sicht.observe(bild); else bild.laden();          /* Pi 3: Cover erst laden, wenn es zu sehen ist */
     }
     const k = el("div", { class: "mu-karte" }, bild, el("div", { class: "mu-name", text: a.name }));
     k.tun = () => oeffneAlbum(a);
@@ -242,7 +254,7 @@ export function oeffneMusik(box, api, app) {
       return k;
     });
     const wahlBox = el("div", { class: "mu-wahl" }, el("h3", { text: `„${t.name}“ in welche Liste?` }), el("div", { class: "mu-oben" }, ...reihe),
-      el("div", { class: "leise", text: "OK wählen · STOP abbrechen" }));
+      tastenHilfe(el("div", { class: "leise", text: "OK wählen · STOP abbrechen" })));
     box.append(wahlBox);
     z.wahl = { reihe, zu }; z.spalteVorher = z.spalte; z.spalte = 0; ton("ok"); markiere();
   }
@@ -255,6 +267,22 @@ export function oeffneMusik(box, api, app) {
       if (nr < 0) { api.hinweis("Das Lied gibt es nicht mehr."); return; }
       spieler.starte(liste, nr, { zufall: false, ab: st.sekunde }); ton("ok");
     } catch (f) { api.hinweis(f.message); }
+  }
+
+  /* 9.0.6: „Spiel <Künstler>“ - alle Lieder daraus gemischt; ein Album mit mehreren CDs gehört dazu */
+  async function spieleZiel(x) {
+    const einzeln = (pfad) => { const teile = pfad.split("/"); return { pfad, name: ohneEndung(teile.pop()), album: teile[teile.length - 1] || "", albumPfad: teile.join("/") }; };
+    let liste = [], zufall = true;
+    if (x.art === "weiter" && z.stand?.titel) return weiterhoeren();
+    if (x.art === "lieblinge") liste = z.favoriten.map(einzeln);
+    else if (x.art === "playlist") liste = (z.listen.find((l) => l.id === x.pfade[0])?.titel || []).map(einzeln);
+    else if (x.art === "lied") { liste = x.pfade.map(einzeln); zufall = false; }
+    else if (x.art === "ordner") for (const p of x.pfade.slice(0, ZUFALL_ALBEN_MAX)) liste.push(...await quelle.titelTief(p, 200, 2));
+    else return allesZufaellig();
+    if (zu) return undefined;
+    if (!liste.length) { api.hinweis(x.art === "lieblinge" ? "Du hast noch keine Lieblingslieder. Mit ➕ merkst du dir welche." : "Dort sind gerade keine Lieder."); return undefined; }
+    spieler.starte(liste, zufall ? Math.floor(Math.random() * liste.length) : 0, { zufall }); ton("ok");
+    return undefined;
   }
 
   async function allesZufaellig() {
@@ -344,6 +372,8 @@ export function oeffneMusik(box, api, app) {
       if ((t === "Escape" || t === "Backspace") && z.ansicht === "album") { z.inLeiste = false; zurueck(); return true; }
       return t !== "Escape" && t !== "Backspace";            /* STOP auf der Startansicht schließt */
     },
-    schliesse() { clearInterval(takt); spieler.stopp(); },
+    spiele: spieleZiel,
+    laeuft() { const t = spieler.aktuell(); return t && !spieler.audio.paused ? t : null; },
+    schliesse() { zu = true; clearInterval(takt); spieler.stopp(); },
   };
 }

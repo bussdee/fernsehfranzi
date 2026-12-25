@@ -23,7 +23,7 @@ class Auszeit(unittest.TestCase):
     def test_sperrt_zaehlt_runter_und_gibt_frei(self):
         a = self.hub.auszeit(10)
         self.assertEqual((a["bis"], a["rest_s"]), ("15:10", 600))
-        self.assertFalse(self.hub.starte("spiel-snake")[0], "während der Auszeit geht nichts")
+        self.assertFalse(self.hub.starte("spiel-keks")[0], "während der Auszeit geht nichts")
         self.assertTrue(all(not k["frei"] for k in self.hub.kacheln()))
         g = self.hub.status()["gesperrt"]
         self.assertTrue(g["auszeit"])
@@ -35,7 +35,7 @@ class Auszeit(unittest.TestCase):
         self.hub.tick()
         self.assertIsNone(self.hub.status()["gesperrt"], "nach dem Countdown wieder frei")
         self.assertIn("Auszeit ist vorbei", self.hub.meldung["text"])
-        self.assertTrue(self.hub.starte("spiel-snake")[0])
+        self.assertTrue(self.hub.starte("spiel-keks")[0])
 
     def test_verlaengern_und_frueher_beenden(self):
         self.hub.auszeit(10)

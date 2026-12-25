@@ -48,6 +48,60 @@ class Sicherung(unittest.TestCase):
         self.assertEqual(einst["telegram"]["token"], "", "Token nie in der Sicherung")
         self.assertNotIn(b"GEHEIM", b"".join(inhalt.values()))
 
+    JE_PERSON = ("diamanten.json", "eingang.json", "meintag.json", "franzi.json", "lernstand.json", "motivation.json")
+
+    def einspielen(self, roh):
+        self.neustarts.clear()
+        self.hub.sicherung_einspielen(roh)
+        for _ in range(40):
+            if self.neustarts:
+                return
+            time.sleep(0.1)
+        self.fail("kein Neustart")
+
+    def test_konto_eingang_und_mein_tag_je_person(self):
+        """v9: erstellen, verändern, einspielen - für beide Profile ist der alte Stand wieder da."""
+        p2 = self.hub.profile.anlegen({"name": "Tom", "stufe": "kind"})["id"]
+        stand = {}
+        for pid, anzahl in (("p1", 3), (p2, 5)):
+            self.hub.profile.wechseln(pid, eltern=True)
+            self.hub.einstellungen_aendern({"franzi": {"aktiv": True}})
+            self.hub.diamanten_geben(anzahl, "Geholfen", "eltern", "probe:" + pid)
+            self.hub.eltern_nachricht("Für " + pid, None, pid)
+            self.hub.franzi_tun("streicheln")
+            self.hub.lernstand.speichern()
+            self.hub.motivation.speichern()
+        roh = self.hub.sicherung_erstellen()
+        inhalt = self.zip_lesen(roh)
+        for vorn, wo in (("", self.ordner), ("profile/%s/" % p2, os.path.join(self.ordner, "profile", p2))):
+            for name in self.JE_PERSON:
+                self.assertIn(vorn + name, inhalt)
+                stand[os.path.join(wo, name)] = json.loads(inhalt[vorn + name])
+        for pfad in stand:
+            with open(pfad, "w", encoding="utf-8") as f:
+                f.write("{}")
+        self.einspielen(roh)
+        for pfad, soll in stand.items():
+            with open(pfad, encoding="utf-8") as f:
+                self.assertEqual(json.load(f), soll, pfad)
+        hub = neuer_hub(self.ordner, Uhr(datetime(2026, 11, 18, 16, 0)))
+        self.assertEqual([hub.sichten.von(p).diamanten.stand for p in ("p1", p2)], [3, 5])
+        self.assertEqual([[e["text"] for e in hub.postfaecher.von(p).eintraege] for p in ("p1", p2)], [["Für p1"], ["Für " + p2]])
+
+    def test_alte_sicherung_ohne_diese_dateien(self):
+        roh = self.zip_lesen(self.hub.sicherung_erstellen())
+        puffer = io.BytesIO()
+        with zipfile.ZipFile(puffer, "w") as z:
+            for name, inhalt in roh.items():
+                if name not in self.JE_PERSON:
+                    z.writestr(name, inhalt)
+        self.hub.diamanten_geben(3, "Geholfen", "eltern", "probe:1")
+        self.hub.eltern_nachricht("Bleibt da")
+        self.einspielen(puffer.getvalue())
+        hub = neuer_hub(self.ordner, Uhr(datetime(2026, 11, 18, 16, 0)))
+        self.assertEqual((hub.diamanten.stand, hub.meintag_zustand["sterne"]), (3, 3))
+        self.assertEqual([e["text"] for e in hub.postfaecher.von().eintraege], ["Bleibt da"])
+
     def test_einspielen_mit_eigener_sicherung_und_neustart(self):
         roh = self.hub.sicherung_erstellen()
         self.hub.einstellungen_aendern({"name": "Anders"})

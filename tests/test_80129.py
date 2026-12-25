@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import lieder as lm, klaenge  # noqa: E402
 from test_v3_server import Uhr, neuer_hub, MITTWOCH  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 JETZT = datetime(2026, 12, 7, 18, 0)
 
@@ -66,7 +68,7 @@ class Lieder(unittest.TestCase):
         self.assertTrue(lm.aufnahme_pfad(self.o, "a1").endswith("a1.wav"))
         self.assertIsNone(lm.aufnahme_pfad(self.o, "../a1"))
         with self.assertRaises(ValueError):
-            lm.aufnahme_speichern(self.o, wav(6), "", JETZT)          # zu lang
+            lm.aufnahme_speichern(self.o, wav(11), "", JETZT)         # zu lang (8.0.156: bis 10 s)
         with self.assertRaises(ValueError):
             lm.aufnahme_speichern(self.o, b"OggS" + b"\x00" * 60, "", JETZT)
         lm.aufnahme_umbenennen(self.o, "a1", "Muh")
@@ -113,7 +115,7 @@ class Oberflaeche(unittest.TestCase):
         web = self.lies("server", "fernsehfranzi", "web.py")
         for r in ('"/api/lieder"', '"/api/lieder/lied"', '"/api/lieder/aufnahme"', '"/api/eltern/lieder"', '"/api/eltern/lied-aufnahme"'):
             self.assertIn(r, web)
-        self.assertIn("karteLiedBastler", self.lies("web", "js", "eltern-handy.js"))
+        self.assertIn("karteLiedBastler", eltern_seite())
 
 
 if __name__ == "__main__":

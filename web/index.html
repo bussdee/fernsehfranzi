@@ -7,33 +7,38 @@
 <meta name="ff-token" content="__FF_TOKEN__">
 <title>FernsehFranzi</title>
 <link rel="stylesheet" href="/css/start.css">
+<link rel="stylesheet" href="/css/tv-final.css">
+<link rel="stylesheet" href="/css/bausteine.css">
+<link rel="stylesheet" href="/css/startseite.css">
 <script type="module" src="/js/start.js"></script>
+<script type="module" src="/js/zeiger.js"></script>
 </head>
 <body>
-<main>
+<main class="b-wurzel">
   <header>
-    <div class="kopf-links"><div id="franzi-kopf"></div><div>
-      <div class="eyebrow" id="untertitel">Home Entertainment</div>
-      <h1>FernsehFranzi</h1>
-      <div id="gruss">Hallo!</div>
-    </div></div>
-    <div class="kopf-rechts">
-      <div class="uhr-zeile"><span id="glocke" hidden></span><span id="uhr">--:--</span></div>
+    <div class="kopf-links"><div id="franzi-kopf"></div><div class="kopf-text">
+      <h1 id="gruss">Hallo!</h1>
       <div id="datum"></div>
-      <div id="restzeit" hidden></div>
-      <div id="wetter-kopf" hidden></div>
-    </div>
+      <div id="untertitel">Home Entertainment</div>
+    </div></div>
+    <button id="restzeit" class="b-marke" type="button" tabindex="-1" hidden></button>
+    <button id="dia-marke" class="b-marke" type="button" tabindex="-1" hidden></button>
+    <button id="post-marke" class="b-marke" type="button" tabindex="-1"></button>
+    <button id="glocke" class="b-marke" type="button" tabindex="-1"></button>
+    <button id="profil" class="b-marke" type="button" tabindex="-1" hidden></button>
+    <div id="wetter-kopf" class="b-marke" hidden></div>
+    <span id="uhr">--:--</span>
   </header>
 
-  <!-- 6.0: „Zuhause + Ordner“ - Lieblinge, Weiter, Bereiche; ein Bereich öffnet sein Raster -->
+  <!-- v9: Weitermachen, Lieblinge, Bereiche; ein Bereich öffnet sein Raster (js/startseite.js) -->
   <div id="pfad"></div>
-  <div id="reihen-fenster"><div id="reihen"></div></div>
+  <div id="reihen-fenster"><div id="reihen"><div class="b-warten">Einen Moment …</div></div></div>
   <div id="held"><span id="held-name"></span><span id="held-info"></span></div>
 
   <footer>
     <span id="hilfe" class="tasten">
-      <span><b>← ↑ ↓ →</b> Wählen</span><span><b>OK</b> Öffnen</span><span><b>STOP</b> Zurück</span>
-      <span><b class="rot">●</b><b class="gruen">●</b> Ton</span><span><b class="blau">●</b> Foto</span><span><b class="gelb">●</b><b class="blau">●</b> Eltern</span>
+      <span><b>Pfeile</b> wählen</span><span><span class="pad-taste pad-a" data-t="A" aria-hidden="true"></span><b>OK</b> öffnen</span><span><span class="pad-taste pad-b" data-t="B" aria-hidden="true"></span><b>STOP</b> zurück</span>
+      <span><i style="background: #e0483e"></i><i style="background: #3fae5a"></i>Ton</span><span><i style="background: #3f7fe0"></i>Foto</span>
     </span>
     <span id="version">FERNSEHFRANZI</span>
   </footer>

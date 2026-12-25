@@ -4,6 +4,8 @@ Die Eltern legen 6-stellige Codes an und drucken sie aus; das Kind löst sie am 
 - "normal":    +X Minuten Spielzeit (Bildschirm- und Gaming-Zeit), nur außerhalb von Sperrzeiten einlösbar
 - "bildschirm": +X Minuten nur Bildschirmzeit (Filme, Musik … - nicht für Spiele mit Gaming-Zeit), 8.0.4
 - "besonders": X Minuten lang gehen alle Apps (auch in Sperrzeiten) und nichts zählt
+- "gaming"/"internet"/"multimedia": 8.1 - +X Minuten nur für Spiele / Internet / Filme & Videos (kostet die übrige
+                Bildschirmzeit nicht), nur außerhalb von Sperrzeiten einlösbar
 - "nachrichten": 8.0.18 VIP - heute X Nachrichten mehr im Messenger
 - "vip":        8.0.18 VIP - X Minuten lang mit Freunden schreiben und lesen, auch in Sperrzeiten
                 8.0.49: dazu optional "nachrichten" = so viele Nachrichten mehr (Anzahl & Zeit)
@@ -14,7 +16,9 @@ import secrets
 
 from . import daten
 
-ARTEN = ("normal", "bildschirm", "besonders", "nachrichten", "vip")
+ARTEN = ("normal", "bildschirm", "gaming", "internet", "multimedia", "besonders", "nachrichten", "vip")
+ZEIT_ARTEN = {"normal": "alle", "bildschirm": "bildschirm", "gaming": "gaming", "internet": "internet",
+              "multimedia": "multimedia"}          # 8.1: Gutschein-Art -> Zeit-Art (zeitkonto.TOEPFE)
 FEHLER_MAX = 5
 PAUSE_S = 10 * 60
 HOECHSTENS = 100            # offene Codes
@@ -36,7 +40,7 @@ class Gutscheine:
 
     def erstellen(self, art, minuten, anzahl, jetzt, nachrichten=0):
         if art not in ARTEN:
-            raise ValueError("Art: Spielzeit, Bildschirmzeit, besonders, Nachrichten oder VIP.")
+            raise ValueError("Art: Spielzeit, Bildschirmzeit, Spiele, Internet, Filme, besonders, Nachrichten oder VIP.")
         ganz = lambda x: isinstance(x, int) and not isinstance(x, bool)
         if art == "nachrichten":                      # 8.0.49: „minuten“ ist hier die Zahl der Nachrichten
             if not ganz(minuten) or not 1 <= minuten <= 100:

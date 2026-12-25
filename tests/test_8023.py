@@ -11,7 +11,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class Huepfen(unittest.TestCase):
     def test_level_gleich_lang_und_mit_ziel(self):
         js = open(os.path.join(REPO, "web/js/spiele/huepfen.js"), encoding="utf-8").read()
-        for block in re.findall(r"karte: \[(.*?)\] \}", js, re.S):
+        bloecke = [b for b in re.findall(r"karte: \[(.*?)\] \}", js, re.S) if "ebenen" not in b]
+        for block in bloecke + re.findall(r"Himmel & Erde\".*?karte: \[(.*?)\],", js, re.S):   # 8.0.156: Level mit Ebenen
             zeilen = re.findall(r'"([^"]*)"', block)
             self.assertTrue(4 <= len(zeilen) <= 12)
             self.assertEqual(len({len(z) for z in zeilen}), 1, "alle Zeilen gleich lang")
@@ -41,6 +42,8 @@ class ImHeimnetz(unittest.TestCase):
         from fernsehfranzi import web
         h = web.LanHandler.__new__(web.LanHandler)
         h.web_ordner = os.path.join(REPO, "web")
+        h.hub = type("OhneSitzung", (), {"sitzung_gueltig": staticmethod(lambda t: False)})()   # 8.0.168: Eltern-Anmeldung zählt
+        h.headers = {}
         gesendet = []
         h.datei = lambda name, **k: gesendet.append(name)
         with self.assertRaises(web.Antwort):

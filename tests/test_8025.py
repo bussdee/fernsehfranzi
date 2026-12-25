@@ -41,8 +41,10 @@ class Netz:
         if "coverartarchive.org" in url or "image.tmdb.org" in url:
             return Antwort(JPEG)
         if "api.themoviedb.org" in url:
+            if "/search/" not in teile.path:
+                raise OSError("kein FSK")                    # darf den Treffer nicht kosten
             self.tmdb_q = q
-            return Antwort(json.dumps({"results": [{"media_type": "movie", "title": "Der kleine Drache", "release_date": "2014-10-02",
+            return Antwort(json.dumps({"results": [{"id": 5, "media_type": "movie", "title": "Der kleine Drache", "release_date": "2014-10-02",
                                                     "overview": "Ein Drache lernt fliegen.", "poster_path": "/p.jpg"}]}).encode())
         raise OSError("unbekannt " + url)
 

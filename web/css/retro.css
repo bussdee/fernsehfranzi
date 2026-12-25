@@ -1,0 +1,34 @@
+/* FernsehFranzi 8.1 - Retro-Bereich: Kacheln mit Cover, „Weiter spielen“ groß, Konsolen, „Meine Rekorde“.
+   Eigene Datei (wird aus start.js eingebunden), damit index.html und start.css unverändert bleiben.
+   Pi 3: Bewegung nur über transform/opacity, kein Weichzeichner, Bilder mit loading=lazy. */
+
+/* leerer Bereich */
+.retro-leer { margin-top: 3vh; }
+.retro-leer .leise { opacity: .75; font-size: clamp(13px, 1.2vw, 18px); }
+
+/* ---------------------------------------------------------------- Meine Rekorde */
+.retro-rekorde-seite .overlay-inhalt { flex-direction: column; align-items: stretch; }
+.rr-inhalt { display: grid; grid-template-columns: 3fr 2fr; gap: 2.2vw; align-items: start; width: min(1500px, 94vw); margin: 0 auto; }
+.rr-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2vw; }
+.rr-karte { background: rgba(255, 255, 255, .07); border: 2px solid rgba(255, 255, 255, .12); border-radius: 20px;
+  padding: clamp(12px, 1.4vw, 22px); min-height: 17vh; display: flex; flex-direction: column; gap: .5vh; }
+.rr-symbol .icon { width: clamp(30px, 2.8vw, 46px); height: clamp(30px, 2.8vw, 46px); }
+.rr-titel { font-size: clamp(12px, 1.05vw, 16px); text-transform: uppercase; letter-spacing: .12em; opacity: .75; font-weight: 750; }
+.rr-wert { font-size: clamp(20px, 2vw, 34px); font-weight: 850; line-height: 1.15; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rr-wert.lang { font-size: clamp(16px, 1.5vw, 26px); }
+.rr-unter { font-size: clamp(12px, 1.05vw, 17px); opacity: .8; font-weight: 650; }
+.rr-woche { background: rgba(0, 0, 0, .22); border-radius: 20px; padding: clamp(12px, 1.4vw, 22px); }
+.rr-woche h3 { margin: 0 0 1.4vh; font-size: clamp(16px, 1.5vw, 24px); }
+.rr-balken-zeile { display: grid; grid-template-columns: clamp(40px, 3.4vw, 56px) minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: .8vw;
+  align-items: center; margin-bottom: 1.2vh; }
+.rr-cover { width: clamp(40px, 3.4vw, 56px); height: clamp(40px, 3.4vw, 56px); object-fit: cover; border-radius: 10px; background: #10121c;
+  display: grid; place-items: center; }
+.rr-cover.leer .icon { width: 60%; height: 60%; }
+.rr-name { font-weight: 750; font-size: clamp(13px, 1.2vw, 19px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr-balken { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.rr-balken i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ffb23f, #ff6a3d); }
+.rr-zeit { font-weight: 800; font-size: clamp(13px, 1.15vw, 18px); min-width: 4.5em; text-align: right; }
+.rr-leer { text-align: center; margin: 8vh auto; font-size: clamp(18px, 1.8vw, 28px); }
+.rr-leer .rr-leer-bild { width: clamp(70px, 7vw, 120px); height: clamp(70px, 7vw, 120px); }
+.rr-leer .leise { font-size: clamp(14px, 1.3vw, 20px); }

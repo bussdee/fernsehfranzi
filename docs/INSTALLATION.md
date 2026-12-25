@@ -45,7 +45,7 @@ Raspberry Pi OS): *Basic install*, danach die gewünschten Emulatoren. FernsehFr
 einer eigenen Konsole – der Autostart von RetroPie wird **nicht** eingeschaltet.
 
 C64 und Amiga lassen sich später vom PC aus nachinstallieren (`make retro-plan`, `make retro-erweitern`,
-`make retro-einrichten`). ROMs, Kickstart- und BIOS-Dateien gehören nicht zu FernsehFranzi.
+`make retro-einrichten`), ScummVM-Abenteuer mit `make scummvm-plan` und `make scummvm-einrichten`. ROMs, Kickstart- und BIOS-Dateien gehören nicht zu FernsehFranzi.
 
 ## 4 · Am PC: FernsehFranzi holen und das Gerät eintragen
 
@@ -81,13 +81,8 @@ make v3-deploy
 
 Das Werkzeug prüft zuerst alles, zeigt den Plan und fragt **zweimal** nach. Dann überträgt es den Code nach
 `~/fernsehfranzi`, richtet Dienste, Kiosk-Sitzung, Chromium-Richtlinien und die enge sudo-Regel ein (vorher wird alles
-gesichert) und schreibt ein Protokoll nach `.local/`. Anschließend das Gerät sauber neu starten:
-
-```bash
-ssh -t BENUTZER@GERAET sudo systemctl reboot
-```
-
-Nach ein bis zwei Minuten:
+gesichert) und schreibt ein Protokoll nach `.local/`. Anschließend startet es das Gerät selbst sauber neu und wartet,
+bis es wieder erreichbar ist (mit Admin-Konto fragt sudo dafür noch einmal nach dem Passwort). Am Ende steht nur noch:
 
 ```bash
 make v3-pruefen
@@ -108,7 +103,7 @@ Ab dann laufen alle Updates über das Admin-Konto; sein Passwort wird bei jedem 
 ## 6 · Erste Inbetriebnahme am Fernseher
 
 1. Im Fernseher HDMI-CEC einschalten und den richtigen HDMI-Eingang wählen. Die Fernbedienung bedient jetzt den Pi.
-2. **GELB, dann BLAU** drücken (gehen die Farbtasten nicht: **↑ ↓ ↑ ↓ ← → ← →** zügig hintereinander) und die **Eltern-PIN** festlegen (zweimal eingeben).
+2. **↑ ↓ ↑ ↓ ← → ← →** zügig hintereinander drücken (geheime Folge, am Fernseher steht kein Hinweis) und die **Eltern-PIN** festlegen (zweimal eingeben).
 3. Im Elternbereich „Eltern-Seite einschalten“ wählen und die angezeigte Adresse am Handy öffnen (gleiches WLAN).
 4. Auf der Eltern-Seite: Zeiten und Sperrzeiten (Regeln), Adressen für Plex, Bücher, Gute Nacht und Video-Ordner
    (Apps), YouTube-Videos, auf Wunsch Telegram und Handy-Spiele (Mehr).
@@ -121,7 +116,7 @@ Alles Weitere erklärt das Handbuch (`web/handbuch.pdf`, auch auf der Eltern-Sei
 - [ ] Nach dem Einschalten erscheint die Startseite (kein Desktop, keine Taskleiste)
 - [ ] Fernbedienung: Pfeile, OK, STOP, EXIT funktionieren
 - [ ] Strg+Alt+T (mit Tastatur) öffnet **kein** Terminal
-- [ ] GELB, dann BLAU öffnet den Elternbereich (BLAU allein macht ein Foto), ebenso ↑ ↓ ↑ ↓ ← → ← →; die PIN funktioniert
+- [ ] ↑ ↓ ↑ ↓ ← → ← → öffnet den Elternbereich (BLAU macht ein Foto, GELB + BLAU tut nichts Besonderes); die PIN funktioniert
 - [ ] Ton über ROT/GRÜN, lauter/leiser mit GELB + Pfeilen
 - [ ] Eine Web-App (z. B. Plex) öffnet sich, EXIT führt zurück
 - [ ] Retro-Spiele starten und enden sauber (falls RetroPie installiert)
@@ -130,6 +125,8 @@ Alles Weitere erklärt das Handbuch (`web/handbuch.pdf`, auch auf der Eltern-Sei
 
 ## 8 · Zurück
 
-`make v3-deploy` druckt am Ende die Zeile zum Zurückrollen, z. B.
-`make v3-rollback SICHERUNG=/var/backups/fernsehfranzi/v3-…`. Die Daten in `~/fernsehfranzi-daten` bleiben dabei
-erhalten.
+`make v3-deploy` zeigt die Zeile zum Zurückrollen, bevor sich am Fernseher etwas ändert, z. B.
+`make v3-rollback SICHERUNG=8.0.317-20261224-090000`. Sie steht auch in `.local/RUECKWEG`. Bricht das Zurückrollen ab, denselben
+Befehl noch einmal eingeben. Das holt Code und Systemteil von vor dem Deploy zurück und
+startet das Gerät neu. Die Daten in `~/fernsehfranzi-daten` bleiben dabei, wie sie sind. Eine Kopie von vor dem Deploy liegt
+auf dem Gerät in `~/fernsehfranzi-sicherungen/<version>-<zeit>/daten`.

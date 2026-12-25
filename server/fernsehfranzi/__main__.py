@@ -2,6 +2,7 @@
 import logging
 import logging.handlers
 import os
+import subprocess
 import threading
 import time
 
@@ -36,7 +37,7 @@ def main():
     def lan_abgleichen():
         """Eltern-Seite im Heimnetz an/aus, sobald es im Elternbereich geändert wird (nur mit PIN)."""
         lan = hub.einstellungen.get("eltern_lan") or {}
-        soll = lan.get("port") if lan.get("aktiv") and hub.pin_gesetzt() else None
+        soll = (lan.get("port"), hub.heimnetz_tls()) if lan.get("aktiv") and hub.pin_gesetzt() else None
         if soll == lan_zustand["port"]:
             return
         if lan_zustand["server"] is not None:
@@ -46,20 +47,21 @@ def main():
             lan_zustand.update(server=None, port=None)
         if soll:
             try:
-                eltern = web.baue_server(web.LanHandler, hub, web_ordner, zeichnungen, ("0.0.0.0", soll))
-            except OSError as fehler:
-                log.error("Eltern-Seite nicht startbar (Port %s): %s", soll, fehler)
+                eltern = web.baue_server(web.LanHandler, hub, web_ordner, zeichnungen, ("0.0.0.0", soll[0]),
+                                         tls=hub.tls_kontext())
+            except (OSError, subprocess.SubprocessError) as fehler:
+                log.error("Eltern-Seite nicht startbar (Port %s): %s", soll[0], fehler)
                 return
             threading.Thread(target=eltern.serve_forever, daemon=True).start()
             lan_zustand.update(server=eltern, port=soll)
-            log.info("Eltern-Seite im Heimnetz auf Port %s", soll)
+            log.info("Eltern-Seite im Heimnetz auf Port %s%s", soll[0], " (HTTPS)" if soll[1] else "")
 
     raum_zustand = {"server": None, "port": None}
 
     def raum_abgleichen():
         """4.3: Server für die Handys nur, solange am Fernseher ein Spielraum offen ist (und Handy-Spiele erlaubt sind)."""
         hs = hub.handyspiele()
-        soll = hs["port"] if hs["aktiv"] and hub.raum is not None else None
+        soll = (hs["port"], hub.heimnetz_tls()) if hs["aktiv"] and hub.raum is not None else None
         if soll == raum_zustand["port"]:
             return
         if raum_zustand["server"] is not None:
@@ -69,13 +71,14 @@ def main():
             raum_zustand.update(server=None, port=None)
         if soll:
             try:
-                server = web.baue_server(web.RaumHandler, hub, web_ordner, zeichnungen, ("0.0.0.0", soll))
-            except OSError as fehler:
-                log.error("Spielraum nicht startbar (Port %s): %s", soll, fehler)
+                server = web.baue_server(web.RaumHandler, hub, web_ordner, zeichnungen, ("0.0.0.0", soll[0]),
+                                         tls=hub.tls_kontext())
+            except (OSError, subprocess.SubprocessError) as fehler:
+                log.error("Spielraum nicht startbar (Port %s): %s", soll[0], fehler)
                 return
             threading.Thread(target=server.serve_forever, daemon=True).start()
             raum_zustand.update(server=server, port=soll)
-            log.info("Spielraum im Heimnetz auf Port %s", soll)
+            log.info("Spielraum im Heimnetz auf Port %s%s", soll[0], " (HTTPS)" if soll[1] else "")
 
     def raum_wache():
         while True:
@@ -100,12 +103,14 @@ def main():
             time.sleep(kern.TICK_S)
             try:
                 hub.tick()
+                hub.angestossen()                  # 8.0.147: Wecker/Sperre/Restzeit sofort an den Fernseher
                 lan_abgleichen()
             except Exception:   # noqa: BLE001
                 log.exception("Fehler im Zeitkonto-Takt")
     lan_abgleichen()
     threading.Thread(target=hub.richtlinie_aktualisieren, daemon=True).start()
     threading.Thread(target=klaenge.alle_vorbereiten, daemon=True, name="klaenge").start()   # 5.2: Klang-Archiv vorrechnen
+    hub.englisch_ton_starten()                                                               # 8.0.263: fehlende Schulwörter-Töne
     threading.Thread(target=takt, daemon=True).start()
     threading.Thread(target=raum_wache, daemon=True).start()
     try:

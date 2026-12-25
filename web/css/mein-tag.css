@@ -1,0 +1,146 @@
+/* FernsehFranzi 9 - Mein Tag (spiele/meintag.js). Nur Anordnung; Farben, Fokus und Schrift kommen aus bausteine.css.
+ * Alles in rem (1rem = 1/192 der Bildbreite). Im Leerlauf bewegt sich nichts, der Balken ändert nur transform. */
+.mt.b-seite { padding: 3.4rem 7rem 1.8rem; overflow: hidden; text-align: left; }
+.mt-kopf { display: flex; align-items: center; gap: 2.4rem; height: 6.6rem; flex: none; }
+.b-wurzel .mt-kopf h1 { font-size: 4.2rem; }
+.mt-datum { color: var(--leise); font-size: 2.6rem; font-weight: 600; white-space: nowrap; }
+.mt-marken { margin-left: auto; display: flex; gap: 1.4rem; }
+.b-wurzel .mt-marken .b-marke { height: 5.4rem; padding: 0 2rem; }
+.mt-punkte { font-size: 2.8rem; font-weight: 700; white-space: nowrap; text-align: right; }
+.mt-punkte:empty { display: none; }
+.mt-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.6rem; }
+.b-wurzel.mt > .hilfe { flex: none; margin: 0; padding: 1.2rem 0 0; min-height: 4.4rem; gap: .6rem; white-space: pre-wrap; background: none; border: 0; }
+
+.mt-seite { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 48rem; gap: 3.4rem; }
+.mt-seite.mit-reiter { grid-template-rows: auto minmax(0, 1fr); row-gap: 1.8rem; }
+.mt-seite.mit-reiter > .seite-reiter { grid-column: 1 / -1; }
+.mt-seite.breit { display: flex; flex-direction: column; gap: 2.4rem; }
+.mt-haupt { display: flex; flex-direction: column; gap: 1.8rem; min-height: 0; min-width: 0; }
+.mt-haupt > * { flex: none; }
+.mt-haupt > .b-leer { flex: 1; }
+.mt-leer-bild { font-size: 11rem; line-height: 1; }
+.mt-leer-bild > .icon { width: 12rem; height: 12rem; display: block; }
+
+/* Reiter: die gewählte Liste rollt in die Mitte */
+.b-wurzel.mt .seite-reiter { display: flex; flex-wrap: nowrap; gap: 1.2rem; overflow: hidden; flex: none; }
+.b-wurzel.mt .seite-reiter-knopf { flex: none; padding: .9rem 2.2rem; border: .3rem solid transparent; border-radius: 99rem; background: var(--flaeche); color: var(--leise);
+  font-size: 2.5rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.b-wurzel.mt .seite-reiter-knopf.an { background: var(--flaeche-2); border-color: var(--fokus); color: var(--schrift); }
+
+.b-wurzel.mt .seite-reiter.mehr-links { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9rem); mask-image: linear-gradient(90deg, transparent, #000 9rem); }
+.b-wurzel.mt .seite-reiter.mehr-rechts { -webkit-mask-image: linear-gradient(270deg, transparent, #000 9rem); mask-image: linear-gradient(270deg, transparent, #000 9rem); }
+.b-wurzel.mt .seite-reiter.mehr-links.mehr-rechts { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9rem calc(100% - 9rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 9rem calc(100% - 9rem), transparent); }
+.mt-seite .seite-reiter-knopf > svg { width: 2.6rem; height: 2.6rem; margin-left: 1rem; vertical-align: -.4rem; color: #58b985; stroke-width: 5; }
+
+/* Groß: was jetzt dran ist, daneben die Zeit-Scheibe */
+.mt-held { display: flex; align-items: center; gap: 3.4rem; min-height: 25rem; padding: 2.4rem 3.4rem; border-radius: calc(var(--ecke) * 1.4); background: var(--flaeche); }
+.mt-held-bild { flex: none; width: 15rem; height: 15rem; display: grid; place-items: center; font-size: 12rem; line-height: 1; }
+.mt-held-bild > .icon { width: 100%; height: 100%; object-fit: contain; }
+.mt-held-bild > .als-text { display: grid; place-items: center; }
+.mt-held-bild > .franzi { width: 15rem; }
+.mt-held-text { flex: 1; min-width: 0; }
+.mt-wort { color: var(--akzent); font-size: 2.6rem; font-weight: 600; }
+.mt-gross { font-size: 5rem; font-weight: var(--gewicht); line-height: 1.16; overflow-wrap: anywhere; padding-bottom: .4rem;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mt-unter { color: var(--leise); font-size: 2.5rem; margin-top: .4rem; }
+.mt-woche { font-size: 2.6rem; font-weight: 600; color: var(--mahnung); }
+.mt-balken { height: 1.2rem; margin-top: 1.6rem; border-radius: .6rem; background: var(--flaeche-2); overflow: hidden; }
+.mt-balken span { display: block; height: 100%; background: #58b985; transform-origin: left; border-radius: inherit; }
+.mt-held > .mt-oben:not(.mt-held-text) { flex: none; width: 27rem; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; text-align: center; }
+.mt-oben-text { font-size: 2.4rem; font-weight: 600; line-height: 1.3; }
+
+.mt-scheibe-box { position: relative; flex: none; display: grid; place-items: center; }
+.mt-scheibe { width: 11rem; height: auto; display: block; }
+.mt-scheibe.gross { width: 44rem; }
+.mt-scheibe-grund { fill: var(--flaeche-2); }
+.mt-scheibe-rest { fill: none; stroke: #f0a93a; stroke-width: 46; }
+.mt-scheibe-text { position: absolute; font-size: 9rem; font-weight: 800; line-height: 1; color: #fff; background: rgba(8, 10, 18, .72); border-radius: 99rem; padding: 1.4rem 3rem; }
+
+/* Schritte */
+.b-wurzel .mt-haupt > .mt-schritte { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; scrollbar-width: none; margin: 0 -1.6rem; padding: 1.4rem 1.6rem; }
+.mt-schritte::-webkit-scrollbar { display: none; }
+.b-wurzel .mt-schritt { flex: none; display: flex; align-items: center; gap: 1.8rem; min-height: 7rem; padding: .8rem 2.2rem; border-radius: var(--ecke); background: var(--flaeche); color: var(--schrift);
+  font-size: 2.9rem; font-weight: 600; cursor: pointer; }
+.mt-haken { flex: none; width: 4.2rem; height: 4.2rem; border: .35rem solid var(--leise); border-radius: 1.2rem; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.mt-haken > svg { width: 3rem; height: 3rem; stroke-width: 6; }
+.mt-schritt.erledigt .mt-haken { background: #58b985; border-color: #58b985; color: #0d2a1b; }
+.mt-schritt:is(.gesperrt, .wartet) .mt-haken { border-style: dashed; }
+.mt-schritt.erledigt .mt-text { color: var(--leise); text-decoration: line-through; text-decoration-thickness: .2rem; }
+.mt-schritt.sache.erledigt .mt-text { color: inherit; text-decoration: none; }
+.mt-schritt.gesperrt .mt-text { color: var(--leise); }
+.mt-symbol { flex: none; width: 4.6rem; height: 4.6rem; font-size: 3.8rem; line-height: 4.6rem; text-align: center; }
+.mt-symbol > .icon { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mt-text { text-wrap: balance; flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.mt-timer-chip { flex: none; padding: .4rem 1.5rem; border-radius: 99rem; background: var(--flaeche-2); font-size: 2.4rem; font-weight: 600; white-space: nowrap; }
+
+/* Rechts: der Tag auf einen Blick, nur zum Ansehen */
+.mt-spalte { display: flex; flex-direction: column; gap: 1.8rem; min-height: 0; overflow: hidden; }
+.mt-spalte > * { flex: none; }
+.mt-termin { font-size: 2.6rem; font-weight: 600; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-morgen { display: block; line-height: 4.1rem; border-top: .2rem solid var(--flaeche-2); margin-top: .8rem; padding-top: .4rem; }
+.mt-termin, .mt-spalte .b-zeile > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mt-termin { line-height: 1.3; padding: .3rem 0; }
+.mt-serie-tage { display: flex; justify-content: space-between; margin: .8rem 0 1rem; }
+.mt-serie-tag { width: 5.2rem; height: 5.2rem; border: .3rem solid transparent; border-radius: 50%; display: grid; place-items: center; background: var(--flaeche-2); font-size: 2.4rem; font-weight: 600; }
+.mt-serie-tag > svg { width: 3rem; height: 3rem; stroke-width: 6; }
+.mt-serie-tag.geschafft { background: #2c8a54; color: #fff; }
+.mt-serie-tag.heute { border-color: var(--akzent); }
+.mt-serie-tag.kommt { background: none; border: .2rem dashed var(--flaeche-2); color: var(--leise); }
+.mt-serie-text { font-size: 2.5rem; font-weight: 600; }
+.mt-begleitung { display: flex; align-items: center; gap: 1.6rem; margin-top: auto; padding-left: 1rem; }
+.mt-begleitung .franzi { width: 13rem; flex: none; }
+.b-wurzel .mt-begleitung p { flex: 1; background: var(--flaeche); border: .3rem solid var(--linie); border-radius: 2.2rem; padding: 1.2rem 1.8rem; font-size: 2.5rem; font-weight: 600; line-height: 1.3; }
+
+/* Lesepass */
+.mt-stempel-reihe { display: flex; justify-content: space-between; }
+.mt-stempel { display: flex; flex-direction: column; align-items: center; gap: .3rem; color: var(--leise); font-size: 2.4rem; }
+.mt-stempel-kreis { width: 6.4rem; height: 6.4rem; border: .3rem dashed var(--leise); border-radius: 50%; display: grid; place-items: center; font-size: 3.2rem; }
+.mt-stempel.an .mt-stempel-kreis { border: .4rem solid #e84a5f; background: rgba(232, 74, 95, .16); transform: rotate(-8deg); }
+.b-wurzel .mt-klein { color: var(--leise); font-size: 2.4rem; }
+
+/* Timer: groß und ruhig */
+.mt-timer { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem; }
+.mt-timer-titel { display: flex; align-items: center; gap: 1.8rem; font-size: 5rem; font-weight: var(--gewicht); line-height: 1.2; text-align: center; }
+.mt-timer-titel .icon { width: 6.4rem; height: 6.4rem; font-size: 5.4rem; line-height: 6.4rem; flex: none; }
+.mt-timer-mitte { display: flex; align-items: center; gap: 8rem; }
+.mt-timer-text { font-size: 3.4rem; font-weight: 600; }
+.mt-timer-ton { font-size: 2.5rem; color: var(--leise); min-height: 3.3rem; }
+.mt-franzi-platz { position: relative; }
+.mt-franzi-gross { width: 30rem; }
+.mt-buerste { position: absolute; right: -18%; top: 30%; font-size: 8rem; line-height: 1; transform: rotate(-30deg); }
+.mt-buerste .icon { width: 1em; height: 1em; }
+html[data-animation="hoch"] .mt-buerste { animation: mt-schrubb .35s ease-in-out infinite alternate; }
+@keyframes mt-schrubb { from { transform: rotate(-38deg) translateY(-4px); } to { transform: rotate(-22deg) translateY(4px); } }
+
+/* Morgen-Blick und Abend-Blick */
+.mt-blick { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 3.6rem; padding-bottom: 4rem; }
+.mt-blick-kopf { display: flex; align-items: center; gap: 2.4rem; min-height: 13rem; }
+.mt-blick-kopf .franzi { width: 14rem; flex: none; }
+.b-wurzel.mt .mt-blick .mt-gruss { font-size: 6rem; font-weight: var(--gewicht); color: var(--schrift); line-height: 1.15; overflow-wrap: anywhere; }
+.mt-blick-karten { flex: 0 1 auto; min-height: 34rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.4rem; }
+.mt-blick-karte { padding: 2.4rem 2.8rem; overflow: hidden; }
+.b-wurzel .mt-blick-karte h3 { font-size: 2.8rem; color: var(--akzent); margin-bottom: 1.2rem; }
+.mt-punkt { display: flex; align-items: flex-start; gap: 1.4rem; font-size: 2.9rem; font-weight: 600; line-height: 1.3; padding: .8rem 0; }
+.mt-punkt > .icon { flex: none; width: 3.8rem; height: 3.8rem; font-size: 3.2rem; line-height: 3.8rem; object-fit: contain; }
+.mt-punkt > span:last-child { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mt-punkt.fertig { color: var(--leise); }
+.mt-wetter { display: flex; align-items: center; gap: 2rem; margin-bottom: 1rem; font-size: 2.8rem; font-weight: 600; }
+.mt-wetter > .icon { flex: none; width: 9rem; height: 9rem; font-size: 8rem; line-height: 9rem; object-fit: contain; }
+.mt-wetter b { font-size: 6rem; font-weight: var(--gewicht); line-height: 1; }
+.b-wurzel .mt-blick > .b-knopf { align-self: center; min-width: 44rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 3rem; margin: .4rem 0 1.2rem; }
+.b-wurzel .mt-blick > .b-knopf::after { display: none; }
+
+/* „Meins“ (Jugend): Tastatur und Lern-Timer */
+.mt-tastatur { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.b-wurzel .mt-tastatur h3 { font-size: 4.4rem; color: var(--schrift); margin-bottom: 2rem; }
+.mt-tastatur .hsc-name { align-self: center; min-width: 90rem; min-height: 7rem; padding: 1.2rem 2.6rem; border-radius: var(--ecke); background: var(--flaeche); color: var(--schrift); font-size: 4rem; }
+.mt-tastatur :is(.hsc-tasten, .hsc-reihe) { gap: 1rem; }
+.mt-tastatur .hsc-taste { min-width: 8.4rem; padding: 1rem 1.6rem; border: 0; border-radius: 1rem; background: var(--flaeche); color: var(--schrift); font-size: 3rem; }
+.mt-tastatur .hsc-taste.gewaehlt { background: var(--fokus); color: var(--fokus-schrift); transform: none; }
+.mt-tastatur .hsc-hinweis { max-width: none; margin-top: 2rem; color: var(--leise); font-size: 2.4rem; }
+.mt-plan-symbol > .icon { display: block; }
+.mt-scheibe-box.pause .mt-scheibe-rest { stroke: #58b985; }
+
+/* Franzis Arme ragen über ihr Feld hinaus: Platz zum Rand und zur Schrift */
+.mt-blick-kopf > .franzi, .mt-held-bild > .franzi { margin: 0 2.4rem 0 3rem; }
+.mt-held-bild:has(> .franzi) { width: 20rem; }

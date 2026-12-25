@@ -42,8 +42,9 @@ class Logik(unittest.TestCase):
         self.assertFalse(stempel)
         z, stempel = meintag.lesen_melden(m, HEUTE, z, 70)
         self.assertTrue(stempel)
-        self.assertEqual(z["sterne"], 1)
+        self.assertEqual([b["betrag"] for b in z.pop(meintag.BELOHNUNGEN)], [1])
         z, stempel = meintag.lesen_melden(m, HEUTE, z, 300)
+        self.assertNotIn(meintag.BELOHNUNGEN, z)
         self.assertFalse(stempel, "zweiter Stempel am selben Tag gibt es nicht")
         p = meintag.heute(m, HEUTE, False, z)["lesen"]
         self.assertEqual((p["stempel"], p["stempel_heute"], len(p["tage"])), (1, True, 14))
@@ -59,7 +60,7 @@ class Logik(unittest.TestCase):
         hub.einstellungen_aendern({"meintag": EINST})
         self.assertIn("spiel-meintag", [k["id"] for k in hub.kacheln()])
         gemeldet = []
-        hub.telegram.melde_eltern = lambda art, text, ausser=None: gemeldet.append(text)
+        hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: gemeldet.append(text)
         self.assertTrue(hub.lesen_melden(130)["neuer_stempel"])
         self.assertEqual(gemeldet, ["📖 Heute 2 Minuten vorgelesen – Stempel im Lesepass!"])
 
@@ -74,7 +75,7 @@ class AmFernseher(unittest.TestCase):
         hub.einstellungen_aendern({"meintag": EINST})
         hub.meintag_zustand = meintag.zustand_fuer({}, HEUTE.date())
         hub.meintag_zustand["lesepass"]["2026-11-18"] = 1.95          # noch 3 Sekunden bis zum Ziel
-        hub.telegram.melde_eltern = lambda art, text, ausser=None: None
+        hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: None
         server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)

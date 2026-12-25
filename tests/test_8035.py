@@ -26,7 +26,7 @@ class ZeitBitte(unittest.TestCase):
         self.uhr = Uhr(datetime(2026, 12, 1, 15, 0))
         self.hub = neuer_hub(self.ordner, self.uhr)
         self.gesendet, self.antworten = [], []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: (self.gesendet.append((art, text)), ["Papa"])[1]
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: (self.gesendet.append((art, text)), ["Papa"])[1]
         self.hub.telegram.antwort = lambda c, text: self.antworten.append(text)
         self.addCleanup(lambda: self.hub.einstellungen_aendern({"telegram": {"aktiv": False, "token": TOKEN}}))
 
@@ -46,7 +46,7 @@ class ZeitBitte(unittest.TestCase):
         self.assertEqual((b["stand"], b["zeit"], b["schon"]), ("offen", "15:00", False))
         self.assertEqual(self.gesendet[0][0], "fragen")
         self.assertIn("🙋 Kind bittet um mehr Zeit", self.gesendet[0][1])
-        self.assertIn("/keinezeit", self.gesendet[0][1])
+        self.assertNotIn("/keinezeit", self.gesendet[0][1])                    # 8.0.288: Knöpfe statt Befehl in der Meldung
         self.assertTrue(self.hub.zeitbitte_stellen()["schon"], "keine zweite Nachricht")
         self.assertEqual(len(self.gesendet), 1)
         self.hub.telegram.befehl({"id": 111}, "/zeit 15")

@@ -9,13 +9,15 @@
  * 8.0.28: „🗝️ Abenteuer“ - auf dem Weg zum Schatz eine verschlossene Tür (Schlüssel liegt in einer Sackgasse) und eine
  * Rätsel-Tür (Grundschul-Aufgabe passend zur Klasse lösen). Plan für mehr: .local/intern/docs/LABYRINTH-ABENTEUER.md.
  */
-import { el, stufe } from "../gemeinsam.js";
+import { el, stufe, protokoll, persoenlich } from "../gemeinsam.js";
+import { rekord, stand, banner, erfolg } from "./spielstand.js";   /* 8.1 (A11) */
 import { kopf, ton, konfetti, menue } from "./kern.js";
-import { themen } from "./grundschule.js";
-import { TUER_FARBE, STOCKWERKE, stockwerk, zufallsAbenteuer, tippZiel, richtungsWort, taktSchloss, fackelSchloss } from "./labyrinth-abenteuer.js";   /* 8.0.56 */
+import { gemalt, ZEICHEN } from "./spielgrafik.js";   /* v9 P19 */
+import { TUER_FARBE, STOCKWERKE, KAPITEL, stockwerk, zufallsAbenteuer, tippZiel, richtungsWort, taktSchloss, fackelSchloss } from "./labyrinth-abenteuer.js";   /* 8.0.56 */
 const BURG_SPEICHER = "ff-lab-burg";
-const burgStand = () => { try { return Math.max(0, Math.min(STOCKWERKE.length, +(localStorage.getItem(BURG_SPEICHER) || 0))); } catch (_) { return 0; } };
-const burgMerken = (n) => { try { localStorage.setItem(BURG_SPEICHER, String(n)); } catch (_) { /* ohne */ } };
+const SPIEL = "labyrinth";
+const burgStand = () => { try { return Math.max(0, Math.min(STOCKWERKE.length, +(localStorage.getItem(persoenlich(BURG_SPEICHER)) || 0))); } catch (_) { return 0; } };
+const burgMerken = (n) => { try { localStorage.setItem(persoenlich(BURG_SPEICHER), String(n)); } catch (_) { /* ohne */ } };
 const DING_ZEICHEN = { schluessel: "🗝️", hebel: "🕹️", platte: "🔘", truhe: "🧰", karte: "🗺️", stern: "⭐", brief: "✉️" };
 const FARB_RGB = { rot: [210, 60, 60], blau: [70, 110, 220], gelb: [230, 190, 50] };
 
@@ -25,9 +27,11 @@ let RB = 320, RH = 180;
 const RICHTUNG = [[1, 0], [0, 1], [-1, 0], [0, -1]];     /* Osten, Süden, Westen, Norden */
 /* 8.0.20: Wand-Bilder (256 × 256), einmal geladen */
 const WAND = {};
+const TUER_BILD = { tuer: "holztuer", "tuer-raetsel": "raetseltuer", "tuer-7": "gitter", "tuer-9": "tuer-schloss",
+  ...Object.fromEntries(Object.entries(TUER_FARBE).map(([nr, farbe]) => ["tuer-" + nr, "tuer-" + farbe])) };
 function wandLaden() {
   const lade = (name, pfad) => { if (WAND[name]) return; const i = new Image(); i.onload = () => { WAND[name] = i; }; i.src = pfad; };
-  for (const n of ["wand", "ausgang", "franzi", "fackel", "schild", "schatz", "tuer", "tuer-raetsel"]) lade(n, `/bilder/spiele/labyrinth/${n}.jpg`);
+  for (const n of ["wand", "ausgang", "franzi", "fackel", "schild", "schatz", "riss", ...Object.values(TUER_BILD), "tuer", "tuer-raetsel"]) lade(n, `/bilder/spiele/labyrinth/${n}.jpg`);
   for (const n of ["bild-1", "bild-2"]) lade(n, `/bilder/privat/labyrinth/${n}.jpg`);
 }
 /* Seite einer Wand, von der aus man schaut (Blickrichtung dx, dy): W = von Westen her (Blick nach Osten) … */
@@ -99,14 +103,15 @@ function weitestes(k) {
 export default {
   symbol: "🏰",
   oeffne(box, api) {
-    /* 6.9.64: Ist Franzi da, versteckt sie sich ab und zu in einer Sackgasse - einmal am Tag gibt's dafür einen Stern */
+    /* 6.9.64: Ist Franzi da, versteckt sie sich ab und zu in einer Sackgasse (8.0.242: ohne Stern - Spiele verdienen keine Sterne) */
     let versteck = { aktiv: false, stern: false };
-    (api.hole ? api.hole("/api/franzi/versteck") : Promise.reject()).then((v) => { versteck = v || versteck; }).catch(() => {});
+    (api.hole ? api.hole("/api/franzi/versteck") : Promise.reject()).then((v) => { versteck = v || versteck; }).catch(protokoll("/api/franzi/versteck"));
     const franziBild = new Image(); franziBild.src = "/bilder/franzi/versteck.png";
     wandLaden();
+    gemalt(box, "burg");
     const { inhalt, punkte, hilfe } = kopf(box, "🏰 3D-Labyrinth", "↑ vor · ↓ zurück · ← → drehen · OK Karte · STOP zurück");
-    let spiel = null, auswahl = null, klasse = 2;
-    api.hole?.("/api/inhalte").then((d) => { if (d.klasse) klasse = d.klasse; }).catch(() => {});
+    let spiel = null, auswahl = null, aufgaben = null;
+    api.hole?.("/api/lernen/raetsel").then((d) => { aufgaben = d; }).catch(protokoll("/api/lernen/raetsel"));      /* v9: Fragen aus den Lernpaketen */
 
     function menueZeigen(text = "Wie groß?") {
       spiel?.stopp(); spiel = null;
@@ -114,17 +119,27 @@ export default {
       punkte.textContent = "";
       const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text }));
       inhalt.replaceChildren(spalte);
-      auswahl = menue(spalte, GROESSEN.map((gr) => ({ text: gr.name, aktion: () => starte(gr.n) }))
-        .concat([{ text: burgStand() >= STOCKWERKE.length ? "🏰 Franzis Burg (alle geschafft – nochmal?)" : `🏰 Franzis Burg · Stockwerk ${burgStand() + 1}: ${STOCKWERKE[burgStand()].titel}`,
-                   aktion: () => burgStarten(burgStand() >= STOCKWERKE.length ? 0 : burgStand()) },
+      const rek = stand(SPIEL).rekorde;
+      const kapitel = KAPITEL.map((kp, i) => {
+        const b = burgStand(), fertig = b >= kp.bis, offen = b >= kp.von;
+        const nr = fertig || !offen ? kp.von : b, rel = nr - kp.von + 1, anzahl = kp.bis - kp.von;
+        return { gruppe: i === 0 ? "✨ Besondere Runden" : undefined, zu: !offen,
+          text: !offen ? `🔒 ${kp.name.slice(kp.name.indexOf(" ") + 1)} (erst die Burg schaffen)` : fertig ? `${kp.name} ✔ (nochmal?)` : `${kp.name} · ${rel}/${anzahl}: ${STOCKWERKE[nr].titel}`,
+          aktion: () => (offen ? burgStarten(nr) : (ton("fehler"), banner(box, "Der Drachenturm öffnet sich, wenn Franzis Burg geschafft ist!", "gesperrt"))) };
+      });
+      auswahl = menue(spalte, GROESSEN.map((gr) => ({ text: gr.name + (rek["schritte-" + gr.n] ? `  🏆 ${rek["schritte-" + gr.n]}` : ""), aktion: () => starte(gr.n) }))
+        .concat([...kapitel,
                  { text: "🗝️ Abenteuer (Zufall: Türen, Hebel, Geheimgänge)", aktion: () => starte(15, false, true) },
                  { text: "🔦 Im Dunkeln (Mittel)", aktion: () => starte(11, true) }, { text: "🔦 Im Dunkeln (Groß)", aktion: () => starte(15, true) }]));
+      auswahl.knoepfe.forEach((k, i) => { if (kapitel[i - GROESSEN.length]?.zu) k.classList.add("sp-zu"); });
+      spalte.append(el("p", { class: "sp-leise", text: `🏆 = deine wenigsten Schritte bis zum Schatz · 🏰 ${Math.min(burgStand(), STOCKWERKE.length)} von ${STOCKWERKE.length} Stockwerken geschafft` }));
     }
 
     /* 8.0.56: Stufe 4 - Franzis Burg: erst die Geschichte (OK), dann das Stockwerk */
     function burgStarten(nr) {
       const w = stockwerk(nr);
-      const karte_ = el("div", { class: "lab-raetsel lab-intro" }, el("p", { class: "punkte", text: `🏰 Stockwerk ${nr + 1} von ${STOCKWERKE.length}: ${w.titel}` }),
+      const kp = KAPITEL.find((x) => nr >= x.von && nr < x.bis) || KAPITEL[0];
+      const karte_ = el("div", { class: "lab-raetsel lab-intro" + (kp.id === "turm" ? " lab-turm" : "") }, el("p", { class: "punkte", text: `${kp.name.split(" ")[0]} Stockwerk ${nr - kp.von + 1} von ${kp.bis - kp.von}: ${w.titel}` }),
         el("div", { class: "witz", text: w.intro }), el("p", { class: "leise", text: "OK: los geht's · STOP: zurück" }));
       inhalt.replaceChildren(el("div", { class: "labyrinth" }, karte_));
       auswahl = { taste(t) { if (t === "Enter" || t === " ") { starte(0, false, true, nr); } return true; } };
@@ -134,7 +149,7 @@ export default {
       auswahl = null;
       [RB, RH] = stufe() === "hoch" ? [480, 270] : [320, 180];
       let k, schatz, start = [1, 1], dinge = [];
-      if (burg !== null) { const w = stockwerk(burg); ({ k, schatz, start } = w); dinge = w.gegenstaende; }
+      if (burg !== null) { const w = stockwerk(burg); ({ k, schatz, start } = w); dinge = w.gegenstaende; if (w.dunkel) dunkel = true; }
       else { k = baue(n); schatz = weitestes(k); if (abenteuer) dinge = zufallsAbenteuer(k, schatz).gegenstaende; }
       const H = k.length, B = k[0].length;
       hilfe.textContent = abenteuer ? "↑ vor · ↓ zurück · ← → drehen · OK Menü (Karte, Wand, Tipp) · STOP zurück" : "↑ vor · ↓ zurück · ← → drehen · OK Karte · STOP zurück";
@@ -189,12 +204,13 @@ export default {
       const gewoelbe = Boolean(WAND.wand);                        /* 8.0.20: Steinwände -> Gewölbe statt Himmel und Wiese */
       { const h = grund.getContext("2d");
         if (gewoelbe) {
-          const de = h.createLinearGradient(0, 0, 0, RH / 2); de.addColorStop(0, "#111319"); de.addColorStop(1, "#3a3a44");
+          const de = h.createLinearGradient(0, 0, 0, RH / 2); de.addColorStop(0, "#6a4c58"); de.addColorStop(1, "#33222e");
           h.fillStyle = de; h.fillRect(0, 0, RB, RH / 2);
-          const bo = h.createLinearGradient(0, RH / 2, 0, RH); bo.addColorStop(0, "#3d3730"); bo.addColorStop(1, "#6b5c49");
+          const bo = h.createLinearGradient(0, RH / 2, 0, RH); bo.addColorStop(0, "#6e4c38"); bo.addColorStop(1, "#d29c68");
           h.fillStyle = bo; h.fillRect(0, RH / 2, RB, RH / 2);
-          h.fillStyle = "rgba(0,0,0,.18)";
-          for (let y = RH / 2 + 3; y < RH; y += Math.max(2, (y - RH / 2) * 0.3)) h.fillRect(0, y, RB, 1);
+          /* Dielen: laufen auf den Fluchtpunkt zu, mit Lichtkante */
+          for (let i = -14; i <= 14; i++) { for (const [farbe, dx] of [["rgba(74,24,8,.5)", 0], ["rgba(255,226,170,.28)", 1.4]]) {
+            h.strokeStyle = farbe; h.lineWidth = 1; h.beginPath(); h.moveTo(RB / 2 + i * 2.2, RH / 2); h.lineTo(RB / 2 + i * RB * 0.105 + dx, RH); h.stroke(); } }
         } else {
         const hi = h.createLinearGradient(0, 0, 0, RH / 2); hi.addColorStop(0, "#2a3d6b"); hi.addColorStop(1, "#8aa6d8");
         h.fillStyle = hi; h.fillRect(0, 0, RB, RH / 2);
@@ -212,7 +228,8 @@ export default {
       const zeigePunkte = () => {
         const sack = [rucksack.schluessel ? `🗝️×${rucksack.schluessel}` : "", rucksack.rot ? "🔴" : "", rucksack.blau ? "🔵" : "", rucksack.gelb ? "🟡" : "",
                       rucksack.kartenAlle ? `🗺️ ${rucksack.karten}/${rucksack.kartenAlle}` : ""].filter(Boolean).join(" ");
-        punkte.textContent = (burg !== null ? `🏰 ${burg + 1}/${STOCKWERKE.length} · ` : "") + `⭐ ${z.sterne}` + (burg === null ? ` / ${sterne.length + z.sterne}` : "") +
+        const kp_ = burg !== null && (KAPITEL.find((x) => burg >= x.von && burg < x.bis) || KAPITEL[0]);
+        punkte.textContent = (burg !== null ? `${kp_.name.split(" ")[0]} ${burg - kp_.von + 1}/${kp_.bis - kp_.von} · ` : "") + `⭐ ${z.sterne}` + (burg === null ? ` / ${sterne.length + z.sterne}` : "") +
           ` · 👣 ${z.schritte}` + (sack ? ` · ${sack}` : "") + (abenteuer ? " · OK: Menü" : "");
       };
       zeigePunkte();
@@ -242,45 +259,8 @@ export default {
           /* 8.0.20: gezeichnete Wand - eine Spalte aus dem Bild, dunkler mit dem Abstand */
           const seiteW = seite === 0 ? SEITE(schrittX, 0) : SEITE(0, schrittY);
           const art_ = deko(mx, my, seiteW);
-          if (/^tuer-[4-79]$/.test(art_)) {                                  /* 8.0.56: Farb-Tür, Gitter, Schloss-Tür */
-            const u = seiteW === "W" || seiteW === "S" ? stelle : 1 - stelle, f_ = +art_.slice(5);
-            const rand = u < 0.08 || u > 0.92;
-            if (f_ === 7) {                                                       /* Gitter: Stäbe vor dunklem Gang */
-              const stab = (u * 8) % 1 < 0.28 || rand;
-              g.fillStyle = stab ? `rgb(${Math.round(150 * hell)},${Math.round(150 * hell)},${Math.round(160 * hell)})` : `rgba(10,10,14,${(0.9).toFixed(2)})`;
-              g.fillRect(sx, oben, 1, h);
-              if (stab) { g.fillStyle = "rgba(0,0,0,.25)"; for (let q_ = 1; q_ < 4; q_++) g.fillRect(sx, oben + h * q_ / 4, 1, Math.max(1, h / 40)); }
-              continue;
-            }
-            const [cr, cg, cb] = f_ === 9 ? [110, 110, 120] : FARB_RGB[TUER_FARBE[f_]];
-            g.fillStyle = rand ? `rgb(${Math.round(60 * hell)},${Math.round(60 * hell)},${Math.round(70 * hell)})` : `rgb(${Math.round(cr * hell)},${Math.round(cg * hell)},${Math.round(cb * hell)})`;
-            g.fillRect(sx, oben, 1, h);
-            if (!rand && Math.abs(u - 0.5) < 0.04) { g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(sx, oben, 1, h); }
-            if (!rand && f_ === 9 && Math.abs(u - 0.5) < 0.12) { g.fillStyle = "#ffd34d"; g.fillRect(sx, oben + h * 0.42, 1, h * 0.16); }   /* großes Schloss */
-            if (!rand && f_ !== 9 && u > 0.7 && u < 0.76) { g.fillStyle = "#fff"; g.fillRect(sx, oben + h * 0.48, 1, h * 0.06); }
-            continue;
-          }
-          if (art_ === "riss") {                                               /* 8.0.56: Wand mit Riss (Geheimgang) */
-            const bild_ = WAND.wand;
-            const u = seiteW === "W" || seiteW === "S" ? stelle : 1 - stelle;
-            if (bild_) g.drawImage(bild_, Math.min(255, Math.floor(u * 256)), 0, 1, 256, sx, oben, 1, h);
-            else { g.fillStyle = `rgb(${Math.round(200 * hell)},${Math.round(150 * hell)},${Math.round(110 * hell)})`; g.fillRect(sx, oben, 1, h); }
-            g.fillStyle = `rgba(0,0,0,${((1 - hell) * (dunkel ? 1 : 0.75)).toFixed(2)})`; g.fillRect(sx, oben, 1, h);
-            const zick = Math.abs(u - 0.5) < 0.05;                                /* Riss: Zickzack-Linie in der Mitte */
-            if (zick || Math.abs(u - 0.5 - 0.03 * Math.sin(u * 60)) < 0.012) { g.fillStyle = "rgba(10,8,6,.85)"; g.fillRect(sx, oben + h * (0.15 + (u * 7 % 1) * 0.1), 1, h * 0.6); }
-            continue;
-          }
-          if ((art_ === "tuer" || art_ === "tuer-raetsel") && !WAND[art_]) {          /* 8.0.28: gezeichnete Tür, bis es ein Bild gibt */
-            const u = seiteW === "W" || seiteW === "S" ? stelle : 1 - stelle;
-            const rand = u < 0.08 || u > 0.92;
-            g.fillStyle = rand ? `rgb(${Math.round(70 * hell)},${Math.round(70 * hell)},${Math.round(80 * hell)})`
-              : art_ === "tuer" ? `rgb(${Math.round(150 * hell)},${Math.round(95 * hell)},${Math.round(45 * hell)})` : `rgb(${Math.round(70 * hell)},${Math.round(90 * hell)},${Math.round(170 * hell)})`;
-            g.fillRect(sx, oben, 1, h);
-            if (!rand && Math.abs(u - 0.5) < 0.04) { g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(sx, oben, 1, h); }
-            if (!rand && u > 0.7 && u < 0.76) { g.fillStyle = art_ === "tuer" ? "#ffd34d" : "#fff"; g.fillRect(sx, oben + h * 0.48, 1, h * 0.06); }
-            continue;
-          }
-          const bild = WAND[art_] || WAND.wand;
+          /* v9 P19: Türen, Gitter und Riss sind gezeichnete Bilder (labyrinth/*.jpg); ein eigenes Bild der Eltern (tuer, tuer-raetsel) geht vor */
+          const bild = WAND[art_] || WAND[TUER_BILD[art_]] || WAND.wand;
           if (bild) {
             const u = seiteW === "W" || seiteW === "S" ? stelle : 1 - stelle;
             g.drawImage(bild, Math.min(255, Math.floor(u * 256)), 0, 1, 256, sx, oben, 1, h);
@@ -313,7 +293,7 @@ export default {
           const sx = Math.round((Math.tan(rel) / 1.2 + 0.5) * RB);
           if (sx < 0 || sx >= RB || tiefe[sx] < ab * Math.cos(rel) - 0.3) continue;
           const groesse = Math.min(90, RH * 0.45 / ab);
-          g.font = `${Math.round(groesse)}px "FF Emoji", sans-serif`;   /* das Gerät hat nur die eigene Emoji-Schrift */ g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = `${Math.round(groesse)}px ${ZEICHEN}`;   /* das Gerät hat nur die eigene Emoji-Schrift */ g.textAlign = "center"; g.textBaseline = "middle";
           if (d.art === "franzi") {                                       /* 6.9.64: Franzi lugt aus der Sackgasse */
             if (WAND.franzi) continue;                                    /* 8.0.20: sie steckt jetzt in der Wand */
             if (franziBild.complete && franziBild.naturalWidth) g.drawImage(franziBild, sx - groesse * 0.9, RH / 2 - groesse * 0.75, groesse * 1.8, groesse * 1.8);
@@ -366,18 +346,28 @@ export default {
         if (franzi && fx === franzi.x && fy === franzi.y) {
           franzi = null;
           ton("sieg"); konfetti(box);
-          api.sende("/api/franzi/versteck", {}).then((r) => api.hinweis?.(r?.stern ? "🎉 Du hast Franzi gefunden – ein Bonusstern für dich! ⭐" : "🎉 Du hast Franzi gefunden!"))
-            .catch(() => api.hinweis?.("🎉 Du hast Franzi gefunden!"));
+          api.sende("/api/franzi/versteck", {}).then(() => api.hinweis?.("🎉 Du hast Franzi gefunden!"))
+            .catch((f) => { protokoll("/api/franzi/versteck")(f); api.hinweis?.("🎉 Du hast Franzi gefunden!"); });
         }
         zeigePunkte();
         zeichne();
         if (fx === schatz[0] && fy === schatz[1]) {
           ton("sieg"); konfetti(box);
           if (burg !== null) {                                           /* 8.0.56: Stockwerk geschafft - merken, Geschichte weiter */
-            if (burg + 1 > burgStand()) burgMerken(burg + 1);
+            const vorher = burgStand();
+            if (burg + 1 > vorher) burgMerken(burg + 1);
+            erfolg(api, "labyrinth", burgStand());                       /* 8.1: Sticker Burg (5) und Drachenturm (10) */
+            const r_ = rekord(SPIEL, "stock-" + burg, z.schritte, { kleiner: true });
+            if (r_.neu && r_.alt !== undefined) banner(box, `🏆 Neuer Rekord: ${z.schritte} Schritte (vorher ${r_.alt})!`);
+            if (vorher < 5 && burgStand() >= 5) banner(box, "🔓 Neu: Der Drachenturm – fünf neue Stockwerke!", "frei");
             const w = stockwerk(burg);
-            setTimeout(() => menueZeigen(`💰 ${w.ende}` + (burg + 1 < STOCKWERKE.length ? " Nächstes Stockwerk im Menü!" : "")), 900);
-          } else setTimeout(() => menueZeigen(`💰 Schatz gefunden – in ${z.schritte} Schritten mit ${z.sterne} Sternen! Noch eins?`), 900);
+            const kp = KAPITEL.find((x) => burg >= x.von && burg < x.bis) || KAPITEL[0];
+            setTimeout(() => menueZeigen(`💰 ${w.ende}` + (burg + 1 < kp.bis ? " Nächstes Stockwerk im Menü!" : "")), 900);
+          } else {
+            const r_ = dunkel || abenteuer ? { neu: false } : rekord(SPIEL, "schritte-" + n, z.schritte, { kleiner: true });
+            if (r_.neu && r_.alt !== undefined) banner(box, `🏆 Neuer Rekord: nur ${z.schritte} Schritte!`);
+            setTimeout(() => menueZeigen(`💰 Schatz gefunden – in ${z.schritte} Schritten mit ${z.sterne} Sternen! Noch eins?`), 900);
+          }
           spiel = null;
         }
       }
@@ -395,8 +385,8 @@ export default {
           ton("sieg"); sag(d.art === "hebel" ? `🕹️ Krrk – du legst den Hebel um! ${offen ? "Irgendwo hebt sich ein Gitter." : ""}` : `🔘 Klick – eine Druckplatte! ${offen ? "Ein Gitter öffnet sich." : ""}`);
         } else if (d.art === "truhe") {
           ton("sieg"); konfetti(box);
-          api.sende("/api/labyrinth/truhe", {}).then((r_) => sag(r_?.stern ? "🧰 Eine Schatztruhe – ein Stern für dich! ⭐" : "🧰 Eine Truhe voller Goldmünzen! (Heute gab es schon genug Sterne.)"))
-            .catch(() => sag("🧰 Eine Truhe voller Goldmünzen!"));
+          api.sende("/api/labyrinth/truhe", {}).then(() => sag("🧰 Eine Truhe voller Goldmünzen!"))
+            .catch((f) => { protokoll("/api/labyrinth/truhe")(f); sag("🧰 Eine Truhe voller Goldmünzen!"); });
           if (versteck.aktiv) setTimeout(() => sag("Franzi: „Wow, du hast einen Schatz entdeckt!“ 💛"), 2600);
         } else if (d.art === "karte") {
           rucksack.karten++; ton("punkt");
@@ -430,12 +420,12 @@ export default {
       }
       /* 8.0.28: Rätsel-Tür - eine Aufgabe aus „Grundschule“ (Mathe/Deutsch der eingestellten Klasse) */
       function raetsel(fx, fy, nurMathe = false) {
-        const liste = nurMathe ? themen("mathe", klasse) : themen(Math.random() < 0.6 ? "mathe" : "deutsch", klasse).concat(themen("sachkunde", klasse));
-        const a = liste[Math.floor(Math.random() * liste.length)].naechste();
+        const fach = nurMathe || Math.random() < 0.5 ? "mathe" : Math.random() < 0.5 ? "deutsch" : "sachkunde", liste = aufgaben?.[fach]?.length ? aufgaben[fach] : null;
+        const m = 2 + Math.floor(Math.random() * 8), n = 2 + Math.floor(Math.random() * 8);      /* ohne Pakete (Jugend, Fach aus): Einmaleins */
+        const a = liste ? liste[Math.floor(Math.random() * liste.length)] : { frage: `${m} · ${n} = ?`, richtig: m * n, antworten: [m * n + m, m * n, m * n + 1].sort(() => Math.random() - 0.5) };
         let pos = 0;
         const box_ = el("div", { class: "lab-raetsel" });
         const zeige_ = () => box_.replaceChildren(el("p", { class: "punkte", text: "🧩 Die Tür fragt:" }), el("div", { class: "witz", text: a.frage }),
-          ...(a.bildText ? [el("div", { class: "lern-bildtext", text: a.bildText })] : []),
           el("div", { class: "knopfreihe" }, ...a.antworten.map((x, i) => el("span", { class: "knopf" + (i === pos ? " gewaehlt" : ""), text: String(x) }))));
         zeige_();
         if (nurMathe) box_.firstChild.textContent = "🔢 Ein Zahlenschloss! Die richtige Zahl öffnet es:";
@@ -479,7 +469,7 @@ export default {
               api.hinweis?.(versteck.aktiv ? "✨ Die Wand gibt nach – ein Geheimgang! Franzi: „Wie aufregend!“" : "✨ Die Wand gibt nach – ein Geheimgang!");
             } else { ton("anschlag"); api.hinweis?.("Hier ist nur feste Wand."); }
           } }];
-        if (versteck.aktiv) eintraege.push({ text: "💡 Franzi um einen Tipp bitten (1 ⭐)", tun: () => {
+        if (versteck.aktiv) eintraege.push({ text: "💡 Franzi um einen Tipp bitten", tun: () => {
           api.sende("/api/labyrinth/tipp", {}).then(() => {
             const ziel = tippZiel(k, [Math.floor(z.x), Math.floor(z.y)], dinge, schatz);
             if (!ziel) { api.hinweis?.("Franzi: „Hmm, ich weiß es auch nicht …“"); return; }

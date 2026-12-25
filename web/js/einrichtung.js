@@ -34,7 +34,7 @@ export function oeffneEinrichtung(box, api, daten, fertig) {
   function seite(titel, text, reihen, { zurueck = true, inhalt = null, startZeile = 0 } = {}) {
     box.replaceChildren(el("div", { class: "overlay-kopf" },
       el("h2", { text: `Einrichtung · ${titel}` }),
-      el("div", { class: "hilfe", text: `Schritt ${schritt + 1} von 6 · Pfeile Wählen · OK · STOP ${schritt ? "Zurück" : "Später"}` })));
+      el("div", { class: "hilfe", text: `Schritt ${schritt + 1} von 6 · Pfeile wählen · OK · STOP ${schritt ? "Zurück" : "Später"}` })));
     const wurzel = el("div", { class: "einrichtung" }, text ? el("p", { class: "einrichtung-text", text }) : null, inhalt);
     box.append(wurzel);
     const knopfReihen = reihen.filter((r) => r.length).map((aktionen) => {
@@ -108,7 +108,7 @@ export function oeffneEinrichtung(box, api, daten, fertig) {
       gewaehlt.franzi = an;
       weiter();
     };
-    return seite("Franzi", "Franzi ist ein kleines Haustier auf dem Fernseher. Mit Franzi verdient euer Kind Sterne (Mein Tag, Lernen) " +
+    return seite("Franzi", "Franzi ist ein kleines Haustier auf dem Fernseher. Mit Franzi verdient euer Kind Diamanten (Mein Tag, Lernen) " +
                  "und kauft im Shop Spiele, Kleidung und Räume. Ohne Franzi sind alle Spiele gleich frei. Das lässt sich später ändern.",
                  [[[`🐾 Ja, Franzi einschalten${bisher === true ? " (bisher)" : ""}`, () => setze(true), "gross"],
                    [`Nein, ohne Franzi${bisher === false ? " (bisher)" : ""}`, () => setze(false)]], [spaeter]]);
@@ -154,7 +154,7 @@ export function oeffneEinrichtung(box, api, daten, fertig) {
     }
     /* Ändern: ↑ ↓ wählt die Zeile, ← → ändert in 15er-Schritten, OK speichert */
     box.replaceChildren(el("div", { class: "overlay-kopf" }, el("h2", { text: "Einrichtung · Zeit ändern" }),
-      el("div", { class: "hilfe", text: "↑ ↓ Zeile · ← → weniger/mehr · OK Übernehmen · STOP Zurück" })));
+      el("div", { class: "hilfe", text: "↑ ↓ Zeile · ← → weniger/mehr · OK Übernehmen · STOP zurück" })));
     const knoten = zeilen.map(([t, wert]) => el("div", { class: "einrichtung-zeile" }, el("span", { text: t }), el("b", { text: wert() })));
     const ok = el("button", { class: "knopf gross", type: "button", tabindex: "-1", text: "✔ Übernehmen" });
     ok.addEventListener("click", uebernehmen);

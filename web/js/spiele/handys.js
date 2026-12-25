@@ -1,18 +1,22 @@
 /* FernsehFranzi 4.3 - Mit Handys spielen: der Fernseher als Spieltafel.
  *
- * Lobby: großer QR-Code (Handys scannen ihn), Liste der Mitspieler, Auswahl der fünf Spiele.
+ * Lobby: großer QR-Code (Handys scannen ihn), Liste der Mitspieler, Auswahl der Spiele (8.1: auch Ball-Duell und Sternen-Abwehr).
  * Das Kind spielt mit der Fernbedienung als eigener Spieler mit (Pfeile wählen, OK drückt).
  * STOP: im Spiel zurück zur Auswahl, in der Auswahl den Raum schließen.
  * Der Spielstand liegt auf dem Server (raum.py); diese Seite fragt ihn alle 0,4 s ab und zeichnet.
  * Ton-Treffer: Der Fernseher spielt die Tonfolge und hört über das USB-Mikro zu (Tonerkennung aus der Bass-Ecke). */
-import { el, bild } from "../gemeinsam.js";
+import { gemalt } from "./spielgrafik.js";   /* v9 P19 */
+import { protokoll, el, bild } from "../gemeinsam.js";
 import { kopf, ton, konfetti } from "./kern.js";
-import { ctx } from "./bass.js";
+import { ctx } from "./bass-klang.js";
 import { stimmSpur, centZu, pegel, stimmHz } from "./stimme.js";
 import { einsatzHoerer } from "./mikro.js";
+import { murmelTafel } from "./murmel.js";
+import { rennTafel } from "./rennen.js";
+import { ballTafel, abwehrTafel } from "./handy-duelle.js";          /* 8.1: aus „Zu zweit“ umgezogen */
 
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
-const SPIEL_SYMBOL = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎤", rakete: "📣", klatsch: "👏" };
+const SPIEL_SYMBOL = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎤", rakete: "📣", klatsch: "👏", murmel: "🔵", rennen: "🏎️", ball: "🏓", abwehr: "👾" };
 /* replaceChildren(null) schreibt „null“ hin - leere Teile weglassen */
 const setze = (knoten, ...kinder) => knoten.replaceChildren(...kinder.filter((k) => k !== null && k !== undefined && k !== false));
 const FARBE_CSS = { rot: "#e4574b", blau: "#3f8de0", gelb: "#f2c230", "grün": "#3bb36b" };
@@ -21,6 +25,7 @@ export default {
   symbol: "📱",
   oeffne(box, api) {
     box.classList.add("handys");
+    gemalt(box, "action");                                    /* v9 P19 */
     const { inhalt, punkte, hilfe } = kopf(box, "📱 Mit Handys spielen", "");
     let z = null, wahl = 0, unter = null, tvWahl = 0, strichAb = 0, malRunde = null, abfrage = null, offen = true;
     let tonSchluessel = "", mikro = null, singt = false, tonSpur = null, feierSchluessel = "", letzteZeichnung = "", holt = false, nochmal = false;
@@ -65,13 +70,32 @@ export default {
         `${s.symbol} ${s.name}`, el("b", { text: ` ${s.punkte}` }))));
     }
 
+    /* 8.0.148/149: Lenkspiele (Murmel-Labyrinth, RC-Wettrennen; 8.1: Ball-Duell, Sternen-Abwehr) - die Tafel rechnet und zeichnet selbst */
+    let lenkTafel = null, lenkSpiel = null;
+    const TAFELN = { murmel: murmelTafel, rennen: rennTafel, ball: ballTafel, abwehr: abwehrTafel };
+    const LENK_HILFE = { ball: "Handys: nach vorn/hinten neigen (oder Finger) · Fernbedienung: ↑ ↓ · STOP: zur Auswahl",
+                         abwehr: "Handys: nach links/rechts neigen (oder Finger) · Fernbedienung: ← → · STOP: zur Auswahl" };
+    function zeichneLenkspiel() {
+      hilfe.textContent = LENK_HILFE[z.spiel] || "Handys: neigen (oder Finger aufs Feld) · Fernbedienung: Pfeile · STOP: zur Auswahl";
+      if (!lenkTafel || lenkSpiel !== z.spiel || !ansicht.querySelector(".mm-tafel")) {
+        lenkTafel?.stopp();
+        const box = el("div", { class: "hs-murmel" });
+        setze(ansicht, box);
+        lenkSpiel = z.spiel;
+        lenkTafel = TAFELN[z.spiel](box, (daten) => api.sende("/api/raum/tv-aktion", daten).catch(protokoll("/api/raum/tv-aktion")));
+      }
+      lenkTafel.aktualisiere(z);
+    }
+
     function zeichne() {
       if (!z) return;
+      if (lenkTafel && !TAFELN[z.spiel]) { lenkTafel.stopp(); lenkTafel = null; lenkSpiel = null; }
       punkte.textContent = z.spiel ? (z.titel || "") : `Raum ${z.code}`;
       if (!z.spiel && z.ergebnis) return zeichneErgebnis();
       if (!z.spiel) return zeichneLobby();
       ({ buzzer: zeichneBuzzer, quiz: zeichneQuiz, malen: zeichneMalen, raumschiff: zeichneRaumschiff, ton: zeichneTon,
-         rakete: zeichneRakete, klatsch: zeichneKlatsch })[z.spiel]();
+         rakete: zeichneRakete, klatsch: zeichneKlatsch, murmel: zeichneLenkspiel, rennen: zeichneLenkspiel,
+         ball: zeichneLenkspiel, abwehr: zeichneLenkspiel })[z.spiel]();
     }
 
     function zeichneLobby() {
@@ -89,7 +113,7 @@ export default {
           el("div", { class: "hs-liste" }, ...z.spieler.map((s) => el("div", { class: "hs-zeile", style: `border-left-color:${s.farbe}` },
             `${s.symbol} ${s.name}`, s.id === "tv" ? el("small", { text: " (Fernbedienung)" }) : null))),
           el("h3", { text: unter ? unter.titel : "Was spielen wir?" }),
-          el("div", { class: "hs-menue" }, ...spiele.map((s, i) => el("div", { class: "hs-eintrag" + (i === wahl ? " gewaehlt" : "") + (s.geht === false ? " geht-nicht" : ""), text: s.text }))))));
+          el("div", { class: "hs-menue" + (unter ? "" : " zwei") }, ...spiele.map((s, i) => el("div", { class: "hs-eintrag" + (i === wahl ? " gewaehlt" : "") + (s.geht === false ? " geht-nicht" : ""), text: s.text }))))));
     }
 
     function zeichneErgebnis() {
@@ -264,16 +288,20 @@ export default {
         if (t.ergebnis.rekord && feierSchluessel !== "r" + schluessel) { feierSchluessel = "r" + schluessel; konfetti(box); ton("sieg"); }
       }
       ansicht.querySelector(".hs-tv-box").replaceChildren(tvSpielerPanel() || "");
-      if (t.phase === "messen" && raketeSchluessel !== schluessel) { raketeSchluessel = schluessel; laut(t, status); }
+      raketeHandy = Boolean(t.handy_mikro);                         /* 8.0.141: das Handy des Spielers misst selbst */
+      if (t.phase === "messen" && raketeHandy) status.textContent = `📱 ${t.dran} ruft ins Handy …`;
+      if (t.phase === "messen" && raketeSchluessel !== schluessel) { raketeSchluessel = schluessel; if (!raketeHandy) laut(t, status); }
     }
 
+    let raketeHandy = false;
     async function laut(t, status) {
       const m = await mikroHolen();
+      if (raketeHandy) return;
       if (!m) { api.hinweis("Kein Mikrofon gefunden – das Spiel braucht das USB-Mikro am Fernseher.", 6000); return tvAktion({ art: "kein_mikro" }); }
       let hoehe = 0;
       const ende = Date.now() + t.messen_s * 1000, schritt = 1000 / (t.messen_s * 20);
       status.textContent = "AAAAAH! 📣";
-      while (offen && Date.now() < ende) {
+      while (offen && !raketeHandy && Date.now() < ende) {
         m.analyse.getFloatTimeDomainData(m.puffer);
         const laut = pegel(m.puffer);
         hoehe = Math.min(1000, hoehe + laut * schritt);
@@ -281,7 +309,7 @@ export default {
         await new Promise((f) => setTimeout(f, 50));
       }
       raketeHoehe(hoehe, 0);
-      if (offen) tvAktion({ art: "ergebnis", hoehe: Math.round(hoehe) });
+      if (offen && !raketeHandy) tvAktion({ art: "ergebnis", hoehe: Math.round(hoehe) });
     }
 
     /* ------------------------------------------------ Klatsch-Rhythmus (6.0: Spur mit Taktlinie, eigene Klatscher darunter) */
@@ -484,8 +512,13 @@ export default {
     /* ------------------------------------------------ Tasten */
     function lobbyTaste(t) {
       const eintraege = unter ? unter.eintraege : z.spiele;
-      if (["ArrowDown", "ArrowRight"].includes(t)) { wahl = (wahl + 1) % eintraege.length; ton("bewegen"); zeichne(); return true; }
-      if (["ArrowUp", "ArrowLeft"].includes(t)) { wahl = (wahl + eintraege.length - 1) % eintraege.length; ton("bewegen"); zeichne(); return true; }
+      /* 8.1: die Spiele stehen in zwei Spalten - ← → nebeneinander, ↑ ↓ eine Reihe; Untermenüs bleiben eine Spalte */
+      const schritt = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: unter ? 1 : 2, ArrowUp: unter ? -1 : -2 }[t];
+      if (schritt) {
+        const n = eintraege.length, neu = wahl + schritt;
+        wahl = unter ? (neu + n) % n : neu < 0 ? (n - 1 - ((n - 1 - wahl) % 2)) : neu >= n ? wahl % 2 : neu;
+        ton("bewegen"); zeichne(); return true;
+      }
       if (t === "Enter" || t === " ") {
         if (unter) { const e = unter.eintraege[wahl]; unter = null; wahl = 0; tvAktion(e.start); return true; }
         const s = z.spiele[wahl];
@@ -493,6 +526,31 @@ export default {
         if (s.id === "quiz" || s.id === "buzzer") {
           unter = { titel: `${SPIEL_SYMBOL[s.id]} ${s.name}: welche Fragen?`, eintraege: Object.entries(z.pakete)
             .filter(([k]) => k !== "eigene" || z.eigene_fragen > 0).map(([k, v]) => ({ text: v, start: { art: "start", spiel: s.id, paket: k } })) };
+          wahl = 0; zeichne(); ton("ok"); return true;
+        }
+        if (s.id === "murmel") {
+          unter = { titel: "🔵 Murmel-Labyrinth: wie schwer?", eintraege: [
+            { text: "🙂 Leicht (ohne Löcher)", start: { art: "start", spiel: "murmel", stufe: 1 } },
+            { text: "🤓 Schwer (mit Löchern)", start: { art: "start", spiel: "murmel", stufe: 2 } }] };
+          wahl = 0; zeichne(); ton("ok"); return true;
+        }
+        if (s.id === "rennen") {
+          unter = { titel: "🏎️ RC-Wettrennen: wie fahren?", eintraege: [
+            { text: "🙂 Einfach (das Auto fährt, wohin du neigst)", start: { art: "start", spiel: "rennen", stufe: 1 } },
+            { text: "🏁 Profi (lenken wie ein echtes RC-Auto)", start: { art: "start", spiel: "rennen", stufe: 2 } }] };
+          wahl = 0; zeichne(); ton("ok"); return true;
+        }
+        if (s.id === "ball") {                                       /* 8.1: Gewinner bleibt - wer verliert, stellt sich an */
+          const handys = z.spieler.filter((x) => x.id !== "tv").length;
+          unter = { titel: "🏓 Ball-Duell: wer spielt?", eintraege: [
+            { text: "📺 Mit Fernbedienung mitspielen", start: { art: "start", spiel: "ball", stufe: 1 } },
+            ...(handys >= 2 ? [{ text: "📱 Nur die Handys spielen", start: { art: "start", spiel: "ball", stufe: 2 } }] : [])] };
+          wahl = 0; zeichne(); ton("ok"); return true;
+        }
+        if (s.id === "abwehr") {
+          unter = { titel: "👾 Sternen-Abwehr: wie schwer?", eintraege: [
+            { text: "🙂 Leicht (3 Wellen)", start: { art: "start", spiel: "abwehr", stufe: 1 } },
+            { text: "🤓 Schwer (5 schnelle Wellen)", start: { art: "start", spiel: "abwehr", stufe: 2 } }] };
           wahl = 0; zeichne(); ton("ok"); return true;
         }
         if (s.id === "raumschiff") {
@@ -513,6 +571,7 @@ export default {
     function spielTaste(t) {
       const s = z.tv_spieler || {};
       if (t === "Escape" || t === "Backspace") { tvAktion({ art: "lobby" }); return true; }
+      if (TAFELN[z.spiel] && lenkTafel) { lenkTafel.taste(t); return true; }
       if (s.ansicht === "buzzer" && (t === "Enter" || t === " ")) { spielerAktion({ art: "buzz" }); ton("ok"); return true; }
       const liste = s.ansicht === "wahl" ? s.optionen : s.ansicht === "knoepfe" ? s.knoepfe : null;
       if (liste && liste.length) {
@@ -537,8 +596,9 @@ export default {
       schliesse() {
         offen = false;
         clearTimeout(abfrage);
+        lenkTafel?.stopp(); lenkTafel = null;
         if (mikro) { mikro.quelle.disconnect(); mikro.strom.getTracks().forEach((s) => s.stop()); mikro = null; }
-        api.sende("/api/raum/schliessen", {}).catch(() => {});
+        api.sende("/api/raum/schliessen", {}).catch(protokoll("/api/raum/schliessen"));
       },
     };
   },

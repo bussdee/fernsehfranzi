@@ -83,6 +83,25 @@ class ImBrowser(unittest.TestCase):
         self.seite.wait_for_function("() => document.documentElement.dataset.franzi === 'aus' && document.querySelector('#kacheln, .kachel')")
         self.assertFalse(self.seite.locator("#franzi-kopf").is_visible())
 
+    def test_sprechblase_verschwindet_wieder(self):
+        """9.0.3: Nach Ablauf blieb sie stehen - dunkle Schrift auf dunklem Grund, quer über den Bildschirm."""
+        s = self.seite
+        s.clock.install(time=datetime(2026, 12, 1, 15, 0))
+        self.hub.einstellungen["franzi"] = {"aktiv": True}
+        self.hub.einstellungen.setdefault("startseite", {})["ansicht"] = "eigen"
+        s.goto(URL + "/")
+        s.wait_for_function("() => document.documentElement.dataset.franzi === 'an'")
+        self.hub.eltern_nachricht("Trink mal was! Und denk daran, dass wir heute noch zu Oma fahren.", von="franzi")
+        s.wait_for_selector("#franzi-kopf .kopf-blase", timeout=15000)
+        # die Auffrischung jede Minute räumt sie auch weg: gesucht ist eine Blase, die nach Ablauf anders aussieht als vorher
+        s.evaluate("""() => { const b = document.querySelector('#franzi-kopf .kopf-blase'), farbe = getComputedStyle(b).backgroundColor;
+            window.verwandelt = 0;
+            new MutationObserver(() => { if (b.isConnected && getComputedStyle(b).backgroundColor !== farbe) window.verwandelt++; })
+              .observe(b, { attributes: true }); }""")
+        s.clock.fast_forward(61000)
+        s.wait_for_function("() => ![...document.querySelectorAll('.kopf-blase')].some((b) => b.textContent.includes('Trink'))", timeout=5000)
+        self.assertEqual(s.evaluate("window.verwandelt"), 0)
+
     def test_nachricht_als_franzi(self):
         self.hub.einstellungen["franzi"] = {"aktiv": True}
         self.seite.goto(URL + "/")

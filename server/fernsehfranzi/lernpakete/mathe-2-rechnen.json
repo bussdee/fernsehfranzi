@@ -1,0 +1,93 @@
+{
+ "format": 1,
+ "id": "mathe-2-rechnen",
+ "titel": "Rechnen bis 100",
+ "fach": "mathe",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "zehnereiner", "name": "Zehner und Einer", "symbol": "🔢", "ziel": "Ich finde Zahlen bis 100.", "tipp": "Vorn stehen die Zehner, hinten die Einer. Gesprochen wird es andersherum.", "alt": ["gs:2:mathe:Zehner und Einer"],
+   "muster": [
+    {"m": "stellen", "bis": 100},
+    {"m": "strahl", "bereiche": [[0, 100, 10], [0, 100, 5], [40, 60, 1]]},
+    {"m": "nachbar", "bis": 100, "art": "10"},
+    {"m": "zahlenordnen", "bis": 100}
+   ]
+  },
+  {"id": "leicht", "name": "Plus und Minus leicht", "symbol": "➕", "ziel": "Ich rechne bis 100 ohne Zehnerübergang.", "tipp": "Rechne Zehner und Einer einzeln.",
+   "muster": [
+    {"m": "plusminus", "bis": 100, "schritt": 10},
+    {"m": "plusminus", "bis": 100, "ohne": true},
+    {"m": "plusminus", "bis": 100, "ohne": true, "form": "wahl"}
+   ]
+  },
+  {"id": "schwer", "name": "Plus und Minus über den Zehner", "symbol": "🚀", "ziel": "Ich rechne sicher bis 100.", "tipp": "Erst die Zehner, dann die Einer.", "alt": ["gs:2:mathe:Rechnen bis 100", "rechnen"],
+   "muster": [
+    {"m": "plusminus", "bis": 100},
+    {"m": "plusminus", "bis": 100, "form": "wahl"},
+    {"m": "plusminus", "bis": 100, "form": "luecke"},
+    {"m": "vergleich", "bis": 100, "rechnen": true}
+   ]
+  },
+  {"id": "ergaenzen", "name": "Ergänzen bis 100", "symbol": "💯", "ziel": "Ich finde den Partner bis 100.", "tipp": "Erst zum nächsten Zehner, dann bis 100.", "alt": ["gs:2:mathe:Ergänzen bis 100"],
+   "aufgaben": [
+    {"id": "ae9a32b1", "art": "paare", "frage": "Zusammen sind es 100.", "paare": [["60", "40"], ["75", "25"], ["90", "10"], ["55", "45"]]},
+    {"id": "a139bd62", "art": "paare", "frage": "Zusammen sind es 100.", "paare": [["20", "80"], ["35", "65"], ["95", "5"], ["50", "50"]]}
+   ],
+   "muster": [
+    {"m": "ergaenzen", "auf": [100]},
+    {"m": "ergaenzen", "auf": [100], "schritt": 5}
+   ]
+  },
+  {"id": "teilen", "name": "Teilen", "symbol": "➗", "ziel": "Ich kann gerecht teilen.", "tipp": "Teilen ist Malnehmen rückwärts.", "alt": ["gs:2:mathe:Geteilt"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [2, 3, 4, 5, 6, 7, 8, 9, 10], "op": ":"},
+    {"m": "malpaare", "op": ":"},
+    {"m": "doppelt", "bis": 100}
+   ]
+  },
+  {"id": "koenig", "name": "Einmaleins mit 2, 5 und 10", "symbol": "👑", "ziel": "Ich kann die Königsaufgaben.", "tipp": "Diese Aufgaben helfen dir bei allen anderen Reihen.", "alt": ["gs:2:mathe:Einmaleins 2, 5, 10"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [2, 5, 10]},
+    {"m": "malpaare", "reihen": [2, 5, 10]},
+    {"m": "koerbe", "bis": 50, "teiler": 5}
+   ]
+  },
+  {"id": "gerade", "name": "Gerade und ungerade", "symbol": "🎲", "ziel": "Ich erkenne gerade Zahlen.", "tipp": "Schau nur auf die letzte Ziffer.",
+   "aufgaben": [
+    {"id": "a326b3a6", "art": "wahl", "frage": "Gerade plus gerade ergibt …", "richtig": "immer eine gerade Zahl", "falsch": ["immer eine ungerade Zahl", "mal so, mal so"], "erklaerung": "Probier es aus: 4 + 6 = 10."},
+    {"id": "ac574e65", "art": "wahl", "frage": "Ungerade plus ungerade ergibt …", "richtig": "immer eine gerade Zahl", "falsch": ["immer eine ungerade Zahl", "mal so, mal so"], "erklaerung": "Probier es aus: 3 + 5 = 8.", "knobel": true},
+    {"id": "a6ee4701", "art": "wahl", "frage": "Welche Zahl ist ungerade?", "richtig": "37", "falsch": ["40", "52", "18"]},
+    {"id": "aab5f1d1", "art": "wahl", "frage": "Welche Zahl ist gerade?", "richtig": "56", "falsch": ["33", "71", "95"]}
+   ],
+   "muster": [
+    {"m": "koerbe", "bis": 100},
+    {"m": "folge", "bis": 100, "schritte": [2, 3, 4, 5, 10]}
+   ]
+  },
+  {"id": "sachen", "name": "Sachaufgaben", "symbol": "📖", "ziel": "Ich finde die passende Rechnung.", "tipp": "Frag dich: Wird es mehr oder weniger? Sind es gleiche Gruppen?",
+   "aufgaben": [
+    {"id": "a9851642", "art": "wahl", "frage": "5 Kinder bekommen je 3 Stifte. Welche Aufgabe passt?", "richtig": "5 · 3", "falsch": ["5 + 3", "5 − 3", "5 : 3"]},
+    {"id": "a701a2fe", "art": "wahl", "frage": "12 Kekse werden auf 4 Kinder verteilt. Welche Aufgabe passt?", "richtig": "12 : 4", "falsch": ["12 · 4", "12 − 4", "12 + 4"]},
+    {"id": "a61a5a50", "art": "zahl", "frage": "Ein Seil ist 80 cm lang. Du schneidest 25 cm ab. Wie lang ist der Rest?", "richtig": 55, "einheit": "cm", "erklaerung": "80 − 25 = 55."},
+    {"id": "ab4a9abf", "art": "zahl", "frage": "Ben hat 3 Päckchen mit je 6 Karten. Er verschenkt 4 Karten. Wie viele hat er noch?", "richtig": 14, "erklaerung": "3 · 6 = 18. 18 − 4 = 14.", "knobel": true},
+    {"id": "ae30b39e", "art": "zahl", "frage": "In einem Stall sind Hühner und Kühe, zusammen 5 Tiere mit 14 Beinen. Wie viele Kühe sind es?", "richtig": 2, "erklaerung": "2 Kühe haben 8 Beine, 3 Hühner haben 6: zusammen 14.", "knobel": true}
+   ],
+   "muster": [
+    {"m": "sachen", "stufe": 2},
+    {"m": "raetsel", "stufe": 2, "knobel": true},
+    {"m": "kombi", "stufe": 2, "knobel": true}
+   ]
+  },
+  {"id": "mauern", "name": "Zahlenmauern", "symbol": "🧱", "ziel": "Ich baue Zahlenmauern.", "tipp": "Zwei Steine nebeneinander ergeben zusammen den Stein darüber.",
+   "muster": [
+    {"m": "mauer", "bis": 40},
+    {"m": "mauer", "bis": 60, "reihen": 4, "knobel": true},
+    {"m": "folge", "bis": 100, "schritte": [2, 3, 5], "art": "wechsel", "knobel": true},
+    {"m": "mauer", "bis": 80}
+   ]
+  }
+ ]
+}

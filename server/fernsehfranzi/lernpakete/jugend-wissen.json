@@ -1,0 +1,83 @@
+{
+ "format": 1,
+ "id": "jugend-wissen",
+ "titel": "Allgemeinwissen",
+ "fach": "wissen",
+ "stufe": "jugend",
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "politik", "name": "Politik und Gesellschaft", "symbol": "§", "ziel": "Wie der Staat funktioniert und welche Rechte du hast.", "tipp": "Frag bei jeder Aufgabe: Wer entscheidet, wer führt aus, wer kontrolliert?",
+   "aufgaben": [
+    {"id": "aecfef97", "art": "wahl", "frage": "Wer beschließt in Deutschland Bundesgesetze?", "richtig": "der Bundestag, oft mit dem Bundesrat", "falsch": ["der Bundespräsident allein", "das Bundesverfassungsgericht", "die Polizei"], "erklaerung": "Der Bundestag beschließt Gesetze, der Bundesrat wirkt mit. Der Bundespräsident unterschreibt sie."},
+    {"id": "acd2257d", "art": "wahl", "frage": "Seit wann gilt das Grundgesetz?", "richtig": "seit 1949", "falsch": ["seit 1918", "seit 1961", "seit 1990"]},
+    {"id": "a8cd15ba", "art": "wahl", "frage": "Wer wählt den Bundeskanzler oder die Bundeskanzlerin?", "richtig": "der Bundestag", "falsch": ["alle Bürger direkt", "der Bundesrat", "die Landtage"], "erklaerung": "Die Bürger wählen den Bundestag, dieser wählt die Kanzlerin oder den Kanzler."},
+    {"id": "add48cfb", "art": "wahl", "frage": "Welche Hürde muss eine Partei bei der Bundestagswahl in der Regel nehmen?", "richtig": "5 Prozent der Zweitstimmen", "falsch": ["10 Prozent der Zweitstimmen", "1 Prozent der Erststimmen", "50 Prozent der Sitze"], "erklaerung": "Es gibt Ausnahmen, zum Beispiel für Parteien nationaler Minderheiten."},
+    {"id": "ad468874", "art": "paare", "frage": "Welche Gewalt ist gemeint?", "paare": [["Bundestag", "Gesetzgebung"], ["Bundesregierung", "Ausführung"], ["Gerichte", "Rechtsprechung"]], "erklaerung": "Die drei Gewalten kontrollieren sich gegenseitig: Legislative, Exekutive, Judikative."},
+    {"id": "a945b126", "art": "wahl", "frage": "Wo steht: „Die Würde des Menschen ist unantastbar“?", "richtig": "in Artikel 1 des Grundgesetzes", "falsch": ["in der Straßenverkehrsordnung", "im Strafgesetzbuch", "in Artikel 20 der EU-Verträge"]},
+    {"id": "a9bcc7dd", "art": "sortieren", "frage": "Aufgabe des Bundes oder der Länder?", "koerbe": ["Bund", "Länder"], "dinge": [["Verteidigung", 0], ["Währung", 0], ["Außenpolitik", 0], ["Schule", 1], ["Polizei im Land", 1]], "erklaerung": "Schule und die Landespolizei sind Sache der Länder."},
+    {"id": "a00a5e2e", "art": "wahl", "frage": "Ab welchem Alter ist man in Deutschland beschränkt geschäftsfähig?", "richtig": "ab 7 Jahren", "falsch": ["ab 14 Jahren", "ab 16 Jahren", "ab 18 Jahren"], "erklaerung": "Von 7 bis 17 brauchen viele Verträge die Zustimmung der Eltern. Ausnahme: Kauf vom Taschengeld."},
+    {"id": "a0ad95d9", "art": "wahl", "frage": "Ab welchem Alter ist man in Deutschland strafmündig?", "richtig": "ab 14 Jahren", "falsch": ["ab 12 Jahren", "ab 16 Jahren", "ab 18 Jahren"]},
+    {"id": "acce5248", "art": "wahl", "frage": "Was macht eine Gewerkschaft?", "richtig": "Sie vertritt die Interessen von Beschäftigten.", "falsch": ["Sie erhebt Steuern.", "Sie vergibt Kredite.", "Sie leitet Schulen."]},
+    {"id": "a7140701", "art": "ordnen", "frage": "Ordne nach der Größe der Ebene.", "reihe": ["Gemeinde", "Landkreis", "Bundesland", "Bund", "Europäische Union"]},
+    {"id": "a349e645", "art": "wahl", "frage": "Was bedeutet „Inflation“?", "richtig": "Das Preisniveau steigt, Geld verliert an Wert.", "falsch": ["Die Löhne sinken immer.", "Es gibt weniger Münzen.", "Die Zinsen sind null."]},
+    {"id": "ae96fa44", "art": "wahl", "frage": "Was ist der Unterschied zwischen brutto und netto beim Lohn?", "richtig": "Netto ist, was nach Abzügen übrig bleibt.", "falsch": ["Brutto ist, was nach Abzügen übrig bleibt.", "Es gibt keinen.", "Netto gilt nur für Chefs."]},
+    {"id": "a2acb73d", "art": "wahl", "frage": "Was ist Pressefreiheit?", "richtig": "Medien dürfen ohne staatliche Zensur berichten.", "falsch": ["Zeitungen sind kostenlos.", "Alles darf erfunden werden.", "Nur der Staat gibt Zeitungen heraus."], "knobel": true}
+   ]
+  },
+  {"id": "geschichte", "name": "Geschichte", "symbol": "⏳", "ziel": "Die wichtigsten Ereignisse in der richtigen Reihenfolge.", "tipp": "Merke dir wenige feste Jahre und ordne alles andere davor oder danach ein.",
+   "aufgaben": [
+    {"id": "a12d7491", "art": "ordnen", "frage": "Ordne zeitlich.", "reihe": ["Römisches Reich", "Mittelalter", "Reformation", "Französische Revolution", "Industrialisierung in Deutschland", "Erster Weltkrieg"]},
+    {"id": "a915aea7", "art": "ordnen", "frage": "Ordne zeitlich.", "reihe": ["Weimarer Republik", "Zeit des Nationalsozialismus", "Gründung von Bundesrepublik und DDR", "Bau der Berliner Mauer", "Deutsche Einheit"]},
+    {"id": "a32a46c4", "art": "wahl", "frage": "In welchem Jahr fiel die Berliner Mauer?", "richtig": "1989", "falsch": ["1961", "1990", "1949"]},
+    {"id": "a745de21", "art": "wahl", "frage": "Wann begann der Zweite Weltkrieg in Europa?", "richtig": "1939", "falsch": ["1914", "1933", "1945"]},
+    {"id": "ad35f1fb", "art": "wahl", "frage": "Was geschah am 3. Oktober 1990?", "richtig": "Deutschland wurde wieder vereinigt.", "falsch": ["Die Mauer fiel.", "Der Euro wurde eingeführt.", "Das Grundgesetz trat in Kraft."]},
+    {"id": "a1b2f72f", "art": "wahl", "frage": "Wer erfand in Europa den Buchdruck mit beweglichen Lettern?", "richtig": "Johannes Gutenberg", "falsch": ["Martin Luther", "Leonardo da Vinci", "Isaac Newton"]},
+    {"id": "a3eb0a69", "art": "paare", "frage": "Wer steht wofür?", "paare": [["Martin Luther", "Reformation"], ["Marie Curie", "Radioaktivität"], ["Christoph Kolumbus", "Seefahrt nach Amerika"], ["Sophie Scholl", "Widerstand"]]},
+    {"id": "acf92854", "art": "wahl", "frage": "In welchem Jahr begann die Französische Revolution?", "richtig": "1789", "falsch": ["1689", "1848", "1917"]},
+    {"id": "a900ce42", "art": "wahl", "frage": "Seit wann dürfen Frauen in Deutschland wählen?", "richtig": "seit 1918", "falsch": ["seit 1871", "seit 1949", "seit 1968"], "erklaerung": "Eingeführt im November 1918, zum ersten Mal genutzt im Januar 1919."},
+    {"id": "ad02a9b3", "art": "wahl", "frage": "Was bezeichnet das Wort „Holocaust“?", "richtig": "die Ermordung von etwa sechs Millionen Juden durch die Nationalsozialisten", "falsch": ["einen Friedensvertrag", "die Teilung Deutschlands", "eine Wirtschaftskrise"]},
+    {"id": "ad7ef3f3", "art": "wahl", "frage": "Was war die Hanse?", "richtig": "ein Bund von Handelsstädten", "falsch": ["ein Ritterorden", "ein Königshaus", "eine Währung"]},
+    {"id": "a495d558", "art": "wahl", "frage": "Wann betrat zum ersten Mal ein Mensch den Mond?", "richtig": "1969", "falsch": ["1957", "1975", "1986"]},
+    {"id": "ae4e5d4b", "art": "wahl", "frage": "Wie nennt man die Quellen, die aus der Zeit selbst stammen?", "richtig": "Primärquellen", "falsch": ["Sekundärliteratur", "Legenden", "Prognosen"], "knobel": true}
+   ]
+  },
+  {"id": "natur", "name": "Naturwissenschaft und Technik", "symbol": "∆", "ziel": "Grundlagen aus Biologie, Chemie, Physik und Informatik.", "tipp": "Achte auf Einheiten. Sie verraten oft, worum es geht.",
+   "aufgaben": [
+    {"id": "ad95de0e", "art": "paare", "frage": "Welches Element ist das?", "paare": [["O", "Sauerstoff"], ["H", "Wasserstoff"], ["Fe", "Eisen"], ["Na", "Natrium"]]},
+    {"id": "a48f3bca", "art": "wahl", "frage": "Woraus besteht ein Wassermolekül?", "richtig": "zwei Wasserstoffatome und ein Sauerstoffatom", "falsch": ["ein Wasserstoffatom und zwei Sauerstoffatome", "zwei Kohlenstoffatome", "nur Sauerstoff"], "erklaerung": "H₂O"},
+    {"id": "a773172b", "art": "wahl", "frage": "Was entsteht bei der Fotosynthese?", "richtig": "Sauerstoff und Traubenzucker", "falsch": ["Kohlendioxid und Wasser", "Stickstoff", "Methan"]},
+    {"id": "af94e60c", "art": "wahl", "frage": "Wo liegt der größte Teil des Erbguts einer Zelle?", "richtig": "im Zellkern", "falsch": ["in der Zellwand", "im Blut", "im Magen"]},
+    {"id": "ae3385eb", "art": "wahl", "frage": "In welcher Einheit misst man elektrische Spannung?", "richtig": "Volt", "falsch": ["Ampere", "Watt", "Ohm"]},
+    {"id": "a9a0fbb7", "art": "paare", "frage": "Was misst man damit?", "paare": [["Volt", "Spannung"], ["Ampere", "Stromstärke"], ["Ohm", "Widerstand"], ["Watt", "Leistung"]]},
+    {"id": "af814f8e", "art": "wahl", "frage": "Wie schnell ist Licht im Vakuum ungefähr?", "richtig": "300.000 km/s", "falsch": ["340 m/s", "1.000 km/h", "30.000 km/s"], "erklaerung": "340 m/s ist ungefähr die Schallgeschwindigkeit in Luft."},
+    {"id": "ac16e6f5", "art": "wahl", "frage": "Wie viele Bit hat ein Byte?", "richtig": "8", "falsch": ["2", "10", "16"]},
+    {"id": "a3b4aecb", "art": "sortieren", "frage": "Metall oder Nichtmetall?", "koerbe": ["Metall", "Nichtmetall"], "dinge": [["Kupfer", 0], ["Aluminium", 0], ["Eisen", 0], ["Sauerstoff", 1], ["Schwefel", 1], ["Kohlenstoff", 1]]},
+    {"id": "a127cc2e", "art": "wahl", "frage": "Welches Gas ist in der Luft am häufigsten?", "richtig": "Stickstoff", "falsch": ["Sauerstoff", "Kohlendioxid", "Argon"], "erklaerung": "Etwa 78 Prozent Stickstoff, 21 Prozent Sauerstoff."},
+    {"id": "a5af1538", "art": "wahl", "frage": "Wogegen helfen Antibiotika?", "richtig": "gegen Bakterien", "falsch": ["gegen Viren", "gegen Allergien", "gegen Knochenbrüche"]},
+    {"id": "ab54221d", "art": "ordnen", "frage": "Ordne nach der Größe.", "reihe": ["Atom", "Molekül", "Zelle", "Organ", "Mensch"]},
+    {"id": "af0485e7", "art": "wahl", "frage": "Wie oft schlägt das Herz in Ruhe bei Erwachsenen etwa?", "richtig": "60 bis 80 Mal pro Minute", "falsch": ["10 bis 20 Mal pro Minute", "150 bis 180 Mal pro Minute", "250 Mal pro Minute"]},
+    {"id": "aab9ae95", "art": "zahl", "frage": "Wie lautet die Binärzahl 1010 als Dezimalzahl?", "richtig": 10, "erklaerung": "8 + 0 + 2 + 0 = 10.", "knobel": true}
+   ]
+  },
+  {"id": "kultur", "name": "Kultur, Sprache und Geografie", "symbol": "✏️", "ziel": "Literatur, Kunst, Sprache und die Welt.", "tipp": "Lies genau. Oft steckt der Hinweis schon in der Frage.",
+   "aufgaben": [
+    {"id": "a0e38a93", "art": "paare", "frage": "Wer hat das geschrieben?", "paare": [["Goethe", "Faust"], ["Schiller", "Wilhelm Tell"], ["Shakespeare", "Hamlet"], ["Michael Ende", "Momo"]]},
+    {"id": "ad17c564", "art": "paare", "frage": "Welche Hauptstadt gehört dazu?", "paare": [["Kanada", "Ottawa"], ["Australien", "Canberra"], ["Türkei", "Ankara"], ["Brasilien", "Brasília"]], "erklaerung": "Oft falsch: Toronto, Sydney, Istanbul und Rio sind keine Hauptstädte."},
+    {"id": "ae9f69e3", "art": "wahl", "frage": "Wer malte die „Mona Lisa“?", "richtig": "Leonardo da Vinci", "falsch": ["Vincent van Gogh", "Pablo Picasso", "Albrecht Dürer"]},
+    {"id": "a6414334", "art": "wahl", "frage": "Wer komponierte die 9. Sinfonie mit der „Ode an die Freude“?", "richtig": "Ludwig van Beethoven", "falsch": ["Johann Sebastian Bach", "Wolfgang Amadeus Mozart", "Richard Wagner"]},
+    {"id": "abf25b93", "art": "ordnen", "frage": "Ordne die Kontinente nach Fläche, der größte zuerst.", "reihe": ["Asien", "Afrika", "Nordamerika", "Südamerika", "Antarktis", "Europa", "Australien"], "erklaerung": "Australien mit Ozeanien ist der kleinste Kontinent."},
+    {"id": "a406fee4", "art": "wahl", "frage": "Durch welchen Ort verläuft der Nullmeridian?", "richtig": "Greenwich bei London", "falsch": ["Paris", "Berlin", "New York"]},
+    {"id": "a5af3ff6", "art": "wahl", "frage": "Welches Stilmittel ist „stark wie ein Löwe“?", "richtig": "ein Vergleich", "falsch": ["eine Metapher", "eine Alliteration", "eine Frage"], "erklaerung": "Das Wort „wie“ verrät den Vergleich."},
+    {"id": "ad4854a5", "art": "wahl", "frage": "Welches Stilmittel ist „Milch macht müde Männer munter“?", "richtig": "eine Alliteration", "falsch": ["ein Vergleich", "eine Ironie", "ein Reim"], "erklaerung": "Mehrere Wörter beginnen mit demselben Laut."},
+    {"id": "ab6e41dc", "art": "paare", "frage": "Was bedeutet das Fremdwort?", "paare": [["ambivalent", "zwiespältig"], ["explizit", "ausdrücklich"], ["kompetent", "fähig"], ["konsequent", "folgerichtig"]]},
+    {"id": "a6214600", "art": "wahl", "frage": "Wie viele Zeitzonen gibt es grob gerechnet?", "richtig": "24", "falsch": ["12", "60", "7"]},
+    {"id": "a7a8b89a", "art": "wahl", "frage": "Welche Amtssprache hat Brasilien?", "richtig": "Portugiesisch", "falsch": ["Spanisch", "Brasilianisch", "Englisch"]},
+    {"id": "aa8299c9", "art": "sortieren", "frage": "Islam, Judentum oder Christentum?", "koerbe": ["Islam", "Judentum", "Christentum"], "dinge": [["Moschee", 0], ["Koran", 0], ["Ramadan", 0], ["Synagoge", 1], ["Tora", 1], ["Pessach", 1], ["Kirche", 2], ["Evangelium", 2], ["Pfingsten", 2]]},
+    {"id": "ac974a19", "art": "wahl", "frage": "Welcher Fluss fließt durch zehn Länder und mündet ins Schwarze Meer?", "richtig": "die Donau", "falsch": ["der Rhein", "die Elbe", "die Wolga"]},
+    {"id": "a99aa2fc", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "Das ist das Haus, das ich meine.", "falsch": ["Das ist das Haus, dass ich meine.", "Das ist dass Haus, das ich meine.", "Das ist das Haus das, ich meine."], "knobel": true}
+   ]
+  }
+ ]
+}

@@ -28,7 +28,7 @@ class Pin(unittest.TestCase):
         self.hub = neuer_hub(self.ordner, self.uhr)
         self.hub.pin_festlegen(PIN, erster_start_am_tv=True)
         self.meldungen = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.meldungen.append((art, text)) or []
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.meldungen.append((art, text)) or []
 
     def test_tv_sperrt_heimnetz_nicht(self):
         for _ in range(5):

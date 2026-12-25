@@ -1,0 +1,203 @@
+/* FernsehFranzi 9 - Tonstudio. Nur Anordnung; Farben, Fokus und Schrift kommen aus bausteine.css. Alles in rem (1rem = 1/192 Bildbreite).
+ * Im Leerlauf bewegt sich nichts. Kopflinie, Balken und Pegel ändern nur transform. */
+.b-wurzel.tn { position: fixed; inset: 0; z-index: 30; background: var(--schleier), #12131f; padding: 4.2rem 9.6rem 2.6rem; display: flex; flex-direction: column; text-align: left; }
+.b-wurzel.tn .tn-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 4rem; flex: none; min-height: 10rem; margin-bottom: 3.2rem; }
+.tn-titel { min-width: 0; }
+.tn-titel h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: .4rem; }
+.tn-ort { color: var(--akzent); font-weight: 600; font-size: 2.6rem; }
+.tn-marken { display: flex; gap: 1.6rem; flex: none; }
+.tn-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2.4rem; }
+.tn-fuss { flex: none; padding-top: 2rem; }
+.tn .leise { color: var(--leise); font-size: 2.5rem; }
+.tn-klein { color: var(--leise); font-size: 2.4rem; }
+.tn-mitte { display: grid; place-items: center; }
+.tn-warnung { color: var(--mahnung); font-size: 2.6rem; font-weight: 600; }
+.tn-leer-zeichen svg { width: 11rem; height: 11rem; color: var(--akzent); }
+.tn [data-rollt] { overflow-y: auto; scrollbar-width: none; margin: -1.4rem -1.8rem; padding: 1.4rem 1.8rem; min-height: 0; }
+.tn [data-rollt]::-webkit-scrollbar { display: none; }
+
+/* Eingang */
+.tn-raeume { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4rem; }
+.tn-raum .motiv svg { width: 100%; height: 100%; display: block; position: absolute; inset: 0; }
+.b-wurzel .tn-raum .name { font-size: 3.6rem; }
+.tn-ablage { flex: none; height: 13rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4rem; }
+
+/* Räume */
+.tn-im-raum { flex: 1; min-height: 0; display: grid; grid-template-columns: 50rem minmax(0, 1fr); gap: 2.4rem; }
+.tn-raumbild { position: relative; border-radius: var(--ecke); overflow: hidden; }
+.tn-raumbild svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tn-tueren { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 2.4rem; min-height: 0; }
+.tn-tueren:has(> :only-child), .tn-tueren:not(:has(> :nth-child(3))) { grid-auto-rows: 36rem; }
+.b-wurzel .tn-tueren .kachel { padding: 2.2rem 2.8rem; }
+.b-wurzel .tn-tueren .symbol { width: 8.4rem; height: 8.4rem; }
+.b-wurzel .tn-tueren .name { font-size: 3.6rem; }
+.b-wurzel .tn-tueren :is(.zusatz, .grund) { font-size: 2.7rem; }
+.tn-zwei { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
+.tn-spalte { display: flex; flex-direction: column; gap: 1.8rem; min-height: 0; min-width: 0; }
+.tn-tuerliste { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; grid-auto-rows: minmax(0, 17rem); }
+.tn-tuerliste.eins { grid-template-columns: 1fr; grid-auto-rows: 12.4rem; align-content: start; }
+.tn-projekt .tn-zwei { grid-template-columns: 56rem minmax(0, 1fr); }
+
+/* Übungsplan */
+.tn-plan { display: flex; flex-direction: column; gap: 1.4rem; padding: 2.4rem 2.8rem; align-self: start; min-height: 74.4rem; }
+.b-wurzel .tn-plan h2 { font-size: 3rem; margin-bottom: .4rem; }
+.tn-schritt { --ecke: 1.2rem; display: flex; align-items: center; gap: 2rem; padding: 1.2rem 1.8rem; border-radius: 1.2rem; background: var(--flaeche-2); flex: 1; }
+.b-wurzel .tn-schritt.gewaehlt { background: var(--fokus); }
+.tn-nr { flex: none; width: 5.6rem; height: 5.6rem; border-radius: 50%; border: .3rem solid var(--akzent); display: grid; place-items: center; font-size: 2.8rem; color: var(--akzent); }
+.tn-nr svg { width: 3.4rem; height: 3.4rem; }
+.tn-schritt.fertig .tn-nr { background: var(--akzent); color: var(--flaeche); }
+.tn-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.tn-text > b { font-size: 2.8rem; font-weight: 600; line-height: 1.25; }
+.tn-text > span { font-size: 2.4rem; color: var(--leise); line-height: 1.25; }
+.tn-text > :is(b, span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tn-rechts { flex: none; font-size: 2.5rem; font-weight: 600; color: var(--akzent); }
+.tn-rechts svg { width: 3.4rem; height: 3.4rem; display: block; }
+.tn-balken { height: .8rem; border-radius: 99rem; background: color-mix(in srgb, var(--leise) 30%, transparent); overflow: hidden; margin-top: .5rem; }
+.tn-balken i { display: block; height: 100%; background: var(--akzent); transform-origin: left; border-radius: inherit; }
+.tn-balken.gross { height: 2rem; width: 80rem; margin: 3rem 0 1rem; }
+
+/* Knöpfe mit Zeichen */
+.b-wurzel .tn-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 1.2rem; background: var(--flaeche-2); padding: 1.2rem 2.4rem; min-height: 6.6rem; }
+.tn-knopf svg { width: 3.4rem; height: 3.4rem; flex: none; }
+.tn-knopf span:empty { display: none; }
+.b-wurzel .tn-knopf.gross { min-height: 8.4rem; padding: 1.4rem 4rem; font-size: 3.2rem; }
+.tn-knopf.gross svg { width: 4.4rem; height: 4.4rem; }
+.b-wurzel .tn-knopf.an:not(.gewaehlt) { background: var(--akzent); color: var(--flaeche); }
+.tn-reihe { display: flex; align-items: center; justify-content: center; gap: 1.8rem; flex: none; }
+.tn-reihe.tn-transport { gap: 2.4rem; }
+
+/* Listen */
+.tn-liste { display: flex; flex-direction: column; gap: 1.4rem; flex: 1; }
+.tn-stueck { display: flex; gap: 1.4rem; align-items: stretch; flex: none; }
+.tn-zeile { --ecke: 1.4rem; flex: 1; min-width: 0; min-height: 9rem; display: flex; align-items: center; gap: 2rem; padding: 1rem 2.4rem; border-radius: 1.4rem; background: var(--flaeche); overflow: visible; }
+.tn-liste > .tn-zeile { flex: none; }
+.tn-zeile > svg { width: 4.6rem; height: 4.6rem; flex: none; color: var(--akzent); }
+.tn-zeile > b { font-size: 2.9rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-zeile.pause > b { color: var(--leise); font-size: 2.4rem; }
+.tn-verse .tn-zeile { min-height: 7rem; }
+.tn-lauf { position: absolute; left: 2.4rem; right: 2.4rem; bottom: .7rem; height: .5rem; border-radius: 99rem; overflow: hidden; }
+.tn-lauf i { display: block; height: 100%; background: var(--akzent); transform: scaleX(0); transform-origin: left; }
+.b-wurzel .tn-knopf.breit { align-self: flex-start; }
+.tn-regal { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 25rem; gap: 2.4rem; }
+.b-wurzel .tn-regal .symbol { width: 8rem; height: 8rem; }
+.b-wurzel .tn-regal .name { font-size: 3rem; }
+
+/* Metronom, Tempo-Trainer, Einmessen */
+.tn-pult { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.4rem; text-align: center; }
+.tn-anzeige { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: 2.8rem; color: var(--leise); }
+.tn-tempo { font-size: 19rem; line-height: 1; font-weight: 800; color: var(--schrift); font-variant-numeric: tabular-nums; }
+.tn-rat { font-size: 3.2rem; font-weight: 600; color: var(--schrift); min-height: 4.4rem; }
+.tn-lampen { display: flex; gap: 2.4rem; }
+.tn-lampen i { width: 5.6rem; height: 5.6rem; border-radius: 50%; background: var(--flaeche-2); }
+.tn-lampen i.eins { box-shadow: 0 0 0 .5rem var(--linie); }
+.tn-lampen i.an { background: var(--akzent); }
+.tn-runde { display: flex; gap: 1rem; }
+.tn-runde i { width: 14rem; height: 1.2rem; border-radius: 99rem; background: var(--flaeche-2); }
+.tn-runde i.an { background: var(--akzent); }
+.tn-erklaerung { max-width: 120rem; font-size: 3rem; line-height: 1.45; display: flex; flex-direction: column; gap: 2rem; }
+
+/* Fortschritt */
+.tn-fortschritt .b-karte { padding: 1.4rem 2.4rem 1.6rem; }
+.tn-woche { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem; text-align: center; font-size: 2.4rem; }
+.tn-woche > div { display: flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--leise); }
+.tn-woche i { width: 5rem; height: 5rem; border-radius: 50%; background: var(--flaeche-2); display: grid; place-items: center; }
+.tn-woche .da i { background: var(--akzent); color: var(--flaeche); }
+.tn-woche .heute span { color: var(--schrift); font-weight: 700; }
+.tn-woche .heute i { box-shadow: 0 0 0 .3rem var(--akzent); }
+.tn-woche svg { width: 3rem; height: 3rem; }
+.tn-woche small { font-size: 2.4rem; min-height: 3rem; }
+.tn-saeulen { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1.6rem; height: 16rem; }
+.tn-saeulen > div { display: grid; grid-template-rows: 3rem 1fr 3rem; justify-items: center; align-items: end; font-size: 2.4rem; line-height: 1.2; min-height: 0; }
+.tn-saeulen b { font-weight: 600; }
+.tn-saeulen i { width: 5.4rem; background: var(--akzent); border-radius: .6rem .6rem 0 0; align-self: end; }
+.tn-saeulen small { font-size: 2.4rem; color: var(--leise); }
+.tn-anteile { display: grid; gap: .4rem; }
+.tn-anteile > div { display: grid; grid-template-columns: 24rem 1fr 11rem; align-items: center; gap: 1.6rem; font-size: 2.4rem; }
+.tn-anteile > div > i { height: 1.4rem; display: block; }
+.tn-anteile > div > i > i { display: block; height: 100%; background: var(--akzent); border-radius: 0 .6rem .6rem 0; min-width: .6rem; }
+.tn-anteile b { text-align: right; font-weight: 600; }
+.b-wurzel .tn-fortschritt .kachel.b-quer, .tn-fortschritt .tn-spalte > .kachel { min-height: 10rem; }
+.tn-songs { display: flex; flex-direction: column; gap: 1.4rem; flex: 1; }
+.tn-song { --ecke: 1.4rem; flex: none; display: flex; align-items: center; gap: 2rem; padding: 1.4rem 2.2rem; border-radius: 1.4rem; background: var(--flaeche); }
+.tn-stufen { display: flex; gap: 2rem; }
+.tn-stufen > div { display: grid; gap: .6rem; justify-items: center; }
+.tn-stufen small { font-size: 2.4rem; color: var(--leise); }
+.tn-stufen span { display: flex; gap: .5rem; }
+.tn-stufen i { width: 2.6rem; height: 1.2rem; border-radius: 99rem; background: color-mix(in srgb, var(--leise) 34%, transparent); }
+.tn-stufen i.an { background: var(--akzent); }
+
+/* Mehrspur */
+.tn-band { position: relative; flex: 1; min-height: 0; display: flex; }
+.tn-spuren { flex: 1; display: grid; grid-auto-rows: minmax(0, 10.6rem); align-content: center; gap: 1.5rem; min-width: 0; }
+.tn-spur { --ecke: 1.4rem; display: grid; grid-template-columns: 33rem minmax(0, 1fr); align-items: stretch; background: var(--flaeche); border-radius: 1.4rem; border-left: 1.2rem solid var(--spur); min-height: 0; }
+.tn-spurname { padding: .8rem 1.8rem; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.tn-spurname b { font-size: 2.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tn-spurname span { font-size: 2.4rem; color: var(--leise); display: flex; align-items: center; gap: .8rem; white-space: nowrap; }
+.tn-spurname svg { width: 2.6rem; height: 2.6rem; flex: none; }
+.tn-welle { min-height: 0; padding: .8rem 0; display: grid; align-items: center; overflow: hidden; }
+.tn-welle canvas { width: 100%; height: 100%; min-height: 0; display: block; }
+.tn-spur.stumm .tn-welle { opacity: .35; }
+.tn-leerband { border: .3rem dashed var(--linie); border-radius: var(--ecke); display: flex; flex-direction: column; align-items: center; gap: .8rem; padding: 6rem; text-align: center; }
+.tn-spuren:has(.tn-leerband) { grid-auto-rows: auto; }
+.tn-leerband b { font-size: 3.6rem; }
+.tn-leerband span { color: var(--leise); font-size: 2.7rem; }
+.tn-kopflinie { position: absolute; left: 0; top: 0; width: .4rem; background: var(--schrift); border-radius: 99rem; pointer-events: none; }
+.tn-uhr { font-size: 4.4rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 25rem; text-align: center; white-space: nowrap; }
+.tn.nimmt .tn-uhr { color: #ff6b6b; }
+.tn.nimmt .tn-reihe .tn-knopf:not(.gewaehlt) { opacity: .35; }
+body:is([data-ansicht="klar"][data-licht="tag"], [data-ansicht="franzis-welt"]) .tn.nimmt .tn-uhr { color: #b3201f; }
+.tn-pegel { width: 32rem; height: 1.8rem; border-radius: 99rem; background: var(--flaeche-2); overflow: hidden; }
+.tn-pegel i { display: block; height: 100%; background: #3fbf7f; transform: scaleX(0); transform-origin: left; }
+
+/* Dialoge */
+.tn-dialog { max-width: 150rem; min-width: 70rem; max-height: 96vh; overflow: hidden; }
+.b-wurzel .tn-dialog h1 { font-size: 4.4rem; }
+.tn-dialog p { max-width: 110rem; }
+.tn-dialog-knoepfe { display: flex; flex-wrap: wrap; gap: 1.8rem; margin-top: 3rem; }
+.tn-dialog.hoch .tn-dialog-knoepfe { flex-direction: column; flex-wrap: wrap; max-height: 66rem; align-content: flex-start; }
+.b-wurzel .tn-dialog.hoch .b-knopf { justify-content: flex-start; min-width: 58rem; max-width: 68rem; overflow: hidden; text-align: left; }
+.tn-dialog.hoch .b-knopf span { overflow: hidden; text-overflow: ellipsis; }
+.tn-dialog.bilder { max-width: 104rem; }
+.b-wurzel .tn-dialog.bilder .nur-bild { width: 11rem; height: 11rem; padding: 0; }
+.tn-dialog.bilder .nur-bild svg { width: 6rem; height: 6rem; }
+.b-wurzel .tn-dialog.bilder .b-knopf:first-child { width: 100%; }
+.tn-qr svg { width: 44rem; height: 44rem; background: #fff; border-radius: 1.4rem; margin-top: 2.4rem; display: block; }
+.tn-regler-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 6rem; margin-top: 2.6rem; }
+.tn-regler-gitter > .tn-reihe { grid-column: 1 / -1; justify-content: flex-start; }
+.tn-regler { display: grid; grid-template-columns: 24rem 8rem 15rem 8rem; align-items: center; gap: 1.4rem; font-size: 2.7rem; }
+.tn-regler b { text-align: center; font-variant-numeric: tabular-nums; }
+.b-wurzel .tn-regler .tn-knopf { padding: 0; font-size: 3.6rem; }
+.tn-label { width: 24rem; font-size: 2.7rem; }
+.tn-dialog > .tn-tempo { display: block; text-align: center; font-size: 13rem; margin-top: 2rem; }
+.tn-tastatur { text-align: center; }
+.b-wurzel .tn-tastatur h3 { font-size: 3.8rem; margin-bottom: 2rem; }
+.tn-tastatur .hsc-name { background: var(--flaeche-2); color: var(--schrift); font-size: 4rem; min-height: 6.4rem; border-radius: 1.4rem; padding: 1.4rem 2.4rem; }
+.tn-tastatur .hsc-tasten { gap: 1rem; }
+.tn-tastatur .hsc-reihe { gap: 1rem; }
+.tn-tastatur .hsc-taste { background: var(--flaeche-2); min-width: 8.4rem; padding: 1.1rem 1.6rem; font-size: 3rem; border-radius: 1rem; border: 0; }
+.tn-tastatur .hsc-taste:is(.name, .weg, .ok) { font-size: 2.6rem; }
+.tn-tastatur .hsc-taste.gewaehlt { background: var(--fokus); color: var(--fokus-schrift); transform: none; }
+.tn-tastatur .hsc-hinweis { font-size: 2.4rem; max-width: none; margin-top: 2rem; }
+
+/* Lied-Bastler, Takte, Geräusche und Soundboard als eigene Tür: der Bereich füllt den Bildschirm */
+.lb-einzeln .lb { height: 100%; gap: 2vh; }
+.lb-einzeln .lb-oben { flex: none; justify-content: flex-start; min-height: 0; }
+.lb-einzeln .lb-info { font-weight: 600; }
+.lb-einzeln .lb-tanz { margin-left: auto; }
+.lb-einzeln .ts-taktbox { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3vh; }
+.lb-einzeln .ts-taktbox[hidden] { display: none; }
+.lb-einzeln .lb-raster { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 13.5vh); align-content: center; gap: 1.4vh; }
+.lb-einzeln .lb-feld { height: auto; }
+.lb-einzeln .lb-klang { display: flex; align-items: center; font-size: 2.8vh; font-weight: 600; }
+.lb-einzeln .lb-knoepfe { flex: none; margin: 0 0 1vh; }
+.lb-einzeln .lb-knoepfe .knopf { font-size: 2.7vh; padding: 1.5vh 1.8vw; }
+.lb-einzeln .ts-taktbox .lb-knoepfe { gap: .7vw; }
+.lb-einzeln .ts-taktbox .lb-knoepfe .knopf { font-size: 2.5vh; padding: 1.5vh 1.15vw; }
+.lb-einzeln .ts-board .lb-knoepfe { margin-top: 2vh; }
+.lb-einzeln .lb-info { padding-left: 0; margin-left: 0; }
+.lb-einzeln .ts-bereich > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lb-einzeln .ts-takt { width: 15vw; height: 24vh; }
+.lb-einzeln .ts-folge { margin: auto 0; }
+.lb-einzeln .ts-karte { padding: 2.2vh 1.2vw; }
+.lb-einzeln .ts-karte .ts-mehr { font-size: 2.3vh; }
+.lb-einzeln .ts-feld .ts-name { font-size: 2.6vh; }

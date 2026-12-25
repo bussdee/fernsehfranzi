@@ -8,6 +8,7 @@ Besitzer von Chromium und Desktop-Apps (docs/ENTWICKLUNG.md, „Wer besitzt was�
     Desktop-App starten, Linux-Desktop (nur Eltern, nach PIN)
   * meldet die aktuelle Adresse an den Server (Zeitkonto: welche App läuft)
   * startet Chromium nach einem Absturz neu, lädt sich nach einem Update selbst neu
+  * v9: startet für YouTube ein zweites, normales Chromium-Fenster (ohne Pipe und Erweiterung) und schließt es wieder
 """
 import collections
 import json
@@ -16,6 +17,7 @@ import logging.handlers
 import os
 import shlex
 import signal
+import shutil
 import subprocess
 import sys
 import threading
@@ -30,12 +32,16 @@ RETRO_SEITE = SERVER + "/retro.html"     # 4.1: leichte Seite, solange ein Retro
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 8.0.72: Chromium-Cache auf der SD-Karte begrenzen (am Gerät waren es 1,2 GB). Anmeldungen liegen nicht im Cache.
 CACHE_MAX = 100 * 1024 * 1024
+GPU_SPEICHER_MB = 96              # 8.0.169: von 256 MB Grafikspeicher (CMA) bleibt Luft für Bildausgabe und Videos
+# v9: YouTube-Fenster. Nur diese Seite darf es öffnen; Profil und Zwischenspeicher sind jedes Mal frisch.
+YT_SEITE = "http://localhost:8765/yt-rahmen.html"
+YT_ORDNER, YT_PROTOKOLL, YT_PROTOKOLL_MAX = "youtube-fenster", "youtube-fenster.log", 2_000_000
 CACHE_AUFRAEUMEN_AB = 200 * 1024 * 1024
 DESKTOP_MAX_S = 20 * 60
 # 8.0.42: Anker, die die Test-Seite im Elternbereich am Fernseher öffnen darf (nichts anderes)
-ANKER_ZURUECK = ("#spiel-kinderwelten",)       # 8.0.52: nach STOP zurück in diese Seite statt nach „Zuhause“
+ANKER_ZURUECK = ("#spiel-kinderwelten", "#spiel-musikstudio/songbuch", "#spiel-bassabenteuer/songbuch")   # 8.0.52/8.1: nach STOP zurück in diese Seite statt nach „Zuhause“
 ANKER_TEST = ("#sonne-1-huegel", "#sonne-1-ostsee", "#sonne-1-wald", "#nacht", "#gute-nacht", "#pause-60", "#schoner",
-              "#spiel-franzi")
+              "#spiel-franzi", "#bildrand")                                        # 8.0.200: Prüfbild Bildrand
 LABWC_RC = os.path.expanduser("~/.config/labwc/rc.xml")
 REGEL_ANFANG, REGEL_ENDE = "<!-- KIOSK-PROGRAMM ANFANG -->", "<!-- KIOSK-PROGRAMM ENDE -->"
 
@@ -63,6 +69,140 @@ def programm_kennungen(befehl):
     return [k for k in kennungen if k and all(z.isalnum() or z in "._-" for z in k)]
 
 
+# 8.0.245: Was in der Programm-Sandbox nicht startbar sein darf (Weg nach Linux): Terminals, Dateimanager, Browser, Hilfe.
+SANDBOX_SPERREN = ("lxterminal", "x-terminal-emulator", "xterm", "uxterm", "foot", "qterminal", "konsole",
+                   "gnome-terminal", "kitty", "alacritty", "pcmanfm", "pcmanfm-qt", "dolphin", "nautilus", "thunar",
+                   "chromium", "chromium-browser", "firefox", "firefox-esr", "x-www-browser", "www-browser",
+                   "xdg-open", "gio", "kioclient5", "kde-open5", "khelpcenter", "wf-panel-pi", "lxsession", "sudo",
+                   "su", "pkexec", "systemctl", "raspi-config", "rp-prefapps", "pi-gpk-update-viewer")
+SANDBOX_VERSTECKT = ("/home", "/root", "/media", "/mnt", "/srv", "/boot", "/tmp")
+
+
+def sandbox_befehl(prog, umgebung, gibt_es=os.path.exists):
+    """8.0.245: bubblewrap-Befehl für ein freies Programm (Tux Paint, Sonic Pi …). Das Programm sieht das System nur
+    lesend, statt /home nur seinen eigenen Ordner (dort speichert es), hat kein Netz (außer netz=True) und kann weder
+    ein Terminal noch einen Browser, Dateimanager oder sudo starten. Fenster (Wayland/XWayland) und Ton (PipeWire,
+    Pulse) gehen über die durchgereichten Sockets; der Sitzungs-D-Bus nicht (sonst öffnet xdg-open Dinge außerhalb)."""
+    home = prog["home"]
+    lauf = umgebung.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()
+    b = ["bwrap", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev", "--proc", "/proc", "--die-with-parent",
+         "--unshare-pid", "--unshare-ipc"]
+    if not prog.get("netz"):
+        b.append("--unshare-net")
+    for ordner in SANDBOX_VERSTECKT:
+        if gibt_es(ordner):
+            b += ["--tmpfs", ordner]
+    b += ["--bind", home, home, "--perms", "0700", "--tmpfs", lauf]          # 8.0.247: 0700 wie das Original (Qt prüft das)
+    sockets = [umgebung.get("WAYLAND_DISPLAY") or "wayland-0", "pipewire-0", "pulse/native"]
+    for name in sockets:
+        pfad = os.path.join(lauf, name)
+        if gibt_es(pfad):
+            b += ["--bind", pfad, pfad]
+    if gibt_es("/tmp/.X11-unix"):
+        b += ["--ro-bind", "/tmp/.X11-unix", "/tmp/.X11-unix"]
+    xauth = umgebung.get("XAUTHORITY")              # 8.0.247: liegt unter /home (versteckt) - ohne sie kein X11-Fenster
+    if xauth and gibt_es(xauth):
+        b += ["--ro-bind", xauth, home + "/.Xauthority"]
+    gesperrt = []
+    # echte Datei sperren (Links wie x-terminal-emulator -> /etc/alternatives -> …)
+    for ordner in ("/usr/bin", "/usr/local/bin", "/usr/sbin", "/bin", "/sbin"):
+        for name in SANDBOX_SPERREN:
+            pfad = os.path.realpath(os.path.join(ordner, name))
+            if gibt_es(pfad) and pfad not in gesperrt and not pfad.startswith(SANDBOX_VERSTECKT):
+                gesperrt.append(pfad)
+                b += ["--ro-bind", "/dev/null", pfad]
+    b += ["--setenv", "HOME", home, "--setenv", "XDG_CONFIG_HOME", home + "/.config",
+          "--setenv", "XDG_DATA_HOME", home + "/.local/share", "--setenv", "XDG_CACHE_HOME", home + "/.cache",
+          "--setenv", "XDG_RUNTIME_DIR", lauf, "--setenv", "QT_QPA_PLATFORM", "wayland;xcb",
+          "--setenv", "XAUTHORITY", home + "/.Xauthority",
+          "--setenv", "SDL_VIDEO_WAYLAND_WMCLASS", (prog.get("kennungen") or ["programm"])[0],
+          "--unsetenv", "DBUS_SESSION_BUS_ADDRESS", "--unsetenv", "BROWSER", "--chdir", home, "--"]
+    return b + list(prog["argv"])
+
+
+def chromium_programm():
+    return next((p for p in ("/usr/bin/chromium", "/usr/bin/chromium-browser") if os.path.exists(p)), "chromium")
+
+
+def youtube_befehl(profil, url):
+    """v9: normales Chromium-Fenster für YouTube, Schalter wie in der am Gerät bestandenen Probe (23.12.2026: 295 s ohne
+    Fehler). Dazu nur --password-store=basic, sonst kann ein Passwort-Fenster aufgehen. Bewusst ohne Steuer-Pipe,
+    Erweiterung und die übrigen Kiosk-Schalter: Mit ihnen brach YouTube nach etwa 44 s ab (Fehler 5)."""
+    return [chromium_programm(), "--user-data-dir=" + profil, "--no-first-run", "--kiosk", "--noerrdialogs",
+            "--autoplay-policy=no-user-gesture-required", "--enable-logging=stderr", "--v=0", "--password-store=basic", url]
+
+
+def prozesse_mit_profil(profil, proc="/proc"):
+    """PIDs, die genau dieses Chromium-Profil benutzen (Reste nach einem Absturz des Kiosks)."""
+    gesucht, aus = ("--user-data-dir=" + profil).encode(), []
+    for name in os.listdir(proc):
+        if name.isdigit() and int(name) != os.getpid():
+            try:
+                with open(os.path.join(proc, name, "cmdline"), "rb") as f:
+                    if gesucht in f.read().split(b"\0"):
+                        aus.append(int(name))
+            except OSError:
+                continue                         # inzwischen beendet oder fremd
+    return aus
+
+
+def standard_ausgang(lauf=subprocess.run):
+    """8.0.248: node.name des aktuellen Tonausgangs (HDMI, Kopfhörer …) oder "" bei Fehler."""
+    try:
+        r = lauf(["wpctl", "inspect", "@DEFAULT_AUDIO_SINK@"], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError) as fehler:
+        log.warning("Tonausgang nicht lesbar: %s", fehler)
+        return ""
+    for zeile in (r.stdout or "").splitlines():
+        teile = zeile.replace("*", " ").strip().split("=", 1)
+        if len(teile) == 2 and teile[0].strip() == "node.name":
+            return teile[1].strip().strip('"')
+    return ""
+
+
+def jack_verbindungen(ausgaenge, eingaenge, praefix, ziel):
+    """8.0.248: Paare (Ausgang, Eingang) - out_1 -> playback_FL, out_2 -> playback_FR des Ziel-Ausgangs."""
+    quellen = sorted(a for a in ausgaenge if a.startswith(praefix))[:2]
+    senken = [ziel + ":playback_FL", ziel + ":playback_FR"]
+    return [(q, z) for q, z in zip(quellen, senken) if z in eingaenge]
+
+
+def einstellung_setzen(home, e):
+    """8.0.272: Einstellung eines Programms vor dem Start festlegen (z. B. LMMS-Tonweg). Fehlt die Datei, legt das
+    Programm sie beim ersten Start selbst an - dann gilt die Einstellung ab dem zweiten Start. Rückgabe: geändert?"""
+    import re
+    if not e:
+        return False
+    pfad = os.path.join(home, e["datei"])
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            alt = f.read()
+    except OSError:
+        return False
+    neu = re.sub(e["suchen"], e["ersetzen"], alt)
+    if neu == alt:
+        return False
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write(neu)
+    return True
+
+
+def mikro_schleifen(text):
+    """8.0.272: aus `pw-link -l` alle Verbindungen Mikro -> Lautsprecher (alsa_input…:capture -> …:playback).
+    So eine Verbindung will der Fernseher nie (Rückkopplung) - nach jedem Programm wird sie getrennt."""
+    paare, quelle = [], None
+    for zeile in text.splitlines():
+        if not zeile.strip():
+            continue
+        if not zeile.startswith(" "):
+            quelle = zeile.strip()
+            continue
+        ziel = zeile.strip()
+        if ziel.startswith("|->") and quelle and quelle.startswith("alsa_input.") and ":playback_" in ziel:
+            paare.append((quelle, ziel[3:].strip()))
+    return paare
+
+
 def rc_mit_regeln(text, kennungen):
     """rc.xml mit (kennungen) oder ohne (leer) Fensterregel für Kiosk-Programme: Vollbild-groß und ohne Titelleiste.
     Nur diese Programme, nur solange sie laufen - der Eltern-Desktop bleibt unberührt. Idempotent."""
@@ -75,6 +215,20 @@ def rc_mit_regeln(text, kennungen):
                      '      <action name="Maximize" />\n      <action name="Focus" />\n    </windowRule>\n' % k
                      for k in kennungen)
     block = "  %s\n  <windowRules>\n%s  </windowRules>\n  %s\n" % (REGEL_ANFANG, regeln, REGEL_ENDE)
+    return text.replace("</openbox_config>", block + "</openbox_config>", 1)
+
+
+TABLETT_ANFANG, TABLETT_ENDE = "<!-- ZEICHENTABLETT ANFANG -->", "<!-- ZEICHENTABLETT ENDE -->"
+
+
+def rc_mit_tablett(text, drehen):
+    """9.0.4: Zeichentablett andersherum (180 Grad) - labwc dreht die Stift-Fläche. 0 = Eintrag weg. Idempotent."""
+    if TABLETT_ANFANG in text and TABLETT_ENDE in text:
+        vor, rest = text.split(TABLETT_ANFANG, 1)
+        text = vor.rstrip(" ") + rest.split(TABLETT_ENDE, 1)[1].lstrip("\n")
+    if drehen != 180:
+        return text
+    block = "  %s\n  <tablet rotate=\"180\" />\n  %s\n" % (TABLETT_ANFANG, TABLETT_ENDE)
     return text.replace("</openbox_config>", block + "</openbox_config>", 1)
 
 
@@ -170,6 +324,24 @@ PROFIL_JS = """(() => {
 })()"""
 
 
+# 8.0.200: Bildrand-Ausgleich - viele Fernseher zeigen das Bild leicht vergrößert und schneiden die Ränder ab (Overscan).
+# Der Kiosk verkleinert jede Seite (eigene und fremde) um __P__ % je Rand, mittig; am Rand bleibt der Seitenhintergrund.
+RAND_JS = """(() => {
+  const p = __P__, id = "fernsehfranzi-rand";
+  const setze = () => {
+    const wurzel = document.documentElement;
+    if (!wurzel) return;
+    let st = document.getElementById(id);
+    if (!p) { if (st) st.remove(); return; }
+    if (!st) { st = document.createElement("style"); st.id = id; wurzel.appendChild(st); }
+    const s = (1 - p / 50).toFixed(3);
+    st.textContent = "html{transform:scale(" + s + ")!important;transform-origin:50% 50%!important;" +
+      "min-height:100vh}";
+  };
+  if (document.documentElement) setze(); else document.addEventListener("readystatechange", setze, { once: true });
+})()"""
+
+
 DIMMEN_JS = """(() => {
   const id = "fernsehfranzi-dimmen";
   let box = document.getElementById(id);
@@ -186,6 +358,8 @@ DIMMEN_JS = """(() => {
 
 
 class Kiosk:
+    yt = None                        # v9: Nummer des offenen YouTube-Fensters (sein Prozess ist desktop_app)
+
     def __init__(self, daten):
         self.daten = daten
         self.chromium = None
@@ -224,13 +398,15 @@ class Kiosk:
 
     # ------------------------------------------------------------ Chromium
     def chromium_befehl(self):
-        programm = next((p for p in ("/usr/bin/chromium", "/usr/bin/chromium-browser") if os.path.exists(p)), "chromium")
-        return [programm, "--kiosk", "--start-fullscreen", "--noerrdialogs", "--disable-infobars", "--no-first-run",
+        return [chromium_programm(), "--kiosk", "--start-fullscreen", "--noerrdialogs", "--disable-infobars", "--no-first-run",
                 "--hide-crash-restore-bubble", "--password-store=basic", "--check-for-update-interval=31536000",
                 "--enable-spatial-navigation", "--remote-debugging-pipe",
                 # Videos (Bass-Ecke, Hörspiele) starten ohne extra Tastendruck - sonst bleibt der Player stumm stehen
                 "--autoplay-policy=no-user-gesture-required",
                 "--disk-cache-size=%d" % CACHE_MAX,                                # 8.0.72
+                # 8.0.169: Grafikspeicher begrenzen - lief er auf dem Pi 3 voll, setzte sich der Grafikchip zurück
+                # (Fernseher sekundenlang schwarz, Kernel: „Failed to allocate from GEM DMA helper“, „Resetting GPU“)
+                "--force-gpu-mem-available-mb=%d" % GPU_SPEICHER_MB,
                 "--load-extension=" + os.path.join(CODE, "fernbedienung"),
                 "--user-data-dir=" + os.path.join(self.daten, "chromium-profil")] + self.zusatz_schalter() + [START + self.start_anker]
 
@@ -295,6 +471,7 @@ class Kiosk:
         return schalter
 
     def starte_chromium(self):
+        zoom_zuruecksetzen(os.path.join(self.daten, "chromium-profil"))       # 8.0.159
         befehl_r, befehl_w = os.pipe()       # wir schreiben -> Chromium liest (fd 3)
         antwort_r, antwort_w = os.pipe()     # Chromium schreibt (fd 4) -> wir lesen
 
@@ -316,18 +493,29 @@ class Kiosk:
         log.info("Chromium gestartet (PID %s).", self.chromium.pid)
         self.start_anker = ""
 
+    @staticmethod
+    def waehle_seite(ziele):
+        """8.0.140: die Kiosk-Seite unter den Chromium-Zielen - bevorzugt die eigene Startseite, nie Erweiterungs- oder
+        DevTools-Seiten (eine Fernbedienungs-Erweiterung darf Hinweise und Dimmen nicht ins Leere laufen lassen)."""
+        seiten = [t for t in ziele if t.get("type") == "page"
+                  and not str(t.get("url", "")).startswith(("chrome-extension://", "devtools://", "chrome://extensions"))]
+        eigene = [t for t in seiten if str(t.get("url", "")).startswith(SERVER)]
+        return (eigene or seiten or [None])[0]
+
     def verbinde_seite(self):
         for _ in range(50):
-            seiten = [t for t in self.pipe.senden("Target.getTargets")["targetInfos"] if t["type"] == "page"]
-            if seiten:
-                self.ziel = seiten[0]["targetId"]
-                self.adresse = seiten[0].get("url", "")
+            seite = self.waehle_seite(self.pipe.senden("Target.getTargets")["targetInfos"])
+            if seite:
+                self.ziel = seite["targetId"]
+                self.adresse = seite.get("url", "")
                 self.sitzung = self.pipe.senden("Target.attachToTarget",
                                                 {"targetId": self.ziel, "flatten": True})["sessionId"]
                 try:
                     self.pipe.senden("Network.enable", {}, sitzung=self.sitzung)
                 except (RuntimeError, TimeoutError) as fehler:
                     log.warning("Netzwerk-Mitschnitt nicht verfügbar: %s", fehler)
+                self.rand_skript = None
+                self.bildrand()                                                   # 8.0.200
                 return
             time.sleep(0.2)
         raise RuntimeError("Keine Chromium-Seite gefunden")
@@ -403,6 +591,30 @@ class Kiosk:
         self.pipe.senden("Runtime.evaluate", {"expression": HINWEIS_JS.replace("__TEXT__", json.dumps(text))},
                          sitzung=self.sitzung, warten=2)
 
+    def rand_prozent(self):
+        """8.0.200: Bildrand aus einstellungen.json (nur lesen)."""
+        try:
+            with open(os.path.join(self.daten, "einstellungen.json"), encoding="utf-8") as f:
+                wert = (json.load(f).get("bildschirm") or {}).get("rand_prozent", 0)
+        except (OSError, ValueError, AttributeError):
+            return 0
+        return wert if isinstance(wert, int) and not isinstance(wert, bool) and 0 <= wert <= 8 else 0
+
+    def bildrand(self, prozent=None):
+        """8.0.200: Ausgleich für jedes neue Dokument festlegen und sofort auf die offene Seite anwenden."""
+        p = self.rand_prozent() if prozent is None else max(0, min(8, int(prozent)))
+        js = RAND_JS.replace("__P__", json.dumps(p))
+        try:
+            if getattr(self, "rand_skript", None):
+                self.pipe.senden("Page.removeScriptToEvaluateOnNewDocument", {"identifier": self.rand_skript}, sitzung=self.sitzung, warten=2)
+                self.rand_skript = None
+            if p:
+                self.rand_skript = (self.pipe.senden("Page.addScriptToEvaluateOnNewDocument", {"source": js},
+                                                     sitzung=self.sitzung, warten=2) or {}).get("identifier")
+            self.pipe.senden("Runtime.evaluate", {"expression": js}, sitzung=self.sitzung, warten=2)
+        except (RuntimeError, TimeoutError) as fehler:
+            log.warning("Bildrand nicht gesetzt: %s", fehler)
+
     def dimmen(self, stufe):
         """Bildschirm abdunkeln (Gute-Nacht-Modus): schwarze, durchlässige Ebene über der Seite."""
         self.stufe = float(stufe or 0)
@@ -410,9 +622,22 @@ class Kiosk:
                          sitzung=self.sitzung, warten=2)
 
     def fenster(self, zustand):
+        """Chromium-Fenster: "fullscreen" oder "beiseite".
+        8.0.253: Nie mehr minimieren. Unter Wayland darf sich ein Programm selbst minimieren, aber nicht wieder
+        hervorholen - das darf nur labwc. Chromium nahm „wieder Vollbild“ an, blieb aber unsichtbar: schwarzer
+        Bildschirm nach jedem Programm und nach dem Eltern-Desktop (am TV per grim-Bildschirmfoto nachgewiesen).
+        „beiseite“ = kleines normales Fenster hinter dem maximierten Programm; zurück auf Vollbild darf Chromium selbst."""
         try:
             fenster = self.pipe.senden("Browser.getWindowForTarget", {"targetId": self.ziel})["windowId"]
-            self.pipe.senden("Browser.setWindowBounds", {"windowId": fenster, "bounds": {"windowState": zustand}})
+            if zustand == "beiseite":
+                self.pipe.senden("Browser.setWindowBounds", {"windowId": fenster, "bounds": {"windowState": "normal"}})
+                self.pipe.senden("Browser.setWindowBounds", {"windowId": fenster, "bounds": {"width": 320, "height": 180}})
+            elif getattr(self, "fenster_zustand", "fullscreen") != "fullscreen":
+                self.pipe.senden("Browser.setWindowBounds", {"windowId": fenster, "bounds": {"windowState": "normal"}})
+                self.pipe.senden("Browser.setWindowBounds", {"windowId": fenster, "bounds": {"windowState": "fullscreen"}})
+            else:
+                self.pipe.senden("Browser.setWindowBounds", {"windowId": fenster, "bounds": {"windowState": zustand}})
+            self.fenster_zustand = zustand
         except (RuntimeError, TimeoutError) as fehler:
             log.warning("Fenster %s: %s", zustand, fehler)
 
@@ -424,17 +649,173 @@ class Kiosk:
         self.fensterregel(programm_kennungen(befehl))
         self.desktop_app = subprocess.Popen(teile, start_new_session=True,
                                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.fenster("minimized")
+        self.fenster("beiseite")
 
-    def beende_desktop(self):
-        for prozess in [self.desktop_app] + self.desktop_modus:
-            if prozess and prozess.poll() is None:
+    def starte_programm(self, prog):
+        """8.0.245: freies Programm in der Sandbox (Auftrag vom Server, nur Programme aus programme.py)."""
+        self.beende_desktop()
+        try:
+            if einstellung_setzen(prog["home"], prog.get("einstellung")):
+                log.info("Programm %s: Einstellung %s festgelegt.", prog.get("id"), prog["einstellung"]["datei"])
+        except (OSError, KeyError) as fehler:
+            log.warning("Programm %s: Einstellung nicht gesetzt: %s", prog.get("id"), fehler)
+        befehl = sandbox_befehl(prog, os.environ)
+        log.info("Programm %s in der Sandbox: %s", prog.get("id"), prog.get("argv"))
+        self.fensterregel([k for k in prog.get("kennungen") or [] if k and all(z.isalnum() or z in "._-" for z in k)])
+        try:                               # 8.0.247: Ausgaben ins Protokoll des Programms (Fehlersuche ohne Pi-Eingriff)
+            with open(os.path.join(prog["home"], "programm.log"), "w", encoding="utf-8") as protokoll:
+                protokoll.write(" ".join(befehl) + "\n\n")
+                protokoll.flush()
+                self.desktop_app = subprocess.Popen(befehl, start_new_session=True,
+                                                    stdout=protokoll, stderr=subprocess.STDOUT)
+            self.programm_start = (prog.get("id"), time.monotonic())
+        except OSError as fehler:          # CONTRACT 15: nicht still - melden, Startseite bleibt
+            log.error("Programm %s nicht startbar: %s", prog.get("id"), fehler)
+            self.fensterregel([])
+            self.hinweis("Das Programm startet gerade nicht. Bitte Mama oder Papa holen.")
+            try:
+                self.server("/api/ort", {"app": None})
+            except (urllib.error.URLError, OSError, ValueError):
+                pass
+            return
+        self.fenster("beiseite")
+        if prog.get("jack_ausgaenge"):
+            threading.Thread(target=self.ton_verbinden, args=(prog["jack_ausgaenge"], self.desktop_app), daemon=True).start()
+
+    # ------------------------------------------------------------ v9: YouTube im eigenen Fenster
+    def yt_profil(self):
+        return os.path.join(self.daten, YT_ORDNER)
+
+    def youtube_reste(self):
+        """Übrig gebliebenes YouTube-Fenster beenden und sein Profil löschen (vor jedem Start, nach jedem Ende)."""
+        for sig, frist in ((signal.SIGTERM, 3.0), (signal.SIGKILL, 2.0)):
+            pids = prozesse_mit_profil(self.yt_profil())
+            for pid in pids:
                 try:
-                    os.killpg(prozess.pid, signal.SIGTERM)
+                    os.kill(pid, sig)
                 except OSError:
                     pass
+            ende = time.monotonic() + frist
+            while pids and time.monotonic() < ende:
+                time.sleep(0.1)
+                pids = prozesse_mit_profil(self.yt_profil())
+            if not pids:
+                break
+            log.warning("YouTube-Fenster: Prozesse %s enden nicht von selbst.", pids)
+        shutil.rmtree(self.yt_profil(), ignore_errors=True)
+
+    def starte_youtube(self, url, nr):
+        """Das Fenster legt sich vor den Kiosk und bekommt die Tasten von selbst: eingabe.py ist eine normale Tastatur, und
+        die schreibt immer ins vorderste Fenster. Der Kiosk dahinter bleibt, wie er ist (dort steht die Liste)."""
+        self.beende_desktop()
+        if url.split("#")[0] != YT_SEITE:
+            log.error("YouTube-Fenster: Adresse nicht erlaubt.")
+            return self.youtube_zu_melden(nr)
+        self.youtube_reste()
+        self.yt = nr
+        try:
+            with open(os.path.join(self.daten, "logs", YT_PROTOKOLL), "wb"):
+                pass                             # nur das letzte Fenster aufheben
+            with open(os.path.join(self.daten, "logs", YT_PROTOKOLL), "ab") as protokoll:
+                self.desktop_app = subprocess.Popen(youtube_befehl(self.yt_profil(), url), start_new_session=True,
+                                                    stdin=subprocess.DEVNULL, stdout=protokoll, stderr=subprocess.STDOUT)
+        except OSError as fehler:                # CONTRACT 15: melden statt still scheitern
+            self.yt = None
+            log.error("YouTube-Fenster nicht startbar: %s", fehler)
+            return self.youtube_zu_melden(nr)
+        log.info("YouTube-Fenster %s offen (PID %s).", nr, self.desktop_app.pid)
+
+    def youtube_zu_melden(self, nr, von_selbst=True):
+        try:
+            self.server("/api/kiosk/youtube", {"fenster": nr, "von_selbst": von_selbst})
+        except (urllib.error.URLError, OSError, ValueError) as fehler:
+            log.warning("YouTube-Fenster zu, nicht gemeldet: %s", fehler)
+
+    def ton_verbinden(self, praefix, prozess, warten_s=180):
+        """8.0.248: Sonic Pi (SuperCollider über pw-jack) verbindet sich unter PipeWire mit keinem Lautsprecher.
+        Sobald die Ausgänge da sind, mit dem aktuellen Tonausgang verbinden (pw-link). Fehler werden geloggt."""
+        ende = time.monotonic() + warten_s
+        while time.monotonic() < ende and prozess.poll() is None:
+            time.sleep(2)
+            try:
+                aus = subprocess.run(["pw-link", "-o"], capture_output=True, text=True, timeout=5).stdout.split("\n")
+                ein = subprocess.run(["pw-link", "-i"], capture_output=True, text=True, timeout=5).stdout.split("\n")
+            except (OSError, subprocess.SubprocessError) as fehler:
+                log.warning("pw-link nicht nutzbar: %s", fehler)
+                return
+            ziel = standard_ausgang()
+            paare = jack_verbindungen([a.strip() for a in aus], {e.strip() for e in ein}, praefix, ziel)
+            if len(paare) == 2:
+                for q, z in paare:
+                    r = subprocess.run(["pw-link", q, z], capture_output=True, text=True, timeout=5)
+                    if r.returncode != 0 and "exist" not in (r.stderr or ""):
+                        log.error("Ton %s -> %s nicht verbunden: %s", q, z, (r.stderr or "").strip())
+                log.info("Ton von %s verbunden mit %s.", praefix, ziel)
+                return
+        if prozess.poll() is None:
+            log.error("Ton für %s nach %d s nicht verbunden (Ausgänge oder Tonausgang fehlen).", praefix, warten_s)
+
+    def beende_desktop(self, frist_s=3.0, von_selbst=False):
+        yt, self.yt = self.yt, None
+        laufend = [p for p in [self.desktop_app] + self.desktop_modus if p and p.poll() is None]
+        for prozess in laufend:
+            try:
+                os.killpg(prozess.pid, signal.SIGTERM)
+            except OSError:
+                pass
+        # 8.0.252: Tux Paint fängt SIGTERM ab (will speichern) und blieb unsichtbar im Vollbild - schwarzer Bildschirm.
+        ende = time.monotonic() + frist_s
+        for prozess in laufend:
+            try:
+                prozess.wait(max(0.1, ende - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                log.warning("Programm (PID %s) endet nicht von selbst - hart beendet.", prozess.pid)
+                try:
+                    os.killpg(prozess.pid, signal.SIGKILL)
+                    prozess.wait(2)
+                except (OSError, subprocess.TimeoutExpired) as fehler:
+                    log.error("Programm (PID %s) lässt sich nicht beenden: %s", prozess.pid, fehler)
         self.desktop_app, self.desktop_modus = None, []
         self.fensterregel([])
+        if yt is not None:                       # v9: der Server weiß es meist schon, sonst (Wecker, Gute Nacht) erfährt er es hier
+            self.youtube_reste()
+            self.youtube_zu_melden(yt, von_selbst)
+        elif laufend:
+            self.mikro_schleifen_trennen()
+
+    def mikro_schleifen_trennen(self):
+        """8.0.272: nach einem Programm jede Verbindung Mikro -> Lautsprecher trennen (Rückkopplung 18.12. nach LMMS)."""
+        try:
+            text = subprocess.run(["pw-link", "-l"], capture_output=True, text=True, timeout=5).stdout
+            for q, z in mikro_schleifen(text):
+                r = subprocess.run(["pw-link", "-d", q, z], capture_output=True, text=True, timeout=5)
+                log.warning("Mikro-Schleife %s -> %s %s.", q, z, "getrennt" if r.returncode == 0 else "NICHT getrennt: " + (r.stderr or "").strip())
+        except (OSError, subprocess.SubprocessError) as fehler:
+            log.warning("pw-link nicht nutzbar: %s", fehler)
+
+    @staticmethod
+    def rc_schreiben(alt, neu):
+        if neu == alt:
+            return
+        with open(LABWC_RC + ".neu", "w", encoding="utf-8") as f:
+            f.write(neu)
+        os.replace(LABWC_RC + ".neu", LABWC_RC)
+        pid = int(os.environ.get("LABWC_PID") or 0)
+        if pid <= 0:
+            raise OSError("LABWC_PID fehlt - labwc lädt die Regel erst beim nächsten Start")
+        os.kill(pid, signal.SIGHUP)
+
+    def tablett(self, drehen=None):
+        """9.0.4: Zeichentablett drehen. Ohne Angabe aus einstellungen.json (nach einem Update ist rc.xml wieder die Vorlage)."""
+        try:
+            if drehen is None:
+                with open(os.path.join(self.daten, "einstellungen.json"), encoding="utf-8") as f:
+                    drehen = (json.load(f).get("tablett") or {}).get("drehen", 0)
+            with open(LABWC_RC, encoding="utf-8") as f:
+                alt = f.read()
+            self.rc_schreiben(alt, rc_mit_tablett(alt, drehen))
+        except (OSError, ValueError, AttributeError) as fehler:
+            log.warning("Zeichentablett drehen (%s) nicht gesetzt: %s", drehen, fehler)
 
     def fensterregel(self, kennungen):
         """8.0.34: Kiosk-Programme im Vollbild (labwc-Fensterregel, nur für das laufende Programm). Fehler werden geloggt,
@@ -444,15 +825,7 @@ class Kiosk:
         try:
             with open(LABWC_RC, encoding="utf-8") as f:
                 alt = f.read()
-            neu = rc_mit_regeln(alt, kennungen)
-            if neu != alt:
-                with open(LABWC_RC + ".neu", "w", encoding="utf-8") as f:
-                    f.write(neu)
-                os.replace(LABWC_RC + ".neu", LABWC_RC)
-                pid = int(os.environ.get("LABWC_PID") or 0)
-                if pid <= 0:
-                    raise OSError("LABWC_PID fehlt - labwc lädt die Regel erst beim nächsten Start")
-                os.kill(pid, signal.SIGHUP)
+            self.rc_schreiben(alt, rc_mit_regeln(alt, kennungen))
             self.regel_aktiv = bool(kennungen)
             if kennungen:
                 log.info("Vollbild-Regel für %s gesetzt.", ", ".join(kennungen))
@@ -475,7 +848,7 @@ class Kiosk:
             except OSError as fehler:
                 log.warning("Desktop: %s nicht startbar: %s", befehl, fehler)
         self.desktop_seit = time.monotonic()
-        self.fenster("minimized")
+        self.fenster("beiseite")
         log.info("Eltern-Desktop geöffnet (zurück nach %d min oder über „Zur Startseite“).", DESKTOP_MAX_S // 60)
 
     def foto(self, nr):
@@ -502,15 +875,35 @@ class Kiosk:
             cookies = self.pipe.senden("Storage.getCookies", {}, warten=5).get("cookies", [])
             passend = [c for c in cookies if host and (c.get("domain", "").lstrip(".") == host or host.endswith("." + c.get("domain", "").lstrip(".")))]
             daten["cookie"] = "; ".join("%s=%s" % (c["name"], c["value"]) for c in passend if c.get("name"))
-        except (RuntimeError, TimeoutError, KeyError, TypeError, AttributeError) as fehler:
+        except TimeoutError:
+            # 8.0.179: Browser beschäftigt (Pi 3 kurz nach dem Hochfahren) - so melden, dass der Server nachfasst
+            daten["fehler"] = "Der Fernseher antwortet gerade nicht. Bitte nochmal versuchen."
+        except (RuntimeError, KeyError, TypeError, AttributeError) as fehler:
             daten["fehler"] = "Anmeldung nicht lesbar (%s)." % fehler
         try:
             self.server("/api/kiosk/kk-anmeldung", daten, timeout=10)
         except (urllib.error.URLError, OSError, ValueError) as fehler:
             log.warning("Klassenkiste-Anmeldung nicht übergeben: %s", fehler)
 
+    def kk_abmelden(self, adresse):
+        """9.0.6: Anmeldung eines Erwachsenen bei der Klassenkiste vergessen (Cookies, Zwischenspeicher, Service Worker dieser Seite)."""
+        teile = urlsplit(adresse)
+        host = teile.hostname or ""
+        if not host:
+            return
+        try:
+            for c in self.pipe.senden("Storage.getCookies", {}, warten=5).get("cookies", []):
+                domain = c.get("domain", "").lstrip(".")
+                if c.get("name") and domain and (domain == host or host.endswith("." + domain)):
+                    self.pipe.senden("Network.deleteCookies", {"name": c["name"], "domain": c["domain"], "path": c.get("path") or "/"}, sitzung=self.sitzung)
+            self.pipe.senden("Storage.clearDataForOrigin", {"origin": "%s://%s" % (teile.scheme, teile.netloc), "storageTypes": "all"}, sitzung=self.sitzung)
+        except (RuntimeError, TimeoutError, OSError, AttributeError) as fehler:
+            log.warning("Klassenkiste: Anmeldung am Fernseher nicht entfernt (%s).", fehler)
+
     def zur_startseite(self, eltern=False, pause=0, anker=""):
         self.beende_desktop()
+        if getattr(self, "fenster_zustand", "fullscreen") != "fullscreen":   # 8.0.250: Home holt die Startseite immer zurück
+            self.fenster("fullscreen")
         anker = anker or ("#eltern" if eltern else ("#pause-%d" % int(pause) if pause else ""))
         self.oeffne(START + anker)
 
@@ -542,14 +935,27 @@ class Kiosk:
             self.zur_startseite(anker="#nacht")
         elif art == "dimmen":
             self.dimmen(a.get("stufe", 0))
+        elif art == "bildrand":           # 8.0.200: Eltern haben den Bildrand geändert
+            self.bildrand(a.get("prozent", 0))
+        elif art == "tablett":            # 9.0.4
+            self.tablett(a.get("drehen", 0))
         elif art == "hinweis":
             self.hinweis(a.get("text", ""))
+        elif art == "desktop" and isinstance(a.get("programm"), dict):     # 8.0.245
+            self.starte_programm(a["programm"])
         elif art == "desktop":
             self.starte_desktop_app(a["befehl"])
+        elif art == "youtube":            # v9: eigenes Fenster
+            self.starte_youtube(str(a.get("url") or ""), a.get("fenster"))
+        elif art == "youtube_zu":         # nur dieses Fenster - inzwischen kann schon das nächste offen sein
+            if self.yt is not None and self.yt == a.get("fenster"):
+                self.beende_desktop()
         elif art == "desktop_modus":
             self.eltern_desktop()
         elif art == "kk_anmeldung":       # 4.4: Karaoke mit den Liedern der Klassenkiste
             threading.Thread(target=self.kk_anmeldung, args=(int(a.get("kk") or 0), str(a.get("adresse") or "")), daemon=True).start()
+        elif art == "kk_abmelden":        # 9.0.6: Eltern-Konto am Fernseher vergessen
+            self.kk_abmelden(str(a.get("adresse") or ""))
         elif art == "neu_starten":        # 8.0.74: Chromium mit geänderten Schaltern neu starten (Startseite kommt wieder)
             if not self.retro_pause.is_set() and not self.desktop_modus and not self.desktop_app:
                 try:
@@ -687,11 +1093,33 @@ class Kiosk:
                 except (RuntimeError, TimeoutError, AttributeError) as fehler:
                     log.warning("Retro-Wechsel: %s", fehler)
 
+    def youtube_aufpassen(self):
+        """v9: Fenster von selbst zugegangen -> aufräumen und dem Server sagen. Das Protokoll bleibt klein."""
+        nr, prozess = self.yt, self.desktop_app
+        if prozess is not None and prozess.poll() is not None and nr is not None and self.yt == nr:
+            log.warning("YouTube-Fenster %s von selbst zu (Code %s).", nr, prozess.returncode)
+            self.beende_desktop(von_selbst=True)
+            return
+        try:
+            pfad = os.path.join(self.daten, "logs", YT_PROTOKOLL)
+            if os.path.getsize(pfad) > YT_PROTOKOLL_MAX:
+                os.truncate(pfad, 0)
+        except OSError:
+            pass
+
     def aufpassen(self):
         """Desktop-App beendet -> Startseite. Eltern-Desktop nach 20 min -> zurück in den Kiosk."""
         while True:
             time.sleep(1)
+            if self.yt is not None:
+                self.youtube_aufpassen()
+                continue
             if self.desktop_app and self.desktop_app.poll() is not None:
+                pid_, seit = getattr(self, "programm_start", (None, 0.0))
+                if pid_ and time.monotonic() - seit < 15:      # 8.0.247: sofort beendet = Startfehler, nicht still
+                    log.error("Programm %s nach %.0f s beendet (Code %s) - siehe programme/%s/programm.log",
+                              pid_, time.monotonic() - seit, self.desktop_app.returncode, pid_)
+                self.programm_start = (None, 0.0)
                 self.desktop_app = None
                 self.fensterregel([])
                 try:
@@ -707,6 +1135,8 @@ class Kiosk:
         stand = os.path.getmtime(os.path.abspath(__file__))
         cache_aufraeumen(os.path.join(self.daten, "chromium-profil"))
         self.fensterregel([])
+        self.tablett()                           # 9.0.4
+        self.youtube_reste()                     # v9: nach einem Absturz des Kiosks kann noch ein Fenster offen sein
         threading.Thread(target=self.auftrags_schleife, daemon=True).start()
         threading.Thread(target=self.aufpassen, daemon=True).start()
         threading.Thread(target=self.domains_melden, daemon=True).start()
@@ -718,6 +1148,9 @@ class Kiosk:
                 self.starte_chromium()
                 self.chromium.wait()
                 log.warning("Chromium beendet (Code %s).", self.chromium.returncode)
+                if self.yt is not None:          # v9: die Liste dahinter ist weg - mit der Startseite neu anfangen
+                    self.beende_desktop()
+                    self.server("/api/ort", {"app": None})
             except Exception:   # noqa: BLE001
                 log.exception("Chromium-Start fehlgeschlagen")
                 if self.chromium and self.chromium.poll() is None:
@@ -806,6 +1239,37 @@ def cache_aufraeumen(profil, grenze=CACHE_AUFRAEUMEN_AB):
     import shutil
     shutil.rmtree(cache, ignore_errors=True)
     log.info("Chromium-Cache geleert (%d MB).", groesse // (1024 * 1024))
+    return True
+
+
+def zoom_zuruecksetzen(profil):
+    """8.0.159: Chromium merkt sich einen Zoom je Adresse (Strg+Plus, Strg+Mausrad an einer Tastatur). Am Fernseher stand
+    127.0.0.1 so auf 150 % - das hob den Faktor 0.6667 wieder auf, die Seiten hatten nur 1280x720 Platz und wurden
+    abgeschnitten. Vor jedem Start (Chromium läuft dann nicht) alle gemerkten Zoom-Stufen löschen: jede Seite in 100 %."""
+    datei = os.path.join(profil, "Default", "Preferences")
+    try:
+        with open(datei, encoding="utf-8") as f:
+            daten = json.load(f)
+    except (OSError, ValueError):
+        return False
+    partition = daten.get("partition")
+    if not isinstance(partition, dict):
+        return False
+    geaendert = False
+    for schluessel in ("per_host_zoom_levels", "default_zoom_level"):
+        if partition.pop(schluessel, None) is not None:
+            geaendert = True
+    if not geaendert:
+        return False
+    neu = datei + ".neu"
+    try:
+        with open(neu, "w", encoding="utf-8") as f:
+            json.dump(daten, f, separators=(",", ":"))
+        os.replace(neu, datei)
+    except OSError as fehler:
+        log.warning("Zoom-Stufen nicht gelöscht (%s).", fehler)
+        return False
+    log.info("Gemerkte Zoom-Stufen gelöscht - alle Seiten in 100 %%.")
     return True
 
 

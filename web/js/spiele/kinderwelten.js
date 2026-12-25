@@ -2,7 +2,7 @@
  * Geschichten und frei lesbare Bücher in großer Schrift zum Selberlesen (Bücher kapitelweise), Kinder-News der
  * Familienfabrik, Spiele für draußen und das Rätsel des Tages. Welche Reiter es gibt, legen die Eltern fest.
  * ← → Reiter (im Buch: Kapitel zurück/weiter) · ↑ ↓ wählen oder blättern · OK öffnen · STOP zurück */
-import { el } from "../gemeinsam.js";
+import { el, persoenlich } from "../gemeinsam.js";
 import { kopf, ton } from "./kern.js";
 import { reiter, liste, leser, hinweisZeile } from "./seite.js";
 
@@ -11,8 +11,8 @@ const LISTE_WEG = { geschichten: "/api/kinderwelten/geschichten", buecher: "/api
                     news: "/api/kinderwelten/news", draussen: "/api/kinderwelten/draussen", spiele: "/api/kinderwelten/spiele" };   /* 8.0.52 */
 const HILFE = "← → Reiter · ↑ ↓ wählen · OK öffnen · STOP zurück";
 
-function merke(schluessel, wert) { try { localStorage.setItem("ff-kw-" + schluessel, String(wert)); } catch (_) { /* ohne */ } }
-function gemerkt(schluessel) { try { return +(localStorage.getItem("ff-kw-" + schluessel) || 0); } catch (_) { return 0; } }
+function merke(schluessel, wert) { try { localStorage.setItem(persoenlich("ff-kw-" + schluessel), String(wert)); } catch (_) { /* ohne */ } }
+function gemerkt(schluessel) { try { return +(localStorage.getItem(persoenlich("ff-kw-" + schluessel)) || 0); } catch (_) { return 0; } }
 
 export default {
   symbol: "📖",
@@ -26,6 +26,7 @@ export default {
       if (teil() === "geschichten") return l.map((g) => ({ bild: g.bild, titel: g.titel, zeile: [g.reihe, g.lesezeit && `${g.lesezeit} min lesen`].filter(Boolean).join(" · ") }));
       if (teil() === "buecher") return l.map((b) => ({ bild: b.bild, titel: b.titel, zeile: b.reihe + (b.band ? ` · Band ${b.band}` : ""),
         rechts: gemerkt(b.adresse) > 1 ? `Kapitel ${gemerkt(b.adresse)}` : "" }));
+      if (teil() === "spiele") return l.map((s) => ({ titel: s.titel, zeile: s.anriss, rechts: s.rechts || "" }));
       return l.map((n) => ({ bild: n.bild, titel: n.titel, zeile: n.anriss }));
     }
 
@@ -81,6 +82,21 @@ export default {
 
     function zurListe() { z.lesen = null; z.buch = null; hilfe.textContent = HILFE; zeige(); }
 
+    /* 9.0.2: Detektivfälle, Abenteuer und Quiz als eigene Seiten über dieser - STOP führt hierher zurück */
+    let spiel = null, zu = false;
+    async function oeffneSpiel(art) {
+      const vorher = [...box.childNodes], klassen = box.className;
+      spiel = { taste: (t) => t !== "Escape" && t !== "Backspace", schliesse() {} };                 /* lädt noch */
+      try {
+        const { oeffneFabrik } = await import("./fabrikspiele.js");
+        const s = await oeffneFabrik(box, api, art, () => {
+          spiel = null; box.className = klassen; box.replaceChildren(...vorher);
+          delete z.listen.spiele; holeTeil(); zeige();
+        });
+        if (zu) s.schliesse(); else spiel = s;
+      } catch (f) { console.error("Spiel lädt nicht:", art, f); spiel = null; box.className = klassen; box.replaceChildren(...vorher); api.hinweis("Das Spiel konnte nicht starten. Bitte noch einmal versuchen."); }
+    }
+
     api.hole("/api/kinderwelten").then((u) => {
       if (!u.aktiv) { z.fehler = "Die Kinderwelten sind ausgeschaltet."; zeige(); return; }
       z.teile = u.teile.filter((t) => TEILE[t]);
@@ -90,6 +106,7 @@ export default {
 
     return {
       taste(t) {
+        if (spiel) return spiel.taste(t);
         if (z.lesen) {
           if (t === "ArrowDown" || t === "ArrowUp") {
             const bewegt = z.lesen.blaettern(t === "ArrowDown" ? 1 : -1);
@@ -120,6 +137,7 @@ export default {
           const x = (z.listen[teil()] || [])[z.wahl];
           if (!x || typeof z.listen[teil()] === "string") return true;
           ton("ok");
+          if (teil() === "spiele" && x.eigen) { oeffneSpiel(x.adresse); return true; }
           if (teil() === "spiele") {                     /* 8.0.52: bildschirmfüllend ohne Adresszeile, STOP kommt hierher zurück */
             api.sende("/api/kinderwelten/spiel", { art: x.adresse }).catch((f) => api.hinweis(f.message));
             return true;
@@ -132,7 +150,7 @@ export default {
         }
         return t !== "Escape" && t !== "Backspace";
       },
-      schliesse() {},
+      schliesse() { zu = true; spiel?.schliesse(); },
     };
   },
 };

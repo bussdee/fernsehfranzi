@@ -6,7 +6,7 @@
  *   - im Heimnetz (eltern.html, Handy/PC): alle Einstellungen - seit 3.3 in eltern-handy.js
  * Die PIN prüft immer der Server (Hash + wachsende Sperre).
  */
-import { hole, sende, el, setzeElternToken, leseElternToken } from "./gemeinsam.js";
+import { protokoll, hole, sende, el, setzeElternToken, leseElternToken } from "./gemeinsam.js";
 
 /* ============================================================ PIN-Eingabe */
 function pinEingabe(box, titel, fertig, abbrechen) {
@@ -55,7 +55,7 @@ function pinEingabe(box, titel, fertig, abbrechen) {
 /* ============================================================ Fernseher */
 export function oeffneElternbereich(box, api) {
   let aktiv = null;   // {taste}
-  const schliessen = () => { sende("/api/eltern/abmelden").catch(() => {}); setzeElternToken(""); api.schliessen(); };
+  const schliessen = () => { sende("/api/eltern/abmelden").catch(protokoll("/api/eltern/abmelden")); setzeElternToken(""); api.schliessen(); };
 
   async function beginne() {
     let status;
@@ -91,7 +91,7 @@ export function oeffneElternbereich(box, api) {
     const h = d.heute;
     box.replaceChildren();
     box.append(el("div", { class: "overlay-kopf" }, el("h2", { text: "Elternbereich" }),
-      el("div", { class: "hilfe", text: "Pfeile Wählen · OK Ausführen · STOP Schließen · Alles weitere: Eltern-Seite im Heimnetz" })));
+      el("div", { class: "hilfe", text: "Pfeile wählen · OK ausführen · STOP schließen · Alles weitere: Eltern-Seite im Heimnetz" })));
     const info = el("div", { class: "eltern-raster", style: "margin:0 auto 3vh" },
       el("div", { class: "karte-eltern" }, el("h3", { text: "Heute" }),
         el("div", { class: "gross-zahl", text: h.ohne_limit ? "ohne Limit" : `${h.rest_min ?? "–"} min übrig` }),
@@ -100,7 +100,10 @@ export function oeffneElternbereich(box, api) {
         el("div", { class: "gross-zahl", style: "font-size:24px",
           text: d.einstellungen.eltern_lan?.aktiv ? (d.adressen || []).join("  oder  ") || `Port ${d.einstellungen.eltern_lan.port}` : "aus" }),
         el("div", { class: "leise", text: d.einstellungen.eltern_lan?.aktiv ? "Im Handy-Browser öffnen (gleiches WLAN), mit derselben PIN anmelden."
-                                                                           : "Unten bei „Einstellungen“ einschalten." })));
+                                                                           : "Unten bei „Einstellungen“ einschalten." }),
+        /* 8.0.141: so prüft man am Handy, dass die Browser-Warnung wirklich zu diesem Fernseher gehört */
+        d.tls?.an && d.tls.fingerabdruck ? el("div", { class: "leise", style: "font-size:13px;word-break:break-all",
+          text: `🔒 HTTPS · Fingerabdruck ${d.tls.fingerabdruck}` }) : null));
     box.append(info);
     if (d.einstellungen.eltern_lan?.aktiv) qrEinsetzen(info.lastElementChild);     /* 8.0.79: QR-Code statt abtippen */
     const lanAn = Boolean(d.einstellungen.eltern_lan?.aktiv);
@@ -119,6 +122,7 @@ export function oeffneElternbereich(box, api) {
                      ["Gute Nacht starten", () => sende("/api/eltern/gute-nacht").then(() => { api.schliessen(); }).catch((e) => api.hinweis(e.message))],
                      ["Fernseher aus", () => sende("/api/eltern/fernseher-aus").then(() => api.hinweis("Fernseher geht aus."))]]],
       ["Einstellungen", [[lanAn ? "Eltern-Seite ausschalten" : "Eltern-Seite einschalten", () => lan(!lanAn, d)],
+                         ...(lanAn ? [[d.tls?.an ? "HTTPS ausschalten" : "HTTPS einschalten", () => https(!d.tls?.an, d)]] : []),
                          ["PIN ändern", pinAendern],
                          ["Einrichtung wiederholen", () => einrichtung(d)],
                          ["Linux-Desktop", () => sende("/api/eltern/desktop").then(() => api.hinweis("Desktop öffnet – zurück über das Symbol oder nach 20 min."))]]],
@@ -191,6 +195,11 @@ export function oeffneElternbereich(box, api) {
   async function lan(an, d) {
     const wert = { ...(d.einstellungen.eltern_lan || { port: 8766 }), aktiv: an };
     try { await sende("/api/eltern/einstellungen", { einstellungen: { eltern_lan: wert } }); api.hinweis(an ? `Eltern-Seite an (Port ${wert.port}).` : "Eltern-Seite aus."); uebersicht(); }
+    catch (e) { api.hinweis(e.message); }
+  }
+  async function https(an, d) {
+    const wert = { ...(d.einstellungen.eltern_lan || { port: 8766 }), tls: an };
+    try { await sende("/api/eltern/einstellungen", { einstellungen: { eltern_lan: wert } }); api.hinweis(an ? "HTTPS an – Adressen beginnen jetzt mit https://" : "HTTPS aus."); uebersicht(); }
     catch (e) { api.hinweis(e.message); }
   }
   function geraet(aktion) {

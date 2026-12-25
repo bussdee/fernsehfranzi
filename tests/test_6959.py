@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "server"))
 from fernsehfranzi import franzi, meintag  # noqa: E402
+from diamanten_hilfe import buche  # noqa: E402
 
 MITTAG = datetime(2026, 11, 26, 12, 0)
 
@@ -32,7 +33,7 @@ class Werte(unittest.TestCase):
         z["besitz"].append("moebel-mikrofon")
         z = franzi.gespielt(z, MITTAG, "spiel-stimme", 5)
         z["besitz"].append("spielzeug-gitarre")
-        franzi.gespielt(z, MITTAG, "spiel-bass", 0)
+        franzi.gespielt(z, MITTAG, "spiel-bassabenteuer", 0)                # 8.1: Gitarre startet das Bass-Abenteuer
 
     def test_gegenstand_im_raum_hilft(self):
         """6.9.60: Obstkorb im Raum - Füttern macht satter."""
@@ -44,14 +45,15 @@ class Werte(unittest.TestCase):
         b = franzi.pflegen(ein, mit, MITTAG, "fuettern")["werte"]["hunger"]
         self.assertAlmostEqual(b - a, 8, places=3)
 
-    def test_trommel_startet_echo(self):
-        z = franzi.neu(MITTAG)
-        z["besitz"].append("spielzeug-trommel")
-        franzi.gespielt(z, MITTAG, "spiel-simon", 3)
+    def test_trommel_startet_kein_spiel_mehr(self):
+        """8.1: Farben-Echo ist weg - die Trommel ist wieder nur Spielzeug."""
+        self.assertNotIn("spiel-simon", franzi.SPIEL_DURCH)
+        with self.assertRaises(ValueError):
+            franzi.gespielt(franzi.neu(MITTAG), MITTAG, "spiel-simon", 3)
 
     def test_stern_merkt_zeit(self):
         z = meintag.zustand_fuer({}, MITTAG.date())
-        meintag.sterne_geben(z, MITTAG, 1)
+        buche(z, MITTAG, 1)
         self.assertEqual(z["letzter_stern"], MITTAG.isoformat(timespec="seconds"))
 
 

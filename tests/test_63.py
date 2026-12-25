@@ -15,6 +15,7 @@ from fernsehfranzi import meintag, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 from testport import PORT, URL  # noqa: E402
+from diamanten_hilfe import buche  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -75,6 +76,7 @@ class Logik(unittest.TestCase):
         self.assertEqual(z["sterne"], 0)
         z, _ = meintag.aufgabe_melden(m, ABEND, z, 3)                          # nochmal versuchen
         z, _ = meintag.aufgabe_bestaetigen(m, ABEND, z, 3, True)
+        buche(z, ABEND)
         self.assertEqual((z["sterne"], z["sterne_tage"]), (2, {"2026-11-18": 2}))
         with self.assertRaises(ValueError):
             meintag.aufgabe_melden(m, ABEND, z, 3)                              # schon bestätigt
@@ -91,20 +93,20 @@ class ImHub(unittest.TestCase):
         self.hub.einstellungen_aendern({"meintag": EINST})
         self.hub._schulmorgen = lambda: MORGEN_SCHULE
         self.gemeldet = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.gemeldet.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.gemeldet.append((art, text))
 
     def test_kachel_auch_ohne_routinen(self):
         self.assertIn("spiel-meintag", [k["id"] for k in self.hub.kacheln()])
 
     def test_aufgabe_ueber_telegram_bestaetigen(self):
         self.hub.aufgabe_melden(3)
-        self.assertEqual(self.gemeldet, [("meintag", "🍽️ Aufgabe erledigt: Tisch decken – stimmt das? Antwort: /ja 3 oder /nein 3")])
+        self.assertEqual(self.gemeldet, [("meintag", "🍽️ Aufgabe erledigt: Tisch decken – stimmt das? (oder /ja 3 · /nein 3)")])   # 8.0.288: mit Knöpfen
         antworten = []
         self.hub.telegram.antwort = lambda c, text: antworten.append(text)
         self.hub.telegram.befehl({"id": 1}, "/ja 3")
-        self.assertIn("Sterne", antworten[-1])
+        self.assertIn("Diamanten", antworten[-1])
         self.assertEqual(self.hub.meintag_heute()["sterne"], 2)
-        self.assertIn("Super! Tisch decken – du bekommst 2 Sterne.", self.hub.meldung["text"])
+        self.assertIn("Super! Tisch decken – du bekommst 2 Diamanten.", self.hub.meldung["text"])
         self.hub.telegram.befehl({"id": 1}, "/ja 3")
         self.assertIn("⚠️", antworten[-1], "nichts mehr offen")
         self.hub.telegram.befehl({"id": 1}, "/ja drei")
@@ -125,7 +127,7 @@ class AmFernseher(unittest.TestCase):
         self.hub = neuer_hub(self.ordner, Uhr(ABEND))
         self.hub.einstellungen_aendern({"meintag": EINST})
         self.hub._schulmorgen = lambda: MORGEN_SCHULE
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: None
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: None
         self.server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"),
                                       ("127.0.0.1", PORT))
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -142,6 +144,8 @@ class AmFernseher(unittest.TestCase):
             seite.wait_for_selector(".kachel")
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-meintag')")
             seite.click("[data-id=spiel-meintag]")
+            seite.wait_for_selector(".mt-blick:has-text('Der Ranzen ist noch nicht gepackt')")     # v9: abends zuerst der Abend-Blick
+            seite.keyboard.press("Enter")
             seite.wait_for_selector(".seite-reiter-knopf.an:has-text('Ranzen')")
             self.assertIn("Deutsch, Sport", seite.inner_text(".mt-oben"))
             seite.keyboard.press("Enter")

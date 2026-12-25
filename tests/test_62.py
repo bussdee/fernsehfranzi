@@ -117,12 +117,12 @@ class ImHub(unittest.TestCase):
     def test_abhaken_speichert_und_meldet(self):
         self.hub.einstellungen_aendern({"meintag": LISTE})
         gemeldet = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: gemeldet.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: gemeldet.append((art, text))
         self.hub.meintag_abhaken(1, 0)
         h = self.hub.meintag_abhaken(1, 1)
         self.assertEqual(h["routinen"][0]["geschafft"], "06:40")
         self.assertEqual(len(gemeldet), 1)                   # 8.0.8: mit Zeiten je Schritt (Einzelheiten: test_808)
-        self.assertTrue(gemeldet[0][1].startswith("✅ Morgen geschafft (06:40 Uhr, 0 s) – pünktlich, 2 Sterne."))
+        self.assertTrue(gemeldet[0][1].startswith("✅ Morgen geschafft (06:40 Uhr, 0 s) – pünktlich, 2 Diamanten."))
         with open(os.path.join(self.ordner, "meintag.json"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["erledigt"], {"1": [0, 1]})
         neu = neuer_hub(self.ordner, self.uhr)            # nach einem Neustart bleibt der Stand
@@ -208,7 +208,12 @@ class AmFernseher(unittest.TestCase):
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-meintag')")
             seite.click("[data-id=spiel-meintag]")
             seite.wait_for_selector(".mt-schritt")
-            seite.keyboard.press("ArrowDown")                       # Zähne putzen (mit Timer)
+            seite.keyboard.press("ArrowDown")                       # Zähne putzen (mit Timer) - noch gesperrt
+            seite.keyboard.press("Enter")
+            seite.wait_for_selector("#hinweis.zeigen:has-text('Schritt für Schritt')")
+            self.assertEqual(seite.locator(".mt-timer").count(), 0, "v9: kein Timer für einen Schritt, der noch nicht dran ist")
+            seite.keyboard.press("Enter")                           # Anziehen, danach steht die Wahl auf Zähne putzen
+            seite.wait_for_selector(".mt-schritt.gewaehlt:has-text('Zähne putzen')")
             seite.keyboard.press("Enter")
             seite.wait_for_selector(".mt-timer-ton:has-text('Ton an')")
             self.assertTrue(seite.evaluate("window.__musik.some(u => u.includes('/api/klang?id=glocke'))"))
@@ -217,7 +222,7 @@ class AmFernseher(unittest.TestCase):
             self.assertEqual(seite.evaluate("localStorage.getItem('ff-meintag-ton')"), "aus")
             seite.keyboard.press("ArrowDown")                       # wieder an
             seite.wait_for_selector(".mt-timer-ton:has-text('Ton an')")
-            self.assertEqual(self.hub.meintag_heute()["routinen"][0]["erledigt"], 0, "↓ hakt nichts ab")
+            self.assertEqual(self.hub.meintag_heute()["routinen"][0]["erledigt"], 1, "↓ hakt nichts ab")
             browser.close()
 
 

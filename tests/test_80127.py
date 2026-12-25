@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import huepfen_figuren as hf  # noqa: E402
 from test_v3_server import Uhr, neuer_hub, MITTWOCH  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 def png(b, h):
@@ -95,7 +97,7 @@ class Figuren(unittest.TestCase):
             p = os.path.join(ordner, "x.zip")
             with open(p, "wb") as f:
                 f.write(zip_mit({"Held/Idle.png": (64, 32)}))
-            s = hub.huepfen_figur_anlegen("Held", p)
+            s = hub.huepfen_figur_anlegen("Held", p)[0]                   # 8.0.157: Liste (Pakete mit mehreren Figuren)
             hub.huepfen_figur_waehlen(s["id"], False)
             tv = hub.huepfen_figuren_tv()
             self.assertEqual((tv["aktiv"], tv["kind_waehlt"]), (s["id"], False))
@@ -114,7 +116,7 @@ class Figuren(unittest.TestCase):
         js = lies("web", "js", "spiele", "huepfen.js")
         self.assertIn("figurZeichnen", js)
         self.assertIn("ff-huepfen-figur", js)
-        self.assertIn("karteHuepfenFiguren", lies("web", "js", "eltern-handy.js"))
+        self.assertIn("karteHuepfenFiguren", eltern_seite())
 
 
 if __name__ == "__main__":

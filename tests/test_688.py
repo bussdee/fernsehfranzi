@@ -42,7 +42,12 @@ class AmFernseher(unittest.TestCase):
         ordner = tempfile.mkdtemp(prefix="ff-688w-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(datetime(2026, 11, 18, 15, 0)))
-        hub.einstellungen_aendern({"inhalte": {"witze": [{"zeilen": EIGEN}]}})
+        hub.einstellungen_aendern({"inhalte": {"witze": [{"zeilen": EIGEN}]}, "franzi": {"aktiv": True}})
+        from fernsehfranzi import franzi as franzi_mod
+        hub.franzi_zustand = franzi_mod._vollstaendig({}, hub.uhr())
+        hub.franzi_zustand["geschichte"] = {"tag": hub.uhr().date().isoformat(), "nr": 0, "antwort": True}
+        hub.franzi_zustand["wunsch"] = {"tag": hub.uhr().date().isoformat()}
+        hub.franzi_stand(besuch=True)
         server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
@@ -52,25 +57,26 @@ class AmFernseher(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900}, bypass_csp=True)
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto(URL + "/")
-            seite.wait_for_selector(".kachel")
-            seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-witz')")
-            seite.click("[data-id=spiel-witz]")
-            seite.wait_for_selector(".witz .witz-zeile")
-            seite.wait_for_timeout(500)                                    # eigene Witze sind nachgeladen
-            for _ in range(80):                                           # bis zum eigenen (letzten) Witz blättern
-                if seite.inner_text(".witz .witz-zeile") == EIGEN[0]:
+            seite.goto(URL + "/#spiel-franzi")                         # 8.1: Witze erzählt Franzi in ihrem Zimmer
+            seite.wait_for_selector(".fz-raum .fz-figur")
+            seite.wait_for_timeout(600)
+            blase = lambda: seite.inner_text(".fz-blase")  # noqa: E731
+            for _ in range(30):                                           # zum Eintrag „Erzähl mir einen Witz“
+                if "Erzähl mir einen Witz" in seite.inner_text(".fz-wurzel .seite-eintrag.gewaehlt"):
                     break
-                seite.keyboard.press("ArrowLeft")
-            self.assertEqual(seite.locator(".witz .witz-zeile").all_inner_texts(), EIGEN[:1])
+                seite.keyboard.press("ArrowDown")
+            seite.keyboard.press("Enter")                                 # eigene Witze kommen zuerst
+            seite.wait_for_function("t => document.querySelector('.fz-blase')?.innerText.includes(t)", arg=EIGEN[0])
+            self.assertIn("Und dann?", seite.inner_text(".fz-wurzel .seite-eintrag.gewaehlt"))
             seite.keyboard.press("Enter")
-            self.assertEqual(seite.locator(".witz .witz-zeile").all_inner_texts(), EIGEN[:2])
+            seite.wait_for_function("t => document.querySelector('.fz-blase')?.innerText.includes(t)", arg=EIGEN[1])
             seite.keyboard.press("Enter")
-            self.assertEqual(seite.locator(".witz .witz-zeile").all_inner_texts(), EIGEN)
-            self.assertEqual(seite.locator(".witz .witz-zeile.pointe").inner_text(), EIGEN[2])
+            seite.wait_for_function("t => document.querySelector('.fz-blase')?.innerText.includes(t)", arg=EIGEN[2])
+            self.assertIn("😂", blase())                                  # die Pointe
+            self.assertIn("Noch einen Witz", seite.inner_text(".fz-wurzel .seite-eintrag.gewaehlt"))
             seite.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "688-witz.png"))
-            seite.keyboard.press("Enter")                                 # nächster Witz: wieder nur die erste Zeile
-            self.assertEqual(seite.locator(".witz .witz-zeile").count(), 1)
+            seite.keyboard.press("Enter")                                 # nächster Witz: wieder die erste Zeile
+            seite.wait_for_function("t => !document.querySelector('.fz-blase')?.innerText.includes(t)", arg=EIGEN[2])
             self.assertEqual(fehler, [])
             browser.close()
 

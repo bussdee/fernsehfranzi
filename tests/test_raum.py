@@ -76,7 +76,7 @@ class RaumUndSpieler(unittest.TestCase):
             r.beitreten("X%d" % n)
         with self.assertRaisesRegex(ValueError, "voll"):
             r.beitreten("Zu viel")
-        self.assertEqual(len(r.code), 4)
+        self.assertEqual(len(r.code), 6)
         self.assertGreaterEqual(len(r.token), 16)
 
     def test_zu_wenige_spieler(self):

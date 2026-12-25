@@ -144,6 +144,24 @@ def figuren():
     d.ellipse((12, 16, 22, 26), fill=(255, 255, 255, 255)); d.ellipse((42, 16, 52, 26), fill=(255, 255, 255, 255))
     d.ellipse((14, 19, 19, 24), fill=schwarz); d.ellipse((44, 19, 49, 24), fill=schwarz); d.arc((18, 34, 46, 50), 20, 160, fill=schwarz, width=3)
     bilder["frosch"] = b
+    b, d = leer()                                    # 8.0.152: Igel (schaut nach links, Stacheln oben)
+    d.polygon([(8 + i * 8 + (4 if k else 0), 30 if k else 14 + (i % 2) * 4) for i in range(7) for k in (0, 1)] + [(60, 44), (8, 44)],
+              fill=(107, 79, 58, 255))
+    d.ellipse((4, 30, 60, 58), fill=(201, 162, 122, 255)); d.ellipse((2, 40, 10, 48), fill=schwarz)
+    d.ellipse((12, 36, 18, 42), fill=schwarz); d.rectangle((16, 54, 24, 60), fill=(120, 90, 64, 255)); d.rectangle((40, 54, 48, 60), fill=(120, 90, 64, 255))
+    bilder["igel"] = b
+    b, d = leer()                                    # 8.0.152: Spuckblume (schaut nach links)
+    d.rectangle((29, 30, 35, 63), fill=(63, 154, 74, 255))
+    d.ellipse((10, 44, 30, 54), fill=(63, 154, 74, 255)); d.ellipse((34, 40, 54, 50), fill=(63, 154, 74, 255))
+    for i in range(8):
+        w = i * math.pi / 4
+        cx, cy = 32 + math.cos(w) * 16, 22 + math.sin(w) * 16
+        d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=(255, 207, 51, 255))
+    d.ellipse((20, 10, 44, 34), fill=(138, 90, 43, 255)); d.ellipse((20, 18, 30, 26), fill=(58, 36, 16, 255))
+    bilder["spuckblume"] = b
+    b, d = leer()                                    # 8.0.152: Samen (Geschoss der Spuckblume)
+    d.ellipse((14, 22, 50, 42), fill=(107, 66, 38, 255)); d.ellipse((20, 26, 30, 32), fill=(255, 255, 255, 140))
+    bilder["samen"] = b
     for name, farbe in (("faehnchen", (245, 245, 245, 255)), ("faehnchen-an", (230, 64, 60, 255))):
         b, d = leer()
         d.rectangle((14, 6, 18, 60), fill=(120, 120, 130, 255)); d.polygon([(18, 8), (54, 18), (18, 30)], fill=farbe, outline=(90, 90, 100, 255))
@@ -154,6 +172,39 @@ def figuren():
         for j in range(3):
             d.rectangle((14 + i * 8, 6 + j * 8, 21 + i * 8, 13 + j * 8), fill=schwarz if (i + j) % 2 else (255, 255, 255, 255))
     bilder["ziel"] = b
+    # 8.0.155/156: Kiste, Wunderblock, leerer Block, Skateboard, Batterie, Erdloch
+    b, d = leer()                                    # Kiste
+    d.rectangle((2, 2, 61, 61), fill=(201, 138, 75, 255), outline=(122, 79, 36, 255), width=4)
+    d.line([(6, 6), (57, 57)], fill=(122, 79, 36, 255), width=5); d.line([(57, 6), (6, 57)], fill=(122, 79, 36, 255), width=5)
+    bilder["kiste"] = b
+    b, d = leer()                                    # Wunderblock (das Spiel setzt ? ! ⚡ darüber)
+    d.rounded_rectangle((1, 1, 62, 62), 10, fill=(255, 201, 51, 255), outline=(150, 90, 20, 255), width=3)
+    d.rectangle((8, 7, 55, 13), fill=(255, 240, 180, 255))
+    for x, y in ((8, 52), (52, 52), (8, 20), (52, 20)):
+        d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(150, 90, 20, 255))
+    bilder["wunderblock"] = b
+    b, d = leer()                                    # leerer Block
+    d.rounded_rectangle((1, 1, 62, 62), 10, fill=(160, 128, 96, 255), outline=(110, 84, 60, 255), width=3)
+    for x, y in ((10, 10), (53, 10), (10, 53), (53, 53)):
+        d.rectangle((x - 3, y - 3, x + 3, y + 3), fill=(110, 84, 60, 255))
+    bilder["block-leer"] = b
+    b, d = leer()                                    # Skateboard
+    d.rounded_rectangle((3, 34, 60, 46), 6, fill=(232, 96, 63, 255)); d.rectangle((10, 36, 53, 38), fill=(255, 170, 140, 255))
+    d.ellipse((10, 46, 22, 58), fill=(43, 43, 43, 255)); d.ellipse((41, 46, 53, 58), fill=(43, 43, 43, 255))
+    bilder["skateboard"] = b
+    b, d = leer()                                    # Batterie mit Blitz
+    d.rounded_rectangle((16, 10, 48, 60), 6, fill=(58, 63, 85, 255)); d.rectangle((26, 4, 38, 10), fill=(201, 206, 216, 255))
+    d.rectangle((20, 34, 44, 56), fill=(123, 224, 90, 255))
+    d.polygon([(36, 14), (22, 36), (31, 36), (26, 56), (42, 30), (33, 30)], fill=(255, 225, 77, 255))
+    bilder["batterie"] = b
+    b, d = leer()                                    # Erdloch
+    d.ellipse((2, 4, 61, 30), fill=(42, 29, 20, 255)); d.rectangle((4, 17, 59, 63), fill=(42, 29, 20, 170))
+    d.polygon([(32, 56), (20, 40), (28, 40), (28, 28), (36, 28), (36, 40), (44, 40)], fill=(255, 255, 255, 190))
+    bilder["erdloch"] = b
+    b, d = leer()                                    # 8.0.158: Blitz (fliegt nach rechts - das Spiel spiegelt ihn)
+    d.ellipse((20, 18, 60, 46), fill=(255, 240, 150, 110))
+    d.line([(4, 32), (16, 22), (26, 40), (38, 22), (48, 40), (60, 32)], fill=(255, 225, 77, 255), width=6, joint="curve")
+    bilder["blitz"] = b
     return bilder
 
 
@@ -179,4 +230,5 @@ def main():
 
 
 if __name__ == "__main__":
+    raise SystemExit("v9 P19: abgelöst durch werkzeuge/spielgrafik.py - dieses Skript würde die neuen Bilder überschreiben.")
     main()

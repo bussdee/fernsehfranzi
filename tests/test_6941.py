@@ -75,7 +75,7 @@ class Hub(unittest.TestCase):
         self.assertTrue(self.hub.starte("archiv-musik")[0])
 
     def test_belohnungsfilm_in_sperrzeit(self):
-        self.hub.einstellungen_aendern({"archiv": {"video": {"ordner": self.link, "freigaben": {
+        self.hub.einstellungen_aendern({"videothek": {"archiv": True}, "archiv": {"video": {"ordner": self.link, "freigaben": {
             "Bibi Blocksberg": {"frei": False, "sperre": True}, "Die drei ??? Kids": {"frei": False, "sperre": False}}}}})
         self.uhr.jetzt = NACHT
         ok, grund, _ = self.hub.konto.darf_starten(self.hub.app("archiv-video"), NACHT)
@@ -86,7 +86,7 @@ class Hub(unittest.TestCase):
         self.assertEqual([x["name"] for x in oben["ordner"]], ["Bibi Blocksberg"])   # nur der Belohnungs-Film
 
     def test_belohnungsfilm_ohne_zeitlimit_im_takt(self):
-        self.hub.einstellungen_aendern({"archiv": {"video": {"ordner": self.link, "freigaben": {"Bibi Blocksberg": {"frei": True, "sperre": False}}}}})
+        self.hub.einstellungen_aendern({"videothek": {"archiv": True}, "archiv": {"video": {"ordner": self.link, "freigaben": {"Bibi Blocksberg": {"frei": True, "sperre": False}}}}})
         self.assertTrue(self.hub.starte("archiv-video")[0])
         self.hub.hoerbuch_stand("archiv-video", "Bibi Blocksberg", "Bibi Blocksberg/Folge 1.wav", 10, spielt=True)
         vorher = self.hub.konto._tag(NACHMITTAG)["genutzt_s"]

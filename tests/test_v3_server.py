@@ -131,8 +131,10 @@ class Uhr:
 
 
 def neuer_hub(ordner, uhr, system=None):
-    return kern.Hub(ordner, system or Attrappe(), version="3.0.0-test", uhr=uhr,
-                    monoton=uhr.monoton, uhr_sicher=lambda: True)
+    hub = kern.Hub(ordner, system or Attrappe(), version="3.0.0-test", uhr=uhr,
+                   monoton=uhr.monoton, uhr_sicher=lambda: True)
+    hub.fabrikspiele._holer = lambda weg, kopf, grenze: (404, "", b"")        # 9.0.2: Tests fragen nie die echte Familienfabrik
+    return hub
 
 
 class Kopfhoerer(unittest.TestCase):
@@ -300,7 +302,7 @@ class HubLogik(unittest.TestCase):
         self.assertIn("aufgebraucht", grund)
 
     def test_leerlauf_zaehlt_nicht(self):
-        self.hub.starte("spiel-snake")
+        self.hub.starte("spiel-keks")
         self.spiele(10, eingabe=False)
         self.assertEqual(self.hub.status()["rest_min"], 90 - 3)   # nur die ersten 3 min zählen
 
@@ -327,18 +329,18 @@ class HubLogik(unittest.TestCase):
         self.assertFalse(self.hub.pin_festlegen("111111", alt="000000")[0])
         token, _ = self.hub.eltern_anmelden("482913")
         self.assertTrue(self.hub.sitzung_gueltig(token))
-        self.uhr.weiter(16 * 60)
-        self.assertFalse(self.hub.sitzung_gueltig(token), "Sitzung läuft nach 15 min ab")
+        self.uhr.weiter(61 * 60)
+        self.assertFalse(self.hub.sitzung_gueltig(token), "Sitzung läuft nach 60 min ab (8.0.190)")
         with open(os.path.join(self.ordner, "pin.json")) as f:
             self.assertNotIn("482913", f.read())
 
     def test_sperre_blockiert_alles(self):
         self.hub.sperren("Abendessen!")
-        self.assertFalse(self.hub.starte("spiel-witz")[0])
+        self.assertFalse(self.hub.starte("spiel-malen")[0])
         self.assertTrue(all(not k["frei"] for k in self.hub.kacheln()))
         self.assertEqual(self.hub.status()["gesperrt"]["text"], "Abendessen!")
         self.hub.entsperren()
-        self.assertTrue(self.hub.starte("spiel-witz")[0])
+        self.assertTrue(self.hub.starte("spiel-malen")[0])
 
     def test_einstellungen_werden_geprueft(self):
         with self.assertRaises(ValueError):
@@ -371,17 +373,17 @@ class HubLogik(unittest.TestCase):
         self.hub.einstellungen_aendern({"bass": songs})
         self.assertEqual(self.hub.bass_songs(), [{"nr": 0, "titel": "Seven Nation Army", "arten": ["video", "tab"]}])
         self.assertEqual(kern.youtube_player("https://www.youtube.com/watch?v=wGpnT_nU724"),
-                         "https://www.youtube-nocookie.com/embed/wGpnT_nU724?autoplay=1&rel=0&modestbranding=1&playsinline=1")
+                         "http://localhost:8765/yt-rahmen.html?v=wGpnT_nU724")
         self.assertEqual(kern.youtube_player("https://tabs.ultimate-guitar.com/x"), "https://tabs.ultimate-guitar.com/x")
         self.assertFalse(self.hub.bass_oeffne(0, "backing")[0])
         self.assertFalse(self.hub.bass_oeffne(5, "video")[0])
         self.assertTrue(self.hub.bass_oeffne(0, "video")[0])
         auftrag = self.hub.auftraege_nach(0)[0][-1]
         self.assertEqual((auftrag["art"], auftrag["url"]), ("oeffne", kern.youtube_player(songs[0]["video"])))
-        self.assertIn("youtube-nocookie.com/embed/beispiel123", auftrag["url"])
-        # Video aus der Bass-Ecke zählt nicht zur Zeit
+        self.assertIn("localhost:8765/yt-rahmen.html?v=beispiel123", auftrag["url"])
+        # Video aus dem Songbuch zählt wie das Bass-Abenteuer (8.1, vorher Bass-Ecke)
         self.hub.kiosk_ort(auftrag["url"])
-        self.assertEqual(self.hub.aktuell, "spiel-bass")
+        self.assertEqual(self.hub.aktuell, "spiel-bassabenteuer")
         with open(os.path.join(self.ordner, "whitelist-richtlinie.json")) as f:
             erlaubt = json.load(f)["domains"]
         for host in ("www.youtube-nocookie.com", "googlevideo.com", "ytimg.com"):
@@ -419,11 +421,11 @@ class HubLogik(unittest.TestCase):
             self.assertNotIn("apps.familienfabrik", f.read())
 
     def test_bonus(self):
-        self.hub.starte("spiel-snake")
+        self.hub.starte("spiel-keks")
         self.spiele(90)
-        self.assertFalse(self.hub.starte("spiel-snake")[0])
+        self.assertFalse(self.hub.starte("spiel-keks")[0])
         self.hub.bonus("15")
-        self.assertTrue(self.hub.starte("spiel-snake")[0])
+        self.assertTrue(self.hub.starte("spiel-keks")[0])
         self.assertIn("mehr Zeit", self.hub.status()["meldung"]["text"])
 
     def test_lautstaerke_mit_hoechstwert(self):
@@ -501,7 +503,7 @@ class HubLogik(unittest.TestCase):
         self.assertIn("Ton an", self.hub.status()["meldung"]["text"])
 
     def test_gong_bei_zeitwarnung(self):
-        self.hub.starte("spiel-snake")
+        self.hub.starte("spiel-keks")
         self.spiele(81)
         self.assertIn(("gong",), self.hub.system.aufrufe)
 
@@ -516,7 +518,7 @@ class HubLogik(unittest.TestCase):
         self.assertEqual(neuer_hub(self.ordner, self.uhr).status()["ton"], "klinke")
 
     def test_wochenuebersicht(self):
-        self.hub.starte("spiel-snake")
+        self.hub.starte("spiel-keks")
         self.spiele(20)
         self.uhr.weiter(24 * 3600)
         self.hub.tick(5)
@@ -568,10 +570,10 @@ class Http(unittest.TestCase):
         self.assertIn("frame-ancestors 'none'", kopf.get("Content-Security-Policy", ""))
 
     def test_post_ohne_token_oder_fremde_herkunft(self):
-        self.assertEqual(self.hole("/api/start", {"id": "spiel-witz"})[0], 403)
+        self.assertEqual(self.hole("/api/start", {"id": "spiel-malen"})[0], 403)
         kopf = dict(self.token(), Origin="http://plex.example:32400")
-        self.assertEqual(self.hole("/api/start", {"id": "spiel-witz"}, kopf)[0], 403)
-        self.assertEqual(self.hole("/api/start", {"id": "spiel-witz"}, self.token())[0], 200)
+        self.assertEqual(self.hole("/api/start", {"id": "spiel-malen"}, kopf)[0], 403)
+        self.assertEqual(self.hole("/api/start", {"id": "spiel-malen"}, self.token())[0], 200)
 
     def test_keine_wirkung_per_get(self):
         self.assertEqual(self.hole("/api/start")[0], 404)
@@ -581,7 +583,7 @@ class Http(unittest.TestCase):
         status = json.loads(self.hole("/api/status")[1])
         self.assertEqual(status["version"], "3.0.0-test")
         apps = json.loads(self.hole("/api/apps")[1])["apps"]
-        self.assertIn("spiel-snake", [a["id"] for a in apps])
+        self.assertIn("spiel-keks", [a["id"] for a in apps])
 
     def test_pfad_ausbruch(self):
         for pfad in ("/../server/fernsehfranzi/kern.py", "/%2e%2e/VERSION", "/zeichnung/../pin.json"):
@@ -610,7 +612,7 @@ class Http(unittest.TestCase):
         self.assertEqual(self.hole("/", basis=self.lan_basis)[0], 200)
         for pfad in ("/api/status", "/api/apps", "/index.html", "/js/start.js"):
             self.assertEqual(self.hole(pfad, basis=self.lan_basis)[0], 404, pfad)
-        self.assertEqual(self.hole("/api/start", {"id": "spiel-witz"}, basis=self.lan_basis)[0], 404)
+        self.assertEqual(self.hole("/api/start", {"id": "spiel-malen"}, basis=self.lan_basis)[0], 404)
         # erste PIN gibt es im LAN nicht, Ändern nur mit alter PIN
         code, _, _ = self.hole("/api/eltern/pin", {"neu": "111111", "alt": "000000"}, basis=self.lan_basis)
         self.assertEqual(code, 403)

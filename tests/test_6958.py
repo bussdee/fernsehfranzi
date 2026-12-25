@@ -28,9 +28,10 @@ class ImHub(unittest.TestCase):
         self.hub.einstellungen_aendern({"meintag": copy.deepcopy(LISTE)})
         self.texte = []
         alt = self.hub.familie.nachricht
-        self.hub.familie.nachricht = lambda text, **k: (self.texte.append(text), alt(text, **k))
+        self.klaenge = []
+        self.hub.familie.nachricht = lambda text, **k: (self.texte.append(text), self.klaenge.append(k.get("klang")), alt(text, **k))
         self.eltern = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.eltern.append((art, text))
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.eltern.append((art, text))
 
     def takt_bis(self, minuten):
         for _ in range(minuten * 2):                           # Takt alle 30 Sekunden
@@ -44,11 +45,13 @@ class ImHub(unittest.TestCase):
         r = self.hub.status()["routine"]
         self.assertEqual((r["nr"], r["offen"], r["anzahl"], r["oeffnen"], r["runde"]), (1, 2, 2, True, 0))
         self.takt_bis(10)                                       # 06:56
-        self.assertEqual(self.texte[1:], ["Morgen – noch 2 Sachen offen!"])
+        self.assertEqual(self.texte[1:], ["Morgen – 10 Minuten sind um, noch 2 Sachen offen!"])
+        self.assertNotEqual(self.klaenge[1], self.klaenge[0], "8.0.216: eigener 10-Minuten-Klang")
+        self.assertEqual(self.klaenge[1], "klingel")
         self.assertEqual(self.hub.status()["routine"]["runde"], 1)
         self.hub.meintag_abhaken(1, 0)
         self.takt_bis(10)                                       # 07:06
-        self.assertEqual(self.texte[2:], ["Morgen – noch 1 Sache offen!"])
+        self.assertEqual(self.texte[2:], ["Morgen – 10 Minuten sind um, noch 1 Sache offen!"])
         self.hub.meintag_abhaken(1, 1)                          # geschafft
         self.assertIsNone(self.hub.status()["routine"])
         self.takt_bis(40)                                       # bis 07:46

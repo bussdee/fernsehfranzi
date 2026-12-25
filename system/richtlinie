@@ -16,6 +16,10 @@ import sys
 
 QUELLE = "@HOME@/fernsehfranzi-daten/whitelist-richtlinie.json"
 ZIEL = "/etc/chromium/policies/managed/fernsehfranzi-whitelist.json"
+# 8.0.251: YouTube prüft im Hintergrund, ob ein Mensch zuschaut (Skript unter www.google.com/js/th, stille Anmeldeprüfung
+# über accounts.google.com). Gesperrt lieferte YouTube nach 60 s nichts mehr (Fehler 5). Fest im Code, nur mit YouTube,
+# und bei www.google.com nur dieser Pfad - die Google-Suche bleibt gesperrt.
+YOUTUBE_PRUEFUNG = ["www.google.com/js/th", "accounts.google.com"]
 DOMAIN = re.compile(r"(?=.{1,253}\Z)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\Z")
 
 
@@ -41,11 +45,13 @@ def main():
             os.remove(ZIEL)
         print("Browser-Sperre aus - Richtlinie entfernt.")
         return 0
-    erlaubt = ["127.0.0.1:8765"]
+    erlaubt = ["127.0.0.1:8765", "localhost:8765"]       # 8.0.237: YouTube-Rahmen unter localhost
     for eintrag in (wunsch.get("domains") or [])[:500]:
         sauber = gueltig(str(eintrag).strip().lower())
         if sauber and sauber not in erlaubt:
             erlaubt.append(sauber)
+    if "www.youtube.com" in erlaubt or "www.youtube-nocookie.com" in erlaubt:
+        erlaubt += [e for e in YOUTUBE_PRUEFUNG if e not in erlaubt]
     os.makedirs(os.path.dirname(ZIEL), mode=0o755, exist_ok=True)
     tmp = ZIEL + ".neu"
     with open(tmp, "w", encoding="utf-8") as f:

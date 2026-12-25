@@ -19,14 +19,15 @@ SONNTAG = datetime(2026, 12, 6, 10, 0)
 class Einstellungen(unittest.TestCase):
     def test_vorgabe_wie_bisher(self):
         e = motivation.einstellungen(None)
-        self.assertEqual(motivation.truhen_inhalt(e), ["30 Minuten Bonuszeit"])
+        self.assertEqual(motivation.truhen_inhalt(e), ["5 Diamanten"])
         self.assertFalse(motivation.serie_belohnt(e, 7))
 
     def test_pruefung(self):
         ok = motivation.pruefe({"aktiv": True, "belohnung_sterne": 5, "belohnung_geschenk": True, "belohnung_text": "  Eis essen  ",
-                                "serie_tage": 7, "serie_sterne": 2, "serie_min": 10})
+                                "serie_tage": 7, "serie_sterne": 2, "serie_min": 10})                  # alte Felder stören nicht
+        self.assertNotIn("serie_min", ok)
         self.assertEqual(ok["belohnung_text"], "Eis essen")
-        for falsch in ({"belohnung_sterne": 99}, {"belohnung_text": "x" * 61}, {"serie_tage": 4}, {"serie_min": 61},
+        for falsch in ({"belohnung_sterne": 99}, {"belohnung_text": "x" * 61}, {"serie_tage": 4}, {"serie_sterne": 21},
                        {"belohnung_geschenk": "ja"}, {"serie_tage": True}):
             with self.assertRaises(ValueError, msg=falsch):
                 motivation.pruefe(falsch)
@@ -34,8 +35,8 @@ class Einstellungen(unittest.TestCase):
     def test_inhalt_und_serie(self):
         e = motivation.pruefe({"belohnung_min": 0, "belohnung_sterne": 1, "belohnung_geschenk": True, "belohnung_text": "Kinoabend",
                                "serie_tage": 5, "serie_sterne": 3})
-        self.assertEqual(motivation.truhen_inhalt(e), ["1 Stern", "eine Überraschung für Franzi", "Kinoabend"])
-        self.assertEqual(motivation.truhen_inhalt(e, franzi_an=False), ["1 Stern", "Kinoabend"])
+        self.assertEqual(motivation.truhen_inhalt(e), ["1 Diamant", "eine Überraschung für Franzi", "Kinoabend"])
+        self.assertEqual(motivation.truhen_inhalt(e, franzi_an=False), ["1 Diamant", "Kinoabend"])
         self.assertEqual([n for n in range(1, 16) if motivation.serie_belohnt(e, n)], [5, 10, 15])
 
 
@@ -46,7 +47,7 @@ class Hub(unittest.TestCase):
         self.uhr = Uhr(SONNTAG)
         self.hub = neuer_hub(self.ordner, self.uhr)
         self.meldungen = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: self.meldungen.append(text) or []
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: self.meldungen.append(text) or []
         self.hub.einstellungen["franzi"] = {"aktiv": True, "abenteuer_tage": 30, "preise": {}, "angebote": []}
         z, _ = franzi_mod.besuch(franzi_mod.einstellungen({"aktiv": True}), {}, self.uhr())
         self.hub.franzi_zustand = z
@@ -64,8 +65,13 @@ class Hub(unittest.TestCase):
         self.assertEqual(len(self.hub.franzi_zustand["besitz"]), besitz + 1)
         self.assertIn("Eis essen", self.meldungen[-1])
         self.assertIn("einlösen", self.meldungen[-1])
-        self.assertIn("20 Minuten", self.meldungen[-1])
-        self.assertGreaterEqual(self.hub.konto._tag(self.uhr()).get("bonus_s", 0) or 0, 0)
+        self.assertNotIn("Minuten", self.meldungen[-1])
+        self.assertEqual(self.hub.konto._tag(self.uhr())["bonus_min"], 0, "Zeit schenken nur die Eltern")
+
+    def test_alte_minuten_werden_diamanten(self):
+        self.assertEqual(motivation.einstellungen({"belohnung_min": 30, "belohnung_sterne": 0})["belohnung_sterne"], 6)
+        self.assertEqual(motivation.einstellungen({"belohnung_min": 30, "belohnung_sterne": 4})["belohnung_sterne"], 4)
+        self.assertEqual(motivation.einstellungen({"belohnung_min": 0, "belohnung_sterne": 0})["belohnung_sterne"], 0)
 
     def test_geschenk_ist_der_wunsch(self):
         z = self.hub.franzi_zustand

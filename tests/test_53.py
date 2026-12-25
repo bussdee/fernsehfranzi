@@ -30,13 +30,13 @@ class Wartung(unittest.TestCase):
         self.assertIsNone(self.hub.status()["wartung"])
         self.setze(time.time() + 600)
         self.assertGreater(self.hub.status()["wartung"]["rest_s"], 590)
-        ok, grund = self.hub.starte("spiel-snake")
+        ok, grund = self.hub.starte("spiel-keks")
         self.assertFalse(ok)
         self.assertIn("aktualisiert", grund)
         os.remove(self.datei)
         self.hub._wartung_gelesen = 0
         self.assertIsNone(self.hub.status()["wartung"])
-        self.assertTrue(self.hub.starte("spiel-snake")[0])
+        self.assertTrue(self.hub.starte("spiel-keks")[0])
 
     def test_vorwarnung_vor_der_sperre(self):
         with open(self.datei, "w") as f:
@@ -44,14 +44,14 @@ class Wartung(unittest.TestCase):
         self.hub._wartung_gelesen = 0
         w = self.hub.status()["wartung"]
         self.assertIn(w["vorwarnung_s"], (10, 11))
-        self.assertTrue(self.hub.starte("spiel-snake")[0], "während der Vorwarnung geht noch alles")
+        self.assertTrue(self.hub.starte("spiel-keks")[0], "während der Vorwarnung geht noch alles")
         self.assertIn("speichern", self.hub.meldung["text"])
         self.assertIn("hinweis", [a["art"] for a in self.hub.auftraege])
         with open(self.datei, "w") as f:
             json.dump({"ab": time.time() - 1, "bis": time.time() + 600}, f)
         self.hub._wartung_gelesen = 0
         self.assertIn("rest_s", self.hub.status()["wartung"])
-        self.assertFalse(self.hub.starte("spiel-snake")[0])
+        self.assertFalse(self.hub.starte("spiel-keks")[0])
 
     def test_endet_von_selbst(self):
         self.setze(time.time() - 1)
@@ -92,9 +92,9 @@ class Zuletzt(unittest.TestCase):
         ordner = tempfile.mkdtemp(prefix="ff-60z-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(MITTWOCH))
-        for app in ("spiel-snake", "spiel-memory", "spiel-wecker", "spiel-snake"):
+        for app in ("spiel-keks", "spiel-memory", "spiel-wecker", "spiel-keks"):
             hub.starte(app)
-        self.assertEqual(hub.zuletzt(), ["spiel-snake", "spiel-memory"], "neueste zuerst, doppelt nur einmal, Wecker zählt nicht")
+        self.assertEqual(hub.zuletzt(), ["spiel-keks", "spiel-memory"], "neueste zuerst, doppelt nur einmal, Wecker zählt nicht")
         st = hub.status()
         self.assertEqual(st["budget_min"], 90, "für den Restzeit-Balken")
 

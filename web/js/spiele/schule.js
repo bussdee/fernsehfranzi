@@ -28,7 +28,9 @@ export default {
       if (!s) return [];
       if (z.reiter === 0) return s.frei.length ? s.frei.map((f) => ({ symbol: "🎉", titel: `Heute schulfrei: ${f}` })) : stundenEintraege(s.stunden);
       if (z.reiter === 1) return s.hausaufgaben.map((h) => ({ symbol: h.bis_morgen ? "⏰" : "📝", titel: `${h.fach ? h.fach + ": " : ""}${h.titel}`,
-        zeile: [h.faellig_text && `bis ${h.faellig_text}`, h.klasse].filter(Boolean).join(" · "), neu: h.bis_morgen, lesen: h }));
+        zeile: [h.faellig_text && `bis ${h.faellig_text}`, h.klasse].filter(Boolean).join(" · "), neu: h.bis_morgen, lesen: h }))
+        .concat((s.erledigt || []).map((h) => ({ symbol: "✅", titel: `${h.fach ? h.fach + ": " : ""}${h.titel}`, aus: true, lesen: h,
+          zeile: h.bestaetigt ? "von Mama oder Papa bestätigt" : "abgehakt" })));   /* 9.0.2: nur mit Eltern-Konto der Klassenkiste */
       if (z.reiter === 2) return s.termine.map((t) => ({ symbol: t.von_schule ? "🏫" : "🗓️", titel: t.titel,
         rechts: `${t.tag_text}${t.uhr ? " " + t.uhr : ""}`, zeile: t.klasse }));
       if (z.reiter === 3) return s.nachrichten.map((m) => ({ symbol: m.angeheftet ? "📌" : m.nur_fuer_mich ? "💌" : "✉️",
@@ -57,14 +59,19 @@ export default {
     function oeffneLesen(x) {
       const bloecke = (x.text || "").split(/\n+/).filter(Boolean).map((t) => ({ art: "p", text: t }));
       const titel = x.fach !== undefined ? `${x.fach ? x.fach + ": " : ""}${x.titel}` : (x.titel || "Nachricht");
-      const unten = x.fach !== undefined ? (x.faellig_text ? `Bis ${x.faellig_text}.` : "") : [x.von, x.datum_text].filter(Boolean).join(" · ");
+      const unten = x.fach !== undefined ? (x.faellig_text ? `Bis ${x.faellig_text}.` : x.bestaetigt ? "Von Mama oder Papa bestätigt." : "") : [x.von, x.datum_text].filter(Boolean).join(" · ");
       z.lesen = leser(titel, bloecke.length ? bloecke : [{ art: "p", text: "Kein weiterer Text." }], { unten });
       hilfe.textContent = "↑ ↓ blättern · STOP zurück";
       inhalt.replaceChildren(z.lesen.knoten);
     }
 
-    const laden = () => api.hole("/api/schule").then((d) => { z.daten = d; zeige(); })
-      .catch((f) => inhalt.replaceChildren(hinweisZeile(f.message, "⚠️")));
+    let bald = 0;
+    const laden = () => api.hole("/api/schule").then((d) => {
+      z.daten = d; zeige();
+      /* 8.0.179: noch kein Stand (der Server fragt gerade) - gleich nochmal schauen statt erst in einer Minute */
+      clearTimeout(bald);
+      if (d && d.aktiv && !d.stand) bald = setTimeout(() => { if (!z.lesen) laden(); }, 8000);
+    }).catch((f) => inhalt.replaceChildren(hinweisZeile(f.message, "⚠️")));
     zeige();
     laden();
     const timer = setInterval(() => { if (!z.lesen) laden(); }, 60 * 1000);
@@ -89,7 +96,7 @@ export default {
         }
         return t !== "Escape" && t !== "Backspace";
       },
-      schliesse() { clearInterval(timer); },
+      schliesse() { clearInterval(timer); clearTimeout(bald); },
     };
   },
 };

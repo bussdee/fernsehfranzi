@@ -61,6 +61,20 @@ class InstallSh(unittest.TestCase):
         self.assertEqual(zeilen, ['mupen64plus-next-aspect = "4:3"', 'mupen64plus-next-EnableCopyColorToRDRAM = "Async"',
                                   'mupen64plus-next-EnableCopyDepthToRDRAM = "Off"', 'mupen64plus-next-FrameDuping = "True"'])
 
+    def test_scummvm_tasten_von_80310_fliegen_raus(self):
+        """8.0.311: keine eigene Tastenbelegung in Spielen - nur genau die zwei Zeilen von 8.0.310, sonst nichts."""
+        datei = os.path.join(self.ordner, "retroarch-core-options.cfg")
+        with open(datei, "w") as f:
+            f.write('scummvm_mapper_a = "RETROKE_LEFT_BUTTON"\nscummvm_mapper_x = "RETROK_F5"\n'
+                    'scummvm_mapper_b = "RETROKE_RIGHT_BUTTON"\n')
+        for _ in range(2):
+            ergebnis = self.lauf(teil(r'if \[ -f "\$RA_KERN" \]; then'), RA_KERN=datei, CODE=REPO)
+            self.assertIn("FERTIG", ergebnis.stdout, ergebnis.stderr)
+        with open(datei) as f:
+            zeilen = f.read().splitlines()
+        self.assertIn('scummvm_mapper_x = "RETROK_F5"', zeilen)
+        self.assertFalse([z for z in zeilen if "RETROKE_" in z])
+
     def test_rollback_kennt_die_neuen_dateien(self):
         with open(os.path.join(REPO, "install", "rollback.sh"), encoding="utf-8") as f:
             rueck = f.read()

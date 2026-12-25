@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>FernsehFranzi – Video</title>
+<style>
+html, body { margin: 0; width: 100%; height: 100%; background: #05070c; overflow: hidden; cursor: none; user-select: none; }
+body { color: #fff; font: 700 clamp(18px, 2.4vw, 40px) "Noto Sans", system-ui, sans-serif; }
+#buehne { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #000; }
+#buehne iframe { display: block; border: 0; width: 100%; height: 100%; pointer-events: none; }
+#buehne.weg { visibility: hidden; }
+#karte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         gap: 3vh; padding: 0 8vw; text-align: center; }
+#karte-symbol { font-size: clamp(60px, 9vw, 140px); line-height: 1.1; }
+#karte-text { line-height: 1.35; overflow-wrap: anywhere; }
+#karte-tasten { font-size: .7em; font-weight: 400; color: #b8c4d6; }
+#leiste { position: absolute; left: 0; right: 0; bottom: 0; height: 14vh; display: flex; align-items: center; justify-content: center;
+          padding: 0 4vw; text-align: center; background: #16202f; }
+#schutz { position: absolute; inset: 0; z-index: 10; touch-action: none; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="buehne" class="weg"></div>
+<div id="karte"><div id="karte-symbol">⏳</div><div id="karte-text">Das Video wird geholt …</div><div id="karte-tasten"></div></div>
+<div id="leiste" hidden></div>
+<div id="schutz"></div>
+<script type="module" src="js/yt-rahmen.js"></script>
+</body>
+</html>

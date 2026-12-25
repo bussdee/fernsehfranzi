@@ -9,6 +9,10 @@ Eine Pose ist entweder EIN Bildstreifen (mehrere gleich breite Bilder nebeneinan
 Einzelbilder (``dateien`` mit mehreren Einträgen, je ein Bild). Die Eltern laden ein ZIP mit eigenen Bildern hoch
 (z. B. Idle.png, Run.png, Jump.png …); die Posen werden an den Dateinamen erkannt und lassen sich danach von
 Hand zuordnen. Ohne eigene Figur hüpft wie bisher Franzi (gezeichnet). Die Bilder bleiben am Gerät - nie im Repository.
+
+8.0.157: Pakete mit mehreren Figuren (je Figur ein Ordner, z. B. Blue_Slime/, Green_Slime/ mit gleichen Dateinamen) werden
+zu mehreren Figuren. Je Pose gewinnt die passendste Datei (Run.png vor Run+Attack.png, Bildstreifen vor Einzelbild);
+eine Bildfolge aus Einzelbildern gibt es nur bei gleichem Namen mit Nummer (run1.png, run2.png …).
 """
 import json
 import os
@@ -22,6 +26,8 @@ POSEN = {"stehen": "Stehen", "laufen": "Laufen", "springen": "Springen (hoch)", 
 # Wörter in Dateinamen (klein, ohne Endung) → Pose; die erste passende Pose gewinnt
 ERKENNEN = [("springen", ("jump", "spring", "hops")), ("fallen", ("fall",)), ("jubeln", ("win", "victory", "jubel", "happy", "cheer", "dance")),
             ("laufen", ("run", "walk", "lauf", "renn", "geh")), ("stehen", ("idle", "stand", "steh", "ruhe"))]
+NEBEN = ("attack", "angriff", "hurt", "hit", "dead", "death", "die", "tot", "shot", "shoot", "throw", "kick", "punch", "slash",
+         "block", "climb", "push", "crouch", "duck", "roll", "dash", "slide", "special", "skill", "cast")   # 8.0.157: Beiwörter → schlechter
 ID = re.compile(r"^f[0-9]{1,3}$")
 DATEI = re.compile(r"^[0-9]{3}\.png$")
 FIGUREN_MAX = 12
@@ -69,28 +75,75 @@ def _natuerlich(name):
     return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", name.lower())]
 
 
+def _stamm(pfad):
+    """Dateiname klein, ohne Endung und ohne Nummer am Ende: „Run_03.png“ → „run“; 8.0.258 auch „Idle (5).png“ → „idle“."""
+    return re.sub(r"[\s_\-.]*[(\[]?\d+[)\]]?$", "", os.path.splitext(os.path.basename(pfad))[0].lower())
+
+
 def posen_erkennen(dateien, groessen):
-    """{datei: kurzpfad} → Posen nach Dateinamen. Mehrere Dateien einer Pose (run1, run2 …) werden Einzelbilder."""
+    """{datei: kurzpfad} → Posen nach Dateinamen.
+
+    8.0.157: Je Pose zählt nur der beste Name (genau das Wort > Wort mit Zusatz > Wort mit Angriff/Treffer …); Dateien mit
+    diesem Namen und einer Nummer (run1, run2 …) werden eine Folge aus Einzelbildern, sonst nimmt die Pose EINE Datei
+    (lieber einen Bildstreifen)."""
     gefunden = {}
     for datei, pfad in sorted(dateien.items(), key=lambda x: _natuerlich(x[1])):
-        wort = os.path.splitext(os.path.basename(pfad))[0].lower()
+        wort = _stamm(pfad)
         for pose, woerter in ERKENNEN:
-            if any(w in wort for w in woerter):
-                gefunden.setdefault(pose, []).append(datei)
+            treffer = [w for w in woerter if w in wort]
+            if treffer:
+                rest = wort
+                for w in treffer:
+                    rest = rest.replace(w, "")
+                rest = re.sub(r"[^a-zäöüß]", "", rest)
+                guete = 0 if not rest else (2 if any(n in wort for n in NEBEN) else 1)
+                gefunden.setdefault(pose, []).append((guete, woerter.index(treffer[0]), datei))
                 break
     posen = {}
-    for pose, liste_ in gefunden.items():
-        if len(liste_) == 1:
-            posen[pose] = {"dateien": liste_, "bilder": streifen(groessen[liste_[0]])}
+    for pose, kandidaten in gefunden.items():
+        bester = min((g, i) for g, i, _ in kandidaten)
+        beste = [d for g, i, d in kandidaten if (g, i) == bester]
+        staemme = {}
+        for d in beste:
+            staemme.setdefault(_stamm(dateien[d]), []).append(d)
+        folge = max(staemme.values(), key=len)
+        if len(folge) > 1 and all(streifen(groessen[d]) == 1 for d in folge):
+            posen[pose] = {"dateien": folge[:STREIFEN_MAX], "bilder": 1}
         else:
-            posen[pose] = {"dateien": liste_[:STREIFEN_MAX], "bilder": 1}
+            d = max(beste, key=lambda d: (streifen(groessen[d]), -beste.index(d)))
+            posen[pose] = {"dateien": [d], "bilder": streifen(groessen[d])}
     if "stehen" not in posen and dateien:                       # ohne Treffer: das erste Bild steht
         erstes = sorted(dateien)[0]
         posen["stehen"] = {"dateien": [erstes], "bilder": streifen(groessen[erstes])}
     return posen
 
 
+def _gruppen(eintraege):
+    """8.0.157: mehrere Figuren in einem Paket? Ordner, in denen eine Steh- oder Lauf-Pose steckt, sind je eine Figur.
+    Rückgabe: [(Ordnername oder "", [Einträge])] - bei nur einer Figur alles zusammen."""
+    ordner = {}
+    for i in eintraege:
+        ordner.setdefault(os.path.dirname(i.filename), []).append(i)
+    def figur(liste_):
+        staemme = {_stamm(i.filename) for i in liste_}
+        return any(any(w in st for w in woerter) for st in staemme for pose, woerter in ERKENNEN if pose in ("stehen", "laufen"))
+    figuren = [(o, l) for o, l in sorted(ordner.items(), key=lambda x: _natuerlich(x[0])) if figur(l)]
+    if len(figuren) < 2:
+        return [("", eintraege)]
+    return figuren
+
+
+def _ordner_name(o):
+    return re.sub(r"[_\-]+", " ", os.path.basename(o.rstrip("/"))).strip()[:30]
+
+
 def anlegen(wurzel, name, zip_pfad):
+    """Eine Figur aus dem ZIP (die erste, falls das Paket mehrere hat) - siehe anlegen_alle."""
+    return anlegen_alle(wurzel, name, zip_pfad)[0]
+
+
+def anlegen_alle(wurzel, name, zip_pfad):
+    """8.0.157: alle Figuren aus dem ZIP anlegen (höchstens so viele, wie noch Platz ist). Rückgabe: Liste der Figuren."""
     vorhanden = liste(wurzel)
     if len(vorhanden) >= FIGUREN_MAX:
         raise ValueError("Es sind schon %d Figuren da – bitte erst eine löschen." % FIGUREN_MAX)
@@ -106,6 +159,21 @@ def anlegen(wurzel, name, zip_pfad):
         raise ValueError("Zu viele Bilder im ZIP (höchstens %d)." % BILDER_MAX)
     if sum(i.file_size for i in eintraege) > ENTPACKT_MAX:
         raise ValueError("Die Bilder sind zusammen zu groß (höchstens 30 MB).")
+    gruppen = _gruppen(eintraege)[:FIGUREN_MAX - len(vorhanden)]
+    name = str(name or "").strip()
+    neu = []
+    try:
+        for o, teil in gruppen:
+            n = (name + " – " + _ordner_name(o)) if name and o else (_ordner_name(o) if o else name)
+            neu.append(_eine(wurzel, n, z, teil, liste(wurzel)))
+    except Exception:
+        for f in neu:
+            shutil.rmtree(os.path.join(wurzel, f["id"]), ignore_errors=True)
+        raise
+    return neu
+
+
+def _eine(wurzel, name, z, eintraege, vorhanden):
     nr = max([int(s["id"][1:]) for s in vorhanden] + [0]) + 1
     fid = "f%d" % nr
     ordner = os.path.join(wurzel, fid)

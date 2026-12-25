@@ -1,7 +1,6 @@
-"""8.0.54: Lern-Fortschritt - Sterne je Thema (beste Runde), Wochenbericht (Eltern-Seite, Telegram sonntags), Lesetexte."""
+"""8.0.54: Lern-Fortschritt - Sterne je Thema (beste Runde), Wochenbericht (Eltern-Seite, Telegram sonntags)."""
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -55,16 +54,6 @@ class ImHub(unittest.TestCase):
         self.assertEqual(hub.eltern_daten()["lernwoche"]["aufgaben"], 10)
         hub.uhr.jetzt = SONNTAG - timedelta(days=1)
         self.assertNotIn("Lernwoche", hub.telegram.bericht_text(), "nur sonntags")
-
-
-class Lesetexte(unittest.TestCase):
-    def test_texte_gueltig(self):
-        js = ("import { LESETEXTE } from './lesetexte.js';"
-              "for (const k of [1,2,3,4]) { if (!LESETEXTE[k] || LESETEXTE[k].length < 2) throw new Error('Klasse ' + k);"
-              " for (const t of LESETEXTE[k]) for (const [f, r, falsch] of t.fragen) { if (!f || !r || falsch.length !== 3 || falsch.includes(r)) throw new Error(t.id); } }"
-              "console.log('ok')")
-        r = subprocess.run(["node", "--input-type=module", "-e", js], cwd=os.path.join(REPO, "web", "js", "spiele"), capture_output=True, text=True)
-        self.assertEqual(r.stdout.strip(), "ok", r.stderr)
 
 
 if __name__ == "__main__":

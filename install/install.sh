@@ -98,6 +98,10 @@ install -m 0755 -o root -g root "$CODE/system/bt-helfer" /usr/local/lib/fernsehf
 ersetze "$CODE/system/richtlinie" > /usr/local/lib/fernsehfranzi/richtlinie
 chown root:root /usr/local/lib/fernsehfranzi/richtlinie
 chmod 0755 /usr/local/lib/fernsehfranzi/richtlinie
+# 8.0.251: Browser-Regeln aus der vorhandenen Wunschliste neu schreiben (neue feste Einträge wirken sofort)
+if [ -f "$HOME_B/fernsehfranzi-daten/whitelist-richtlinie.json" ]; then
+  /usr/local/lib/fernsehfranzi/richtlinie || echo "  Hinweis: Browser-Regeln nicht neu geschrieben (wirkt bei der nächsten Änderung)"
+fi
 for unit in fernsehfranzi-server fernsehfranzi-eingabe fernsehfranzi-retropie fernsehfranzi-spiel fernsehfranzi-scraper; do
   ersetze "$CODE/system/$unit.service" > "/etc/systemd/system/$unit.service"
   chmod 0644 "/etc/systemd/system/$unit.service"
@@ -141,11 +145,13 @@ install -d -m 0755 -o "$BENUTZER" -g "$BENUTZER" "$HOME_B/.config/pipewire" "$(d
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehfranzi.conf" "$PW_CONF"
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehfranzi-pulse.conf" "$PW_PULSE"
 echo "   PipeWire: Mindest-Puffer 512 (Pulse 1024)"
-# 4.1: Sondertasten der Bluetooth-Tastatur (Zurück/Home/Suche/Menü) umlegen
-install -d -m 0755 /etc/udev/hwdb.d
-install -m 0644 -o root -g root "$CODE/system/udev/90-fernsehfranzi-tastatur.hwdb" "$HWDB"
-systemd-hwdb update && udevadm trigger --subsystem-match=input --action=change || echo "   Warnung: hwdb-Aktualisierung meldet etwas" >&2
-echo "   Tastatur: Sondertasten umgelegt (wirkt sofort bzw. nach dem Neustart)"
+# 8.0.311: keine feste Umlegung der Tastatur mehr (4.1 hatte Zurück/Home/Suche/Menü per hwdb umgelegt). Das macht
+# eingabe.py jetzt nur, solange Franzis Startseite vorn ist; in Spielen und Apps ist die Tastatur eine normale Tastatur.
+if [ -e "$HWDB" ]; then
+  rm -f "$HWDB"
+  systemd-hwdb update && udevadm trigger --subsystem-match=input --action=change || echo "   Warnung: hwdb-Aktualisierung meldet etwas" >&2
+  echo "   Tastatur: feste Umlegung der Sondertasten entfernt"
+fi
 
 echo "6/7 EmulationStation und RetroArch ..."
 if [ -f "$ES_INPUT" ]; then
@@ -205,6 +211,14 @@ if [ -f "$RA_KERN" ]; then
         sed -i "s|^$schluessel .*|$zeile|" "$RA_KERN"
       else
         echo "$zeile" >> "$RA_KERN"
+      fi
+    done
+    # 8.0.311: keine eigene Tastenbelegung in Spielen - die zwei ScummVM-Zeilen von 8.0.310 (A/B = Klicks) entfernen
+    for zeile in 'scummvm_mapper_a = "RETROKE_LEFT_BUTTON"' 'scummvm_mapper_b = "RETROKE_RIGHT_BUTTON"'; do
+      if grep -qxF "$zeile" "$RA_KERN"; then
+        grep -vxF "$zeile" "$RA_KERN" > "$RA_KERN.ff-neu" || true
+        cat "$RA_KERN.ff-neu" > "$RA_KERN" && rm -f "$RA_KERN.ff-neu"
+        echo "   RetroArch: ScummVM-Tastenbelegung von 8.0.310 entfernt (${zeile%% =*})"
       fi
     done
     chown "$BENUTZER:$BENUTZER" "$RA_KERN"

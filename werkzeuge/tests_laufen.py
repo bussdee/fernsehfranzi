@@ -110,6 +110,10 @@ def voll():
             echt.append((n, text))
     for n, text in echt:
         print("\n=== %s ===\n%s" % (n, text[-4000:]))
+    # 8.0.140: Ausreißer am Ende noch einmal gesammelt - wer öfter auftaucht, verdient einen Blick (Zeitabhängigkeit, Port).
+    ausreisser = [n for n in kaputt if n not in {e[0] for e in echt}]
+    if ausreisser:
+        print("\n▶ Ausreißer unter Last (einzeln grün): " + ", ".join(ausreisser), flush=True)
     return 1 if echt else 0
 
 

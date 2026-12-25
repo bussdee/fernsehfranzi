@@ -49,6 +49,8 @@ class Attrappe(BaseHTTPRequestHandler):
             Attrappe.bilder.append(roh)
             return self.antworte({"ok": True, "result": {}})
         daten = json.loads(roh)
+        if self.path.endswith("/setMyCommands"):                    # 8.0.288: Befehlsmenü beim Start - zählt nicht
+            return self.antworte({"ok": True, "result": True})
         if self.path.endswith("/getUpdates"):
             time.sleep(0.2)
             return self.antworte({"ok": True, "result": []})

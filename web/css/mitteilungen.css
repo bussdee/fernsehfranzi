@@ -1,0 +1,36 @@
+/* FernsehFranzi 9 (P18) - Benachrichtigungs-Center: Leiste am rechten Rand, über Startseite, Spielen und Filmen. Nachgeladen von js/mitteilungen.js. */
+#mitteilungen { position: fixed; inset: 0; z-index: 56; background: linear-gradient(90deg, rgba(4, 6, 12, .3), rgba(4, 6, 12, .72) 52%); }
+.mz-leiste { position: absolute; top: 0; right: 0; bottom: 0; width: 76rem; display: flex; flex-direction: column; background: var(--misch-grund); padding: 4.2rem 4.4rem 2.6rem 3.4rem; box-shadow: -.2rem 0 0 var(--linie); }
+html:not([data-animation="aus"]) .mz-leiste { animation: mz-rein .2s ease-out 1; }
+@keyframes mz-rein { from { transform: translateX(12rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mz-leiste { animation: none !important; } }
+.mz-kopf { display: flex; align-items: center; gap: 1.6rem; margin-bottom: 2rem; }
+.mz-kopf svg { width: 4.4rem; height: 4.4rem; color: var(--akzent); }
+#mitteilungen .mz-kopf h1 { font-size: 4rem; flex: 1; }
+.mz-stand { color: var(--akzent); font-weight: 600; }
+.mz-liste { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1.2rem; margin: 0 -1.2rem; padding: 1.2rem; }
+.mz-liste > * { flex: none; }
+#mitteilungen .mz-gruppe { display: flex; align-items: center; gap: 1.2rem; font-size: 2.6rem; color: var(--leise); margin-top: 1.6rem; }
+.mz-gruppe svg { width: 3rem; height: 3rem; }
+.mz-eintrag, .mz-post { display: flex; gap: 1.8rem; background: var(--flaeche); border-radius: 1.4rem; padding: 1.5rem 2rem 1.6rem; }
+.mz-eintrag > :is(img, svg, .als-text) { width: 4.4rem; height: 4.4rem; font-size: 3.8rem; line-height: 4.4rem; flex: none; margin-top: .4rem; object-fit: contain; }
+.mz-eintrag > svg { color: var(--leise); }
+.mz-text { flex: 1; min-width: 0; }
+.mz-wer { display: flex; justify-content: space-between; gap: 1.6rem; font-size: 2.4rem; color: var(--leise); }
+.mz-wer b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mz-wer time { flex: none; }
+#mitteilungen .mz-text p { font-size: 2.7rem; line-height: 1.34; overflow-wrap: anywhere; }
+.mz-eintrag.neu p { font-weight: 600; }
+.mz-eintrag.neu { box-shadow: inset .6rem 0 0 var(--akzent); }
+.mz-dran, #mitteilungen .dran:is(.mz-eintrag, .mz-post) { outline: .5rem solid var(--fokus); outline-offset: .3rem; }
+.mz-knoepfe { display: none; gap: 1.4rem; margin-top: 1.2rem; }
+.dran > .mz-text > .mz-knoepfe { display: flex; }
+#mitteilungen .mz-knopf { display: inline-flex; align-items: center; gap: 1rem; font-size: 2.4rem; padding: .8rem 2rem; --ecke: 1.2rem; }
+.mz-knopf svg { width: 2.6rem; height: 2.6rem; }
+#mitteilungen :is(.mz-alle, .mz-mehr) .mz-knopf.gewaehlt { outline: .4rem solid var(--fokus); outline-offset: .3rem; }
+.mz-post { align-items: center; background: var(--flaeche-2); }
+.mz-post svg { width: 4rem; height: 4rem; flex: none; color: var(--akzent); }
+.mz-post b { flex: 1; font-size: 2.8rem; font-weight: 600; } .mz-post span { color: var(--akzent); font-weight: 600; font-size: 2.4rem; }
+.mz-leer { margin: auto; text-align: center; color: var(--leise); display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+.mz-leer svg { width: 9rem; height: 9rem; opacity: .6; } .mz-leer b { font-size: 3rem; font-weight: 600; }
+.mz-leiste > .b-hilfe { padding-top: 2rem; }

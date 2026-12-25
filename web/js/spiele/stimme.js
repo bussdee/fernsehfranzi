@@ -22,13 +22,12 @@ export function pegel(puffer) {
   return Math.max(0, Math.min(1, (Math.sqrt(summe / puffer.length) - 0.02) * 4));
 }
 
-/** 6.8.1: Tonhöhe einer Stimme (80-1000 Hz) oder null. Normierte Autokorrelation; genommen wird der erste Gipfel, der fast
-    so hoch ist wie der beste - so rät sie bei hohen Kinderstimmen nicht eine Oktave zu tief (tonhoehe() in bass.js kann
-    nur bis 400 Hz). Rechnet auf höchstens 2048 Werten, etwa 12-mal je Sekunde (Pi 3). */
+/** Tonhöhe einer Stimme (80-1000 Hz) oder null.
+    8.0.154: YIN (de Cheveigné & Kawahara 2002) statt „erster Gipfel der Autokorrelation“ - die kumulativ normierte
+    Differenzfunktion verwechselt die Oktave viel seltener (vorher sprang die Möwe bei Kinderstimmen oft eine Oktave).
+    Bei 44,1/48 kHz erst auf die halbe Rate (8.0.80, Pi 3): ~1024 Werte, gleicher Rechenaufwand wie vorher.
+    stimmHz.klarheit: 0..1, wie eindeutig der letzte Ton war (1 = ganz rein). */
 export function stimmHz(puffer, rate) {
-  /* 8.0.80: bei 44,1/48 kHz erst auf die halbe Rate (Mittel aus je zwei Werten) und ein gleich langes Zeitfenster -
-     viermal weniger Rechnen (Karaoke rief das bei jedem Bild auf und brachte den Pi 3 ins Stocken). Stimmen bis
-     1000 Hz bleiben genau, die Parabel unten gleicht die gröbere Auflösung aus. */
   let grenze = 2048;
   if (rate > 32000 && puffer.length >= 512) {
     const halb = new Float32Array(puffer.length >> 1);
@@ -36,30 +35,38 @@ export function stimmHz(puffer, rate) {
     puffer = halb; rate /= 2; grenze = 1024;
   }
   const n = Math.min(grenze, puffer.length);
-  const summe = new Float64Array(n + 1);                          /* laufende Energie für die Normierung je Ausschnitt */
-  for (let i = 0; i < n; i++) summe[i + 1] = summe[i] + puffer[i] * puffer[i];
-  if (Math.sqrt(summe[n] / n) < 0.01) return null;
-  /* 8.0.80: bei halber Rate zwei Schritte Spielraum, sonst fällt ein Ton knapp unter 1000 Hz eine Oktave tiefer */
-  const min = Math.floor(rate / 1000) - (grenze === 1024 ? 2 : 0), max = Math.min(Math.floor(rate / 80), Math.floor(n / 2));
-  const werte = new Float32Array(max + 2);
-  let bester = 0;
-  for (let lag = min; lag <= max + 1; lag++) {
-    let kreuz = 0;
-    for (let i = 0; i + lag < n; i++) kreuz += puffer[i] * puffer[i + lag];
-    const e = Math.sqrt(summe[n - lag] * (summe[n] - summe[lag]));
-    werte[lag] = e > 0 ? kreuz / e : 0;
-    if (lag <= max && werte[lag] > bester) bester = werte[lag];
+  let energie = 0;
+  for (let i = 0; i < n; i++) energie += puffer[i] * puffer[i];
+  stimmHz.klarheit = 0;
+  if (Math.sqrt(energie / n) < 0.01) return null;
+  const tauMin = Math.max(2, Math.floor(rate / 1000)), tauMax = Math.min(Math.ceil(rate / 78), Math.floor(n / 2));
+  const fenster = n - tauMax;
+  const d = new Float32Array(tauMax + 2);
+  let laufend = 0;
+  d[0] = 1;
+  for (let tau = 1; tau <= tauMax + 1; tau++) {
+    let summe = 0;
+    for (let i = 0; i < fenster; i++) { const diff = puffer[i] - puffer[i + tau]; summe += diff * diff; }
+    laufend += summe;
+    d[tau] = laufend > 0 ? summe * tau / laufend : 1;              /* kumulativ normiert: klein = Periode */
   }
-  if (bester < 0.5) return null;                                   /* kein klarer Ton (Rauschen, Klatschen) */
-  for (let lag = min + 1; lag <= max; lag++) {
-    if (werte[lag] >= bester * 0.9 && werte[lag] >= werte[lag - 1] && werte[lag] >= werte[lag + 1]) {
-      /* zwischen den Abtastwerten genauer (Parabel durch drei Punkte) */
-      const a = werte[lag - 1], b = werte[lag], c = werte[lag + 1], nenner = a - 2 * b + c;
-      return rate / (lag + (nenner ? 0.5 * (a - c) / nenner : 0));
-    }
+  let tau = -1;
+  for (let t = tauMin; t <= tauMax; t++) {
+    if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; tau = t; break; }
   }
-  return null;
+  if (tau < 0) {                                                   /* keine klare Stelle: bestes Tal, wenn es gut genug ist */
+    let best = tauMin;
+    for (let t = tauMin + 1; t <= tauMax; t++) if (d[t] < d[best]) best = t;
+    if (d[best] > 0.35) return null;                               /* Rauschen, Klatschen, Zischen */
+    tau = best;
+  }
+  stimmHz.klarheit = Math.max(0, Math.min(1, 1 - d[tau]));
+  const a = d[tau - 1], b = d[tau], c = d[tau + 1] ?? b, nenner = a - 2 * b + c;
+  const genau = tau + (nenner ? 0.5 * (a - c) / nenner : 0);       /* zwischen den Abtastwerten (Parabel) */
+  const hz = rate / genau;
+  return hz >= 76 && hz <= 1050 ? hz : null;
 }
+stimmHz.klarheit = 0;
 
 export function stimmSpur({ breite = 720, hoehe = 300, punkte = 60 } = {}) {
   const canvas = el("canvas", { class: "stimm-spur" });

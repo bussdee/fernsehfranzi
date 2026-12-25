@@ -163,6 +163,13 @@ class Datenschutzscan(unittest.TestCase):
         self.assertEqual(self.scanne("ssh kiste." + "local"), ["mDNS-Hostname"])
         self.assertEqual(self.scanne("kontakt: jemand" + "@beispiel.de"), ["E-Mail-Adresse"])
 
+    def test_reservierte_beispiel_domains_sind_erlaubt(self):
+        """8.0.304: .test/.example/.invalid und example.org/.com/.net (RFC 2606) sind nie echte Adressen."""
+        for a in ("oma@beispiel.test", "kind@mail.example", "x@example.org", "y@sub.example.com", "z@nichts.invalid"):
+            self.assertEqual(self.scanne("Adresse " + a.replace("@", "@")), [], a)
+        for a in ("b" + "@test.de", "c" + "@examples.org"):
+            self.assertEqual(self.scanne("Adresse " + a), ["E-Mail-Adresse"], a)
+
     def test_findet_persoenlichen_wert(self):
         self.assertEqual(self.scanne("Hallo Kim!", ["Kim"]), ["persönlicher Wert"])
 

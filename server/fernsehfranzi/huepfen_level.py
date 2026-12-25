@@ -46,7 +46,7 @@ FARBEN = [
     ((64, 128, 255), "W", "Himmelblau", "Flügel – danach kann Franzi doppelt springen"),   # 8.0.114
     ((255, 255, 255), " ", "Weiß oder durchsichtig", "Luft"),
 ]
-FEST = "#=IJxDE-/\\"                                        # darauf kann man stehen (8.0.118: Schrägen / und \\)
+FEST = "#=IJxDE-/\\K?!%u"                                 # 8.0.155: Kiste, Wunderblöcke, leerer Block                                        # darauf kann man stehen (8.0.118: Schrägen / und \\)
 
 # 8.0.118: Kachel-Baukasten - eigene Kacheln (Bild + Farbe + Art). Jede Art verhält sich wie eine eingebaute Kachel;
 # neu sind Hintergrund (nur Bild, keine Wirkung) und Schrägen. In der Karte stehen eigene Kacheln als Zeichen ab U+E000.
@@ -62,6 +62,15 @@ ARTEN = {
     "ziel": ("Z", "Ziel"),
     "gegner-laufen": ("s", "Gegner läuft hin und her"), "gegner-fliegen": ("B", "Gegner fliegt auf und ab"),
     "gegner-huepfen": ("g", "Gegner hüpft"),
+    "gegner-stacheln": ("i", "Gegner mit Stacheln (nicht draufspringen)"), "gegner-schiessen": ("Y", "Gegner schießt"),   # 8.0.152
+    # 8.0.158: alle Gegenstände und Wege, die nur an ihrem Platz stehen (Schalter, Tor, Portale, Ausgang und fahrende Plattform
+    # wechseln ihr Aussehen oder bewegen sich - die bekommen ihr Bild über die Texturen bzw. ein Kachel-Set)
+    "kiste": ("K", "Kiste (von unten zerschlagen)"), "wunderblock-muenze": ("?", "Wunderblock: Münze"),
+    "wunderblock-pilz": ("!", "Wunderblock: Riesenpilz"), "wunderblock-batterie": ("%", "Wunderblock: Batterie"),
+    "block-leer": ("u", "Leerer Block (fest)"), "leiter": ("H", "Leiter / Ranke (klettern)"), "schwimmwasser": ("A", "Wasser zum Schwimmen"),
+    "wind": ("V", "Wind nach oben"), "erdloch": ("d", "Erdloch (in die Erde-Ebene)"), "skateboard": ("R", "Skateboard"),
+    "batterie": ("C", "Batterie (Blitze)"), "magnet": ("U", "Magnet"), "pilz": ("P", "Riesenpilz"), "seifenblase": ("Q", "Seifenblase"),
+    "portalkanone": ("G", "Portalkanone"),
 }
 EIGEN_MAX = 40
 FREI_ABSTAND = 30 * 30 * 3                                  # ≈ 52: so viel Abstand braucht eine eigene Farbe
@@ -222,12 +231,12 @@ def pruefe(daten, eigene=()):
     return erg
 
 
-def pruefe_karte(karte_echt, eigene=(), fehler=None):
+def pruefe_karte(karte_echt, eigene=(), fehler=None, ebenen=None):
     """8.0.126: die Spiel-Prüfungen auf einer fertigen Karte (12 Zeilen aus Zeichen) - für Farbkarten und Editor-Level.
     Rückgabe wie pruefe; ``roh`` ist immer die Karte (auch mit Fehlern, für den Editor)."""
     fehler, hinweise = list(fehler or []), []
     # Prüfungen laufen mit dem Verhalten (eigene Kachel → Zeichen ihrer Art)
-    eigen = {zeichen_eigen(i): {"id": k["id"], "art": k["art"], "wie": ARTEN[k["art"]][0]} for i, k in enumerate(eigene)}
+    eigen = {zeichen_eigen(i): {"id": k["id"], "art": k["art"], "wie": ARTEN[k["art"]][0], "bilder": k.get("bilder")} for i, k in enumerate(eigene)}
     eigen = {c: v for c, v in eigen.items() if any(c in z for z in karte_echt)}
     karte = ["".join(eigen[c]["wie"] if c in eigen else c for c in z) for z in karte_echt]
     starts = [(x, y) for y, z in enumerate(karte) for x, c in enumerate(z) if c == "S"]
@@ -250,11 +259,22 @@ def pruefe_karte(karte_echt, eigene=(), fehler=None):
         hinweise.append("Es gibt keine Sterne (gelbe Pixel) zum Sammeln.")
     if not any(c in FEST for c in karte[-1]):
         hinweise.append("Die unterste Zeile hat keinen Boden.")
-    # eine Tür = übereinanderliegende Weinrot-Felder (ein Schlüssel öffnet sie ganz)
-    tueren = sum(1 for y, z in enumerate(karte) for x, c in enumerate(z) if c == "D" and (y == 0 or karte[y - 1][x] != "D"))
-    schluessel = sum(z.count("k") for z in karte)
+    # eine Tür = übereinanderliegende Weinrot-Felder (ein Schlüssel öffnet sie ganz).
+    # 8.0.161: Schlüssel, Türen, Schalter und Tore zählen über alle Ebenen (Schalter im Himmel, Tor unten geht).
+    wie = {zeichen_eigen(i): ARTEN[k["art"]][0] for i, k in enumerate(eigene)}
+    alle = [karte] + [["".join(wie.get(c, c) for c in str(z)) for z in e] for e in (ebenen or {}).values() if isinstance(e, list)]
+    tueren = sum(1 for k in alle for y, z in enumerate(k) for x, c in enumerate(z)
+                 if c == "D" and (y == 0 or len(k[y - 1]) <= x or k[y - 1][x] != "D"))
+    schluessel = sum(z.count("k") for k in alle for z in k)
+    schalter = sum(z.count("L") for k in alle for z in k)
+    tore = sum(z.count("E") for k in alle for z in k)
     if tueren > schluessel:
-        hinweise.append("Es gibt %d Tür(en), aber nur %d Schlüssel – manche Tür bleibt zu." % (tueren, schluessel))
+        if schalter and not tore:
+            hinweise.append("Eine Tür öffnet nur ein Schlüssel. Der Schalter öffnet die Tore – nimm statt der Tür ein Tor.")
+        else:
+            hinweise.append("Es gibt %d Tür(en), aber nur %d Schlüssel – manche Tür bleibt zu." % (tueren, schluessel))
+    if tore and not schalter:
+        hinweise.append("Es gibt Tore, aber keinen Schalter – die Tore bleiben zu.")
     return {"karte": None if fehler else karte_echt, "roh": karte_echt, "fehler": fehler, "hinweise": hinweise,
             "breite": len(karte_echt[0]) if karte_echt else 0, "hoehe": len(karte_echt), "eigen": eigen}
 
@@ -284,10 +304,17 @@ DEKO_ZEICHEN = "tTrbzp"                                    # Deko der eingebaute
 # Schalter und Tor, Ausgang in ein anderes Level
 NEU_ZEICHEN = {"G": "Portalkanone", "o": "Portal blau", "O": "Portal orange", "Q": "Seifenblase", "U": "Magnet", "P": "Riesenpilz",
                "L": "Schalter", "E": "Tor (Schalter öffnet)", "X": "Ausgang in ein anderes Level",
-               "H": "Leiter / Ranke", "A": "Wasser zum Schwimmen", "V": "Wind nach oben"}          # 8.0.133
+               "H": "Leiter / Ranke", "A": "Wasser zum Schwimmen", "V": "Wind nach oben",          # 8.0.133
+               "i": "Igel (Stacheln – nicht draufspringen)", "Y": "Spuckblume (spuckt Samen)",      # 8.0.152
+               # 8.0.155: Kiste (von unten zerschlagen), Wunderblöcke (von unten: Münze / Pilz / Batterie kommt heraus),
+               # leerer Block, Skateboard, Batterie (Blitze); 8.0.156: Erdloch (führt in die Erde-Ebene)
+               "K": "Kiste (von unten zerschlagen)", "?": "Wunderblock: Münze", "!": "Wunderblock: Riesenpilz",
+               "%": "Wunderblock: Batterie", "u": "Leerer Block", "R": "Skateboard", "C": "Batterie (Blitze schießen)",
+               "d": "Erdloch (in die Erde-Ebene)"}
+EBENEN = ("himmel", "erde")                                 # 8.0.156: weitere Ebenen eines Levels (über und unter der Hauptkarte)
 ZEICHEN = set(z for _, z, _, _ in FARBEN) | set(DEKO_ZEICHEN) | {"/", "\\"} | set(NEU_ZEICHEN)
 LEVEL_SCHLUESSEL = re.compile(r"^(eingebaut-[0-9]{1,2}|[0-9]{2}-[a-z0-9-]{1,40}\.(png|json))$")
-JSON_MAX = 64 * 1024
+JSON_MAX = 192 * 1024                                       # 8.0.156: mit Himmel- und Erde-Ebene
 
 
 def editor_karte(karte, eigene):
@@ -323,14 +350,36 @@ def verknuepfungen(karte, ziele, weiter):
     return sauber, weiter
 
 
-def json_bauen(name, karte, eigene, ziele=None, weiter=""):
-    """Level als JSON-Bytes (eigene Kacheln mit ihrer id; 8.0.128: Ausgänge und Weiter-Level)."""
+def ebenen_pruefen(ebenen, karte, eigene):
+    """8.0.156: {"himmel": karte, "erde": karte} - gleiche Höhe wie die Hauptkarte, eigene Breite. Leere Ebenen fallen weg."""
+    if not ebenen:
+        return {}
+    if not isinstance(ebenen, dict) or set(ebenen) - set(EBENEN):
+        raise ValueError("Ebenen: nur Himmel und Erde.")
+    sauber = {}
+    for art in EBENEN:
+        k = ebenen.get(art)
+        if not k:
+            continue
+        k = editor_karte(k, eigene)
+        if len(k) != len(karte):
+            raise ValueError("Die Ebene „%s“ muss %d Zeilen haben." % (art, len(karte)))
+        if any(c in z for z in k for c in "SX"):
+            raise ValueError("Start und Ausgang gehören in die Hauptkarte, nicht in die Ebene „%s“." % art)
+        if any(c.strip() for z in k for c in z):
+            sauber[art] = k
+    return sauber
+
+
+def json_bauen(name, karte, eigene, ziele=None, weiter="", ebenen=None):
+    """Level als JSON-Bytes (eigene Kacheln mit ihrer id; 8.0.128: Ausgänge und Weiter-Level; 8.0.156: Ebenen)."""
     karte = editor_karte(karte, eigene)
     ziele, weiter = verknuepfungen(karte, ziele, weiter)
-    benutzt = {c for z in karte for c in z if ord(c) >= EIGEN_START}
+    ebenen = ebenen_pruefen(ebenen, karte, eigene)
+    benutzt = {c for k in [karte, *ebenen.values()] for z in k for c in z if ord(c) >= EIGEN_START}
     eigen = {c: eigene[ord(c) - EIGEN_START]["id"] for c in sorted(benutzt)}
     roh = json.dumps({"format": 1, "name": str(name or "").strip()[:40] or "Level", "karte": karte, "eigen": eigen,
-                      "ziele": ziele, "weiter": weiter},
+                      "ziele": ziele, "weiter": weiter, **({"ebenen": ebenen} if ebenen else {})},
                      ensure_ascii=False, indent=0).encode("utf-8")
     if len(roh) > JSON_MAX:
         raise ValueError("Das Level ist zu groß.")
@@ -345,31 +394,53 @@ def json_lesen(daten, eigene=()):
         zuordnung = d.get("eigen") or {}
         assert isinstance(karte, list) and isinstance(zuordnung, dict)
         ziele, weiter = d.get("ziele") or {}, str(d.get("weiter") or "")
+        ebenen_roh = d.get("ebenen") or {}
+        assert isinstance(ebenen_roh, dict)
     except (ValueError, KeyError, AssertionError, UnicodeDecodeError, AttributeError):
         return {"karte": None, "roh": None, "fehler": ["Die Level-Datei ist beschädigt."], "hinweise": [], "breite": 0, "hoehe": 0, "name": ""}
     nr_von = {k["id"]: i for i, k in enumerate(eigene)}
     fehlt = 0
-    neu = []
-    for z in karte:
-        zeile = ""
-        for c in str(z):
-            if ord(c) >= EIGEN_START:
-                kid = zuordnung.get(c)
-                if kid in nr_von:
-                    c = zeichen_eigen(nr_von[kid])
-                else:
-                    c, fehlt = " ", fehlt + 1
-            zeile += c
-        neu.append(zeile)
+
+    def umsetzen(k):
+        nonlocal fehlt
+        aus = []
+        for z in k if isinstance(k, list) else []:
+            zeile = ""
+            for c in str(z):
+                if ord(c) >= EIGEN_START:
+                    kid = zuordnung.get(c)
+                    if kid in nr_von:
+                        c = zeichen_eigen(nr_von[kid])
+                    else:
+                        c, fehlt = " ", fehlt + 1
+                zeile += c
+            aus.append(zeile)
+        return aus
+    neu = umsetzen(karte)
+    ebenen_neu = {a: umsetzen(ebenen_roh.get(a)) for a in EBENEN if ebenen_roh.get(a)}
     try:
         editor_karte(neu, eigene)
     except ValueError as f:
         return {"karte": None, "roh": None, "fehler": [str(f)], "hinweise": [], "breite": 0, "hoehe": 0, "name": name}
-    erg = pruefe_karte(neu, eigene)
+    erg = pruefe_karte(neu, eigene, ebenen=ebenen_neu)
     try:
         erg["ziele"], erg["weiter"] = verknuepfungen(neu, ziele, weiter)
     except ValueError:
         erg["ziele"], erg["weiter"] = {}, ""
+    try:
+        erg["ebenen"] = ebenen_pruefen(ebenen_neu, neu, eigene)
+    except ValueError as f:
+        erg["ebenen"] = {}
+        erg["hinweise"].append("Ebene nicht geladen: %s" % f)
+    if erg["ebenen"]:                                       # eigene Kacheln der Ebenen kennt der Fernseher auch
+        for i, k in enumerate(eigene):
+            c = zeichen_eigen(i)
+            if c not in erg["eigen"] and any(c in z for e in erg["ebenen"].values() for z in e):
+                erg["eigen"][c] = {"id": k["id"], "art": k["art"], "wie": ARTEN[k["art"]][0], "bilder": k.get("bilder")}
+        if "erde" not in erg["ebenen"] and any("d" in z for z in neu):
+            erg["hinweise"].append("Es gibt Erdlöcher, aber keine Erde-Ebene – dort fällt Franzi einfach hinunter.")
+    elif any("d" in z for z in neu):
+        erg["hinweise"].append("Es gibt Erdlöcher, aber keine Erde-Ebene – dort fällt Franzi einfach hinunter.")
     if fehlt:
         erg["hinweise"].insert(0, "%d Feld(er) mit einer gelöschten eigenen Kachel sind jetzt Luft." % fehlt)
     erg["name"] = name

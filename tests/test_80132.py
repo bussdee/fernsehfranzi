@@ -14,18 +14,18 @@ class MikroSpiele(unittest.TestCase):
     def test_spiele_da(self):
         js = lies("web", "js", "spiele", "mikrospiele.js")
         self.assertIn("export function franziRakete(", js)
-        self.assertIn("export function tierQuiz(", js)
+        self.assertNotIn("export function tierQuiz(", js)   # 8.0.213 aussortiert
         self.assertNotIn("getUserMedia", js)             # nur Pegel aus dem gemeinsamen Mikro, keine eigene Aufnahme
 
     def test_im_menue(self):
         js = lies("web", "js", "spiele", "stimmspiele.js")
         self.assertIn("franziRakete], [", js.replace("\n", "").replace("      ", ""))
-        self.assertIn("tierQuiz]", js)
+        self.assertNotIn("tierQuiz", js)
 
     def test_optik(self):
         css = lies("web", "css", "start.css")
         self.assertIn(".fr-wurzel", css)
-        self.assertIn(".tq-wurzel", css)
+        self.assertNotIn(".tq-wurzel", css)
 
 
 if __name__ == "__main__":

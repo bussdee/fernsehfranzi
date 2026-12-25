@@ -1,0 +1,106 @@
+{
+ "format": 1,
+ "id": "deutsch-3-sprache",
+ "titel": "Sprache untersuchen",
+ "fach": "deutsch",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "zeitformen", "name": "Gegenwart und Vergangenheit", "symbol": "⏳", "ziel": "Ich setze Verben in die Vergangenheit.", "tipp": "Denk dir „gestern“ davor: Gestern lief ich.", "alt": ["gs:3:deutsch:Zeitformen"],
+   "aufgaben": [
+    {"id": "a001e098", "art": "wahl", "frage": "Vergangenheit von „ich laufe“?", "richtig": "ich lief", "falsch": ["ich laufte", "ich bin laufen", "ich läufte"]},
+    {"id": "a81ac23c", "art": "wahl", "frage": "Vergangenheit von „ich gehe“?", "richtig": "ich ging", "falsch": ["ich gehte", "ich gang", "ich geh"]},
+    {"id": "a9559195", "art": "wahl", "frage": "Vergangenheit von „ich spiele“?", "richtig": "ich spielte", "falsch": ["ich spiel", "ich spielen", "ich spielete"]},
+    {"id": "a69c72d9", "art": "wahl", "frage": "Vergangenheit von „wir singen“?", "richtig": "wir sangen", "falsch": ["wir singten", "wir sungen", "wir sang"]},
+    {"id": "aa77fc6f", "art": "wahl", "frage": "Vergangenheit von „du schreibst“?", "richtig": "du schriebst", "falsch": ["du schreibtest", "du schreibst", "du schrubst"]},
+    {"id": "a1f2298d", "art": "wahl", "frage": "Vergangenheit von „er isst“?", "richtig": "er aß", "falsch": ["er isste", "er esste", "er ass"]},
+    {"id": "af5c69ec", "art": "wahl", "frage": "Gegenwart von „sie sprang“?", "richtig": "sie springt", "falsch": ["sie sprangt", "sie sprung", "sie springen"]},
+    {"id": "a66f4e44", "art": "wahl", "frage": "Gegenwart von „ich fand“?", "richtig": "ich finde", "falsch": ["ich fande", "ich fand", "ich funde"]},
+    {"id": "add7666f", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["ich gehe", "ich ging"], ["ich sehe", "ich sah"], ["ich esse", "ich aß"], ["ich rufe", "ich rief"]]},
+    {"id": "a6f56a75", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["wir lesen", "wir lasen"], ["wir helfen", "wir halfen"], ["wir fliegen", "wir flogen"], ["wir finden", "wir fanden"]]},
+    {"id": "ae3f6019", "art": "sortieren", "frage": "Gegenwart oder Vergangenheit?", "koerbe": ["Gegenwart", "Vergangenheit"], "dinge": [["er läuft", 0], ["sie singt", 0], ["wir malen", 0], ["er lief", 1], ["sie sang", 1], ["wir malten", 1]]},
+    {"id": "a5532a5f", "art": "finden", "frage": "Tipp auf das Verb in der Vergangenheit.", "satz": "Gestern schlief die Katze auf dem Sofa.", "richtig": "schlief"},
+    {"id": "a88e21a3", "art": "legen", "frage": "Vergangenheit: ich schreibe – ich …", "richtig": "schrieb", "dazu": "t"},
+    {"id": "ae9a365b", "art": "legen", "frage": "Vergangenheit: sie trinkt – sie …", "richtig": "trank", "dazu": "i"}
+   ]
+  },
+  {"id": "wortarten", "name": "Wortarten im Satz", "symbol": "🧩", "ziel": "Ich finde Wortarten im Satz.", "tipp": "Mach die Probe: Artikel davor = Nomen. „Ich …“ davor = Verb. „Wie ist es?“ = Adjektiv.",
+   "aufgaben": [
+    {"id": "af131cad", "art": "finden", "frage": "Tipp auf das Verb.", "satz": "Der alte Kapitän steuert das Schiff.", "richtig": "steuert"},
+    {"id": "a7bba844", "art": "finden", "frage": "Tipp auf das Adjektiv.", "satz": "Der alte Kapitän steuert das Schiff.", "richtig": "alte"},
+    {"id": "a04f0015", "art": "finden", "frage": "Tipp auf das Verb.", "satz": "Morgen besucht uns Tante Eva.", "richtig": "besucht"},
+    {"id": "a3d374c5", "art": "finden", "frage": "Tipp auf das Adjektiv.", "satz": "Auf dem Dach sitzt eine schwarze Krähe.", "richtig": "schwarze"},
+    {"id": "a331a8cb", "art": "finden", "frage": "Tipp auf den Artikel.", "satz": "Leise schleicht der Fuchs vorbei.", "richtig": "der"},
+    {"id": "a5ad7fc8", "art": "finden", "frage": "Tipp auf das Pronomen (Fürwort).", "satz": "Nach der Pause spielt sie Fußball.", "richtig": "sie", "erklaerung": "„sie“ steht für einen Namen."},
+    {"id": "a7cd96b2", "art": "sortieren", "frage": "Welche Wortart ist es?", "koerbe": ["Nomen", "Verb", "Adjektiv"], "dinge": [["Freude", 0], ["Regen", 0], ["Mut", 0], ["denken", 1], ["regnen", 1], ["bauen", 1], ["mutig", 2], ["nass", 2], ["froh", 2]]},
+    {"id": "a993a2f4", "art": "paare", "frage": "Welches Fürwort passt?", "paare": [["der Hund", "er"], ["die Katze", "sie"], ["das Pferd", "es"], ["Tom und ich", "wir"]]},
+    {"id": "af19178c", "art": "finden", "frage": "Tipp auf das Nomen.", "satz": "Voller Freude tanzen wir herum.", "richtig": "Freude", "erklaerung": "Freude kann man nicht anfassen, aber sagen: die Freude.", "knobel": true}
+   ]
+  },
+  {"id": "steigern", "name": "Adjektive steigern", "symbol": "📈", "ziel": "Ich kann Adjektive vergleichen.", "tipp": "so groß wie – größer als – am größten.",
+   "aufgaben": [
+    {"id": "ab7fd759", "art": "ordnen", "frage": "Ordne die Steigerung.", "reihe": ["schnell", "schneller", "am schnellsten"]},
+    {"id": "a263de76", "art": "ordnen", "frage": "Ordne die Steigerung.", "reihe": ["gut", "besser", "am besten"]},
+    {"id": "a367983e", "art": "ordnen", "frage": "Ordne die Steigerung.", "reihe": ["hoch", "höher", "am höchsten"]},
+    {"id": "a3bb2b07", "art": "wahl", "frage": "Ein Elefant ist ___ als eine Maus.", "richtig": "größer", "falsch": ["groß", "am größten"]},
+    {"id": "a5dbf86b", "art": "wahl", "frage": "Der Gepard läuft von allen ___.", "richtig": "am schnellsten", "falsch": ["schneller", "schnell"]},
+    {"id": "a409840c", "art": "wahl", "frage": "Tom ist so groß ___ Ali.", "richtig": "wie", "falsch": ["als"], "erklaerung": "Gleich: so … wie. Verschieden: größer als."},
+    {"id": "a4c8dc0c", "art": "wahl", "frage": "Mia ist älter ___ ihr Bruder.", "richtig": "als", "falsch": ["wie"]},
+    {"id": "a834a549", "art": "legen", "frage": "warm – … – am wärmsten", "richtig": "wärmer"},
+    {"id": "a8fc407c", "art": "wahl", "frage": "Welches Adjektiv kann man nicht sinnvoll steigern?", "richtig": "tot", "falsch": ["müde", "schön", "laut"], "erklaerung": "Toter als tot geht nicht.", "knobel": true}
+   ]
+  },
+  {"id": "wortfamilien", "name": "Wortfamilien", "symbol": "🌳", "ziel": "Ich finde verwandte Wörter.", "tipp": "Verwandte Wörter haben denselben Wortstamm.", "alt": ["gs:3:deutsch:Wortfamilien"],
+   "aufgaben": [
+    {"id": "a8ce2ea6", "art": "wahl", "frage": "Was gehört zur Familie „fahren“?", "richtig": "Fahrrad", "falsch": ["Farbe", "Faden", "Fall"]},
+    {"id": "aef34299", "art": "wahl", "frage": "Was gehört zur Familie „spielen“?", "richtig": "Spielplatz", "falsch": ["Spiegel", "Spinne", "Spitze"]},
+    {"id": "a88df294", "art": "wahl", "frage": "Was gehört zur Familie „lesen“?", "richtig": "Lesebuch", "falsch": ["Leiter", "Lampe", "Löffel"]},
+    {"id": "afb9a032", "art": "wahl", "frage": "Was gehört zur Familie „Hand“?", "richtig": "handeln", "falsch": ["Hund", "Hut", "Honig"]},
+    {"id": "a7971e00", "art": "wahl", "frage": "Was gehört zur Familie „schreiben“?", "richtig": "Schreibtisch", "falsch": ["Schrank", "Schraube", "Schrei"]},
+    {"id": "ada056f3", "art": "sortieren", "frage": "Welche Wortfamilie?", "koerbe": ["fahren", "fliegen"], "dinge": [["Fahrt", 0], ["Fähre", 0], ["Gefährte", 0], ["Flug", 1], ["Fliege", 1], ["Flügel", 1]]},
+    {"id": "a3efac5e", "art": "sortieren", "frage": "Welche Wortfamilie?", "koerbe": ["backen", "malen"], "dinge": [["Bäcker", 0], ["Gebäck", 0], ["Backofen", 0], ["Maler", 1], ["Gemälde", 1], ["Malkasten", 1]]},
+    {"id": "afee032a", "art": "wahl", "frage": "Welches Wort gehört NICHT zur Familie „spielen“?", "richtig": "Spiegel", "falsch": ["Spieler", "Spielzeug", "verspielt"]},
+    {"id": "a7906648", "art": "wahl", "frage": "Welches Wort hat den Wortstamm „lauf“?", "richtig": "Läufer", "falsch": ["Laub", "Laune", "laut"]},
+    {"id": "a55d2536", "art": "wahl", "frage": "Welches Wort gehört NICHT zur Familie „sehen“?", "richtig": "Seife", "falsch": ["Aussicht", "Fernseher", "sichtbar"], "knobel": true}
+   ]
+  },
+  {"id": "satzglieder", "name": "Subjekt und Prädikat", "symbol": "🔍", "ziel": "Ich finde: Wer tut was?", "tipp": "Was beim Umstellen zusammenbleibt, ist ein Satzglied.",
+   "aufgaben": [
+    {"id": "a494f9e0", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Der Bäcker|backt|jeden Morgen|frisches Brot.", "richtig": "Der Bäcker"},
+    {"id": "a02766ce", "art": "finden", "frage": "Was tut er? Tipp auf das Prädikat.", "satz": "Der Bäcker|backt|jeden Morgen|frisches Brot.", "richtig": "backt"},
+    {"id": "a8a9d669", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "In der Nacht|heult|der Wind.", "richtig": "der Wind"},
+    {"id": "a405677c", "art": "finden", "frage": "Was passiert? Tipp auf das Prädikat.", "satz": "Im Frühling|blühen|viele Blumen.", "richtig": "blühen"},
+    {"id": "abb91a40", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Heute|gewinnt|unsere Mannschaft.", "richtig": "unsere Mannschaft"},
+    {"id": "a40db199", "art": "wahl", "frage": "Mit welcher Frage findest du das Subjekt?", "richtig": "Wer oder was?", "falsch": ["Wo?", "Wann?", "Wie?"]},
+    {"id": "a4af11a7", "art": "wahl", "frage": "Wie viele Satzglieder hat „Mein Bruder | spielt | im Garten“?", "richtig": "3", "falsch": ["5", "2", "4"]},
+    {"id": "a1faaa3b", "art": "finden", "frage": "Wer oder was? Tipp auf das Subjekt.", "satz": "Den Kuchen|isst|der Hund.", "richtig": "der Hund", "erklaerung": "Wer isst? Der Hund. Der Kuchen wird gegessen.", "knobel": true}
+   ]
+  },
+  {"id": "satzzeichen", "name": "Satzzeichen", "symbol": "❗", "ziel": "Ich setze Punkt, Fragezeichen und Komma.", "tipp": "Lies den Satz laut: Fragst du, erzählst du oder rufst du?", "alt": ["gs:3:deutsch:Welches Satzzeichen?"],
+   "aufgaben": [
+    {"id": "a597c851", "art": "wahl", "frage": "Wie spät ist es_", "richtig": "?", "falsch": [".", "!"]},
+    {"id": "afed1fc4", "art": "wahl", "frage": "Ich gehe in die Schule_", "richtig": ".", "falsch": ["?", "!"]},
+    {"id": "a21f8571", "art": "wahl", "frage": "Pass auf_", "richtig": "!", "falsch": [".", "?"]},
+    {"id": "af1e04fa", "art": "wahl", "frage": "Hast du Hunger_", "richtig": "?", "falsch": [".", "!"]},
+    {"id": "a7c733e3", "art": "wahl", "frage": "Heute scheint die Sonne_", "richtig": ".", "falsch": ["?", "!"]},
+    {"id": "abe66ed7", "art": "wahl", "frage": "Komm sofort her_", "richtig": "!", "falsch": [".", "?"]},
+    {"id": "a3af995e", "art": "wahl", "frage": "Wo wohnst du_", "richtig": "?", "falsch": [".", "!"]},
+    {"id": "a0b1c4e9", "art": "wahl", "frage": "Wo fehlen Kommas? „Ich kaufe Äpfel Birnen und Brot.“", "richtig": "nach „Äpfel“", "falsch": ["nach „kaufe“", "vor „und“", "nirgends"], "erklaerung": "Bei einer Aufzählung steht ein Komma, aber nicht vor „und“."},
+    {"id": "a450644d", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "Ich mag Eis, Kuchen und Saft.", "falsch": ["Ich mag Eis Kuchen und Saft.", "Ich mag Eis, Kuchen, und Saft.", "Ich, mag Eis Kuchen und Saft."]},
+    {"id": "aad27389", "art": "sortieren", "frage": "Was für ein Satz ist das?", "koerbe": ["Fragesatz", "Aussagesatz", "Ausrufesatz"], "dinge": [["Wer war das", 0], ["Wann kommst du", 0], ["Ich lese gern", 1], ["Es ist kalt", 1], ["Achtung", 2], ["Komm sofort her", 2]]}
+   ]
+  },
+  {"id": "rede", "name": "Wörtliche Rede", "symbol": "💬", "ziel": "Ich setze Redezeichen richtig.", "tipp": "Erst der Doppelpunkt, dann Zeichen unten, am Ende Zeichen oben.",
+   "aufgaben": [
+    {"id": "a9b205ff", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "Mia sagt: „Ich habe Hunger.“", "falsch": ["Mia sagt „Ich habe Hunger.“", "Mia sagt: Ich habe Hunger.", "„Mia sagt: Ich habe Hunger.“"]},
+    {"id": "aef6af1d", "art": "wahl", "frage": "Was steht vor der wörtlichen Rede?", "richtig": "ein Doppelpunkt", "falsch": ["ein Komma", "ein Punkt", "nichts"]},
+    {"id": "a3b771e5", "art": "wahl", "frage": "Welcher Satz ist richtig?", "richtig": "Papa ruft: „Das Essen ist fertig!“", "falsch": ["Papa ruft: „Das Essen ist fertig“!", "Papa ruft, Das Essen ist fertig!", "Papa ruft „Das Essen ist fertig!“"]},
+    {"id": "af4c15df", "art": "wahl", "frage": "Was wird hier gesprochen? Ben fragt: „Kommst du mit?“", "richtig": "Kommst du mit?", "falsch": ["Ben fragt", "Ben", "mit"]},
+    {"id": "a67076f0", "art": "sortieren", "frage": "Leise oder laut sprechen?", "koerbe": ["leise", "laut"], "dinge": [["flüstern", 0], ["murmeln", 0], ["hauchen", 0], ["rufen", 1], ["brüllen", 1], ["schreien", 1]]},
+    {"id": "ab6ca832", "art": "wahl", "frage": "Welches Wort passt? „Hilfe!“, ___ das Kind.", "richtig": "schrie", "falsch": ["flüsterte", "dachte", "murmelte"]}
+   ]
+  }
+ ]
+}

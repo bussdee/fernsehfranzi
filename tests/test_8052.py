@@ -53,7 +53,7 @@ class Spiele(unittest.TestCase):
         logik.status = {"aktuell": "spiel-kinderwelten", "aktuell_typ": "web", "running": False}
         logik.exit_kurz()
         self.assertEqual(aktionen[-1], ("server", "/api/zurueck", {}))
-        logik.status = {"aktuell": "spiel-snake", "aktuell_typ": "spiel", "running": False}
+        logik.status = {"aktuell": "spiel-keks", "aktuell_typ": "spiel", "running": False}
         logik.exit_kurz()
         self.assertEqual(aktionen[-1], ("taste", "ESC"))
 

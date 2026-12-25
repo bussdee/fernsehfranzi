@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import huepfen_sets as hs  # noqa: E402
 from test_v3_server import Uhr, neuer_hub, MITTWOCH  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 def png(b=48, h=48):
@@ -92,13 +94,12 @@ class KernUndRouten(unittest.TestCase):
             self.assertNotIn("set", hub.huepfen_level_info()["eingebaut-3"])
 
     def test_oberflaeche(self):
-        with open(os.path.join(REPO, "web", "js", "eltern-handy.js"), encoding="utf-8") as f:
-            e = f.read()
+        e = eltern_seite()
         self.assertIn("function karteHuepfenSets()", e)
-        self.assertIn('"huepfen_level", "huepfen_sets", "huepfen"', e)
+        self.assertIn("karteHuepfenLevel(), karteHuepfenFiguren(), karteHuepfenSets()", e)   # 8.1: alles zu Franzi hüpft an einem Ort
         with open(os.path.join(REPO, "web", "js", "spiele", "huepfen.js"), encoding="utf-8") as f:
             s = f.read()
-        self.assertIn("const P = set ? setPix(set) : L0.welt ?", s)
+        self.assertIn("let P = set ? setPix(set) : {}", s)
         self.assertNotIn("craftpix", s)
         self.assertNotIn("PIX.gras", s.split("function zeichne()")[1].split("const steuer")[0])
 

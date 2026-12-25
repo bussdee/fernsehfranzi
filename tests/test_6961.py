@@ -55,11 +55,8 @@ class ImHub(unittest.TestCase):
         hub.einstellungen_aendern({"franzi": {"aktiv": True}})
         st = hub.franzi_stand(besuch=True)
         self.assertTrue(st["spruch"]["text"])
-        ids = [k["id"] for k in hub.kacheln()]
         hub.einstellungen_aendern({"franzi": {"aktiv": True, "sprueche": {"witze": True}}})
-        ids2 = [k["id"] for k in hub.kacheln()]
-        if "spiel-witz" in ids:
-            self.assertNotIn("spiel-witz", ids2)
+        self.assertNotIn("spiel-witz", [k["id"] for k in hub.kacheln()])   # 8.1: die Witze-Kachel gibt es nicht mehr
         franzi.pruefe({"aktiv": True, "sprueche": {"witze": True}})
 
 

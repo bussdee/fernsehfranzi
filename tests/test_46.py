@@ -101,19 +101,19 @@ class ImHub(unittest.TestCase):
         self.hub = neuer_hub(self.ordner, self.uhr)
 
     def test_eingebaute_spiele_ausschalten(self):
-        self.assertIn("spiel-snake", [k["id"] for k in self.hub.kacheln()])
-        self.assertEqual(self.hub.app("spiel-snake")["zeit"], "gaming", "Spiele zählen zur Gaming-Zeit")
-        self.hub.einstellungen_aendern({"spielzimmer": {"spiel-snake": {"aktiv": False}, "spiel-malen": {"zeit": "zaehlt"}}})
-        self.assertNotIn("spiel-snake", [k["id"] for k in self.hub.kacheln()])
-        ok, grund = self.hub.starte("spiel-snake")
+        self.assertIn("spiel-keks", [k["id"] for k in self.hub.kacheln()])
+        self.assertEqual(self.hub.app("spiel-keks")["zeit"], "gaming", "Spiele zählen zur Gaming-Zeit")
+        self.hub.einstellungen_aendern({"spielzimmer": {"spiel-keks": {"aktiv": False}, "spiel-malen": {"zeit": "zaehlt"}}})
+        self.assertNotIn("spiel-keks", [k["id"] for k in self.hub.kacheln()])
+        ok, grund = self.hub.starte("spiel-keks")
         self.assertFalse(ok)
         self.assertIn("ausgeschaltet", grund)
         self.assertEqual(self.hub.app("spiel-malen")["zeit"], "zaehlt")
         self.assertIn("spielzimmer", self.hub.eltern_daten())
 
     def test_eingebaute_spiele_pruefen(self):
-        for falsch in ({"spiel-gibtsnicht": {}}, {"spiel-snake": {"name": "X"}}, {"spiel-snake": {"zeit": "immer"}},
-                       {"spiel-snake": {"bewegung": "ja"}}):
+        for falsch in ({"spiel-gibtsnicht": {}}, {"spiel-keks": {"name": "X"}}, {"spiel-keks": {"zeit": "immer"}},
+                       {"spiel-keks": {"bewegung": "ja"}}):
             with self.assertRaises(ValueError, msg=falsch):
                 self.hub.einstellungen_aendern({"spielzimmer": falsch})
 
@@ -124,7 +124,7 @@ class ImHub(unittest.TestCase):
         f = self.hub.familie
         self.hub.einstellungen_aendern({"familie": dict(self.hub.familie.einstellungen(),
                                                         bewegungspause={"aktiv": True, "nach_min": 10, "dauer_min": 2})})
-        snake = dict(self.hub.app("spiel-snake"), bewegung=False)
+        snake = dict(self.hub.app("spiel-keks"), bewegung=False)
         for _ in range(13):
             f._bewegung(f.einstellungen(), self.uhr(), snake, 60, True)
         self.assertIsNone(f.pause_bis, "ausgeschaltet: keine Pause")

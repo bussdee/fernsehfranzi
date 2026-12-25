@@ -20,8 +20,10 @@ DIESE_DATEI = os.path.relpath(os.path.abspath(__file__), REPO)
 MUSTER = [
     ("private IP-Adresse", re.compile(r"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b")),
     ("mDNS-Hostname", re.compile(r"\b[a-z0-9][a-z0-9-]*\.local\b(?!/)", re.I)),
-    # systemd-Instanzen wie getty@tty1.service sind keine Adressen.
-    ("E-Mail-Adresse", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.(?!service\b|socket\b|target\b|timer\b|mount\b)[a-z]{2,}\b", re.I)),
+    # systemd-Instanzen wie getty@tty1.service sind keine Adressen. 8.0.304: reservierte Beispiel-Domains (RFC 2606/6761:
+    # .test, .example, .invalid, example.org/.com/.net) können nie echt sein - Tests und Platzhalter dürfen sie nutzen.
+    ("E-Mail-Adresse", re.compile(r"\b[\w.+-]+@(?![\w.-]*\.(?:test|example|invalid)\b)(?!(?:[\w-]+\.)*example\.(?:org|com|net)\b)"
+                                  r"[\w-]+(?:\.[\w-]+)*\.(?!service\b|socket\b|target\b|timer\b|mount\b)[a-z]{2,}\b", re.I)),
 ]
 
 

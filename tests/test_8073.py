@@ -35,7 +35,7 @@ class Tabelle(unittest.TestCase):
         start = lies(os.path.join(JS, "start.js"))
         tabelle = start[start.index("const SPIEL_INFO = {"):start.index("};", start.index("const SPIEL_INFO = {"))]
         eintraege = re.findall(r'"(spiel-[a-z]+)": \["([^"]+)", "([a-z]+)"\]', tabelle)
-        self.assertGreaterEqual(len(eintraege), 30)
+        self.assertGreaterEqual(len(eintraege), 25)                   # 8.1: weniger, dafür ausgereifte Spiele
         for app_id, symbol, modul in eintraege:
             text = lies(os.path.join(JS, "spiele", modul + ".js"))
             nach = text[text.index("export default {"):]
@@ -71,12 +71,12 @@ class ImBrowser(unittest.TestCase):
             seite.goto(URL + "/")
             seite.wait_for_selector(".kachel")
             seite.wait_for_timeout(500)
-            self.assertFalse([u for u in geholt if "/js/spiele/snake.js" in u or "/js/video.js" in u])
+            self.assertFalse([u for u in geholt if "/js/spiele/keks.js" in u or "/js/video.js" in u])
             self.assertTrue(any("/js/spiele/kern.js" in u for u in geholt))
             self.assertGreater(seite.evaluate("window.FernsehFranzi.startMs"), 0)
-            seite.evaluate("location.hash = '#spiel-snake'")
-            seite.wait_for_selector("text=Wie schnell?")
-            self.assertTrue(any("/js/spiele/snake.js" in u for u in geholt))
+            seite.evaluate("location.hash = '#spiel-keks'")
+            seite.wait_for_selector(".overlay .knopfreihe .knopf")             # Keks-Wache: Karte wählen
+            self.assertTrue(any("/js/spiele/keks.js" in u for u in geholt))
             seite.keyboard.press("Escape")
             seite.wait_for_function("() => !document.querySelector('#overlay-wurzel .overlay')")
             self.assertEqual(fehler, [])
@@ -101,7 +101,7 @@ class ImBrowser(unittest.TestCase):
             b.close()
 
     def test_lieblinge_werden_vorgeladen(self):
-        self.hub.einstellungen["startseite"] = {"lieblinge": ["spiel-steine"], "thema": "huegel"}
+        self.hub.einstellungen["startseite"] = {"lieblinge": ["spiel-puzzle"], "thema": "huegel"}
         with sync_playwright() as pw:
             b = pw.chromium.launch()
             seite = b.new_page(viewport={"width": 1280, "height": 720})
@@ -112,7 +112,7 @@ class ImBrowser(unittest.TestCase):
             seite.wait_for_selector(".kachel")
             seite.clock.run_for(12000)
             seite.wait_for_timeout(800)
-            self.assertTrue(any("/js/spiele/steine.js" in u for u in geholt))
+            self.assertTrue(any("/js/spiele/puzzle.js" in u for u in geholt))
             b.close()
 
 

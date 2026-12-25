@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "id": "jugend-tippen",
+ "titel": "Tippen mit zehn Fingern",
+ "fach": "tippen",
+ "stufe": "jugend",
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "grundreihe", "name": "Grundreihe", "symbol": "⌨", "ziel": "Die Finger ruhen auf a s d f und j k l ö.", "tipp": "Linke Hand: a s d f. Rechte Hand: j k l ö. Auf F und J sind kleine Striche zum Fühlen. Schau auf den Bildschirm, nicht auf die Tasten.",
+   "aufgaben": [
+    {"art": "tippen", "id": "t1", "frage": "Schreib den Text ab.", "richtig": "asdf jklö asdf jklö"},
+    {"art": "tippen", "id": "t2", "frage": "Schreib den Text ab.", "richtig": "fdsa ölkj fdsa ölkj"},
+    {"art": "tippen", "id": "t3", "frage": "Schreib den Text ab.", "richtig": "das das las las"},
+    {"art": "tippen", "id": "t4", "frage": "Schreib den Text ab.", "richtig": "all fall falls"},
+    {"art": "tippen", "id": "t5", "frage": "Schreib den Text ab.", "richtig": "ja ja das ja das"},
+    {"art": "tippen", "id": "t6", "frage": "Schreib den Text ab.", "richtig": "las das als das"},
+    {"art": "tippen", "id": "t7", "frage": "Schreib den Text ab.", "richtig": "jas dass kass fass"},
+    {"art": "tippen", "id": "t8", "frage": "Schreib den Text ab.", "richtig": "lös ad ask fad"},
+    {"art": "tippen", "id": "t9", "frage": "Schreib den Text ab.", "richtig": "das fad lös als fass"}
+   ]
+  },
+  {"id": "oben", "name": "Reihe darüber", "symbol": "⌨", "ziel": "Du erreichst e, r, i, u, t und z, ohne hinzusehen.", "tipp": "Der Finger geht hoch und kommt sofort zur Grundreihe zurück.",
+   "aufgaben": [
+    {"art": "tippen", "id": "t1", "frage": "Schreib den Text ab.", "richtig": "der die das der die das"},
+    {"art": "tippen", "id": "t2", "frage": "Schreib den Text ab.", "richtig": "fertig ruft er leise"},
+    {"art": "tippen", "id": "t3", "frage": "Schreib den Text ab.", "richtig": "sie liest dir etwas"},
+    {"art": "tippen", "id": "t4", "frage": "Schreib den Text ab.", "richtig": "zu dritt ist es lustig"},
+    {"art": "tippen", "id": "t5", "frage": "Schreib den Text ab.", "richtig": "die Reise ist fast zu teuer"},
+    {"art": "tippen", "id": "t6", "frage": "Schreib den Text ab.", "richtig": "er sieht das leere Feld"},
+    {"art": "tippen", "id": "t7", "frage": "Schreib den Text ab.", "richtig": "dieser Titel ist der erste"},
+    {"art": "tippen", "id": "t8", "frage": "Schreib den Text ab.", "richtig": "wir treffen Peter wieder"},
+    {"art": "tippen", "id": "t9", "frage": "Schreib den Text ab.", "richtig": "klar ist der Tee fertig"}
+   ]
+  },
+  {"id": "unten", "name": "Reihe darunter", "symbol": "⌨", "ziel": "Du tippst c, v, b, n, m und die Satzzeichen.", "tipp": "B tippt der linke, N der rechte Zeigefinger.",
+   "aufgaben": [
+    {"art": "tippen", "id": "t1", "frage": "Schreib den Text ab.", "richtig": "nun kommt der Bus"},
+    {"art": "tippen", "id": "t2", "frage": "Schreib den Text ab.", "richtig": "man kann vieles machen"},
+    {"art": "tippen", "id": "t3", "frage": "Schreib den Text ab.", "richtig": "Komma, Punkt, Komma, Punkt."},
+    {"art": "tippen", "id": "t4", "frage": "Schreib den Text ab.", "richtig": "Nina nimmt neun Nudeln."},
+    {"art": "tippen", "id": "t5", "frage": "Schreib den Text ab.", "richtig": "Morgen beginnt der Kurs."},
+    {"art": "tippen", "id": "t6", "frage": "Schreib den Text ab.", "richtig": "Bitte bring mir das Buch."},
+    {"art": "tippen", "id": "t7", "frage": "Schreib den Text ab.", "richtig": "Viele Nächte, viele Sterne."},
+    {"art": "tippen", "id": "t8", "frage": "Schreib den Text ab.", "richtig": "Von Bonn nach Bremen im Mai."}
+   ]
+  },
+  {"id": "gross", "name": "Groß und klein", "symbol": "⌨", "ziel": "Du nutzt die Umschalttaste mit der anderen Hand.", "tipp": "Großbuchstabe links: Umschalttaste rechts. Großbuchstabe rechts: Umschalttaste links.",
+   "aufgaben": [
+    {"art": "tippen", "id": "t1", "frage": "Schreib den Text ab.", "richtig": "Anna, Ben, Clara und David"},
+    {"art": "tippen", "id": "t2", "frage": "Schreib den Text ab.", "richtig": "Heute ist Montag, morgen Dienstag."},
+    {"art": "tippen", "id": "t3", "frage": "Schreib den Text ab.", "richtig": "Der Zug nach Hamburg hat Verspätung."},
+    {"art": "tippen", "id": "t4", "frage": "Schreib den Text ab.", "richtig": "Im Keller steht ein altes Klavier."},
+    {"art": "tippen", "id": "t5", "frage": "Schreib den Text ab.", "richtig": "Übung macht den Meister."},
+    {"art": "tippen", "id": "t6", "frage": "Schreib den Text ab.", "richtig": "Lea fragt: Wer kommt mit?"},
+    {"art": "tippen", "id": "t7", "frage": "Schreib den Text ab.", "richtig": "Österreich liegt südlich von Tschechien."},
+    {"art": "tippen", "id": "t8", "frage": "Schreib den Text ab.", "richtig": "Mein Fahrrad braucht neue Bremsen."}
+   ]
+  },
+  {"id": "zahlen", "name": "Zahlen und Zeichen", "symbol": "⌨", "ziel": "Du tippst Ziffern und Sonderzeichen sicher.", "tipp": "Die Ziffern liegen in der obersten Reihe. Bleib mit dem Handballen ruhig.",
+   "aufgaben": [
+    {"art": "tippen", "id": "t1", "frage": "Schreib den Text ab.", "richtig": "1 2 3 4 5 6 7 8 9 0"},
+    {"art": "tippen", "id": "t2", "frage": "Schreib den Text ab.", "richtig": "Der Film beginnt um 20:15 Uhr."},
+    {"art": "tippen", "id": "t3", "frage": "Schreib den Text ab.", "richtig": "3 + 4 = 7 und 12 - 5 = 7"},
+    {"art": "tippen", "id": "t4", "frage": "Schreib den Text ab.", "richtig": "Raum 204, 2. Stock (links)"},
+    {"art": "tippen", "id": "t5", "frage": "Schreib den Text ab.", "richtig": "Das kostet 19,95 Euro."},
+    {"art": "tippen", "id": "t6", "frage": "Schreib den Text ab.", "richtig": "Am 24.12. um 18:30 Uhr"},
+    {"art": "tippen", "id": "t7", "frage": "Schreib den Text ab.", "richtig": "Treffer: 87 % von 150 Punkten"},
+    {"art": "tippen", "id": "t8", "frage": "Schreib den Text ab.", "richtig": "Seite 12-15, Aufgabe 3b"}
+   ]
+  },
+  {"id": "saetze", "name": "Ganze Sätze", "symbol": "⌨", "ziel": "Du schreibst längere Sätze flüssig.", "tipp": "Lieber gleichmäßig als schnell. Das Tempo kommt von allein.",
+   "aufgaben": [
+    {"art": "tippen", "id": "t1", "frage": "Schreib den Text ab.", "richtig": "Wer jeden Tag zehn Minuten übt, tippt nach einigen Wochen sicher."},
+    {"art": "tippen", "id": "t2", "frage": "Schreib den Text ab.", "richtig": "Franz jagt im komplett verwahrlosten Taxi quer durch Bayern."},
+    {"art": "tippen", "id": "t3", "frage": "Schreib den Text ab.", "richtig": "Ein guter Bericht beantwortet die wichtigen Fragen in wenigen Sätzen."},
+    {"art": "tippen", "id": "t4", "frage": "Schreib den Text ab.", "richtig": "Bitte schicken Sie mir die Unterlagen bis Freitag per E-Mail."},
+    {"art": "tippen", "id": "t5", "frage": "Schreib den Text ab.", "richtig": "Auf dem Dach sitzen drei Krähen und beobachten den Verkehr."},
+    {"art": "tippen", "id": "t6", "frage": "Schreib den Text ab.", "richtig": "Das Praktikum beginnt am ersten März und dauert zwei Wochen."},
+    {"art": "tippen", "id": "t7", "frage": "Schreib den Text ab.", "richtig": "Zwischen den Bäumen hing dichter Nebel, und niemand sagte ein Wort."},
+    {"art": "tippen", "id": "t8", "frage": "Schreib den Text ab.", "richtig": "Zuerst planen, dann schreiben, am Ende alles noch einmal lesen."}
+   ]
+  }
+ ]
+}

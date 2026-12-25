@@ -123,6 +123,7 @@ class Karaoke(unittest.TestCase):
     @unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
     def test_karaoke_am_fernseher(self):
         threading.Thread(target=kiosk_attrappe, args=(self.hub, self.stopp), daemon=True).start()
+        self.hub.ton = {"ziel": "klinke", "nr": 1}          # 8.0.313/314: Ton über Kopfhörer (Klinke) - keine Kopfhörer-Bitte
         server = web.baue_server(web.KioskHandler, self.hub, os.path.join(REPO, "web"), os.path.join(self.ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
@@ -136,9 +137,7 @@ class Karaoke(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            seite.goto(URL + "/")
-            seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-karaoke')")
-            seite.click(".kachel[data-id=spiel-karaoke]")
+            seite.goto(URL + "/#spiel-karaoke")                                  # 8.1: im Musikstudio - Deep-Link
             seite.wait_for_selector(".ka-eintrag.gewaehlt")
             self.assertIn("Alle meine Entchen", seite.inner_text(".ka-liste"))
             seite.keyboard.press("Enter")

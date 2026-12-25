@@ -7,12 +7,15 @@ Einstellungen (einstellungen.json, Feld "wecker"):
      "toene": "",              # Eltern: FileBrowser-Freigabelink des Ordners mit Wecktönen
      "liste": [{"nr": 1, "zeit": "07:00", "tage": [0,1,2,3,4], "ton": "Lieblingslied.mp3", "laut": 50, "an": true}]}
 Die Liste stellt das Kind am Fernseher ein (und die Eltern auf der Eltern-Seite).
+8.1: "ferien_aus" (Eltern): in Ferien und an freien Tagen klingelt KEIN Wecker - auch keiner, den das Kind selbst stellt.
+"kind_darf" (Eltern, Vorgabe ja): darf das Kind am Fernseher Wecker stellen? Ist der Wecker aus oder das Stellen nicht erlaubt,
+lehnt der Server Änderungen vom Fernseher ab; „wann“ und „aus_am“ der Eltern bleiben bei Änderungen des Kindes erhalten.
 """
 from datetime import datetime, timedelta
 
 from . import hoerbuch
 
-VORGABE = {"aktiv": True, "fruehestens": "06:00", "max_laut": 60, "toene": "", "liste": []}
+VORGABE = {"aktiv": True, "fruehestens": "06:00", "max_laut": 60, "toene": "", "liste": [], "ferien_aus": False, "kind_darf": True}
 HOECHSTENS = 5
 SCHLUMMERN_MIN = 5
 SONNE_WAHL = (0, 5, 10, 15, 20, 30)          # 4.0: Minuten Sonnenaufgang vor dem Wecken (0 = aus)
@@ -24,9 +27,12 @@ KLAENGE = ("", "szene", "melodie-spieluhr", "melodie-glocken", "melodie-fanfare"
 WANN = ("immer", "schule", "frei")
 
 
-def gilt_am(e, tag, frei_am=None):
-    """8.0.90: Klingelt dieser Wecker an diesem Tag? frei_am(tag) -> True in Ferien/an Feiertagen (vom Hub)."""
+def gilt_am(e, tag, frei_am=None, w=None):
+    """8.0.90: Klingelt dieser Wecker an diesem Tag? frei_am(tag) -> True in Ferien/an Feiertagen (vom Hub).
+    8.1: w["ferien_aus"] - an freien Tagen klingelt gar kein Wecker."""
     if tag.weekday() not in e.get("tage", []) or e.get("aus_am") == tag.isoformat():
+        return False
+    if w and w.get("ferien_aus") and frei_am is not None and frei_am(tag):
         return False
     wann = e.get("wann", "immer")
     if wann == "immer" or frei_am is None:
@@ -55,6 +61,8 @@ def pruefe(w):
     w = einstellungen(w)
     if not isinstance(w["aktiv"], bool):
         raise ValueError("Wecker: an/aus muss ja/nein sein.")
+    if not isinstance(w["ferien_aus"], bool) or not isinstance(w["kind_darf"], bool):
+        raise ValueError("Wecker: „in den Ferien aus“ und „Kind darf stellen“ müssen ja/nein sein.")
     frueh = _uhr(w["fruehestens"], "Frühestens")
     if not isinstance(w["max_laut"], int) or isinstance(w["max_laut"], bool) or not 10 <= w["max_laut"] <= 100:
         raise ValueError("Wecker: höchste Lautstärke 10 bis 100 %.")
@@ -110,7 +118,7 @@ def faellig(w, jetzt, erledigt, frei_am=None):
         return []
     ergebnis = []
     for e in w["liste"]:
-        if not e.get("an", True) or not gilt_am(e, jetzt.date(), frei_am):
+        if not e.get("an", True) or not gilt_am(e, jetzt.date(), frei_am, w):
             continue
         zeit = datetime.combine(jetzt.date(), _uhr(e["zeit"], "Wecker"))
         schluessel = "wecker:%s:%d:%s" % (jetzt.date().isoformat(), e["nr"], e["zeit"])
@@ -131,7 +139,7 @@ def sonnenaufgang_faellig(w, jetzt, erledigt, frei_am=None):
             continue
         weck = datetime.combine(jetzt.date(), _uhr(e["zeit"], "Wecker"))
         beginn = weck - timedelta(minutes=minuten)
-        if not gilt_am(e, weck.date(), frei_am):
+        if not gilt_am(e, weck.date(), frei_am, w):
             continue
         schluessel = "sonne:%s:%d:%s" % (weck.date().isoformat(), e["nr"], e["zeit"])
         if beginn <= jetzt < beginn + timedelta(minutes=2) and schluessel not in erledigt:
@@ -150,7 +158,7 @@ def naechster(w, jetzt, tage=7, frei_am=None):
             continue
         for plus in range(tage + 1):
             tag = jetzt.date() + timedelta(days=plus)
-            if not gilt_am(e, tag, frei_am):
+            if not gilt_am(e, tag, frei_am, w):
                 continue
             beginn = datetime.combine(tag, _uhr(e["zeit"], "Wecker")) - timedelta(minutes=int(e.get("sonne", 0) or 0))
             if beginn > jetzt:
@@ -169,7 +177,7 @@ def naechster_eintrag(w, jetzt, frei_am=None, tage=14):
             continue
         for plus in range(tage + 1):
             tag = jetzt.date() + timedelta(days=plus)
-            if not gilt_am(e, tag, frei_am):
+            if not gilt_am(e, tag, frei_am, w):
                 continue
             zeit = datetime.combine(tag, _uhr(e["zeit"], "Wecker"))
             if zeit > jetzt:

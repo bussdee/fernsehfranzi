@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 
-from fernsehfranzi import daten, katalog, pin, whitelist, zeitkonto  # noqa: E402
+from fernsehfranzi import daten, katalog, pin, programme, whitelist, zeitkonto  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from testport import PORT, URL  # noqa: E402
 
@@ -77,7 +77,8 @@ class Katalog(unittest.TestCase):
     def test_vorgabe_ist_gueltig_und_ohne_adressen(self):
         sortiert = katalog.pruefe_katalog(copy.deepcopy(katalog.VORGABE))
         self.assertEqual([e["id"] for e in sortiert],
-                         ["gute-nacht", "plex", "youtube", "games", "familie", "buecher", "klassenkiste", "kinderwelten"])
+                         ["gute-nacht", "plex", "youtube", "games", "familie", "buecher", "klassenkiste", "kinderwelten"] +
+                         ["prog-" + p for p in programme.PROGRAMME])        # 8.0.245: freie Programme (ab Werk aus)
         for eintrag in katalog.VORGABE:
             if eintrag["id"] in ("plex", "familie", "buecher", "gute-nacht"):
                 self.assertEqual(eintrag["start"], "", "keine Heimnetz-Adressen im Code (Regel 20)")
@@ -173,7 +174,7 @@ class Zeitkonto(unittest.TestCase):
         self.assertEqual(konto.darf_starten(PLEX, MITTWOCH), (True, "", ""))
         ok, grund, art = konto.darf_starten(PLEX, MITTWOCH.replace(hour=23))      # Nacht
         self.assertEqual((ok, art), (False, "nacht"))
-        self.assertIn("wieder ab 08:00", grund)
+        self.assertIn("wieder ab 14:00", grund)
         # Gute Nacht: in allen Sperrzeiten erlaubt, auch ohne gestellte Uhr
         self.assertEqual(konto.darf_starten(GUTE_NACHT, MITTWOCH.replace(hour=23), uhr_sicher=False), (True, "", ""))
 

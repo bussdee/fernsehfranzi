@@ -107,7 +107,7 @@ class WieAmGeraet(unittest.TestCase):
         falsch = []
         for k in knoten:
             namen = {f["familyName"] for f in self.cdp.send("CSS.getPlatformFontsForNode", {"nodeId": k})["fonts"]}
-            if "Noto Color Emoji" not in namen:
+            if not namen & {"Noto Color Emoji", "FF Spiel"}:          # v9 P19: gezeichnete Motive der Spiele
                 falsch.append(self.cdp.send("DOM.getOuterHTML", {"nodeId": k})["outerHTML"][:120])
         return falsch
 
@@ -132,30 +132,17 @@ class WieAmGeraet(unittest.TestCase):
     def test_alle_spiele_rundgang(self):
         seite = self.seite()
         self.assertEqual(self.emoji_ohne_schrift(seite), [], "Startseite")
-        self.rundgang(seite, "spiel-snake", ["Enter", 1200, "ArrowDown", 600, "ArrowLeft", 600], "snake.png")
+        self.rundgang(seite, "spiel-keks", ["Enter", 1200, "ArrowDown", 600, "ArrowLeft", 600], "keks.png")
         self.rundgang(seite, "spiel-memory", ["ArrowRight", "ArrowRight", "Enter", "Enter", "ArrowRight", "Enter"],
                       "memory-zu-zweit-gross.png", 200)
-        self.rundgang(seite, "spiel-drei", ["ArrowRight", "ArrowRight", "Enter", "Enter", "ArrowRight", "Enter"],
-                      "drei-schwer.png", 800)
-        self.rundgang(seite, "spiel-echo", ["Enter", 2500], "farben-echo.png")
         self.rundgang(seite, "spiel-malen", ["Enter", 400, "ArrowRight", "ArrowRight", "0"], "malen-menue.png")   # 8.0.66
-        self.rundgang(seite, "spiel-witz", ["Enter"], "witz.png")
-        self.rundgang(seite, "spiel-sticker", ["ArrowRight"], "sticker.png")
-        for nr, (name, schritte) in enumerate([
-                ("bass-menue", []), ("bass-metronom", ["ArrowRight", "ArrowRight", "Enter"]),
-                ("bass-griffbrett", ["ArrowRight"] * 5 + ["Enter", "ArrowUp", "ArrowRight"]),
-                ("bass-gehoer", ["ArrowRight"] * 6 + ["Enter"]), ("bass-tabs", ["ArrowRight"] * 7 + ["Enter"]),
-                ("bass-tagebuch", ["ArrowRight"] * 9 + ["Enter", 500])]):
-            self.rundgang(seite, "spiel-bass", schritte, "%s.png" % name)
-        for name, schritte in [("lernen-einmaleins", ["Enter", "Enter", "Enter"]),
-                               ("lernen-uhr", ["ArrowRight", "Enter", "ArrowRight", "ArrowRight", "Enter"]),
-                               ("lernen-englisch", ["ArrowRight", "ArrowRight", "Enter", "Enter"])]:
+        self.rundgang(seite, "spiel-konto", ["ArrowLeft", "ArrowLeft", "ArrowDown", "ArrowRight"], "konto-sticker.png")   # 8.1
+        self.rundgang(seite, "spiel-konto", ["ArrowRight"], "konto-woche.png")
+        self.rundgang(seite, "spiel-musikstudio", [500], "musikstudio.png")          # 8.1: statt der Musik-Akademie
+        self.rundgang(seite, "spiel-musikstudio", [500, "ArrowRight", "ArrowRight", "ArrowRight", "Enter", 500], "meine-musik.png")
+        for name, schritte in [("lernen-klasse", [500]), ("lernen-uebersicht", [500, "3", 800]), ("lernen-aufgabe", [800, "Enter", 800]),   # v9: Lernort
+                               ("lernen-pfad", [800, "ArrowDown", "Enter", 800])]:
             self.rundgang(seite, "spiel-lernen", schritte, "%s.png" % name)
-        for name, schritte in [("duell-ball", ["Enter", 800, "w", "ArrowDown"]),
-                               ("duell-snake", ["ArrowRight", "Enter", 600, "s"]),
-                               ("duell-quiz", ["ArrowRight", "ArrowRight", "Enter", 300, "f", "ArrowRight"]),
-                               ("duell-sterne", ["ArrowLeft", "Enter", 600, "ArrowLeft", "Enter", "d", "f", 900])]:
-            self.rundgang(seite, "spiel-duell", schritte, "%s.png" % name)
 
     def test_gegenprobe_dieser_browser_hat_keine_emoji_schrift(self):
         seite = self.seite()
@@ -172,19 +159,8 @@ class WieAmGeraet(unittest.TestCase):
         seite.evaluate("document.querySelectorAll('.karte').forEach(k => k.classList.add('offen'))")
         seite.wait_for_timeout(300)
         seite.screenshot(path=os.path.join(FOTOS, "memory-wie-am-geraet.png"))
-        self.assertEqual(self.schriften(".karte span"), {"Noto Color Emoji"})
+        self.assertEqual(self.schriften(".karte span"), {"FF Spiel"})          # v9 P19: gezeichnete Motive
         self.assertEqual(self.fehler, [])
-
-    def test_drei_gewinnt_x_und_o_sichtbar(self):
-        seite = self.seite()
-        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-drei')")
-        seite.locator("[data-id=spiel-drei]").click()
-        seite.keyboard.press("Enter")                       # Fernseher leicht
-        seite.wait_for_selector(".drei-feld .zelle")
-        seite.keyboard.press("Enter")                       # X in die Mitte
-        seite.wait_for_function("[...document.querySelectorAll('.zelle')].some(z => z.textContent === '🔵')")
-        seite.screenshot(path=os.path.join(FOTOS, "drei-gewinnt-wie-am-geraet.png"))
-        self.assertEqual(self.schriften(".drei-feld .zelle"), {"Noto Color Emoji"})
 
     def test_kachel_symbole_und_sticker_sichtbar(self):
         seite = self.seite()
@@ -196,10 +172,13 @@ class WieAmGeraet(unittest.TestCase):
         self.assertGreater(seite.locator(".kachel .symbol img.icon").count(), 5)
         if seite.locator(".kachel .symbol .als-text").count():
             self.assertIn("Noto Color Emoji", self.schriften(".kachel .symbol .als-text"))
-        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-sticker')")
-        seite.locator("[data-id=spiel-sticker]").click()
-        seite.wait_for_selector(".karte")
-        self.assertEqual(self.schriften(".karte span"), {"Noto Color Emoji"})
+        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-konto')")   # 8.1: Album in „Mein Konto“
+        seite.locator("[data-id=spiel-konto]").click()
+        seite.wait_for_selector(".kt-reiter")
+        for t in ("ArrowLeft", "ArrowLeft", "ArrowDown"):
+            seite.keyboard.press(t)
+        seite.wait_for_selector(".sticker-karte")
+        self.assertEqual(self.schriften(".sticker-karte span"), {"Noto Color Emoji"})
 
 
 if __name__ == "__main__":

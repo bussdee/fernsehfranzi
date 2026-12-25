@@ -1,0 +1,83 @@
+{
+ "format": 1,
+ "id": "sachkunde-3-natur",
+ "titel": "Natur entdecken",
+ "fach": "sachkunde",
+ "stufe": 3,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "ernaehrung", "name": "Gesunde Ernährung", "symbol": "🍎", "ziel": "Ich weiß, was mein Körper braucht.", "tipp": "Je bunter der Teller, desto besser.", "alt": ["gs:3:sachkunde:Gesunde Ernährung"],
+   "aufgaben": [
+    {"id": "a04d1473", "art": "wahl", "frage": "Was ist am gesündesten?", "richtig": "Gemüse", "falsch": ["Gummibärchen", "Chips", "Cola"]},
+    {"id": "ad656a6b", "art": "wahl", "frage": "Was sollte man viel trinken?", "richtig": "Wasser", "falsch": ["Limo", "Kakao", "Saft mit Zucker"]},
+    {"id": "af87e168", "art": "wahl", "frage": "Worin steckt viel Vitamin C?", "richtig": "in Orangen", "falsch": ["in Schokolade", "in Butter", "in Brot"]},
+    {"id": "a1f79de6", "art": "wahl", "frage": "Was gibt Kraft für den Tag?", "richtig": "ein gutes Frühstück", "falsch": ["kein Frühstück", "nur Süßes", "nur Kaffee"]},
+    {"id": "a27bf8b5", "art": "wahl", "frage": "Wie viele Portionen Obst und Gemüse sind am Tag gut?", "richtig": "5", "falsch": ["1", "0", "20"]},
+    {"id": "afb13034", "art": "wahl", "frage": "Was ist ein gesunder Snack für die Pause?", "richtig": "ein Apfel", "falsch": ["Gummibärchen", "Chips", "Cola"]},
+    {"id": "aeaba3b9", "art": "wahl", "frage": "Worin steckt viel Kalzium für starke Knochen?", "richtig": "in Milch und Käse", "falsch": ["in Limo", "in Bonbons", "in Chips"]},
+    {"id": "a5fc1b1d", "art": "wahl", "frage": "Was enthält viel Zucker?", "richtig": "Limonade", "falsch": ["Wasser", "Gurke", "Tee ohne Zucker"]},
+    {"id": "adeee839", "art": "wahl", "frage": "Was ist ein Vollkornbrot?", "richtig": "Brot aus dem ganzen Korn", "falsch": ["Brot mit Schokolade", "Brot ohne Mehl", "ein Kuchen"]},
+    {"id": "a27b52ed", "art": "wahl", "frage": "Woraus wird Pommes gemacht?", "richtig": "aus Kartoffeln", "falsch": ["aus Äpfeln", "aus Reis", "aus Möhren"]},
+    {"id": "a35c4856", "art": "wahl", "frage": "Was ist Gemüse?", "richtig": "die Möhre", "falsch": ["die Banane", "die Erdbeere", "die Kirsche"]},
+    {"id": "a5d2e91e", "art": "wahl", "frage": "Was ist Obst?", "richtig": "die Birne", "falsch": ["die Gurke", "die Zwiebel", "der Brokkoli"]},
+    {"id": "a66d22d1", "art": "wahl", "frage": "Was sollte man vor dem Essen tun?", "richtig": "Hände waschen", "falsch": ["Schuhe ausziehen", "laut singen", "Fernseher an"]},
+    {"id": "a65a44b5", "art": "wahl", "frage": "Was trinkt man am besten gegen Durst?", "richtig": "Wasser", "falsch": ["Cola", "Eistee", "Kakao"]},
+    {"id": "ab62f5a5", "art": "wahl", "frage": "Was gibt viel Energie zum Spielen?", "richtig": "Nudeln, Reis und Brot", "falsch": ["nur Bonbons", "nur Limo", "gar nichts"]},
+    {"id": "a52ff660", "art": "wahl", "frage": "Welche Pflanze schmeckt sauer?", "richtig": "die Zitrone", "falsch": ["die Banane", "die Melone", "die Weintraube"]},
+    {"id": "a2942262", "art": "wahl", "frage": "Woraus macht man Joghurt?", "richtig": "aus Milch", "falsch": ["aus Wasser", "aus Mehl", "aus Eiern"]},
+    {"id": "afbc1066", "art": "wahl", "frage": "Woraus macht man Mehl?", "richtig": "aus Getreide", "falsch": ["aus Kartoffeln", "aus Milch", "aus Zucker"]},
+    {"id": "a5eb4cce", "art": "wahl", "frage": "Was ist besser: langsam essen oder schlingen?", "richtig": "langsam essen", "falsch": ["schlingen", "gar nicht kauen", "im Laufen essen"]},
+    {"id": "a419fc65", "art": "sortieren", "frage": "Wovon viel, wovon wenig?", "koerbe": ["viel", "wenig"], "dinge": [["Gemüse", 0], ["Wasser", 0], ["Obst", 0], ["Süßigkeiten", 1], ["Chips", 1], ["Limo", 1]]},
+    {"id": "a6f7a1a8", "art": "paare", "frage": "Woraus wird das gemacht?", "paare": [["Brot", "Getreide"], ["Käse", "Milch"], ["Pommes", "Kartoffeln"], ["Ketchup", "Tomaten"]]},
+    {"id": "aa86bd08", "art": "ordnen", "frage": "Vom Korn zum Brot.", "reihe": ["Korn ernten", "Mehl mahlen", "Teig kneten", "Brot backen"]}
+   ]
+  },
+  {"id": "winter", "name": "Tiere im Winter", "symbol": "❄️", "ziel": "Ich weiß, wie Tiere überwintern.", "tipp": "Schlafen, ruhen, starr werden, wegfliegen oder wach bleiben.",
+   "aufgaben": [
+    {"id": "aea6d476", "art": "sortieren", "frage": "Was machen die Tiere im Winter?", "koerbe": ["Winterschlaf", "Winterruhe", "bleibt wach"], "dinge": [["Igel", 0], ["Fledermaus", 0], ["Siebenschläfer", 0], ["Eichhörnchen", 1], ["Dachs", 1], ["Braunbär", 1], ["Reh", 2], ["Fuchs", 2], ["Hase", 2]], "erklaerung": "Winterschläfer schlafen monatelang. Bei Winterruhe wachen die Tiere öfter auf."},
+    {"id": "a8a8c3d0", "art": "wahl", "frage": "Welcher Vogel fliegt im Herbst in den Süden?", "richtig": "der Storch", "falsch": ["das Huhn", "der Spatz", "die Amsel im Garten"]},
+    {"id": "af4d8b7b", "art": "wahl", "frage": "Warum fliegen Zugvögel weg?", "richtig": "Im Winter finden sie hier zu wenig Futter.", "falsch": ["Sie mögen keinen Schnee ansehen.", "Sie besuchen Freunde.", "Sie haben Ferien."]},
+    {"id": "ad921bd2", "art": "wahl", "frage": "Was passiert mit Fröschen im Winter?", "richtig": "Sie fallen in Winterstarre.", "falsch": ["Sie fliegen nach Afrika.", "Sie bekommen Fell.", "Sie singen lauter."]},
+    {"id": "abd1ce23", "art": "wahl", "frage": "Wie schützt sich ein Fuchs vor Kälte?", "richtig": "mit dichtem Winterfell", "falsch": ["mit einer Decke", "mit Federn", "er zündet Feuer an"]},
+    {"id": "af65c939", "art": "wahl", "frage": "Was frisst der Igel, bevor er schlafen geht?", "richtig": "so viel er kann", "falsch": ["gar nichts", "nur Schnee", "nur Milch"], "erklaerung": "Er frisst sich eine Fettschicht an."},
+    {"id": "a1015b0c", "art": "wahl", "frage": "Was sollte man Igeln nie geben?", "richtig": "Milch", "falsch": ["Wasser", "Katzenfutter", "ein Laubversteck"], "erklaerung": "Von Milch bekommen Igel Bauchweh und können sterben.", "knobel": true}
+   ]
+  },
+  {"id": "insekten", "name": "Bienen und Insekten", "symbol": "🐝", "ziel": "Ich kenne die Insekten.", "tipp": "Zähl die Beine: sechs Beine, dann ist es ein Insekt.",
+   "aufgaben": [
+    {"id": "a3707cba", "art": "zahl", "frage": "Wie viele Beine hat jedes Insekt?", "richtig": 6},
+    {"id": "ad6c17e2", "art": "sortieren", "frage": "Insekt oder kein Insekt?", "koerbe": ["Insekt", "kein Insekt"], "dinge": [["Biene", 0], ["Ameise", 0], ["Marienkäfer", 0], ["Spinne", 1], ["Regenwurm", 1], ["Schnecke", 1]]},
+    {"id": "a4d6182e", "art": "wahl", "frage": "Aus welchen drei Teilen besteht ein Insekt?", "richtig": "Kopf, Brust, Hinterleib", "falsch": ["Kopf, Bauch, Schwanz", "Kopf, Hals, Füße", "Nase, Rücken, Flügel"]},
+    {"id": "a358d260", "art": "wahl", "frage": "Wer legt im Bienenstock die Eier?", "richtig": "die Königin", "falsch": ["die Arbeiterin", "die Drohne", "der Imker"]},
+    {"id": "af04df38", "art": "wahl", "frage": "Warum sind Bienen so wichtig?", "richtig": "Sie bestäuben Blüten, damit Früchte wachsen.", "falsch": ["Sie vertreiben Mücken.", "Sie fressen Unkraut.", "Sie machen Wind."]},
+    {"id": "aec77981", "art": "wahl", "frage": "Woraus machen Bienen Honig?", "richtig": "aus Nektar", "falsch": ["aus Wasser", "aus Holz", "aus Zucker aus der Küche"]},
+    {"id": "ae973592", "art": "ordnen", "frage": "Wie entwickelt sich der Marienkäfer?", "reihe": ["Ei", "Larve", "Puppe", "Käfer"]},
+    {"id": "a54b9647", "art": "wahl", "frage": "Was frisst ein Marienkäfer am liebsten?", "richtig": "Blattläuse", "falsch": ["Blätter", "Honig", "Käse"]}
+   ]
+  },
+  {"id": "kreislauf", "name": "Der Wasserkreislauf", "symbol": "🌧️", "ziel": "Ich weiß, woher der Regen kommt.", "tipp": "Wasser geht nie verloren, es ist immer unterwegs.",
+   "aufgaben": [
+    {"id": "aa49e4d5", "art": "ordnen", "frage": "Ordne den Wasserkreislauf.", "reihe": ["Sonne wärmt das Wasser", "Wasser verdunstet", "Wolken bilden sich", "es regnet", "Wasser fließt ins Meer"]},
+    {"id": "a8546c08", "art": "wahl", "frage": "Was bedeutet „verdunsten“?", "richtig": "Wasser wird unsichtbar zu Dampf", "falsch": ["Wasser wird zu Eis", "Wasser wird schmutzig", "Wasser fließt bergauf"]},
+    {"id": "a87e4b25", "art": "wahl", "frage": "Welches Wasser können wir nicht trinken?", "richtig": "Meerwasser", "falsch": ["Quellwasser", "Leitungswasser", "Mineralwasser"], "erklaerung": "Meerwasser ist salzig."},
+    {"id": "abf4dc6f", "art": "sortieren", "frage": "Fest, flüssig oder gasförmig?", "koerbe": ["fest", "flüssig", "gasförmig"], "dinge": [["Eiswürfel", 0], ["Schneeflocke", 0], ["Hagelkorn", 0], ["Regen", 1], ["Fluss", 1], ["Tee", 1], ["Wasserdampf", 2], ["Luft", 2]]},
+    {"id": "aa96d014", "art": "wahl", "frage": "Wo ist das meiste Wasser der Erde?", "richtig": "in den Meeren", "falsch": ["in Flüssen", "in Wolken", "in Flaschen"]},
+    {"id": "ae62b6aa", "art": "wahl", "frage": "Wohin geht das Wasser aus dem Waschbecken?", "richtig": "in die Kläranlage", "falsch": ["direkt ins Trinkwasser", "in den Himmel", "in den Keller"]},
+    {"id": "a0b3189a", "art": "wahl", "frage": "Warum beschlägt der Spiegel beim Duschen?", "richtig": "Wasserdampf wird am kalten Spiegel wieder zu Tropfen.", "falsch": ["Der Spiegel schwitzt.", "Seife klebt daran.", "Das Licht ist aus."], "knobel": true}
+   ]
+  },
+  {"id": "luft", "name": "Luft und Wind", "symbol": "🎈", "ziel": "Ich weiß, was Luft alles kann.", "tipp": "Luft ist nicht nichts: Sie braucht Platz und kann schieben.",
+   "aufgaben": [
+    {"id": "abca132a", "art": "wahl", "frage": "Warum fällt ein Fallschirm langsam?", "richtig": "Die Luft bremst ihn.", "falsch": ["Er ist aus Papier.", "Er hat einen Motor.", "Der Boden stößt ihn ab."]},
+    {"id": "ace9c601", "art": "wahl", "frage": "Was passiert mit warmer Luft?", "richtig": "Sie steigt nach oben.", "falsch": ["Sie sinkt nach unten.", "Sie verschwindet.", "Sie wird schwer."]},
+    {"id": "a9332368", "art": "wahl", "frage": "Eine Kerze unter einem Glas geht aus. Warum?", "richtig": "Der Sauerstoff wird knapp.", "falsch": ["Es wird zu hell.", "Das Glas ist zu schwer.", "Die Kerze ist nass."]},
+    {"id": "a47eae4e", "art": "sortieren", "frage": "Womit bewegt der Wind etwas?", "koerbe": ["braucht Wind", "braucht keinen Wind"], "dinge": [["Segelboot", 0], ["Windrad", 0], ["Drachen", 0], ["Auto", 1], ["Zug", 1], ["Fahrrad", 1]]},
+    {"id": "adb96a5b", "art": "wahl", "frage": "Kann Luft etwas wiegen?", "richtig": "ja, aber sehr wenig", "falsch": ["nein, gar nichts", "nur nachts", "nur im Winter"]},
+    {"id": "ae2b0aad", "art": "wahl", "frage": "Womit misst man, wie stark der Wind ist?", "richtig": "mit einem Windmesser", "falsch": ["mit einer Waage", "mit einem Thermometer", "mit einem Lineal"]},
+    {"id": "a2e48b45", "art": "ordnen", "frage": "Vom schwachen zum starken Wind.", "reihe": ["Windstille", "leichte Brise", "starker Wind", "Sturm", "Orkan"]}
+   ]
+  }
+ ]
+}

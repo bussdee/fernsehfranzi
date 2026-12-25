@@ -52,6 +52,31 @@ def art_und_groesse(daten):
     raise ValueError("Bitte ein Bild als PNG, JPEG oder WebP.")
 
 
+
+_HEIL = {}                                     # Pfad -> (Änderungszeit, Größe, heil): jede Datei nur einmal prüfen
+
+
+def heil(pfad):
+    """v9 P19: Lässt sich ein eigenes Bild noch zeigen? Leere, fremde oder abgebrochene Dateien nicht - dann gilt die mitgelieferte Grafik."""
+    try:
+        s = os.stat(pfad)
+        alt = _HEIL.get(pfad)
+        if alt and alt[:2] == (s.st_mtime_ns, s.st_size):
+            return alt[2]
+        with open(pfad, "rb") as f:
+            daten = f.read()
+    except OSError:
+        return False
+    try:
+        art, b, h = art_und_groesse(daten)
+        ganz = {"png": b"IEND" in daten[-4096:], "jpg": b"\xff\xd9" in daten[-65536:],
+                "webp": len(daten) >= int.from_bytes(daten[4:8], "little") + 8}[art]
+        gut = ganz and b > 0 and h > 0
+    except (ValueError, struct.error, IndexError):
+        gut = False
+    _HEIL[pfad] = (s.st_mtime_ns, s.st_size, gut)
+    return gut
+
 def pruefe_hintergrund(daten):
     """Endung oder ValueError mit verständlichem Text."""
     if len(daten) > HINTERGRUND_MAX_BYTES:
@@ -94,7 +119,7 @@ for _t in ("offen", "zu", "bogen", "gross", "herz", "dizzy", "muede", "sauer"):
 for _t in ("laecheln", "lachen", "klein", "staunen", "grimmig", "sauer", "zunge-raus"):
     BILDPLAETZE["franzi/mund-%s.png" % _t] = ("Mund „%s“" % _t, "Franzi (Augen und Münder)", (512, 512), 1.0, True)
 
-# 8.0.68: Texturen für „Franzi hüpft“ - mitgeliefert sind einfache eigene Beispiele (werkzeuge/huepfen_beispiele.py);
+# 8.0.68: Texturen für „Franzi hüpft“ - mitgeliefert sind einfache eigene Beispiele (werkzeuge/spielgrafik.py);
 # Reihenfolge am TV: eigenes Bild der Eltern → selbst gezeichnetes Beispiel (8.0.139: kein privater Ordner mehr).
 HUEPFEN_GRUPPE = "Franzi hüpft"
 HUEPFEN_TEXTUREN = (("gras", "Boden oben (Gras)", 32, False), ("erde", "Boden innen (Erde)", 32, False),
@@ -124,6 +149,13 @@ HUEPFEN_NEU = (
     ("magnet", "Magnet", "sammeln", 32, True), ("pilz", "Riesenpilz", "sammeln", 32, True),
     ("schnecke", "Gegner: Schnecke (schaut nach links)", "gegner", 32, True), ("biene", "Gegner: Biene", "gegner", 32, True),
     ("frosch", "Gegner: Frosch (schaut nach links)", "gegner", 32, True),
+    ("igel", "Gegner: Igel mit Stacheln (schaut nach links)", "gegner", 32, True),          # 8.0.152
+    ("spuckblume", "Gegner: Spuckblume (schaut nach links)", "gegner", 32, True),
+    ("samen", "Samen der Spuckblume (fliegt)", "gegner", 16, True),
+    ("kiste", "Kiste (zerbricht von unten)", "boden", 32, False), ("wunderblock", "Wunderblock (von unten anspringen)", "boden", 32, False),   # 8.0.155
+    ("block-leer", "Leerer Block (nach dem Anspringen)", "boden", 32, False), ("erdloch", "Erdloch (in die Erde-Ebene)", "boden", 32, True),
+    ("skateboard", "Skateboard", "sammeln", 32, True), ("batterie", "Batterie (Blitze)", "sammeln", 32, True),
+    ("blitz", "Blitz (fliegt nach rechts)", "sammeln", 16, True),                                                # 8.0.158
     ("faehnchen", "Fähnchen (Zwischenstand)", "ablauf", 32, True), ("faehnchen-an", "Fähnchen erreicht", "ablauf", 32, True),
     ("ziel", "Ziel", "ablauf", 32, True), ("tuer", "Tür (Schlüssel öffnet)", "ablauf", 32, True),
     ("schalter", "Schalter", "ablauf", 32, True), ("schalter-an", "Schalter umgelegt", "ablauf", 32, True),
@@ -145,20 +177,204 @@ for _n in ("baum", "baum2", "stein", "busch", "zaun", "schild", "huegel", "huege
     HUEPFEN_TEIL["spiele/huepfen/%s.png" % _n] = "deko"
 HUEPFEN_NUR_EIGEN = tuple(n for n, *_ in HUEPFEN_NEU)       # diese zeichnet das Spiel nur, wenn es ein eigenes Bild gibt
 
+# 8.0.148: Handyspiele mit Neige-Steuerung - Vorgaben selbst gezeichnet (werkzeuge/spielgrafik.py), Eltern ersetzen sie
+# hier wie alle Bild-Plätze. (Name, Titel, Mindestgröße, Seitenverhältnis, durchsichtig nötig)
+LENKSPIEL_GRUPPEN = {"murmel": "Murmel-Labyrinth", "rennen": "RC-Wettrennen", "bass": "Bass-Spiele",   # 8.0.193: Bass-Spiele
+                     "bass-ampel": "Bass: Enten-Ampel", "bass-zauber": "Bass: Zauberin",           # 8.0.195, 8.0.196
+                     "bass-frosch": "Bass: Hüpf-Frosch", "bass-huhn": "Bass: Hühner-Hof"}        # 8.0.197, 8.0.198
+LENKSPIEL_SYMBOL = {"murmel": "🔵", "rennen": "🏎️", "bass": "🎸", "bass-ampel": "🦆", "bass-zauber": "🧙", "bass-frosch": "🐸", "bass-huhn": "🐣"}
+LENKSPIEL_BILDER = (
+    ("murmel", "brett", "Brett (Boden, nahtlos kachelbar)", (64, 64), 1.0, False),
+    ("murmel", "wand", "Wand (nahtlos kachelbar)", (64, 64), 1.0, False),
+    ("murmel", "loch", "Loch", (64, 64), 1.0, True),
+    ("murmel", "ziel", "Ziel", (64, 64), 1.0, True),
+    ("murmel", "stern", "Stern zum Sammeln", (64, 64), 1.0, True),
+    ("murmel", "murmel", "Murmel (hell – das Spiel färbt sie je Spieler ein)", (64, 64), 1.0, True),
+    ("rennen", "gras", "Gras neben der Strecke (nahtlos kachelbar)", (64, 64), 1.0, False),
+    ("rennen", "strasse", "Straße (nahtlos kachelbar)", (64, 64), 1.0, False),
+    ("rennen", "auto", "Auto von oben, Spitze nach rechts (hell – wird je Spieler eingefärbt)", (96, 64), 1.5, True),
+    ("rennen", "ziellinie", "Start-/Ziellinie", (64, 16), 4.0, False),
+    ("rennen", "reifen", "Reifenstapel am Rand", (64, 64), 1.0, True),
+    ("rennen", "baum", "Baum von oben", (64, 64), 1.0, True),
+    # 8.0.193: Bass-Spiele (werkzeuge/spielgrafik.py) - Farben je Saite: E rot, A gelb, D grün, G blau
+    ("bass", "hintergrund", "Bühne (Hintergrund, wird gestreckt)", (480, 270), None, False),
+    ("bass", "stern", "Stern zum Sammeln", (64, 64), 1.0, True),
+    ("bass", "stein", "Stein zum Ausweichen", (64, 64), 1.0, True),
+    *(("bass", "ballon-%s" % _s, "Ballon %s-Saite" % _s.upper(), (64, 80), 0.8, True) for _s in "eadg"),
+    *(("bass", "block-%s" % _s, "Baustein %s-Saite" % _s.upper(), (64, 64), 1.0, True) for _s in "eadg"),
+    # 8.0.195: Enten-Ampel - Straße von schräg oben (Straße 38–68 % der Höhe, Zebrastreifen bei 20/40/60/80 % der Breite)
+    ("bass-ampel", "hintergrund", "Straße mit vier Zebrastreifen (wird gestreckt)", (480, 270), None, False),
+    ("bass-ampel", "ente", "Ente (schaut nach rechts)", (64, 64), 1.0, True),
+    ("bass-ampel", "auto", "Auto (fährt nach rechts)", (96, 64), 1.5, True),
+    ("bass-ampel", "ampel-rot", "Ampel rot", (32, 64), 0.5, True),
+    ("bass-ampel", "ampel-gruen", "Ampel grün", (32, 64), 0.5, True),
+    # 8.0.196: Bass-Zauberin - Weg bei 76–86 % der Höhe; Schleimis je Saite in deren Farbe, Zauber fliegen nach rechts
+    ("bass-zauber", "hintergrund", "Zauberwald (wird gestreckt)", (480, 270), None, False),
+    ("bass-zauber", "zauberin", "Zauberin (schaut nach rechts)", (96, 128), 0.75, True),
+    *(("bass-zauber", "schleimi-%s" % _s, "Schleimi %s-Saite" % _s.upper(), (64, 64), 1.0, True) for _s in "eadg"),
+    *(("bass-zauber", "zauber-%s" % _s, "Zauber %s-Saite (%s)" % (_s.upper(), _n), (48, 48), 1.0, True)
+      for _s, _n in zip("eadg", ("Feuer", "Stern", "Blatt", "Eis"))),
+    # 8.0.197: Hüpf-Frosch - Boden ab 80 % der Höhe; der Hintergrund wird waagerecht wiederholt (rechts passt an links)
+    ("bass-frosch", "hintergrund", "Teichwiese (läuft endlos nach links – Ränder passend zeichnen)", (480, 270), None, False),
+    ("bass-frosch", "frosch", "Frosch (schaut nach vorn/rechts)", (64, 64), 1.0, True),
+    ("bass-frosch", "stamm", "Baumstamm (einmal springen)", (64, 40), 1.6, True),
+    ("bass-frosch", "busch", "Hoher Busch (doppelt springen)", (64, 96), 0.6667, True),
+    ("bass-frosch", "fliege", "Fliege zum Fangen", (32, 32), 1.0, True),
+    # 8.0.198: Hühner-Hof - vier Nester bei 20/40/60/80 % der Breite und 78 % der Höhe
+    ("bass-huhn", "hintergrund", "Bauernhof (wird gestreckt)", (480, 270), None, False),
+    ("bass-huhn", "nest", "Nest", (64, 40), 1.6, True),
+    ("bass-huhn", "kueken", "Hungriges Küken", (64, 64), 1.0, True),
+    ("bass-huhn", "mama", "Schlafendes Mama-Huhn", (64, 64), 1.0, True),
+    ("bass-huhn", "korn", "Körner", (32, 32), 1.0, True),
+)
+for _o, _n, _t, _m, _v, _a in LENKSPIEL_BILDER:
+    BILDPLAETZE["spiele/%s/%s.png" % (_o, _n)] = (_t, LENKSPIEL_GRUPPEN[_o], _m, _v, _a)
+
+
+# Finale Runde (18.12.2026): Spiel-Grafiken. Alles, was die Spiele bisher selbst zeichnen (Emoji, Canvas) oder als feste Datei
+# mitbringen, bekommt einen Bild-Platz. Feste Dateien (fest=True) tauscht der Server einfach aus (gleiche Adresse). Bei allen
+# anderen zeichnet das Spiel wie bisher, bis die Eltern ein eigenes Bild hochladen; es fragt beim Öffnen einmal
+# /api/spielbilder?spiel=<ordner> und lädt nur diese Bilder (Pi 3). Die Vorgabe - so sieht es heute aus, gerendert mit
+# werkzeuge/spielbilder_vorgaben.py - liegt unter web/bilder/vorgaben/<platz> (nur zum Ansehen und Übermalen).
+SPIEL_GRUPPEN = {"fuettern": ("🍎", "Franzi: Füttern"),   # 8.1: Korb-Fangen gibt es nur noch als Füttern
+                 "keks": ("🍪", "Keks-Wache"), "garten": ("🌻", "Franzis Garten"), "vier": ("🟡", "Vier in einer Reihe"),
+                 "memory": ("🧠", "Memory"), "labyrinth": ("🏰", "Labyrinth"), "franzi": ("🩺", "Franzi: Doktor & Tricks")}
+# (Ordner, Datei, Titel, empfohlene Größe, Art, fest) - Art: "teil" (PNG durchsichtig), "bild" (randlos, Seitenverhältnis fest),
+# "kachel" (quadratisch, nahtlos)
+_T, _B, _K = "teil", "bild", "kachel"
+SPIEL_BILDER = (
+    ("fuettern", "hintergrund.jpg", "Vorratskeller (Hintergrund)", (1280, 720), _B, True),
+    ("fuettern", "korb.png", "Korb vor Franzis Bauch", (300, 194), _T, True),
+    *(("fuettern", n + ".png", t, (128, 128), _T, True) for n, t in (
+        ("banane", "Banane"), ("donut", "Donut (zu süß)"), ("pizza", "Pizza (zu fettig)"), ("eis", "Eis (zu süß)"))),
+    *(("fuettern", n + ".png", t, (128, 128), _T, False) for n, t in (
+        ("apfel", "Apfel"), ("karotte", "Karotte"), ("birne", "Birne"), ("brokkoli", "Brokkoli"), ("trauben", "Trauben"),
+        ("erdbeere", "Erdbeere"), ("lolli", "Lolli (zu süß)"), ("socke", "Socke (nicht essbar)"), ("schuh", "Schuh (nicht essbar)"),
+        ("stein", "Stein (nicht essbar)"), ("goldstern", "Goldstern (5 Punkte)"), ("herz", "Herz (Leben zurück)"),
+        ("funkeln", "Funkeln beim Fangen"), ("treffer", "Zusammenstoß (Süßes oder Ungenießbares gefangen)"))),
+    *(("keks", n + ".png", t, (128, 128), _T, False) for n, t in (
+        ("puster", "Helfer: Puster"), ("spritze", "Helfer: Wasserspritze"), ("sternwerfer", "Helfer: Sternwerfer"))),
+    *(("keks", n + ".png", t, (48, 48), _T, False) for n, t in (
+        ("wurf-puster", "Wurf: Windstoß"), ("wurf-wasser", "Wurf: Wassertropfen"), ("wurf-stern", "Wurf: Stern"))),
+    *(("keks", n + ".png", t, (96, 96), _T, False) for n, t in (
+        ("ameise", "Krabbler: Ameise"), ("kaefer", "Krabbler: Marienkäfer"), ("huepfer", "Krabbler: Grashüpfer"),
+        ("schnecke", "Krabbler: Schnecke"))),
+    ("keks", "waschbaer.png", "Waschbär (letzte Welle)", (128, 128), _T, False),
+    ("keks", "keksdose.png", "Franzis Keksdose (Ende des Wegs)", (128, 128), _T, False),
+    ("keks", "wolke.png", "Schreck-Wölkchen", (64, 64), _T, False),
+    *(("keks", "%s-%s.png" % (a, k), "%s %s (nahtlos)" % ("Boden" if a == "boden" else "Weg", t), (64, 64), _K, False)
+      for k, t in (("wiese", "Wiese"), ("kueche", "Küche"), ("nacht", "Garten bei Nacht")) for a in ("boden", "weg")),
+    *(("garten", n + ".png", t, (128, 128), _T, False) for n, t in (
+        ("saat", "Samen in der Erde"), ("keimling", "Keimling"), ("jungpflanze", "Junge Pflanze"), ("salat", "Salat"),
+        ("karotte", "Karotte"), ("erdbeere", "Erdbeere"), ("tomate", "Tomate"), ("sonnenblume", "Sonnenblume"),
+        ("kuerbis", "Kürbis"), ("laden", "Laden (Einkaufswagen)"))),
+    *(("garten", n + ".png", t, (96, 96), _T, False) for n, t in (
+        ("unkraut", "Unkraut"), ("schnecke", "Schnecke am Beet"), ("funkeln", "Funkeln (reif)"))),
+    *(("garten", n + ".png", "Deko: " + t, (192, 192), _T, False) for n, t in (
+        ("igel", "Igel"), ("vogelhaus", "Vogelhaus"), ("frosch", "Teich-Frosch"), ("apfelbaum", "Apfelbaum"),
+        ("brunnen", "Brunnen"), ("regenbogen", "Regenbogen"))),
+    ("vier", "stein-du.png", "Stein des Kindes (gelb)", (128, 128), _T, False),
+    ("vier", "stein-tv.png", "Stein des Fernsehers / 2. Spieler (rot)", (128, 128), _T, False),
+    ("memory", "hintergrund.jpg", "Holztisch (Hintergrund)", (1280, 720), _B, True),
+    *(("memory", "motiv-%s.png" % n, "Karte: " + t, (256, 256), _T, False) for n, t in (
+        ("hund", "Hund"), ("katze", "Katze"), ("fuchs", "Fuchs"), ("panda", "Panda"), ("frosch", "Frosch"), ("loewe", "Löwe"),
+        ("affe", "Affe"), ("pinguin", "Pinguin"), ("einhorn", "Einhorn"), ("schildkroete", "Schildkröte"), ("krake", "Krake"),
+        ("schmetterling", "Schmetterling"), ("erdbeere", "Erdbeere"), ("banane", "Banane"), ("rakete", "Rakete"), ("ball", "Ball"))),
+    *(("labyrinth", n + ".jpg", t, (256, 256), _K, True) for n, t in (
+        ("wand", "Steinwand (nahtlos)"), ("ausgang", "Ausgang hinter dem Start"), ("franzi", "Franzi lugt hervor"),
+        ("fackel", "Wand mit Fackel"), ("schild", "Wand mit Schild"), ("schatz", "Schatz-Wand am Ziel"))),
+    ("labyrinth", "tuer.jpg", "Tür (Abenteuer)", (256, 256), _K, False),
+    ("labyrinth", "tuer-raetsel.jpg", "Rätsel-Tür (Abenteuer)", (256, 256), _K, False),
+    ("franzi", "doktor-hintergrund.jpg", "Arztzimmer (Doktor spielen)", (1600, 1320), _B, True),
+    ("franzi", "trick-hintergrund.jpg", "Übungsbühne (Trick üben)", (1600, 1320), _B, True),
+)
+EMPFOHLEN = {}            # Platz -> empfohlene Größe (für die Eltern-Seite)
+SPIEL_NUR_EIGEN = set()   # Plätze, deren Vorgabe unter web/bilder/vorgaben/ liegt (das Spiel zeichnet sie selbst)
+for _o, _d, _t, (_b, _h), _art, _fest in SPIEL_BILDER:
+    _p = "spiele/%s/%s" % (_o, _d)
+    if _art == _B:
+        BILDPLAETZE[_p] = (_t, SPIEL_GRUPPEN[_o][1], (_b // 4, _h // 4), _b / _h, False)
+    elif _art == _K:
+        BILDPLAETZE[_p] = (_t, SPIEL_GRUPPEN[_o][1], (max(32, _b // 2), max(32, _h // 2)), 1.0, False)
+    else:
+        BILDPLAETZE[_p] = (_t, SPIEL_GRUPPEN[_o][1], (max(16, _b // 4), max(16, _h // 4)), None, True)
+    EMPFOHLEN[_p] = (_b, _h)
+    if not _fest:
+        SPIEL_NUR_EIGEN.add(_p)
+
+
+def spiel_ordner(platz):
+    """Ordner der Spiel-Grafik ("fuettern") oder None."""
+    teile = platz.split("/")
+    return teile[1] if len(teile) == 3 and teile[0] == "spiele" and teile[1] in SPIEL_GRUPPEN else None
+
+
+def vorgabe_url(platz):
+    """Wo die Eltern-Seite die Vorgabe zeigt (bei „nur eigen“ die gerenderte Vorlage)."""
+    return "/bilder/vorgaben/" + platz if platz in SPIEL_NUR_EIGEN else "/bilder/" + platz
+
+
+def nachmal_gruppen():
+    """8.0.150: Spiel-Bilder zum Nachmalen am TV - (Gruppenname, [Plätze]) in der Reihenfolge der Spiele."""
+    huepfen = ["spiele/huepfen/%s.png" % n for n, *_ in HUEPFEN_NEU if n != "hintergrund"] + \
+              ["spiele/huepfen/%s.png" % n for n, *_ in HUEPFEN_TEXTUREN] + ["spiele/huepfen/hintergrund.png"]
+    aus = [("🦘 " + HUEPFEN_GRUPPE, huepfen)]
+    for schluessel, name in LENKSPIEL_GRUPPEN.items():
+        aus.append((LENKSPIEL_SYMBOL[schluessel] + " " + name,
+                    [p for p, v in BILDPLAETZE.items() if v[1] == name]))
+    return aus
+
+
+# 8.0.158: Bildstreifen (Animation) - Teile von „Franzi hüpft“ (außer Hintergrund und Hügeln) dürfen mehrere Bilder nebeneinander
+# haben; ein Bild darf 0,4- bis 2,5-mal so breit wie hoch sein (das Spiel passt es ins Feld ein, unten bündig).
+STREIFEN_MAX = 48
+STREIFEN_PLAETZE = {"spiele/huepfen/%s.png" % n for n, *_ in HUEPFEN_TEXTUREN + HUEPFEN_NEU if n not in ("hintergrund", "huegel", "huegel2")}
+
+
+def streifen_zahl(n):
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        raise ValueError("Bilder im Streifen: bitte eine Zahl.") from None
+    if not 1 <= n <= STREIFEN_MAX:
+        raise ValueError("Bilder im Streifen: 1 bis %d." % STREIFEN_MAX)
+    return n
+
+
+def streifen_pruefen(b, h, n):
+    """ValueError, wenn n Bilder nicht in einen Streifen b × h passen."""
+    n = streifen_zahl(n)
+    if b % n:
+        raise ValueError("%d Bilder passen nicht in den Streifen (Breite %d lässt sich nicht teilen)." % (n, b))
+    if not 0.4 <= (b / n) / h <= 2.5:
+        raise ValueError("Mit %d Bildern wäre jedes Bild %d × %d Pixel – das passt nicht. Stimmt die Zahl?" % (n, b // n, h))
+    return n
+
 
 def durchsichtig(daten):
     """PNG mit Alpha-Kanal (Farbtyp 4/6) oder tRNS-Block."""
     return daten[:8] == b"\x89PNG\r\n\x1a\n" and (daten[25] in (4, 6) or b"tRNS" in daten[:4096])
 
 
-def pruefe_bildplatz(platz, daten):
-    """Endung des Bildes oder ValueError mit verständlichem Text."""
+def pruefe_bildplatz(platz, daten, bilder=1):
+    """Endung des Bildes oder ValueError mit verständlichem Text. bilder (8.0.158): Bilder im Streifen."""
     if platz not in BILDPLAETZE:
         raise ValueError("Diesen Bild-Platz gibt es nicht.")
     name, _, (mb, mh), verhaeltnis, alpha = BILDPLAETZE[platz]
     if len(daten) > BILDPLATZ_MAX_BYTES:
         raise ValueError("Das Bild ist zu groß (höchstens 6 MB).")
     endung, b, h = art_und_groesse(daten)
+    if platz in STREIFEN_PLAETZE:
+        n = streifen_pruefen(b, h, bilder)
+        if max(b // n, h) < mb:
+            raise ValueError("Das Bild ist zu klein: mindestens %d Pixel hoch oder breit." % mb)
+        if b * h > HINTERGRUND_HOECHSTENS:
+            raise ValueError("Das Bild hat zu viele Pixel – bitte verkleinern.")
+        if alpha and not (endung == "png" and durchsichtig(daten)):
+            raise ValueError("Hier braucht es ein PNG mit durchsichtigem Hintergrund.")
+        return endung
+    if int(bilder or 1) != 1:
+        raise ValueError("Dieser Bild-Platz kann keine Animation.")
     if b < mb or h < mh:
         raise ValueError("Das Bild ist zu klein: mindestens %d × %d Pixel." % (mb, mh))
     if b * h > HINTERGRUND_HOECHSTENS:
@@ -178,7 +394,6 @@ AUSMAL_MIN = (400, 300)
 AUSMAL_HOECHSTENS = 3000 * 3000
 AUSMAL_ANZAHL = 60
 AUSMAL_NAME = re.compile(r"\Aam-[0-9a-f]{12}\.(png|jpg|webp)\Z")
-AUSMAL_MITGELIEFERT = re.compile(r"\A[a-z0-9][a-z0-9-]{0,60}\.(png|jpg|webp)\Z")   # web/bilder/ausmalbilder/
 
 
 def pruefe_ausmalbild(daten):

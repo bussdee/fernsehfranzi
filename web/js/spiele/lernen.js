@@ -1,441 +1,208 @@
-/* Lernspiele (3.2, eigene Entwürfe): Einmaleins, Uhr lesen, Englisch (8.0.98: englisch.js).
- * Bedienung überall gleich: vier Antworten, ← → (oder ↑ ↓) wählen, OK. Ziffern 1-4 wählen direkt.
- * Zählt als Lernen (Lernbonus mit Lern-Check), Erfolge geben Sticker. */
-import { el } from "../gemeinsam.js";
-import { kopf, ton, menue, konfetti, canvasScharf } from "./kern.js";
-import { FAECHER, themen } from "./grundschule.js";
-import { LESETEXTE } from "./lesetexte.js";        /* 8.0.54 */
-import { THEMEN, STUFEN, GRAMMATIK, themaRunde, grammatikRunde, eigeneRunde } from "./englisch.js";   /* 8.0.98 */
-import { mikroOeffnen } from "./mikro.js";            /* 8.0.102: Nachsprechen */
+/* FernsehFranzi 9 - Lernort: ein Ort für alles Lernen. Übersicht mit Tagesrunde, Lernpfad je Fach, „Was kann ich?“ und Abzeichen.
+ * Aufgaben, Auswertung und Belohnung kommen vom Server (lernen.py, lernen_anschluss.py), hier wird nur gezeigt und gewählt.
+ * Aussehen: css/lernen.css auf den Bausteinen der Startseite. Jugendliche und Erwachsene bekommen dieselben Seiten ruhiger
+ * (Klasse „ruhig“): ohne Konfetti und ohne Franzi, solange sie nicht eingeschaltet ist. */
+import { el, bild, franzi, protokoll } from "../gemeinsam.js";
+import { waehlbar, knopf, hilfe, seitenFokus } from "../bausteine.js";
+import { ton } from "./kern.js";
+import { druckFrage, druckStand } from "./druckblatt.js";      /* 9.0.4 */
+import { fachZeichen, FACH, s, haken } from "./lern-bilder.js";
+import { runde, wochenPunkte, feier } from "./lern-runde.js";
 
-/* 3.5: Wissens-Quiz (die Eltern können eigene Fragen dazutun) */
-const QUIZ = [
-  ["Wie viele Beine hat eine Spinne?", "8", ["6", "10", "4"]],
-  ["Welcher Planet ist der Sonne am nächsten?", "Merkur", ["Mars", "Venus", "Erde"]],
-  ["Wie viele Tage hat eine Woche?", "7", ["5", "6", "8"]],
-  ["Welches Tier ist das größte der Welt?", "Blauwal", ["Elefant", "Giraffe", "Hai"]],
-  ["Wie heißt die Hauptstadt von Deutschland?", "Berlin", ["München", "Hamburg", "Köln"]],
-  ["Woraus machen Bienen Honig?", "Blütennektar", ["Blättern", "Wasser", "Zucker"]],
-  ["Wie viele Monate hat ein Jahr?", "12", ["10", "11", "13"]],
-  ["Welche Farbe entsteht aus Blau und Gelb?", "Grün", ["Lila", "Orange", "Braun"]],
-  ["Welches Tier schläft im Winter (Winterschlaf)?", "Igel", ["Hund", "Pferd", "Huhn"]],
-  ["Wie viele Saiten hat ein Bass meistens?", "4", ["6", "5", "3"]],
-  ["Wie viele Saiten hat eine Gitarre meistens?", "6", ["4", "5", "8"]],
-  ["Was ist bei 0 Grad Celsius mit Wasser?", "Es gefriert", ["Es kocht", "Es verdampft", "Nichts"]],
-  ["Welcher Kontinent ist der größte?", "Asien", ["Afrika", "Europa", "Amerika"]],
-  ["Welches Tier legt Eier?", "Huhn", ["Kuh", "Katze", "Hund"]],
-  ["Wie heißt der längste Fluss in Deutschland?", "Rhein", ["Elbe", "Donau", "Main"]],
-  ["Wie viele Minuten hat eine Stunde?", "60", ["100", "30", "24"]],
-  ["Wie nennt man ein Baby-Pferd?", "Fohlen", ["Kalb", "Lamm", "Ferkel"]],
-  ["Welches Instrument hat schwarze und weiße Tasten?", "Klavier", ["Geige", "Trommel", "Flöte"]],
-  ["Welche Form hat ein Fußball?", "Kugel", ["Würfel", "Kegel", "Zylinder"]],
-  ["Was brauchen Pflanzen zum Wachsen?", "Licht und Wasser", ["Nur Erde", "Musik", "Dunkelheit"]],
-  ["Wie viele Ecken hat ein Dreieck?", "3", ["4", "5", "6"]],
-  ["Welches ist das schnellste Landtier?", "Gepard", ["Löwe", "Pferd", "Hase"]],
-  ["Was ist die Hälfte von 100?", "50", ["25", "10", "75"]],
-  ["In welcher Jahreszeit fallen die Blätter?", "Herbst", ["Frühling", "Sommer", "Winter"]],
-  ["Wie viele Zähne hat ein Erwachsener normalerweise?", "32", ["20", "28", "40"]],
-  ["Welcher Vogel kann nicht fliegen?", "Pinguin", ["Adler", "Spatz", "Möwe"]],
-  ["Wie heißt der Erdtrabant, der nachts leuchtet?", "Mond", ["Mars", "Venus", "Sirius"]],
-  ["Was ist größer: ein Meter oder ein Zentimeter?", "Ein Meter", ["Ein Zentimeter", "Gleich groß", "Weiß niemand"]],
-];
-const mische = (liste) => liste.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-
-/** Vier Antworten zur richtigen (ohne Doppelte). */
-export function antworten(richtig, falscheQuelle) {
-  const falsch = mische([...new Set(falscheQuelle.filter((x) => String(x) !== String(richtig)))]).slice(0, 3);
-  return mische([richtig, ...falsch]);
+const KLASSEN = [1, 2, 3, 4];
+let stil = null;
+function stilLaden() {                                             /* erst beim Öffnen, dann bleibt es liegen */
+  stil ||= new Promise((ok) => { const l = el("link", { rel: "stylesheet", href: "/css/lernen.css" }); l.onload = ok; l.onerror = () => { stil = null; l.remove(); ok(); }; document.head.append(l); });
+  return stil;
 }
-
-function erfolg(api, art, wert) { api.sende("/api/erfolg", { art, wert }).catch(() => {}); }
-const RUNDE_N = 10;                                    /* 8.0.54: eine Runde = 10 Aufgaben */
+const datum = (iso) => new Date(iso + "T12:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
 export default {
   symbol: "🎓",
   oeffne(box, api) {
-    const { inhalt, punkte, hilfe } = kopf(box, "Lernspiele", "Pfeile Wählen · OK · STOP Zurück");
-    let modus = null;
-    let klasse = 0;                                      /* 8.0.22: Klasse aus dem Elternbereich (0 = nicht eingestellt) */
-    const sterneStand = {};                              /* 8.0.54: Sterne je Thema vom Server */
-    api.hole?.("/api/lernstand").then((d) => Object.assign(sterneStand, d.sterne || {})).catch(() => {});
-    api.hole?.("/api/inhalte").then((d) => { klasse = d.klasse || 0; if (modus && modus.unter === false) hauptmenue(); }).catch(() => {});
-
-    box.classList.add("lernen");                         /* 8.0.54: große Kacheln, großes Quiz */
-    function hauptmenue() {
-      hilfe.textContent = "Pfeile Wählen · OK · STOP Zurück";
-      punkte.textContent = "";
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Was möchtest du üben?" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, [
-        { text: klasse ? `🏫 Grundschule · Klasse ${klasse}` : "🏫 Grundschule (Klasse 1–4)", aktion: () => (klasse ? fachWahl(klasse) : klassenWahl()) },
-        { text: "📖 Lesen & verstehen", aktion: lesenWahl },          /* 8.0.54 */
-        { text: "✖️ Einmaleins", aktion: einmaleinsWahl },
-        { text: "🕰️ Uhr lesen", aktion: uhrWahl },
-        { text: "🇬🇧 Englisch", aktion: englischWahl },
-        { text: "➕ Rechnen", aktion: rechnenWahl },
-        { text: "❓ Wissens-Quiz", aktion: wissensQuiz },
-      ]);
-      modus.unter = false;
+    box.classList.add("b-wurzel", "lernort");
+    let seite = null, zu = false, u = null, lauf = 0, heim = false, merkFach = "";
+    const zeige = (neu) => { seite?.schliesse?.(); seite = neu; };
+    /** Seite mit Pfeil-Fokus: teile = Knoten, zurueck = STOP, beiWahl = Rückruf für Infozeilen */
+    function blatt(teile, { klasse = "", start = null, zurueck = null, beiWahl = null, taste = null, frei = false } = {}) {
+      const k = el("div", { class: `lo-seite b-rein ${klasse}` }, ...teile.filter(Boolean)), fokus = seitenFokus(k, { ton, frei });
+      box.replaceChildren(k);
+      fokus.waehle(start || k.querySelector("[data-start]") || k.querySelector("[data-f]"));
+      const melde = () => beiWahl?.(fokus.jetzt());
+      melde();
+      k.addEventListener("click", melde);
+      zeige({ taste(t) {
+        if (t === "Escape" || t === "Backspace") { if (!zurueck) return false; ton("bewegen"); zurueck(); return true; }
+        if (taste?.(t, fokus)) { melde(); return true; }
+        const ja = fokus.taste(t); melde();
+        return ja;
+      } });
+      return fokus;
     }
-
-    /* Gemeinsamer Ablauf: Frage + vier Antworten. 8.0.54: Runde mit 10 Aufgaben, Sterne je Thema (Server merkt das beste
-       Ergebnis), große Antwort-Kacheln 2 × 2 mit Ziffer, Rückmeldung direkt auf der Kachel, Fortschritt als Punkte. */
-    function quiz({ titel, naechste, art, serie = false, anzeige, thema = "", zurueck = hauptmenue, anzahl = RUNDE_N, nachAntwort = null }) {
-      let richtig = 0, folge = 0, pos = 0, aufgabe = null, gesperrt = false, nr = 0;
-      const frage = el("div", { class: "lq-frage" });
-      const bild = el("div", { class: "lq-bild" });
-      const wahl = el("div", { class: "lq-antworten" });
-      const punktReihe = el("div", { class: "lq-punkte" });
-      const ergebnisse = [];
-      box.classList.add("lernen");
-      inhalt.replaceChildren(el("div", { class: "lq-wurzel" }, punktReihe, el("div", { class: "lq-karte" }, frage, bild), wahl));
-      hilfe.textContent = "← → ↑ ↓ Wählen · OK Antworten · 1–4 direkt · STOP Zurück";
-      const zeige = (markiert = null) => {
-        wahl.replaceChildren(...aufgabe.antworten.map((a, i) => el("div", {
-          class: "lq-antwort" + (i === pos ? " gewaehlt" : "") + (markiert && i === markiert.i ? (markiert.ok ? " richtig" : " falsch") : "")
-                 + (markiert && !markiert.ok && String(a) === String(aufgabe.richtig) ? " loesung" : "") },
-          el("b", { text: String(i + 1) }), el("span", { text: anzeige ? anzeige(a) : String(a) }))));
-        punktReihe.replaceChildren(...Array.from({ length: anzahl }, (_, i) =>
-          el("i", { class: i < ergebnisse.length ? (ergebnisse[i] ? "ok" : "nein") : i === ergebnisse.length ? "jetzt" : "" })));
-        punkte.textContent = `${titel} · Aufgabe ${Math.min(nr, anzahl)} von ${anzahl}` + (serie && folge > 1 ? ` · Serie ${folge}` : "");
-      };
-      const neu = () => {
-        if (ergebnisse.length >= anzahl) return rundeEnde();
-        aufgabe = naechste(); nr++;
-        pos = 0;
-        frage.textContent = aufgabe.frage;
-        bild.replaceChildren(...(aufgabe.bild ? [aufgabe.bild] : aufgabe.bildText ? [el("div", { class: "lern-bildtext", text: aufgabe.bildText })] : []));
-        gesperrt = false;
-        zeige();
-      };
-      const antworte = () => {
-        if (gesperrt) return;
-        gesperrt = true;
-        const ok = String(aufgabe.antworten[pos]) === String(aufgabe.richtig);
-        ergebnisse.push(ok);
-        if (nachAntwort) nachAntwort(aufgabe, ok);           /* 8.0.98: z. B. Lernkartei */
-        if (ok) {
-          richtig++; folge++;
-          ton("sieg");
-          if (art === "einmaleins") { if (folge === 10) erfolg(api, art, 10); }
-          else erfolg(api, art, 1);
-          zeige({ i: pos, ok: true });
-          setTimeout(neu, 800);
-        } else {
-          folge = 0;
-          ton("fehler");
-          zeige({ i: pos, ok: false });
-          setTimeout(neu, 1800);
-        }
-      };
-      function rundeEnde() {
-        const anteil = richtig / anzahl;
-        const stern = anteil >= 1 ? 3 : anteil >= 0.8 ? 2 : anteil >= 0.6 ? 1 : 0;
-        if (stern === 3) konfetti(box);
-        ton(stern ? "sieg" : "ok");
-        if (thema) api.sende("/api/lernen/runde", { thema, name: titel, richtig, gesamt: anzahl })
-          .then((r) => { sterneStand[thema] = r.beste_sterne; if (r.neu_bester && stern) api.hinweis(`Neuer Rekord bei ${titel}! ⭐`); }).catch(() => {});
-        const knoepfe = [{ text: "🔁 Nochmal", aktion: () => quiz({ titel, naechste, art, serie, anzeige, thema, zurueck, anzahl, nachAntwort }) },
-                         { text: "‹ Zurück", aktion: zurueck }];
-        const spalte = el("div", { class: "lq-ende" },
-          el("div", { class: "lq-sterne" }, ...[0, 1, 2].map((i) => el("span", { class: i < stern ? "" : "aus", text: "⭐" }))),   /* leere Sterne grau (Zeichen fehlt in der Schrift) */
-          el("div", { class: "lq-frage", text: `${richtig} von ${anzahl} richtig!` }),
-          el("p", { class: "leise", text: stern === 3 ? "Alles richtig – super!" : stern ? "Gut gemacht! Schaffst du noch mehr Sterne?" : "Übung macht den Meister – probier es nochmal!" }));
-        inhalt.replaceChildren(spalte);
-        modus = menue(spalte, knoepfe);
-        modus.unter = true; modus.zurueck = zurueck;
+    /* Laden mit klarer Fehlerseite; ein späteres Öffnen gewinnt */
+    async function lade(tun, nochmal) {
+      const mein = ++lauf;
+      try { const d = await tun(); return zu || mein !== lauf ? null : d; } catch (e) {
+        protokoll("Lernort")(e);
+        if (!zu && mein === lauf) blatt([el("div", { class: "b-leer lo-leer" }, u?.aelter ? null : franzi("staunen"), el("span", { text: e.status ? e.message : "Der Lernort antwortet gerade nicht." }), el("div", { class: "la-knoepfe" }, knopf("Noch einmal versuchen", nochmal), knopf("Zurück", u ? uebersicht : api.schliessen)))], { zurueck: u ? uebersicht : null });
+        return null;
       }
-      neu();
-      modus = { unter: true, zurueck, taste(t) {
-        const n = aufgabe.antworten.length;
-        if (t === "ArrowLeft") { pos = (pos + n - 1) % n; zeige(); ton("bewegen"); return true; }
-        if (t === "ArrowRight") { pos = (pos + 1) % n; zeige(); ton("bewegen"); return true; }
-        if (t === "ArrowUp" || t === "ArrowDown") { pos = n === 4 ? (pos + 2) % 4 : (pos + (t === "ArrowUp" ? n - 1 : 1)) % n; zeige(); ton("bewegen"); return true; }
-        if (/^[1-4]$/.test(t) && +t <= n) { pos = +t - 1; antworte(); return true; }
-        if (t === "Enter" || t === " ") { antworte(); return true; }
-        return false;
-      } };
     }
-    const sterneText = (k) => { const n = sterneStand[k] || 0; return n ? "  " + "⭐".repeat(n) : ""; };
+    const kopf = (titel, unter, ...rechts) => el("header", { class: "lo-kopf" }, el("h1", { text: titel }), unter ? el("span", { class: "unter", text: unter }) : null, el("div", { class: "rechts" }, ...rechts.filter(Boolean)));
+    const marke = (symbol, text, name) => el("span", { class: "b-marke", title: name, "aria-label": name }, symbol ? bild(symbol) : null, el("span", { text }));
 
-    /* ---------------------------------------------------- 8.0.22: Grundschule Klasse 1-4 */
+    /* ---------------------------------------------------------------- Runden starten */
+    async function starte(pfad, daten, mehr = {}) {
+      const st = await lade(() => api.sende("/api/lernen/" + pfad, daten), () => starte(pfad, daten, mehr));
+      if (!st) return;
+      if (!st.aufgabe && !st.runde) return uebersicht();
+      zeige(runde({ box, api, u, zurueck: mehr.zurueck || uebersicht, truhe, nochmal: (d) => (d.art === "station" ? starte("start", { art: "station", sid: d.sid }, mehr) : starte("start", { art: d.art }, mehr)) }, st));
+    }
+
+    /* ---------------------------------------------------------------- Übersicht */
+    async function uebersicht() {
+      heim = true;                                                 /* zweites STOP, während die Übersicht noch lädt: ganz hinaus, nicht verschlucken */
+      const d = await lade(() => api.hole("/api/lernen"), uebersicht);
+      heim = false;
+      if (!d) return;
+      u = d;
+      box.classList.toggle("ruhig", u.aelter);
+      if (u.klasse_waehlen) return klassenWahl();
+      const t = u.tagesrunde, w = u.woche, offen = t.offen;
+      const titel = offen ? "Weitermachen" : t.fertig ? "Für heute geschafft!" : u.aelter ? "Tagesrunde" : "Deine Tagesrunde";
+      const text = offen ? `Aufgabe ${offen.pos + 1} von ${offen.gesamt} wartet auf dich.` : t.fertig ? "Magst du noch eine Runde?" : `${t.aufgaben} Aufgaben, etwa ${t.minuten} Minuten`;
+      const held = waehlbar(el("button", { class: "lo-held", type: "button", tabindex: "-1", "data-start": "" },
+        el("div", { class: "lo-held-text" }, el("h2", { text: titel }), el("p", { text }), el("span", { class: "lo-los", text: offen ? "Weiter" : t.fertig ? "Noch eine Runde" : "Los geht’s" })),
+        u.franzi ? franzi(t.fertig && !offen ? "jubel" : "hallo", "lo-franzi") : el("div", { class: "lo-faecherbild" }, ...u.faecher.slice(0, 4).map((f) => fachZeichen(f.id)))), () => (offen ? starte("weiter", {}) : starte("start", { art: "tag" })));
+      const truheText = { bereit: "Die Schatztruhe ist bereit!", offen: "Schatztruhe geöffnet. Super Woche!", zu: `Noch ${w.ziel - w.fertig === 1 ? "1 Tag" : (w.ziel - w.fertig) + " Tage"} bis zur Schatztruhe` }[u.truhe] || (w.erreicht ? "Wochenziel geschafft!" : `Dein Ziel: ${w.ziel} Lerntage`);
+      const woche = el("div", { class: "lo-woche b-karte" }, el("h3", { text: "Meine Woche" }), wochenPunkte(w), el("div", { class: "lo-truhe" }, u.aelter && u.truhe !== "bereit" ? null : bild(u.truhe === "offen" ? "🎉" : "🎁"), u.truhe === "bereit" ? knopf("Schatztruhe öffnen", truhe) : null, el("span", { text: u.truhe === "bereit" ? "" : u.aelter && !w.erreicht ? `Ziel: ${w.ziel} Lerntage` : truheText })),
+        u.serie.tage > 1 ? el("p", { class: "lo-serie", text: `${u.serie.tage} Lerntage am Stück · ${u.serie.joker} Joker übrig` }) : null);
+      const faecher = el("div", { class: "lo-faecher", style: `--n: ${Math.max(1, u.faecher.length)}` }, ...u.faecher.map((f) => {
+        const k = waehlbar(el("button", { class: "lo-fachkarte", type: "button", tabindex: "-1", "data-fach": f.id, style: `--fach: ${FACH[f.id].farbe}` }, fachZeichen(f.id), el("b", { text: f.name }),
+          el("div", { class: "lo-balken" }, el("i", { style: `transform: scaleX(${f.stationen ? f.gekonnt / f.stationen : 0})` })), el("span", { class: "stand", text: f.stationen ? `${f.gekonnt} von ${f.stationen} gekonnt` : "Noch leer" })), () => karte(f.id));
+        return k;
+      }));
+      const unten = el("div", { class: "lo-unten" }, u.faellig ? knopf(`Wiederholen (${u.faellig})`, () => starte("start", { art: "wackel" })) : null, knopf("Was kann ich?", statistik), knopf(u.abzeichen ? `Abzeichen (${u.abzeichen})` : "Abzeichen", abzeichen),
+        api.oeffneOrdner ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null);
+      if (!u.faecher.length) return void blatt([kopf("Lernen", ""), el("div", { class: "b-leer lo-leer" }, el("span", { text: "Hier ist gerade kein Fach eingeschaltet." }), el("span", { class: "leise", text: "Eure Eltern können Fächer auf der Eltern-Seite auswählen." }), api.oeffneOrdner ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null)]);
+      blatt([kopf("Lernen", u.aelter ? "" : `Klasse ${u.klasse}`, u.aelter ? null : marke("⭐", String(u.sterne), `${u.sterne} Sterne gesammelt`), u.diamanten.grenze ? marke("💎", `${u.diamanten.heute} von ${u.diamanten.grenze} heute`, "Diamanten heute") : null),
+        el("div", { class: "lo-oben" }, held, woche), el("h2", { class: "lo-titel", text: "Meine Fächer" }), faecher, unten,
+        u.fehler.length ? el("p", { class: "lo-fehler", text: "Ein Aufgaben-Paket ist beschädigt und fehlt hier. Bitte den Eltern Bescheid sagen." }) : null,
+        hilfe(["← → ↑ ↓", "wählen"], ["OK", "öffnen"], ["STOP", "zurück"])],
+      { klasse: "lo-start", start: merkFach ? faecher.querySelector(`[data-fach="${merkFach}"]`) : null });
+      merkFach = "";                                                /* vom Lernpfad zurück: dasselbe Fach ist gewählt */
+      return undefined;
+    }
+
+    /* ---------------------------------------------------------------- Klasse wählen (nur wenn die Eltern nichts eingestellt haben) */
     function klassenWahl() {
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Welche Klasse?" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, [1, 2, 3, 4].map((k) => ({ text: `${k}. Klasse` + (k === klasse ? " ⭐" : ""), aktion: () => fachWahl(k) })));
-      modus.unter = true; modus.zurueck = hauptmenue;
-    }
-    function fachWahl(k) {
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: `Klasse ${k} – welches Fach?` }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, FAECHER.map(([id, name]) => ({ text: name, aktion: () => themaWahl(k, id, name) }))
-        .concat([{ text: "↕️ Andere Klasse", aktion: klassenWahl }]));
-      modus.unter = true; modus.zurueck = hauptmenue;
-    }
-    function themaWahl(k, fach, fachName) {
-      const liste = themen(fach, k);
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: `${fachName} · Klasse ${k}` }));
-      inhalt.replaceChildren(spalte);
-      const zur = () => themaWahl(k, fach, fachName);
-      modus = menue(spalte, [{ text: "🎲 Alles gemischt" + sterneText(`gs:${k}:${fach}:mix`), aktion: () => quiz({ titel: `${fachName} ${k}`, art: "einmaleins", serie: true,
-          thema: `gs:${k}:${fach}:mix`, zurueck: zur, naechste: () => liste[Math.floor(Math.random() * liste.length)].naechste() }) },
-        ...liste.map((t) => ({ text: t.name + sterneText(`gs:${k}:${fach}:${t.name.replace(/^\S+\s/, "")}`),
-          aktion: () => quiz({ titel: t.name.replace(/^\S+\s/, ""), art: "einmaleins", serie: true, naechste: t.naechste,
-                               thema: `gs:${k}:${fach}:${t.name.replace(/^\S+\s/, "")}`, zurueck: zur }) }))]);
-      modus.unter = true; modus.zurueck = () => fachWahl(k);
+      const waehle = async (k) => { const d = await lade(() => api.sende("/api/lernen/klasse", { klasse: k }), klassenWahl); if (d) { ton("ok"); uebersicht(); } };
+      blatt([el("div", { class: "lo-klassen" }, u.franzi ? franzi("hallo", "lo-franzi") : null, el("h1", { text: "In welche Klasse gehst du?" }), el("p", { class: "leise", text: "Dann suche ich passende Aufgaben für dich aus." }),
+        el("div", { class: "lo-klassenreihe" }, ...KLASSEN.map((k) => waehlbar(el("button", { class: "lo-klasse", type: "button", tabindex: "-1" }, el("b", { text: `${k}.` }), el("span", { text: "Klasse" })), () => waehle(k))))),
+        hilfe(["← →", "wählen"], ["OK", "das bin ich"], ["STOP", "zurück"])], { taste: (t) => { if (!/^[1-4]$/.test(t)) return false; waehle(Number(t)); return true; } });
     }
 
-    /* ---------------------------------------------------- 8.0.54: Lesen & verstehen */
-    function lesenWahl() {
-      box.classList.add("lernen");
-      const k = klasse || 2;
-      const texte = [...(LESETEXTE[k] || []), ...[1, 2, 3, 4].filter((x) => x !== k).flatMap((x) => (LESETEXTE[x] || []).map((t) => ({ ...t, klasse: x })))];
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: `Lesen & verstehen${klasse ? ` · Klasse ${klasse}` : ""}` }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, texte.map((t) => ({ text: `${t.titel}${t.klasse ? ` (Kl. ${t.klasse})` : ""}${sterneText("lesen:" + t.id)}`, aktion: () => lesen(t) })));
-      modus.unter = true; modus.zurueck = hauptmenue;
-    }
-    function lesen(t) {
-      hilfe.textContent = "↑ ↓ Lesen · OK zu den Fragen · STOP Zurück";
-      punkte.textContent = t.titel;
-      const blatt = el("div", { class: "lq-lesen" }, el("h3", { text: t.titel }), ...t.text.map((x) => el("p", { text: x })),
-        el("div", { class: "lq-weiter", text: "Fertig gelesen? Drück OK für die Fragen." }));
-      inhalt.replaceChildren(blatt);
-      modus = { unter: true, zurueck: lesenWahl, taste(k) {
-        if (k === "ArrowDown" || k === "ArrowUp") { blatt.scrollBy({ top: (k === "ArrowDown" ? 1 : -1) * blatt.clientHeight * 0.6 }); return true; }
-        if (k === "Enter" || k === " ") {
-          let i = 0;
-          const fragen = t.fragen;
-          quiz({ titel: t.titel, art: "lesen", thema: "lesen:" + t.id, zurueck: lesenWahl, anzahl: fragen.length, naechste: () => {
-            const [frage, richtig, falsch] = fragen[i++ % fragen.length];
-            return { frage, richtig, antworten: antworten(richtig, falsch) };
-          } });
-          return true;
+    /* ---------------------------------------------------------------- Lernpfad: Stationen in Schlangenlinie */
+    const REIHE = 6, BREIT = 172 / REIHE, HOCH = 27;
+    const ZUSTAND = { gekonnt: "Das kannst du!", wackelt: "Das wackelt gerade. Eine Runde, und es sitzt wieder.", neu: "Noch neu für dich." };
+    async function karte(fach, stufe = 0, sid = "") {
+      merkFach = fach;
+      const d = await lade(() => api.hole(`/api/lernen/karte?fach=${fach}&klasse=${stufe}`), () => karte(fach, stufe, sid));
+      if (!d) return;
+      const st = d.stationen, reihen = Math.ceil(st.length / REIHE), ort = (i) => { const r = Math.floor(i / REIHE), sp = i % REIHE; return [(r % 2 ? REIHE - 1 - sp : sp) * BREIT + BREIT / 2, r * HOCH + 10]; };
+      let weg = "";
+      st.forEach((_, i) => {
+        const [x, y] = ort(i);
+        if (!i) weg += `M${x} ${y}`; else if (i % REIHE) weg += `L${x} ${y}`; else { const aussen = x > 86 ? 1 : -1; weg += `C${x + aussen * 15} ${y - HOCH} ${x + aussen * 15} ${y} ${x} ${y}`; }
+      });
+      const feld = el("div", { class: "lp-feld", style: `height: ${reihen * HOCH}rem` }, s("svg", { viewBox: `0 0 172 ${Math.max(1, reihen * HOCH)}`, class: "lp-weg", "aria-hidden": "true" }, s("path", { d: weg })));
+      const knoten = st.map((x, i) => {
+        const [px, py] = ort(i);
+        const ring = s("svg", { viewBox: "0 0 100 100", class: "ring", "aria-hidden": "true" });
+        for (let j = 0; j < x.von; j++) {                          /* ein Bogen je Tag, an dem die Station sitzen muss */
+          const teil = 360 / x.von, von = j * teil + (x.von > 1 ? 7 : 0), bis = (j + 1) * teil - (x.von > 1 ? 7 : .1), p = (w) => `${50 + 46 * Math.sin(w * Math.PI / 180)} ${50 - 46 * Math.cos(w * Math.PI / 180)}`;
+          ring.append(s("path", { d: `M${p(von)}A46 46 0 ${bis - von > 180 ? 1 : 0} 1 ${p(bis)}`, class: j < x.tage ? "voll" : "" }));
         }
-        return false;
-      } };
-    }
-
-    /* ---------------------------------------------------- Einmaleins */
-    function einmaleinsWahl() {
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Welche Reihe?" }));
-      inhalt.replaceChildren(spalte);
-      const reihen = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-      modus = menue(spalte, [{ text: "Alle gemischt" + sterneText("1x1:alle"), aktion: () => einmaleins(null) },
-                             ...reihen.map((r) => ({ text: `${r}er-Reihe` + sterneText(`1x1:${r}`), aktion: () => einmaleins(r) }))]);
-      modus.unter = true;
-      modus.zurueck = hauptmenue;
-    }
-
-    function einmaleins(reihe) {
-      quiz({ titel: reihe ? `${reihe}er-Reihe` : "Einmaleins", art: "einmaleins", serie: true, thema: `1x1:${reihe || "alle"}`, zurueck: einmaleinsWahl, naechste: () => {
-        const a = reihe || 2 + Math.floor(Math.random() * 9), b = 1 + Math.floor(Math.random() * 10);
-        const r = a * b;
-        const nahe = [r + a, r - a, r + b, r - b, r + 1, r - 1, (a + 1) * b, a * (b + 1)].filter((x) => x > 0);
-        return { frage: `${b} × ${a} = ?`, richtig: r, antworten: antworten(r, nahe) };
-      } });
-    }
-
-    /* ---------------------------------------------------- Uhr lesen */
-    function uhrWahl() {
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Wie schwer?" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, [
-        { text: "Volle Stunden", aktion: () => uhr(60) }, { text: "Halbe Stunden", aktion: () => uhr(30) },
-        { text: "Viertelstunden", aktion: () => uhr(15) }, { text: "5 Minuten", aktion: () => uhr(5) },
-      ]);
-      modus.unter = true;
-      modus.zurueck = hauptmenue;
-    }
-
-    function zifferblatt(h, m) {
-      const groesse = Math.floor(Math.min(innerHeight * 0.42, 360));
-      const canvas = el("canvas", { class: "spielfeld", style: "background:transparent" });
-      const g = canvasScharf(canvas, groesse, groesse);
-      const r = groesse / 2 - 6, c = groesse / 2;
-      g.fillStyle = "#f4f6fb"; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
-      g.strokeStyle = "#2a3550"; g.lineWidth = 6; g.stroke();
-      g.fillStyle = "#1d2636"; g.font = `700 ${groesse / 11}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-      for (let i = 1; i <= 12; i++) {
-        const w = (i / 12) * Math.PI * 2 - Math.PI / 2;
-        g.fillText(String(i), c + Math.cos(w) * r * 0.8, c + Math.sin(w) * r * 0.8);
-      }
-      for (let i = 0; i < 60; i++) {
-        const w = (i / 60) * Math.PI * 2, lang = i % 5 === 0 ? 0.08 : 0.04;
-        g.lineWidth = i % 5 === 0 ? 3 : 1;
-        g.beginPath();
-        g.moveTo(c + Math.sin(w) * r * (0.97 - lang), c - Math.cos(w) * r * (0.97 - lang));
-        g.lineTo(c + Math.sin(w) * r * 0.97, c - Math.cos(w) * r * 0.97);
-        g.stroke();
-      }
-      const zeiger = (winkel, laenge, breite, farbe) => {
-        g.strokeStyle = farbe; g.lineWidth = breite; g.lineCap = "round";
-        g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(winkel) * r * laenge, c - Math.cos(winkel) * r * laenge); g.stroke();
+        const k = waehlbar(el("button", { class: `lp-station ${x.zustand}${/[➕➖✖➗]/u.test(x.symbol) ? " dunkel" : ""}`, type: "button", tabindex: "-1", "data-sid": x.sid, style: `left: ${px}rem; top: ${py}rem` }, el("span", { class: "kreis" }, ring, bild(x.symbol),
+          x.zustand === "gekonnt" ? el("i", { class: "zeichen" }, haken()) : x.zustand === "wackelt" ? el("i", { class: "zeichen", text: "!" }) : null), el("span", { class: "name", text: x.name }), x.jetzt_dran ? el("span", { class: "hier", text: "Hier weiter" }) : null), () => waehleStation(x));
+        k.__x = x;
+        return k;
+      });
+      feld.append(...knoten);
+      const info = el("div", { class: "lp-info" }), wahl = d.eigene_stufe && !u.aelter && fach !== "wissen" ? el("div", { class: "lp-klassen" }, ...KLASSEN.map((k) => waehlbar(el("button", { class: "b-marke" + (k === d.stufe ? " an" : ""), type: "button", tabindex: "-1", text: `Klasse ${k}` }), () => karte(fach, k)))) : null;
+      const zurueck = () => karte(fach, stufe, letzte);
+      let letzte = sid;
+      const waehleStation = (x) => {
+        letzte = x.sid;
+        if (!x.sprechen) return starte("start", { art: "station", sid: x.sid }, { zurueck });
+        return blatt([kopf(x.name, x.ziel), el("div", { class: "b-leer lo-leer" }, bild(x.symbol, "lb-bild"), el("span", { text: "Was möchtest du machen?" }), el("div", { class: "la-knoepfe" }, knopf("Üben", () => starte("start", { art: "station", sid: x.sid }, { zurueck })), knopf("Nachsprechen", () => nachsprechen(x, zurueck)))), hilfe(["← →", "wählen"], ["OK", "los"], ["STOP", "zurück"])], { zurueck });
       };
-      zeiger(((h % 12) + m / 60) / 12 * Math.PI * 2, 0.5, 10, "#1d2636");   /* Stundenzeiger: kurz, dick */
-      zeiger((m / 60) * Math.PI * 2, 0.78, 6, "#e4002b");                   /* Minutenzeiger: lang, rot */
-      g.fillStyle = "#1d2636"; g.beginPath(); g.arc(c, c, 8, 0, 7); g.fill();
-      return canvas;
+      const gekonnt = st.filter((x) => x.zustand === "gekonnt" || x.zustand === "wackelt").length;
+      blatt([kopf(d.name, st.length ? `${gekonnt} von ${st.length} gekonnt` : "", wahl),
+        st.length ? el("div", { class: "lp-rahmen", "data-rollt": "" }, feld) : el("div", { class: "b-leer lo-leer" }, el("span", { text: "Für diese Klasse gibt es hier noch keine Stationen." })), info,
+        hilfe(["← → ↑ ↓", "Station wählen"], ["OK", "üben"], ["STOP", "zurück"])],
+      { klasse: "lo-karte", zurueck: uebersicht, frei: true, start: knoten.find((k) => k.__x.sid === sid) || knoten.find((k) => k.__x.jetzt_dran) || knoten[0],
+        beiWahl(k) {
+          const x = k?.__x;
+          info.replaceChildren(...(x ? [el("b", { text: x.ziel }), el("span", { text: x.zustand === "dran" ? (x.tage ? `Sitzt schon an ${x.tage} von ${x.von} Tagen.` : `Angefangen: ${x.richtig} von ${x.gesamt} richtig.`) + (x.vor ? ` Früher schon ${"⭐".repeat(x.vor)}` : "") : ZUSTAND[x.zustand] })] : [el("b", { text: "Du kannst auch in andere Klassen schauen." }), el("span", { text: "Auch dort zählt jede geschaffte Station." })]));
+        } });
+    }
+    async function nachsprechen(x, zurueck) {
+      const o = await lade(async () => (await import("./lern-sprechen.js")).sprechen({ box, api, zurueck, nochmal: () => nachsprechen(x, zurueck) }, x), () => nachsprechen(x, zurueck));
+      if (o) zeige(o);
     }
 
-    function uhr(schritt) {
-      const text = (h, m) => `${h}:${String(m).padStart(2, "0")}`;
-      quiz({ titel: "Uhr lesen", art: "uhr", thema: `uhr:${schritt}`, zurueck: uhrWahl, naechste: () => {
-        const h = 1 + Math.floor(Math.random() * 12), m = schritt === 60 ? 0 : Math.floor(Math.random() * (60 / schritt)) * schritt;
-        const richtig = text(h, m);
-        const falsch = [text(h, (m + 30) % 60), text((h % 12) + 1, m), text(h === 1 ? 12 : h - 1, m),
-                        text(Math.floor(m / 5) || 12, h * 5 % 60), text(h, (m + schritt) % 60)];
-        return { frage: "Wie spät ist es?", bild: zifferblatt(h, m), richtig, antworten: antworten(richtig, falsch) };
-      } });
+    /* ---------------------------------------------------------------- Was kann ich? */
+    async function statistik() {
+      const d = await lade(() => api.hole("/api/lernen/statistik"), statistik);
+      if (!d) return;
+      const liste = (titel, l, leer, klasse) => el("div", { class: "b-karte ls-liste " + klasse }, el("h2", { text: titel }), l.length ? el("div", { class: "rollt", "data-rollt": "" }, ...l.map((x) => waehlbar(el("button", { class: "ls-eintrag", type: "button", tabindex: "-1" }, fachZeichen(x.fach, "klein"), el("span", { text: x.name })), () => starte("start", { art: "station", sid: x.sid }, { zurueck: statistik }))))
+        : el("p", { class: "leise", text: leer }));
+      const hoechst = Math.max(10, ...d.woche.tage.map((t) => t.minuten)), min = d.woche.tage.reduce((n, t) => n + t.minuten, 0);
+      const woche = el("div", { class: "b-karte ls-woche" }, el("h2", { text: "Meine Woche" }), el("div", { class: "ls-saeulen", role: "img", "aria-label": `${min} Minuten gelernt` }, ...d.woche.tage.map((t, i) => el("div", { class: t.heute ? "heute" : "" }, el("small", { text: t.minuten || "" }), el("i", { style: `height: ${Math.max(.6, t.minuten / hoechst * 17)}rem` }), el("span", { text: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i] })))),
+        el("p", { text: min ? `${min} ${min === 1 ? "Minute" : "Minuten"} gelernt` : "Diese Woche geht es frisch los." }));
+      const f = el("div", { class: "b-karte ls-faecher" }, ...d.faecher.map((x) => el("div", { style: `--fach: ${FACH[x.id].farbe}` }, fachZeichen(x.id, "klein"), el("span", { text: x.name }), el("div", { class: "lo-balken" }, el("i", { style: `transform: scaleX(${x.stationen ? x.gekonnt / x.stationen : 0})` })), el("b", { text: `${x.gekonnt} / ${x.stationen}` }))));
+      const zahlen = [[d.aufgaben, "Aufgaben gelöst"], [d.gelernt, "Fehler ausgebügelt"], [d.serie_best, "längste Serie (Tage)"]];
+      blatt([kopf("Was kann ich?", u.name), el("div", { class: "ls-gitter" }, liste("Das kann ich", d.kann, "Hier sammeln sich deine Stationen, sobald sie an drei Tagen sitzen.", "kann"), liste("Das wackelt noch", d.wackelt, "Gerade wackelt nichts. Prima!", "wackelt"), woche, f,
+        el("div", { class: "b-karte ls-zahlen" }, ...zahlen.map(([n, t]) => el("div", {}, el("b", { text: n.toLocaleString("de-DE") }), el("span", { text: t })))))
+        , d.faellig || !d.kann.length && !d.wackelt.length ? el("div", { class: "lo-unten" }, knopf(d.faellig ? `Fehler wiederholen (${d.faellig})` : "Zur Tagesrunde", () => starte("start", { art: d.faellig ? "wackel" : "tag" }))) : null, hilfe(["← → ↑ ↓", "wählen"], ["OK", "üben"], ["STOP", "zurück"])], { klasse: "lo-stat", zurueck: uebersicht });
     }
 
-    /* ---------------------------------------------------- Rechnen (3.5) */
-    function rechnenWahl() {
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Was rechnen wir?" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, [{ text: "Plus und Minus bis 20", aktion: () => rechnen(20) },
-                             { text: "Plus und Minus bis 100", aktion: () => rechnen(100) },
-                             { text: "Geteilt (Einmaleins rückwärts)", aktion: () => rechnen("geteilt") }]);
-      modus.unter = true;
-      modus.zurueck = hauptmenue;
-    }
-
-    function rechnen(art) {
-      quiz({ titel: "Rechnen", art: "einmaleins", thema: "rechnen", naechste: () => {
-        let a, b, zeichen, r;
-        if (art === "geteilt") { b = 2 + Math.floor(Math.random() * 9); r = 1 + Math.floor(Math.random() * 10); a = b * r; zeichen = ":"; }
-        else if (Math.random() < 0.5) { a = Math.floor(Math.random() * art); b = Math.floor(Math.random() * (art - a + 1)); r = a + b; zeichen = "+"; }
-        else { a = Math.floor(Math.random() * (art + 1)); b = Math.floor(Math.random() * (a + 1)); r = a - b; zeichen = "−"; }
-        const nahe = [r + 1, r - 1, r + 2, r - 2, r + 10, r - 10, r + 5].filter((x) => x >= 0);
-        return { frage: `${a} ${zeichen} ${b} = ?`, richtig: r, antworten: antworten(r, nahe) };
-      } });
-    }
-
-    /* ---------------------------------------------------- Wissens-Quiz (3.5) */
-    async function wissensQuiz() {
-      let fragen = QUIZ.map(([frage, richtig, falsch]) => ({ frage, richtig, falsch }));
-      try { fragen = fragen.concat((await api.hole("/api/inhalte")).quiz || []); } catch (_) { /* nur die eingebauten */ }
-      let stapel = [];
-      quiz({ titel: "Wissens-Quiz", art: "einmaleins", thema: "wissen", naechste: () => {
-        if (!stapel.length) stapel = mische(fragen);            /* jede Frage einmal, dann neu gemischt */
-        const q = stapel.pop();
-        return { frage: q.frage, richtig: q.richtig, antworten: mische([q.richtig, ...q.falsch]) };
-      } });
-    }
-
-    /* ---------------------------------------------------- 8.0.98: Englisch - Wortschatz, Grammatik, Lernkartei, Schulwörter */
-    let kartei = [], schulWoerter = [], mikroAus = null;   /* mikroAus: Mikro beim Schließen sicher freigeben */
-    const karteiLaden = () => api.hole?.("/api/lernen/kartei").then((d) => { kartei = d.woerter || []; }).catch(() => {});
-    api.hole?.("/api/inhalte").then((d) => { schulWoerter = Array.isArray(d.englisch) ? d.englisch : []; }).catch(() => {});
-    karteiLaden();
-    const karteiMelden = (aufgabe, ok) => { if (aufgabe.wort) api.sende("/api/lernen/kartei", { en: aufgabe.wort.en, de: aufgabe.wort.de, ok }).catch(() => {}); };
-    function englischWahl() {
-      punkte.textContent = "";
-      karteiLaden().then(() => { if (modus?.englischMenue && kartei.length && !modus.mitKartei) englischWahl(); });
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "🇬🇧 Englisch – was üben wir?" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, [
-        { text: "🖼️ Wörter mit Bildern", aktion: englischThemen },
-        { text: "🧱 Sätze und Grammatik", aktion: englischGrammatik },
-        { text: "🎤 Nachsprechen", aktion: () => englischThemen(true) },
-        ...(kartei.length ? [{ text: `🔁 Wiederholen (${kartei.length} ${kartei.length === 1 ? "Wort" : "Wörter"})`, aktion: englischKartei }] : []),
-        ...(schulWoerter.length ? [{ text: `📝 Wörter aus der Schule (${schulWoerter.length})` + sterneText("en:schule"), aktion: englischSchule }] : []),
-      ]);
-      modus.unter = true; modus.englischMenue = true; modus.mitKartei = kartei.length > 0;
-      modus.zurueck = hauptmenue;
-    }
-    const themaSterne = (t) => Math.max(0, ...STUFEN.map(([s]) => (sterneStand[`en:${t.id}:${s}`] ? s : 0)));
-    function englischThemen(sprechen = false) {
-      punkte.textContent = sprechen ? "🎤 Nachsprechen – welches Thema?" : "";
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Welches Thema?" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, THEMEN.map((t) => ({ text: `${t.symbol} ${t.name}` + (themaSterne(t) ? "  " + "⭐".repeat(themaSterne(t)) : ""), aktion: () => (sprechen ? nachsprechen(t) : englischStufe(t)) })));
-      modus.unter = true; modus.zurueck = englischWahl;
-    }
-    function englischStufe(t) {
-      punkte.textContent = "";
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: `${t.symbol} ${t.name} – ${t.woerter.length} Wörter` }));
-      inhalt.replaceChildren(spalte);
-      const zur = () => englischStufe(t);
-      modus = menue(spalte, STUFEN.map(([s, name]) => ({ text: name + sterneText(`en:${t.id}:${s}`),
-        aktion: () => quiz({ titel: `${t.name} ${"⭐".repeat(s)}`, art: "englisch", thema: `en:${t.id}:${s}`, naechste: themaRunde(t, s), zurueck: zur, nachAntwort: karteiMelden }) })));
-      modus.unter = true; modus.zurueck = englischThemen;
-    }
-    function englischGrammatik() {
-      punkte.textContent = "";
-      const spalte = el("div", { style: "text-align:center" }, el("p", { class: "punkte", text: "Sätze und Grammatik" }));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, GRAMMATIK.map((g) => ({ text: `${g.symbol} ${g.name}` + sterneText(`en:gr:${g.id}`), aktion: () => erklaerKarte(g) })));
-      modus.unter = true; modus.zurueck = englischWahl;
-    }
-    /* Erst die Erklärkarte (kurz, groß), dann die Aufgaben */
-    function erklaerKarte(g) {
-      punkte.textContent = "Erst kurz lesen, dann üben";
-      const spalte = el("div", { class: "lq-ende lq-erklaer" }, el("div", { class: "lq-frage", text: `${g.symbol} ${g.name}` }),
-        ...g.erklaerung.map((z) => el("p", { text: z })));
-      inhalt.replaceChildren(spalte);
-      modus = menue(spalte, [{ text: "▶ Los geht's", aktion: () => quiz({ titel: g.name, art: "englisch", thema: `en:gr:${g.id}`, naechste: grammatikRunde(g), zurueck: englischGrammatik }) },
-                             { text: "‹ Zurück", aktion: englischGrammatik }]);
-      modus.unter = true; modus.zurueck = englischGrammatik;
-    }
-    /* 8.0.102: Nachsprechen - Bild und Wort erscheinen, das Kind sagt es laut. Es zählt nur, DASS gesprochen wurde
-       (keine Spracherkennung, nichts wird aufgenommen). OK = weiter ohne Sprechen, STOP = zurück. */
-    async function nachsprechen(t) {
-      const mik = await mikroOeffnen();
-      if (mik) mikroAus = () => { clearInterval(uhr); mik.stopp(); mikroAus = null; };
-      if (!mik) { api.hinweis?.("🎤 Kein Mikro gefunden – steckt das USB-Mikro am Fernseher?", 5000); ton("fehler"); return; }
-      const woerter = t.woerter.map((w) => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, RUNDE_N);
-      let nr = 0, gesprochen = 0, geschafft = 0, fertigBis = 0, uhr = null;
-      const bildBox = el("div", { class: "lern-bildtext" }), wort = el("div", { class: "lq-frage" }), de = el("p", { class: "leise" });
-      const balken = el("div", { class: "lq-sprech" }, el("i")), satz = el("p", { class: "punkte" });
-      box.classList.add("lernen");
-      inhalt.replaceChildren(el("div", { class: "lq-wurzel" }, el("div", { class: "lq-karte" }, bildBox, wort, de), balken, satz));
-      hilfe.textContent = "Sag das Wort laut · OK weiter · STOP Zurück";
-      const zeige = () => {
-        const [b, en, d] = woerter[nr];
-        bildBox.textContent = b; wort.textContent = en; de.textContent = d;
-        satz.textContent = "🎤 Sag es laut!"; gesprochen = 0; fertigBis = 0;
-        punkte.textContent = `🎤 ${t.name} · Wort ${nr + 1} von ${woerter.length}`;
+    /* ---------------------------------------------------------------- Abzeichen */
+    async function abzeichen() {
+      const d = await lade(async () => ({ ...(await api.hole("/api/lernen/statistik")), druck: (await druckStand(api)).aktiv }), abzeichen);
+      if (!d) return;
+      const auffrischen = (x) => starte("start", { art: "station", sid: x.sid }, { zurueck: abzeichen });
+      /* 9.0.4: mit Drucker fragt OK erst, was das Kind möchte */
+      const waehle = (x) => { if (!d.druck) { auffrischen(x); return; }
+        blatt([kopf(x.name, `Gekonnt seit ${datum(x.seit)}`), el("div", { class: "b-leer lo-leer" }, bild(x.symbol, "lb-bild"), knopf("🖨️ Urkunde ausdrucken", () => urkunde(x)), knopf("Noch einmal üben", () => auffrischen(x))),
+          hilfe(["↑ ↓", "wählen"], ["OK", "los"], ["STOP", "zurück"])], { zurueck: abzeichen }); };
+      const urkunde = async (x) => {
+        try {
+          const u = await api.hole("/api/lernen/urkunde?sid=" + encodeURIComponent(x.sid)), vorher = seite;
+          const f = druckFrage(box, api, { art: "urkunde", titel: "Urkunde: " + x.name, urkunde: u }, () => { if (seite === ich) zeige(vorher); });
+          const ich = { taste: (t) => f.taste(t), schliesse: () => f.schliesse() };
+          zeige(ich);
+        } catch (e) { api.hinweis(e.message, 5000); ton("fehler"); }
       };
-      const weiter = () => { nr++; if (nr >= woerter.length) return ende(); zeige(); };
-      const ende = () => {
-        mikroAus?.();
-        api.sende("/api/lernen/runde", { thema: `en:sprechen:${t.id}`, name: `Nachsprechen ${t.name}`, richtig: geschafft, gesamt: woerter.length }).catch(() => {});
-        if (geschafft === woerter.length) konfetti(box);
-        const spalte = el("div", { class: "lq-ende" }, el("div", { class: "lq-frage", text: `${geschafft} von ${woerter.length} Wörtern laut gesagt!` }));
-        inhalt.replaceChildren(spalte);
-        modus = menue(spalte, [{ text: "🔁 Nochmal", aktion: () => nachsprechen(t) }, { text: "‹ Zurück", aktion: () => englischThemen(true) }]);
-        modus.unter = true; modus.zurueck = () => englischThemen(true);
-      };
-      zeige();
-      uhr = setInterval(() => {                             /* 10-mal je Sekunde reicht (Pi 3) */
-        const w = mik.lies();
-        if (fertigBis) { if (performance.now() > fertigBis) weiter(); return; }
-        if (w.spricht) gesprochen += 0.1;
-        balken.firstChild.style.width = `${Math.min(100, gesprochen / 0.4 * 100)}%`;
-        if (gesprochen >= 0.4) { geschafft++; ton("sieg"); satz.textContent = "✔ Super gesagt!"; fertigBis = performance.now() + 1100; }
-      }, 100);
-      modus = { unter: true, zurueck: () => { mikroAus?.(); englischThemen(true); }, taste(k) {
-        if (k === "Enter" || k === " ") { if (!fertigBis) { ton("bewegen"); weiter(); } return true; }
-        return false;
-      } };
-    }
-    function englischKartei() {
-      quiz({ titel: "Wiederholen", art: "englisch", thema: "en:kartei", naechste: eigeneRunde(kartei), anzahl: Math.min(RUNDE_N, Math.max(4, kartei.length)),
-             zurueck: englischWahl, nachAntwort: karteiMelden });
-    }
-    function englischSchule() {
-      quiz({ titel: "Wörter aus der Schule", art: "englisch", thema: "en:schule", naechste: eigeneRunde(schulWoerter), zurueck: englischWahl, nachAntwort: karteiMelden });
+      const info = el("div", { class: "lp-info" });
+      const k = d.abzeichen.map((x) => { const m = waehlbar(el("button", { class: "lo-medaille", type: "button", tabindex: "-1", style: `--fach: ${FACH[x.fach].farbe}` }, el("span", { class: "band" }), el("span", { class: "muenze" }, bild(x.symbol)), el("span", { class: "name", text: x.name })), () => waehle(x)); m.__x = x; return m; });
+      blatt([kopf("Meine Abzeichen", k.length ? (k.length === 1 ? "1 Abzeichen" : `${k.length} Abzeichen`) : ""), k.length ? el("div", { class: "lo-medaillen", "data-rollt": "" }, ...k) : el("div", { class: "b-leer lo-leer" }, u.franzi ? franzi("froh") : null, el("span", { text: "Dein erstes Abzeichen wartet auf dich." }), el("span", { class: "leise", text: "Du bekommst es, wenn eine Station an drei Tagen sitzt." }), knopf("Zur Übersicht", uebersicht)), k.length ? info : null,
+        hilfe(["← → ↑ ↓", "anschauen"], ["OK", k.length ? (d.druck ? "auswählen" : "auffrischen") : "zurück"], ["STOP", "zurück"])], { klasse: "lo-abz", zurueck: uebersicht,
+        beiWahl: (m) => m?.__x && info.replaceChildren(el("b", { text: `Gekonnt seit ${datum(m.__x.seit)}` }), el("span", { text: d.druck ? "OK: Urkunde ausdrucken oder noch einmal üben" : u.aelter ? "" : "Mama und Papa können dir dafür eine Urkunde drucken." })) });
     }
 
-    hauptmenue();
-    return {
-      taste(t) {
-        if (modus?.taste(t)) return true;
-        if ((t === "Escape" || t === "Backspace") && modus?.unter) { (modus.zurueck || hauptmenue)(); return true; }
-        return false;
-      },
-      schliesse() { mikroAus?.(); },
-    };
+    /* ---------------------------------------------------------------- Schatztruhe der Woche */
+    async function truhe() {
+      const d = await lade(() => api.sende("/api/lernen/truhe", {}), uebersicht);
+      if (!d) return;
+      blatt([el("div", { class: "b-leer lo-leer lo-schatz" }, bild("🎁", "lb-bild"), el("h1", { text: "Deine Schatztruhe!" }), ...d.inhalt.map((t) => el("p", { text: t })), knopf("Danke!", uebersicht))], { zurueck: uebersicht });
+      ton("sieg");
+      if (!u.aelter && document.documentElement.dataset.animation !== "aus") feier(box.firstChild, u.franzi);
+    }
+
+    box.append(el("div", { class: "b-warten", text: "Einen Moment …" }));
+    stilLaden().then(() => { if (!zu) return uebersicht(); return null; });
+    return { taste: (t) => (seite && !(heim && t === "Escape") ? seite.taste(t) : false), schliesse() { zu = true; seite?.schliesse?.(); } };
   },
 };

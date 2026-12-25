@@ -1,0 +1,92 @@
+{
+ "format": 1,
+ "id": "mathe-2-einmaleins",
+ "titel": "Einmaleins-Reihen",
+ "fach": "mathe",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "reihe2", "name": "2er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 2er-Reihe.", "tipp": "Die 2er-Reihe ist immer das Doppelte.", "alt": ["1x1:2"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [2]},
+    {"m": "einmaleins", "reihen": [2], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [2], "op": ":"},
+    {"m": "einmaleins", "reihen": [2], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe10", "name": "10er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 10er-Reihe.", "tipp": "Häng einfach eine Null an.", "alt": ["1x1:10"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [10]},
+    {"m": "einmaleins", "reihen": [10], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [10], "op": ":"},
+    {"m": "einmaleins", "reihen": [10], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe5", "name": "5er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 5er-Reihe.", "tipp": "Die 5er-Reihe endet immer auf 0 oder 5.", "alt": ["1x1:5"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [5]},
+    {"m": "einmaleins", "reihen": [5], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [5], "op": ":"},
+    {"m": "einmaleins", "reihen": [5], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe4", "name": "4er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 4er-Reihe.", "tipp": "4er-Reihe: zweimal verdoppeln.", "alt": ["1x1:4"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [4]},
+    {"m": "einmaleins", "reihen": [4], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [4], "op": ":"},
+    {"m": "einmaleins", "reihen": [4], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe3", "name": "3er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 3er-Reihe.", "tipp": "3er-Reihe: das Doppelte und noch einmal dazu.", "alt": ["1x1:3"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [3]},
+    {"m": "einmaleins", "reihen": [3], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [3], "op": ":"},
+    {"m": "einmaleins", "reihen": [3], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe6", "name": "6er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 6er-Reihe.", "tipp": "6er-Reihe: 5er-Reihe und noch einmal dazu.", "alt": ["1x1:6"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [6]},
+    {"m": "einmaleins", "reihen": [6], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [6], "op": ":"},
+    {"m": "einmaleins", "reihen": [6], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe9", "name": "9er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 9er-Reihe.", "tipp": "9er-Reihe: 10er-Reihe und einmal weniger.", "alt": ["1x1:9"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [9]},
+    {"m": "einmaleins", "reihen": [9], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [9], "op": ":"},
+    {"m": "einmaleins", "reihen": [9], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe8", "name": "8er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 8er-Reihe.", "tipp": "8er-Reihe: dreimal verdoppeln.", "alt": ["1x1:8"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [8]},
+    {"m": "einmaleins", "reihen": [8], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [8], "op": ":"},
+    {"m": "einmaleins", "reihen": [8], "form": "luecke"}
+   ]
+  },
+  {"id": "reihe7", "name": "7er-Reihe", "symbol": "✖️", "ziel": "Ich kann die 7er-Reihe.", "tipp": "7er-Reihe: 5er-Reihe plus 2er-Reihe.", "alt": ["1x1:7"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [7]},
+    {"m": "einmaleins", "reihen": [7], "form": "wahl"},
+    {"m": "einmaleins", "reihen": [7], "op": ":"},
+    {"m": "einmaleins", "reihen": [7], "form": "luecke"}
+   ]
+  },
+  {"id": "alle", "name": "Alle Reihen gemischt", "symbol": "🏆", "ziel": "Ich kann das kleine Einmaleins.", "tipp": "Nimm eine Königsaufgabe, die du sicher weißt, und rechne von dort weiter.", "alt": ["1x1:alle", "gs:2:mathe:Einmaleins (alle)"],
+   "muster": [
+    {"m": "einmaleins", "reihen": [2, 3, 4, 5, 6, 7, 8, 9]},
+    {"m": "malpaare"},
+    {"m": "einmaleins", "reihen": [3, 4, 6, 7, 8, 9], "op": ":"},
+    {"m": "malpaare", "op": ":"}
+   ]
+  }
+ ]
+}

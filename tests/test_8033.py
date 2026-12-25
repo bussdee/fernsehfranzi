@@ -9,6 +9,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 from test_v3_server import MITTWOCH, Uhr, neuer_hub  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (Eltern-Seite in Modulen)
 
 
 class Erweitert(unittest.TestCase):
@@ -21,11 +23,11 @@ class Erweitert(unittest.TestCase):
                 hub.einstellungen_aendern({"eltern_ansicht": falsch})
 
     def test_bild_plaetze_nur_erweitert(self):
-        with open(os.path.join(REPO, "web/js/eltern-handy.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = eltern_seite()
         erweitert = re.search(r"const ERWEITERT = new Set\(\[([^\]]*)\]\)", js).group(1)
-        for bereich in ("bildplaetze", "testen", "franzitest"):          # 8.0.42/8.0.43: Test-Seite, Franzi testen
-            self.assertIn('"%s"' % bereich, erweitert)
+        self.assertIn('"bildplaetze"', erweitert)                        # v9 P13: eigene Grafiken nur für Bastler
+        for bereich in ("testen", "franzitest"):                         # 8.0.168/8.0.212: für alle sichtbar
+            self.assertNotIn('"%s"' % bereich, erweitert)
         self.assertIn("nurErweitert(x.scraper)", js)
         self.assertIn("karteEigeneKlaenge(), karteMusik()", js)          # 8.0.60: Klang-Ordner wieder für alle sichtbar
         self.assertIn("karteErweitert()", js)

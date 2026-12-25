@@ -1,0 +1,124 @@
+{
+ "format": 1,
+ "id": "englisch-4-saetze",
+ "titel": "Sätze und Grammatik",
+ "fach": "englisch",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "kleine-saetze", "name": "Kleine Sätze", "symbol": "💬", "ziel": "Ich verstehe wichtige Sätze.", "tipp": "Lern ganze Sätze auswendig, nicht nur einzelne Wörter.", "alt": ["gs:4:englisch:Kleine Sätze"],
+   "aufgaben": [
+    {"id": "a7ff25b7", "art": "wahl", "frage": "„Ich bin neun Jahre alt.“", "richtig": "I am nine years old.", "falsch": ["I have nine years.", "I is nine years old.", "Me am nine years."], "sprich": "I am nine years old."},
+    {"id": "afdb35e5", "art": "wahl", "frage": "„Wie heißt du?“", "richtig": "What is your name?", "falsch": ["How is your name?", "Who is your name?", "What your name?"], "sprich": "What is your name?"},
+    {"id": "aa4c73e3", "art": "wahl", "frage": "„Er hat einen Hund.“", "richtig": "He has got a dog.", "falsch": ["He have got a dog.", "He is a dog.", "He has a dogs."], "sprich": "He has got a dog."},
+    {"id": "a58e62b6", "art": "wahl", "frage": "„Ich mag Äpfel.“", "richtig": "I like apples.", "falsch": ["I likes apples.", "I am like apples.", "Me like apples."], "sprich": "I like apples."},
+    {"id": "a28b78ae", "art": "wahl", "frage": "„Wo ist die Katze?“", "richtig": "Where is the cat?", "falsch": ["Who is the cat?", "What is the cat?", "Where are the cat?"], "sprich": "Where is the cat?"},
+    {"id": "ab6b4248", "art": "wahl", "frage": "„Wir spielen Fußball.“", "richtig": "We play football.", "falsch": ["We plays football.", "We are play football.", "Us play football."], "sprich": "We play football."},
+    {"id": "a80b1337", "art": "wahl", "frage": "„Ich habe eine Schwester.“", "richtig": "I have got a sister.", "falsch": ["I has got a sister.", "I am a sister.", "I have got sisters a."], "sprich": "I have got a sister."},
+    {"id": "ad53fd7f", "art": "wahl", "frage": "„Kannst du schwimmen?“", "richtig": "Can you swim?", "falsch": ["You can swim?", "Can you swimming?", "Do you can swim?"], "sprich": "Can you swim?"},
+    {"id": "a4b8699f", "art": "wahl", "frage": "„Es regnet.“", "richtig": "It is raining.", "falsch": ["It raining.", "It are raining.", "Is it rain."], "sprich": "It is raining."},
+    {"id": "ad11be59", "art": "wahl", "frage": "„Mein Lieblingsessen ist Pizza.“", "richtig": "My favourite food is pizza.", "falsch": ["My favourite food are pizza.", "I favourite food is pizza.", "My food favourite is pizza."], "sprich": "My favourite food is pizza."},
+    {"id": "a624e872", "art": "wahl", "frage": "„Wie alt bist du?“", "richtig": "How old are you?", "falsch": ["How old is you?", "What old are you?", "How are you old?"], "sprich": "How old are you?"},
+    {"id": "a3759fb5", "art": "wahl", "frage": "„Ich gehe gern spazieren.“", "richtig": "I like going for walks.", "falsch": ["I likes go for walks.", "I like go walks.", "Me like walking."], "sprich": "I like going for walks."},
+    {"id": "a831069f", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Kannst du mir bitte helfen?", "falsch": ["Kannst du bitte gehen?", "Darf ich dir helfen?", "Wo ist Hilfe?"], "erklaerung": "„Can you help me, please?“ heißt „Kannst du mir bitte helfen?“", "ton": "en:Can you help me, please?"},
+    {"id": "a259f35e", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Ich weiß es nicht.", "falsch": ["Ich will nicht.", "Ich habe keine Zeit.", "Ich komme nicht."], "erklaerung": "„I don't know.“ heißt „Ich weiß es nicht.“", "ton": "en:I don't know."},
+    {"id": "af913f53", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Lass uns spielen!", "falsch": ["Wir haben gespielt.", "Lass das!", "Spielst du gern?"], "erklaerung": "„Let's play!“ heißt „Lass uns spielen!“", "ton": "en:Let's play!"}
+   ]
+  },
+  {"id": "sform", "name": "he · she · it + s", "symbol": "🔤", "ziel": "Ich denke an das s bei he, she, it.", "tipp": "Bei he, she, it bekommt das Tunwort ein -s:\nI play – she plays · I like – he likes\nnach s, sh, ch, o: -es: he goes, she watches\n„Merksatz: He, she, it – das s muss mit!“", "alt": ["en:gr:sform"],
+   "aufgaben": [
+    {"id": "ab63be00", "art": "wahl", "frage": "She ___ football.", "richtig": "plays", "falsch": ["play", "playing", "plaies"], "sprich": "She plays football."},
+    {"id": "a5285325", "art": "wahl", "frage": "I ___ apples.", "richtig": "like", "falsch": ["likes", "liking", "likees"], "sprich": "I like apples."},
+    {"id": "aa4140da", "art": "wahl", "frage": "He ___ to school.", "richtig": "goes", "falsch": ["go", "gos", "going"], "sprich": "He goes to school."},
+    {"id": "aa2984f2", "art": "wahl", "frage": "My cat ___ milk.", "richtig": "drinks", "falsch": ["drink", "drinkes", "drinking"], "sprich": "My cat drinks milk."},
+    {"id": "a0fc50bb", "art": "wahl", "frage": "We ___ in Berlin.", "richtig": "live", "falsch": ["lives", "living", "livs"], "sprich": "We live in Berlin."},
+    {"id": "a1df0c7f", "art": "wahl", "frage": "Tom ___ TV every day.", "richtig": "watches", "falsch": ["watch", "watchs", "watching"], "sprich": "Tom watches TV every day."},
+    {"id": "a4e9b111", "art": "wahl", "frage": "They ___ songs.", "richtig": "sing", "falsch": ["sings", "singes", "singing"], "sprich": "They sing songs."},
+    {"id": "ac8484f8", "art": "wahl", "frage": "It ___ very fast.", "richtig": "runs", "falsch": ["run", "runes", "running"], "sprich": "It runs very fast."},
+    {"id": "abc2531a", "art": "wahl", "frage": "Mum ___ a book.", "richtig": "reads", "falsch": ["read", "readies", "reading"], "sprich": "Mum reads a book."},
+    {"id": "a10688d4", "art": "wahl", "frage": "You ___ the piano.", "richtig": "play", "falsch": ["plays", "plaies", "playing"], "sprich": "You play the piano."},
+    {"id": "a859f1ce", "art": "sortieren", "frage": "Mit s oder ohne s?", "koerbe": ["mit s (play-s)", "ohne s (play)"], "dinge": [["he", 0], ["she", 0], ["it", 0], ["I", 1], ["you", 1], ["we", 1], ["they", 1]]},
+    {"id": "ad87b416", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["My", "brother", "likes", "football."], "sprich": "My brother likes football."},
+    {"id": "ab9aabb4", "art": "legen", "frage": "I go – she …", "richtig": "goes", "sprich": "goes"}
+   ]
+  },
+  {"id": "fragen", "name": "Fragen stellen", "symbol": "❓", "ziel": "Ich stelle Fragen auf Englisch.", "tipp": "Mit to be: das Verb nach vorn: You are nine. → Are you nine?\nSonst mit do/does: Do you like cats? Does she like cats?\nFragewörter: what (was), where (wo), who (wer), when (wann), how (wie)", "alt": ["en:gr:fragen"],
+   "aufgaben": [
+    {"id": "a2b27afc", "art": "wahl", "frage": "___ you like pizza?", "richtig": "Do", "falsch": ["Does", "Are", "Is"], "sprich": "Do you like pizza?"},
+    {"id": "a95aa91e", "art": "wahl", "frage": "___ she play the piano?", "richtig": "Does", "falsch": ["Do", "Is", "Are"], "sprich": "Does she play the piano?"},
+    {"id": "a40cbca3", "art": "wahl", "frage": "___ it a dog?", "richtig": "Is", "falsch": ["Do", "Does", "Are"], "sprich": "Is it a dog?"},
+    {"id": "a4aa6222", "art": "wahl", "frage": "___ you happy?", "richtig": "Are", "falsch": ["Do", "Is", "Does"], "sprich": "Are you happy?"},
+    {"id": "a83dd100", "art": "wahl", "frage": "___ is your name?", "richtig": "What", "falsch": ["Where", "Who", "When"], "sprich": "What is your name?"},
+    {"id": "aec180e9", "art": "wahl", "frage": "___ is the cat? – Under the bed.", "richtig": "Where", "falsch": ["What", "Who", "How"], "sprich": "Where is the cat? – Under the bed."},
+    {"id": "a3618ea6", "art": "wahl", "frage": "___ old are you?", "richtig": "How", "falsch": ["What", "Who", "Where"], "sprich": "How old are you?"},
+    {"id": "a42c9097", "art": "wahl", "frage": "___ is your teacher? – Mrs Smith.", "richtig": "Who", "falsch": ["What", "Where", "When"], "sprich": "Who is your teacher? – Mrs Smith."},
+    {"id": "a04f2c5a", "art": "wahl", "frage": "___ they live in London?", "richtig": "Do", "falsch": ["Does", "Are", "Is"], "sprich": "Do they live in London?"},
+    {"id": "a8ff9d9e", "art": "wahl", "frage": "___ is your birthday? – In May.", "richtig": "When", "falsch": ["Where", "Who", "What"], "sprich": "When is your birthday? – In May."},
+    {"id": "a45ab06b", "art": "paare", "frage": "Was bedeutet das Fragewort?", "paare": [["what", "was"], ["where", "wo"], ["who", "wer"], ["when", "wann"]], "erklaerung": "Achtung: who heißt wer und where heißt wo!"},
+    {"id": "ae0c66dd", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Where", "do", "you", "live?"], "sprich": "Where do you live?"},
+    {"id": "a823f3cd", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["What", "is", "your", "favourite", "colour?"], "sprich": "What is your favourite colour?"}
+   ]
+  },
+  {"id": "saetze", "name": "Sätze bauen", "symbol": "🧱", "ziel": "Ich baue richtige englische Sätze.", "tipp": "Englische Sätze: Wer? – tut – was? (Subjekt – Verb – Objekt)\nI like apples. · She has got a dog. · We play football.\nOrt und Zeit kommen ans Ende: I play football in the garden every day.", "alt": ["en:gr:saetze"],
+   "aufgaben": [
+    {"id": "a6fb11ef", "art": "wahl", "frage": "„Ich mag Äpfel.“", "richtig": "I like apples.", "falsch": ["Apples like I.", "I apples like.", "Like I apples."], "sprich": "I like apples."},
+    {"id": "ad7c59ab", "art": "wahl", "frage": "„Sie hat einen Hund.“", "richtig": "She has got a dog.", "falsch": ["She have got a dog.", "She got has a dog.", "A dog she has got."], "sprich": "She has got a dog."},
+    {"id": "acd91b00", "art": "wahl", "frage": "„Wir spielen Fußball.“", "richtig": "We play football.", "falsch": ["We football play.", "Play we football.", "We plays football."], "sprich": "We play football."},
+    {"id": "aea190fb", "art": "wahl", "frage": "„Wo ist die Katze?“", "richtig": "Where is the cat?", "falsch": ["Where the cat is?", "Is where the cat?", "The cat where is?"], "sprich": "Where is the cat?"},
+    {"id": "a0f3253b", "art": "wahl", "frage": "„Ich bin neun Jahre alt.“", "richtig": "I am nine years old.", "falsch": ["I have nine years.", "I nine years old am.", "Am I nine years old."], "sprich": "I am nine years old."},
+    {"id": "a9abb9f2", "art": "wahl", "frage": "„Er geht zur Schule.“", "richtig": "He goes to school.", "falsch": ["He go to school.", "He to school goes.", "Goes he to school."], "sprich": "He goes to school."},
+    {"id": "a293506f", "art": "wahl", "frage": "„Magst du Pizza?“", "richtig": "Do you like pizza?", "falsch": ["You like pizza do?", "Like you pizza?", "Does you like pizza?"], "sprich": "Do you like pizza?"},
+    {"id": "a6af0607", "art": "wahl", "frage": "„Mein Lieblingstier ist der Hund.“", "richtig": "My favourite animal is the dog.", "falsch": ["My animal favourite is the dog.", "The dog is animal my favourite.", "My favourite is animal the dog."], "sprich": "My favourite animal is the dog."},
+    {"id": "a95c5caa", "art": "wahl", "frage": "„Ich spiele jeden Tag im Garten.“", "richtig": "I play in the garden every day.", "falsch": ["I every day play in the garden.", "Every day I in the garden play.", "I in the garden play every day."], "sprich": "I play in the garden every day."},
+    {"id": "a4406735", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["We", "go", "to", "school", "every", "day."], "sprich": "We go to school every day."},
+    {"id": "ac4d3334", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["My", "sister", "plays", "the", "guitar."], "sprich": "My sister plays the guitar."},
+    {"id": "a2a742c3", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "play", "tennis", "on", "Sunday."], "sprich": "I play tennis on Sunday."},
+    {"id": "a51d1c71", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["There", "are", "two", "birds", "in", "the", "tree."], "knobel": true, "sprich": "There are two birds in the tree."}
+   ]
+  },
+  {"id": "uhrzeit", "name": "Uhrzeit", "symbol": "🕒", "ziel": "Ich sage die Uhrzeit auf Englisch.", "tipp": "Volle Stunde: It's three o'clock. (3:00)\nhalf past = halb nach: half past three = 3:30 (halb vier!)\nquarter past = Viertel nach (3:15) · quarter to = Viertel vor (3:45 = quarter to four)", "alt": ["en:gr:uhrzeit", "gs:4:englisch:Uhrzeit"],
+   "aufgaben": [
+    {"id": "a2f3711e", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's three o'clock.", "falsch": ["It's half past three.", "It's quarter to three.", "It's three past."], "bild": "uhr:3:00", "sprich": "It's three o'clock."},
+    {"id": "a609e214", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's half past six.", "falsch": ["It's half past seven.", "It's six o'clock.", "It's quarter past six."], "bild": "uhr:6:30", "sprich": "It's half past six."},
+    {"id": "ae28f810", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's quarter past eight.", "falsch": ["It's quarter to eight.", "It's half past eight.", "It's eight o'clock."], "bild": "uhr:8:15", "sprich": "It's quarter past eight."},
+    {"id": "a5e278a0", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's quarter to eleven.", "falsch": ["It's quarter to ten.", "It's quarter past ten.", "It's half past ten."], "bild": "uhr:10:45", "sprich": "It's quarter to eleven."},
+    {"id": "a4a9bcb5", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's twelve o'clock.", "falsch": ["It's half past twelve.", "It's two o'clock.", "It's quarter to twelve."], "bild": "uhr:12:00", "sprich": "It's twelve o'clock."},
+    {"id": "a251b2e9", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's half past two.", "falsch": ["It's half past three.", "It's two o'clock.", "It's quarter past two."], "bild": "uhr:2:30", "sprich": "It's half past two."},
+    {"id": "ac94f0a0", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's quarter past four.", "falsch": ["It's quarter to four.", "It's four o'clock.", "It's half past four."], "bild": "uhr:4:15", "sprich": "It's quarter past four."},
+    {"id": "a2dac119", "art": "wahl", "frage": "Wie sagt man das auf Englisch?", "richtig": "It's quarter to nine.", "falsch": ["It's quarter to eight.", "It's quarter past nine.", "It's half past eight."], "bild": "uhr:8:45", "sprich": "It's quarter to nine."},
+    {"id": "abc2ac64", "art": "wahl", "frage": "Wie sagt man 3:00 Uhr?", "richtig": "It's three o'clock.", "falsch": ["It's three clock.", "It's o'clock three.", "It's three hours."], "sprich": "It's three o'clock."},
+    {"id": "a6cb368b", "art": "wahl", "frage": "Wie sagt man 4:30 Uhr?", "richtig": "It's half past four.", "falsch": ["It's half past five.", "It's half to four.", "It's four half."], "sprich": "It's half past four."},
+    {"id": "a4744bd8", "art": "wahl", "frage": "Wie sagt man 2:15 Uhr?", "richtig": "It's quarter past two.", "falsch": ["It's quarter to two.", "It's quarter past three.", "It's two quarter."], "sprich": "It's quarter past two."},
+    {"id": "ad28e1f1", "art": "wahl", "frage": "Wie sagt man 5:45 Uhr?", "richtig": "It's quarter to six.", "falsch": ["It's quarter to five.", "It's quarter past six.", "It's six quarter."], "sprich": "It's quarter to six."},
+    {"id": "acf2436c", "art": "wahl", "frage": "Wie sagt man 7:20 Uhr?", "richtig": "It's twenty past seven.", "falsch": ["It's twenty to seven.", "It's twenty past eight.", "It's seven twenty past."], "sprich": "It's twenty past seven."},
+    {"id": "a9bfa4d3", "art": "wahl", "frage": "Wie sagt man 9:50 Uhr?", "richtig": "It's ten to ten.", "falsch": ["It's ten past nine.", "It's ten to nine.", "It's ten past ten."], "sprich": "It's ten to ten."},
+    {"id": "acad16ac", "art": "wahl", "frage": "Wie sagt man 6:10 Uhr?", "richtig": "It's ten past six.", "falsch": ["It's ten to six.", "It's ten past seven.", "It's six ten past."], "sprich": "It's ten past six."},
+    {"id": "ac86365c", "art": "wahl", "frage": "„What time is it?“ heißt …", "richtig": "Wie spät ist es?", "falsch": ["Wie alt bist du?", "Wo ist die Uhr?", "Wann gehst du?"]},
+    {"art": "uhr", "id": "u1", "frage": "Stell die Uhr: It's half past seven.", "richtig": "7:30", "ton": "en:It's half past seven."},
+    {"art": "uhr", "id": "u2", "frage": "Stell die Uhr: It's quarter to three.", "richtig": "2:45", "ton": "en:It's quarter to three."},
+    {"art": "uhr", "id": "u3", "frage": "Stell die Uhr: It's ten past nine.", "richtig": "9:10", "ton": "en:It's ten past nine."},
+    {"art": "uhr", "id": "u4", "frage": "Stell die Uhr: It's five o'clock.", "richtig": "5:00", "ton": "en:It's five o'clock."}
+   ]
+  },
+  {"id": "gerade", "name": "Was passiert gerade?", "symbol": "⏱️", "ziel": "Ich sage, was jemand gerade tut.", "tipp": "Gerade jetzt: am, is oder are + Verb mit -ing.\nShe is singing. = Sie singt gerade.",
+   "aufgaben": [
+    {"id": "aea0befb", "art": "wahl", "frage": "Look! The dog ___ running.", "richtig": "is", "falsch": ["are", "am", "be"], "sprich": "Look! The dog is running."},
+    {"id": "ad3e5e75", "art": "wahl", "frage": "I ___ reading a book now.", "richtig": "am", "falsch": ["is", "are", "be"], "sprich": "I am reading a book now."},
+    {"id": "a21a8cd0", "art": "wahl", "frage": "They ___ playing football now.", "richtig": "are", "falsch": ["is", "am", "be"], "sprich": "They are playing football now."},
+    {"id": "ac8c40e6", "art": "wahl", "frage": "She is ___ a song.", "richtig": "singing", "falsch": ["sings", "sing", "sang"], "sprich": "She is singing a song."},
+    {"id": "a8479828", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["I", "am", "reading", "a", "book."], "sprich": "I am reading a book."},
+    {"id": "a26a1a5d", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["The", "baby", "is", "sleeping."], "sprich": "The baby is sleeping."},
+    {"id": "ae247826", "art": "sortieren", "frage": "Gerade jetzt oder jeden Tag?", "koerbe": ["now (jetzt)", "every day (jeden Tag)"], "dinge": [["I am eating", 0], ["she is running", 0], ["I eat", 1], ["she runs", 1]]},
+    {"id": "a7e1374b", "art": "wahl", "frage": "„Es schneit gerade.“", "richtig": "It is snowing.", "falsch": ["It snowing.", "It are snowing.", "Is snow it."], "sprich": "It is snowing."}
+   ]
+  },
+  {"id": "lesen", "name": "Reading", "symbol": "📖", "ziel": "Ich lese kleine englische Texte.", "tipp": "Du musst nicht jedes Wort kennen. Such die Wörter aus der Frage im Text.",
+   "texte": [
+    {"id": "en-pet", "titel": "My pet", "text": ["My name is Lily. I am nine years old. I have got a rabbit. Her name is Snowy. She is white and very fast.", "Snowy likes carrots, but she doesn't like bananas. She sleeps in a box next to my bed."], "fragen": [{"id": "adf0932b", "art": "wahl", "frage": "What is Snowy?", "richtig": "a rabbit", "falsch": ["a cat", "a dog", "a mouse"], "sprich": "a rabbit"}, {"id": "a2906118", "art": "wahl", "frage": "What colour is Snowy?", "richtig": "white", "falsch": ["black", "brown", "grey"], "sprich": "white"}, {"id": "a8402710", "art": "wahl", "frage": "What does Snowy like?", "richtig": "carrots", "falsch": ["bananas", "cheese", "fish"], "sprich": "carrots"}, {"id": "a7528a99", "art": "wahl", "frage": "Where does Snowy sleep?", "richtig": "next to Lily's bed", "falsch": ["in the garden", "on the sofa", "under a tree"], "sprich": "next to Lily's bed"}]},
+    {"id": "en-day", "titel": "A day at the zoo", "text": ["It is Saturday. Tom and his dad are at the zoo. It is sunny and hot.", "First they see the elephants. Then they see the penguins. Tom's favourite animals are the monkeys. They are so funny!", "At one o'clock Tom is hungry. He eats a pizza and drinks some juice."], "fragen": [{"id": "a79e1099", "art": "wahl", "frage": "What day is it?", "richtig": "Saturday", "falsch": ["Sunday", "Monday", "Friday"], "sprich": "Saturday"}, {"id": "a02b9e45", "art": "wahl", "frage": "What is the weather like?", "richtig": "sunny and hot", "falsch": ["rainy", "cold", "snowy"], "sprich": "sunny and hot"}, {"id": "a9f8bee6", "art": "wahl", "frage": "What are Tom's favourite animals?", "richtig": "the monkeys", "falsch": ["the elephants", "the penguins", "the lions"], "sprich": "the monkeys"}, {"id": "aaa1db43", "art": "wahl", "frage": "What does Tom drink?", "richtig": "juice", "falsch": ["water", "milk", "tea"], "sprich": "juice"}, {"id": "a187f5dc", "art": "wahl", "frage": "What do they see first?", "richtig": "the elephants", "falsch": ["the penguins", "the monkeys", "the bears"], "sprich": "the elephants"}]}
+   ]
+  }
+ ]
+}

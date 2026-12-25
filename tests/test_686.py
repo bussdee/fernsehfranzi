@@ -31,7 +31,7 @@ class Fragen(unittest.TestCase):
         self.uhr = Uhr(datetime(2026, 11, 18, 15, 0))
         self.hub = neuer_hub(self.ordner, self.uhr)
         self.gesendet = []
-        self.hub.telegram.melde_eltern = lambda art, text, ausser=None: (self.gesendet.append((art, text)), ["Papa"])[1]
+        self.hub.telegram.melde_eltern = lambda art, text, ausser=None, **_: (self.gesendet.append((art, text)), ["Papa"])[1]
         self.addCleanup(lambda: self.hub.einstellungen_aendern({"telegram": {"aktiv": False, "token": TOKEN}}))
 
     def test_ab_werk_aus(self):
@@ -47,7 +47,7 @@ class Fragen(unittest.TestCase):
         self.assertEqual(self.hub.seite_gesperrt("lernen.example"), {"frage": True})
         self.assertEqual(self.hub.status()["fragen_host"], "lernen.example")
         self.assertEqual(self.hub.frage_stellen(), {"schon": False, "nr": 1})
-        self.assertEqual(self.gesendet, [("fragen", "❓ Kind möchte die Seite lernen.example öffnen. Antwort: /erlauben 1 oder /ablehnen 1")])
+        self.assertEqual(self.gesendet, [("fragen", "❓ Kind möchte die Seite lernen.example öffnen. (oder /erlauben 1 · /ablehnen 1)")])   # 8.0.288: mit Knöpfen
         self.assertTrue(self.hub.frage_stellen()["schon"], "dieselbe Seite nicht zweimal")
         antworten = []
         self.hub.telegram.antwort = lambda c, text: antworten.append(text)

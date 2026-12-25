@@ -15,7 +15,7 @@ class Info(unittest.TestCase):
         self.assertEqual(franzi.ding_info("moebel-aquarium"), "beruhigt Franzi")
         self.assertIn("hilft beim Streicheln", franzi.ding_info("spielzeug-teddy"))
         self.assertIn("nur für: Garten", franzi.ding_info("moebel-gartenzwerg"))
-        self.assertIn("Farben-Echo", franzi.ding_info("spielzeug-trommel"))
+        self.assertNotIn("Farben-Echo", franzi.ding_info("spielzeug-trommel"))      # 8.1: Farben-Echo entfernt
         self.assertEqual(franzi.ding_info("kleid-krone"), "")
 
     def test_alle_dinge_ohne_fehler(self):

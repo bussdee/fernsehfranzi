@@ -1,4 +1,5 @@
-"""3.5 Musik-Akademie: Instrumente (Gitarre, Keyboard, Singen) im Browser, Song-Suche auf ultimate-guitar.com."""
+"""3.5 Song-Suche auf ultimate-guitar.com - seit 8.1 im „📖 Songbuch“ des Bass-Abenteuers (die Musik-Akademie mit Gitarre,
+Keyboard, Singen und Aufnehmen ist entfernt)."""
 import json
 import os
 import shutil
@@ -37,9 +38,9 @@ class SongSuche(unittest.TestCase):
         self.assertTrue(ok)
         auftrag = self.hub.auftraege[-1]
         self.assertEqual(auftrag["url"], "https://www.ultimate-guitar.com/search.php?search_type=title&value=wonderwall+oasis")
-        self.assertEqual(self.hub.aktuell, "spiel-bass")
+        self.assertEqual(self.hub.aktuell, "spiel-bassabenteuer")
         self.hub.kiosk_ort("https://tabs.ultimate-guitar.com/tab/oasis/wonderwall-chords-27596")
-        self.assertEqual(self.hub.aktuell, "spiel-bass", "Akkordseite gehört zur Akademie (Lernen)")
+        self.assertEqual(self.hub.aktuell, "spiel-bassabenteuer", "Akkordseite gehört zum Songbuch (Lernen)")
         with self.assertRaises(ValueError):
             self.hub.musik_suche("a")
 
@@ -48,13 +49,13 @@ class SongSuche(unittest.TestCase):
         with open(os.path.join(self.ordner, "whitelist-richtlinie.json")) as f:
             self.assertIn("tabs.ultimate-guitar.com", json.load(f)["domains"])
 
-    def test_heisst_musik_akademie(self):
-        self.assertEqual(next(k for k in self.hub.kacheln() if k["id"] == "spiel-bass")["name"], "Musik-Akademie")
+    def test_musik_akademie_entfernt(self):
+        self.assertNotIn("spiel-bass", [k["id"] for k in self.hub.kacheln()])
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
 @unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
-class AkademieImBrowser(unittest.TestCase):
+class SongbuchImBrowser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ordner = tempfile.mkdtemp(prefix="ff-musik-")
@@ -80,66 +81,13 @@ class AkademieImBrowser(unittest.TestCase):
         self.addCleanup(seite.close)
         self.fehler = []
         seite.on("pageerror", lambda e: self.fehler.append(str(e)))
-        seite.goto(URL + "/")
-        seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-bass')")
-        seite.click(".kachel[data-id=spiel-bass]")
-        seite.wait_for_selector("text=Was möchtest du heute machen?")
+        seite.goto(URL + "/#spiel-bassabenteuer/songbuch")
+        seite.wait_for_selector(".ba-songbuch")
         return seite
-
-    def waehle(self, seite, text):
-        knoepfe = seite.locator(".knopfreihe .knopf").all_inner_texts()
-        ziel = next(i for i, t in enumerate(knoepfe) if text in t)
-        jetzt = next(i for i, k in enumerate(seite.locator(".knopfreihe .knopf").all()) if "gewaehlt" in (k.get_attribute("class") or ""))
-        for _ in range(ziel - jetzt):
-            seite.keyboard.press("ArrowRight")
-        seite.keyboard.press("Enter")
-
-    def test_instrumente(self):
-        seite = self.seite()
-        menue = " ".join(seite.locator(".knopfreihe .knopf").all_inner_texts())
-        for teil in ("Bass", "Gitarre", "Keyboard", "Singen", "Song-Archiv", "Meine Songs"):
-            self.assertIn(teil, menue)
-        self.waehle(seite, "Gitarre")
-        self.waehle(seite, "Akkorde")
-        seite.wait_for_selector(".griffbild-box svg")
-        self.assertEqual(seite.inner_text(".akkord-name"), "C")
-        seite.keyboard.press("ArrowRight")
-        self.assertEqual(seite.inner_text(".akkord-name"), "D")
-        seite.screenshot(path=os.path.join(FOTOS, "musik-akkorde.png"))
-        seite.keyboard.press("Escape")                                  # zurück ins Gitarren-Menü
-        seite.wait_for_selector("text=🎸 Gitarre")
-        seite.keyboard.press("Escape")                                  # zurück ins Hauptmenü
-        seite.wait_for_selector("text=Was möchtest du heute machen?")
-        self.waehle(seite, "Keyboard")
-        self.waehle(seite, "Akkorde zeigen")
-        seite.wait_for_selector(".klaviatur")
-        self.assertEqual(seite.locator(".taste-weiss.an").count() + seite.locator(".taste-schwarz.an").count(), 3)
-        seite.screenshot(path=os.path.join(FOTOS, "musik-keyboard.png"))
-        seite.keyboard.press("Escape")
-        seite.keyboard.press("Escape")
-        self.waehle(seite, "Singen")
-        self.waehle(seite, "Ton treffen")
-        seite.wait_for_selector(".sing-saeule")
-        seite.wait_for_timeout(800)
-        seite.screenshot(path=os.path.join(FOTOS, "musik-singen.png"))
-        self.assertEqual(self.fehler, [])
-
-    def test_aufnehmen_und_anhoeren(self):
-        seite = self.seite()
-        self.waehle(seite, "Aufnehmen")
-        seite.wait_for_selector(".rec-pegel")
-        seite.keyboard.press("Enter")                                   # Aufnahme an
-        seite.wait_for_function("() => document.querySelector('.rec-status').textContent.includes('🔴')")
-        seite.wait_for_timeout(1500)
-        seite.keyboard.press("Enter")                                   # Aufnahme aus
-        seite.wait_for_function("() => document.querySelector('.akkord-leiste').textContent.includes('Aufnahme 1')")
-        seite.evaluate("t => document.dispatchEvent(new KeyboardEvent('keydown', {key: 'MediaPlay', bubbles: true}))", None)
-        seite.wait_for_timeout(300)
-        self.assertEqual(self.fehler, [])
 
     def test_song_suche(self):
         seite = self.seite()
-        self.waehle(seite, "Song-Archiv")
+        seite.keyboard.press("Enter")                                   # „Tabs & Akkorde suchen“ steht vorn
         seite.wait_for_selector(".such-tastatur")
         for taste in "abba":
             seite.keyboard.press(taste)                                 # echte Tastatur geht auch

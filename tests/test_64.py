@@ -15,6 +15,7 @@ from fernsehfranzi import meintag, web  # noqa: E402
 from test_spiele_wie_am_geraet import port_frei  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 from testport import PORT, URL  # noqa: E402
+from diamanten_hilfe import buche, setze  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -28,33 +29,11 @@ EINST = {"aktiv": True, "routinen": [{"nr": 1, "name": "Abend", "zeit": "18:00",
 
 
 class Logik(unittest.TestCase):
-    def test_tausch_ab_werk_aus(self):
-        m = meintag.pruefe(EINST)
-        self.assertFalse(m["tausch"]["aktiv"])
-        self.assertIsNone(meintag.heute(m, MITTWOCH, False, {})["tausch"])
-        with self.assertRaises(ValueError):
-            meintag.tauschen(m, MITTWOCH, {"sterne": 5})
-        for falsch in ({"aktiv": True, "minuten": 0}, {"aktiv": True, "minuten": 31}, {"aktiv": "ja"}, {"max_tag": 500}):
-            with self.assertRaises(ValueError):
-                meintag.pruefe(dict(EINST, tausch=falsch))
-
-    def test_tausch_einstellbar_mit_tagesgrenze(self):
-        m = meintag.pruefe(dict(EINST, tausch={"aktiv": True, "minuten": 10, "max_tag": 20}))
-        z = meintag.zustand_fuer({}, MITTWOCH.date())
-        meintag.sterne_geben(z, MITTWOCH, 3)
-        z, minuten = meintag.tauschen(m, MITTWOCH, z)
-        self.assertEqual(minuten, 10)
-        z, _ = meintag.tauschen(m, MITTWOCH, z)
-        with self.assertRaises(ValueError):
-            meintag.tauschen(m, MITTWOCH, z)                        # 20 min am Tag erreicht
-        self.assertEqual((z["sterne"], z["verdient"]), (1, 3), "Tauschen senkt den Stand, nicht das Level")
-        self.assertEqual(meintag.heute(m, MITTWOCH, False, z)["tausch"], {"minuten": 10, "rest_min": 0, "bildschirm": True})
-
     def test_level_und_sachen(self):
         z = meintag.zustand_fuer({}, MITTWOCH.date())
         with self.assertRaises(ValueError):
             meintag.franzi_setzen(z, "hut", "muetze")                # Level 1: noch nichts
-        meintag.sterne_geben(z, MITTWOCH, 10)
+        buche(z, MITTWOCH, 10)
         self.assertEqual(meintag.level(z["verdient"]), 2)
         meintag.franzi_setzen(z, "hut", "muetze")
         with self.assertRaises(ValueError):
@@ -70,6 +49,7 @@ class Logik(unittest.TestCase):
     def test_sterne_fuer_listen_und_altdaten(self):
         m = meintag.pruefe(EINST)
         z, _ = meintag.abhaken(m, MITTWOCH.replace(hour=18), False, {"datum": "2026-11-17", "sterne": 4}, 1, 0, True)
+        buche(z, MITTWOCH)
         self.assertEqual((z["sterne"], z["verdient"], z["listen_tage"]), (6, 6, {"2026-11-18": 1}),
                          "alter Stand (6.3, ohne verdient) zählt mit; 6.8.9: bis „fertig um“ +1 Bonus-Stern")
 
@@ -81,6 +61,7 @@ class Logik(unittest.TestCase):
         self.assertEqual(z["listen_tage"], {}, "zu spät zählt nicht im Wochenrückblick")
         self.assertFalse(meintag.heute(m, MITTWOCH.replace(hour=19, minute=10), False, z)["routinen"][0]["puenktlich"])
         z, _ = meintag.abhaken(m, MITTWOCH.replace(hour=18, minute=30), False, {}, 1, 0, True)
+        buche(z, MITTWOCH)
         self.assertEqual(z["sterne"], 2)
         self.assertTrue(meintag.heute(m, MITTWOCH.replace(hour=18, minute=30), False, z)["routinen"][0]["puenktlich"])
 
@@ -94,30 +75,26 @@ class Logik(unittest.TestCase):
 
 
 class ImHub(unittest.TestCase):
-    def test_tausch_gibt_bonus(self):
+    def test_kein_tausch_mehr(self):
+        """9.0.6: Zeit gibt es nicht mehr für Diamanten; alte Einstellungen stören nicht."""
         ordner = tempfile.mkdtemp(prefix="ff-64-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(MITTWOCH))
         hub.einstellungen_aendern({"meintag": dict(EINST, tausch={"aktiv": True, "minuten": 7, "max_tag": 30})})
-        hub.meintag_zustand = meintag.zustand_fuer(hub.meintag_zustand, MITTWOCH.date())
-        meintag.sterne_geben(hub.meintag_zustand, MITTWOCH, 1)
-        vorher = hub.konto._tag(MITTWOCH)["bonus_min"]
-        h = hub.sterne_tauschen()
-        self.assertEqual(hub.konto._tag(MITTWOCH)["bonus_min"], vorher + 7)
-        self.assertEqual(h["sterne"], 0)
-        self.assertIn("7 Minuten", hub.meldung["text"])
-
+        self.assertNotIn("tausch", hub.meintag())
+        self.assertNotIn("tausch", hub.meintag_heute())
+        self.assertFalse(hasattr(hub, "sterne_tauschen"))
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
 @unittest.skipUnless(port_frei(PORT), "Port 8765 belegt (läuft make v3-lokal?)")
 class AmFernseher(unittest.TestCase):
-    def test_franzi_anziehen_und_rueckblick(self):
+    def test_rueckblick_ohne_franzi(self):
         ordner = tempfile.mkdtemp(prefix="ff-64w-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(SONNTAG))
         hub.einstellungen_aendern({"meintag": EINST})
         hub.meintag_zustand = meintag.zustand_fuer({}, SONNTAG.date())
-        meintag.sterne_geben(hub.meintag_zustand, SONNTAG, 12)
+        hub.diamanten_geben(12, "Test", "test", "t")
         server = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
@@ -132,15 +109,11 @@ class AmFernseher(unittest.TestCase):
             seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-meintag')")
             seite.click("[data-id=spiel-meintag]")
             seite.wait_for_selector(".mt-woche")                     # Sonntag: Rückblick zuerst
-            self.assertIn("⭐ 12 Sterne", seite.inner_text(".mt-woche"))
+            self.assertIn("💎 12 Diamanten", seite.inner_text(".mt-woche"))
             self.assertIn("Level 2", seite.inner_text(".mt-franzi-info"))
-            seite.keyboard.press("Enter")                            # erste Sache: Mütze (Level 2)
-            seite.wait_for_selector(".mt-schritt.erledigt")
-            self.assertEqual(hub.meintag_zustand["franzi"], {"hut": "muetze"})
-            seite.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "64-franzi.png"))
-            seite.keyboard.press("ArrowDown")                        # Blau: erst ab Level 3
-            seite.keyboard.press("Enter")
-            seite.wait_for_selector("#hinweis.zeigen:has-text('Level 3')")
+            # v9: Franzi ist aus - Diamanten bleiben, zum Anziehen gibt es nichts
+            self.assertIn("Diamanten", seite.inner_text(".seite-reiter-knopf.an"))
+            self.assertEqual(seite.locator(".mt-schritt.sache, .mt .franzi").count(), 0)
             self.assertEqual(fehler, [])
             browser.close()
 

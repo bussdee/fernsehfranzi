@@ -1,0 +1,113 @@
+{
+ "format": 1,
+ "id": "englisch-4-woerter",
+ "titel": "Wortschatz",
+ "fach": "englisch",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "monate", "name": "Monate", "symbol": "🗓️", "ziel": "Ich kenne alle Monate.", "tipp": "Monate schreibt man im Englischen immer groß.", "alt": ["gs:4:englisch:Monate"],
+   "aufgaben": [
+    {"id": "ae500737", "art": "ordnen", "frage": "Ordne die Monate.", "reihe": ["January", "February", "March", "April", "May"]},
+    {"id": "ac02a10d", "art": "ordnen", "frage": "Ordne die Monate.", "reihe": ["August", "September", "October", "November", "December"]},
+    {"id": "a0f3c710", "art": "wahl", "frage": "Which month comes after June?", "richtig": "July", "falsch": ["May", "August", "January"], "sprich": "July"},
+    {"id": "a4dfda14", "art": "sortieren", "frage": "Welche Jahreszeit?", "koerbe": ["winter", "summer"], "dinge": [["December", 0], ["January", 0], ["February", 0], ["June", 1], ["July", 1], ["August", 1]]},
+    {"id": "a03135e2", "art": "wahl", "frage": "Halloween is in …", "richtig": "October", "falsch": ["July", "March", "May"], "sprich": "October"},
+    {"id": "ab95d67e", "art": "wahl", "frage": "In which month is Christmas?", "richtig": "December", "falsch": ["October", "January", "April"], "erklaerung": "Christmas = Weihnachten.", "sprich": "December"},
+    {"id": "af696ee9", "art": "wahl", "frage": "Which month has got only three letters?", "richtig": "May", "falsch": ["June", "July", "March"], "erklaerung": "M-a-y: three letters.", "knobel": true, "sprich": "May"}
+   ],
+   "woerter": [
+    ["🗓️", "January", "Januar"],
+    ["🗓️", "February", "Februar"],
+    ["🗓️", "March", "März"],
+    ["🗓️", "May", "Mai"],
+    ["🗓️", "June", "Juni"],
+    ["🗓️", "July", "Juli"],
+    ["🗓️", "October", "Oktober"],
+    ["🗓️", "December", "Dezember"]
+   ]
+  },
+  {"id": "zahlen", "name": "Zahlen bis 100", "symbol": "💯", "ziel": "Ich kenne die Zahlen bis 100.", "tipp": "Erst der Zehner, dann der Einer: 47 = forty-seven.", "alt": ["gs:4:englisch:Zahlen bis 100"],
+   "aufgaben": [
+    {"id": "a588aab8", "art": "ordnen", "frage": "Ordne von klein nach groß.", "reihe": ["twelve", "twenty", "thirty", "fifty", "ninety"]},
+    {"id": "adddb754", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["13", "thirteen"], ["30", "thirty"], ["14", "fourteen"], ["40", "forty"]], "erklaerung": "-teen: 13 bis 19. -ty: Zehnerzahlen."},
+    {"id": "a3af338f", "art": "legen", "frage": "Schreib auf Englisch: 11", "richtig": "eleven", "sprich": "eleven"},
+    {"id": "a0065e37", "art": "legen", "frage": "Schreib auf Englisch: 12", "richtig": "twelve", "sprich": "twelve"},
+    {"id": "ab825efb", "art": "legen", "frage": "Schreib auf Englisch: 40", "richtig": "forty", "dazu": "u", "erklaerung": "forty schreibt man ohne u.", "sprich": "forty"}
+   ],
+   "muster": [
+    {"m": "englischzahl", "von": 11, "bis": 99},
+    {"m": "englischzahl", "von": 20, "bis": 99}
+   ]
+  },
+  {"id": "berufe", "name": "Berufe", "symbol": "👩‍⚕️", "ziel": "Ich nenne Berufe auf Englisch.", "tipp": "Vor Berufen steht im Englischen a oder an: She is a doctor.",
+   "aufgaben": [
+    {"id": "a0d9b8f7", "art": "wahl", "frage": "Who works in a hospital?", "richtig": "a doctor", "falsch": ["a farmer", "a cook", "a pilot"], "erklaerung": "hospital = Krankenhaus.", "sprich": "a doctor"},
+    {"id": "a3c729f6", "art": "paare", "frage": "Who works where?", "paare": [["teacher", "school"], ["farmer", "farm"], ["pilot", "plane"], ["cook", "kitchen"]]},
+    {"id": "a09d8f78", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["My", "mother", "is", "a", "doctor."], "sprich": "My mother is a doctor."}
+   ],
+   "woerter": [
+    ["👩‍⚕️", "doctor", "Arzt/Ärztin"],
+    ["👮", "police officer", "Polizist/in"],
+    ["👨‍🍳", "cook", "Koch/Köchin"],
+    ["👨‍🌾", "farmer", "Bauer/Bäuerin"],
+    ["👩‍🚒", "firefighter", "Feuerwehrmann/-frau"],
+    ["👩‍✈️", "pilot", "Pilot/in"],
+    ["🎨", "painter", "Maler/in"],
+    ["🎤", "singer", "Sänger/in"],
+    ["🚌", "bus driver", "Busfahrer/in"],
+    ["👩‍🔬", "scientist", "Forscher/in"]
+   ]
+  },
+  {"id": "stadt", "name": "In der Stadt", "symbol": "🏙️", "ziel": "Ich finde mich in der Stadt zurecht.", "tipp": "left = links, right = rechts, straight on = geradeaus.",
+   "aufgaben": [
+    {"id": "ad7488aa", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Bieg links ab.", "falsch": ["Bieg rechts ab.", "Geh geradeaus.", "Bleib stehen."], "erklaerung": "„Turn left.“ heißt „Bieg links ab.“", "ton": "en:Turn left."},
+    {"id": "afc34fdf", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Bieg rechts ab.", "falsch": ["Bieg links ab.", "Geh zurück.", "Geh geradeaus."], "erklaerung": "„Turn right.“ heißt „Bieg rechts ab.“", "ton": "en:Turn right."},
+    {"id": "abc22f4e", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Geh geradeaus.", "falsch": ["Bieg links ab.", "Bleib stehen.", "Geh nach Hause."], "erklaerung": "„Go straight on.“ heißt „Geh geradeaus.“", "ton": "en:Go straight on."},
+    {"id": "ac35ec1c", "art": "wahl", "frage": "Hör zu. Was bedeutet das?", "richtig": "Wo ist der Bahnhof?", "falsch": ["Wann kommt der Zug?", "Wo ist die Schule?", "Wie teuer ist der Zug?"], "erklaerung": "„Where is the train station?“ heißt „Wo ist der Bahnhof?“", "ton": "en:Where is the train station?"},
+    {"id": "aecec5a8", "art": "wahl", "frage": "Where can you buy bread?", "richtig": "at the bakery", "falsch": ["at the library", "at the zoo", "at the swimming pool"], "sprich": "at the bakery"},
+    {"id": "ac9a7ffd", "art": "ordnen", "frage": "Bring die Wörter in die richtige Reihenfolge.", "reihe": ["Where", "is", "the", "bus", "stop?"], "sprich": "Where is the bus stop?"}
+   ],
+   "woerter": [
+    ["🚉", "train station", "Bahnhof"],
+    ["🚏", "bus stop", "Bushaltestelle"],
+    ["🏥", "hospital", "Krankenhaus"],
+    ["🏦", "bank", "Bank"],
+    ["🛒", "supermarket", "Supermarkt"],
+    ["⛪", "church", "Kirche"],
+    ["🌉", "bridge", "Brücke"],
+    ["🚦", "traffic light", "Ampel"],
+    ["📚", "library", "Bücherei"],
+    ["🥐", "bakery", "Bäckerei"],
+    ["🏊", "swimming pool", "Schwimmbad"],
+    ["🏰", "castle", "Burg"]
+   ]
+  },
+  {"id": "verben", "name": "Tätigkeiten", "symbol": "🏃", "ziel": "Ich kenne wichtige Verben.", "tipp": "In der Grundform steht oft „to“ davor: to run = rennen.",
+   "aufgaben": [
+    {"id": "a15c268f", "art": "paare", "frage": "Was gehört zusammen?", "paare": [["eat", "essen"], ["drink", "trinken"], ["sleep", "schlafen"], ["write", "schreiben"]]},
+    {"id": "af861143", "art": "sortieren", "frage": "Tust du das mit den Beinen oder mit dem Mund?", "koerbe": ["legs (Beine)", "mouth (Mund)"], "dinge": [["run", 0], ["jump", 0], ["walk", 0], ["sing", 1], ["eat", 1], ["speak", 1]]},
+    {"id": "ac358ee1", "art": "wahl", "frage": "You ___ a book.", "richtig": "read", "falsch": ["drink", "eat", "swim"], "sprich": "You read a book."},
+    {"id": "a61a33b2", "art": "wahl", "frage": "You ___ water.", "richtig": "drink", "falsch": ["read", "write", "climb"], "sprich": "You drink water."}
+   ],
+   "woerter": [
+    ["🏃", "run", "rennen"],
+    ["🚶", "walk", "gehen"],
+    ["🦘", "jump", "springen"],
+    ["🍴", "eat", "essen"],
+    ["🥤", "drink", "trinken"],
+    ["😴", "sleep", "schlafen"],
+    ["✍️", "write", "schreiben"],
+    ["📖", "read", "lesen"],
+    ["🗣️", "speak", "sprechen"],
+    ["👀", "look", "schauen"],
+    ["🏊", "swim", "schwimmen"],
+    ["🧗", "climb", "klettern"],
+    ["🎁", "give", "geben"],
+    ["🛠️", "make", "machen, bauen"]
+   ]
+  }
+ ]
+}

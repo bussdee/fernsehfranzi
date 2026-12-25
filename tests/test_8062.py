@@ -28,7 +28,7 @@ class Basis(unittest.TestCase):
         self.hub = neuer_hub(self.ordner, Uhr(datetime(2026, 12, 1, 15, 0)))
         self.t = self.hub.telegram
         self.meldungen, self.hoch = [], []
-        self.t.melde_eltern = lambda art, text, ausser=None: self.meldungen.append((text, ausser))
+        self.t.melde_eltern = lambda art, text, ausser=None, **_: self.meldungen.append((text, ausser))
         self.t._aufruf = lambda m, w, timeout=0: {}
         self.t._hochladen = lambda m, f, chat, roh, name, typ, text="": self.hoch.append((chat, text))
         self.addCleanup(lambda: self.hub.einstellungen_aendern({"telegram": {"aktiv": False, "token": TOKEN}}))

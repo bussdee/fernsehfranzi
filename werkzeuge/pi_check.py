@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import subprocess
+import time
 import sys
 from datetime import datetime
 
@@ -89,6 +90,9 @@ z["stand_41"] = {"labwc_kiosk": os.path.isfile(os.path.expanduser("~/.config/lab
                  "tasten_hwdb": os.path.isfile("/etc/udev/hwdb.d/90-fernsehfranzi-tastatur.hwdb"),
                  "bt_helfer": os.path.isfile("/usr/local/lib/fernsehfranzi/bt-helfer"),
                  "wlan_sparen": lauf(iw, "dev", "wlan0", "get", "power_save")[1].strip()}
+# 8.0.141: HTTPS-Zertifikat im Heimnetz (nur wenn eingeschaltet) - Ablaufdatum
+zert = os.path.expanduser("~/fernsehfranzi-daten/tls/zertifikat.pem")
+z["tls_bis"] = lauf("openssl", "x509", "-enddate", "-noout", "-in", zert)[1].partition("=")[2] or None if os.path.isfile(zert) else None
 print(json.dumps(z))
 '''
 
@@ -113,6 +117,27 @@ def erhebe(host, pfad):
     return zustand
 
 
+TLS_WARN_TAGE = 30
+KIOSK_SPAETESTENS_S = 180          # 8.0.231: so lange nach dem Start muss Chromium laufen (Pi 3: ~80 s)
+
+
+def tls_punkte(z, jetzt=None):
+    """8.0.141: Hinweis, wenn das HTTPS-Zertifikat bald abläuft (der Server stellt es beim Start ab 14 Tagen vorher neu aus)."""
+    import ssl
+    bis = z.get("tls_bis")
+    if not bis:
+        return []
+    try:
+        ende = datetime.fromtimestamp(ssl.cert_time_to_seconds(bis))
+    except ValueError:
+        return [("warn", "HTTPS-Zertifikat: Ablaufdatum nicht lesbar (%s)" % bis)]
+    tage = (ende - (jetzt or datetime.now())).days
+    if tage < TLS_WARN_TAGE:
+        return [("warn", "HTTPS-Zertifikat läuft in %d Tagen ab (%s) – ein Neustart des Fernsehers stellt es neu aus, "
+                         "danach warnt der Browser einmal neu" % (tage, ende.date().isoformat()))]
+    return [("ok", "HTTPS-Zertifikat gültig bis %s" % ende.date().isoformat())]
+
+
 def pruefe_vor(z):
     """Liste von (stufe, text); stufe ist 'ok', 'warn' oder 'rot'."""
     p = []
@@ -133,6 +158,7 @@ def pruefe_vor(z):
         p.append(("ok", "%s: %s" % (dienst, stand)))
     p.append(("ok" if z["cec_client_anzahl"] <= 1 else "rot",
               "cec-client läuft %d-mal (höchstens 1)" % z["cec_client_anzahl"]))
+    p.extend(tls_punkte(z))
     return p
 
 
@@ -198,12 +224,18 @@ def pruefe_nach(vor, nach, erwartete_version=None, neustart_erlaubt=False, neue_
     p.append(("ok" if nach["cec_client_anzahl"] <= 1 else "rot",
               "cec-client läuft %d-mal (höchstens 1)" % nach["cec_client_anzahl"]))
     if vor["chromium_laeuft"] and not nach["chromium_laeuft"]:
-        p.append(("warn", "Chromium lief vorher, jetzt nicht (direkt nach dem Neustart normal – in 1–2 min noch einmal prüfen)"))
+        if neu_gestartet and nach.get("uptime_s", 0) >= KIOSK_SPAETESTENS_S:
+            # 8.0.231: nach dem Deploy-Neustart (14.12.2026) stand der Linux-Anmeldebildschirm da, die Prüfung warnte nur
+            p.append(("rot", "Fernseher-Oberfläche (Chromium) läuft %d s nach dem Neustart nicht – vermutlich steht der "
+                             "Linux-Anmeldebildschirm da. Fernseher einschalten und das Gerät noch einmal neu starten." % nach["uptime_s"]))
+        else:
+            p.append(("warn", "Chromium lief vorher, jetzt nicht (direkt nach dem Neustart normal – in 1–2 min noch einmal prüfen)"))
     s41 = nach.get("stand_41")
     if s41 and str(nach.get("version") or "") >= "4.1":
-        for schluessel, text in (("labwc_kiosk", "Kiosk ohne Tastenkürzel (labwc)"), ("tasten_hwdb", "Sondertasten der Tastatur umgelegt"),
-                                 ("bt_helfer", "Bluetooth-Helfer installiert")):
+        for schluessel, text in (("labwc_kiosk", "Kiosk ohne Tastenkürzel (labwc)"), ("bt_helfer", "Bluetooth-Helfer installiert")):
             p.append(("ok" if s41.get(schluessel) else "warn", text + ("" if s41.get(schluessel) else " – fehlt")))
+        if s41.get("tasten_hwdb"):                 # 8.0.311: die Umlegung macht nur noch eingabe.py (auf Franzis Seiten)
+            p.append(("warn", "Alte feste Tasten-Umlegung (hwdb) noch da – install.sh entfernt sie"))
         sparen = s41.get("wlan_sparen", "")
         p.append(("ok" if "off" in sparen else "warn", "WLAN-Energiesparen: %s" % (sparen or "nicht lesbar (Kabel?)")))
     if erwartete_version is not None:
@@ -256,6 +288,16 @@ def main(argv=None):
         return 1
     with open(LETZTER_VOR) as f:
         vor = json.load(f)
+    # 8.0.231: kurz nach einem Neustart auf den Kiosk warten, statt nur zu warnen
+    while (a.neustart_erlaubt and vor.get("chromium_laeuft") and not zustand["chromium_laeuft"]
+           and zustand.get("uptime_s", 0) < KIOSK_SPAETESTENS_S):
+        print("… warte auf die Fernseher-Oberfläche (%d s seit dem Start)" % zustand["uptime_s"])
+        time.sleep(15)
+        try:
+            zustand = erhebe(a.host, a.pfad)
+        except RuntimeError as fehler:
+            print("✗ %s" % fehler)
+            return 1
     with open(os.path.join(SCHNAPPSCHUSS_DIR, "nach-%s.json" % zustand["zeit"].replace(":", "")), "w") as f:
         json.dump(zustand, f, indent=1, ensure_ascii=False)
     return berichte("pi-check nach · %s · %s (vor: %s)" % (a.host, zustand["zeit"], vor["zeit"]),

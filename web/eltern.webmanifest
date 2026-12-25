@@ -1,0 +1,37 @@
+{
+  "id": "/",
+  "name": "FernsehFranzi – Eltern",
+  "short_name": "Franzi Eltern",
+  "description": "Elternbereich von FernsehFranzi: Zeit, Regeln, Freigaben und Nachrichten für den Fernseher im Heimnetz.",
+  "lang": "de",
+  "dir": "ltr",
+  "start_url": "/?quelle=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0f1424",
+  "theme_color": "#5b5bf0",
+  "categories": ["lifestyle", "utilities", "kids"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "/icons/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Heute", "short_name": "Heute", "description": "Was heute los ist, Nachricht an den Fernseher", "url": "/?quelle=kurz#heute",
+      "icons": [{ "src": "/icons/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Zeit & Zusatzzeit", "short_name": "Zeit", "description": "Restzeit, Zusatzzeit schenken, Sperrzeiten", "url": "/?quelle=kurz#regeln/zeit",
+      "icons": [{ "src": "/icons/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Telegram & Kontakte", "short_name": "Telegram", "description": "Nachrichten und Kontakte", "url": "/?quelle=kurz#familie/telegram",
+      "icons": [{ "src": "/icons/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Statistik", "short_name": "Statistik", "description": "Wie lange, wann und was", "url": "/?quelle=kurz#statistik",
+      "icons": [{ "src": "/icons/app/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": { "title": "titel", "text": "text", "url": "link" }
+  }
+}

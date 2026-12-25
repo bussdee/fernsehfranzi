@@ -13,7 +13,9 @@ Spiele (eigene Entwürfe):
   malen       Malen & Raten: Einer malt am Handy, die anderen raten (Auswahl aus vier).
   raumschiff  Raumschiff-Rettung: Jeder hat einen Teil des Handbuchs oder der Schalter - nur gemeinsam.
   ton         Ton-Treffer: Der Fernseher spielt eine Tonfolge, der Spieler am Zug singt sie ins USB-Mikro am Fernseher.
-              (Handy-Mikrofone gehen im Browser nur über HTTPS - im Heimnetz am Pi nicht möglich.)
+              (Handy-Mikrofone gehen im Browser nur über HTTPS.)
+  rakete      Lautstärke-Rakete: so laut wie möglich - ins USB-Mikro am Fernseher oder (8.0.141, nur mit HTTPS im
+              Heimnetz) ins eigene Handy. Das Handy meldet „mikro_an“, dann misst der Fernseher nicht mit.
 """
 import random
 import secrets
@@ -24,12 +26,14 @@ NAME_MAX = 16
 SYMBOLE = ["🦊", "🐼", "🐸", "🦄", "🐯", "🐙", "🐧", "🦁", "🐨", "🐵", "🐲", "🐝"]
 FARBEN = ["#e4574b", "#3f8de0", "#3bb36b", "#f2b630", "#a259d9", "#e0739f", "#2bb5b0", "#f08a3c"]
 CODE_ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+CODE_LAENGE = 6                                 # 24^6 ≈ 191 Mio. statt 331.776
 RAUM_MAX_S = 2 * 3600
 WEG_S = 30
 ERGEBNIS_S = 12                     # 8.0.131: so lange steht das Ergebnis, dann geht es von selbst zur Auswahl
 SPIELE = {"buzzer": "Buzzer-Runde", "quiz": "Familien-Quizrennen", "malen": "Malen & Raten",
           "raumschiff": "Raumschiff-Rettung", "ton": "Ton-Treffer", "rakete": "Lautstärke-Rakete",
-          "klatsch": "Klatsch-Rhythmus"}
+          "klatsch": "Klatsch-Rhythmus", "murmel": "Murmel-Labyrinth", "rennen": "RC-Wettrennen",
+          "ball": "Ball-Duell", "abwehr": "Sternen-Abwehr"}            # 8.1: aus „Zu zweit“ umgezogen
 QUIZ_PAKETE = {"gemischt": "Gemischt", "einmaleins": "Einmaleins", "englisch": "Englisch", "eigene": "Eure Fragen"}
 
 # ---------------------------------------------------------------- Inhalte
@@ -92,10 +96,11 @@ def _sauber(text, laenge):
 
 # ---------------------------------------------------------------- Raum
 class Raum:
-    def __init__(self, tv_name="Fernseher", eigene_fragen=(), monoton=time.monotonic, zufall=None):
+    def __init__(self, tv_name="Fernseher", eigene_fragen=(), monoton=time.monotonic, zufall=None, handy_mikro=False):
         self.monoton = monoton
+        self.handy_mikro = bool(handy_mikro)        # 8.0.141: Seite läuft über HTTPS - Handys dürfen ihr Mikro nutzen
         self.zufall = zufall or random.Random()
-        self.code = "".join(secrets.choice(CODE_ZEICHEN) for _ in range(4))
+        self.code = "".join(secrets.choice(CODE_ZEICHEN) for _ in range(CODE_LAENGE))   # 8.0.140: 6 statt 4
         self.token = secrets.token_urlsafe(12)
         self.geoeffnet = monoton()
         self.spieler = {"tv": {"id": "tv", "name": _sauber(tv_name, NAME_MAX) or "Fernseher", "symbol": "📺",
@@ -106,6 +111,8 @@ class Raum:
         self.letztes = None                 # Ergebnis des letzten Spiels (Rangliste)
         self.ergebnis_bis = 0
         self.version = 0
+        self.neigung = {}                   # 8.0.148: sid -> (x, y) je -1..1, vom Handy (Neigen oder Finger) bzw. Fernbedienung
+        self.neigung_nr = 0
 
     def jetzt(self):
         return self.monoton()
@@ -159,6 +166,25 @@ class Raum:
         return {"id": s["id"], "name": s["name"], "symbol": s["symbol"], "farbe": s["farbe"], "punkte": s["punkte"],
                 "da": s["id"] == "tv" or self.jetzt() - s["zuletzt"] < WEG_S}
 
+    # ---------------------------------------------------------- 8.0.148: Neige-Steuerung
+    def neigen(self, sid, x, y):
+        """Lenkwert eines Handys (je -1..1). Kein neuer Spielstand (version bleibt) - der Fernseher bekommt ihn als Strom."""
+        def wert(v):
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                raise ValueError("Neigung muss eine Zahl sein.")
+            if v != v:                                   # NaN
+                raise ValueError("Neigung muss eine Zahl sein.")
+            return round(max(-1.0, min(1.0, v)), 3)
+        self.neigung[sid] = (wert(x), wert(y))
+        self.neigung_nr += 1
+
+    def neigungen(self):
+        """{sid: [x, y]} aller Handys, die gerade da sind."""
+        return {sid: list(w) for sid, w in self.neigung.items()
+                if sid in self.spieler and self.jetzt() - self.spieler[sid]["zuletzt"] < WEG_S}
+
     # ---------------------------------------------------------- Spiele
     def starte(self, name, **optionen):
         klassen = KLASSEN
@@ -202,6 +228,8 @@ class Raum:
         if self.spiel:
             ansicht = self.spiel.fuer_spieler(sid)
             basis.update(spiel=self.spiel.NAME, spiel_id=self.spiel.ID, **ansicht)
+            if self.spiel.STEUERUNG and "steuerung" not in ansicht:
+                basis["steuerung"] = self.spiel.STEUERUNG      # 8.0.148: „neigen“ - das Handy zeigt das Lenkfeld
         elif self.letztes:
             platz = next((i + 1 for i, r in enumerate(self.letztes["rangliste"]) if r["id"] == sid), None)
             basis.update(ansicht="ergebnis", titel=self.letztes["spiel"], platz=platz,
@@ -217,7 +245,7 @@ class Raum:
              "pakete": QUIZ_PAKETE, "eigene_fragen": len(self.eigene_fragen)}
         if self.spiel:
             z.update(spiel=self.spiel.ID, titel=self.spiel.NAME, tv=self.spiel.fuer_tv(),
-                     tv_spieler=self.spiel.fuer_spieler("tv"))
+                     tv_spieler=self.spiel.fuer_spieler("tv"), pausiert=self.spiel.pausiert_seit is not None)
         elif self.letztes:
             z.update(ergebnis=dict(self.letztes, rest=self.ergebnis_rest()))
         return z
@@ -240,6 +268,9 @@ class Raum:
             self.zur_lobby()
         elif art == "spieler":                         # das Kind am Fernseher spielt mit der Fernbedienung
             self.aktion("tv", daten.get("daten") or {})
+        elif art == "pause" and self.spiel:            # 8.0.278: Start-Knopf am Fernseher hält die Runden-Uhr an
+            self.spiel.pause(bool(daten.get("an")))
+            self.geaendert()
         elif self.spiel:
             self.spiel.tv_aktion(daten)
             self.geaendert()
@@ -248,6 +279,7 @@ class Raum:
 # ---------------------------------------------------------------- Spiel-Grundlage
 class Spiel:
     ID, NAME, MINDESTENS, HANDYS_MIN = "", "", 2, 1
+    STEUERUNG = None                    # 8.0.148: "neigen" = Handys lenken durch Neigen (oder Finger), siehe Raum.neigen
     ZU_WENIG = "Dafür braucht es mindestens zwei Spieler (ein Handy und den Fernseher)."
 
     def __init__(self, raum):
@@ -256,9 +288,21 @@ class Spiel:
         self.phase = "start"
         self.seit = raum.jetzt()
         self.schluss = ""
+        self.pausiert_seit = None
 
     def jetzt(self):
-        return self.raum.jetzt()
+        # 8.0.278: in der Pause steht die Uhr des Spiels still (Rest-Sekunden, Phasenwechsel)
+        return self.pausiert_seit if self.pausiert_seit is not None else self.raum.jetzt()
+
+    def pause(self, an):
+        if an and self.pausiert_seit is None:
+            self.pausiert_seit = self.raum.jetzt()
+        elif not an and self.pausiert_seit is not None:
+            weiter = self.raum.jetzt() - self.pausiert_seit
+            self.pausiert_seit = None
+            self.seit += weiter                        # die Phase dauert um die Pause länger
+            if getattr(self, "sieger_seit", None) is not None:
+                self.sieger_seit += weiter
 
     def wechsel(self, phase):
         self.phase = phase
@@ -826,6 +870,30 @@ class Rakete(MikroRunde):
         else:
             super().tick()
 
+    def neue_aufgabe(self):
+        self.mit_handy = False                    # 8.0.141: misst diesmal das Handy des Spielers am Zug?
+
+    def aktion(self, sid, d):
+        if sid == self.dran and sid != "tv" and self.raum.handy_mikro:      # „tv“ ist das Kind mit der Fernbedienung
+            if d.get("art") == "mikro_an" and self.phase in ("countdown", "messen"):
+                self.mit_handy = True
+                return
+            if d.get("art") == "ergebnis" and self.phase == "messen" and self.mit_handy:
+                return self.auswerten(d)
+        super().aktion(sid, d)
+
+    def tv_aktion(self, d):
+        if self.mit_handy and d.get("art") in ("ergebnis", "kein_mikro"):
+            return                                # das Handy misst - der Fernseher hat hier nichts zu melden
+        super().tv_aktion(d)
+
+    def fuer_spieler(self, sid):
+        if sid == self.dran and sid != "tv" and self.raum.handy_mikro and self.phase in ("countdown", "messen"):
+            return {"ansicht": "mikro", "titel": "📣 Du bist dran!", "phase": self.phase, "messen_s": self.MESSEN_S,
+                    "text": "Gleich so laut wie möglich – ins Handy oder ins Mikro am Fernseher!",
+                    "rest": self.rest(3 if self.phase == "countdown" else self.MESSEN_S)}
+        return super().fuer_spieler(sid)
+
     def auswerten(self, d):
         hoehe = d.get("hoehe")
         hoehe = max(0, min(1000, int(hoehe))) if isinstance(hoehe, (int, float)) else 0
@@ -838,6 +906,7 @@ class Rakete(MikroRunde):
     def fuer_tv(self):
         return {"phase": self.phase, "runde": self.runde + 1, "runden": self.RUNDEN, "dran": self.name(self.dran),
                 "messen_s": self.MESSEN_S, "ergebnis": self.ergebnis, "rekord": getattr(self, "rekord", 0),
+                "handy_mikro": self.mit_handy,
                 "daumen": len(self.daumen), "rest": self.rest(3 if self.phase == "countdown" else
                                                              self.MESSEN_S if self.phase == "messen" else self.DAUMEN_S)}
 
@@ -868,5 +937,352 @@ class Klatsch(MikroRunde):
                 "rest": self.rest(self.MESSEN_S if self.phase == "messen" else self.DAUMEN_S)}
 
 
+
+class Murmel(Spiel):
+    """8.0.148: Murmel-Labyrinth - jeder lenkt seine Murmel durch Neigen (oder Finger, am Fernseher mit den Pfeilen) durch
+    dasselbe Labyrinth ins Ziel. Das Labyrinth baut der Fernseher aus der Saat (gleich für alle), er rechnet die Bewegung
+    und meldet „im Ziel“ und gesammelte Sterne. Punkte: 1. Platz 3, 2. Platz 2, alle anderen im Ziel 1, je Stern 1.
+    Stufe 1 ohne Löcher, Stufe 2 mit Löchern (hineinrollen = zurück zum Start)."""
+    ID, NAME, STEUERUNG = "murmel", "Murmel-Labyrinth", "neigen"
+    RUNDEN, ZEIGEN_S, ROLLEN_S, AUSWERTEN_S, STERNE = 3, 4, 90, 5, 3
+
+    def __init__(self, raum, stufe=1):
+        super().__init__(raum)
+        self.stufe = 2 if stufe == 2 else 1
+        self.runde = 0
+        self.naechste()
+
+    def naechste(self):
+        self.runde += 1
+        self.saat = self.z.randrange(1, 2 ** 31)
+        self.teilnehmer = [s["id"] for s in self.raum.alle() if self.raum.oeffentlich(s)["da"]]
+        self.im_ziel = []
+        self.sterne = {}
+        self.tv_mit = False                              # das Kind am Fernseher spielt erst mit, wenn es einen Pfeil drückt
+        self.wechsel("zeigen")
+
+    def dazu(self, sid):
+        pass                                             # ab der nächsten Runde dabei
+
+    def tick(self):
+        if self.phase == "zeigen" and self.vorbei(self.ZEIGEN_S):
+            self.wechsel("rollen")
+        elif self.phase == "rollen":
+            alle_da = [t for t in self.teilnehmer if t in self.raum.spieler and self.raum.oeffentlich(self.raum.spieler[t])["da"]
+                       and (t != "tv" or self.tv_mit)]
+            if self.vorbei(self.ROLLEN_S) or (alle_da and all(t in self.im_ziel for t in alle_da)):
+                self.wechsel("auswerten")
+        elif self.phase == "auswerten" and self.vorbei(self.AUSWERTEN_S):
+            if self.runde >= self.RUNDEN:
+                self.schluss = "Drei Labyrinthe geschafft!"
+                self.raum.beenden()
+            else:
+                self.naechste()
+
+    def tv_aktion(self, d):
+        """Meldungen der Spieltafel: {"art": "ziel", "sid": …}, {"art": "stern", "sid": …, "nr": 0..2} oder {"art": "tv_mit"}."""
+        if d.get("art") == "tv_mit":
+            self.tv_mit = "tv" in self.teilnehmer
+            return
+        sid = d.get("sid")
+        if self.phase != "rollen" or sid not in self.teilnehmer or sid in self.im_ziel:
+            return
+        if d.get("art") == "ziel":
+            self.im_ziel.append(sid)
+            self.punkte(sid, {1: 3, 2: 2}.get(len(self.im_ziel), 1))
+        elif d.get("art") == "stern" and isinstance(d.get("nr"), int) and 0 <= d["nr"] < self.STERNE:
+            if not any(d["nr"] in liste for liste in self.sterne.values()):     # jeder Stern nur einmal - wer zuerst kommt
+                self.sterne.setdefault(sid, []).append(d["nr"])
+                self.punkte(sid, 1)
+
+    def fuer_tv(self):
+        return {"phase": self.phase, "runde": self.runde, "runden": self.RUNDEN, "saat": self.saat, "stufe": self.stufe,
+                "sterne_anzahl": self.STERNE, "teilnehmer": self.teilnehmer, "im_ziel": self.im_ziel, "tv_mit": self.tv_mit,
+                "sterne": self.sterne, "rest": self.rest({"zeigen": self.ZEIGEN_S, "rollen": self.ROLLEN_S}.get(self.phase, self.AUSWERTEN_S))}
+
+    def fuer_spieler(self, sid):
+        titel = "Runde %d von %d" % (self.runde, self.RUNDEN)
+        if sid not in self.teilnehmer:
+            return {"ansicht": "warten", "titel": self.NAME, "text": "Du bist ab der nächsten Runde dabei."}
+        if self.phase == "zeigen":
+            return {"ansicht": "lenken", "titel": titel, "text": "Gleich geht's los – halt dein Handy flach und tipp „Mitte setzen“.",
+                    "rest": self.rest(self.ZEIGEN_S)}
+        if sid in self.im_ziel:
+            platz = self.im_ziel.index(sid) + 1
+            return {"ansicht": "lenken", "titel": titel, "text": "Im Ziel – Platz %d! 🎉" % platz}
+        if self.phase == "rollen":
+            return {"ansicht": "lenken", "titel": titel, "text": "Roll deine Murmel ins Ziel! ⭐ Sterne geben Extra-Punkte.",
+                    "rest": self.rest(self.ROLLEN_S)}
+        return {"ansicht": "lenken", "titel": titel, "text": "Diesmal nicht im Ziel – nächste Runde klappt's!"}
+
+
+class Rennen(Spiel):
+    """8.0.149: RC-Wettrennen - jeder steuert sein Auto (in seiner Farbe) durch Neigen (oder Finger, am Fernseher mit den
+    Pfeilen) drei Runden um die Strecke. Drei Rennen auf drei Strecken. Der Fernseher rechnet die Fahrt und meldet Runden
+    und „im Ziel“. Punkte: 1. Platz 3, 2. Platz 2, alle anderen im Ziel 1.
+    Stufe 1 „Einfach“: das Auto fährt dahin, wohin man neigt. Stufe 2 „Profi“: links/rechts lenkt wie ein echtes RC-Auto,
+    nach hinten kippen bremst."""
+    ID, NAME, STEUERUNG = "rennen", "RC-Wettrennen", "neigen"
+    RENNEN, RUNDEN, ZEIGEN_S, FAHREN_S, NACH_SIEGER_S, AUSWERTEN_S, STRECKEN = 3, 3, 4, 150, 25, 5, 3
+
+    def __init__(self, raum, stufe=1):
+        super().__init__(raum)
+        self.stufe = 2 if stufe == 2 else 1
+        self.rennen = 0
+        self.erste_strecke = self.z.randrange(self.STRECKEN)
+        self.naechstes()
+
+    def naechstes(self):
+        self.rennen += 1
+        self.strecke = (self.erste_strecke + self.rennen - 1) % self.STRECKEN
+        self.teilnehmer = [s["id"] for s in self.raum.alle() if self.raum.oeffentlich(s)["da"]]
+        self.im_ziel = []
+        self.runde = {}
+        self.sieger_seit = None
+        self.tv_mit = False
+        self.wechsel("zeigen")
+
+    def dazu(self, sid):
+        pass                                             # ab dem nächsten Rennen dabei
+
+    def tick(self):
+        if self.phase == "zeigen" and self.vorbei(self.ZEIGEN_S):
+            self.wechsel("fahren")
+        elif self.phase == "fahren":
+            alle_da = [t for t in self.teilnehmer if t in self.raum.spieler and self.raum.oeffentlich(self.raum.spieler[t])["da"]
+                       and (t != "tv" or self.tv_mit)]
+            nach_sieger = self.sieger_seit is not None and self.jetzt() - self.sieger_seit >= self.NACH_SIEGER_S
+            if self.vorbei(self.FAHREN_S) or nach_sieger or (alle_da and all(t in self.im_ziel for t in alle_da)):
+                self.wechsel("auswerten")
+        elif self.phase == "auswerten" and self.vorbei(self.AUSWERTEN_S):
+            if self.rennen >= self.RENNEN:
+                self.schluss = "Drei Rennen gefahren!"
+                self.raum.beenden()
+            else:
+                self.naechstes()
+
+    def tv_aktion(self, d):
+        """Meldungen der Spieltafel: {"art": "runde", "sid", "n"}, {"art": "ziel", "sid"} oder {"art": "tv_mit"}."""
+        if d.get("art") == "tv_mit":
+            self.tv_mit = "tv" in self.teilnehmer
+            return
+        sid = d.get("sid")
+        if self.phase != "fahren" or sid not in self.teilnehmer or sid in self.im_ziel:
+            return
+        if d.get("art") == "runde" and isinstance(d.get("n"), int) and 1 <= d["n"] <= self.RUNDEN:
+            self.runde[sid] = max(self.runde.get(sid, 1), d["n"])
+        elif d.get("art") == "ziel":
+            self.im_ziel.append(sid)
+            if self.sieger_seit is None:
+                self.sieger_seit = self.jetzt()
+            self.punkte(sid, {1: 3, 2: 2}.get(len(self.im_ziel), 1))
+
+    def _rest(self):
+        if self.phase == "fahren" and self.sieger_seit is not None:
+            return max(0, int(round(self.NACH_SIEGER_S - (self.jetzt() - self.sieger_seit))))
+        return self.rest({"zeigen": self.ZEIGEN_S, "fahren": self.FAHREN_S}.get(self.phase, self.AUSWERTEN_S))
+
+    def fuer_tv(self):
+        return {"phase": self.phase, "rennen": self.rennen, "anzahl": self.RENNEN, "runden": self.RUNDEN, "strecke": self.strecke,
+                "stufe": self.stufe, "teilnehmer": self.teilnehmer, "im_ziel": self.im_ziel, "runde": self.runde,
+                "tv_mit": self.tv_mit, "schluss_bald": self.sieger_seit is not None, "rest": self._rest()}
+
+    def fuer_spieler(self, sid):
+        titel = "Rennen %d von %d" % (self.rennen, self.RENNEN)
+        if sid not in self.teilnehmer:
+            return {"ansicht": "warten", "titel": self.NAME, "text": "Du fährst beim nächsten Rennen mit."}
+        if self.phase == "zeigen":
+            text = ("Neig dein Handy dahin, wohin dein Auto fahren soll." if self.stufe == 1 else
+                    "Kipp nach links/rechts zum Lenken, nach hinten zum Bremsen. Gas gibt das Auto selbst.")
+            return {"ansicht": "lenken", "titel": titel, "text": "Gleich geht's los! " + text, "rest": self._rest()}
+        if sid in self.im_ziel:
+            return {"ansicht": "lenken", "titel": titel, "text": "Im Ziel – Platz %d! 🏁" % (self.im_ziel.index(sid) + 1)}
+        if self.phase == "fahren":
+            text = "Runde %d von %d – los, los!" % (self.runde.get(sid, 1), self.RUNDEN)
+            if self.sieger_seit is not None:
+                text += " Schnell, der Erste ist schon im Ziel!"
+            return {"ansicht": "lenken", "titel": titel, "text": text, "rest": self._rest()}
+        return {"ansicht": "lenken", "titel": titel, "text": "Rennen vorbei – gleich geht's weiter!"}
+
+class BallDuell(Spiel):
+    """8.1 (vorher „Zu zweit“ → Ballduell): Zwei Schläger, ein Ball - jedes Handy lenkt seinen Schläger durch Neigen nach
+    vorn/hinten (oder Finger aufs Feld), das Kind am Fernseher mit ↑ ↓. Bei mehr als zwei Spielern gilt „Gewinner bleibt“:
+    Wer verliert, stellt sich hinten an. Der Fernseher rechnet den Ball und meldet jedes Tor; der Server zählt.
+    Punkte: je Tor 1, je gewonnenes Match 3. Stufe 1: der Fernseher spielt mit, Stufe 2: nur Handys (ab zwei Handys)."""
+    ID, NAME, STEUERUNG = "ball", "Ball-Duell", "neigen"
+    ZIEL, ZEIGEN_S, SPIELEN_S, AUSWERTEN_S = 5, 4, 240, 5
+
+    def __init__(self, raum, stufe=1):
+        super().__init__(raum)
+        self.mit_tv = stufe != 2
+        reihe = [s["id"] for s in raum.alle() if raum.oeffentlich(s)["da"] and (self.mit_tv or s["id"] != "tv")]
+        if len(reihe) < 2:
+            raise ValueError("Für das Ball-Duell braucht es zwei Spieler." if self.mit_tv else
+                             "Nur mit Handys geht es ab zwei Handys – oder spiel mit der Fernbedienung mit.")
+        self.paar, self.schlange = reihe[:2], reihe[2:]
+        self.matches, self.match = max(2, len(reihe) - 1), 0
+        self.naechstes()
+
+    def naechstes(self):
+        self.match += 1
+        self.stand = {sid: 0 for sid in self.paar}
+        self.sieger = None
+        self.aufschlag = self.z.choice((-1, 1))
+        self.wechsel("zeigen")
+
+    def dazu(self, sid):
+        if sid not in self.paar and sid not in self.schlange:
+            self.schlange.append(sid)                    # wer später kommt, stellt sich hinten an
+
+    def _ende(self, sieger):
+        self.sieger = sieger
+        if sieger:
+            self.punkte(sieger, 3)
+        self.wechsel("auswerten")
+
+    def tick(self):
+        if self.phase == "zeigen" and self.vorbei(self.ZEIGEN_S):
+            self.wechsel("spielen")
+        elif self.phase == "spielen":
+            weg = [sid for sid in self.paar if sid not in self.raum.spieler]
+            if weg:                                       # ein Handy ist gegangen - der andere gewinnt kampflos
+                self._ende(next((sid for sid in self.paar if sid not in weg), None))
+            elif self.vorbei(self.SPIELEN_S):             # Zeit um: wer vorne liegt, gewinnt (gleich = keiner)
+                a, b = self.paar
+                self._ende(a if self.stand[a] > self.stand[b] else b if self.stand[b] > self.stand[a] else None)
+        elif self.phase == "auswerten" and self.vorbei(self.AUSWERTEN_S):
+            if self.match >= self.matches:
+                besten = sorted(self.raum.alle(), key=lambda s: -s["punkte"])
+                self.schluss = "%s gewinnt das Ball-Duell!" % self.name(besten[0]["id"]) if besten else ""
+                self.raum.beenden()
+                return
+            verlierer = [sid for sid in self.paar if sid != self.sieger] if self.sieger else list(self.paar)
+            bleibt = [self.sieger] if self.sieger else []
+            self.schlange += [v for v in verlierer if v in self.raum.spieler]
+            while len(bleibt) < 2 and self.schlange:
+                kommt = self.schlange.pop(0)
+                if kommt in self.raum.spieler and kommt not in bleibt:
+                    bleibt.append(kommt)
+            if len(bleibt) < 2:
+                self.schluss = "Keine Gegner mehr da."
+                self.raum.beenden()
+                return
+            self.paar = bleibt
+            self.naechstes()
+
+    def tv_aktion(self, d):
+        """Meldung der Spieltafel: {"art": "tor", "sid": wer getroffen hat}."""
+        sid = d.get("sid")
+        if d.get("art") != "tor" or self.phase != "spielen" or sid not in self.paar:
+            return
+        self.stand[sid] += 1
+        self.punkte(sid, 1)
+        self.aufschlag = -1 if sid == self.paar[0] else 1      # wer das Tor kassiert hat, bekommt den Ball
+        if self.stand[sid] >= self.ZIEL:
+            self._ende(sid)
+
+    def fuer_tv(self):
+        return {"phase": self.phase, "match": self.match, "matches": self.matches, "paar": self.paar, "stand": self.stand,
+                "ziel": self.ZIEL, "schlange": self.schlange, "sieger": self.sieger, "aufschlag": self.aufschlag,
+                "rest": self.rest({"zeigen": self.ZEIGEN_S, "spielen": self.SPIELEN_S}.get(self.phase, self.AUSWERTEN_S))}
+
+    def fuer_spieler(self, sid):
+        titel = "Match %d von %d" % (self.match, self.matches)
+        if sid not in self.paar:
+            platz = self.schlange.index(sid) + 1 if sid in self.schlange else 0
+            return {"ansicht": "warten", "titel": self.NAME, "steuerung": "",
+                    "text": "Gleich bist du dran!" if platz == 1 else ("Du bist als %d. dran – feuer die beiden an!" % platz if platz else
+                                                                       "Schau auf den Fernseher.")}
+        gegner = next((self.name(x) for x in self.paar if x != sid), "?")
+        seite = "links" if sid == self.paar[0] else "rechts"
+        if self.phase == "zeigen":
+            return {"ansicht": "lenken", "titel": titel, "rest": self.rest(self.ZEIGEN_S),
+                    "text": "Du spielst %s gegen %s. Neig dein Handy nach vorn und hinten – dein Schläger fährt mit." % (seite, gegner)}
+        if self.phase == "spielen":
+            a, b = self.paar
+            return {"ansicht": "lenken", "titel": titel, "text": "%d : %d – wer zuerst %d hat, gewinnt!" % (self.stand[a], self.stand[b], self.ZIEL)}
+        return {"ansicht": "lenken", "titel": titel, "steuerung": "",
+                "text": "Gewonnen! 🏆 Du bleibst auf dem Platz." if self.sieger == sid else "Diesmal nicht – du bist bald wieder dran!"}
+
+
+class SternenAbwehr(Spiel):
+    """8.1 (vorher „Zu zweit“ → Sternen-Abwehr): alle zusammen gegen Wellen von Außerirdischen. Jedes Handy lenkt sein
+    Raumschiff durch Neigen nach links/rechts (oder Finger), die Raumschiffe schießen von selbst. Der Fernseher rechnet die
+    Welle aus der Saat und meldet Treffer, „Welle geschafft“ und „gelandet“ (alle Herzen weg). Punkte: je Treffer 1, je
+    geschaffte Welle 2 für alle, die mitspielen. Stufe 1: drei Wellen, Stufe 2: fünf schnellere Wellen."""
+    ID, NAME, STEUERUNG, MINDESTENS = "abwehr", "Sternen-Abwehr", "neigen", 1
+    ZEIGEN_S, KAMPF_S, AUSWERTEN_S = 4, 240, 5
+    ZU_WENIG = "Dafür braucht es mindestens ein Handy."
+
+    def __init__(self, raum, stufe=1):
+        super().__init__(raum)
+        self.stufe = 2 if stufe == 2 else 1
+        self.wellen = 5 if self.stufe == 2 else 3
+        self.welle = 0
+        self.saat = self.z.randrange(1, 2 ** 31)
+        self.teilnehmer = [s["id"] for s in raum.alle() if raum.oeffentlich(s)["da"]]
+        self.tv_mit = False
+        self.treffer = {}
+        self.geschafft = None
+        self.naechste()
+
+    def naechste(self):
+        self.welle += 1
+        self.wechsel("zeigen")
+
+    def dazu(self, sid):
+        if sid not in self.teilnehmer:
+            self.teilnehmer.append(sid)                  # in der nächsten Welle mit eigenem Raumschiff dabei
+
+    def tick(self):
+        if self.phase == "zeigen" and self.vorbei(self.ZEIGEN_S):
+            self.wechsel("kampf")
+        elif self.phase == "kampf" and self.vorbei(self.KAMPF_S):
+            self.geschafft = False
+            self.wechsel("auswerten")
+        elif self.phase == "auswerten" and self.vorbei(self.AUSWERTEN_S):
+            if self.geschafft and self.welle < self.wellen:
+                self.naechste()
+                return
+            self.schluss = ("Alle %d Wellen abgewehrt – die Sterne sind sicher! 🌟" % self.wellen if self.geschafft else
+                            "Welle %d hat es geschafft – nächstes Mal haltet ihr sie auf!" % self.welle)
+            self.raum.beenden()
+
+    def tv_aktion(self, d):
+        """Meldungen der Spieltafel: {"art": "treffer", "sid"}, {"art": "welle", "welle": n}, {"art": "gelandet"}, {"art": "tv_mit"}."""
+        art = d.get("art")
+        if art == "tv_mit":
+            self.tv_mit = "tv" in self.teilnehmer
+        elif self.phase != "kampf":
+            return
+        elif art == "treffer" and d.get("sid") in self.teilnehmer:
+            self.treffer[d["sid"]] = self.treffer.get(d["sid"], 0) + 1
+            self.punkte(d["sid"], 1)
+        elif art == "welle" and d.get("welle") == self.welle:
+            for sid in self.teilnehmer:
+                if sid != "tv" or self.tv_mit:
+                    self.punkte(sid, 2)
+            self.geschafft = True
+            self.wechsel("auswerten")
+        elif art == "gelandet":
+            self.geschafft = False
+            self.wechsel("auswerten")
+
+    def fuer_tv(self):
+        return {"phase": self.phase, "welle": self.welle, "wellen": self.wellen, "stufe": self.stufe, "saat": self.saat,
+                "teilnehmer": self.teilnehmer, "tv_mit": self.tv_mit, "treffer": self.treffer, "geschafft": self.geschafft,
+                "rest": self.rest({"zeigen": self.ZEIGEN_S, "kampf": self.KAMPF_S}.get(self.phase, self.AUSWERTEN_S))}
+
+    def fuer_spieler(self, sid):
+        titel = "Welle %d von %d" % (self.welle, self.wellen)
+        if self.phase == "zeigen":
+            return {"ansicht": "lenken", "titel": titel, "rest": self.rest(self.ZEIGEN_S),
+                    "text": "Gleich kommen sie! Neig dein Handy nach links und rechts – dein Raumschiff schießt von selbst."}
+        if self.phase == "kampf":
+            return {"ansicht": "lenken", "titel": titel, "text": "Treffer: %d – haltet sie auf! 👾" % self.treffer.get(sid, 0)}
+        return {"ansicht": "lenken", "titel": titel, "steuerung": "",
+                "text": "Welle geschafft! 🎉" if self.geschafft else "Sie sind gelandet …"}
+
+
 KLASSEN = {"buzzer": Buzzer, "quiz": Quizrennen, "malen": MalenRaten, "raumschiff": Raumschiff, "ton": TonTreffer,
-           "rakete": Rakete, "klatsch": Klatsch}
+           "rakete": Rakete, "klatsch": Klatsch, "murmel": Murmel, "rennen": Rennen, "ball": BallDuell, "abwehr": SternenAbwehr}

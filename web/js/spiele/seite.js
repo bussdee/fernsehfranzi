@@ -24,8 +24,8 @@ export function liste(eintraege, wahl, { sichtbar = 6, leer = "Hier ist gerade n
         e.zeile ? el("div", { class: "seite-zeile", text: e.zeile }) : null),
       e.rechts ? el("div", { class: "seite-rechts", text: e.rechts }) : null));
   return el("div", { class: "seite-liste" },
-    oben > 0 ? el("div", { class: "seite-mehr", text: "▲" }) : null, ...teile,
-    oben + sichtbar < eintraege.length ? el("div", { class: "seite-mehr", text: "▼" }) : null);
+    oben > 0 ? el("div", { class: "seite-blaettern", text: "▲" }) : null, ...teile,
+    oben + sichtbar < eintraege.length ? el("div", { class: "seite-blaettern", text: "▼" }) : null);
 }
 
 /** Lesefenster: bloecke [{art: h|p|li|zitat, text}] → {knoten, blaettern(richtung) -> bool (true = bewegt)} */
@@ -62,4 +62,9 @@ export function leser(titel, bloecke, { bild = null, unten = "" } = {}) {
 /** Fehler oder Laden als große, freundliche Zeile */
 export function hinweisZeile(text, symbol = "⏳") {
   return el("div", { class: "seite-leer" }, el("div", { class: "seite-leer-symbol" }, bild(symbol)), el("div", { text }));
+}
+
+/** 9.0: Etwas ist nicht erreichbar - für Kinder nur der Satz, ohne den technischen Teil in Klammern (der steht im Protokoll) */
+export function fehlerZeile(fehler, symbol = "🌙") {
+  return hinweisZeile(String(fehler?.message || "Das klappt gerade nicht.").replace(/ \([^]*\)\.?$/, "."), symbol);
 }

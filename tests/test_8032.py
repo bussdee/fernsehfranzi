@@ -10,6 +10,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quelltext import eltern_seite  # noqa: E402  (8.0.144: Eltern-Seite in Modulen)
 
 
 class MeinKonto(unittest.TestCase):
@@ -22,7 +24,7 @@ class MeinKonto(unittest.TestCase):
         code = self.hub.gutscheine.erstellen("normal", 15, 1, self.hub.uhr())[0]["code"]
         self.assertTrue(self.hub.gutschein_einloesen(code)[0])
         self.hub.bonus("30")
-        self.hub.bonus_minuten(10, "Super gelernt!", "📚 Lernbonus")
+        self.hub.konto.bonus_frei(self.hub.uhr(), 10, "📚 Lernbonus")
         k = self.hub.mein_konto()
         self.assertEqual(k["heute"]["bonus_min"], 55)
         self.assertEqual([b["quelle"] for b in k["heute"]["bonus"]], ["🎟️ Gutschein", "👨‍👩‍👧 Geschenk von Mama/Papa", "📚 Lernbonus"])
@@ -44,7 +46,7 @@ class TimerLieder(unittest.TestCase):
     def test_neue_lieder_ueberall_bekannt(self):
         from fernsehfranzi import meintag
         js = open(os.path.join(REPO, "web/js/spiele/kern.js"), encoding="utf-8").read()
-        eltern = open(os.path.join(REPO, "web/js/eltern-handy.js"), encoding="utf-8").read()
+        eltern = eltern_seite()
         self.assertGreaterEqual(len(meintag.LIEDER) - 1, 11)
         for lied in meintag.LIEDER:
             self.assertIn('"lied:%s"' % lied, eltern)
@@ -57,7 +59,7 @@ class TimerLieder(unittest.TestCase):
     def test_ohne_wahl_eigenes_lied_stumm_bleibt_stumm(self):
         mt = open(os.path.join(REPO, "web/js/spiele/meintag.js"), encoding="utf-8").read()
         self.assertIn("s.lied || \"lied:\" + liedFuerSchritt(", mt)
-        self.assertNotIn("Musik beim Timer", open(os.path.join(REPO, "web/js/eltern-handy.js"), encoding="utf-8").read())
+        self.assertNotIn("Musik beim Timer", eltern_seite())
         self.assertIn('musik === "stumm") return;', mt)
 
     def test_alte_stumme_liste_bleibt_stumm(self):

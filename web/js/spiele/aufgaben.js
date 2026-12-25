@@ -21,7 +21,7 @@ export default {
       wurzel = el("div", { class: "af-wurzel" },
         el("section", { class: "af-karte af-heute" },
           el("div", { class: "af-kopf" }, franzi(fertig === a.aufgaben.length && fertig ? "jubel" : "froh", "af-franzi"),
-            el("div", {}, el("h3", { text: "Heute für dich" }), el("p", { class: "leise", text: fertig === a.aufgaben.length && fertig ? "Alles geschafft – super!" : `${fertig} von ${a.aufgaben.length} geschafft · je Aufgabe ein ⭐` }))),
+            el("div", {}, el("h3", { text: "Heute für dich" }), el("p", { class: "leise", text: fertig === a.aufgaben.length && fertig ? "Alles geschafft – super!" : `${fertig} von ${a.aufgaben.length} geschafft` + (a.dia ? ` · je Aufgabe ${a.dia} 💎` : "") }))),
           ...a.aufgaben.map((x) => el("div", { class: "af-aufgabe" + (x.erledigt ? " fertig" : "") },
             el("span", { class: "af-symbol", text: x.symbol }), el("b", { text: x.text }), el("span", { class: "af-haken", text: x.erledigt ? `✅ ${x.erledigt}` : "" })))),
         el("section", { class: "af-karte af-truhe" + (t.offen ? " offen" : t.bereit ? " bereit" : "") },
@@ -30,7 +30,7 @@ export default {
           el("p", { text: t.offen ? "Offen! Viel Freude mit deiner Belohnung. 🎉" : t.bereit ? "Voll! Am Sonntag geht sie auf." : `${t.punkte} von ${t.ziel} Punkten` }),
           (t.inhalt || []).length ? el("p", { class: "af-inhalt", text: "Darin: " + t.inhalt.join(" · ") }) : null,       /* 8.0.84 */
           el("p", { class: "leise", text: "Lernrunde und Lesetext = 2 Punkte, jede Aufgabe = 1 Punkt." }),
-          serieRest ? el("p", { class: "leise", text: `🔥 Noch ${serieRest} ${serieRest === 1 ? "Tag" : "Tage"} alles schaffen – dann gibt es eine Serien-Belohnung.` }) : null),
+          serieRest ? el("p", { class: "leise", text: `🔥 Noch ${serieRest} ${serieRest === 1 ? "Tag" : "Tage"} alles schaffen – dann gibt es eine Serien-Belohnung.` + (a.joker ? " Einmal in der Woche darfst du aussetzen, die Serie bleibt." : "") }) : null),
         el("section", { class: "af-karte af-sticker" }, el("h3", { text: "🎓 Meine Lern-Sticker" }),
           el("div", { class: "af-sticker-raster" }, ...a.sticker.map((s) => el("div", { class: "af-st" + (s.hat ? "" : " zu"), title: s.bedingung },
             el("span", { class: "af-st-symbol", text: s.hat ? s.symbol : "🔒" }), el("b", { text: s.hat ? s.name : "???" }), el("small", { text: s.bedingung }))))));

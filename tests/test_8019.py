@@ -38,7 +38,7 @@ class Leistung(unittest.TestCase):
     def test_abrufe_ruhen_waehrend_app(self):
         gerufen = []
         self.hub.wetter.tick = lambda: gerufen.append("wetter")
-        self.hub.aktuell = "spiel-snake"
+        self.hub.aktuell = "spiel-keks"
         self.hub.tick() if hasattr(self.hub, "tick") else self.hub.takt()
         self.assertEqual(gerufen, [])
         self.hub.aktuell = None

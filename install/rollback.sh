@@ -4,7 +4,8 @@
 #   rollback.sh <sicherungsordner>      z. B. /var/backups/fernsehfranzi/v3-20261121-200000
 #
 # Stellt alle gesicherten Dateien wieder her, entfernt was es vorher nicht gab, stellt die Dienste
-# (familyhub-* an, fernsehfranzi-* aus) wie vorher. Der Datenordner ~/fernsehfranzi-daten bleibt
+# wie vorher (familyhub-* gleich an, fernsehfranzi-* beim nächsten Start: Den alten Code holt erst danach
+# werkzeuge/deploy_v3.sh zurueck). Der Datenordner ~/fernsehfranzi-daten bleibt
 # erhalten (Daten überleben, Grundsatz 14, docs/ENTWICKLUNG.md). Danach: Gerät neu starten.
 set -euo pipefail
 
@@ -58,6 +59,7 @@ systemctl daemon-reload
 while read -r dienst zustand; do
   case "$dienst:$zustand" in
     familyhub-*:enabled) systemctl enable --now "$dienst.service" ;;
+    fernsehfranzi-*:enabled) systemctl enable "$dienst.service" ;;
   esac
 done < "$SICHERUNG/dienste.txt"
 echo "Zurückgerollt aus $SICHERUNG. Bitte das Gerät neu starten."

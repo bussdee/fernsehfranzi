@@ -85,16 +85,16 @@ class Familie(unittest.TestCase):
 
     def test_nachtruhe_warnt_beendet_und_fragt(self):
         self.nachtruhe_um("18:15")
-        self.hub.starte("spiel-snake")
+        self.hub.starte("spiel-keks")
         self.laufe(17)
         texte = self.hinweise()
         for minuten in ("10 Minuten", "5 Minuten", "1 Minute"):
-            self.assertTrue(any(minuten in t and "Nachtruhe" in t for t in texte), minuten)
+            self.assertTrue(any(minuten in t and "Nacht" in t for t in texte), minuten)   # 8.0.277: Name der Sperrzeit
         arten = [a["art"] for a in self.hub.auftraege_nach(0)[0]]
         self.assertIn("startseite", arten)
         self.assertEqual(arten.count("nacht"), 1, "Countdown mit drei Knöpfen genau einmal")
         self.assertIsNone(self.hub.aktuell)
-        self.assertFalse(self.hub.starte("spiel-snake")[0])
+        self.assertFalse(self.hub.starte("spiel-keks")[0])
 
     def test_nachtruhe_mit_automatischer_gute_nacht(self):
         katalog = self.hub.eltern_daten()["apps"]
@@ -119,7 +119,7 @@ class Familie(unittest.TestCase):
 
     def test_bewegungspause(self):
         self.setze(bewegungspause={"aktiv": True, "nach_min": 20, "dauer_min": 2})
-        self.hub.starte("spiel-snake")
+        self.hub.starte("spiel-keks")
         self.laufe(21)
         self.assertTrue(self.hub.status()["pause"])
         self.assertGreater(self.hub.status()["pause_rest"], 0)
@@ -151,19 +151,20 @@ class Familie(unittest.TestCase):
         self.assertEqual(pausen[-1]["pause"], 120)
 
     def lernbonus(self, **werte):
-        lb = {"aktiv": True, "lernen_min": 20, "bonus_min": 10, "max_bonus_min": 20,
+        lb = {"aktiv": True, "lernen_min": 20, "diamanten": 1, "max_diamanten": 2,
               "tasten_pro_minute": 3, "check_min": 10}
         lb.update(werte)
         self.setze(lernbonus=lb)
 
-    def test_lernen_verdient_spielzeit_mit_obergrenze(self):
+    def test_lernen_bringt_diamanten_mit_obergrenze(self):
         self.lernbonus()
-        vorher = self.hub.status()["rest_min"]
+        vorher, zeit = self.hub.diamanten.stand, self.hub.status()["rest_min"]
         self.hub.starte("klassenkiste")
         self.laufe(43, check_beantworten=True)
-        self.assertEqual(self.hub.status()["rest_min"], vorher + 20)
+        self.assertEqual(self.hub.diamanten.stand, vorher + 2)
         self.laufe(25, check_beantworten=True)              # Obergrenze erreicht
-        self.assertEqual(self.hub.status()["rest_min"], vorher + 20)
+        self.assertEqual(self.hub.diamanten.stand, vorher + 2)
+        self.assertEqual(self.hub.status()["rest_min"], zeit, "9.0.6: keine Zeit als Belohnung")
 
     def test_lernen_ohne_einstellung_kein_bonus(self):
         vorher = self.hub.status()["rest_min"]
@@ -203,25 +204,25 @@ class Familie(unittest.TestCase):
         self.assertEqual(self.hub.status()["rest_min"], vorher)
 
     def test_pruefung_bestanden_minuten_zaehlen(self):
-        self.lernbonus(lernen_min=10, bonus_min=5)
-        vorher = self.hub.status()["rest_min"]
+        self.lernbonus(lernen_min=10)
+        vorher = self.hub.diamanten.stand
         self.hub.starte("klassenkiste")
         self.laufe(11)
-        self.assertEqual(self.hub.status()["rest_min"], vorher, "vor der Prüfung noch kein Bonus")
+        self.assertEqual(self.hub.diamanten.stand, vorher, "vor der Prüfung noch kein Bonus")
         folge = self.hub.familie.check["folge"]
         self.hub.eingabe([folge[0], "ENTER"])                # unterbrochen: zählt nicht
         self.assertIsNotNone(self.hub.familie.check)
         self.hub.eingabe(list(folge))
         self.assertIsNone(self.hub.familie.check)
         self.assertEqual(self.hub.familie.lernstand()["bestaetigt_min"], 10)
-        self.assertEqual(self.hub.status()["rest_min"], vorher + 5)
+        self.assertEqual(self.hub.diamanten.stand, vorher + 1)
 
     def test_bass_tagebuch_und_serie(self):
         f = self.hub.familie
         heute = SAMSTAG_ABEND.date()
         for tage_zurueck in (1, 2):
             f.zustand["bass_tage"][(heute - timedelta(days=tage_zurueck)).isoformat()] = 600
-        self.hub.starte("spiel-bass")
+        self.hub.starte("spiel-bassabenteuer")   # 8.1: Musik-Akademie entfernt
         self.laufe(6)
         buch = f.bass_tagebuch(heute)
         self.assertEqual(buch["serie"], 3)
@@ -230,14 +231,14 @@ class Familie(unittest.TestCase):
             self.assertIn(sticker, f.zustand["sticker"])
 
     def test_bass_ohne_eingabe_zaehlt_hoechstens_20_minuten(self):
-        self.hub.starte("spiel-bass")
+        self.hub.starte("spiel-bassabenteuer")   # 8.1: Musik-Akademie entfernt
         self.laufe(40, eingabe=False)
         self.assertLessEqual(self.hub.familie.bass_tagebuch()["tage"][-1]["minuten"], 20)
 
     def test_sticker_aus_erfolgen(self):
         f = self.hub.familie
-        self.assertEqual(f.erfolg("snake", 12), ["snake-10"])
-        self.assertEqual(f.erfolg("snake", 5), [])
+        self.assertEqual(f.erfolg("garten", 12), ["garten", "snake-10"])     # 8.1: snake-10 = „10-mal geerntet“
+        self.assertEqual(f.erfolg("garten", 5), [])
         self.assertEqual(f.erfolg("griffbrett", 15), [])
         self.assertEqual(f.erfolg("griffbrett", 5), ["griffbrett-20"])      # Summe über alle Male
         with self.assertRaises(ValueError):

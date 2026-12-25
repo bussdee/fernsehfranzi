@@ -6,7 +6,8 @@
  * Gegenstände: {x, y, art} mit art schluessel (farbe: null/rot/blau/gelb), hebel, platte, truhe, karte, stern, brief (text)
  * Stufe 1–3: zufallsAbenteuer() baut Türen, Schlüssel, Gitter, Geheimkammern, Truhen und Karten-Schnipsel in ein
  * Zufalls-Labyrinth - immer lösbar (jeder Schlüssel liegt vor seiner Tür). Stufe 4: STOCKWERKE (handgebaut, mit Geschichte).
- * Stufe 5: tippZiel() sagt, wohin es als Nächstes geht (Franzi als Begleiterin). Geprüft mit tests/test_8056.py. */
+ * Stufe 5: tippZiel() sagt, wohin es als Nächstes geht (Franzi als Begleiterin). Geprüft mit tests/test_8056.py.
+ * 8.1 (A11): zweites Kapitel „Der Drachenturm“ (Stockwerk 6–10, KAPITEL), eins davon im Dunkeln. */
 export const TUER_FARBE = { 4: "rot", 5: "blau", 6: "gelb" };
 const FARBE_TUER = { rot: 4, blau: 5, gelb: 6 };
 const RICHTUNG = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -168,7 +169,98 @@ export const STOCKWERKE = [
       "#############X#",
       "#*...........Z#",
       "###############"] },
+  /* 8.1 (A11): Kapitel 2 „Der Drachenturm“ (Stockwerk 6–10) - frei, wenn die Burg geschafft ist; dunkel = nur die Laterne */
+
+  { titel: "Der Kerker", dunkel: true, intro: "Der Drachenturm! Ganz unten ist der Kerker – stockdunkel. Nur deine Laterne leuchtet ein Stück weit.",
+    ende: "Raus aus dem Kerker! Eine Wendeltreppe führt hinauf …", briefe: ["„Mutig! Im Dunkeln hilft die Karte – drück OK.“"],
+    karte: [
+      "#############",
+      "#S..#...*...#",
+      "###.#.#####.#",
+      "#...#.#...#.#",
+      "#.###.#.#.#.#",
+      "#.....#.#...#",
+      "#######.#####",
+      "#K..F...T...#",
+      "#.#########.#",
+      "#.#*....#...#",
+      "#.#.###.#.#.#",
+      "#...#...#.#Z#",
+      "#############"] },
+  { titel: "Die Bibliothek", intro: "Bücher bis unter die Decke! Hier stellen die Türen Fragen, und eine gelbe Tür sucht ihren Schlüssel.",
+    ende: "Alle Fragen beantwortet – du bist eine echte Leseratte!", briefe: ["„Die Kartenteile zeigen dir, wo es weitergeht.“"],
+    karte: [
+      "#############",
+      "#S....#M....#",
+      "#.###.#.###.#",
+      "#.#M..?...#.#",
+      "#.#######.#.#",
+      "#.......#..y#",
+      "#######Y#####",
+      "#...#.....#M#",
+      "###.#.###.#.#",
+      "#...#.#F#...#",
+      "#.###.#.#####",
+      "#.....?....Z#",
+      "#############"] },
+  { titel: "Die Spiegelhalle", intro: "Alles sieht gleich aus … Irgendwo ist eine Wand nur gemalt. Und ein Schloss will im Takt geknackt werden.",
+    ende: "Geheimgang gefunden! Die Spiegel glitzern zum Abschied.", briefe: ["„Taste die Wände ab – eine hat einen Riss!“"],
+    karte: [
+      "###############",
+      "#S......#.....#",
+      "#.#####.#.###.#",
+      "#.#.*.#...#K#.#",
+      "#.#.#.#####.#.#",
+      "#...#..F....#.#",
+      "#############T#",
+      "#C%...........#",
+      "#############L#",
+      "#*..#.......#.#",
+      "#.###.#####.#.#",
+      "#.........#...#",
+      "#######.#.#####",
+      "#.........%..Z#",
+      "###############"] },
+  { titel: "Die Schatzgrube", intro: "Rote Tür, blaue Tür, ein schweres Gitter – und irgendwo eine Druckplatte.",
+    ende: "Die Grube ist geschafft! Ganz oben wartet der Drache …", briefe: ["„Erst Rot, dann Blau – dann die Platte!“"],
+    karte: [
+      "###############",
+      "#S....#.....b.#",
+      "#.###.#.#####.#",
+      "#.#r#.#.#...#.#",
+      "#.#.#...#.#.#.#",
+      "#.#.#####.#...#",
+      "#...#..F..#####",
+      "###R#.#####...#",
+      "#...#...#*#.#.#",
+      "#.#####.#.#.#.#",
+      "#.....#.B...P.#",
+      "#####.#########",
+      "#*........X...#",
+      "#############Z#",
+      "###############"] },
+  { titel: "Der Drachenhort", intro: "Ganz oben schläft der Drache auf seinem Gold. Schlüssel, Gitter, Rätsel, Geheimgang – alles, was du kannst!",
+    ende: "Der Drache gähnt – und schenkt dir einen Goldtaler. Du hast den Drachenturm bezwungen! 🐉🏆",
+    briefe: ["„Psst – der Drache schläft. Such zuerst den Schlüssel.“", "„Fast geschafft! Der Hebel öffnet das Gitter.“", "„Ich bin so stolz auf dich!“"],
+    karte: [
+      "###############",
+      "#S..#.....#..K#",
+      "#.#.#.###.#.###",
+      "#.#...#.F.#...#",
+      "#.#####.#####.#",
+      "#.....#...*...#",
+      "#####T#########",
+      "#y..#...?...#H#",
+      "#.#.#.#####.#.#",
+      "#.#...#C%.....#",
+      "#.#####.#######",
+      "#...F...Y.L...#",
+      "#############X#",
+      "#*.........F.Z#",
+      "###############"] },
 ];
+/** 8.1: Kapitel - Stockwerke von (einschließlich) bis (ausschließlich) */
+export const KAPITEL = [{ id: "burg", name: "🏰 Franzis Burg", von: 0, bis: 5 }, { id: "turm", name: "🐉 Der Drachenturm", von: 5, bis: 10 }];
 const ZEICHEN = { "#": 1, ".": 0, S: 0, Z: 0, K: 0, r: 0, b: 0, y: 0, H: 0, P: 0, C: 0, M: 0, "*": 0, F: 0,
                   T: 2, "?": 3, R: 4, B: 5, Y: 6, X: 7, "%": 8, L: 9 };
 const DING = { K: ["schluessel", null], r: ["schluessel", "rot"], b: ["schluessel", "blau"], y: ["schluessel", "gelb"],
@@ -183,7 +275,7 @@ export function stockwerk(nr) {
     if (DING[c]) gegenstaende.push({ x, y, art: DING[c][0], farbe: DING[c][1] ?? null, text: c === "F" ? s.briefe[brief++ % s.briefe.length] : undefined });
     return ZEICHEN[c] ?? 1;
   }));
-  return { k, start, schatz, gegenstaende, titel: s.titel, intro: s.intro, ende: s.ende };
+  return { k, start, schatz, gegenstaende, titel: s.titel, intro: s.intro, ende: s.ende, dunkel: Boolean(s.dunkel) };
 }
 
 /* ---------------------------------------------------------------- Lösbarkeit (für Tests und als Schutz) */

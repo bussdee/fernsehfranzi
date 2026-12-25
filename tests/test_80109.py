@@ -26,7 +26,7 @@ class Vorlieben(unittest.TestCase):
         self.assertTrue(sb["essen"] and sb["nicht"] and sb["farbe"])
 
     def test_lieblingsspiel_aus_dem_spielen(self):
-        self.z["spiele"] = {"spiel-memory": 4, "spiel-snake": 1}
+        self.z["spiele"] = {"spiel-memory": 4, "spiel-keks": 1}
         self.assertEqual(fr.vorlieben(self.z, self.t)["spiel"], "spiel-memory")
         self.assertEqual(fr.steckbrief(self.z, self.t)["spiel"], "Memory" if any(k[0] == "spiel-memory" and k[2] == "Memory" for k in fr.KATALOG)
                          else fr.steckbrief(self.z, self.t)["spiel"])

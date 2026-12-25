@@ -50,26 +50,9 @@ class EigeneSpiele(unittest.TestCase):
 
     def test_kacheln_im_bereich_spiele(self):
         namen = self.seite.evaluate("FernsehFranzi.zustand.alle.map(a => a.name)")
-        for name in ("Steine-Brecher", "3D-Labyrinth", "Stimm-Spiele"):
-            self.assertIn(name, namen)
-
-    def test_steine_brecher(self):
-        s = self.seite
-        self.oeffne("spiel-steine")
-        s.keyboard.press("Enter")                                 # Level Herz
-        s.wait_for_selector("canvas.spielfeld")
-        vorher = s.inner_text(".overlay .punkte")
-        self.assertIn("⚪⚪⚪", vorher)
-        s.keyboard.press("Enter")                                 # Ball los
-        for _ in range(60):                                       # bis ein Stein fällt (oder ein Ball verloren geht)
-            s.wait_for_timeout(200)
-            if s.inner_text(".overlay .punkte") != vorher:
-                break
-        self.assertNotEqual(s.inner_text(".overlay .punkte"), vorher)
-        s.screenshot(path=os.path.join(REPO, ".local", "bildschirm", "682-steine.png"))
-        s.keyboard.press("Escape")
-        s.wait_for_selector(".knopfreihe .knopf")
-        self.assertEqual(self.fehler, [])
+        self.assertIn("3D-Labyrinth", namen)
+        for weg in ("Steine-Brecher", "Stimm-Spiele"):                 # 8.1: entfernt bzw. nur noch bei Franzi
+            self.assertNotIn(weg, namen)
 
     def test_labyrinth_ist_zusammenhaengend_und_begehbar(self):
         s = self.seite

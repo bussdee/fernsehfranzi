@@ -55,6 +55,24 @@ class Lernstand:
         self.speichern()
         return {"sterne": neu_sterne, "beste_sterne": t["sterne"], "neu_bester": besser}
 
+    def spiegeln(self, eintraege, jetzt):
+        """9.0: Runde des Lernorts in der Sprache von 8.x mitschreiben (Wochenbericht, Tagesaufgaben, Rückweg auf 8.x).
+        eintraege: (Schlüssel, Name, richtig, gesamt, zählt als Runde). Schreibt nur einmal; wenige Aufgaben geben höchstens einen Stern."""
+        heute = jetzt.date().isoformat()
+        tag = self.daten["tage"].setdefault(heute, {})
+        for key, name, r, n, zaehlt in eintraege:
+            t = self.daten["themen"].setdefault(key, {"name": name[:80], "sterne": 0, "best": 0, "runden": 0})
+            t["sterne"], t["best"] = max(t["sterne"], sterne(r, n) if n >= 5 else min(1, sterne(r, n))), max(t["best"], r)
+            t["runden"] += int(bool(zaehlt))
+            t["zuletzt"] = heute
+            alt = tag.get(key, [0, 0, 0])
+            tag[key] = [alt[0] + r, alt[1] + n, (alt[2] if len(alt) > 2 else 1) + int(bool(zaehlt))]
+        for alt in sorted(self.daten["tage"])[:-TAGE_MAX]:
+            del self.daten["tage"][alt]
+        for k, _ in sorted(self.daten["themen"].items(), key=lambda kv: kv[1].get("zuletzt", ""))[:max(0, len(self.daten["themen"]) - THEMEN_MAX)]:
+            del self.daten["themen"][k]
+        self.speichern()
+
     def kennzahlen(self, jetzt):
         """8.0.65: für die Tagesaufgaben und Lern-Sticker - Runden heute (Lernen / Lesen), insgesamt, Lerntage am Stück, Sterne."""
         heute = self.daten["tage"].get(jetzt.date().isoformat(), {})
@@ -79,7 +97,7 @@ class Lernstand:
     KARTEI_FAECHER = 3
     KARTEI_MAX = 200
 
-    def kartei_melden(self, en, de, ok, jetzt):
+    def kartei_melden(self, en, de, ok, jetzt, speichern=True):
         en, de = str(en or "").strip()[:40], str(de or "").strip()[:40]
         if not en or not de or not isinstance(ok, bool):
             raise ValueError("Kartei: Wort fehlt.")
@@ -100,7 +118,8 @@ class Lernstand:
         if len(k) > self.KARTEI_MAX:                               # Älteste fallen weg
             for alt, _ in sorted(k.items(), key=lambda kv: kv[1].get("zuletzt", ""))[:len(k) - self.KARTEI_MAX]:
                 del k[alt]
-        self.speichern()
+        if speichern:
+            self.speichern()
         return {"fach": e["fach"]}
 
     def kartei_liste(self):

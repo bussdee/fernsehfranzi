@@ -51,17 +51,16 @@ class Server(unittest.TestCase):
         return meintag.zustand_fuer(self.hub.meintag_zustand, self.hub.uhr().date())["sterne"]
 
     def test_truhen_hoechstens_drei(self):
-        self.assertEqual([self.hub.labyrinth_truhe()["stern"] for _ in range(4)], [True, True, True, False])
-        self.assertEqual(self.sterne(), 3)
+        self.assertEqual([self.hub.labyrinth_truhe()["noch"] for _ in range(4)], [2, 1, 0, 0])
+        self.assertEqual(self.sterne(), 0, "8.0.242: Truhen bringen keine Sterne")
 
-    def test_tipp_kostet_einen_stern(self):
+    def test_tipp_kostenlos(self):
+        """8.0.242: Ein Tipp kostet keinen Stern mehr (Sterne nur für Belohnungen außerhalb der Spiele)."""
         with self.assertRaisesRegex(ValueError, "nicht dabei"):
             self.hub.labyrinth_tipp()
         self.hub.einstellungen["franzi"] = {"aktiv": True}
-        with self.assertRaisesRegex(ValueError, "Stern"):
-            self.hub.labyrinth_tipp()
-        self.hub.labyrinth_truhe()
         self.assertEqual(self.hub.labyrinth_tipp()["sterne"], 0)
+        self.assertEqual(self.sterne(), 0)
 
 
 if __name__ == "__main__":

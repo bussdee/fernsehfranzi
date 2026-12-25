@@ -1,0 +1,149 @@
+{
+ "format": 1,
+ "id": "sachkunde-2",
+ "titel": "Natur und Alltag",
+ "fach": "sachkunde",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "tiere", "name": "Tiere", "symbol": "🐾", "ziel": "Ich weiß viel über Tiere.", "tipp": "Vögel, Fische und Insekten legen Eier, Säugetiere trinken Milch bei der Mutter.", "alt": ["gs:2:sachkunde:Tiere"],
+   "aufgaben": [
+    {"id": "aa22863f", "art": "wahl", "frage": "Welches Tier legt Eier?", "richtig": "das Huhn", "falsch": ["die Kuh", "der Hund", "das Pferd"]},
+    {"id": "a34a74f2", "art": "wahl", "frage": "Wie heißt ein Hundebaby?", "richtig": "Welpe", "falsch": ["Kalb", "Fohlen", "Ferkel"]},
+    {"id": "a830c074", "art": "wahl", "frage": "Wie heißt ein Pferdebaby?", "richtig": "Fohlen", "falsch": ["Welpe", "Lamm", "Küken"]},
+    {"id": "ac199f21", "art": "wahl", "frage": "Was frisst eine Kuh?", "richtig": "Gras", "falsch": ["Fleisch", "Fisch", "Steine"]},
+    {"id": "a01b62b8", "art": "wahl", "frage": "Welches Tier kann fliegen?", "richtig": "die Fledermaus", "falsch": ["der Igel", "der Hase", "die Katze"]},
+    {"id": "ad72c4c6", "art": "wahl", "frage": "Wo lebt ein Fisch?", "richtig": "im Wasser", "falsch": ["im Baum", "in der Wüste", "im Nest"]},
+    {"id": "ae684bd6", "art": "wahl", "frage": "Wie heißt ein Kuhbaby?", "richtig": "Kalb", "falsch": ["Fohlen", "Welpe", "Küken"]},
+    {"id": "a11f6d79", "art": "wahl", "frage": "Wie heißt ein Schafbaby?", "richtig": "Lamm", "falsch": ["Ferkel", "Kalb", "Fohlen"]},
+    {"id": "a6a4439b", "art": "wahl", "frage": "Wie heißt ein Schweinebaby?", "richtig": "Ferkel", "falsch": ["Lamm", "Welpe", "Kalb"]},
+    {"id": "aa4b5b6b", "art": "wahl", "frage": "Welches Tier gibt uns Milch?", "richtig": "die Kuh", "falsch": ["das Huhn", "der Hund", "die Katze"]},
+    {"id": "a3ee9dd9", "art": "wahl", "frage": "Welches Tier gibt uns Wolle?", "richtig": "das Schaf", "falsch": ["die Kuh", "das Schwein", "die Ente"]},
+    {"id": "a054f3f4", "art": "wahl", "frage": "Wo wohnt ein Fuchs?", "richtig": "in einem Bau", "falsch": ["in einem Nest", "im Wasser", "in einem Ei"]},
+    {"id": "a15eaf38", "art": "wahl", "frage": "Was macht ein Igel im Winter?", "richtig": "Winterschlaf", "falsch": ["Urlaub", "Schwimmen", "Fliegen"]},
+    {"id": "a873fe40", "art": "wahl", "frage": "Wie viele Beine hat ein Insekt?", "richtig": "6", "falsch": ["4", "8", "10"]},
+    {"id": "a566764b", "art": "wahl", "frage": "Wie viele Beine hat eine Spinne?", "richtig": "8", "falsch": ["6", "4", "10"]},
+    {"id": "aeb16490", "art": "wahl", "frage": "Welches Tier hat einen Rüssel?", "richtig": "der Elefant", "falsch": ["die Giraffe", "der Löwe", "das Zebra"]},
+    {"id": "ae197f6d", "art": "wahl", "frage": "Was wird aus einer Kaulquappe?", "richtig": "ein Frosch", "falsch": ["ein Fisch", "ein Vogel", "eine Schlange"]},
+    {"id": "a051b6cc", "art": "wahl", "frage": "Was wird aus einer Raupe?", "richtig": "ein Schmetterling", "falsch": ["eine Biene", "eine Spinne", "ein Käfer"]},
+    {"id": "a0350118", "art": "wahl", "frage": "Welches Tier trägt sein Haus auf dem Rücken?", "richtig": "die Schnecke", "falsch": ["der Hase", "die Maus", "der Fuchs"]},
+    {"id": "ac7810b9", "art": "wahl", "frage": "Welcher Vogel ruft „Kuckuck“?", "richtig": "der Kuckuck", "falsch": ["die Taube", "der Spatz", "die Eule"]},
+    {"id": "adeb618c", "art": "wahl", "frage": "Welcher Vogel ist nachts wach?", "richtig": "die Eule", "falsch": ["das Huhn", "die Taube", "der Spatz"]},
+    {"id": "a0abf5c3", "art": "wahl", "frage": "Was fressen Hasen gern?", "richtig": "Möhren und Gras", "falsch": ["Fleisch", "Fisch", "Schokolade"]},
+    {"id": "ad456859", "art": "paare", "frage": "Wie heißt das Junge?", "paare": [["Hund", "Welpe"], ["Pferd", "Fohlen"], ["Schwein", "Ferkel"], ["Kuh", "Kalb"]]},
+    {"id": "ad1cd989", "art": "sortieren", "frage": "Wer legt Eier?", "koerbe": ["legt Eier", "bringt Junge zur Welt"], "dinge": [["Huhn", 0], ["Schildkröte", 0], ["Frosch", 0], ["Hund", 1], ["Kuh", 1], ["Maus", 1]]},
+    {"id": "aa0ffb05", "art": "ordnen", "frage": "Wie wird aus einem Ei ein Schmetterling?", "reihe": ["Ei", "Raupe", "Puppe", "Schmetterling"]}
+   ]
+  },
+  {"id": "pflanzen", "name": "Pflanzen", "symbol": "🌱", "ziel": "Ich kenne die Teile einer Pflanze.", "tipp": "Die Wurzel trinkt, das Blatt fängt Licht ein.", "alt": ["gs:2:sachkunde:Pflanzen"],
+   "aufgaben": [
+    {"id": "a81db12f", "art": "wahl", "frage": "Was braucht eine Pflanze zum Wachsen?", "richtig": "Wasser und Licht", "falsch": ["Saft und Musik", "Dunkelheit", "Sand und Salz"]},
+    {"id": "a97143d0", "art": "wahl", "frage": "Woraus wächst eine Pflanze?", "richtig": "aus einem Samen", "falsch": ["aus einem Stein", "aus einem Ei", "aus Wasser"]},
+    {"id": "aa54161e", "art": "wahl", "frage": "Welcher Teil der Pflanze ist in der Erde?", "richtig": "die Wurzel", "falsch": ["die Blüte", "das Blatt", "der Stängel"]},
+    {"id": "a6e308b9", "art": "wahl", "frage": "Woran wachsen Äpfel?", "richtig": "am Baum", "falsch": ["am Strauch im Wasser", "in der Erde", "am Gras"]},
+    {"id": "a3e2a675", "art": "wahl", "frage": "Welche Farbe haben die meisten Blätter?", "richtig": "Grün", "falsch": ["Blau", "Schwarz", "Lila"]},
+    {"id": "abc6e939", "art": "wahl", "frage": "Was trinkt eine Pflanze mit den Wurzeln?", "richtig": "Wasser", "falsch": ["Milch", "Saft", "Öl"]},
+    {"id": "a091d22a", "art": "wahl", "frage": "Welche Blume blüht schon im Winter oder ganz früh im Jahr?", "richtig": "das Schneeglöckchen", "falsch": ["die Sonnenblume", "die Rose", "der Löwenzahn im Dezember"]},
+    {"id": "a626ff49", "art": "wahl", "frage": "Woraus wächst eine Sonnenblume?", "richtig": "aus einem Kern", "falsch": ["aus einem Ei", "aus einer Nuss vom Baum", "aus einem Stein"]},
+    {"id": "a764e4ae", "art": "wahl", "frage": "Was wird aus einer Löwenzahn-Blüte?", "richtig": "eine Pusteblume", "falsch": ["ein Apfel", "eine Kartoffel", "ein Pilz"]},
+    {"id": "ac8ec5ed", "art": "wahl", "frage": "Welcher Baum hat Nadeln statt Blätter?", "richtig": "die Tanne", "falsch": ["die Eiche", "die Buche", "der Apfelbaum"]},
+    {"id": "a1e26327", "art": "wahl", "frage": "Welcher Baum bekommt Eicheln?", "richtig": "die Eiche", "falsch": ["die Tanne", "die Birke", "die Kastanie"]},
+    {"id": "a5a55389", "art": "wahl", "frage": "Welcher Teil der Kartoffelpflanze wird gegessen?", "richtig": "die Knolle in der Erde", "falsch": ["die Blüte", "das Blatt", "der Stängel"]},
+    {"id": "a54078fe", "art": "wahl", "frage": "Was machen Bienen an Blüten?", "richtig": "sie sammeln Nektar", "falsch": ["sie schlafen", "sie bauen Häuser", "sie fressen Blätter"]},
+    {"id": "ab6a67ad", "art": "wahl", "frage": "Welche Pflanze hat Stacheln?", "richtig": "die Rose", "falsch": ["die Tulpe", "das Gras", "die Kartoffel"]},
+    {"id": "a11ff638", "art": "wahl", "frage": "Was verlieren viele Bäume im Herbst?", "richtig": "ihre Blätter", "falsch": ["ihre Wurzeln", "ihre Rinde", "ihren Stamm"]},
+    {"id": "ae5ad7bf", "art": "wahl", "frage": "Was braucht ein Samen zum Keimen?", "richtig": "Wasser und Wärme", "falsch": ["Eis und Dunkelheit", "nur Sand", "Musik"]},
+    {"id": "a5fe96eb", "art": "wahl", "frage": "Woran wachsen Erdbeeren?", "richtig": "an einer niedrigen Pflanze", "falsch": ["an einem hohen Baum", "im Wasser", "an einer Tanne"]},
+    {"id": "a5ddab38", "art": "wahl", "frage": "Wie nennt man den dicken Teil eines Baumes?", "richtig": "Stamm", "falsch": ["Wurzelball", "Blüte", "Halm"]},
+    {"id": "affea286", "art": "wahl", "frage": "Was entsteht aus einer Apfelblüte?", "richtig": "ein Apfel", "falsch": ["eine Birne", "eine Nuss", "eine Kirsche"]},
+    {"id": "abcc5834", "art": "ordnen", "frage": "Von unten nach oben: Ordne die Teile der Blume.", "reihe": ["Wurzel", "Stängel", "Blüte"]},
+    {"id": "a1a6caf2", "art": "ordnen", "frage": "Wie wächst eine Bohne?", "reihe": ["Samen in die Erde", "Wurzel wächst", "Keim kommt aus der Erde", "Blätter wachsen", "Blüte"]},
+    {"id": "adc59f7f", "art": "sortieren", "frage": "Laubbaum oder Nadelbaum?", "koerbe": ["Laubbaum", "Nadelbaum"], "dinge": [["Eiche", 0], ["Birke", 0], ["Ahorn", 0], ["Tanne", 1], ["Fichte", 1], ["Kiefer", 1]]}
+   ]
+  },
+  {"id": "wasser", "name": "Wasser und Wetter", "symbol": "💧", "ziel": "Ich kenne Eis, Wasser und Dampf.", "tipp": "Unter 0 Grad ist Wasser fest, ab 100 Grad wird es Dampf.", "alt": ["gs:2:sachkunde:Wasser und Wetter"],
+   "aufgaben": [
+    {"id": "a970abb1", "art": "wahl", "frage": "Was wird aus Wasser, wenn es sehr kalt ist?", "richtig": "Eis", "falsch": ["Dampf", "Sand", "Luft"]},
+    {"id": "aa93b4e8", "art": "wahl", "frage": "Was wird aus Wasser, wenn es kocht?", "richtig": "Dampf", "falsch": ["Eis", "Schnee", "Stein"]},
+    {"id": "a8b7f3ac", "art": "wahl", "frage": "Woraus fällt Regen?", "richtig": "aus Wolken", "falsch": ["aus der Sonne", "aus Bäumen", "aus dem Mond"]},
+    {"id": "a2bd5d4c", "art": "wahl", "frage": "Womit misst man die Temperatur?", "richtig": "mit dem Thermometer", "falsch": ["mit der Uhr", "mit dem Lineal", "mit der Waage"]},
+    {"id": "adc7b697", "art": "wahl", "frage": "Was entsteht, wenn Sonne und Regen zusammen kommen?", "richtig": "ein Regenbogen", "falsch": ["ein Gewitter", "Schnee", "Nebel"]},
+    {"id": "a832a615", "art": "wahl", "frage": "Wie viele Farben hat ein Regenbogen meistens?", "richtig": "7", "falsch": ["3", "2", "12"]},
+    {"id": "a3db17a6", "art": "wahl", "frage": "Was hörst du nach einem Blitz?", "richtig": "Donner", "falsch": ["Vogelgesang", "Glocken", "Musik"]},
+    {"id": "a0bd8c40", "art": "wahl", "frage": "Wo bist du bei Gewitter sicher?", "richtig": "im Haus", "falsch": ["unter einem Baum", "auf dem Feld", "im See"]},
+    {"id": "a2e624b2", "art": "wahl", "frage": "Was ist Schnee?", "richtig": "gefrorenes Wasser", "falsch": ["Zucker", "Wolle", "Mehl"]},
+    {"id": "ab09d48b", "art": "wahl", "frage": "Was ist Nebel?", "richtig": "eine Wolke am Boden", "falsch": ["Rauch", "Staub", "Schnee"]},
+    {"id": "aa061104", "art": "wahl", "frage": "Was zeigt ein Windrad?", "richtig": "dass Wind weht", "falsch": ["wie spät es ist", "wie warm es ist", "wo Norden ist"]},
+    {"id": "ae83b83e", "art": "wahl", "frage": "Bei wie viel Grad gefriert Wasser?", "richtig": "bei 0 Grad", "falsch": ["bei 100 Grad", "bei 50 Grad", "bei 20 Grad"]},
+    {"id": "a0d758c9", "art": "wahl", "frage": "Bei wie viel Grad kocht Wasser?", "richtig": "bei 100 Grad", "falsch": ["bei 0 Grad", "bei 10 Grad", "bei 30 Grad"]},
+    {"id": "a63c8a9c", "art": "wahl", "frage": "Was passiert mit einer Pfütze in der Sonne?", "richtig": "sie trocknet", "falsch": ["sie wird größer", "sie friert", "sie wird zu Sand"]},
+    {"id": "ade3e871", "art": "wahl", "frage": "Was ist Hagel?", "richtig": "Eiskörner aus der Wolke", "falsch": ["Regentropfen aus Zucker", "Sandkörner", "Blätter"]},
+    {"id": "ac6103a1", "art": "wahl", "frage": "Wofür brauchen Menschen Wasser?", "richtig": "zum Trinken und Waschen", "falsch": ["nur zum Spielen", "gar nicht", "nur für Autos"]},
+    {"id": "a48722d7", "art": "wahl", "frage": "Wer sagt im Fernsehen das Wetter voraus?", "richtig": "der Wetterbericht", "falsch": ["der Koch", "der Postbote", "der Zahnarzt"]},
+    {"id": "a786e374", "art": "wahl", "frage": "Womit misst man, wie viel es geregnet hat?", "richtig": "mit einem Regenmesser", "falsch": ["mit einem Regenschirm", "mit einer Uhr", "mit einem Kompass"]},
+    {"id": "a2d028df", "art": "wahl", "frage": "Was nimmst du bei Regen mit?", "richtig": "einen Regenschirm", "falsch": ["eine Sonnenbrille", "eine Badehose", "einen Schlitten"]},
+    {"id": "a4d1e6c6", "art": "sortieren", "frage": "Schwimmt es oder geht es unter?", "koerbe": ["schwimmt", "geht unter"], "dinge": [["Holz", 0], ["Korken", 0], ["Feder", 0], ["Stein", 1], ["Münze", 1], ["Nagel", 1]]},
+    {"id": "aa291537", "art": "paare", "frage": "Welches Wetter ist das?", "paare": [["Regen", "nass"], ["Sturm", "windig"], ["Schnee", "weiß"], ["Hitze", "heiß"]]},
+    {"id": "ab3eaed1", "art": "ordnen", "frage": "Von kalt nach warm.", "reihe": ["Eis", "kaltes Wasser", "Badewasser", "kochendes Wasser"]}
+   ]
+  },
+  {"id": "schilder", "name": "Verkehrszeichen", "symbol": "🛑", "ziel": "Ich erkenne wichtige Schilder.", "tipp": "Rot heißt: Achtung oder verboten. Blau heißt: So ist es richtig.",
+   "aufgaben": [
+    {"id": "ae3917b1", "art": "wahl", "frage": "Welche Form hat das Stoppschild?", "richtig": "achteckig", "falsch": ["rund", "dreieckig", "quadratisch"]},
+    {"id": "a671928b", "art": "wahl", "frage": "Ein rundes Schild mit rotem Rand bedeutet meistens …", "richtig": "etwas ist verboten", "falsch": ["etwas ist erlaubt", "Parkplatz", "Achtung, Kurve"]},
+    {"id": "aaecfe46", "art": "wahl", "frage": "Ein dreieckiges Schild mit rotem Rand, Spitze oben, bedeutet …", "richtig": "Achtung, Gefahr", "falsch": ["Parken", "verboten", "Radweg"]},
+    {"id": "aacb0791", "art": "wahl", "frage": "Was zeigt ein blaues Schild mit weißem „P“?", "richtig": "einen Parkplatz", "falsch": ["eine Post", "einen Park", "eine Polizei"]},
+    {"id": "a69a2d84", "art": "wahl", "frage": "Was zeigt ein blaues rundes Schild mit Fußgängern?", "richtig": "einen Gehweg", "falsch": ["ein Kinderheim", "einen Spielplatz", "eine Schule"]},
+    {"id": "aebf939f", "art": "wahl", "frage": "Auf welcher Seite fahren Autos in Deutschland?", "richtig": "rechts", "falsch": ["links", "in der Mitte", "egal"]},
+    {"id": "af04ef11", "art": "sortieren", "frage": "Was macht das Fahrrad sicher?", "koerbe": ["macht sicher", "macht nicht sicher"], "dinge": [["Licht", 0], ["Bremse", 0], ["Klingel", 0], ["Aufkleber", 1], ["bunte Farbe", 1], ["Getränkehalter", 1]]}
+   ]
+  },
+  {"id": "zeit", "name": "Uhr, Tag und Jahr", "symbol": "🗓️", "ziel": "Ich kenne das Jahr mit seinen Monaten.", "tipp": "Zähle die Monate an den Knöcheln deiner Hand ab.",
+   "aufgaben": [
+    {"id": "aaf4e87e", "art": "ordnen", "frage": "Ordne die Monate.", "reihe": ["Januar", "Februar", "März", "April", "Mai"]},
+    {"id": "ad399de4", "art": "ordnen", "frage": "Ordne die Monate.", "reihe": ["August", "September", "Oktober", "November", "Dezember"]},
+    {"id": "a36b6733", "art": "paare", "frage": "In welchem Monat ist das?", "paare": [["Neujahr", "Januar"], ["Tag der Arbeit", "Mai"], ["Sankt Martin", "November"], ["Heiligabend", "Dezember"]]},
+    {"id": "a11d83af", "art": "wahl", "frage": "Welcher Monat ist der kürzeste?", "richtig": "Februar", "falsch": ["Januar", "Juni", "Dezember"]},
+    {"id": "a46dc6ea", "art": "wahl", "frage": "Wie viele Tage hat ein normales Jahr?", "richtig": "365", "falsch": ["100", "300", "500"]},
+    {"id": "a520918b", "art": "wahl", "frage": "Was ist ein Schaltjahr?", "richtig": "ein Jahr mit 366 Tagen", "falsch": ["ein Jahr ohne Sommer", "ein Jahr mit 13 Monaten", "ein kurzes Jahr"]},
+    {"id": "aa7f1537", "art": "sortieren", "frage": "Früher oder heute?", "koerbe": ["früher", "heute"], "dinge": [["Kutsche", 0], ["Schreibfeder", 0], ["Öllampe", 0], ["Auto", 1], ["Computer", 1], ["Lampe mit Schalter", 1]]},
+    {"id": "a1437912", "art": "wahl", "frage": "Wie viele Jahre ist ein Jahrzehnt?", "richtig": "10", "falsch": ["100", "12", "7"], "knobel": true}
+   ]
+  },
+  {"id": "berufe", "name": "Berufe", "symbol": "👩‍🚒", "ziel": "Ich weiß, wer was macht.", "tipp": "Überlege, was die Person jeden Tag tut.",
+   "aufgaben": [
+    {"id": "a71865bf", "art": "paare", "frage": "Wer macht das?", "paare": [["Brot backen", "Bäckerin"], ["Haare schneiden", "Friseur"], ["Kranke heilen", "Ärztin"], ["Feuer löschen", "Feuerwehrmann"]]},
+    {"id": "ad79178d", "art": "paare", "frage": "Welches Werkzeug passt?", "paare": [["Maurer", "Kelle"], ["Malerin", "Pinsel"], ["Schreiner", "Säge"], ["Gärtnerin", "Schaufel"]]},
+    {"id": "a013be6b", "art": "wahl", "frage": "Wer bringt Briefe und Pakete?", "richtig": "der Postbote", "falsch": ["der Pilot", "die Bäckerin", "der Koch"]},
+    {"id": "af404f68", "art": "wahl", "frage": "Wer repariert Autos?", "richtig": "die Mechanikerin", "falsch": ["der Lehrer", "die Ärztin", "der Gärtner"]},
+    {"id": "aa8c8fba", "art": "wahl", "frage": "Wo arbeitet eine Apothekerin?", "richtig": "in der Apotheke", "falsch": ["im Theater", "auf dem Feld", "im Schwimmbad"]},
+    {"id": "aef1ea6d", "art": "sortieren", "frage": "Wo arbeiten sie?", "koerbe": ["im Krankenhaus", "auf der Baustelle"], "dinge": [["Ärztin", 0], ["Pfleger", 0], ["Hebamme", 0], ["Maurer", 1], ["Kranführerin", 1], ["Dachdecker", 1]]}
+   ]
+  },
+  {"id": "gesund", "name": "Gesund bleiben", "symbol": "🛌", "ziel": "Ich weiß, was mir guttut.", "tipp": "Schlaf, Bewegung, Wasser und gutes Essen halten dich fit.",
+   "aufgaben": [
+    {"id": "accfd89a", "art": "sortieren", "frage": "Gut für die Zähne?", "koerbe": ["gut", "nicht gut"], "dinge": [["Wasser", 0], ["Gurke", 0], ["Käse", 0], ["Bonbons", 1], ["Cola", 1], ["Lutscher", 1]]},
+    {"id": "a26b2bd0", "art": "wahl", "frage": "Wie lange putzt man die Zähne?", "richtig": "etwa 2 bis 3 Minuten", "falsch": ["5 Sekunden", "eine halbe Stunde", "gar nicht"]},
+    {"id": "ab3b4d94", "art": "wahl", "frage": "Wie viele Stunden Schlaf brauchst du ungefähr?", "richtig": "etwa 10 Stunden", "falsch": ["2 Stunden", "5 Stunden", "20 Stunden"]},
+    {"id": "a9bb77b5", "art": "wahl", "frage": "Was tust du bei einer kleinen Wunde zuerst?", "richtig": "sauber machen und Pflaster drauf", "falsch": ["Erde darauf", "nichts sagen", "Tinte darauf"]},
+    {"id": "a65ba1f3", "art": "wahl", "frage": "Warum wäschst du dir die Hände?", "richtig": "damit Krankheitserreger weggehen", "falsch": ["damit sie wachsen", "damit sie bunt werden", "damit sie kalt werden"]},
+    {"id": "a20140dc", "art": "wahl", "frage": "Was schützt dich im Sommer vor der Sonne?", "richtig": "Sonnencreme und Hut", "falsch": ["ein Schal", "Handschuhe", "Öl"]},
+    {"id": "a4908507", "art": "ordnen", "frage": "Hände waschen: Was kommt zuerst?", "reihe": ["nass machen", "einseifen", "abspülen", "abtrocknen"]}
+   ]
+  },
+  {"id": "notruf", "name": "Feuer und Notruf", "symbol": "🚒", "ziel": "Ich weiß, wie ich Hilfe hole.", "tipp": "Notruf 112: Wo? Was ist passiert? Wie viele Verletzte? Dann warten, bis du auflegen darfst.",
+   "aufgaben": [
+    {"id": "a7710241", "art": "zahl", "frage": "Welche Nummer wählst du, wenn es brennt oder jemand schwer verletzt ist?", "richtig": 112},
+    {"id": "a283a833", "art": "zahl", "frage": "Welche Nummer hat die Polizei?", "richtig": 110},
+    {"id": "afba6a6d", "art": "wahl", "frage": "Was sagst du beim Notruf zuerst?", "richtig": "wo es passiert ist", "falsch": ["einen Witz", "wie das Wetter ist", "deine Lieblingsfarbe"]},
+    {"id": "ae49133a", "art": "wahl", "frage": "Was braucht ein Feuer zum Brennen?", "richtig": "Luft, Wärme und etwas zum Brennen", "falsch": ["Wasser", "Eis", "Dunkelheit"]},
+    {"id": "a2014fea", "art": "wahl", "frage": "Es brennt im Zimmer. Was machst du?", "richtig": "rausgehen, Tür zu, Hilfe holen", "falsch": ["unter dem Bett verstecken", "weiterspielen", "ein Fenster anmalen"]},
+    {"id": "a2ea3e2d", "art": "wahl", "frage": "Was machst du mit Streichhölzern?", "richtig": "nur mit Erwachsenen benutzen", "falsch": ["allein ausprobieren", "in die Tasche stecken", "essen"]},
+    {"id": "aac76bb1", "art": "sortieren", "frage": "Brennt es leicht?", "koerbe": ["brennt", "brennt nicht"], "dinge": [["Papier", 0], ["Holz", 0], ["Stroh", 0], ["Stein", 1], ["Glas", 1], ["Sand", 1]]},
+    {"id": "a95685d9", "art": "wahl", "frage": "Wer darf den Notruf nur zum Spaß wählen?", "richtig": "niemand", "falsch": ["Kinder", "alle", "Lehrer"]}
+   ]
+  }
+ ]
+}

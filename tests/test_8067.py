@@ -22,7 +22,7 @@ class Statistik(unittest.TestCase):
         s = hub.statistik()
         b = {k: v["bereich"] for k, v in s["apps"].items()}
         self.assertEqual(b["spiel-lernen"], "lernen")
-        self.assertEqual(b["spiel-snake"], "spiele")
+        self.assertEqual(b["spiel-keks"], "spiele")
         self.assertEqual(b["spiel-malen"], "kreativ")
         self.assertEqual(b["gute-nacht"], "gutenacht")
         self.assertEqual(b["internet"], "internet")

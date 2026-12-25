@@ -1,0 +1,130 @@
+/* FernsehFranzi 9 - Videothek (videothek.js, videothek-spieler.js). Maße in rem wie bausteine.css, Farben nur über deren Werte. */
+.vt.b-seite { padding: 3.4rem 0 1.8rem 7rem; overflow: hidden; }
+.vt-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-right: 7rem; }
+.vt .vt-hilfe { padding-top: 1.2rem; margin-top: 0; min-height: 4.4rem; }
+.vt-leise { color: var(--leise); font-size: 2.4rem; }
+
+.vt-kopf { display: flex; align-items: center; gap: 3rem; height: 6.6rem; flex: none; }
+.b-wurzel .vt-kopf h1 { font-size: 4.2rem; }
+.b-wurzel .vt-such { height: 5.6rem; }
+.vt-rechts { margin-left: auto; display: flex; gap: 3.4rem; white-space: nowrap; }
+.vt-stand { color: var(--leise); font-weight: 600; font-size: 2.5rem; }
+.vt-diamant { color: var(--schrift); }
+
+/* Titelbild: Poster oder, wenn es keines gibt, der Name auf einer ruhigen Farbe */
+.vt-bild { position: relative; overflow: hidden; border-radius: var(--ecke); background: var(--grund, #34506e); color: #fff; flex: none; }
+.vt-bild > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.vt-bild.da > img { opacity: 1; }
+.vt-bild-name { position: absolute; inset: 1.4rem 1.2rem auto; font-size: 2.5rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.vt-bild.da .vt-bild-name { visibility: hidden; }
+.vt-marke { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: .3rem 1.1rem .4rem; background: rgba(8, 10, 18, .86); color: #fff; font-size: 2.4rem; font-weight: 600; line-height: 1.3; border-radius: 0 1rem 0 0; white-space: nowrap; }
+.vt-balken { position: relative; height: .8rem; border-radius: .4rem; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.vt-bild > .vt-balken { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0; background: rgba(8, 10, 18, .86); z-index: 1; }
+.vt-bild > .vt-balken + .vt-marke { bottom: .8rem; }
+.vt-balken > i { display: block; height: 100%; background: #ffc95a; }
+
+/* Oben: was gerade gewählt ist */
+.vt-held { height: 32rem; flex: none; display: flex; gap: 4rem; margin: 1.6rem 0 2rem; align-items: center; border-radius: calc(var(--ecke) * 1.4); padding-right: 4rem; overflow: hidden;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--grund, #34506e) 62%, var(--flaeche)), color-mix(in srgb, var(--grund, #34506e) 22%, var(--flaeche))); }
+.vt-bild.gross { height: 32rem; width: 21.3rem; border-radius: calc(var(--ecke) * 1.4) 0 0 calc(var(--ecke) * 1.4); }
+.b-wurzel .vt-kurz { font-size: 2.4rem; line-height: 1.38; margin-top: .8rem; max-width: 120rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body:is([data-ansicht="klar"][data-licht="tag"], [data-ansicht="franzis-welt"]) .vt-held { background: linear-gradient(90deg, color-mix(in srgb, var(--grund) 24%, #fff), #fff); }
+.vt-held-text { min-width: 0; flex: 1; }
+.b-wurzel.vt .vt-titel.vt-titel { font-size: 5.6rem; font-weight: var(--gewicht); line-height: 1.12; color: var(--schrift); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .5rem; overflow-wrap: anywhere; }
+.vt-angaben { display: flex; align-items: center; gap: 2.4rem; margin: 1rem 0; color: var(--leise); font-size: 2.6rem; font-weight: 600; }
+.vt-alter { border: .25rem solid currentColor; border-radius: .8rem; padding: .1rem 1rem; color: var(--schrift); font-size: 2.4rem; }
+.b-wurzel .vt-satz { font-size: 2.8rem; line-height: 1.35; margin-top: .8rem; }
+.b-wurzel .vt-satz.mahnung { color: var(--mahnung); font-weight: 600; }
+.b-wurzel .vt-satz.leise { color: var(--leise); font-size: 2.5rem; }
+
+.vt-reihen { flex: 1; min-height: 0; margin-right: -7rem; overflow: hidden; padding: 0 0 0 1.6rem; margin-left: -1.6rem; }
+.vt-reihe { margin-bottom: 2rem; }
+.vt-reihe.naechste { opacity: .55; }
+.vt-reihe-kopf { display: flex; align-items: baseline; gap: 2.6rem; margin-bottom: 1.4rem; padding-right: 7rem; }
+.vt-reihe-kopf span { color: var(--leise); font-size: 2.4rem; }
+.vt-reihe-kopf .vt-nr { margin-left: auto; }
+.b-wurzel .vt-reihe-kopf h2 { font-size: 2.9rem; font-weight: var(--gewicht); color: var(--schrift); }
+.vt-karten { display: flex; gap: 2.4rem; }
+.vt-karte { width: 19.6rem; flex: none; cursor: pointer; }
+.vt-karte .vt-bild { height: 27rem; }
+.vt-reihen.einzeln .vt-karte { width: 26rem; }
+.vt-reihen.einzeln .vt-karte .vt-bild { height: 38rem; }
+.vt-karte.quer { width: 36rem; }
+.vt-karte.quer .vt-bild { height: 20.2rem; }
+.vt-karte-name { font-size: 2.4rem; font-weight: 600; line-height: 1.3; margin-top: .9rem; color: var(--leise); height: 2.6em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.b-wurzel .vt-karte.gewaehlt { color: inherit; }
+.b-wurzel .vt-karte[data-f]::after { inset: -.9rem -.9rem 6.3rem; }
+.b-wurzel .vt-karte.gewaehlt .vt-karte-name { color: var(--fokus); }
+
+/* Film-Paket: bis zu vier Titelbilder in einem Bild, eigene Seite mit allen Filmen */
+.vt-stapel-bilder { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .4rem; }
+.vt-stapel-bilder > :is(:only-child, :last-child:nth-child(3)) { grid-column: span 2; }
+.vt-stapel-bilder > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 25%; display: block; }
+.vt-paket-seite { flex: 1; min-height: 0; padding-top: 1rem; }
+.vt-paket-filme { display: grid; grid-template-columns: repeat(7, 21.6rem); gap: 1.6rem 2.8rem; margin-top: 3rem; }
+.vt-paket-filme .vt-karte { width: 21.6rem; }
+.vt-paket-filme .vt-karte .vt-bild { height: 32rem; }
+.vt-paket-filme.klein { margin-top: 1.6rem; gap: .4rem 2.8rem; }
+.vt-paket-filme.klein .vt-karte .vt-bild { height: 20rem; }
+
+/* Seite eines Titels */
+.vt-detail { flex: 1; min-height: 0; display: flex; gap: 6rem; padding-top: 2rem; }
+.vt-bild.poster { width: 48rem; height: 72rem; }
+.vt-bild.poster .vt-bild-name { font-size: 5rem; inset: 4rem 3.4rem auto; }
+.vt-detail.serie .vt-bild.poster { width: 34rem; height: 51rem; }
+.vt-detail-text { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.vt-detail-text > * { flex: none; }
+.b-wurzel .vt-text { color: var(--schrift); font-size: 2.7rem; line-height: 1.42; margin: .6rem 0; max-width: 110rem; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.vt-detail.serie .vt-text { -webkit-line-clamp: 3; }
+.vt-knoepfe { display: flex; flex-wrap: wrap; gap: 2.2rem; margin: 2.4rem 0 .8rem; }
+.vt-knoepfe .b-knopf { max-width: 80rem; overflow: hidden; text-overflow: ellipsis; }
+.b-wurzel .vt-knoepfe .b-knopf.haupt:not(.gewaehlt) { background: var(--akzent); color: var(--flaeche); }
+.b-wurzel .vt-knoepfe .b-knopf.zu:not(.gewaehlt) { background: var(--flaeche-2); color: var(--leise); }
+.b-wurzel .b-knopf:is(.vt-staffel, .vt-filter) { padding: .8rem 2.2rem; font-size: 2.5rem; }
+.b-wurzel .b-knopf:is(.vt-staffel, .vt-filter).an:not(.gewaehlt) { box-shadow: inset 0 0 0 .3rem var(--akzent); }
+.vt-staffeln { margin-top: 1.4rem; max-height: 14rem; }
+.vt-detail-text > .vt-folgen { flex: 1 1 0; min-height: 0; overflow: hidden; margin: 1.4rem -1.4rem 0; padding: 1.4rem; }
+.vt-folge { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0 1.6rem; align-items: center; background: var(--flaeche); border-radius: var(--ecke); padding: 1.1rem 2rem; margin-bottom: 1.6rem; font-size: 2.6rem; font-weight: 600; cursor: pointer; }
+.vt-folge b { color: var(--leise); }
+.vt-folge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-folge em { font-style: normal; color: var(--leise); font-size: 2.4rem; white-space: nowrap; }
+.vt-folge .vt-balken { grid-column: 2 / -1; margin-top: .6rem; }
+.vt-folge.blass:not(.gewaehlt) { color: var(--leise); }
+
+.vt-dialog { max-width: 130rem; min-width: 80rem; }
+.b-wurzel .vt-dialog h1 { font-size: 4.4rem; overflow-wrap: anywhere; }
+.b-wurzel .vt-dialog p { color: var(--schrift); }
+
+/* Suche */
+.vt-suche { flex: 1; min-height: 0; display: grid; grid-template-columns: 50rem 1fr; gap: 6rem; }
+.vt-feld { background: var(--flaeche); border-radius: var(--ecke); padding: 1.3rem 2.2rem; font-size: 3.2rem; font-weight: 600; min-height: 6.8rem; white-space: nowrap; overflow: hidden; margin: 1rem 0 2.6rem; }
+.vt-feld.leer { color: var(--leise); }
+.vt-tasten { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.5rem; }
+.b-wurzel .vt-tasten .b-knopf { padding: .8rem 0; font-size: 2.8rem; }
+.b-wurzel .vt-tasten .breit { grid-column: span 1; font-size: 2.4rem; }
+.vt-suche .vt-knoepfe { gap: 1.7rem; }
+.vt-suche-rechts > .vt-leise { margin: 2rem 0 2rem; min-height: 3.2rem; }
+.vt-raster .vt-karte { width: 21.6rem; }
+.vt-raster .vt-karte .vt-bild { height: 32rem; }
+.vt-raster { display: grid; grid-template-columns: repeat(5, 21.6rem); gap: 2.6rem 3rem; align-content: start; }
+
+/* Player und Schluss */
+.vt-buehne { position: fixed; inset: 0; z-index: 45; background: #000; color: #fff; }
+.vt-video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vt-laedt { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-size: 3rem; font-weight: 600; }
+.vt-laedt[hidden] { display: none; }
+.vt-leiste { position: absolute; left: 0; right: 0; bottom: 0; padding: 8rem 9rem 4rem; background: linear-gradient(transparent, rgba(0, 0, 0, .88)); opacity: 0; }
+.vt-leiste.zeigen { opacity: 1; }
+.vt-leiste-titel { font-size: 3.6rem; font-weight: 800; margin-bottom: 1.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt-leiste .vt-balken > i { transform-origin: left; transform: scaleX(0); }
+.vt-leiste-zeit { display: flex; justify-content: space-between; font-size: 2.6rem; margin-top: 1.2rem; }
+.vt-schluss { position: absolute; inset: 0; background: var(--schleier), #12131f; color: var(--schrift); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; padding: 4rem 12rem; }
+.b-wurzel .vt-schluss h1 { font-size: 5.2rem; max-width: 150rem; overflow-wrap: anywhere; }
+.vt-schluss .franzi { width: 20rem; }
+.vt-schluss .vt-knoepfe { justify-content: center; }
+.vt-ideen { display: flex; gap: 3.4rem; margin: 3rem 0 1rem; }
+.vt-idee { width: 38rem; background: var(--flaeche); border-radius: var(--ecke); padding: 2.6rem 2rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; cursor: pointer; }
+.vt-idee b { font-size: 3.2rem; font-weight: var(--gewicht); }
+.vt-idee small { font-size: 2.4rem; color: var(--leise); }
+.vt-gross { font-size: 7rem; line-height: 1.2; }

@@ -1,0 +1,90 @@
+{
+ "format": 1,
+ "id": "deutsch-2-schreiben",
+ "titel": "Richtig schreiben und lesen",
+ "fach": "deutsch",
+ "stufe": 2,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "gross", "name": "Groß oder klein?", "symbol": "🅰️", "ziel": "Ich schreibe Nomen groß.", "tipp": "Passt der, die oder das davor? Dann schreib es groß.",
+   "aufgaben": [
+    {"id": "a0d52f89", "art": "sortieren", "frage": "Groß oder klein?", "koerbe": ["groß", "klein"], "dinge": [["HUND", 0], ["BLUME", 0], ["FREUND", 0], ["LAUFEN", 1], ["SCHNELL", 1], ["UND", 1]]},
+    {"id": "a4e6fd4d", "art": "sortieren", "frage": "Groß oder klein?", "koerbe": ["groß", "klein"], "dinge": [["TISCH", 0], ["SONNE", 0], ["KATZE", 0], ["SPIELEN", 1], ["LUSTIG", 1], ["ROT", 1]]},
+    {"id": "ab7e32ed", "art": "finden", "frage": "Welches Wort muss groß sein?", "satz": "Der kleine vogel singt.", "richtig": "vogel", "erklaerung": "Vogel ist ein Nomen: der Vogel."},
+    {"id": "af570583", "art": "finden", "frage": "Welches Wort muss groß sein?", "satz": "Ich esse gern eine banane.", "richtig": "banane"},
+    {"id": "a9bfb4e2", "art": "finden", "frage": "Welches Wort muss groß sein?", "satz": "Meine schwester tanzt.", "richtig": "schwester"},
+    {"id": "a58a4b7b", "art": "finden", "frage": "Welches Wort muss groß sein?", "satz": "Auf dem Tisch steht eine tasse.", "richtig": "tasse"},
+    {"id": "aac7ac28", "art": "wahl", "frage": "Was schreibt man immer groß?", "richtig": "Nomen und Satzanfänge", "falsch": ["Verben", "Adjektive", "kurze Wörter"]}
+   ]
+  },
+  {"id": "verlaengern", "name": "d oder t, g oder k?", "symbol": "🔎", "ziel": "Ich verlängere Wörter, um den Laut zu hören.", "tipp": "Mach das Wort länger: Hund – Hunde. Dann hörst du es.",
+   "aufgaben": [
+    {"id": "ace6c178", "art": "wahl", "frage": "Hun_", "richtig": "d", "falsch": ["t"], "erklaerung": "Verlängern hilft: viele Hunde."},
+    {"id": "a830eb08", "art": "wahl", "frage": "Brie_ (im Umschlag)", "richtig": "f", "falsch": ["w"], "erklaerung": "Viele Briefe."},
+    {"id": "a94ccec0", "art": "wahl", "frage": "Ber_", "richtig": "g", "falsch": ["k"], "erklaerung": "Viele Berge."},
+    {"id": "adb633c6", "art": "wahl", "frage": "Bro_", "richtig": "t", "falsch": ["d"], "erklaerung": "Viele Brote."},
+    {"id": "a749a5b9", "art": "wahl", "frage": "Kor_", "richtig": "b", "falsch": ["p"], "erklaerung": "Viele Körbe."},
+    {"id": "a3a4515d", "art": "wahl", "frage": "Zu_ (auf Schienen)", "richtig": "g", "falsch": ["k"], "erklaerung": "Viele Züge."},
+    {"id": "af48841a", "art": "wahl", "frage": "Pfer_", "richtig": "d", "falsch": ["t"], "erklaerung": "Viele Pferde."},
+    {"id": "a1828195", "art": "wahl", "frage": "gesun_", "richtig": "d", "falsch": ["t"], "erklaerung": "Ein gesundes Kind."},
+    {"id": "a0c58fe2", "art": "wahl", "frage": "Hu_ (auf dem Kopf)", "richtig": "t", "falsch": ["d"], "erklaerung": "Viele Hüte."},
+    {"id": "a0b5a373", "art": "sortieren", "frage": "Mit d oder t am Ende?", "koerbe": ["d", "t"], "dinge": [["Wal_", 0], ["Kin_", 0], ["Pfer_", 0], ["Bro_", 1], ["Zel_", 1], ["Hef_", 1]], "erklaerung": "Wälder, Kinder, Pferde – Brote, Zelte, Hefte."},
+    {"id": "ab872c7e", "art": "wahl", "frage": "Wie findest du heraus, ob „Wald“ mit d oder t endet?", "richtig": "Ich verlängere: Wälder.", "falsch": ["Ich rate.", "Ich schreibe beides."], "knobel": true}
+   ]
+  },
+  {"id": "aeu", "name": "ä oder e, äu oder eu?", "symbol": "🌱", "ziel": "Ich finde das verwandte Wort.", "tipp": "Gibt es ein verwandtes Wort mit a oder au? Dann schreib ä oder äu.",
+   "aufgaben": [
+    {"id": "a2101be5", "art": "wahl", "frage": "B_ume", "richtig": "äu", "falsch": ["eu"], "erklaerung": "Von Baum, also äu."},
+    {"id": "aa9c257b", "art": "wahl", "frage": "H_nde", "richtig": "ä", "falsch": ["e"], "erklaerung": "Von Hand, also ä."},
+    {"id": "a28be331", "art": "wahl", "frage": "M_se", "richtig": "äu", "falsch": ["eu"], "erklaerung": "Von Maus."},
+    {"id": "afc0eb21", "art": "wahl", "frage": "L_te (viele Menschen)", "richtig": "eu", "falsch": ["äu"], "erklaerung": "Es gibt kein verwandtes Wort mit au."},
+    {"id": "a5b9afa7", "art": "wahl", "frage": "_pfel", "richtig": "Ä", "falsch": ["E"], "erklaerung": "Von Apfel."},
+    {"id": "a8572b41", "art": "wahl", "frage": "Fr_nd", "richtig": "eu", "falsch": ["äu"]},
+    {"id": "ac2aaa49", "art": "wahl", "frage": "H_ser", "richtig": "äu", "falsch": ["eu"], "erklaerung": "Von Haus."},
+    {"id": "af009ca6", "art": "wahl", "frage": "B_tt", "richtig": "e", "falsch": ["ä"]},
+    {"id": "a5ff69ad", "art": "paare", "frage": "Welches Wort hilft dir?", "paare": [["Bälle", "Ball"], ["Wälder", "Wald"], ["Träume", "Traum"], ["Zähne", "Zahn"]]},
+    {"id": "a403f383", "art": "wahl", "frage": "Welches Wort hilft bei „Räuber“?", "richtig": "rauben", "falsch": ["reiben", "rufen", "reiten"], "knobel": true}
+   ]
+  },
+  {"id": "lernwoerter", "name": "Lernwörter", "symbol": "✍️", "ziel": "Ich schreibe häufige Wörter richtig.", "tipp": "Lies das Wort, schließ die Augen, schreib es in die Luft.",
+   "aufgaben": [
+    {"id": "a39ce494", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Hund", "dazu": "n", "ton": "de:Hund"},
+    {"id": "af61b534", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Schule", "dazu": "n", "ton": "de:Schule"},
+    {"id": "a069a954", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Freund", "dazu": "n", "ton": "de:Freund"},
+    {"id": "aa175eaf", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Vogel", "dazu": "n", "ton": "de:Vogel"},
+    {"id": "a9671b44", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "spielen", "dazu": "n", "ton": "de:spielen"},
+    {"id": "a1b0209e", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Wasser", "dazu": "n", "ton": "de:Wasser"},
+    {"id": "ae6ee315", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Straße", "dazu": "n", "ton": "de:Straße"},
+    {"id": "a1d4a2c1", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "heute", "dazu": "n", "ton": "de:heute"},
+    {"id": "ae38d21c", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Fahrrad", "dazu": "n", "ton": "de:Fahrrad"},
+    {"id": "a3b18f3a", "art": "legen", "frage": "Hör zu und schreib das Wort.", "richtig": "Winter", "dazu": "n", "ton": "de:Winter"},
+    {"id": "a084fd9f", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "vielleicht", "falsch": ["vieleicht", "villeicht"]},
+    {"id": "ae868ba8", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "Vater", "falsch": ["Fater", "Vatter"]},
+    {"id": "a5a77cc5", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "immer", "falsch": ["imer", "immmer"]},
+    {"id": "a43efecc", "art": "wahl", "frage": "Wie schreibt man es richtig?", "richtig": "und", "falsch": ["unt", "unnd"]}
+   ]
+  },
+  {"id": "zusammen", "name": "Zusammengesetzte Wörter", "symbol": "🔗", "ziel": "Ich setze Wörter zusammen.", "tipp": "Das letzte Wort sagt, was es ist.",
+   "aufgaben": [
+    {"id": "a8305aaa", "art": "paare", "frage": "Setz die Wörter zusammen.", "paare": [["Schnee", "Mann"], ["Hand", "Tuch"], ["Eis", "Bär"], ["Regen", "Bogen"]]},
+    {"id": "a340248c", "art": "paare", "frage": "Setz die Wörter zusammen.", "paare": [["Fuß", "Ball"], ["Haus", "Tür"], ["Zahn", "Bürste"], ["Schul", "Hof"]]},
+    {"id": "a6af2e13", "art": "wahl", "frage": "Was ist ein Schneemann?", "richtig": "ein Mann aus Schnee", "falsch": ["Schnee aus einem Mann", "ein Mann im Bus"]},
+    {"id": "a77f77a0", "art": "wahl", "frage": "Ein Topf für Blumen ist ein …", "richtig": "Blumentopf", "falsch": ["Topfblumen", "Blumenvase", "Topfdeckel"]},
+    {"id": "ac82d6d0", "art": "wahl", "frage": "Welches Wort ist zusammengesetzt?", "richtig": "Apfelbaum", "falsch": ["Banane", "Tomate", "Blume"]},
+    {"id": "aa70ea5b", "art": "legen", "frage": "Eis + Bär = ?", "richtig": "Eisbär"},
+    {"id": "a0b62058", "art": "wahl", "frage": "Was ist größer: ein Hausschuh oder ein Schuhhaus?", "richtig": "ein Schuhhaus", "falsch": ["ein Hausschuh"], "erklaerung": "Ein Schuhhaus ist ein Laden für Schuhe.", "knobel": true}
+   ]
+  },
+  {"id": "lesen", "name": "Lesen und verstehen", "symbol": "📖", "ziel": "Ich verstehe Geschichten.", "tipp": "Lies die Frage, dann such die Stelle im Text.",
+   "texte": [
+    {"id": "k2-igel", "titel": "Der Igel im Laub", "text": ["Im Herbst fallen viele bunte Blätter von den Bäumen.", "Unter einem großen Laubhaufen wohnt ein kleiner Igel.", "Er sammelt Käfer und Würmer, damit er dick und satt wird.", "Wenn es kalt wird, rollt er sich zusammen und hält Winterschlaf – bis der Frühling kommt."], "fragen": [{"id": "ac751db0", "art": "wahl", "frage": "Wo wohnt der Igel?", "richtig": "unter einem Laubhaufen", "falsch": ["auf einem Baum", "im Teich", "in einem Haus"]}, {"id": "a7e5cf57", "art": "wahl", "frage": "Was frisst der Igel?", "richtig": "Käfer und Würmer", "falsch": ["Nudeln", "Gras", "Fische"]}, {"id": "a7b817ea", "art": "wahl", "frage": "Was macht der Igel im Winter?", "richtig": "Winterschlaf", "falsch": ["Er fliegt weg", "Er baut einen Schneemann", "Er geht schwimmen"]}, {"id": "a2669655", "art": "wahl", "frage": "Wann wacht er wieder auf?", "richtig": "im Frühling", "falsch": ["im Herbst", "an Weihnachten", "am Abend"]}]},
+    {"id": "k2-kuchen", "titel": "Ein Kuchen für Oma", "text": ["Lena und Papa backen einen Kuchen für Omas Geburtstag.", "Sie brauchen Mehl, Zucker, Eier, Butter und Äpfel.", "Lena rührt den Teig, Papa schneidet die Äpfel.", "Nach einer Stunde im Ofen duftet die ganze Küche. Oma freut sich riesig."], "fragen": [{"id": "aa884d27", "art": "wahl", "frage": "Für wen ist der Kuchen?", "richtig": "für Oma", "falsch": ["für Papa", "für Lena", "für die Schule"]}, {"id": "a4c8e9c9", "art": "wahl", "frage": "Wer schneidet die Äpfel?", "richtig": "Papa", "falsch": ["Lena", "Oma", "Mama"]}, {"id": "a1607e79", "art": "wahl", "frage": "Wie lange bleibt der Kuchen im Ofen?", "richtig": "eine Stunde", "falsch": ["fünf Minuten", "einen Tag", "zehn Stunden"]}, {"id": "aaafcb8f", "art": "wahl", "frage": "Welches Obst kommt in den Kuchen?", "richtig": "Äpfel", "falsch": ["Bananen", "Kirschen", "Erdbeeren"]}]},
+    {"id": "k2-schatz", "titel": "Der Schatz im Garten", "text": ["Lena und Ben graben ein Beet um. Auf einmal klirrt es.", "Unter der Erde liegt eine alte, rostige Dose.", "Ben schüttelt sie. Es klappert.", "In der Dose sind drei Murmeln und ein Zettel. Darauf steht: „Viel Spaß beim Spielen! Opa, 1962.“", "Am Abend spielen alle zusammen mit Opas Murmeln."], "fragen": [{"id": "a53668e1", "art": "wahl", "frage": "Was tun die Kinder am Anfang?", "richtig": "Sie graben ein Beet um.", "falsch": ["Sie spielen Murmeln.", "Sie besuchen Opa.", "Sie malen."]}, {"id": "a34b8436", "art": "wahl", "frage": "Was ist in der Dose?", "richtig": "Murmeln und ein Zettel", "falsch": ["Gold", "Kekse", "nur Erde"]}, {"id": "a076ccc3", "art": "wahl", "frage": "Wer hat die Dose vergraben?", "richtig": "Opa", "falsch": ["Ben", "Lena", "ein Pirat"]}, {"id": "aef2bdba", "art": "wahl", "frage": "Wann spielen alle zusammen?", "richtig": "am Abend", "falsch": ["am Morgen", "am nächsten Tag", "in der Nacht"]}]},
+    {"id": "k2-schwimmen", "titel": "Mut im Schwimmbad", "text": ["Jule kann schon gut schwimmen. Aber vom Turm ist sie noch nie gesprungen.", "Heute klettert sie auf das Ein-Meter-Brett. Ihr Herz klopft.", "Unten im Wasser winkt ihre Freundin Mia.", "Jule hält sich die Nase zu, zählt bis drei und springt.", "Als sie auftaucht, ruft sie: „Noch einmal!“"], "fragen": [{"id": "a9f6bb08", "art": "wahl", "frage": "Was hat Jule noch nie gemacht?", "richtig": "vom Turm springen", "falsch": ["schwimmen", "tauchen", "ins Schwimmbad gehen"]}, {"id": "a2bd39b0", "art": "wahl", "frage": "Wie fühlt sich Jule oben?", "richtig": "aufgeregt", "falsch": ["müde", "wütend", "gelangweilt"], "erklaerung": "Ihr Herz klopft."}, {"id": "a89f1145", "art": "wahl", "frage": "Wer wartet unten?", "richtig": "ihre Freundin Mia", "falsch": ["ihre Mama", "niemand", "der Bademeister"]}, {"id": "af2e62ab", "art": "wahl", "frage": "Wie findet Jule den Sprung?", "richtig": "Sie will gleich noch einmal.", "falsch": ["Sie weint.", "Sie geht nach Hause.", "Sie sagt nichts."]}]},
+    {"id": "k2-basteln", "titel": "Ein Vogelfutter-Zapfen", "text": ["Du brauchst: einen Tannenzapfen, weiches Fett, Vogelfutter und eine Schnur.", "1. Binde die Schnur oben an den Zapfen.", "2. Drücke das Fett zwischen die Schuppen.", "3. Rolle den Zapfen im Vogelfutter.", "4. Hänge ihn draußen an einen Ast."], "fragen": [{"id": "a3a30015", "art": "wahl", "frage": "Was machst du zuerst?", "richtig": "die Schnur anbinden", "falsch": ["den Zapfen aufhängen", "Futter essen", "das Fett andrücken"]}, {"id": "ada6087f", "art": "wahl", "frage": "Wo hängst du den Zapfen auf?", "richtig": "draußen an einen Ast", "falsch": ["im Kühlschrank", "über das Bett", "im Keller"]}, {"id": "a215203d", "art": "ordnen", "frage": "Bring die Schritte in die richtige Reihenfolge.", "reihe": ["Schnur anbinden", "Fett andrücken", "im Futter rollen", "aufhängen"]}]}
+   ]
+  }
+ ]
+}

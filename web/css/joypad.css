@@ -1,0 +1,20 @@
+/* FernsehFranzi - Joypad überall: Knöpfe in Hilfezeilen und das Pause-Schild.
+   Die Knöpfe sind leere Elemente (gemeinsam.js padKnopf): Der Name steht in data-t und erscheint nur per CSS -
+   textContent der Hilfezeile bleibt „OK“/„STOP“. Farben wie auf einem Xbox-/8BitDo-Joypad (A grün, B rot, X blau, Y gelb).
+   Nichts bewegt sich (Pi 3). */
+.pad-taste { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: 1.45em; height: 1.45em; padding: 0 .3em; margin: 0 .3em 0 .1em; border-radius: .75em;
+  font: 800 .78em/1 "Noto Sans", "DejaVu Sans", sans-serif; color: #fff; vertical-align: .08em;
+  background: #59647a; box-shadow: inset 0 -.12em 0 rgba(0, 0, 0, .28); letter-spacing: 0; }
+.pad-taste::before { content: attr(data-t); }
+.pad-a { background: #2fa44a; }
+.pad-b { background: #d93b3b; }
+.pad-x { background: #2f73d9; }
+.pad-y { background: #e8b10c; color: #1d1d1d; }
+.pad-start, .pad-lb, .pad-rb { background: #4a5670; font-size: .66em; height: 1.75em; border-radius: .5em; }
+footer .tasten .pad-taste { margin: 0 -.1em 0 0; }
+
+.pause-schild { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2vh; background: rgba(8, 12, 28, .72); color: #fff; text-align: center; }
+.pause-gross { font-size: clamp(48px, 7vw, 120px); font-weight: 800; }
+.pause-klein { font-size: clamp(20px, 2.2vw, 36px); }

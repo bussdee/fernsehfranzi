@@ -1,0 +1,127 @@
+{
+ "format": 1,
+ "id": "sachkunde-4-raum",
+ "titel": "Land, Leute und Geschichte",
+ "fach": "sachkunde",
+ "stufe": 4,
+ "version": 1,
+ "quelle": "Eigene Aufgaben von FernsehFranzi",
+ "lizenz": "wie FernsehFranzi",
+ "stationen": [
+  {"id": "fahrrad", "name": "Fahrradprüfung", "symbol": "🚲", "ziel": "Ich bin fit für die Fahrradprüfung.", "tipp": "Schau dich um, gib Handzeichen, fahr vorausschauend.", "alt": ["gs:4:sachkunde:Fahrradprüfung"],
+   "aufgaben": [
+    {"id": "a33cc371", "art": "wahl", "frage": "Welchen Arm streckst du vor dem Linksabbiegen aus?", "richtig": "den linken", "falsch": ["den rechten", "beide", "keinen"]},
+    {"id": "a7b50a92", "art": "wahl", "frage": "Welche Farbe hat das Rücklicht am Fahrrad?", "richtig": "rot", "falsch": ["weiß", "gelb", "blau"]},
+    {"id": "afffada7", "art": "wahl", "frage": "Welche Farbe hat das Vorderlicht?", "richtig": "weiß", "falsch": ["rot", "gelb", "grün"]},
+    {"id": "a5c50a90", "art": "wahl", "frage": "Welche Farbe haben die Reflektoren an den Pedalen?", "richtig": "gelb", "falsch": ["rot", "blau", "grün"]},
+    {"id": "a79bf28d", "art": "wahl", "frage": "Wie viele Bremsen braucht ein Fahrrad?", "richtig": "zwei", "falsch": ["eine", "keine", "vier"]},
+    {"id": "ac49c56b", "art": "wahl", "frage": "Was schützt beim Radfahren deinen Kopf?", "richtig": "der Fahrradhelm", "falsch": ["eine Mütze", "die Kapuze", "eine Sonnenbrille"]},
+    {"id": "a40b7a54", "art": "wahl", "frage": "Was bedeutet das achteckige rote Schild mit „STOP“?", "richtig": "anhalten und Vorfahrt lassen", "falsch": ["schneller fahren", "nur hupen", "hier parken"]},
+    {"id": "a2d74e20", "art": "wahl", "frage": "Was bedeutet ein Dreieck, das auf der Spitze steht?", "richtig": "Vorfahrt gewähren", "falsch": ["Vorfahrt haben", "Einbahnstraße", "Radweg"]},
+    {"id": "adbcabfa", "art": "wahl", "frage": "Wer hat an einer Kreuzung ohne Schilder Vorfahrt?", "richtig": "wer von rechts kommt", "falsch": ["wer von links kommt", "der Schnellste", "der Größte"]},
+    {"id": "a3604a2a", "art": "wahl", "frage": "Was machst du vor dem Losfahren am rechten Straßenrand?", "richtig": "Schulterblick nach links", "falsch": ["Augen zu", "Klingeln und losfahren", "nach oben schauen"]},
+    {"id": "ae23e1f2", "art": "wahl", "frage": "Was bedeutet ein rundes blaues Schild mit weißem Fahrrad?", "richtig": "Radweg", "falsch": ["Fahrräder verboten", "Fahrradladen", "Spielstraße"]},
+    {"id": "a0e85f81", "art": "wahl", "frage": "Bis zu welchem Alter müssen Kinder auf dem Gehweg Rad fahren?", "richtig": "bis 8 Jahre", "falsch": ["bis 5 Jahre", "bis 12 Jahre", "bis 16 Jahre"]},
+    {"id": "ab12e9d9", "art": "wahl", "frage": "Was zeigst du vor dem Rechtsabbiegen?", "richtig": "den rechten Arm", "falsch": ["den linken Arm", "beide Arme", "gar nichts"]},
+    {"id": "a7ef118c", "art": "wahl", "frage": "Womit warnst du Fußgänger auf dem Radweg?", "richtig": "mit der Klingel", "falsch": ["mit dem Licht", "mit der Bremse", "mit der Luftpumpe"]},
+    {"id": "aa4c5882", "art": "wahl", "frage": "Wann schaltest du das Licht am Fahrrad ein?", "richtig": "bei Dämmerung und Dunkelheit", "falsch": ["nur mittags", "nie", "nur im Sommer"]},
+    {"id": "aa3b7ab4", "art": "wahl", "frage": "Was prüfst du vor jeder Fahrt zuerst?", "richtig": "Bremsen und Licht", "falsch": ["die Farbe des Rads", "den Sattelbezug", "die Klingelmelodie"]},
+    {"id": "a72197e6", "art": "ordnen", "frage": "Links abbiegen: Was machst du nacheinander?", "reihe": ["umschauen", "Handzeichen geben", "einordnen", "Gegenverkehr durchlassen", "abbiegen"]},
+    {"id": "a6bcc08d", "art": "sortieren", "frage": "Muss das ans Fahrrad?", "koerbe": ["muss dran sein", "muss nicht dran sein"], "dinge": [["Klingel", 0], ["zwei Bremsen", 0], ["Rücklicht", 0], ["Korb", 1], ["Tacho", 1], ["Flaschenhalter", 1]]},
+    {"id": "a3e6b2ae", "art": "paare", "frage": "Was regelt den Verkehr zuerst?", "paare": [["Polizist", "gilt vor allem anderen"], ["Ampel", "gilt vor Schildern"], ["Schild", "gilt vor rechts vor links"]], "knobel": true}
+   ]
+  },
+  {"id": "laender", "name": "Bundesländer", "symbol": "🗺️", "ziel": "Ich kenne alle Hauptstädte der Bundesländer.", "tipp": "Lerne jeden Tag zwei Länder mit ihrer Hauptstadt.", "alt": ["gs:4:sachkunde:Bundesländer"],
+   "aufgaben": [
+    {"id": "af83379b", "art": "wahl", "frage": "Hauptstadt von Bayern?", "richtig": "München", "falsch": ["Nürnberg", "Augsburg", "Stuttgart"]},
+    {"id": "acaf7afb", "art": "wahl", "frage": "Hauptstadt von Baden-Württemberg?", "richtig": "Stuttgart", "falsch": ["Karlsruhe", "Freiburg", "Mannheim"]},
+    {"id": "ad05a701", "art": "wahl", "frage": "Hauptstadt von Hessen?", "richtig": "Wiesbaden", "falsch": ["Frankfurt", "Kassel", "Darmstadt"]},
+    {"id": "ac8fc7db", "art": "wahl", "frage": "Hauptstadt von Niedersachsen?", "richtig": "Hannover", "falsch": ["Braunschweig", "Bremen", "Oldenburg"]},
+    {"id": "acb89c53", "art": "wahl", "frage": "Hauptstadt von Nordrhein-Westfalen?", "richtig": "Düsseldorf", "falsch": ["Köln", "Dortmund", "Bonn"]},
+    {"id": "a701414e", "art": "wahl", "frage": "Hauptstadt von Sachsen?", "richtig": "Dresden", "falsch": ["Leipzig", "Chemnitz", "Magdeburg"]},
+    {"id": "a528f56c", "art": "wahl", "frage": "Hauptstadt von Thüringen?", "richtig": "Erfurt", "falsch": ["Jena", "Weimar", "Gera"]},
+    {"id": "a9c96514", "art": "wahl", "frage": "Hauptstadt von Schleswig-Holstein?", "richtig": "Kiel", "falsch": ["Lübeck", "Flensburg", "Hamburg"]},
+    {"id": "a4de4687", "art": "wahl", "frage": "Hauptstadt von Brandenburg?", "richtig": "Potsdam", "falsch": ["Cottbus", "Berlin", "Frankfurt (Oder)"]},
+    {"id": "aac750af", "art": "wahl", "frage": "Hauptstadt von Mecklenburg-Vorpommern?", "richtig": "Schwerin", "falsch": ["Rostock", "Greifswald", "Stralsund"]},
+    {"id": "a4bc42fd", "art": "wahl", "frage": "Hauptstadt von Rheinland-Pfalz?", "richtig": "Mainz", "falsch": ["Koblenz", "Trier", "Kaiserslautern"]},
+    {"id": "aeb6e253", "art": "wahl", "frage": "Hauptstadt von Sachsen-Anhalt?", "richtig": "Magdeburg", "falsch": ["Halle", "Dessau", "Leipzig"]},
+    {"id": "a00cf228", "art": "wahl", "frage": "Hauptstadt des Saarlandes?", "richtig": "Saarbrücken", "falsch": ["Saarlouis", "Trier", "Mainz"]},
+    {"id": "abfb5705", "art": "wahl", "frage": "Wie viele Bundesländer hat Deutschland?", "richtig": "16", "falsch": ["12", "14", "20"]},
+    {"id": "a9219e02", "art": "wahl", "frage": "Welche drei Bundesländer sind Städte?", "richtig": "Berlin, Hamburg, Bremen", "falsch": ["Berlin, München, Köln", "Hamburg, Kiel, Bremen", "Bremen, Hannover, Berlin"]},
+    {"id": "a5eb3b46", "art": "paare", "frage": "Welche Hauptstadt gehört dazu?", "paare": [["Bayern", "München"], ["Hessen", "Wiesbaden"], ["Sachsen", "Dresden"], ["Thüringen", "Erfurt"]]},
+    {"id": "a81d763f", "art": "paare", "frage": "Welche Hauptstadt gehört dazu?", "paare": [["Niedersachsen", "Hannover"], ["Brandenburg", "Potsdam"], ["Saarland", "Saarbrücken"], ["Schleswig-Holstein", "Kiel"]]},
+    {"id": "a2e611a1", "art": "sortieren", "frage": "Land am Meer?", "koerbe": ["am Meer", "nicht am Meer"], "dinge": [["Schleswig-Holstein", 0], ["Niedersachsen", 0], ["Mecklenburg-Vorpommern", 0], ["Bayern", 1], ["Hessen", 1], ["Thüringen", 1]]}
+   ]
+  },
+  {"id": "europa", "name": "Europa", "symbol": "⭐", "ziel": "Ich kenne Länder und Hauptstädte in Europa.", "tipp": "Schau dir eine Europakarte an und such zuerst Deutschland in der Mitte.",
+   "aufgaben": [
+    {"id": "aa21b040", "art": "paare", "frage": "Welche Hauptstadt gehört dazu?", "paare": [["Frankreich", "Paris"], ["Italien", "Rom"], ["Spanien", "Madrid"], ["Polen", "Warschau"]]},
+    {"id": "a4670132", "art": "paare", "frage": "Welche Hauptstadt gehört dazu?", "paare": [["Österreich", "Wien"], ["Schweden", "Stockholm"], ["Griechenland", "Athen"], ["Portugal", "Lissabon"]]},
+    {"id": "a42c9cb9", "art": "wahl", "frage": "Wie viele Nachbarländer hat Deutschland?", "richtig": "9", "falsch": ["5", "7", "12"], "erklaerung": "Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande."},
+    {"id": "a970033c", "art": "wahl", "frage": "Welche Sprache spricht man in Österreich?", "richtig": "Deutsch", "falsch": ["Englisch", "Italienisch", "Spanisch"]},
+    {"id": "a36d12c3", "art": "wahl", "frage": "Wie viele Sterne hat die Flagge der Europäischen Union?", "richtig": "12", "falsch": ["10", "27", "16"]},
+    {"id": "aeb44f4f", "art": "sortieren", "frage": "Liegt das Land in Europa?", "koerbe": ["ja", "nein"], "dinge": [["Norwegen", 0], ["Irland", 0], ["Griechenland", 0], ["Brasilien", 1], ["Japan", 1], ["Kenia", 1]]},
+    {"id": "adc3b135", "art": "wahl", "frage": "Wie heißt das Gebirge zwischen Deutschland und Italien?", "richtig": "die Alpen", "falsch": ["der Harz", "die Anden", "der Himalaja"]},
+    {"id": "a579cd1f", "art": "wahl", "frage": "In welchem europäischen Land gibt es viele Geysire und Vulkane?", "richtig": "Island", "falsch": ["Dänemark", "Belgien", "Polen"], "knobel": true}
+   ]
+  },
+  {"id": "mittelalter", "name": "Mittelalter", "symbol": "🏰", "ziel": "Ich weiß, wie man im Mittelalter lebte.", "tipp": "Ohne Strom, ohne Heizung, ohne Telefon: Stell dir einen Tag damals vor.", "alt": ["gs:4:sachkunde:Mittelalter"],
+   "aufgaben": [
+    {"id": "afb44f75", "art": "wahl", "frage": "Wie heißt der höchste Turm einer Burg?", "richtig": "Bergfried", "falsch": ["Burggraben", "Zugbrücke", "Kemenate"]},
+    {"id": "a5dc373e", "art": "wahl", "frage": "Was lag oft rund um die Burg?", "richtig": "ein Burggraben", "falsch": ["ein Schwimmbad", "ein Parkplatz", "ein Bahnhof"]},
+    {"id": "a4238672", "art": "wahl", "frage": "Was war ein junger Mann, bevor er zum Ritter geschlagen wurde?", "richtig": "ein Knappe", "falsch": ["ein König", "ein Mönch", "ein Bauer"]},
+    {"id": "a63677c4", "art": "wahl", "frage": "Was trug ein Ritter zum Schutz?", "richtig": "eine Rüstung", "falsch": ["einen Regenmantel", "einen Fahrradhelm", "eine Schwimmweste"]},
+    {"id": "a8bd5069", "art": "wahl", "frage": "Wer arbeitete im Mittelalter auf den Feldern?", "richtig": "die Bauern", "falsch": ["die Könige", "die Ritter", "die Burgfräulein"]},
+    {"id": "a263d44b", "art": "wahl", "frage": "Was war ein Turnier?", "richtig": "ein Kampfspiel der Ritter", "falsch": ["ein Tanzfest", "ein Wettrennen mit Autos", "ein Gottesdienst"]},
+    {"id": "ac7aa633", "art": "wahl", "frage": "Wer schrieb im Kloster Bücher mit der Hand ab?", "richtig": "Mönche", "falsch": ["Ritter", "Bauern", "Händler"]},
+    {"id": "a98db9a0", "art": "wahl", "frage": "Womit schrieb man im Mittelalter?", "richtig": "mit einer Feder und Tinte", "falsch": ["mit einem Kugelschreiber", "mit dem Computer", "mit Kreide"]},
+    {"id": "abcef3e7", "art": "wahl", "frage": "Wie kam man über den Burggraben?", "richtig": "über die Zugbrücke", "falsch": ["mit dem Aufzug", "mit dem Boot", "durch einen Tunnel"]},
+    {"id": "a952a525", "art": "wahl", "frage": "Wie wurde ein Haus im Mittelalter meist geheizt?", "richtig": "mit offenem Feuer", "falsch": ["mit einer Heizung", "mit Strom", "gar nicht"]},
+    {"id": "a376a45c", "art": "wahl", "frage": "Was trug der Ritter, um den Kopf zu schützen?", "richtig": "einen Helm", "falsch": ["eine Krone", "eine Mütze", "einen Hut aus Stroh"]},
+    {"id": "a512d6d8", "art": "wahl", "frage": "Was war auf dem Schild eines Ritters zu sehen?", "richtig": "sein Wappen", "falsch": ["ein Foto", "seine Hausnummer", "eine Uhr"]},
+    {"id": "a2c25ce4", "art": "wahl", "frage": "Wer herrschte über ein ganzes Land?", "richtig": "der König", "falsch": ["der Knappe", "der Bauer", "der Schmied"]},
+    {"id": "aa06f08f", "art": "wahl", "frage": "Was machte ein Schmied?", "richtig": "Dinge aus Eisen", "falsch": ["Brot", "Kleider", "Bücher"]},
+    {"id": "a1bd8ac7", "art": "wahl", "frage": "Wie brachte man Nachrichten in die nächste Stadt?", "richtig": "mit einem Boten zu Pferd", "falsch": ["per Telefon", "per E-Mail", "mit dem Zug"]},
+    {"id": "abd027f4", "art": "wahl", "frage": "Was schützte eine mittelalterliche Stadt?", "richtig": "eine Stadtmauer", "falsch": ["ein Zaun aus Plastik", "eine Hecke", "gar nichts"]},
+    {"id": "a6aa841b", "art": "ordnen", "frage": "Der Weg zum Ritter.", "reihe": ["Page", "Knappe", "Ritter"]},
+    {"id": "a5a13c1c", "art": "sortieren", "frage": "Gab es das im Mittelalter?", "koerbe": ["ja", "nein"], "dinge": [["Burg", 0], ["Kloster", 0], ["Marktplatz", 0], ["Kartoffelchips", 1], ["Glühbirne", 1], ["Eisenbahn", 1]]}
+   ]
+  },
+  {"id": "roemer", "name": "Die Römer", "symbol": "🏛️", "ziel": "Ich kenne das Leben der alten Römer.", "tipp": "Viele unserer Wörter kommen von den Römern: Fenster (fenestra), Mauer (murus).",
+   "aufgaben": [
+    {"id": "a4183e3f", "art": "wahl", "frage": "Welche Sprache sprachen die Römer?", "richtig": "Latein", "falsch": ["Italienisch", "Griechisch", "Englisch"]},
+    {"id": "a69b582d", "art": "wahl", "frage": "Wie hieß die Grenze der Römer in Germanien?", "richtig": "Limes", "falsch": ["Rubikon", "Kolosseum", "Forum"]},
+    {"id": "afc26394", "art": "wahl", "frage": "Was war das Kolosseum?", "richtig": "eine große Arena", "falsch": ["ein Schiff", "ein Tempel in Berlin", "eine Schule"]},
+    {"id": "ac9c7144", "art": "wahl", "frage": "Wie brachten die Römer Wasser in ihre Städte?", "richtig": "über Aquädukte", "falsch": ["mit Lastwagen", "in Flaschen", "gar nicht"]},
+    {"id": "aa6c2304", "art": "wahl", "frage": "Welche deutsche Stadt haben die Römer gegründet?", "richtig": "Trier", "falsch": ["Berlin", "Potsdam", "Kiel"]},
+    {"id": "a97c9236", "art": "sortieren", "frage": "Kannten die Römer das schon?", "koerbe": ["ja", "nein"], "dinge": [["Fußbodenheizung", 0], ["Straßen", 0], ["Münzen", 0], ["Tomaten", 1], ["Papiergeld", 1], ["Telefon", 1]], "erklaerung": "Tomaten kamen erst viel später aus Amerika."},
+    {"id": "a2867d7f", "art": "wahl", "frage": "Welche Kleidung trugen reiche Römer?", "richtig": "die Toga", "falsch": ["den Anzug", "die Jeans", "die Ritterrüstung"]},
+    {"id": "a670ad44", "art": "wahl", "frage": "Welcher Vulkan verschüttete die Stadt Pompeji?", "richtig": "der Vesuv", "falsch": ["der Ätna", "die Zugspitze", "der Brocken"]}
+   ]
+  },
+  {"id": "demokratie", "name": "Mitbestimmen", "symbol": "🗳️", "ziel": "Ich weiß, wie Demokratie funktioniert.", "tipp": "Bei einer Abstimmung zählt jede Stimme gleich viel.",
+   "aufgaben": [
+    {"id": "a46e73bd", "art": "wahl", "frage": "Was bedeutet Demokratie?", "richtig": "Das Volk bestimmt mit.", "falsch": ["Einer bestimmt allein.", "Niemand bestimmt.", "Der Stärkste bestimmt."]},
+    {"id": "a4b56e52", "art": "wahl", "frage": "Ab welchem Alter darf man den Bundestag wählen?", "richtig": "ab 18 Jahren", "falsch": ["ab 10 Jahren", "ab 21 Jahren", "ab 30 Jahren"]},
+    {"id": "a1b74ae2", "art": "wahl", "frage": "Wo tagt der Bundestag?", "richtig": "in Berlin", "falsch": ["in Bonn", "in München", "in Hamburg"]},
+    {"id": "aaa057d1", "art": "wahl", "frage": "Wie wählt man in Deutschland?", "richtig": "geheim und frei", "falsch": ["laut vor allen", "nur mit Erlaubnis", "per Los"]},
+    {"id": "abe51a4c", "art": "ordnen", "frage": "Vom Kleinen zum Großen.", "reihe": ["Familie", "Gemeinde", "Bundesland", "Deutschland", "Europäische Union"]},
+    {"id": "a4ab1c35", "art": "wahl", "frage": "Wer vertritt die Kinder einer Klasse?", "richtig": "die Klassensprecher", "falsch": ["die Bürgermeister", "die Eltern allein", "die Nachbarklasse"]},
+    {"id": "aca9642d", "art": "sortieren", "frage": "Recht oder Pflicht?", "koerbe": ["Recht", "Pflicht"], "dinge": [["spielen", 0], ["eigene Meinung sagen", 0], ["vor Gewalt geschützt sein", 0], ["zur Schule gehen", 1], ["Regeln im Verkehr beachten", 1]]},
+    {"id": "a0813562", "art": "wahl", "frage": "5 Kinder stimmen ab: 3 für Fußball, 2 für Fangen. Was wird gespielt?", "richtig": "Fußball", "falsch": ["Fangen", "nichts", "beides gleichzeitig"], "erklaerung": "Die Mehrheit entscheidet."}
+   ]
+  },
+  {"id": "medien", "name": "Sicher im Internet", "symbol": "💻", "ziel": "Ich bin sicher im Netz unterwegs.", "tipp": "Erst denken, dann klicken. Im Zweifel fragst du Mama oder Papa.",
+   "aufgaben": [
+    {"id": "a884c1a3", "art": "sortieren", "frage": "Darf das ins Internet?", "koerbe": ["besser geheim", "kein Problem"], "dinge": [["Passwort", 0], ["Adresse", 0], ["Telefonnummer", 0], ["Lieblingstier", 1], ["Buchtipp", 1], ["Rezept", 1]]},
+    {"id": "afc34500", "art": "wahl", "frage": "Jemand Fremdes will sich mit dir treffen. Was tust du?", "richtig": "sofort den Eltern sagen", "falsch": ["hingehen", "ein Foto schicken", "es geheim halten"]},
+    {"id": "ae8d19e5", "art": "wahl", "frage": "Welches Passwort ist am sichersten?", "richtig": "Tiger!7malt&Eis", "falsch": ["1234", "dein Vorname", "passwort"]},
+    {"id": "a8cc44ea", "art": "wahl", "frage": "Stimmt alles, was im Internet steht?", "richtig": "Nein, man muss es prüfen.", "falsch": ["Ja, immer.", "Nur bei bunten Seiten.", "Nur abends."]},
+    {"id": "afe9d332", "art": "wahl", "frage": "Darfst du ein Foto von deiner Freundin einfach hochladen?", "richtig": "Nur, wenn sie und ihre Eltern einverstanden sind.", "falsch": ["Ja, immer.", "Ja, wenn es lustig ist.", "Ja, nachts."]},
+    {"id": "a98ea4dd", "art": "wahl", "frage": "Jemand schreibt im Klassenchat gemeine Sachen. Was hilft?", "richtig": "nicht mitmachen und Erwachsenen Bescheid sagen", "falsch": ["zurückschimpfen", "weiterschicken", "mitlachen"]},
+    {"id": "a09aa14f", "art": "wahl", "frage": "„Du hast 1000 € gewonnen, klick hier!“ Was ist das?", "richtig": "meistens Betrug", "falsch": ["ein echter Gewinn", "ein Brief von Oma", "Hausaufgaben"]},
+    {"id": "af112aa1", "art": "wahl", "frage": "Was ist eine Quelle?", "richtig": "woher eine Information stammt", "falsch": ["ein Virus", "ein Bildschirm", "ein Kabel"]}
+   ]
+  }
+ ]
+}

@@ -47,6 +47,23 @@ def fusszeile(titel):
             'FernsehFranzi – ' + titel + ' · Seite <span class="pageNumber"></span> von <span class="totalPages"></span></div>')
 
 
+def version_eintragen(seite):
+    """8.0.231: die Version im Handbuch kommt aus VERSION (stand vorher von Hand drin und veraltete)."""
+    with open(os.path.join(REPO, "VERSION")) as f:
+        version = f.read().strip()
+    seite.evaluate("v => document.querySelectorAll('.ff-version').forEach(e => { e.textContent = v; })", version)
+
+
+# Druckbild mit mindestens 300 dpi: Kein Bild wird breiter als seine Pixel hergeben (1600 px = 13,5 cm)
+BILDER_JS = """async () => { await Promise.all([...document.images].map(b => b.decode().catch(() => null)));
+    document.querySelectorAll('figure img').forEach(b => { const a = b.closest('.ausschnitt') || b;
+        a.style.maxWidth = `min(${getComputedStyle(a).maxWidth}, ${(b.naturalWidth / 302).toFixed(3)}in)`; }); }"""
+
+
+def bilder_begrenzen(seite):
+    seite.evaluate(BILDER_JS)
+
+
 def kapitel_seiten(pdf):
     """{"k01": 3, …}: auf welcher Seite steht welche Kapitel-Marke?"""
     import re
@@ -66,6 +83,8 @@ def handbuch(browser, tmp):
     seite = browser.new_page()
     seite.goto("file://" + HANDBUCH_QUELLE)
     seite.evaluate("document.fonts.ready")
+    version_eintragen(seite)
+    bilder_begrenzen(seite)
     optionen = dict(format="A4", print_background=True, display_header_footer=True, header_template="<span></span>",
                     footer_template=fusszeile("Das Handbuch"), prefer_css_page_size=True)
     seite.pdf(path=innen, **optionen)

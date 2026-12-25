@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FernsehFranzi Fernbedienung",
-  "version": "1.0",
-  "description": "Fernbedienung in Plex (Pfeile navigieren) und flüssiges YouTube auf dem Pi 3 (H.264).",
+  "version": "1.3",
+  "description": "Fernbedienung in Plex (Pfeile navigieren) und immer 100 % Zoom.",
   "content_scripts": [
     {
       "matches": [
@@ -19,18 +19,9 @@
       ],
       "run_at": "document_start",
       "all_frames": true
-    },
-    {
-      "matches": [
-        "https://*.youtube.com/*",
-        "https://*.youtube-nocookie.com/*"
-      ],
-      "js": [
-        "youtube.js"
-      ],
-      "run_at": "document_start",
-      "all_frames": true,
-      "world": "MAIN"
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "zoom.js"
+  }
 }

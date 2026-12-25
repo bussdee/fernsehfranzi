@@ -55,7 +55,7 @@ class Oberflaeche(unittest.TestCase):
     def test_spiel_und_editor(self):
         with open(os.path.join(REPO, "web", "js", "spiele", "huepfen.js"), encoding="utf-8") as f:
             js = f.read()
-        for wort in ("portalZeichnen", "z.kanone", "z.blase", "z.magnet", "z.riese", "levelNr(", "L.weiter", '"#=IJxDE"'):
+        for wort in ("portalZeichnen", "z.kanone", "z.blase", "z.magnet", "z.riese", "levelNr(", "L.weiter", '"#=IJxDEK?!%u"'):
             self.assertIn(wort, js)
         with open(os.path.join(REPO, "web", "js", "eltern-level-editor.js"), encoding="utf-8") as f:
             ed = f.read()

@@ -1,0 +1,26 @@
+/* Urkunde: A4 quer, Farben bleiben auch auf einem Schwarz-Weiß-Drucker lesbar */
+@font-face { font-family: "FF Text"; src: url("/fonts/noto-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "FF Text"; src: url("/fonts/noto-sans-800.woff2") format("woff2"); font-weight: 800; }
+@font-face { font-family: "FF Text"; src: url("/fonts/noto-sans-500.woff2") format("woff2"); font-weight: 500; }
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #dfe5ec; color: #2b2116; font: 500 16px/1.4 "FF Text", sans-serif; }
+nav { display: flex; gap: 20px; align-items: center; padding: 14px 20px; }
+nav button { font: inherit; font-weight: 600; padding: 10px 26px; border: 0; border-radius: 12px; background: #2f5bd3; color: #fff; cursor: pointer; }
+nav a { color: #1b3f86; }
+main[hidden] { display: none; }
+main { width: 297mm; height: 209mm; margin: 0 auto 24px; padding: 20mm 28mm 16mm; background: #fffdf6; text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+main::before { content: ""; position: absolute; inset: 9mm; border: 1.6mm solid #d99a1c; border-radius: 7mm; }
+main::after { content: ""; position: absolute; inset: 12.5mm; border: .4mm solid #d99a1c; border-radius: 4.5mm; }
+.oben { margin: 4mm 0 0; font-size: 17mm; font-weight: 800; line-height: 1.1; color: #a8650c; letter-spacing: .01em; }
+h1 { margin: 8mm 0 0; font-size: 15mm; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+h1.leer { width: 130mm; height: 16mm; border-bottom: .4mm solid #2b2116; }
+.satz { margin: 4mm 0 0; font-size: 6mm; }
+h2 { margin: 6mm 0 0; font-size: 12mm; font-weight: 800; line-height: 1.15; color: #1f5f43; }
+.ziel { margin: 2mm 0 0; font-size: 6mm; }
+.unten { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr 44mm 1fr; align-items: end; gap: 10mm; font-size: 4.6mm; padding: 0 8mm 6mm; }
+.unten span { border-top: .4mm solid #2b2116; padding-top: 2mm; }
+.unten span:last-child { grid-column: 3; }
+.unten img { width: 40mm; height: 34mm; object-fit: contain; justify-self: center; }
+#leer { padding: 40px 20px; text-align: center; }
+@media print { nav { display: none; } body { background: none; } main { margin: 0; } }

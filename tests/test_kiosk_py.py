@@ -180,12 +180,12 @@ class Befehl(unittest.TestCase):
         self.assertTrue(any(s.startswith("--load-extension=") and s.endswith("fernbedienung") for s in befehl))
         self.assertEqual(befehl[-1], "http://127.0.0.1:8765/")
 
-    def test_erweiterung_hat_plex_und_youtube(self):
+    def test_erweiterung_hat_plex(self):
         import json
         with open(os.path.join(REPO, "fernbedienung", "manifest.json")) as f:
             skripte = {s["js"][0]: s for s in json.load(f)["content_scripts"]}
-        self.assertEqual(skripte["youtube.js"]["world"], "MAIN")
-        self.assertEqual(skripte["youtube.js"]["run_at"], "document_start")
+        self.assertIn("plex.js", skripte)
+        self.assertNotIn("youtube.js", skripte)          # 8.0.254: kein Eingriff in YouTube mehr
 
 if __name__ == "__main__":
     unittest.main()

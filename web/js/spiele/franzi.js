@@ -5,23 +5,24 @@
  * Hintergrund außer dem Nachladen alle 60 s. Nur Minispiele zeichnen flüssig - und nur, solange sie laufen.
  * Minispiele geben keine Sterne (sie machen Franzi glücklich). Sterne gibt es in „Mein Tag“, ausgeben kann man sie im Shop.
  */
-import { el, bild, franzi, kleidungZuSachen } from "../gemeinsam.js";
-import bass from "./bass.js";
+import { el, bild, franzi, kleidungZuSachen, setzeFranziLaune, protokoll } from "../gemeinsam.js";
+import { einmal } from "../anfrage.js";
 import fotoalbum from "./fotoalbum.js";
 import { kopf, ton, ereignis } from "./kern.js";
-import { zaehnePutzen, schlaflied, doktorSpielen, trickUeben, pstSpiel } from "./franzi-mini.js";
-import { mikroOeffnen } from "./mikro.js";                                                   /* 8.0.122 */       /* 8.0.53 */
+import { zaehnePutzen } from "./zaehneputzen.js";
+import { schlaflied, doktorSpielen, trickUeben, pstSpiel, hausaufgabeMachen } from "./franzi-mini.js";
+import { mikroOeffnen } from "./mikro.js";
+import { schreckWache, SCHRECK, SCHRECK_SAETZE, SCHRECK_SAETZE_SCHLAF, BERUHIGT } from "./franzi-schreck.js";   /* 8.0.238 */                                                   /* 8.0.122 */       /* 8.0.53 */
 import { reiter, liste, hinweisZeile } from "./seite.js";
 import { raumSzene } from "./franzi-raum.js";
-import { essenFangen, schrubben, sterneFangen } from "./franzi-pflege.js";   /* 8.0.107 */
+import { essenFangen, schrubben } from "./franzi-pflege.js";   /* 8.0.107 */
 import { REITER, AKTIONEN, WERTE, GESICHT, PFLEGE_GESICHT, reaktion, RAUM_NAME, RAUM_DEKO, ZEICHNUNG, RAUM_TIPP, DING, BESCHREIBUNG, DING_AKTIONEN, OHNE_FREUDE, ART_NAME } from "./franzi-daten.js";   /* 8.0.107 */
 import { musikQuelle, musikSpieler } from "../musik.js";
 import { taktFolgen } from "./tanzen.js";
+import { gespraechPlan, reaktion as gespraechReaktion, erinnerung } from "./franzi-gespraech.js";   /* 8.0.287 */
+import { sprachBereit, stimmeAn, stimmeVorab, sage, verstumme } from "../sprache.js";   /* 8.0.292: Franzi spricht */
 import { DING_SVG, dingBilderLaden, hatDingBild } from "./dinge.js";
 import memory from "./memory.js";
-import drei from "./drei.js";
-import echo from "./echo.js";
-import snake from "./snake.js";
 import stimmspiele from "./stimmspiele.js";
 import huepfen from "./huepfen.js";
 
@@ -39,7 +40,9 @@ function dingBild(k) {
   return b;
 }
 /* 6.9.56: was ein Gegenstand Besonderes kann (Shop-Vorschau) */
-const EINGEBAUT = { "spiel-fotoalbum": fotoalbum, "spiel-bass": bass, "spiel-memory": memory, "spiel-dreigewinnt": drei, "spiel-simon": echo, "spiel-snake": snake, "spiel-stimme": stimmspiele, "spiel-huepfen": huepfen };
+/* 8.1: Bass und Tonstudio (Gitarre/Keyboard im Zimmer) sind groß - sie laden erst, wenn Franzi sie öffnet */
+const SPAETER = { "spiel-bassabenteuer": () => import("./bass-abenteuer.js"), "spiel-lieder": () => import("./liedbastler.js") };
+const EINGEBAUT = { "spiel-fotoalbum": fotoalbum, "spiel-memory": memory, "spiel-stimme": stimmspiele, "spiel-huepfen": huepfen };
 
 export default {
   symbol: "🐾",
@@ -51,6 +54,7 @@ export default {
     async function lade(besuch = false) {
       try {
         z.d = await api.hole("/api/franzi" + (besuch ? "?besuch=1" : ""));
+        setzeFranziLaune(z.d?.laune);                               /* 8.0.205 */
         if (besuch && z.d.satz) z.satz = z.d.satz;
         z.fehler = "";
       } catch (e) { z.fehler = e.message || "Franzi ist gerade nicht erreichbar."; }
@@ -58,7 +62,9 @@ export default {
     }
     async function sende(pfad, daten, danach) {
       try {
-        z.d = await api.sende(pfad, daten);
+        z.d = /\/(kaufen|angebot)$/.test(pfad)                        /* v9: ein Druck kauft nie doppelt */
+          ? await einmal(pfad + (daten.item || daten.nr), (anfrage) => api.sende(pfad, { ...daten, anfrage })) : await api.sende(pfad, daten);
+        setzeFranziLaune(z.d?.laune);
         if (z.d.satz) z.satz = z.d.satz;
         danach?.();
         if (z.jubel > Date.now()) setTimeout(() => { if (z.jubel <= Date.now()) zeige(); }, z.jubel - Date.now() + 100);
@@ -67,10 +73,16 @@ export default {
     }
 
     /* ---------------------------------------------------------------- Einträge je Reiter */
-    const art = () => REITER[z.reiter][0];
+    const ohneDia = () => z.d?.diamanten === false;                                  /* v9: Erwachsene haben keine Diamanten - kein Shop, kein Zähler */
+    const reiterDa = () => (ohneDia() ? REITER.filter(([r]) => r !== "shop") : REITER);
+    const art = () => (reiterDa()[z.reiter] || REITER[0])[0];
     function eintraege() {
       const d = z.d;
       if (!d) return [];
+      /* 8.0.287: Gespräch - Franzi fragt, das Kind antwortet */
+      if (z.gespraech) return z.gespraech.wartet ? [] : [
+        { antwort: "ja", symbol: "👍", titel: "Ja", rechts: z.gespraech.sprache ? "oder sag es 🎤" : "" },
+        { antwort: "nein", symbol: "👎", titel: "Nein" }, { antwort: "weiss-nicht", symbol: "🤷", titel: "Weiß nicht" }];
       /* 8.0.6: wie in der Musik-Seite - Künstler → Alben → Lieder; „Alle Lieder“ sammelt auch aus Unterordnern */
       /* 8.0.119: Liederbox - freie Kategorien, dazu ein Hinweis, wie viele Lieder noch warten */
       if (art() === "zimmer" && z.tanz?.box) return [
@@ -87,7 +99,11 @@ export default {
                 z.tanz.lieder ? { tanz: "liederbox", symbol: "🎵", titel: "Andere Lieder" } : { tanz: "auswahl", symbol: "💿", titel: "Andere Musik" },
                 { tanz: "aus", symbol: "⏹️", titel: "Musik aus" }];
       }
-      if (art() === "zimmer") return [...(d.schlaeft ? [{ id: "pst", symbol: "🤫", titel: "Pst – leise zudecken", rechts: d.pst_heute ? "✔ heute" : "" }] : []),   /* 8.0.122 */
+      /* 8.0.234: in der Schule ist Franzi weg - nur ein Hinweis; danach stehen die Hausaufgaben ganz oben */
+      if ((art() === "zimmer" || art() === "spielen") && d.schule?.jetzt) return [{ schulweg: true, symbol: "🏫", titel: "In der Schule", rechts: `bis ${d.schule.bis} Uhr` }];
+      if (art() === "zimmer") return [...(d.geschichte ? [{ geschichte: true, symbol: "📖", titel: "Geschichte von heute", rechts: "✨ neu" }] : []),   /* 8.1: statt Fenster */
+        ...(d.schule?.hausaufgabe ? [{ id: "hausaufgabe", symbol: "✏️", titel: "Hausaufgaben", rechts: d.schule.symbol }] : []),
+        ...(d.schlaeft ? [{ id: "pst", symbol: "🤫", titel: "Pst – leise zudecken", rechts: d.pst_heute ? "✔ heute" : "" }] : []),   /* 8.0.122 */
         ...(d.krank ? [{ id: "doktor", symbol: "🩺", titel: "Doktor spielen" }] : []),   /* 8.0.110 */
         ...(d.advent_offen ? [{ id: "advent", symbol: "🚪", titel: "Adventstürchen öffnen", rechts: "🎄 heute" }] : []),   /* 8.0.111 */
         ...AKTIONEN.filter(([a]) => a !== "ball" || d.besitz.includes("spielzeug-ball"))
@@ -97,19 +113,21 @@ export default {
         ...(d.liederbox ? [{ tanz: "liederbox", symbol: "🎵", titel: "Liederbox", rechts: `Stufe ${d.liederbox.stufe}` }] : []),   /* 8.0.119 */
         /* 6.9.59: Mikrofon und Gitarre im Zimmer starten die Stimm- und Bass-Spiele (zusätzlich zu den Kacheln) */
         ...DING_AKTIONEN.filter((x) => d.besitz.includes(x.ding)).map((x) => ({ spiel: x.spiel, symbol: x.symbol, titel: x.titel })),
+        ...(d.schlaeft ? [] : [{ reden: true, symbol: "💬", titel: "Mit Franzi reden" }]),   /* 8.0.287 */
+        ...(d.schlaeft ? [] : [{ witz: true, symbol: "😂", titel: !z.witz ? "Erzähl mir einen Witz" : z.witz.i < z.witz.zeilen.length - 1 ? "Und dann? 🤔" : "Noch einen Witz!" }]),   /* 8.1 */
         ...(zimmerDinge().length ? [{ anfassen: true, symbol: "👆", titel: "Etwas anfassen" }] : [])];
       if (art() === "spielen") return d.katalog.filter((k) => k.art === "spiel" && k.hat)
         .map((k) => ({ id: k.id, symbol: k.symbol, titel: k.name, rechts: d.rekorde[k.id] ? `Rekord ${d.rekorde[k.id]}` : "" }));
       if (art() === "shop") return [
         ...d.angebote.map((a) => ({ angebot: a.nr, symbol: a.symbol, titel: a.name, preis: a.preis,
-                                    zeile: a.minuten ? `${a.minuten} Minuten${a.art === "wochenende" ? " · nur am Wochenende" : a.art === "sperrzeit" ? " · auch in der Pause" : ""}` : "von Mama oder Papa",
-                                    rechts: `${a.preis} ⭐` + (a.noch === 0 ? " · diese Woche schon" : "") })),
+                                    zeile: "von Mama oder Papa",
+                                    rechts: `${a.preis} 💎` + (a.noch === 0 ? " · diese Woche schon" : "") })),
         /* 8.0.4: was noch nicht aufgestellt werden kann (kein passender Raum), ist gesperrt - und steht weiter unten */
         /* 8.0.16: Angebot der Woche steht ganz oben, halber Preis */
         ...d.katalog.filter((k) => !k.hat && !k.level).sort((a, b) => (b.id === d.wunsch?.id) - (a.id === d.wunsch?.id) || Boolean(b.angebot) - Boolean(a.angebot) || Boolean(a.raum_fehlt) - Boolean(b.raum_fehlt))
           .map((k) => ({ item: k.id, symbol: k.symbol, titel: (d.wunsch?.id === k.id ? "💭 " : "") + (k.angebot ? `🏷️ ${k.name}` : k.name), preis: k.preis, gesperrt: k.raum_fehlt || "",
-                         zeile: (d.wunsch?.id === k.id ? "Franzis Wunsch! · " : "") + (k.angebot ? `Angebot der Woche – statt ${k.statt} ⭐ · ` : "") + ART_NAME[k.art] + (k.info ? ` · ${k.info}` : (k.nur_in || []).length ? ` · für ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}` : ""),   /* 8.0.44: was es kann */
-                         rechts: k.raum_fehlt ? `🔒 ${k.preis} ⭐` : `${k.preis} ⭐` })),
+                         zeile: (d.wunsch?.id === k.id ? "Franzis Wunsch! · " : "") + (k.angebot ? `Angebot der Woche – statt ${k.statt} 💎 · ` : "") + ART_NAME[k.art] + (k.info ? ` · ${k.info}` : (k.nur_in || []).length ? ` · für ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}` : ""),   /* 8.0.44: was es kann */
+                         rechts: k.raum_fehlt ? `🔒 ${k.preis} 💎` : `${k.preis} 💎` })),
         /* 6.9.37: Level-Belohnungen stehen am Ende, nicht käuflich (bis Level 4 Gegenstände, danach Räume) */
         ...d.katalog.filter((k) => !k.hat && k.level).sort((a, b) => a.level - b.level)
           .map((k) => ({ stufe: k.level, vorschauId: k.id, symbol: k.symbol, titel: k.name, zeile: `${ART_NAME[k.art]} · Belohnung`,
@@ -135,7 +153,7 @@ export default {
                                                sb.nicht ? `mag keine ${sb.nicht[1]} ${sb.nicht[0]}` : "mag nicht ???"].join(" · "),
           zeile: [sb.farbe ? `Lieblingsfarbe ${sb.farbe}` : "Lieblingsfarbe ???", sb.spiel ? `Lieblingsspiel ${sb.spiel}` : "Lieblingsspiel ???"].join(" · ") }];
       const sammel = [{ sammelalbum: true, symbol: "📒", titel: `Sammelalbum (${d.album?.verschieden || 0} von ${d.album?.gesamt || 0})`, zeile: "OK = ansehen" }];   /* 8.0.111 */
-      return [...steck, ...sammel, ...album, ...d.tagebuch.map((t) => ({ symbol: { fund: "📒", freund: "💖", vorliebe: "💛", trick: "🎪", krank: "🤒", gesund: "💪", hallo: "👋", reise: "🧳", wieder: "🎨", spiel: "🎮", neu: "🎁", angebot: "⭐", ereignis: "✨", geschenk: "🎁", wunsch: "💭", geschichte: "📖", rekord: "🏆", zaehne: "🪥" }[t.art] || "📔",
+      return [...steck, ...sammel, ...album, ...d.tagebuch.map((t) => ({ symbol: { fund: "📒", freund: "💖", vorliebe: "💛", trick: "🎪", krank: "🤒", gesund: "💪", hallo: "👋", reise: "🧳", wieder: "🎨", spiel: "🎮", neu: "🎁", angebot: "💎", ereignis: "✨", geschenk: "🎁", wunsch: "💭", geschichte: "📖", rekord: "🏆", zaehne: "🪥" }[t.art] || "📔",
                                        titel: t.text, zeile: t.zeit.slice(8, 10) + "." + t.zeit.slice(5, 7) + ". " + t.zeit.slice(11, 16) }))];
     }
 
@@ -173,23 +191,27 @@ export default {
           : el("p", { text: "Noch leer. Franzi bringt dir Sachen mit, wenn ihr beste Freunde seid – und es gibt Überraschungen für erfüllte Bitten und im Advent." }),
         el("p", { class: "pk-hilfe", text: "OK oder STOP: zurück" }))));
     }
-    /* 8.0.37: Geschichte des Tages - Karte über dem Zimmer, OK oder ZURÜCK antwortet (beides ist gut) */
-    const geschichteOffen = () => z.d?.geschichte && !z.karte && !z.spiel && !z.einrichten && !z.anfassen;
+    /* 8.0.37: Geschichte des Tages - Karte über dem Zimmer. 8.1: öffnet sich nicht mehr von selbst, sondern über den ersten
+       Eintrag im Zimmer („📖 Franzis Geschichte von heute“); ← → wählt die Antwort, OK antwortet, STOP = später */
+    const geschichteOffen = () => z.geschichteAuf && z.d?.geschichte && !z.karte && !z.spiel && !z.einrichten && !z.anfassen;
     function zeigeGeschichte() {
       const alt = inhalt.querySelector(".fg-ansicht");
       if (!geschichteOffen()) { alt?.remove(); return; }
       const g = z.d.geschichte;
       const neu = el("div", { class: "fg-ansicht" }, el("div", { class: "fg-karte" },
         el("div", { class: "fg-titel", text: "📖 Franzis Geschichte von heute" }), el("p", { class: "fg-text", text: g.text }),
-        el("div", { class: "fg-wahl" }, el("div", { class: "fg-knopf ja" }, el("b", { text: "OK" }), el("span", { text: g.ja })),
-          el("div", { class: "fg-knopf nein" }, el("b", { text: "ZURÜCK" }), el("span", { text: g.nein })))));
+        el("div", { class: "fg-wahl" }, el("div", { class: "fg-knopf ja" + (z.gw === 0 ? " gewaehlt" : "") }, el("span", { text: g.ja })),
+          el("div", { class: "fg-knopf nein" + (z.gw === 1 ? " gewaehlt" : "") }, el("span", { text: g.nein }))),
+        el("p", { class: "fg-hilfe", text: "← → wählen · OK antworten · STOP später" })));
       if (alt) alt.replaceWith(neu); else inhalt.append(neu);
     }
     function geschichteTaste(t) {
-      const ja = t === "Enter" || t === " ";
-      if (!ja && t !== "Escape" && t !== "Backspace") return true;      /* Pfeile tun hier nichts */
-      if (ja && performance.now() < offenAb) return true;
-      z.d.geschichte = null; zeigeGeschichte();
+      if (t === "ArrowLeft" || t === "ArrowRight") { z.gw = 1 - z.gw; zeigeGeschichte(); ton("bewegen"); return true; }
+      if (t === "Escape" || t === "Backspace") { z.geschichteAuf = false; zeigeGeschichte(); zeige(); return true; }   /* später */
+      if (t !== "Enter" && t !== " ") return true;
+      if (performance.now() < offenAb) return true;
+      const ja = z.gw === 0;
+      z.geschichteAuf = false; z.d.geschichte = null; zeigeGeschichte();
       sende("/api/franzi/tun", { aktion: "geschichte", ja }, () => {
         const r = z.d.reaktion;
         if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 5000; ereignis("franzi", "ok"); }
@@ -231,13 +253,14 @@ export default {
       const extra = BESCHREIBUNG[k.id] || { raum: "Ein neuer Raum zum Einrichten.", kleidung: "Franzi kann es anziehen.",
         spiel: "Ein Minispiel, das du mit Franzi spielen kannst.", moebel: "Kannst du im Zimmer aufstellen.", spielzeug: "Kannst du im Zimmer aufstellen." }[k.art] || "";
       const wo = (k.nur_in || []).length ? ` Passt in: ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}.` : "";
-      const preis = k.level ? `Belohnung für Level ${k.level}` : `${k.preis} ⭐`;
+      const preis = k.level ? `Belohnung für Level ${k.level}` : `${k.preis} 💎`;
       return `👀 ${k.name} – ${extra}${wo} (${preis})`;
     }
     function zimmerBild(d) {
       const vorschau = shopVorschau(d);
       const raumId = vorschau?.art === "raum" ? vorschau.id : d.raum;
-      const stimmung = d.abenteuer ? "unterwegs" : d.stimmung;
+      const schule = d.schule?.jetzt;                                               /* 8.0.234 */
+      const stimmung = d.abenteuer || schule ? "unterwegs" : d.stimmung;
       const schlaeft = d.schlaeft && !vorschau && !(z.jubel > Date.now());          /* 8.0.108: schläft sichtbar (im Bett) */
       const gesicht = z.jubel > Date.now() ? (z.jubelGesicht || "jubel") : vorschau ? "froh" : schlaeft ? "schlaf" : GESICHT[stimmung] || "froh";
       const raum = el("div", { class: "fz-raum" + (vorschau ? " fz-mit-vorschau" : ""), "data-raum": raumId, "data-nacht": d.nacht ? "1" : "0",
@@ -283,8 +306,10 @@ export default {
       });
       if (d.ereignis?.symbol) raum.append(el("div", { class: "fz-ereignis" }, bild(d.ereignis.symbol)));
       /* 8.0.36: Franzis Wunsch als kleine Denkblase (steht still, keine Animation) */
-      if (d.wunsch) raum.append(el("div", { class: "fz-wunsch", title: `Franzi wünscht sich: ${d.wunsch.name}` }, el("span", { text: "💭" }), bild(d.wunsch.symbol)));
-      if (d.abenteuer) raum.append(el("div", { class: "fz-postkarte" }, d.abenteuer.postkarte ? el("img", { src: `/bilder/postkarten/${d.abenteuer.postkarte.karte}.jpg`, alt: "" }) : bild("🧳"),
+      if (d.wunsch && !ohneDia()) raum.append(el("div", { class: "fz-wunsch", title: `Franzi wünscht sich: ${d.wunsch.name}` }, el("span", { text: "💭" }), bild(d.wunsch.symbol)));
+      if (schule) raum.append(el("div", { class: "fz-postkarte fz-schulkarte" }, el("div", { class: "fz-schul-symbol", text: "🎒" }),
+                                el("div", { text: `Franzi ist in der Schule: ${d.schule.symbol} ${d.schule.fach}` }), el("div", { text: `Um ${d.schule.bis} Uhr ist sie wieder da.` })));
+      else if (d.abenteuer) raum.append(el("div", { class: "fz-postkarte" }, d.abenteuer.postkarte ? el("img", { src: `/bilder/postkarten/${d.abenteuer.postkarte.karte}.jpg`, alt: "" }) : bild("🧳"),
                                       el("div", { text: `Postkarte ${d.abenteuer.ort}` })));
       else {
         /* 6.9.5: Wetter zieht Franzi an - nur, was das Kind nicht selbst gewählt hat */
@@ -339,10 +364,11 @@ export default {
       return k;
     }
     function werteLeiste(d) {
-      return el("div", { class: "fz-werte" }, ...WERTE.map(([k, s, t]) =>
-        el("div", { class: "fz-wert" + (d.werte[k] < 25 ? " niedrig" : "") }, bild(s),
-          el("span", { class: "fz-wert-name", text: t }),
-          el("span", { class: "fz-balken" }, el("span", { style: `width:${d.werte[k]}%` })))),
+      /* 8.1: ruhiger - die fünf Werte als eine kompakte Zeile (Symbol + kurzer Balken), Name nur bei niedrigem Wert */
+      return el("div", { class: "fz-werte kompakt" }, el("div", { class: "fz-werte-zeile" }, ...WERTE.map(([k, s, t]) =>
+        el("div", { class: "fz-wert" + (d.werte[k] < 25 ? " niedrig" : ""), title: t }, bild(s),
+          el("span", { class: "fz-balken" }, el("span", { style: `width:${d.werte[k]}%` })),
+          d.werte[k] < 25 ? el("span", { class: "fz-wert-name", text: t }) : null))),
         d.typ ? el("div", { class: "fz-typ", text: `✨ ${d.typ}` }) : null,
         /* 8.0.111: Freundschaft und die Bitte der Woche */
         d.freundschaft ? el("div", { class: "fz-ziel" }, el("span", { text: `${d.freundschaft.symbol} ${d.freundschaft.name}` }),
@@ -355,10 +381,10 @@ export default {
       const d = z.d;
       if (z.fehler) { inhalt.replaceChildren(hinweisZeile(z.fehler, "😴")); return; }
       if (!d) { inhalt.replaceChildren(hinweisZeile("Franzi kommt …")); return; }
-      punkte.textContent = `⭐ ${d.sterne}`;
+      punkte.textContent = ohneDia() ? "" : `💎 ${d.sterne}`;
       const e = eintraege();
       z.wahl = Math.min(z.wahl, Math.max(0, e.length - 1));
-      const leer = { spielen: "Noch keine Spiele.", shop: "Du hast schon alles! 🎉", schrank: "Noch nichts im Schrank.", tagebuch: "Noch keine Einträge." }[art()];
+      const leer = { spielen: ohneDia() ? "Noch keine Spiele." : "Noch keine Spiele – im Shop gibt es Memory, Franzi hüpft und die Stimm-Spiele.", shop: "Du hast schon alles! 🎉", schrank: "Noch nichts im Schrank.", tagebuch: "Noch keine Einträge." }[art()];
       const rechts = z.einrichten ? el("div", { class: "fz-seite fz-einrichten-hilfe" },
         el("h3", { text: "🏠 Einrichten" }),
         z.einrichten.menue ? liste([{ symbol: "✔️", titel: "Hier hinstellen" }, { symbol: "🧹", titel: "Wegräumen" }, { symbol: "↔️", titel: "Weiter verschieben" }],
@@ -369,7 +395,7 @@ export default {
         art() === "zimmer" ? werteLeiste(d) : null,
         liste(e.map((x, i) => (z.kaufen === i ? { ...x, rechts: "Nochmal OK = kaufen" } : x)), z.wahl,
               { sichtbar: art() === "zimmer" ? 5 : 7, leer, markieren: art() !== "tagebuch" }));
-      inhalt.replaceChildren(el("div", { class: "fz-wurzel" }, reiter(REITER.map((r) => r[1]), z.reiter), el("div", { class: "fz-haupt" }, zimmerBild(d), rechts)));
+      inhalt.replaceChildren(el("div", { class: "fz-wurzel" }, reiter(reiterDa().map((r) => r[1]), z.reiter), el("div", { class: "fz-haupt" }, zimmerBild(d), rechts)));
       if (z.karte) zeigeKarte();                          /* 6.9.49: offene Postkarte bleibt beim Neuzeichnen */
       if (z.sammel) zeigeSammelalbum();                   /* 8.0.111 */
       zeigeGeschichte();                                  /* 8.0.37 */
@@ -482,9 +508,15 @@ export default {
       z.wahl = 0; ton("ok"); zeige();
     }
     /* 8.0.119: Liederbox - Lieder aus dem Klang-Ordner „Timer- & Routine-Musik“; Unterordner = Kategorie */
-    const liederQuelle = musikQuelle(api, "routine-lieder");
+    const routineQuelle = musikQuelle(api, "routine-lieder");
+    /* 8.0.285: Band-Songs (Bass-Bühne) spielen über ihre eigene Adresse; Pfad „band:<url>“ */
+    const liederQuelle = { ...routineQuelle, datei: (pfad) => (pfad.startsWith("band:") ? pfad.slice(5) : routineQuelle.datei(pfad)) };
     async function liederboxAuf() {
-      const alle = await liederQuelle.titelTief("", 400, 1).catch(() => []);
+      const alle = await routineQuelle.titelTief("", 400, 1).catch(() => []);
+      /* 8.0.285: Band-Songs kommen erst nach allen Routine-Liedern dazu, einer nach dem anderen (Server zählt band_frei) */
+      const band = ((await api.hole("/api/band-songs").catch(() => null))?.songs || [])
+        .map((b) => ({ name: b.titel, pfad: "band:" + b.url, album: "🤘 Band-Songs", albumPfad: "", merken: false }));
+      const bandFrei = z.d.liederbox?.band_frei ?? 0;
       /* 8.0.130: selbst gebaute Lieder aus dem Lied-Bastler kommen als eigene Kategorie dazu (immer frei) */
       const gebaut = ((await api.hole("/api/lieder").catch(() => null))?.lieder || []).map((l) => ({ name: l.name, pfad: "lied:" + l.id, lied: l }));
       if (!alle.length && !gebaut.length) { api.hinweis("In der Liederbox sind noch keine Lieder."); return; }
@@ -494,8 +526,9 @@ export default {
         const name = t.albumPfad ? t.album : "Lieder";
         (box.find((k) => k.name === name) || box[box.push({ name, lieder: [] }) - 1]).lieder.push(t);
       }
+      if (bandFrei > 0) box.push({ name: "🤘 Band-Songs", lieder: band.slice(0, bandFrei) });
       if (z.tanz?.spieler && !z.tanz.lieder) tanzStopp();          /* Musik aus dem Archiv aus, die Liederbox spielt */
-      z.tanz = { ...(z.tanz || {}), box, gesperrt: Math.max(0, alle.length - frei), alben: null };
+      z.tanz = { ...(z.tanz || {}), box, gesperrt: Math.max(0, alle.length - frei) + Math.max(0, band.length - bandFrei), alben: null };
       z.wahl = 0; ton("ok"); zeige();
     }
     async function tanzAktion(x) {
@@ -576,6 +609,23 @@ export default {
     }
 
     /* ---------------------------------------------------------------- OK */
+    /* 8.0.205: „Kein Bock“ (Laune der Eltern): Alles, was Spaß macht (Spiele, Tanzen, Ball, Tricks, Anfassen, Shop, Schrank,
+       Räume, Alben), lehnt Franzi ab. Pflege-Minispiele erst nach dem 5. Bitten. Pflege per Knopf entscheidet der Server genauso. */
+    const BOCKIG = ["Nö. Keine Lust! 😤", "Mag nicht. Später vielleicht.", "Hmpf. Lass mich!", "Nein, nein und nochmal nein!",
+                    "Frag mich nochmal … NEIN.", "*dreht sich weg* 🙄", "Bin gar nicht da."];
+    const BOCKIG_SPASS = ["Spielen? Kein Bock! 😤", "Pfff, langweilig.", "Nö. Heute nicht.", "Mach doch alleine.", "*verschränkt die Arme* 😒",
+                          "Shoppen? Anziehen? Keine Lust auf gar nix.", "Ich bleib hier. Basta."];
+    function bockigNein(immer = false) {
+      if (z.d?.laune !== "bockig") return false;
+      z.bockigN = (z.bockigN || 0) + 1;
+      z.jubelGesicht = "grummelig"; z.jubel = Date.now() + 3000;
+      if (immer || z.bockigN % 5) {
+        z.satz = immer ? BOCKIG_SPASS[(z.bockigN - 1) % BOCKIG_SPASS.length] : BOCKIG[(z.bockigN - 1) % BOCKIG.length];
+        ton("fehler"); zeige(); return true;
+      }
+      z.satz = "Na gut … aber nur, weil du so nervst. 😒";
+      return false;
+    }
     function pflegen(aktion) {
       sende("/api/franzi/tun", { aktion }, () => {
         if (!z.d.reaktion || z.d.reaktion.gesicht !== "genervt") z.akt = { art: aktion, bis: Date.now() + 2600 };   /* 8.0.112: Aktion sichtbar */
@@ -589,9 +639,20 @@ export default {
     function ok() {
       const d = z.d, x = eintraege()[z.wahl];
       if (!d || !x) return;
+      if (z.gespraech) { antworte(x.antwort); return; }                     /* 8.0.287 */
+      if (x.reden) { redenStart(); return; }
+      if (x.witz) { witzWeiter(); return; }                                  /* 8.1: Witze erzählt jetzt Franzi */
+      if (x.geschichte) { z.geschichteAuf = true; z.gw = 0; zeigeGeschichte(); ton("ok"); return; }   /* 8.1 */
       if (d.abenteuer) {
         if (d.abenteuer.postkarte) { karteOeffnen([d.abenteuer.postkarte], 0, true); return; }    /* 6.9.49: erst die Karte */
         lade(true); ton("sieg"); return;
+      }
+      if (x.schulweg) { z.satz = `Franzi lernt gerade ${d.schule.fach}. Um ${d.schule.bis} Uhr ist sie wieder da!`; ton("bewegen"); zeige(); return; }   /* 8.0.234 */
+      if (x.id === "hausaufgabe") { starteMini("hausaufgabe"); return; }
+      if (d.laune === "bockig") {                                  /* 8.0.205: Kein Bock */
+        const pflege = art() === "zimmer" && ["fuettern", "waschen", "zaehne", "schlaflied"].includes(x.id);
+        const server = art() === "zimmer" && ["streicheln", "schlafen", "doktor", "pst"].includes(x.id);   /* zählt der Server */
+        if (!server && bockigNein(!pflege)) return;
       }
       if (x.album) { karteOeffnen(d.postkarten, 0); return; }
       if (x.sammelalbum) { z.sammel = true; ton("ok"); zeigeSammelalbum(); return; }
@@ -605,10 +666,10 @@ export default {
       } else if (art() === "spielen") {
         starteSpiel(x.id);
       } else if (art() === "shop") {
-        if (x.stufe) { z.satz = `${x.titel} bekommen wir mit Level ${x.stufe}` + (x.tage ? ` – und nach ${x.tage} weiteren Sternentagen` : "") +
-                       ". Sammle Sterne in „Mein Tag“!"; ton("bewegen"); zeige(); return; }
+        if (x.stufe) { z.satz = `${x.titel} bekommen wir mit Level ${x.stufe}` + (x.tage ? ` – und nach ${x.tage} weiteren Diamanten-Tagen` : "") +
+                       ". Sammle Diamanten in „Mein Tag“!"; ton("bewegen"); zeige(); return; }
         if (x.gesperrt) { z.satz = `Dafür brauchst du zuerst ${x.gesperrt}. Spare lieber auf etwas anderes!`; ton("fehler"); zeige(); return; }
-        if (d.sterne < x.preis) { z.satz = `Dafür brauchst du ${x.preis} Sterne – sammle sie in „Mein Tag“!`; ton("fehler"); zeige(); return; }
+        if (d.sterne < x.preis) { z.satz = `Dafür brauchst du ${x.preis} Diamanten – sammle sie in „Mein Tag“!`; ton("fehler"); zeige(); return; }
         if (z.kaufen !== z.wahl) { z.kaufen = z.wahl; ton("bewegen"); zeige(); return; }
         z.kaufen = null;
         if (x.item) sende("/api/franzi/kaufen", { item: x.item }, () => { ereignis("kauf", "sieg"); z.jubel = Date.now() + 3000; });
@@ -634,10 +695,12 @@ export default {
 
     /* ---------------------------------------------------------------- Minispiele */
     function spielEnde(id, punkte_ = 0) {
+      if (ZEIT_ID[id]) api.sende("/api/ort", { app: "spiel-franzi" }).catch((e) => console.warn("[/api/ort]", e?.message || e));   /* 8.0.169: Zeit stoppt */
       const dauer = performance.now() - (z.spielStart || 0);
       z.spiel?.schliesse?.();
       z.spiel = null;
       box.classList.remove("fz-spielt");
+      wacheWeiter();                                   /* 8.0.272: Schreck-Wache wieder an */
       if (OHNE_FREUDE.has(id)) { z.satz = "Schöne Bilder!"; zeige(); return; }
       /* 6.9.4: nur wer wirklich gespielt hat (mindestens 15 s oder Punkte), macht Franzi glücklich */
       if (dauer < 15000 && !punkte_) { z.satz = "Doch nicht? Okay, vielleicht später!"; zeige(); return; }
@@ -697,7 +760,7 @@ export default {
       inhalt.replaceChildren(flaeche);
       box.classList.add("fz-spielt");
       const ende = (erg) => {
-        z.spiel?.schliesse?.(); z.spiel = null; box.classList.remove("fz-spielt");
+        z.spiel?.schliesse?.(); z.spiel = null; box.classList.remove("fz-spielt"); wacheWeiter();   /* 8.0.272 */
         if (art === "schlaflied") { if (erg?.geschlafen) pflegen("schlafen"); else { z.satz = "Doch noch nicht müde? Okay!"; zeige(); } return; }
         if (art === "trick") {                                                     /* 8.0.111 */
           sende("/api/franzi/tun", { aktion: "trick", ja: Boolean(erg?.geschafft) }, () => {
@@ -711,6 +774,15 @@ export default {
         if (art === "pst") {                                                       /* 8.0.122: Pst – Franzi schläft */
           if (!erg?.geschafft) { z.satz = "Psst … Franzi schläft weiter. Ein andermal zudecken?"; zeige(); return; }
           sende("/api/franzi/tun", { aktion: "pst", ja: true }, () => { const r = z.d.reaktion; if (r) z.satz = r.text; ereignis("franzi", "ok"); });
+          return;
+        }
+        if (art === "hausaufgabe") {                                               /* 8.0.234 */
+          if (!erg?.fertig) { z.satz = "Später weitermachen? Die Hausaufgaben warten auf uns."; zeige(); return; }
+          sende("/api/franzi/tun", { aktion: "hausaufgabe", richtig: erg.richtig }, () => {
+            const r = z.d.reaktion;
+            if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3500; }
+            ereignis(erg.richtig ? "franzi" : "ok", "ok");
+          });
           return;
         }
         if (art === "doktor") {                                                    /* 8.0.110 */
@@ -728,10 +800,12 @@ export default {
           z.akt = { art: "zaehne", bis: Date.now() + 2600 };   /* 8.0.112 */
           const r = z.d.reaktion;
           if (r) { z.satz = r.text; z.jubelGesicht = r.gesicht; z.jubel = Date.now() + 3000; }
+          if (z.d.lohn) z.satz = `+${z.d.lohn} 💎 ${z.satz || ""}`;         /* 9.0.6: einmal am Tag */
           ereignis(erg.anteil >= 50 ? "franzi" : "fehler", "ok");
         });
       };
       if (art === "pst") {                                                         /* 8.0.122: Mikro öffnen (ohne geht es auch) */
+        wachePause();                                                              /* 8.0.272 */
         z.spiel = { taste: (t) => t !== "Escape" && t !== "Backspace", schliesse: () => {}, id: art, punkte: () => 0, ergebnis: () => null, fuettern: ende };
         mikroOeffnen().then((mik) => {
           if (z.spiel?.id !== "pst") { mik?.stopp(); return; }
@@ -740,23 +814,151 @@ export default {
         });
         return;
       }
-      const spiel = art === "zaehne" ? zaehnePutzen(flaeche, ende) : art === "doktor" ? doktorSpielen(flaeche, z.d?.krank, ende) : art === "trick" ? trickUeben(flaeche, z.d?.tricks, ende) : schlaflied(flaeche, ende);
+      const spiel = art === "hausaufgabe" ? hausaufgabeMachen(flaeche, z.d?.schule, ende) : art === "zaehne" ? zaehnePutzen(flaeche, ende) : art === "doktor" ? doktorSpielen(flaeche, z.d?.krank, ende) : art === "trick" ? trickUeben(flaeche, z.d?.tricks, ende) : schlaflied(flaeche, ende);
       z.spiel = { taste: (t) => spiel.taste(t), schliesse: () => spiel.schliesse(), id: art, punkte: () => 0, ergebnis: spiel.ergebnis, fuettern: ende };
     }
-    function starteSpiel(id) {
+    /* 8.0.169: die Spiele im Reiter „Spielen“ zählen wie ihre Kachel - Gaming-Zeit, Sperrzeiten und Limits gelten.
+       Franzi selbst (füttern, Zimmer, Shop) bleibt, wie die Eltern es bei der App „Franzi“ eingestellt haben. */
+    const ZEIT_ID = { "spiel-memory": "spiel-memory", "spiel-stimme": "spiel-stimme", "spiel-huepfen": "spiel-huepfen",
+                      "spiel-bassabenteuer": "spiel-bassabenteuer", "spiel-lieder": "spiel-lieder" };   /* 8.1: zählen wie im Studio; ohne Snake & Co. */
+    async function starteSpiel(id) {
+      if (ZEIT_ID[id] && !z.spiel) {
+        try { await api.sende("/api/start", { id: ZEIT_ID[id], innen: true }); }
+        catch (e) { api.hinweis(e.message || "Das Spiel geht gerade nicht."); ton("fehler"); return; }
+      }
       tanzStopp();                                       /* 6.9.50: Spiel beendet die Musik */
+      wachePause();                                      /* 8.0.272: Stimm-Spiele brauchen das Mikro allein */
       z.spielStart = performance.now();
       const flaeche = el("div", { class: "fz-spiel" });
       inhalt.replaceChildren(flaeche);
       box.classList.add("fz-spielt");
-      if (id === "spiel-fangen") { z.spiel = sterneFangen(flaeche, (p) => spielEnde(id, p)); return; }
-      const modul = EINGEBAUT[id];
+      let modul = EINGEBAUT[id];
+      if (!modul && SPAETER[id]) {
+        try { modul = (await SPAETER[id]()).default; } catch (e) { protokoll("Franzi: " + id)(e); }
+        if (!box.isConnected) return;
+      }
       if (!modul) { api.hinweis("Dieses Spiel kommt bald."); z.spiel = null; zeige(); return; }
       const innen = modul.oeffne(flaeche, api);
       z.spiel = { taste: (t) => innen.taste(t), schliesse: () => innen.schliesse?.(), id };
     }
 
-    lade(true);
+    /* ---------------------------------------------------------------- 8.1: Franzi erzählt Witze (vorher die Kachel „Witz“)
+       Zeile für Zeile in ihrer Sprechblase, OK = weiter, die Pointe mit frechem Gesicht. Eigene Witze der Eltern kommen zuerst,
+       danach die eingebauten in zufälliger Reihenfolge (GET /api/witze). Mit Franzis Stimme liest sie die Zeilen auch vor. */
+    let witze = null, witzNr = 0;
+    async function witzWeiter() {
+      if (!witze) {
+        try { witze = (await api.hole("/api/witze")).witze || []; }
+        catch (f) { api.hinweis(f.message || "Mir fällt gerade kein Witz ein."); ton("fehler"); return; }
+        const eigene = witze.filter((w) => w.eigen), andere = witze.filter((w) => !w.eigen);
+        for (let i = andere.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [andere[i], andere[j]] = [andere[j], andere[i]]; }
+        witze = [...eigene, ...andere];
+        if (!witze.length) { api.hinweis("Mir fällt gerade kein Witz ein."); return; }
+      }
+      if (!z.witz || z.witz.i >= z.witz.zeilen.length - 1) z.witz = { zeilen: witze[witzNr++ % witze.length].zeilen, i: 0 };
+      else z.witz.i++;
+      const pointe = z.witz.i === z.witz.zeilen.length - 1 && z.witz.i > 0;
+      z.satz = (pointe ? "😂 " : "") + z.witz.zeilen[z.witz.i];
+      if (pointe) { z.jubelGesicht = "frech"; z.jubel = Date.now() + 3500; ereignis("franzi", "sieg"); } else ton("ok");
+      const zeile = z.witz.zeilen[z.witz.i];
+      stimmeAn().then((an) => (an ? sage(zeile) : null)).catch(protokoll("Franzis Stimme"));
+      zeige();
+    }
+
+    /* ---------------------------------------------------------------- 8.0.287: Mit Franzi reden */
+    function redenStart() {
+      wachePause();
+      if (z.tanz?.spieler) tanzStopp();                  /* zum Zuhören ist es leise */
+      const g = { schritte: gespraechPlan(z.d), i: 0, token: 0, wartet: false, sprache: false, stimme: false };
+      z.gespraech = g;
+      sprachBereit().then((ok_) => { g.sprache = ok_; if (z.gespraech === g) zeige(); });
+      const e = erinnerung(z.d.kennt);
+      ton("ok");
+      stimmeAn().then((an) => {                       /* 8.0.292: alle Sätze schon vorbereiten lassen */
+        g.stimme = an;
+        if (an) stimmeVorab([e, ...g.schritte.flatMap((x) => [x.frage, ...[x.ja, x.nein, x.weiss].map((a) => (typeof a === "string" ? a : a?.satz))])].filter(Boolean));
+        if (e) { g.wartet = true; z.satz = "💭 " + e; z.wahl = 0; zeige(); Promise.all([sage(e), warte(2600)]).then(() => frageZeigen(g)); }
+        else frageZeigen(g);
+      });
+    }
+    const warte = (ms) => new Promise((f) => setTimeout(f, ms));
+    function frageZeigen(g) {
+      if (z.gespraech !== g) return;
+      const s = g.schritte[g.i];
+      if (!s) { redenEnde(); return; }
+      g.wartet = false; z.satz = "💬 " + s.frage; z.wahl = 0; zeige();
+      sage(s.frage).then(() => { if (z.gespraech === g && !g.wartet) zuhoerenVonSelbst(g); });   /* erst ausreden, dann zuhören */
+    }
+    /* Mit Sprachsteuerung hört Franzi nach jeder Frage von selbst zu - nur hier im Gespräch, das das Kind selbst begonnen hat */
+    async function zuhoerenVonSelbst(g) {
+      if (!api.janein || !(await sprachBereit())) return;
+      const meins = ++g.token, frage = g.schritte[g.i]?.frage;
+      const wert = await api.janein(frage);
+      if (z.gespraech === g && g.token === meins && !g.wartet && wert) antworte(wert);
+    }
+    function antworte(wert) {
+      const g = z.gespraech, s = g?.schritte[g.i];
+      if (!s || g.wartet || !wert) return;
+      g.wartet = true; g.token++;
+      const r = gespraechReaktion(s, wert);
+      if (s.merk && wert !== "weiss-nicht") api.sende("/api/franzi/tun", { aktion: "antwort", frage: s.merk, wert }).catch(protokoll("/api/franzi/tun"));
+      if (r.folge) g.schritte.splice(g.i + 1, 0, ...r.folge);
+      z.satz = r.satz;
+      if (r.gesicht === "jubel" || r.gesicht === "verliebt" || wert === "ja") z.jubel = Date.now() + 2200;
+      ton(wert === "ja" ? "ok" : "bewegen"); zeige();
+      Promise.all([sage(r.satz), warte(2600)]).then(() => {
+        if (z.gespraech !== g) return;
+        if (r.app) { redenEnde(r.app); return; }
+        g.i++; frageZeigen(g);
+      });
+    }
+    function redenEnde(app) {
+      if (!z.gespraech) return;
+      verstumme();
+      z.gespraech = null; z.wahl = 0;
+      sende("/api/franzi/tun", { aktion: "reden" }, () => {
+        const r = z.d.reaktion;
+        if (r) { z.satz = r.text; z.jubel = Date.now() + 2500; sage(r.text); }
+        ereignis("franzi", "ok");
+        if (app) setTimeout(() => api.oeffneApp?.(app), 1400);
+      });
+      wacheWeiter();
+    }
+
+    /* 8.0.238: Bei lautem Krach erschrickt Franzi eine Weile (nur hier, solange die App offen ist; Eltern → Mein Tag → Franzi).
+       Während Spielen, Musik, Schule und Abenteuer hört sie nicht hin. */
+    let wache = null, wacheStartet = false, geschlossen = false, beruhigen = 0;
+    const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
+    const darfErschrecken = () => Boolean(z.d && z.d.schreck && !z.d.schule?.jetzt && !z.d.abenteuer && !z.spiel && !z.karte && !geschichteOffen()
+      && !(z.tanz?.spieler && !z.tanz.spieler.audio.paused) && !document.hidden);
+    function erschrecken() {
+      if (!darfErschrecken()) return;
+      const schlief = Boolean(z.d.schlaeft);
+      z.satz = zufall(schlief ? SCHRECK_SAETZE_SCHLAF : SCHRECK_SAETZE);
+      z.jubelGesicht = "staunen"; z.jubel = Date.now() + SCHRECK.dauerMs;
+      box.classList.add("fz-schreck");
+      zeige();
+      clearTimeout(beruhigen);
+      beruhigen = setTimeout(() => {
+        box.classList.remove("fz-schreck");
+        if (geschlossen || z.spiel) return;
+        z.satz = zufall(BERUHIGT); z.jubelGesicht = "froh"; z.jubel = Date.now() + 4000;
+        zeige();
+      }, SCHRECK.dauerMs);
+    }
+    /* 8.0.272: Sebastian 21.12. „Stimm-Spiele reagieren nicht“ (gestartet in Franzi): die Schreck-Wache hielt das Mikro
+       mit eigenem AudioContext offen, während das Spiel ein zweites öffnete. Während Spielen ist sie jetzt ganz aus. */
+    function wachePause() { wache?.stopp(); wache = null; }
+    function wacheWeiter() { if (!geschlossen) setTimeout(() => { if (!z.spiel && !geschlossen) wacheStarten(); }, 800); }
+    async function wacheStarten() {
+      if (wache || wacheStartet || geschlossen || !z.d?.schreck) return;
+      wacheStartet = true;
+      try { wache = await schreckWache(erschrecken, darfErschrecken); }
+      catch (fehler) { console.warn("Franzi-Schreck: Mikro nicht nutzbar", fehler); wache = null; }
+      if (geschlossen) { wache?.stopp(); wache = null; }
+    }
+
+    lade(true).then(wacheStarten);
     const offenAb = performance.now() + 500;          /* das OK, das die Kachel geöffnet hat, füttert Franzi nicht gleich mit */
     const auffrischen = setInterval(() => { if (!z.spiel && !document.hidden) lade(); }, 60 * 1000);
 
@@ -767,16 +969,20 @@ export default {
         if (z.einrichten) return einrichtenTaste(t);       /* 6.9.54: Gegenstand wird verschoben */
         if (z.anfassen) return anfassenTaste(t);           /* 6.9.63: Gegenstände im Zimmer anwählen */
         if (geschichteOffen()) return geschichteTaste(t);  /* 8.0.37: Geschichte des Tages */
+        if (z.gespraech) {                                 /* 8.0.287: im Gespräch - STOP beendet, ← → wechseln keinen Reiter */
+          if (t === "Escape" || t === "Backspace") { redenEnde(); ton("bewegen"); return true; }
+          if (t === "ArrowLeft" || t === "ArrowRight") return true;
+        }
         if (z.spiel) {
           const weiter = z.spiel.taste(t);
           if (!weiter && (t === "Escape" || t === "Backspace")) {
             if (z.spiel.fuettern) { const e = z.spiel.ergebnis(); z.spiel.fuettern(e); return true; }
-            spielEnde(z.spiel.id || "spiel-fangen", z.spiel.punkte?.() || 0);
+            if (z.spiel.id) spielEnde(z.spiel.id, z.spiel.punkte?.() || 0);
           }
           return true;
         }
         if (t === "ArrowLeft" || t === "ArrowRight") {
-          z.reiter = (z.reiter + (t === "ArrowLeft" ? REITER.length - 1 : 1)) % REITER.length;
+          z.reiter = (z.reiter + (t === "ArrowLeft" ? reiterDa().length - 1 : 1)) % reiterDa().length;
           z.wahl = 0; z.kaufen = null; z.satz = ""; ton("bewegen"); zeige();
           return true;
         }
@@ -788,9 +994,17 @@ export default {
         if (t === "Enter" || t === " ") { if (performance.now() >= offenAb) ok(); return true; }
         return t !== "Escape" && t !== "Backspace";
       },
-      schliesse() { clearInterval(auffrischen); tanzStopp(); z.spiel?.schliesse?.(); },
+      schliesse() { verstumme(); z.gespraech = null; geschlossen = true; clearInterval(auffrischen); clearTimeout(beruhigen); wache?.stopp(); wache = null; tanzStopp(); z.spiel?.schliesse?.(); },
       /* 6.9.1: ist Franzis Zimmer offen, sagt sie Meldungen selbst (statt des Meldungsfensters) */
       sagen(text) { if (z.spiel) return false; z.satz = text; z.jubel = Date.now() + 2000; zeige(); return true; },
+      /* 8.0.287: Sprechtaste im Gespräch = Antwort sagen */
+      sprechTaste() {
+        const g = z.gespraech;
+        if (!g || g.wartet || !api.janein) return false;
+        const meins = ++g.token;
+        api.janein(g.schritte[g.i]?.frage).then((wert) => { if (z.gespraech === g && g.token === meins && wert) antworte(wert); });
+        return true;
+      },
     };
   },
 };

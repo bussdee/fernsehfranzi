@@ -14,7 +14,7 @@ from fernsehfranzi import meintag, motivation  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 
 MONTAG = datetime(2026, 11, 30, 15, 0)
-EIN = {"aktiv": True, "ziel": 10, "belohnung_min": 30}
+EIN = {"aktiv": True, "ziel": 10, "belohnung_sterne": 6, "belohnung_geschenk": False, "belohnung_text": "", "serie_tage": 0, "serie_sterne": 3}
 
 
 def ctx(**k):
@@ -51,15 +51,28 @@ class Logik(unittest.TestCase):
         e = self.m.takt(EIN, ctx(), sonntag.replace(hour=8))
         self.assertNotIn("truhe_offen", [x[0] for x in e])
         e = self.m.takt(EIN, ctx(), sonntag.replace(hour=10))
-        self.assertIn(("truhe_offen", 30, 0), e)
-        self.assertEqual(self.m.takt(EIN, ctx(), sonntag.replace(hour=11)).count(("truhe_offen", 30, 0)), 0, "nur einmal")
+        self.assertIn(("truhe_offen", 6, 0), e)
+        self.assertEqual(self.m.takt(EIN, ctx(), sonntag.replace(hour=11)).count(("truhe_offen", 6, 0)), 0, "nur einmal")
 
     def test_serie_bricht_ab(self):
         self.m.takt(EIN, ctx(lernrunden=2, lesen=1, ranzen=True, liste=True), MONTAG)
         if len(self.m.z["erledigt"]) == len(self.m.z["aufgaben"]):
             self.assertEqual(self.m.z["serie"], 1)
-        self.m.takt(EIN, ctx(), MONTAG + timedelta(days=2))
+        self.m.takt(EIN, ctx(), MONTAG + timedelta(days=3))
         self.assertEqual(self.m.z["serie"], 0)
+
+    def test_ein_freier_tag_in_der_woche(self):
+        """9.0.6: Fehlt ein Tag, bleibt die Serie stehen - einmal je Woche."""
+        voll = ctx(lernrunden=2, lesen=1, ranzen=True, liste=True, franzi=True)
+        tag = lambda n: MONTAG + timedelta(days=n)                    # noqa: E731
+        self.m.takt(EIN, voll, tag(0))
+        self.assertEqual(self.m.z["serie"], 1)
+        self.assertTrue(self.m.fuer_tv(EIN, tag(0))["joker"])
+        self.m.takt(EIN, voll, tag(2))                                # Dienstag fehlt
+        self.assertEqual(self.m.z["serie"], 2)
+        self.assertFalse(self.m.fuer_tv(EIN, tag(2))["joker"])
+        self.m.takt(EIN, voll, tag(4))                                # Donnerstag auch: von vorn
+        self.assertEqual(self.m.z["serie"], 1)
 
     def test_erinnerung_einmal(self):
         e = self.m.takt(EIN, ctx(), MONTAG.replace(hour=16, minute=5))
@@ -68,7 +81,7 @@ class Logik(unittest.TestCase):
         self.assertNotIn(("erinnern", "lernen", 0), e)
 
     def test_pruefen(self):
-        for falsch in ({"ziel": 2}, {"belohnung_min": -1}, {"aktiv": "ja"}, {"x": 1}):
+        for falsch in ({"ziel": 2}, {"belohnung_sterne": -1}, {"aktiv": "ja"}, {"x": 1}):
             with self.assertRaises(ValueError):
                 motivation.pruefe(falsch)
 
