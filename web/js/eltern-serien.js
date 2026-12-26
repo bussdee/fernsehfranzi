@@ -2,7 +2,7 @@
  * Was am Ordner eingestellt ist, gilt für alle Serien darin; eigene Angaben einer Serie gehen vor. Rechnen macht der Server (videothek.py). */
 import { hole, sende, el } from "./gemeinsam.js";
 import { fernseherAnsehen } from "./eltern-ausprobieren.js";
-import { speichere, karte, hilfe, knopf, zeile, zahl, schalter, segment, eingabe } from "./eltern-helfer.js";
+import { speichere, karte, hilfe, knopf, zeige, zeile, zahl, schalter, segment, eingabe } from "./eltern-helfer.js";
 
 const viele = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
 const spanne = (a, b, was) => (a === b ? `${a} ${was}` : `${a} bis ${b} ${was}`);
@@ -10,7 +10,17 @@ const spanne = (a, b, was) => (a === b ? `${a} ${was}` : `${a} bis ${b} ${was}`)
 export function karteSerien({ geheZu }) {
   const box = el("div", { class: "eh-videothek eh-serien" }, karte("📺 Serien", el("p", { class: "eh-hilfe", text: "Wird geladen …" })));
   const offen = new Set(), suchen = new Map();
-  let v = null, neuOffen = false, uhr = 0;
+  let v = null, neuOffen = false, uhr = 0, vorher = null;
+  const zaehle = () => [v.titel.filter((t) => t.typ === "serie").length, Object.values(v.serien).reduce((n, s) => n + s.folgen, 0)];
+  /** 9.0.11: „Jetzt neu einlesen“ - am Ende steht da, was dazugekommen ist */
+  const einlesen = () => { const alt = zaehle(); return sende("/api/eltern/serien-einlesen", {}).then((r) => { v = r; vorher = alt; malen(); }); };
+  function ergebnis() {
+    if (!vorher || v.scan) return;
+    const [s, f] = zaehle().map((n, i) => n - vorher[i]);
+    vorher = null;
+    const weg = v.serien_ordner.find((o) => o.nicht_lesbar);
+    zeige(weg ? `„${weg.name}“ ist gerade nicht erreichbar.` : s > 0 || f > 0 ? `Neu: ${[s > 0 ? viele(s, "Serie", "Serien") : "", f > 0 ? viele(f, "Folge", "Folgen") : ""].filter(Boolean).join(" und ")}` : "Alles eingelesen, nichts Neues dabei.");
+  }
 
   const laden = () => hole("/api/eltern/videothek").then((r) => { v = r; malen(); }).catch((f) => box.replaceChildren(el("p", { class: "eh-hinweis-warn", text: "⚠️ " + f.message }), knopf("Noch einmal", laden, "leise", "")));
   const ordner = (angaben) => sende("/api/eltern/serien-ordner", angaben).then((r) => { v = r; malen(); });
@@ -22,7 +32,7 @@ export function karteSerien({ geheZu }) {
     const rest = alle.filter((t) => !t.pfad.startsWith("@s"));
     if (v.stufe === "erwachsen") { box.replaceChildren(karte("📺 Serien", el("p", { class: "eh-hinweis", text: "Im Profil „Erwachsen“ sind alle Serien frei, ohne Diamanten." })), ordnerKarte()); return; }
     box.replaceChildren(...[
-      karte("📺 Serien", hilfe("Euer Kind kauft eine ganze Serie und darf sie dann immer wieder ansehen, oder es leiht eine einzelne Folge zum einmaligen Ansehen. Bildschirmzeit kostet das nicht. Sperrzeiten gelten weiter."),
+      karte("📺 Serien", hilfe("Euer Kind kauft eine ganze Serie und darf sie dann immer wieder ansehen, oder es leiht eine einzelne Folge zum einmaligen Ansehen. Ob Ansehen Zeit kostet, legt ihr je Ordner oder Serie fest. Sperrzeiten gelten immer."),
         el("p", { class: "eh-hilfe", text: alle.length ? `${an} von ${viele(alle.length, "Serie", "Serien")} angeboten` : "Tragt unten euren ersten Serien-Ordner ein." }),
         an ? el("div", { class: "eh-reihe" }, el("button", { type: "button", class: "eh-knopf haupt", text: "▶ So sieht es euer Kind", onclick: () => fernseherAnsehen("archiv-video", "Videothek") })) : null,
         zeile("Alle Serien zusammen, Minuten am Tag (0 = egal)", zahl(v.einstellungen.serien_min, 0, 600, (w, i) => speichere("serien:min", () => sende("/api/eltern/videothek", { serien_min: w }).then((r) => { v = r; }), { feld: i })))),
@@ -31,6 +41,7 @@ export function karteSerien({ geheZu }) {
       gekauft.length ? karte("💎 Gekaufte Serien", ...gekauft.map((x) => el("div", { class: "eh-eintrag eh-vt-gekauft" }, el("span", { text: `${x.name} · ${x.preis} 💎` }),
         knopf("Zurücknehmen", () => (confirm(`„${x.name}“ zurücknehmen? Euer Kind bekommt ${x.preis} Diamanten zurück.`) ? sende("/api/eltern/videothek-serie-zurueck", { id: x.id }).then((r) => { v = r; malen(); }) : Promise.resolve()), "leise", "")))) : null,
     ].filter(Boolean));
+    ergebnis();
     if (v.scan || v.misst) uhr = setTimeout(nachsehen, 4000);
   }
   /** Solange gelesen oder gemessen wird: neue Zahlen holen, aber niemandem das Feld unter den Fingern wegziehen */
@@ -60,7 +71,8 @@ export function karteSerien({ geheZu }) {
         merken(d, "ordner:" + o.id);
         return d;
       }),
-      neuOffen || !v.serien_ordner.length ? formular : el("div", { class: "eh-reihe" }, knopf("➕ Serien-Ordner hinzufügen", () => { neuOffen = true; malen(); return Promise.resolve(); }, "", "")),
+      v.serien_ordner.length ? el("p", { class: "eh-hilfe", text: v.scan ? "Die Ordner werden gerade gelesen …" : `Neue Dateien findet der Fernseher von selbst${v.gelesen_am ? `, zuletzt gelesen ${new Date(v.gelesen_am).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })} Uhr` : ""}. Mit dem Knopf geht es sofort.` }) : null,
+      neuOffen || !v.serien_ordner.length ? formular : el("div", { class: "eh-reihe" }, Object.assign(knopf("🔄 Jetzt neu einlesen", einlesen, "leise", ""), { disabled: Boolean(v.scan) }), knopf("➕ Serien-Ordner hinzufügen", () => { neuOffen = true; malen(); return Promise.resolve(); }, "", "")),
       v.serien_ordner.some((o) => o.lose) ? el("p", { class: "eh-hinweis", text: "Einzelne Videos direkt im Serien-Ordner zeigt der Fernseher nicht. Legt sie in einen Unterordner mit dem Namen der Serie." }) : null);
   }
   const stand = (o) => (o.nicht_lesbar ? "⚠️ gerade nicht erreichbar" : !o.gelesen ? "wird gelesen …" : viele(o.serien, "Serie", "Serien") + (o.lose ? ` · ${viele(o.lose, "loses Video", "lose Videos")}` : ""));
@@ -76,7 +88,8 @@ export function karteSerien({ geheZu }) {
       ...(da.length ? [allein ? null : vorgabe, ...liste(o.id, da)] : [el("p", { class: "eh-hinweis", text: v.scan || !o.gelesen ? "Die Serien werden gerade gelesen." : o.nicht_lesbar ? "Der Ordner ist gerade nicht erreichbar." : "In diesem Ordner liegt noch keine Serie." })]));
   }
   const kurz = (w, s = null) => [w.folge === null ? "" : w.preis_art === "laenge" ? `${w.je10} 💎 je 10 Min.` : `Folge ${w.folge} 💎`, w.ganz === null ? "" : w.ganz_art === "anteil" ? (s ? `ganz ${s.ganz} 💎` : `ganz ${w.anteil} %`) : `ganz ${w.ganz} 💎`,
-    w.grenze === "minuten" ? `${w.minuten} Min. am Tag` : `${w.tag} am Tag`].filter(Boolean).join(" · ");
+    /* 9.0.14: Die Grenze der Vorgabe gilt für alle Serien zusammen und steht deshalb nur dort */
+    w.grenze === "keine" || s?.zusammen ? "" : (s ? "" : "zusammen ") + (w.grenze === "minuten" ? `${w.minuten} Min. am Tag` : `${viele(w.tag, "Folge", "Folgen")} am Tag`), { multimedia: "zählt als Filme & Videos", internet: "zählt als Internet" }[w.zeit] || ""].filter(Boolean).join(" · ");
 
   function liste(name, serien) {
     const box2 = el("div", { class: "eh-liste" }), such = el("input", { type: "search", class: "eh-breit", placeholder: "Serie suchen", "aria-label": "Serie suchen", value: suchen.get(name) || "" });
@@ -131,6 +144,8 @@ export function karteSerien({ geheZu }) {
         t?.zu_alt ? el("p", { class: "eh-hinweis-warn", text: `Diese Serie liegt über eurer Altersgrenze (ab ${v.einstellungen.alter}).` }) : null,
         zeile(t ? "Euer Kind darf sie ausleihen" : "Alle Serien hier anbieten", schalter(w.an, (an) => wahl({ an }))),
         t ? null : el("p", { class: "eh-hilfe", text: "Einzelne Serien könnt ihr darunter trotzdem an- oder ausschalten. Eingeschaltet sind auch Serien dabei, die später dazukommen." }),
+        t ? null : el("div", { class: "eh-reihe" }, knopf("💎 Einmal kaufen, für immer behalten", () => { wahl({ folge: null, ganz_art: "fest", ganz: 50, grenze: "keine", zeit: "multimedia" }); return Promise.resolve(); }, "leise", "")),
+        t ? null : el("p", { class: "eh-hilfe", text: "Gut für YouTube-Kanäle wie Malen oder Tanzen lernen: Jede Serie kostet einmal 50 💎, danach zählt Ansehen zu Filme & Videos. Alles lässt sich unten ändern." }),
         el("h4", { text: "Einzelne Folgen" }),
         zeile("Einzelne Folgen ausleihen", schalter(w.folge !== null, (an) => wahl({ folge: an ? v.serie_vorgabe.folge : null }))),
         ...(w.folge !== null && geld ? [
@@ -145,10 +160,16 @@ export function karteSerien({ geheZu }) {
           text(() => { const x = t && v.serien[pfad], y = lies(); return y.ganz_art === "anteil" ? (x ? `Alle ${x.folgen} Folgen einzeln wären ${x.alle} 💎, die ganze Serie kostet ${x.ganz} 💎.` : `So kostet eine kurze Serie weniger als eine lange. 100 % sind so viel wie alle Folgen einzeln.`)
             : x?.alle ? `Alle ${x.folgen} Folgen einzeln wären ${x.alle} 💎.` : ""; })] : []),
         el("h4", { text: "Am Tag" }),
-        zeile("Grenze", segment([["folgen", "Folgen"], ["minuten", "Minuten"]], w.grenze, (x) => wahl({ grenze: x }))),
-        w.grenze === "minuten" ? zeile("Minuten am Tag, höchstens", wert("minuten", 5, 600)) : zeile("Folgen am Tag, höchstens", wert("tag", 1, 20)),
-        text(() => { const x = t && v.serien[pfad], y = lies(); if (y.grenze === "minuten") return x?.gemessen ? `Das sind etwa ${viele(Math.max(1, Math.floor((y.minuten + 3) / x.mitte)), "Folge", "Folgen")}. Eine Folge geht am Tag immer, auch wenn sie länger ist.` : "Gut bei verschieden langen Folgen. Eine Folge geht am Tag immer, auch wenn sie länger ist.";
+        zeile("Grenze", segment([["folgen", "Folgen"], ["minuten", "Minuten"], ["keine", "Keine"]], w.grenze, (x) => wahl({ grenze: x }))),
+        w.grenze === "keine" ? null : w.grenze === "minuten" ? zeile("Minuten am Tag, höchstens", wert("minuten", 5, 600)) : zeile("Folgen am Tag, höchstens", wert("tag", 1, 20)),
+        text(() => { const x = t && v.serien[pfad], y = lies(); if (y.grenze === "keine") return y.zeit === "frei" ? "Euer Kind kann so viel ansehen, wie es mag. Nur Sperrzeiten gelten." : "Hier begrenzt nur die Zeit darunter.";
+          if (y.grenze === "minuten") return x?.gemessen ? `Das sind etwa ${viele(Math.max(1, Math.floor((y.minuten + 3) / x.mitte)), "Folge", "Folgen")}. Eine Folge geht am Tag immer, auch wenn sie länger ist.` : "Gut bei verschieden langen Folgen. Eine Folge geht am Tag immer, auch wenn sie länger ist.";
           return x?.gemessen ? `Das sind etwa ${spanne(y.tag * x.min, y.tag * x.max, "Minuten")}.` : ""; }),
+        w.grenze === "keine" ? null : text(() => (!t ? "Diese Grenze gilt für alle Serien in diesem Ordner zusammen. Nur Serien mit eigener Grenze zählen für sich."
+          : v.serien[pfad]?.zusammen ? "Das ist die Grenze des Ordners: Sie gilt für alle Serien darin zusammen. Tragt ihr hier etwas ein, zählt diese Serie für sich." : pfad.startsWith("@s") && pfad.includes("/") ? "Diese Serie zählt für sich, zusätzlich zur Grenze des Ordners." : "")),
+        el("h4", { text: "Zeit" }),
+        zeile("Ansehen zählt als", segment([["frei", "Ohne Limit"], ["multimedia", "Filme & Videos"], ["internet", "Internet"]], w.zeit, (x) => wahl({ zeit: x }))),
+        text(() => (lies().zeit === "frei" ? "Ansehen kostet keine Zeit." : `Ansehen zählt zur Bildschirmzeit und zu „${lies().zeit === "internet" ? "Internet" : "Filme & Videos"}“. Wie viel das am Tag ist, stellt ihr unter Zeit & Regeln ein. Stöbern und Kaufen kostet nichts.`)),
         t && t.pfad.startsWith("@s") && eigene(s) ? el("div", { class: "eh-reihe" }, knopf("Wieder wie die Vorgabe", () => { wahl({ wie_ordner: true }); return Promise.resolve(); }, "leise", "")) : null,
         t && t.pfad.startsWith("@s") && t.pfad.includes("/") && s.staffeln > 1 ? el("div", { class: "eh-reihe" }, knopf("Das sind mehrere Serien", () => { const o = v.serien_ordner.find((x) => inOrdner(pfad, x.pfad));
           return ordner({ id: o.id, sammlung: [...o.sammlung, pfad] }); }, "leise", "")) : null,

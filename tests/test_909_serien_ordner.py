@@ -188,6 +188,27 @@ class Leihen(Basis):
         self.weiter(86400)
         self.folge(NASS, 39, 2400)                                        # länger als die Grenze, aber die erste des Tages
 
+    def test_grenze_des_ordners_gilt_fuer_alle_serien_zusammen(self):
+        """9.0.14: „2 am Tag“ in der Vorgabe heißt zwei Folgen insgesamt, nicht zwei je Serie."""
+        MAUS = "@s1/Maus/Die Sendung.mp4"
+        self.v.laengen()[MAUS] = 600
+        self.v.einstellen({"serien": {"@s1": {"an": True, "ganz": 0, "tag": 1}, "@s2": {"an": True, "ganz": 0, "tag": 1}}})
+        self.oeffnen()
+        for p in (TOBI, "@s1/Maus", "@s1/Peppa"):
+            self.v.leihen(p, weg="ganz")
+        self.assertIn("1 Folge, alle Serien aus „TV-Serien“ zusammen", self.v.einzeln("@s1/Peppa")["heute"]["text"])
+        self.assertTrue(self.v.fuer_eltern()["serien"]["@s1/Peppa"]["zusammen"])
+        self.folge(MAUS, 9, 600)
+        self.assertFalse(self.v.einzeln("@s1/Peppa")["heute"]["geht"])
+        erste = self.v.einzeln("@s1/Peppa")["folgen"][0]["datei"]
+        with self.assertRaisesRegex(ValueError, "aus „TV-Serien“ schon eine Folge"):
+            self.v.starten(erste)
+        self.assertTrue(self.v.starten(KURZ)["ok"], "der andere Ordner hat seine eigene Grenze")
+        self.v.beenden(KURZ)
+        self.v.einstellen({"serien": {"@s1/Peppa": {"tag": 1}}})
+        self.assertFalse(self.v.fuer_eltern()["serien"]["@s1/Peppa"]["zusammen"])
+        self.assertTrue(self.v.starten(erste)["ok"], "mit eigener Grenze zählt die Serie für sich")
+
     def test_alle_serien_zusammen(self):
         self.v.laengen().update({"@s1/Maus/Die Sendung.mp4": 30 * 60})
         self.v.einstellen({"serien": {"@s1": {"an": True, "ganz": 0}, "@s2": {"an": True, "ganz": 0}}, "serien_min": 40})
@@ -217,6 +238,54 @@ class Leihen(Basis):
         self.assertIn(TOBI, [t["pfad"] for t in self.v.uebersicht()["titel"]])
         self.assertIn("20 Minuten", self.v.einzeln(TOBI)["heute"]["text"])
         self.assertTrue(self.v.starten(BAGGER)["ok"])
+
+    # ------------------------------------------------ 9.0.11: Zeitart je Serie, neu einlesen
+    def test_gekauft_und_zaehlt_als_filmzeit(self):
+        self.hub.einstellungen_aendern({"zeit": {"multimedia_min": {"schultag": 30, "frei": 30}}})
+        self.v.einstellen({"serien": {"@s2": {"an": True, "folge": None, "ganz": 5, "grenze": "keine", "zeit": "multimedia"}}})
+        self.oeffnen()
+        self.v.leihen(TOBI, weg="ganz")
+        d = self.v.einzeln(TOBI)
+        self.assertEqual((d["heute"]["geht"], d["regel"]["zeit"]), (True, "multimedia"))
+        self.assertIn("Zeit für Filme und Videos, heute noch 30 Minuten", d["heute"]["text"])
+        self.assertTrue(self.v.starten(BAGGER)["ok"])
+        jetzt = self.hub.uhr()
+        self.assertEqual(self.v.app_im_takt(self.hub.app("archiv-video"), jetzt)["zeit"], "multimedia")
+        self.hub.konto._tag(jetzt)["multimedia_s"] = 30 * 60
+        self.assertTrue(self.v.abruf_erlaubt(BAGGER, jetzt)[0], "in den Minuten zum Beenden läuft das Bild weiter")
+        self.v.beenden(BAGGER)
+        self.assertEqual(self.v.app_im_takt(self.hub.app("archiv-video"), jetzt)["zeit"], "frei", "Stöbern kostet nichts")
+        self.assertFalse(self.v.einzeln(TOBI)["heute"]["geht"])
+        with self.assertRaisesRegex(ValueError, "Filme und Videos ist für heute aufgebraucht"):
+            self.v.starten(BAGGER)
+        self.v.einstellen({"serien": {"@s2": {"zeit": "frei"}}})
+        self.assertTrue(self.v.starten(BAGGER)["ok"], "ohne Limit geht es weiter")
+
+    def test_zeitart_bleibt_beim_kauf_und_wird_geprueft(self):
+        self.v.einstellen({"serien": {TOBI: {"an": True, "ganz": 5, "grenze": "keine", "zeit": "internet"}}})
+        self.oeffnen()
+        self.v.leihen(TOBI, weg="ganz")
+        self.v.einstellen({"serien": {TOBI: {"an": False, "zeit": "frei"}}})
+        self.assertIn("Internet-Zeit", self.v.einzeln(TOBI)["heute"]["text"], "wie beim Kauf")
+        with self.assertRaises(ValueError):
+            self.v.einstellen({"serien": {TOBI: {"zeit": "gaming"}}})
+
+    def test_neu_einlesen_findet_neue_serie_und_folge(self):
+        self.v.einstellen({"serien": {"@s2": {"an": True}}})
+        BAUM["YT"]["Tanzen lernen"] = {"001 - Hüpfen [dQw4w9WgXcQ].mp4": V}
+        BAUM["YT"]["Checker Tobi"]["Neu.mp4"] = V
+        self.v.scannen()
+        self.assertNotIn("@s2/Tanzen lernen", self.v.titel(), "ohne Knopf erst nach Stunden")
+        self.v.serien_einlesen()
+        for _ in range(400):
+            if not self.v._scan["laeuft"]:
+                break
+            time.sleep(.01)
+        r = self.v.fuer_eltern()
+        self.assertTrue(r["serien"]["@s2/Tanzen lernen"]["werte"]["an"], "übernimmt die Vorgabe")
+        self.assertEqual(r["serien"][TOBI]["folgen"], 4)
+        self.assertTrue(r["gelesen_am"])
+        self.assertEqual(self.v._folge_name("@s2/Tanzen lernen/001 - Hüpfen [dQw4w9WgXcQ].mp4"), "Folge 1 – Hüpfen")
 
     def test_messen(self):
         self.v.laengen().clear()

@@ -17,7 +17,7 @@ class Playlisten(unittest.TestCase):
         self.ordner = tempfile.mkdtemp(prefix="ff-pl-")
         self.addCleanup(shutil.rmtree, self.ordner, True)
         self.hub = neuer_hub(self.ordner, Uhr(datetime(2026, 11, 30, 15)))
-        self.hub.einstellungen_aendern({"archiv": {"musik": {"ordner": "http://server:8080/share/AAAA",
+        self.hub.einstellungen_aendern({"archiv": {"musik": {"ordner": "http://server:8080/share/AAAA\nhttp://server:8080/share/BBBB",
                                                              "freigaben": {"Künstler A": {}, "@2/Künstler B": {}}}}})
 
     def test_vorgabe_und_fuellen(self):

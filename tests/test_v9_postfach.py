@@ -31,6 +31,8 @@ class MitPost(Basis):
         self.b = self.h.briefkasten
         self.b.hub.telegram.melde_eltern = lambda art, text, **k: self.gemeldet.append((art, text, k)) or []
         self.gemeldet = []
+        self.an_eltern = []
+        self.b.hub.telegram.kind_schreibt_eltern = lambda text: self.an_eltern.append(text) or []
 
     def entwurf(self, **d):
         return self.b.entwurf_speichern(dict({"an": {"art": "adresse", "adresse": NEU, "name": "Lena"}, "betreff": "Hallo Lena", "text": "Kommst du morgen?"}, **d))
@@ -199,7 +201,7 @@ class Entwuerfe(MitPost):
         with self.assertRaisesRegex(ValueError, "300"):
             self.b.senden(self.entwurf(an={"art": "telegram", "id": OMA}, text="x" * 301)["id"])
         r = self.b.senden(self.entwurf(an={"art": "familie", "id": "0"}, betreff="Frage", text="Darf ich morgen zu Lena?")["id"])
-        self.assertEqual(self.gemeldet[-1][0], "antwort")
+        self.assertIn("(Frage): Darf ich morgen zu Lena?", self.an_eltern[-1])                 # 9.0.11: Familien-Bot, keine Meldung
         f = self.b.faden(r["faden"], "p1", eltern=True)
         self.assertEqual((f["betreff"], f["nachrichten"][0]["text"]), ("Frage", "Darf ich morgen zu Lena?"))
         self.assertEqual(self.b.offen_fuer_eltern()["antworten"], 1)
@@ -317,7 +319,7 @@ class Einsicht(MitPost):
         # Eltern sehen: mit wem, nicht was - auf keinem Weg
         post.einsortieren(self.ordner, mail("oma@beispiel.test", "Geheimnis zwei", "psst nur für Oma", bild=True))
         self.h.post_neu_melden([self.mails()[-1]])
-        alles = json.dumps([self.b.fuer_eltern("p1"), self.b.post_eltern(), self.gemeldet, [self.b.faden(f["id"], "p1", True) for f in self.b.faeden("p1", True)]])
+        alles = json.dumps([self.b.fuer_eltern("p1"), self.b.post_eltern(), self.gemeldet, self.an_eltern, [self.b.faden(f["id"], "p1", True) for f in self.b.faeden("p1", True)]])
         self.assertNotRegex(alles, "Geheimnis|nur für Oma")
         self.assertIn("Kommst du morgen", alles, "was auf die Freigabe wartet, müssen Eltern lesen können")
         self.assertIsNone(self.b.bild_eltern(self.mails()[-1]["anhaenge"][0]["datei"]))

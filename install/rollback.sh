@@ -41,6 +41,7 @@ if [ -f "$SICHERUNG/neu.txt" ]; then
   while IFS= read -r datei; do
     case "$datei" in
       /etc/udev/hwdb.d/90-fernsehfranzi-*|*/.config/labwc/rc.xml|*/.config/labwc/menu.xml|\
+      /etc/systemd/system.conf.d/50-fernsehfranzi.conf|/etc/systemd/journald.conf.d/50-fernsehfranzi.conf|\
       /etc/NetworkManager/conf.d/90-fernsehfranzi-*|/usr/local/lib/fernsehfranzi/*|\
       */.config/pipewire/pipewire.conf.d/50-fernsehfranzi.conf|*/.config/pipewire/pipewire-pulse.conf.d/50-fernsehfranzi.conf) rm -f "$datei" ;;
     esac
@@ -50,6 +51,7 @@ while IFS= read -r -d '' gesichert; do
   ziel="${gesichert#"$SICHERUNG"}"
   case "$ziel" in
     /etc/udev/hwdb.d/*|*/.config/labwc/rc.xml|*/.config/labwc/menu.xml|/etc/NetworkManager/conf.d/*|\
+    /etc/systemd/system.conf.d/50-fernsehfranzi.conf|/etc/systemd/journald.conf.d/50-fernsehfranzi.conf|\
     */retroarch-core-options.cfg) cp -a "$gesichert" "$ziel" ;;
   esac
 done < <(find "$SICHERUNG" -type f -print0)

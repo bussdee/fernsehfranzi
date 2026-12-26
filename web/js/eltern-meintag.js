@@ -266,38 +266,43 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
   }
   /* 8.0.205: Franzis Laune vorgeben - z. B. bockig wie das Kind. Gilt für eine gewählte Zeit, dann ist Franzi wieder wie sonst. */
   function karteFranziLaune() {
-    let dauer = "60";
+    let dauer = "60", uhr = null;
     const stand = el("div", { class: "eh-laune-stand", text: "…" });   /* 8.0.231: Satz, keine Riesenzahl */
-    const knoepfe = el("div", { class: "eh-reihe" });
     const folge = el("p", { class: "eh-hinweis" });
-    const ende = knopf("↩️ Wieder normale Laune", () => sende("/api/eltern/franzi-laune", { art: "" }).then((i) => { zeigeStand(i); zeige("Franzi hat wieder ihre eigene Laune."); return i; }), "leise");
-    let namen = {};
-    const wirkung = el("ul", { class: "eh-liste-klein" });
+    const wahl = el("div", { class: "eh-launen", role: "group", "aria-label": "Laune wählen" });
+    const setze = (art, text) => sende("/api/eltern/franzi-laune", art ? { art, minuten: Number(dauer) } : { art: "" }).then((i) => { zeigeStand(i); zeige(text); return i; });
+    const ende = knopf("↩️ Wieder normale Laune", () => setze("", "Franzi hat wieder ihre eigene Laune."), "leise");
+    ende.hidden = true;
     const zeigeStand = (i) => {
-      const l = namen[i.art];
-      stand.textContent = l ? `${l.symbol} Franzis Laune: ${l.name} – bis ${new Date(i.bis).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`
+      const l = i.launen.find((x) => x.id === i.art);
+      stand.textContent = l ? `${l.symbol} Franzis Laune: ${l.name} – bis ${new Date(i.bis).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })} Uhr`
                             : "Franzi hat ihre eigene Laune (aus Hunger, Müdigkeit, Spaß …).";
-      /* 8.0.214: was die Laune gerade am Fernseher bewirkt */
-      folge.textContent = l?.folge ? "Am Fernseher: " + l.folge + (i.art === "traurig" ? (i.getroestet ? " ✅ Schon getröstet." : " Noch nicht getröstet.") : "") : "";
+      const pflege = { traurig: ["Noch nicht getröstet.", "✅ Schon getröstet – Spiele gehen wieder."], krank: ["Der Doktor war noch nicht da.", "✅ Schon verarztet."] }[i.art];
+      folge.textContent = pflege ? pflege[i.getroestet ? 1 : 0] : "";
       ende.hidden = !l;
+      wahl.replaceChildren(...i.launen.map((x) => {
+        const k = knopf("", () => setze(x.id, `Franzis Laune: ${x.name}.`), "eh-laune" + (x.id === i.art ? " an" : ""));
+        k.setAttribute("aria-pressed", String(x.id === i.art));
+        k.append(el("span", { class: "eh-laune-bild", text: x.symbol, "aria-hidden": "true" }),
+                 el("span", { class: "eh-laune-text" }, el("b", { text: x.name }), el("small", { text: x.folge })));
+        return k;
+      }));
+      clearTimeout(uhr);                                      /* 9.0.10: Ist die Zeit um, zeigt die Karte es von selbst */
+      const rest = l ? new Date(i.bis) - Date.now() : 0;
+      if (rest > 0) uhr = setTimeout(() => { if (wahl.isConnected) laden(); }, rest + 1500);
     };
-    hole("/api/eltern/franzi-laune").then((i) => {
-      namen = Object.fromEntries(i.launen.map((l) => [l.id, l]));
-      wirkung.replaceChildren(...i.launen.filter((l) => l.folge).map((l) => el("li", {}, el("b", { text: `${l.symbol} ${l.name}: ` }), l.folge)));
-      knoepfe.replaceChildren(...i.launen.map((l) => knopf(`${l.symbol} ${l.name}`, () => sende("/api/eltern/franzi-laune", { art: l.id, minuten: Number(dauer) })
-        .then((a) => { zeigeStand(a); zeige(`Franzis Laune: ${l.name}.`); return a; }), "leise")));
-      zeigeStand(i);
-    }).catch((e) => { stand.textContent = "Die Laune lässt sich gerade nicht laden: " + (e.message || e); });
+    const laden = () => hole("/api/eltern/franzi-laune").then(zeigeStand)
+      .catch((e) => { stand.textContent = "Die Laune lässt sich gerade nicht laden: " + (e.message || e); });
+    laden();
     return karte("🎭 Franzis Laune",
       hilfe("Hier gebt ihr Franzi für eine Weile eine Laune vor – zum Beispiel „Kein Bock“, wenn euer Kind selbst gerade keine Lust hat. " +
-            "Franzi zeigt das Gesicht und sagt passende Sätze. Mit „Kein Bock“ wehrt sie sich gegen alles: Spiele, Tanzen, Ball, Tricks, " +
-            "Shop, Schrank und Räume gehen gar nicht, Füttern, Waschen und Schlafen erst nach dem fünften Bitten, Streicheln beim zweiten. Werte, Sterne und Level ändern sich dadurch nicht. Ist die Zeit um, hat Franzi wieder ihre eigene Laune. " +
-            "Neu (8.0.214): Manche Launen wirken auch auf den Fernseher:"),
-      wirkung,
-      stand, folge,
+            "Franzi zeigt das Gesicht und sagt passende Sätze. Was die Laune am Fernseher bewirkt, steht auf jedem Knopf; euer Kind bekommt dazu eine kurze Nachricht. " +
+            "Mit „Kein Bock“ wehrt sie sich gegen Spiele, Tanzen, Ball, Tricks, Shop, Schrank und Räume; Füttern, Waschen und Schlafen gehen erst nach dem fünften Bitten, Streicheln beim zweiten. " +
+            "Ist die Zeit um, hat Franzi wieder ihre eigene Laune."),
+      stand, folge, ende,
       zeile("Wie lange", auswahl([["15", "15 Minuten"], ["30", "30 Minuten"], ["60", "1 Stunde"], ["120", "2 Stunden"], ["240", "4 Stunden"], ["1440", "einen Tag"]],
                                  dauer, (v) => { dauer = v; })),
-      knoepfe, ende);
+      wahl);
   }
   /* 8.0.123: Lärm, während Franzi schläft - Schalter, Empfindlichkeit, Protokoll der letzten Nächte (nur Zahlen) */
   function karteFranziLaerm() {
@@ -326,11 +331,15 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
     return karte("🌙 Nachtruhe – Lärm, während Franzi schläft",
       hilfe("Während Franzi schläft (21–7 Uhr), hört das USB-Mikro am Fernseher mit – auch wenn der Fernseher aus ist. Nichts wird aufgenommen, nur Zahlen bleiben 30 Nächte. " +
             "„Lange laut“ (eine Störung) heißt: mindestens 5 Minuten laut innerhalb von 15 Minuten – ein Krankenwagen, eine Tür oder Husten zählen nicht. " +
-            "Grau in der Zeitleiste = nicht gemessen; gestreift = das Mikro hatte kein Signal (bis 8.0.214 war das nachts leider immer so, weil mit dem Fernseher auch der Ton-Ausgang ausging). " +
+            "Grau in der Zeitleiste = nicht gemessen; gestreift = das Mikro hatte kein Signal. Bis 9.0.10 hörte die Messung oft auf, sobald der Fernseher ausging; seitdem misst das Gerät selbst die ganze Nacht. " +
             "Jede Störung kostet Franzi Ruhe, ab 2 Störungen in einer Nacht bekommt sie Schnupfen (harmlos, Doktor-Spiel hilft). Am besten vorher unter Stimm-Spiele → Mikro testen einmessen."),
       zeile("Lärm-Wache", schalter(f.laerm === true, (an) => { f.laerm = an; speichernF({ sofort: true }); })),
       zeile("Empfindlichkeit", auswahl([["niedrig", "niedrig (nur sehr lange laut)"], ["mittel", "mittel"], ["hoch", "hoch (auch leiseres Reden)"]],
                                        f.laerm_stufe || "mittel", (v) => { f.laerm_stufe = v; speichernF({ sofort: true }); })),
+      zeile("Franzi bittet um Ruhe", schalter(f.laerm_tv !== false, (an) => { f.laerm_tv = an; speichernF({ sofort: true }); })),
+      hilfe("Ist es nachts lange laut, geht der Fernseher an und eine verschlafene Franzi bittet leise darum, wieder ins Bett zu gehen. Nach gut einer Minute geht er wieder aus. Höchstens dreimal je Nacht und nie, wenn gerade etwas läuft. " +
+            "Ausprobieren: „Am Fernseher testen“ → „Franzi bittet um Ruhe“."),
+      zeile("Nachricht an euch per Telegram", schalter(f.laerm_telegram === true, (an) => { f.laerm_telegram = an; speichernF({ sofort: true }); })),
       liste);
   }
   /* 8.0.8: Zeiten je Schritt aus dem Verlauf - je Tag und Liste, kurze Schritte (unter 60 % des Timers) markiert */

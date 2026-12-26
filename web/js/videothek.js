@@ -1,6 +1,7 @@
 /* FernsehFranzi 9 - Videothek: Filme und Serien der Familie ansehen und mit Diamanten ausleihen.
  *
- * Oben groß, was gerade gewählt ist, darunter Reihen mit Titelbildern: Weiterschauen, Film-Pakete, Diese Woche, Meine Liste, YouTube.
+ * Oben groß, was gerade gewählt ist, darunter Reihen mit Titelbildern: Weiterschauen, Film-Pakete, Diese Woche, Meine Liste und seit
+ * 9.0.11 viele Themen-Reihen (videothek-reihen.js), YouTube.
  * 9.0.8: Oben die Bereiche „Start“, „Filme“ (Film-Archiv nach den Kategorien der Eltern) und „Serien“. OK öffnet die Seite des Titels: Länge, Alter, Preis, ausleihen, ansehen.
  * Alle Regeln prüft der Server (videothek.py); hier steht nur, was er sagt.
  * Pi 3: Es sind immer nur die Karten im Bild vorhanden, Bilder laden erst, wenn die Karte zu sehen ist, im Leerlauf steht alles. */
@@ -8,10 +9,11 @@ import { el, franzi, tastenHilfe } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
 import { waehlbar, knopf, seitenFokus, stoss } from "./bausteine.js";
 import { spieler } from "./videothek-spieler.js";
+import { mischen, themenReihen } from "./videothek-reihen.js";
 
 const APP = "archiv-video";
 const BEREICHE = [["start", "Start"], ["filme", "Filme"], ["serien", "Serien"]], VORSCHAU = 12;
-const IM_BILD = 9, REIHEN_IM_BILD = 2, SPALTEN = 5;
+const IM_BILD = 11, SZENE_NACH_MS = 350, REIHEN_IM_BILD = 2, SPALTEN = 5;
 const FARBEN = ["#34506e", "#5b3f63", "#3d5a4a", "#6a4636", "#4a4a72", "#6b3b48", "#2f5c62", "#5d5232"];
 const TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 const TASTEN = ["abcdef", "ghijkl", "mnopqr", "stuvwx", "yzäöüß", "123456", "7890"];
@@ -128,20 +130,25 @@ export function oeffneVideothek(box, api) {
     }
     const liste = d.liste.map(von).filter(Boolean);
     if (liste.length) aus.push({ id: "liste", name: "Meine Liste", karten: liste.map((t) => k(t)) });
+    /* 9.0.11: Themen-Reihen wie in einer großen Videothek */
+    const frei = d.titel.filter((t) => !verliehen.has(t.pfad) && (t.gekauft || t.modus === "archiv" || t.modus === "serie" || t.einzeln !== undefined));
+    const oben = new Set(aus.flatMap((r) => r.karten.map((x) => x.t.pfad)));
+    const alleKarte = (b) => ({ t: { pfad: "alle:" + b, name: b === "serien" ? "Alle Serien" : "Alle Filme", aufBild: b === "serien" ? "Alle Serien ansehen" : "Alle Filme ansehen", ohneBild: true, bereich: b, anzahl: bereichTitel(b).length }, marke: "", ok: () => bereichWaehlen(b) });
+    const themen = themenReihen(d, frei, oben);
+    for (const r of themen) aus.push({ id: r.id, name: r.name, rechts: r.rechts, karten: [...r.titel.map((t) => k(t)), ...(r.ziel && bereiche().some(([b]) => b === r.ziel) ? [alleKarte(r.ziel)] : [])] });
     if (d.youtube.length) {
       aus.push({ id: "youtube", name: "YouTube", karten: d.youtube.map((y) => ({ t: { pfad: "yt:" + y.id, name: y.name, bild: y.bild, ohneBild: !y.bild, quer: true, youtube: y },
         marke: y.frei ? "" : "gerade zu", ok: () => (y.frei ? api.oeffneApp(y.id) : sagen(y.grund || "Das geht gerade nicht.")) })) });
     }
-    /* 9.0.8: ein paar aus jedem Bereich, die letzte Karte führt zu allen */
+    /* 9.0.8: Ist die Sammlung klein, steht am Ende einfach alles; die letzte Karte führt zum Bereich */
+    const gezeigt = new Set(themen.flatMap((r) => r.titel.map((t) => t.pfad)));
     for (const [b, name] of BEREICHE.slice(1)) {
-      const alle = bereichTitel(b).filter((t) => !verliehen.has(t.pfad) && (!t.paket || b === "serien"));
-      const angebote = alle.filter((t) => t.modus !== "archiv");
-      if (!angebote.length) continue;
-      const auf = () => bereichWaehlen(b);
-      aus.push({ id: "bereich:" + b, name: b === "serien" ? "Serien zum Ausleihen" : "Filme zum Ausleihen", rechts: `Alle stehen oben unter „${name}“`,
-        karten: [...mischen(angebote, d.jetzt.slice(0, 10)).slice(0, VORSCHAU).map((t) => k(t)), { t: { pfad: "alle:" + b, name: `Alle ${name}`, aufBild: `Alle ${name} ansehen`, ohneBild: true, bereich: b, anzahl: bereichTitel(b).length }, marke: "", ok: auf }] });
+      const rest = frei.filter((t) => t.typ === (b === "serien" ? "serie" : "film") && !t.gekauft && !t.gesehen && t.modus !== "archiv" && !oben.has(t.pfad) && !gezeigt.has(t.pfad));
+      if (!rest.length) continue;
+      aus.push({ id: "bereich:" + b, name: b === "serien" ? "Weitere Serien" : themen.length ? "🎬 Und noch mehr Filme" : "Filme zum Ausleihen", rechts: `Alle stehen oben unter „${name}“`,
+        karten: [...mischen(rest, d.jetzt.slice(0, 10)).slice(0, VORSCHAU).map((t) => k(t)), alleKarte(b)] });
     }
-    if (d.archiv) aus.push(...nachKategorien(d.titel.filter((t) => t.modus === "archiv"), k));
+    if (d.archiv) aus.push(...nachKategorien(d.titel.filter((t) => t.modus === "archiv" && !gezeigt.has(t.pfad)), k));
     return aus;
   }
   const preisMarke = (t) => (t.gekauft ? "deine Serie" : t.gesehen ? "✔ gesehen" : t.modus === "serie" ? serienMarke(t.serie) : t.modus !== "paket" ? ""
@@ -150,11 +157,6 @@ export function oeffneVideothek(box, api) {
   /** Was in „Filme“ und „Serien“ steht: alles, was sich ansehen oder ausleihen lässt */
   const bereichTitel = (b) => z.d.titel.filter((t) => (b === "serien" ? t.typ === "serie" && (t.modus !== "paket" || t.paket || t.gekauft) : t.typ === "film" && (t.modus === "archiv" || t.paket || t.einzeln !== undefined)));
   const bereiche = () => BEREICHE.filter(([b]) => b === "start" || bereichTitel(b).some((t) => t.modus !== "paket" || t.einzeln !== undefined || t.gekauft));   /* nur Wochenpaket: das steht schon auf „Start“ */
-  /** Jeden Tag eine andere Auswahl, am selben Tag immer dieselbe */
-  function mischen(titel, tag) {
-    const wert = (t) => [...(tag + t.pfad)].reduce((s, x) => Math.imul(s ^ x.codePointAt(0), 16777619) >>> 0, 2166136261);
-    return titel.map((t) => [wert(t), t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  }
   function nachKategorien(titel, k) {
     const d = z.d, gruppen = new Map();
     for (const t of titel) {
@@ -207,6 +209,7 @@ export function oeffneVideothek(box, api) {
     z.reihen = reihenBauen();
     const d = z.d;
     if (!z.reihen.length) {
+      if (d.sperrzeit) { leer("🌙", "Gerade ist Sperrzeit.", "Die Videothek öffnet danach wieder."); return; }
       leer("🎬", d.scan ? "Die Filme werden gerade gesucht …" : d.wartet && d.titel.length ? "Das neue Wochenpaket kommt bald." : "Hier sind noch keine Filme.",
         d.scan ? "Das dauert einen Moment." : d.wartet && d.titel.length ? "Mama oder Papa suchen gerade Filme aus." : "Mama oder Papa können welche freigeben.");
       return;
@@ -231,7 +234,7 @@ export function oeffneVideothek(box, api) {
         return knoten;
       });
       return el("section", { class: "vt-reihe" + (i ? " naechste" : "") }, el("div", { class: "vt-reihe-kopf" }, el("h2", { text: r.name }), r.rechts ? el("span", { text: r.rechts }) : null,
-        r.karten.length > 7 ? el("span", { class: "vt-nr", text: `${s + 1} von ${r.karten.length}` }) : null), el("div", { class: "vt-karten" + (ab ? " mitte" : "") }, ...karten));
+        r.karten.length > 8 ? el("span", { class: "vt-nr", text: `${s + 1} von ${r.karten.length}` }) : null), el("div", { class: "vt-karten" + (ab ? " mitte" : "") }, ...karten));
     }));
     z.kopfKnoepfe.forEach((x, i) => x.classList.toggle("gewaehlt", z.zeile < 0 && i === z.kopf));
     heldMalen();
@@ -246,10 +249,19 @@ export function oeffneVideothek(box, api) {
       : t.youtube ? (t.youtube.frei ? viele(t.youtube.kategorien, "Kategorie", "Kategorien") + " von Mama und Papa" : t.youtube.grund)
       : t.modus === "paket" ? (t.paket ? `Ausleihen für ${preisText(t.preis)}` : t.einzeln !== undefined ? `Einmal ansehen für ${preisText(t.einzeln)}` : "Gerade nicht im Wochenpaket") : "Du kannst sofort losschauen";
     z.held.style.setProperty("--grund", farbe(t.gruppe || t.name));
+    clearTimeout(z.szeneUhr);
+    if (t.szene) z.szeneUhr = setTimeout(() => szeneZeigen(z.held, t.pfad), SZENE_NACH_MS);      /* erst, wenn die Auswahl stehen bleibt */
     z.held.replaceChildren(titelbild(t, "gross"), el("div", { class: "vt-held-text" }, el("h2", { class: "vt-titel", text: t.titel || t.name }), t.aktion || t.bereich ? null : angaben(t), el("p", { class: "vt-satz", text: satz }),
       t.aktion && ersparnis(p) ? el("p", { class: "vt-leise", text: ersparnis(p) }) : null,
-      t.kurz ? el("p", { class: "vt-kurz", text: t.kurz + (t.kurz.length >= 180 ? " …" : "") }) : null,
+      t.kurz && t.name.length < 60 ? el("p", { class: "vt-kurz", text: t.kurz + (t.kurz.length >= 180 ? " …" : "") }) : null,
       r.id === "woche" && d.premium.bis ? el("p", { class: "vt-leise", text: "Premium geht auch jetzt noch, wenn sonst Sperrzeit ist." }) : null));
+  }
+  /** Breites Bild aus dem Film rechts im großen Feld (von TMDB). Fehlt es, bleibt die ruhige Farbe. */
+  function szeneZeigen(held, pfad) {
+    if (z.zu || !held.isConnected) return;
+    const img = el("img", { class: "vt-szene", alt: "", decoding: "async", draggable: "false" }), fuer = held.dataset.pfad;
+    img.onload = () => { if (held.isConnected && held.dataset.pfad === fuer) held.append(img); };
+    img.src = `/api/videothek/szene?pfad=${encodeURIComponent(pfad)}`;
   }
   const serienSatz = (x) => [x.folge === null ? "" : `Eine Folge: ${preisText(x.folge)}`, x.ganz === null ? "" : `Ganze Serie: ${preisText(x.ganz)}`].filter(Boolean).join(" · ");
   const angaben = (t) => el("div", { class: "vt-angaben" }, alterMarke(t.alter), ...[t.youtube ? "YouTube" : t.typ === "serie" ? "Serie" : "Film", t.jahr, t.typ === "serie" ? "" : minuten(t.dauer || 0)].filter(Boolean).map((x) => el("span", { text: String(x) })));
@@ -289,6 +301,7 @@ export function oeffneVideothek(box, api) {
     try { t = await api.hole(`/api/videothek/titel?pfad=${encodeURIComponent(pfad)}&ordner=${encodeURIComponent(ordner)}`); }
     catch (f) { if (nr !== z.weg_nr || z.zu) return; if (z.seite === "titel") zurueck(); sagen(f.message); return; }
     if (z.zu || z.spieler || nr !== z.weg_nr) return;
+    if (t.sperrzeit && !z.d?.sperrzeit) z.veraltet = true;            /* 9.0.14: beim Zurückgehen nur noch, was jetzt laufen darf */
     z.seite = "titel"; z.titel = t; box.dataset.seite = "titel";
     titelZeigen(t, dann);
   }
@@ -327,7 +340,7 @@ export function oeffneVideothek(box, api) {
     const folgen = !serie ? [] : t.folgen.map((f, i) => {
       const p = teile.get(f.datei), s = p ? p.s : f.s, dauer = p?.dauer || f.dauer, dabei = p && !p.zu;
       const rechts = f.gesehen || p?.zu ? "✔ gesehen" : dabei ? "ausgeliehen" : minuten(dauer);
-      return waehlbar(el("div", { class: "vt-folge" + (x && !dabei ? " blass" : "") }, el("b", { text: String(i + 1) }), el("span", { text: f.name }), el("em", { text: rechts }),
+      return waehlbar(el("div", { class: "vt-folge" + (x && !dabei ? " blass" : "") }, el("b", { text: String(f.nr ?? i + 1) }), el("span", { text: folgenTitel(f, i) }), el("em", { text: rechts }),
         s > 30 && dauer && !p?.zu && !f.gesehen ? el("div", { class: "vt-balken" }, el("i", { style: `width:${Math.min(100, s / dauer * 100)}%` })) : null),
       () => (dabei ? (x.ok ? ansehen(f.datei) : sagen(x.grund)) : x ? sagen("Diese Folge gehört nicht zu deiner Ausleihe.")
         : t.modus === "archiv" ? (t.ansehen.ok ? ansehen(f.datei) : sagen(t.ansehen.grund))
@@ -343,6 +356,9 @@ export function oeffneVideothek(box, api) {
     if (jetzt) { const rollt = jetzt.closest("[data-rollt]"); rollt.scrollTop = Math.max(0, jetzt.offsetTop - rollt.offsetTop - rollt.clientHeight / 3); }
     hilfe("Pfeile wählen · OK auswählen · STOP zurück");
   }
+
+  /** In der Liste steht die Nummer schon davor */
+  const folgenTitel = (f, i) => f.name.replace(/^Folge \d+ – /, "").replace(new RegExp(`^0*${f.nr ?? i + 1}[\\s\\-–.:]+`), "") || f.name;
 
   /* ------------------------------------------------ Serie mit Preisen (9.0.8): je Folge oder die ganze Serie */
   function serieZeigen(t, dann) {
@@ -371,7 +387,7 @@ export function oeffneVideothek(box, api) {
     saetze.push([t.heute.geht ? "leise" : "mahnung", t.heute.text]);
     knoepfe.push(merkKnopf(t));
     const staffeln = t.staffeln.map((s) => knopf(s.name, () => titelOeffnen(t.pfad, s.pfad, "staffel"), "vt-staffel" + (s.pfad === t.ordner ? " an" : "")));
-    const folgen = t.folgen.map((f, i) => waehlbar(el("div", { class: "vt-folge" + (meine(f) ? "" : " blass") }, el("b", { text: String(i + 1) }), el("span", { text: f.name.replace(new RegExp(`^0*${i + 1}\\s*[-–.:]\\s*`), "") || f.name }),
+    const folgen = t.folgen.map((f, i) => waehlbar(el("div", { class: "vt-folge" + (meine(f) ? "" : " blass") }, el("b", { text: String(f.nr ?? i + 1) }), el("span", { text: folgenTitel(f, i) }),
       el("em", { text: f.gesehen && !f.leihe ? "✔ gesehen" : f.leihe && !t.kauf ? (f.leihe.rest_s ? `noch ${kurzRest(f.leihe.rest_s)}` : "ausgeliehen") : [minuten(f.dauer), !meine(f) && kostet(f) ? `💎 ${kostet(f)}` : ""].filter(Boolean).join(" · ") }),
       f.s > 30 && f.dauer && !f.gesehen ? el("div", { class: "vt-balken" }, el("i", { style: `width:${Math.min(100, f.s / f.dauer * 100)}%` })) : null), () => folgeOk(f)));
     inhalt.replaceChildren(el("div", { class: "vt-detail serie" }, titelbild(t, "poster"), el("div", { class: "vt-detail-text" }, el("h1", { class: "vt-titel", text: t.name }), angaben(t),
@@ -448,7 +464,8 @@ export function oeffneVideothek(box, api) {
     dialog(ganz ? `Ganze Serie „${t.name}“ holen?` : eine ? `„${folge.name}“ ausleihen?` : `„${t.name}“ ausleihen?`, [
       a.preis ? `Das kostet ${preisText(a.preis)}. Danach hast du noch ${t.diamanten - a.preis}.` : "Das kostet nichts.",
       serie && !ganz && !eine ? `Es geht los mit: ${folge.name}` : "",
-      ganz ? `Dann gehören dir alle Folgen. Am Tag gehen ${t.regel?.grenze === "minuten" ? `${t.regel.minuten} Minuten` : viele(t.folgen_tag, "Folge", "Folgen")}.` : "",
+      ganz ? `Dann gehören dir alle Folgen für immer.${t.regel?.grenze === "keine" ? "" : ` Am Tag gehen ${t.regel?.grenze === "minuten" ? `${t.regel.minuten} Minuten` : viele(t.folgen_tag, "Folge", "Folgen")}${t.regel?.zusammen ? `, alle Serien aus „${t.regel.zusammen}“ zusammen` : ""}.`}` : "",
+      (ganz || eine) && t.regel?.zeit !== "frei" ? `Ansehen zählt zu deiner ${t.regel?.zeit === "internet" ? "Internet-Zeit" : "Zeit für Filme und Videos"}.` : "",   /* 9.0.11 */
       a.weg === "archiv" ? "Du kannst den Film einmal ansehen. Er kostet keine Bildschirmzeit." : "",
       premium ? `Premium läuft auch in der Sperrzeit${t.premium_bis ? `, heute bis ${new Date(t.premium_bis).getHours()}:${String(new Date(t.premium_bis).getMinutes()).padStart(2, "0")} Uhr` : ""}.` : "",
       ganz ? "Solange du noch keine Folge angefangen hast, kannst du sie zurückgeben." : "Ab dem Start hast du 48 Stunden. Vorher kannst du zurückgeben und bekommst alles wieder.",

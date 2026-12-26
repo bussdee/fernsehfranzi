@@ -65,6 +65,16 @@ class Probe(unittest.TestCase):
         self.assertEqual(self.anfrage("/bilder/privat/memory/1.jpg")[0], 404)
         self.assertEqual(self.anfrage("/api/eltern/probe-start", {})[0], 401)
 
+    def test_ansehen_geht_auch_in_der_sperrzeit(self):
+        """9.0.14: Am Handy der Eltern sind die Kacheln offen, für das Kind bleiben sie zu."""
+        zeit = dict(self.hub.einstellungen["zeit"], sperrzeiten=[{"id": "s1", "name": "Pause", "von": "14:00", "bis": "16:00", "tage": list(range(7)), "nacht": False}])
+        self.hub.einstellungen_aendern({"zeit": zeit})
+        malen = lambda apps: next(k["frei"] for k in apps if k["id"] == "spiel-malen")  # noqa: E731
+        self.assertFalse(malen(self.hub.kacheln()))
+        code, d, _ = self.anfrage("/api/apps", kopf=self.cookie())
+        self.assertEqual((code, malen(d["apps"])), (200, True))
+        self.assertFalse(malen(self.hub.kacheln()))
+
     def test_probelauf_zaehlt_nicht_werke_bleiben(self):
         c = self.cookie()
         self.assertEqual(self.anfrage("/api/lieder", kopf=c)[0], 200)

@@ -23,6 +23,7 @@ class FranziWelt:
     def __init__(self, hub):
         self.hub = hub
         self._neues_pfad = hub._pfad("franzi-neues.json")
+        self._bitte = None                                   # 9.0.11: läuft gerade Franzis Bitte um Nachtruhe? {"bis", "laut"}
 
     # ------------------------------------------------------------ 6.9: Franzi als Haustier + Sterne-Shop
     def franzi(self):
@@ -69,9 +70,13 @@ class FranziWelt:
                 return True
             return not (z.get("abenteuer") or self._in_der_schule(z, jetzt, ferien))
 
+    def _bleibt_daheim(self, z, jetzt):
+        """Krank geht Franzi nicht in die Schule - auch nicht mit der Laune „krank“ oder „traurig“ (9.0.10: sonst kann sie niemand trösten)."""
+        return bool(franzi_mod.krank(z, jetzt)) or franzi_mod.laune(z, jetzt) in ("krank", "traurig")
+
     def _in_der_schule(self, z, jetzt, ferien):
         """8.0.234: Franzi ist an Schultagen 8–12 Uhr in der Schule (nur, wenn sie gewachsen ist)."""
-        return schule_mod.in_der_schule(self._schul_einst(jetzt), z, jetzt, ferien, bool(franzi_mod.krank(z, jetzt)))
+        return schule_mod.in_der_schule(self._schul_einst(jetzt), z, jetzt, ferien, self._bleibt_daheim(z, jetzt))
 
     def _franzi_sterne(self, jetzt):
         return self.hub.diamanten.verfuegbar
@@ -160,7 +165,7 @@ class FranziWelt:
         except (TypeError, ValueError):
             aus["lob"] = False
         z = self.hub.franzi_zustand
-        aus["schule"] = schule_mod.info(self._schul_einst(jetzt), z, jetzt, self.hub._ferien_heute(jetzt), bool(franzi_mod.krank(z, jetzt)))   # 8.0.234
+        aus["schule"] = schule_mod.info(self._schul_einst(jetzt), z, jetzt, self.hub._ferien_heute(jetzt), self._bleibt_daheim(z, jetzt))   # 8.0.234
         if (aus["schule"] or {}).get("jetzt"):                 # in der Schule: keine Geschichte, kein Wunsch, keine Sprechblase
             sch = aus["schule"]
             aus.update({"geschichte": None, "wunsch": None, "zeichen": [], "reaktion": None,
@@ -235,9 +240,13 @@ class FranziWelt:
         with self.hub.lock:
             if besuch:
                 self._franzi_level(jetzt)
+                vorher = self.hub.franzi_zustand or {}
+                wichtig, level = vorher.get("geschenk_neu"), vorher.get("level_neu")
                 self.hub.franzi_zustand, satz = franzi_mod.besuch(dict(self.hub.franzi(), _shop=self.hub.diamanten.erlaubt()), self.hub.franzi_zustand, jetzt)
                 z = self.hub.franzi_zustand                    # 8.0.234: nach der Schule erzählt sie zuerst davon
-                satz = schule_mod.zurueck(self._schul_einst(jetzt), z, jetzt, self.hub._ferien_heute(jetzt), bool(franzi_mod.krank(z, jetzt))) or satz
+                satz = schule_mod.zurueck(self._schul_einst(jetzt), z, jetzt, self.hub._ferien_heute(jetzt), self._bleibt_daheim(z, jetzt)) or satz
+                if franzi_mod.laune(z, jetzt) and not (wichtig or z.get("abenteuer") or level):
+                    satz = None                                # 9.0.10: mit Laune sagt sie, wie es ihr geht (nicht „Schau mal, eine Blume“)
             else:
                 self.hub.franzi_zustand, satz = franzi_mod.altern(franzi_mod._vollstaendig(self.hub.franzi_zustand, jetzt), jetzt), None
             return self._franzi_fertig(jetzt, satz)
@@ -326,10 +335,11 @@ class FranziWelt:
                 self.hub.telegram.melde_eltern("bericht", "🎙️ Das Nacht-Mikro hört seit einer Stunde nichts (kein Signal). "
                                                "Ist der Regler am Mikro zugedreht oder der Stecker locker? Franzis Lärm-Wache misst so nicht.")
             return {"an": True, "stoerung": False}
-        stufe = self.hub.franzi()["laerm_stufe"]
+        stufe, beschaeftigt = self.hub.franzi()["laerm_stufe"], self._tv_beschaeftigt()
         with self.hub.lock:
             daten_ = daten.lies_json(self.hub._pfad("franzi-laerm.json"), {}) or {}
-            daten_, neu = laerm_mod.minute_melden(daten_, jetzt, pegel, anteil, stufe)
+            # 9.0.11: Läuft am Fernseher selbst etwas, ist er zu hören und nicht das Kind
+            daten_, neu = laerm_mod.minute_melden(daten_, jetzt, pegel, 0 if beschaeftigt else anteil, stufe)
             daten.schreibe_json(self.hub._pfad("franzi-laerm.json"), daten_)
             if neu:
                 anzahl = len(daten_["naechte"][laerm_mod.nacht_von(jetzt)]["stoerungen"])
@@ -341,7 +351,56 @@ class FranziWelt:
                 self.hub.franzi_zustand = z
                 daten.schreibe_json(self.hub._pfad("franzi.json"), z)
                 log.info("Franzi: Lärm-Störung %d in dieser Nacht.", anzahl)
+        if neu and laerm_mod.in_nacht(jetzt.strftime("%H:%M")):
+            self._nachts_laut(jetzt, anzahl)
         return {"an": True, "stoerung": neu}
+
+    # 9.0.11: Lange laut mitten in der Nacht - Franzi bittet am Fernseher um Ruhe, die Eltern bekommen auf Wunsch eine Nachricht
+    BITTEN_MAX, BITTE_HOECHSTENS_S, BITTE_LAUT = 3, 150, 40
+
+    def _tv_beschaeftigt(self):
+        """Läuft etwas (App, Video, Hörbuch, Wecker, Liste, RetroPie)? Dann stört Franzi nicht."""
+        h = self.hub
+        return bool(h.aktuell or h.hoerbuch_laeuft() or h.wecker_laeuft or h._routine_laeuft() or h.system.retropie_zustand()[0])
+
+    def _nachts_laut(self, jetzt, anzahl):
+        f, gebeten = self.hub.franzi(), False
+        if f["laerm_tv"] and anzahl <= self.BITTEN_MAX:                 # öfter nicht: Sonst wird Franzis Auftritt selbst zum Spiel
+            gebeten = self.nachtbitte("Lärm um %s Uhr" % jetzt.strftime("%H:%M"))
+        if f["laerm_telegram"]:
+            self.hub.telegram.melde_eltern("nacht", "🌙 Unruhe in der Nacht: Um %s Uhr ist es im Zimmer seit ein paar Minuten laut%s.%s" % (
+                jetzt.strftime("%H:%M"), " (heute Nacht zum %d. Mal)" % anzahl if anzahl > 1 else "",
+                " Franzi bittet gerade am Fernseher, wieder ins Bett zu gehen." if gebeten else ""))
+
+    def nachtbitte(self, grund):
+        """Fernseher an, eine verschlafene Franzi bittet leise um Ruhe. Danach geht er wieder aus (nachtbitte_ende)."""
+        h = self.hub
+        if self._bitte or self._tv_beschaeftigt():
+            return False
+        log.info("Franzi bittet um Nachtruhe (%s).", grund)
+        h.schlafen = False
+        h.cec_befehl("an")
+        laut = h.system.lautstaerke_setzen(self.BITTE_LAUT)
+        self._bitte = {"bis": h.monoton() + self.BITTE_HOECHSTENS_S, "laut": laut}
+        if laut is not None and laut < self.BITTE_LAUT:                 # war schon leiser eingestellt: so lassen
+            h.system.lautstaerke_setzen(laut)
+        h.auftrag("anker", anker="#nachtbitte")
+        return True
+
+    def nachtbitte_ende(self, wach=False):
+        """Die Seite ist fertig (oder meldet sich nicht mehr). wach: jemand hat eine Taste gedrückt, der Fernseher bleibt an."""
+        with self.hub.lock:
+            b, self._bitte = self._bitte, None
+        if not b:
+            return
+        if b["laut"] is not None:
+            self.hub.system.lautstaerke_setzen(b["laut"])
+        if not wach and laerm_mod.in_nacht(self.hub.uhr().strftime("%H:%M")) and not self._tv_beschaeftigt():      # ein Test am Tag lässt ihn an
+            self.hub.nachts_aus("Nach Franzis Bitte um Nachtruhe")
+
+    def nachtbitte_takt(self):
+        if self._bitte and self.hub.monoton() > self._bitte["bis"]:
+            self.nachtbitte_ende()
 
     def franzi_laerm_liste(self):
         return laerm_mod.uebersicht(daten.lies_json(self.hub._pfad("franzi-laerm.json"), {}) or {}, self.hub.franzi()["laerm_stufe"])

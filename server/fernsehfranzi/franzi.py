@@ -52,7 +52,7 @@ TAGEBUCH_MAX = 200
 VORGABE = {"aktiv": False, "abenteuer_tage": 4, "preise": {}, "angebote": [], "geburtstag": "",
            "sprueche": {},
            "aus": [], "faktor": 100, "woche_angebot": False,
-           "laerm": False, "laerm_stufe": "mittel", "schule": True, "schreck": False}   # 8.0.123: Lärm, während Franzi schläft (ab Werk aus)    # 8.0.16: Shop - Dinge ausblenden, alle Preise in %, Angebot der Woche                       # 6.9.61: was Franzi sagt (sprueche.py)   # 6.9.10: TT.MM. des Kindes (freiwillig)
+           "laerm": False, "laerm_stufe": "mittel", "laerm_tv": True, "laerm_telegram": False, "schule": True, "schreck": False}   # 8.0.123: Lärm, während Franzi schläft (ab Werk aus)    # 8.0.16: Shop - Dinge ausblenden, alle Preise in %, Angebot der Woche                       # 6.9.61: was Franzi sagt (sprueche.py)   # 6.9.10: TT.MM. des Kindes (freiwillig)
 ANGEBOT_ARTEN = ("frei",)                 # 9.0.6: Zeit gibt es nur noch direkt von den Eltern
 ALTE_ARTEN = ("minuten", "wochenende", "sperrzeit")
 ANGEBOTE_MAX = 12
@@ -216,6 +216,7 @@ def einstellungen(roh):
     d["faktor"] = d["faktor"] if _zahl(d.get("faktor"), 25, 400) else 100
     d["woche_angebot"] = d.get("woche_angebot") is True
     d["laerm"] = d.get("laerm") is True
+    d["laerm_tv"], d["laerm_telegram"] = d.get("laerm_tv") is not False, d.get("laerm_telegram") is True      # 9.0.11
     d["laerm_stufe"] = d.get("laerm_stufe") if d.get("laerm_stufe") in ("niedrig", "mittel", "hoch") else "mittel"
     return d
 
@@ -249,6 +250,8 @@ def pruefe(roh):
         raise ValueError("Franzi: Angebot der Woche an oder aus.")
     if not isinstance(roh.get("laerm", False), bool) or roh.get("laerm_stufe", "mittel") not in ("niedrig", "mittel", "hoch"):
         raise ValueError("Franzi: Lärm-Wache an/aus, Empfindlichkeit niedrig, mittel oder hoch.")
+    if not isinstance(roh.get("laerm_tv", True), bool) or not isinstance(roh.get("laerm_telegram", False), bool):
+        raise ValueError("Franzi: Bitte am Fernseher und Nachricht bei Lärm an oder aus.")
     if not isinstance(d["angebote"], list) or len(d["angebote"]) > ANGEBOTE_MAX:
         raise ValueError("Franzi: höchstens %d Angebote." % ANGEBOTE_MAX)
     nummern = set()
@@ -478,6 +481,11 @@ def krank(z, jetzt):
     return k["art"]
 
 
+def krank_tv(z, jetzt):
+    """9.0.10: Wehwehchen für den Fernseher. Auch bei der Laune „krank“ der Eltern hat Franzi Schnupfen, bis der Doktor da war."""
+    return krank(z, jetzt) or ("schnupfen" if laune(z, jetzt) == "krank" and not z["laune"].get("getroestet") else None)
+
+
 def krank_werden(z, jetzt, art):
     if krank(z, jetzt) or z.get("abenteuer"):
         return False
@@ -496,6 +504,12 @@ def doktor(zustand, jetzt, geschafft=True):
     """Doktor-Spiel zu Ende: Wehwehchen weg, Franzi ist dankbar."""
     z = altern(_vollstaendig(zustand, jetzt), jetzt)
     art = krank(z, jetzt)
+    if krank_tv(z, jetzt) and not art:                     # Laune der Eltern: Der Doktor hilft, die Laune selbst beenden die Eltern
+        if geschafft:
+            z["laune"]["getroestet"] = True
+            z["werte"]["glueck"] = min(100.0, z["werte"]["glueck"] + 10)
+            _reaktion(z, "Danke, Frau Doktor! Jetzt ruhe ich mich noch ein bisschen aus. 💛", "jubel")
+        return z
     if not art:
         _reaktion(z, "Danke, Frau Doktor – mir geht's prima! 😊", "froh")
         return z
@@ -668,12 +682,20 @@ LAUNEN = (("bockig", "😤", "Kein Bock"), ("traurig", "😢", "traurig"), ("gel
           ("kuschelig", "🥰", "kuschelig"), ("stolz", "🤩", "stolz"), ("krank", "🤒", "krank (gespielt)"))   # 8.0.214: krank
 # 8.0.214: Was die Laune am Fernseher bewirkt (für die Eltern-Auswahl; umgesetzt in kern.py)
 LAUNE_FOLGEN = {"muede": "Spiele zu – nur Ruhiges (Filme, Bücher, Musik, Gute Nacht).",
-                "traurig": "Spiele erst, wenn Franzi gestreichelt (getröstet) wurde.",
+                "traurig": "Spiele erst, wenn euer Kind Franzi getröstet (gestreichelt) hat.",
                 "gelangweilt": "Doppelte Diamanten für Lern-Aufgaben und Bewegungspausen.",
                 "aufgedreht": "Jede Spielrunde höchstens 10 Minuten, dann Pause.",
-                "krank": "Alle Zeiten heute halb so lang.",
-                "stolz": "Sofort ein paar Diamanten (Anzahl unter „Belohnungen“).",
-                "bockig": "Franzi mag nicht spielen, Pflege erst nach Bitten."}
+                "krank": "Tageszeiten halb so lang, solange sie krank ist. Euer Kind kann Doktor spielen.",
+                "stolz": "Einmal Diamanten für euer Kind (Anzahl unter „Belohnungen“).",
+                "bockig": "Franzi mag nicht spielen, Pflege erst nach Bitten.",
+                "froehlich": "Nur Gesicht und Sätze.", "kuschelig": "Nur Gesicht und Sätze."}
+# 9.0.10: Das erfährt das Kind, sobald die Laune gilt (Eingang und kurz auf dem Bildschirm) - sonst wundert es sich über Sperre oder Zeit
+LAUNE_KIND = {"muede": "😴 Franzi ist müde. Spiele machen Pause – Filme, Bücher und Musik gehen.",
+              "traurig": "😢 Franzi ist traurig. Geh zu ihr und streichle sie, dann gehen auch die Spiele wieder.",
+              "gelangweilt": "🥱 Franzi ist langweilig. Lernen und Bewegen bringen jetzt doppelte Diamanten!",
+              "aufgedreht": "🤪 Franzi ist aufgedreht. Nach 10 Minuten Spielen macht ihr zusammen eine Pause.",
+              "krank": "🤒 Franzi ist krank und braucht Ruhe. Solange gibt es nur die halbe Zeit. Spielst du Doktor mit ihr?",
+              "bockig": "😤 Franzi hat gerade keine Lust. Pflegen geht, wenn du lieb bittest."}
 LAUNE_MAX_MIN = 24 * 60
 
 
@@ -683,6 +705,12 @@ def laune(z, jetzt):
     if not isinstance(l, dict) or l.get("art") not in {x[0] for x in LAUNEN}:
         return None
     return l["art"] if _bis(l, "bis", jetzt) else None
+
+
+def laune_tv(z, jetzt):
+    """9.0.10: Wie sich Franzi mit der Laune der Eltern gerade zeigt - getröstet ist sie nicht mehr traurig, sondern verschmust."""
+    art = laune(z, jetzt)
+    return "anhaenglich" if art == "traurig" and z["laune"].get("getroestet") else art
 
 
 def laune_setzen(zustand, jetzt, art, minuten):
@@ -725,7 +753,7 @@ def stimmung(z, jetzt):
         return "unterwegs"
     if krank(z, jetzt):                                    # 8.0.110
         return "krank"
-    vorgabe = laune(z, jetzt)                              # 8.0.205: Laune der Eltern
+    vorgabe = laune_tv(z, jetzt)                           # 8.0.205: Laune der Eltern
     if vorgabe:
         return vorgabe
     if _bis(z, "genervt_bis", jetzt):                     # 6.9.45: braucht kurz ihre Ruhe (geht von selbst vorbei)
@@ -1430,7 +1458,8 @@ def pflegen(einst, zustand, jetzt, aktion):
     if aktion == "ball" and "spielzeug-ball" not in z["besitz"]:
         raise ValueError("Dafür fehlt der Ball.")
     z.pop("reaktion", None)
-    if _genug(z, jetzt, aktion):
+    trost = aktion == "streicheln" and not getroestet(z, jetzt)      # 9.0.10: Trösten hilft immer - auch wenn sonst alles voll ist oder sie Ruhe wollte
+    if not trost and _genug(z, jetzt, aktion):
         return z
     if aktion == "schlafen":
         z["schlaeft_seit"] = jetzt.isoformat(timespec="seconds")
@@ -1450,7 +1479,7 @@ def pflegen(einst, zustand, jetzt, aktion):
         z["zuege"][plus[5]] += 1
     if aktion == "streicheln":
         zaehlen(z, jetzt, "streicheln")                      # 8.0.111: Wochen-Bitte
-        if laune(z, jetzt) == "traurig" and not z["laune"].get("getroestet"):   # 8.0.214: getröstet - Spiele gehen wieder
+        if trost:                                                # 8.0.214: getröstet - Spiele gehen wieder
             z["laune"]["getroestet"] = True
             _reaktion(z, "Danke … das hat gutgetan. 🥹 Jetzt können wir wieder spielen.", "verliebt")
     z["letzter_besuch"] = jetzt.isoformat(timespec="seconds")
@@ -1982,14 +2011,15 @@ def fuer_tv(einst, z, jetzt, sterne, satz=None, wetter=None, warm=False, sammelt
     if not satz and s == "froehlich":
         satz = WETTER_SATZ["warm_pi"] if warm else WETTER_SATZ.get(wetter)
     if s == "krank" and not satz:
-        satz = KRANK[krank(z, jetzt)][1]
+        weh = krank_tv(z, jetzt)
+        satz = KRANK[weh][1] if weh else MEHR_SAETZE["krank"][jetzt.minute // 10 % len(MEHR_SAETZE["krank"])]
     schlaf = schlaeft(z, jetzt)
     if schlaf and not satz:
         satz = SCHLAF_SAETZE[jetzt.minute % len(SCHLAF_SAETZE)]
     woche = z["gekauft"].get(_woche(jetzt), {})
     wa = woche_angebot(einst, z, jetzt)
     return {
-        "aktiv": einst["aktiv"], "werte": w, "stimmung": s, "laune": laune(z, jetzt), "satz": satz or satz_waehlen(z, jetzt, s), "naehe": z["naehe"],
+        "aktiv": einst["aktiv"], "werte": w, "stimmung": s, "laune": laune_tv(z, jetzt), "satz": satz or satz_waehlen(z, jetzt, s), "naehe": z["naehe"],
         "typ": typ(z, jetzt), "abenteuer": z.get("abenteuer"), "sterne": sterne,
         "angezogen": z["angezogen"], "raum": z["raum"], "zimmer": z["zimmer"].get(z["raum"], {}),
         "besitz": z["besitz"], "rekorde": z.get("rekorde", {}),
@@ -2013,7 +2043,7 @@ def fuer_tv(einst, z, jetzt, sterne, satz=None, wetter=None, warm=False, sammelt
         "schlaeft": schlaf, "zeichen": [] if schlaf else zeichen(z, jetzt),                                  # 8.0.108
         "pst_heute": z.get("pst_tag") == jetzt.date().isoformat(),                                         # 8.0.122
         "steckbrief": steckbrief(z, jetzt),                                                                 # 8.0.109
-        "krank": krank(z, jetzt),                                                                           # 8.0.110
+        "krank": krank_tv(z, jetzt),                                                                           # 8.0.110
         "tricks": tricks_info(z, jetzt),                                                                    # 8.0.111
         "freundschaft": freundschaft(z, jetzt), "album": album_info(z), "fest": fest(jetzt), "bitte": bitte_info(z, jetzt),
         "advent_offen": jetzt.month == 12 and jetzt.day <= 24 and jetzt.date().isoformat() not in (z.get("advent") or []),

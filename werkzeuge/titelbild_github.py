@@ -8,15 +8,19 @@ SEITE = """<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: N; src: url(../web/fonts/noto-sans-500.woff2); font-weight: 500; } @font-face { font-family: N; src: url(../web/fonts/noto-sans-600.woff2); font-weight: 600; }
 @font-face { font-family: N; src: url(../web/fonts/noto-sans-800.woff2); font-weight: 800; }
 * { box-sizing: border-box; margin: 0; } body { width: 1280px; height: 640px; overflow: hidden; position: relative; color: #fff6e6; font-family: N, "Noto Sans", sans-serif;
-  background: radial-gradient(circle at 78% 30%, #b9574f, transparent 55%), linear-gradient(120deg, #13224a, #3a2a6b 60%, #5b2f63); }
-h1 { position: absolute; left: 56px; top: 128px; font-size: 58px; font-weight: 800; letter-spacing: -1.5px; } p { position: absolute; left: 58px; top: 222px; width: 400px; font-size: 29px; line-height: 1.35; font-weight: 500; color: #ffe2bf; }
-ul { position: absolute; left: 58px; top: 340px; padding: 0; list-style: none; font-size: 21px; line-height: 1.75; font-weight: 600; } li::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: #ffb45e; margin-right: 14px; vertical-align: 2px; }
-.tv { position: absolute; left: 500px; top: 92px; width: 700px; border: 14px solid #11131d; border-radius: 22px; box-shadow: 0 26px 60px #0009; background: #11131d; } .tv img { display: block; width: 100%; border-radius: 9px; }
-.fuss { position: absolute; left: 740px; top: 512px; width: 220px; height: 26px; background: #11131d; border-radius: 0 0 26px 26px; }
-.handy { position: absolute; right: 34px; top: 226px; width: 184px; border: 8px solid #11131d; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 44px #000b; } .handy img { display: block; width: 100%; }
-</style><h1>FernsehFranzi</h1><p>Der Fernseher für Kinder auf dem Raspberry Pi</p>
-<ul><li>Eltern bestimmen, was läuft</li><li>Franzi, das Haustier</li><li>Lernen, Musik, Filme, Spiele</li></ul>
-<div class="tv"><img src="bilder/buch/franzis-welt.png"></div><div class="fuss"></div><div class="handy"><img src="bilder/buch/eltern-menue.png"></div>"""
+  background: radial-gradient(circle at 82% 24%, #a94f58, transparent 52%), linear-gradient(120deg, #101c40, #2d2560 58%, #4d2a5c); }
+h1 { position: absolute; left: 52px; top: 44px; font-size: 64px; font-weight: 800; letter-spacing: -1.8px; line-height: 1; }
+p { position: absolute; left: 54px; top: 124px; font-size: 28px; line-height: 1.32; font-weight: 600; color: #ffe2bf; width: 620px; }
+.tv { position: absolute; border: 9px solid #0c0e17; border-radius: 16px; box-shadow: 0 22px 50px #000a; background: #0c0e17; } .tv img { display: block; width: 100%; border-radius: 7px; }
+.tv b { position: absolute; left: 16px; top: -34px; padding: 5px 14px 6px; border-radius: 20px; background: #ffb45e; color: #22160a; font-size: 18px; font-weight: 800; }
+.a { left: 54px; top: 250px; width: 556px; } .b { left: 642px; top: 54px; width: 408px; } .c { left: 642px; top: 344px; width: 408px; }
+.handy { position: absolute; right: 38px; top: 150px; width: 196px; border: 8px solid #0c0e17; border-radius: 28px; background: #0c0e17; box-shadow: 0 20px 44px #000b; } .handy img { display: block; width: 100%; border-radius: 20px; }
+.handy b { position: absolute; left: 50%; transform: translateX(-50%); top: -36px; white-space: nowrap; padding: 5px 14px 6px; border-radius: 20px; background: #ffb45e; color: #22160a; font-size: 18px; font-weight: 800; }
+.zeile { position: absolute; left: 54px; bottom: 26px; font-size: 21px; font-weight: 600; color: #fff6e6; }
+</style><h1>FernsehFranzi</h1><p>Der Smart-TV für Kinder und Jugendliche.<br>Auf dem Raspberry Pi, unter eurer Regie.</p>
+<div class="tv a"><img src="bilder/ansicht-klar.png"><b>Jugend</b></div><div class="tv b"><img src="bilder/ansicht-studio.png"><b>Kinder</b></div>
+<div class="tv c"><img src="bilder/ansicht-franzis-welt.png"><b>Für die Kleinen</b></div><div class="handy"><img src="bilder/buch/eltern-menue.png"><b>Eltern</b></div>
+<div class="zeile">Filme · Musik · Lernen · Spiele · Zeitlimits</div>"""
 
 
 def main():

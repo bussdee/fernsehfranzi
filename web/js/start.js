@@ -13,7 +13,7 @@ import { ton, setzeKlaenge, pauseTaste, pauseEingabe, spielPausiert } from "./sp
 import { designZeigen, lichtStellen } from "./spiele/gestalten.js";
 import { nachtwacheStarten } from "./nachtwache.js";
 import { ersetzt, ueberSperre, verdecktMeldungen } from "./vorrang.js";              /* 8.0.144: Vorrang der Ebenen als Tabelle */
-import { zuhoeren, janein, sprachBlase, sprachBereit, sage } from "./sprache.js";           /* 8.0.286: Sprachsteuerung */
+import { zuhoeren, janein, sprachBlase, sprachBereit, sage, stimmeAn, verstumme } from "./sprache.js";           /* 8.0.286: Sprachsteuerung */
 import { studioStart } from "./studio.js";                                             /* 8.0.290: Ansicht für Große */
 import { oeffneRekorde, RETRO_FARBE } from "./retro.js";                               /* 8.1: Retro-Bereich */
 import { startseite, tagHolen, FARBEN } from "./startseite.js";                       /* v9: Aufbau, Kacheln und Fokus */
@@ -447,6 +447,35 @@ function nachtFrage() {
     if (t === "Enter" || t === " ") { fertig(wahl[i][0]); return true; }
     return true;
   } };
+}
+
+/* 9.0.11: Mitten in der Nacht ist es lange laut (laerm.py) - eine verschlafene Franzi bittet darum, wieder ins Bett zu gehen.
+   Dunkel und leise, danach geht der Fernseher von selbst wieder aus. Fernseher brauchen nach dem Einschalten bis zu zehn
+   Sekunden, deshalb spricht sie erst dann und sagt es einmal noch kürzer. Eine Taste beendet es. */
+const NACHTBITTE = [["muede", 12, "*gähn* … Ich hab gerade so schön geschlafen!", "Uaaah … Ich hab gerade so schön geschlafen. Es ist mitten in der Nacht. Bitte sei leise und geh wieder ins Bett."],
+                    ["schlaf", 40, "Pssst … Licht aus, Augen zu. Schlaf schön!", "Pssst. Licht aus, Augen zu. Schlaf schön!"]];
+const NACHTBITTE_ENDE_S = 65;
+function nachtBitte() {
+  if (!ersetzt("nachtbitte", zustand.overlay?.id)) return;
+  if (zustand.overlay) schliesseOverlay();
+  nachtSchwarzWeg();
+  if (zustand.schoner) schonerAus();
+  const figur = el("div", { class: "nb-franzi" }), spruch = el("h2"), box = el("section", { class: "overlay nacht-frage nachtbitte" });
+  const zeige = ([gesicht, , text]) => { figur.replaceChildren(franzi(gesicht, "nf-franzi")); spruch.textContent = text; };
+  box.append(funkeln(), el("div", { class: "nf-inhalt" }, figur, spruch, el("p", { text: "Es ist mitten in der Nacht. Bitte sei leise und geh wieder ins Bett." })));
+  document.getElementById("overlay-wurzel").replaceChildren(box);
+  zeige(NACHTBITTE[0]);
+  const uhren = NACHTBITTE.map((s) => setTimeout(async () => { zeige(s); if (await stimmeAn()) sage(s[3]); }, s[1] * 1000));
+  uhren.push(setTimeout(() => fertig(false), NACHTBITTE_ENDE_S * 1000));
+  const schluss = () => { uhren.forEach(clearTimeout); verstumme(); };
+  function fertig(wach) {
+    schluss();
+    zustand.overlay = null;
+    box.remove();
+    sendeSicher("/api/franzi/nachtbitte", { wach });
+    if (!wach && zustand.nacht) nachtSchwarz(); else ladeKacheln();
+  }
+  zustand.overlay = { id: "nachtbitte", schliesse: schluss, taste: () => { fertig(true); return true; } };
 }
 
 /* 3.5: Wecker klingelt - große Uhr, Ton wird langsam lauter. OK = schlummern (5 min), STOP = aus. */
@@ -1298,6 +1327,7 @@ function hashPruefen() {
   if (gn) { history.replaceState(null, "", location.pathname); guteNachtOeffnen(Boolean(gn[1])); }
   if (location.hash === "#bildrand") { history.replaceState(null, "", location.pathname); bildrandPruefen(); }   /* 8.0.200 */
   if (location.hash === "#schoner") { history.replaceState(null, "", location.pathname); setTimeout(() => franziSchoner(true), 800); }   /* 8.0.42: Test-Seite */
+  if (location.hash === "#nachtbitte") { history.replaceState(null, "", location.pathname); nachtBitte(); }   /* 9.0.11 */
   if (location.hash === "#nacht") { history.replaceState(null, "", location.pathname); nachtFrage(); }
   const sonne = location.hash.match(/^#sonne-(\d+)(?:-(huegel|ostsee|wald))?$/);
   if (sonne) { history.replaceState(null, "", location.pathname); sonnenaufgang(Math.min(60, Math.max(1, +sonne[1])), sonne[2] || "huegel"); }
@@ -1328,7 +1358,7 @@ if (typeof window !== "undefined" && !window.__ffKopf) window.__ffKopf = setInte
 const FRANZI_BRAUCHT = { hungrig: "hat Hunger", schmutzig: "möchte baden", gelangweilt: "langweilt sich", muede: "ist müde",
                          schlaefrig: "ist müde", verschlafen: "ist noch müde", gestresst: "braucht Ruhe", krank: "ist krank", genervt: "braucht Ruhe",
                          grummelig: "ist grummelig", trotzig: "ist trotzig", stolz: "ist stolz", kuschelig: "will kuscheln",
-                         bockig: "hat keine Lust", traurig: "ist traurig" };   /* 8.0.205 */
+                         bockig: "hat keine Lust", traurig: "ist traurig", aufgedreht: "ist aufgedreht", anhaenglich: "hat dich lieb" };   /* 8.0.205 */
 function franziZusatz() {
   const f = zustand.franziLage;
   if (!f?.aktiv) return "Dein Haustier";

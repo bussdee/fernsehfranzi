@@ -975,6 +975,8 @@ html[data-animation] .fz-figur.franzi-jubel .f-koerper { animation: f-hallo .6s 
 .nacht-frage { overflow: hidden; }
 .nf-inhalt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2.4vh; }
 .nf-franzi { width: clamp(120px, 14vw, 220px); }
+.nachtbitte .nf-franzi { width: clamp(200px, 24vw, 460px); }
+.nachtbitte p { font-size: clamp(24px, 2.2vw, 42px); margin: 0; color: #cfd6ea; }
 .nf-franzi svg { width: 100%; height: auto; display: block; }
 .nf-uhr { position: relative; width: clamp(150px, 20vh, 240px); aspect-ratio: 1; display: grid; place-items: center; }
 .nf-uhr .nacht-zahl { position: relative; font-size: clamp(60px, 9vh, 110px); }

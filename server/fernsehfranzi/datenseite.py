@@ -53,7 +53,7 @@ GESPEICHERT = (
     ("Kalender", "Termine und Geburtstage", ("kalender.json",), False, "Alle am Fernseher."),
     ("Filme, Musik und Spiele", "Weiterschauen, Ausleihen, Cover und Beschreibungen, Spielzeiten", ("videothek.json", "hoerbuch.json", "youtube-stand.json", "retro.json", "fabrikspiele-stand.json", "fabrikspiele", "metadaten", "metadaten.json"), True,
      "Alle am Fernseher, soweit freigegeben."),
-    ("Eure Bilder und Klänge", "Hochgeladene Hintergründe, Grafiken, Ausmalbilder, Band-Songs", ("bilder", "band-songs", "sticker-bilder", "klang-cache"), False,
+    ("Eure Bilder und Klänge", "Hochgeladene Hintergründe, Grafiken, Ausmalbilder, Band-Songs", ("bilder", "band-songs", "sticker-bilder", "klang-cache", "begleitung-cache"), False,
      "Alle am Fernseher."),
     ("Technik", "Besuchte Internet-Adressen (nur Servernamen), Protokolle, Sicherungen des Geräts, PIN als Prüfwert", ("domains.json", "logs", "sicherungen", "pin.json"), False,
      "Eltern sehen die Servernamen. Protokolle und Sicherungen nur, wer direkten Zugang zum Gerät hat."),

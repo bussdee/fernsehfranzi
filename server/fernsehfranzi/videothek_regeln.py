@@ -16,7 +16,7 @@ Einstellung ``einstellungen["videothek"]`` (gehört der Person), alles freiwilli
   dann nicht mehr zum Wochenpaket oder zum freien Archiv.
 - **Serien-Ordner (9.0.9):** Was in einem eigenen Serien-Ordner („@s1/…“) liegt, sieht das Kind nur, wenn die Serie angeboten wird. Angaben
   zum Ordner selbst sind die Vorgabe für alle Serien darin; eigene Angaben einer Serie gehen vor. Preis je Folge fest oder nach Länge,
-  Tagesgrenze in Folgen oder Minuten. „serien_min“: alle Serien zusammen, Minuten am Tag (0 = keine Grenze).
+  Tagesgrenze in Folgen oder Minuten oder keine. „zeit“ (9.0.11): Ansehen kostet nichts oder zählt zu Filme & Videos bzw. Internet. „serien_min“: alle Serien zusammen, Minuten am Tag (0 = keine Grenze).
 - **Videotag:** beginnt um 4 Uhr. Ein Film am Freitag bis 0:30 Uhr gehört zum Freitag.
 - **Woche:** beginnt am Wechseltag zur Wechselzeit, nicht am Montag. Ihr Name ist das Datum dieses Tages (kein Ärger am Jahresende).
 """
@@ -45,7 +45,9 @@ VORGABE = {
 SERIE = {"an": False, "ganz": 200, "folge": 10, "tag": 2,            # Preis None: so gibt es sie nicht
          "preis_art": "fest", "je10": 4,                             # „laenge“: Diamanten je 10 Minuten statt „folge“
          "ganz_art": "fest", "anteil": 70,                           # „anteil“: ganze Serie = so viel Prozent aller Folgen zusammen
-         "grenze": "folgen", "minuten": 45}                          # „minuten“: Minuten am Tag statt „tag“
+         "grenze": "folgen", "minuten": 45,                          # „minuten“: Minuten am Tag statt „tag“, „keine“: ohne Tagesgrenze
+         "zeit": "frei"}                                             # 9.0.11: „frei“ kostet keine Zeit, sonst zählt Ansehen wie eine App dieser Zeitart
+SERIE_ZEIT = ("frei", "multimedia", "internet")
 SERIE_NEU = {"preis_art": "laenge", "ganz_art": "anteil", "grenze": "minuten"}       # Vorgabe eines neu eingetragenen Serien-Ordners
 SERIEN_MAX = 300
 FRIST_S = 48 * 3600
@@ -170,7 +172,7 @@ def _pruefe_serien(serien):
         s, name = _serie_werte(serien, pfad), pfad.split("/")[-1][:60]
         if name.startswith("@s"):
             name = "Vorgabe des Ordners"
-        if s["preis_art"] not in ("fest", "laenge") or s["ganz_art"] not in ("fest", "anteil") or s["grenze"] not in ("folgen", "minuten"):
+        if s["preis_art"] not in ("fest", "laenge") or s["ganz_art"] not in ("fest", "anteil") or s["grenze"] not in ("folgen", "minuten", "keine") or s["zeit"] not in SERIE_ZEIT:
             raise ValueError("Videothek: ungültige Angaben zur Serie „%s“." % name)
         if not isinstance(s["an"], bool):
             raise ValueError("Videothek: „%s“ muss an oder aus sein." % name)
@@ -206,6 +208,15 @@ def _serie_werte(serien, pfad):
     for p in reversed(list(_aufwaerts(pfad))):
         aus.update(serien.get(p) or {})
     return aus
+
+
+def grenz_gruppe(e, pfad):
+    """9.0.14: Womit zusammen zählt die Tagesgrenze dieser Serie? Kommt sie vom Serien-Ordner („@s1“), gilt sie für alle Serien darin
+    zusammen; mit eigener Grenze (oder im Film-Ordner) zählt eine Serie für sich."""
+    ordner = pfad.split("/")[0]
+    if not ordner.startswith("@s") or any({"grenze", "tag", "minuten"} & set(e["serien"].get(p) or {}) for p in _aufwaerts(pfad) if p != ordner):
+        return pfad
+    return ordner
 
 
 def serie(e, pfad):

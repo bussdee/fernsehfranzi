@@ -11,6 +11,7 @@ export const EBENEN = {
   sonne:             { rang: 90, verdecktMeldungen: true },
   eltern:            { rang: 80, ueberSperre: true },
   pause:             { rang: 70 },
+  nachtbitte:        { rang: 65, ueberSperre: true, verdecktMeldungen: true },          /* 9.0.11 */
   nacht:             { rang: 60 },
 };
 const APP = { rang: 10 };

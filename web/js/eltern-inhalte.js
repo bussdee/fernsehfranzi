@@ -930,7 +930,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
       el("h4", { text: "Morgens" }),
       el("div", { class: "eh-reihe" }, t("sonne-huegel", "🌄 Sonnenaufgang Hügel"), t("sonne-ostsee", "🌊 Sonnenaufgang Ostsee"), t("sonne-wald", "🌲 Sonnenaufgang Wald")),
       el("h4", { text: "Abends und Ruhe" }),
-      el("div", { class: "eh-reihe" }, t("nacht", "🌙 Nachtruhe-Frage"), t("gute-nacht", "🎧 Gute Nacht"), t("schoner", "😴 Bildschirmschoner"), t("pause", "🤸 Bewegungspause")),
+      el("div", { class: "eh-reihe" }, t("nacht", "🌙 Nachtruhe-Frage"), t("nachtbitte", "🥱 Franzi bittet um Ruhe"), t("gute-nacht", "🎧 Gute Nacht"), t("schoner", "😴 Bildschirmschoner"), t("pause", "🤸 Bewegungspause")),
       el("h4", { text: "Franzi" }),
       el("div", { class: "eh-reihe" }, t("franzi-reise", "✈️ Franzi auf Reise schicken (Postkarte)")),   /* 8.0.51 */
       el("h4", { text: "Fernseher" }),

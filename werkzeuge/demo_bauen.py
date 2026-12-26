@@ -33,19 +33,24 @@ sys.path.insert(0, os.path.join(REPO, "server"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from fernsehfranzi import kern, web  # noqa: E402
+from diamanten_hilfe import setze  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 
 DEMO_KACHELN = ["spiel-franzi", "spiel-meintag", "spiel-kalender", "spiel-malen", "spiel-memory", "spiel-vier", "spiel-puzzle",
-                "spiel-keks", "spiel-labyrinth", "spiel-huepfen", "spiel-konto", "spiel-gestalten",
+                "spiel-garten", "spiel-keks", "spiel-labyrinth", "spiel-huepfen", "spiel-konto", "spiel-gestalten",
                 "spiel-bassabenteuer", "spiel-musikstudio"]
 NAME = "Mia"
+DEMO = os.path.join(REPO, "werkzeuge", "demo")
+BILDER = os.path.join(REPO, "docs", "bilder", "buch")
+with open(os.path.join(DEMO, "schau.json"), encoding="utf-8") as _f:
+    SCHAU = json.load(_f)                            # 9.0.13: Kacheln, die in der Demo ein Bild mit Erklärung zeigen (und die Übersicht)
+SCHAU_IDS = [s["id"] for s in SCHAU if s.get("id")]
 PIN = "482913"
 OHNE = ("handbuch.pdf", "anleitung.pdf", "kurzanleitung.pdf", "kinder-anleitung.pdf", "anleitung.quelle", "eltern-sw.js",
         "eltern.webmanifest", "eltern-offline.html", "retro.html", "schlaf.html", "yt-rahmen.html", "mitspielen.html")
 FLUECHTIG = {"t", "v", "_", "zeit"}                  # Abfrage-Teile, die nur gegen den Zwischenspeicher sind
 SYMBOLE = "symbole"                                  # manche Webhoster (Apache) belegen den Ordner /icons/ selbst
 PFAD_TEILE = "bilder|%s|icons" % SYMBOLE + "|css|js|fonts|klang|api|medien|album|zeichnung|demo"
-DEMO = os.path.join(REPO, "werkzeuge", "demo")
 
 
 def schluessel(methode, url):
@@ -61,10 +66,10 @@ def demo_hub(ordner, jetzt):
         hub.version = f.read().strip()
     apps = hub.eltern_daten()["apps"]
     for a in apps:
-        a["aktiv"] = False                                    # Plex, YouTube, Retro, Programme … gibt es in der Demo nicht
+        a["aktiv"] = a["id"] in SCHAU_IDS                      # Plex, YouTube, Retro … zeigen nur Bild und Erklärung
     hub.katalog_aendern(apps)
     hub.einstellungen_aendern({"name": NAME, "spielzimmer": {e["id"]: {"aktiv": False} for e in kern.SPIELZIMMER
-                                                             if e["id"] not in DEMO_KACHELN}})
+                                                             if e["id"] not in DEMO_KACHELN + SCHAU_IDS}})
     hub.einstellungen_aendern({"franzi": {"aktiv": True}})
     hub.einstellungen_aendern({"meintag": {"aktiv": True, "routinen": [
         {"nr": 1, "name": "Nach der Schule", "symbol": "🎒", "zeit": "13:30", "fertig": "17:00", "tage": [0, 1, 2, 3, 4, 5, 6], "wann": "immer",
@@ -80,6 +85,7 @@ def demo_hub(ordner, jetzt):
         datum = (jetzt.date().toordinal() + tage)
         hub.kalender_eltern_speichern({"titel": titel, "symbol": symbol, "datum": datetime.fromordinal(datum).strftime("%Y-%m-%d"),
                                        "zeit": zeit, "art": art, "wiederholen": wieder, "erinnern": False})
+    setze(hub, 65)
     hub.einstellungen.pop("zeit_pruefen", None)
     hub.pin_festlegen(PIN, erster_start_am_tv=True)
     return hub
@@ -114,6 +120,12 @@ def aufzeichnen(hub, ordner):
             s.goto(tv_url)
             s.wait_for_selector(".kachel")
             s.wait_for_timeout(2500)
+            for bereich in s.evaluate("() => [...document.querySelectorAll('.kachel[data-id^=ordner-]')].map((k) => k.dataset.id)"):
+                if bereich != "ordner-lernen":                    # der öffnet den Lernort, in der Demo eine Schau-Kachel
+                    s.evaluate("(id) => document.querySelector(`.kachel[data-id=${id}]`)?.click()", bereich)
+                    s.wait_for_timeout(900)
+                    s.keyboard.press("Escape")
+                    s.wait_for_timeout(500)
             for kachel in DEMO_KACHELN:
                 s.goto("about:blank")                             # nur # ändern lädt nicht neu
                 hub.zurueck()                                     # sonst gilt das vorige Spiel als offen (409)
@@ -159,6 +171,60 @@ def aufzeichnen(hub, ordner):
             s.shutdown()
             s.server_close()
     return daten, fehler
+
+
+def schau_kacheln(daten):
+    """Alle Schau-Kacheln stehen auf der Startseite, auch wenn sie sonst erst eingerichtet werden müssten."""
+    namen = {e["id"]: e for e in kern.SPIELZIMMER}
+    daten["GET /api/retro/bereich"] = {"status": 200, "json": {      # Kachel „Retro-Spiele“ in den Spielen; OK zeigt die Erklärung
+        "da": True, "anzahl": 9, "weiter": None, "zweit": [], "lieblinge": [], "lieblinge_auto": True, "zuletzt": [], "systeme": [],
+        "rekorde_an": False, "rekorde": None, "laeuft": None}}
+    for schl, a in daten.items():
+        if schl.split("?")[0] != "GET /api/apps":
+            continue
+        apps = a["json"]["apps"]
+        da = {x["id"]: x for x in apps}
+        for s in SCHAU:
+            if not s.get("id"):
+                continue
+            if s["id"] not in da:
+                e = namen.get(s["id"], {})
+                apps.append({"id": s["id"], "name": e.get("name", s["titel"]), "zeit": "frei", "sperr_erlaubt": "alle", "aktiv": True,
+                             "typ": e.get("typ", "spiel"), "zaehlt": False, **({"symbol": e["symbol"]} if e.get("symbol") else {})})
+                da[s["id"]] = apps[-1]
+            da[s["id"]].update(eingerichtet=True, frei=True, grund="", sperre="")
+
+
+def schau_einbauen(ziel, basis):
+    """Bilder verkleinert ablegen, Liste mit Größen schreiben und das Öffnen der Kacheln umleiten."""
+    from PIL import Image
+    ordner = os.path.join(ziel, "demo", "schau")
+    os.makedirs(ordner, exist_ok=True)
+    liste = []
+    for s in SCHAU:
+        bilder = []
+        for name in s["bilder"]:
+            with Image.open(os.path.join(BILDER, name + ".png")) as b:
+                b = b.convert("RGB")
+                b.thumbnail((1280, 960))
+                b.save(os.path.join(ordner, name + ".webp"), quality=80, method=6)
+                bilder.append({"bild": "%sdemo/schau/%s.webp" % (basis, name), "hoch": b.height > b.width})
+        liste.append(dict(s, bilder=bilder))
+    with open(os.path.join(ziel, "demo", "schau.json"), "w", encoding="utf-8") as f:
+        json.dump(liste, f, ensure_ascii=False, separators=(",", ":"))
+    for datei, alt, neu in (
+            ("start.js", "async function oeffne(app) {\n", "async function oeffne(app) {\n  if (window.FernsehFranziDemo?.schau(app.verweis || app.id)) return;\n"),
+            ("start.js", 'async function oeffneSpiel(app, start = "") {\n',
+             'async function oeffneSpiel(app, start = "") {\n  if (window.FernsehFranziDemo?.schau(app.id)) return;\n'),
+            # „Lernen“ zeigt in der Demo den ganzen Bereich statt gleich den Lernort
+            ("startseite.js", 'id === "lernen" && !alles &&', 'id === "lernen" && !alles && !window.FernsehFranziDemo &&')):
+        pfad = os.path.join(ziel, "js", datei)
+        with open(pfad, encoding="utf-8") as f:
+            text = f.read()
+        if text.count(alt) != 1:
+            raise SystemExit("Demo: %s hat sich geändert, die Schau-Kacheln passen nicht mehr (%s)" % (datei, alt.strip()))
+        with open(pfad, "w", encoding="utf-8") as f:
+            f.write(text.replace(alt, neu))
 
 
 def umschreiben(text, basis):
@@ -210,13 +276,17 @@ def bauen(ziel, basis):
         daten, fehler = aufzeichnen(hub, ordner)
     finally:
         shutil.rmtree(ordner, True)
+    schau_kacheln(daten)
     if os.path.isdir(ziel):
         shutil.rmtree(ziel)
     kopieren(ziel, basis)
     seite_mit_shim(ziel, "index.html", "tv.html", basis)
     seite_mit_shim(ziel, "eltern.html", "eltern.html", basis)
     os.makedirs(os.path.join(ziel, "demo"), exist_ok=True)
+    schau_einbauen(ziel, basis)
     for name in os.listdir(DEMO):
+        if name == "schau.json":
+            continue
         with open(os.path.join(DEMO, name), encoding="utf-8") as f:
             text = f.read().replace("__BASIS__", basis)
         with open(os.path.join(ziel, "demo" if name != "index.html" else "", name), "w", encoding="utf-8") as f:

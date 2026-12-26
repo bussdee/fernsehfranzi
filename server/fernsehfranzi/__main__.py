@@ -6,7 +6,7 @@ import subprocess
 import threading
 import time
 
-from . import daten, kern, klaenge, system, web
+from . import daten, flugschreiber, kern, klaenge, nachtmikro, system, web
 
 CODE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -111,6 +111,10 @@ def main():
     threading.Thread(target=hub.richtlinie_aktualisieren, daemon=True).start()
     threading.Thread(target=klaenge.alle_vorbereiten, daemon=True, name="klaenge").start()   # 5.2: Klang-Archiv vorrechnen
     hub.englisch_ton_starten()                                                               # 8.0.263: fehlende Schulwörter-Töne
+    hub.nachtmikro = nachtmikro.Nachtmikro(hub)                                              # 9.0.11: Lärm-Wache ohne Browser
+    hub.nachtmikro.starten()
+    flugschreiber.Flugschreiber(hub, ordner).starten()                                       # 9.0.12
+    hub.tonstudio.begleitungen_starten()                                                     # 9.0.13: Band-Songs fürs Studio umrechnen
     threading.Thread(target=takt, daemon=True).start()
     threading.Thread(target=raum_wache, daemon=True).start()
     try:

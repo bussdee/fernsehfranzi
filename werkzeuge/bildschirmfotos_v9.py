@@ -23,8 +23,12 @@ MITTWOCH = datetime(2026, 11, 18, 15, 30)
 MORGEN = datetime(2026, 11, 18, 6, 50)
 FILME = (("Der Mondfuchs", "🦊", "#312e81", "#f59e0b"), ("Kapitän Seestern", "⛵", "#0e7490", "#fde68a"),
          ("Die Wolkenbäckerei", "🧁", "#be185d", "#fbcfe8"), ("Robo und der Regenwald", "🤖", "#14532d", "#a3e635"),
-         ("Das Geheimnis im Leuchtturm", "🗼", "#1e293b", "#ef4444"), ("Schneckenpost", "🐌", "#7c2d12", "#fdba74"))
-SERIEN = (("Fuchs und Eule", "🦉", "#4c1d95", "#f0abfc"), ("Die Raketenklasse", "🚀", "#1e3a8a", "#67e8f9"))
+         ("Das Geheimnis im Leuchtturm", "🗼", "#1e293b", "#ef4444"), ("Schneckenpost", "🐌", "#7c2d12", "#fdba74"),
+         ("Nordlicht", "🌌", "#0b1026", "#34d399"), ("Der letzte Akkord", "🎸", "#450a0a", "#fb7185"), ("Sieben Gipfel", "🏔️", "#1e3a5f", "#e2e8f0"),
+         ("Das Zeitlabor", "⏳", "#312e81", "#22d3ee"), ("Wolfsommer", "🐺", "#1c1917", "#a8a29e"), ("Ein Kilometer Mut", "🚴", "#134e4a", "#fcd34d"),
+         ("Planet der Stille", "🪐", "#1e1b4b", "#c084fc"), ("Die Kaktusbande", "🌵", "#78350f", "#fde047"), ("Regen in Lissabon", "🚋", "#1e40af", "#fdba74"))
+SERIEN = (("Fuchs und Eule", "🦉", "#4c1d95", "#f0abfc"), ("Die Raketenklasse", "🚀", "#1e3a8a", "#67e8f9"),
+          ("Spur im Schnee", "🔎", "#0f172a", "#93c5fd"), ("Farbe und Pinsel", "🎨", "#9d174d", "#fde68a"))
 FOLGEN = ("Der erste Schnee", "Das verlorene Ei", "Ein Brief für alle", "Die lange Nacht")
 LISTEN = {"aktiv": True, "routinen": [
     {"nr": 1, "name": "Morgen", "symbol": "☀️", "zeit": "06:45", "fertig": "07:30", "tage": [0, 1, 2, 3, 4], "wann": "schule",
@@ -145,7 +149,7 @@ def videothek_stand(z, browser, attrappe_link):
     setze(h, 65)
     if h.videothek.d["vorschlag"] is None:
         h.videothek.wochenwechsel(z.uhr())
-    h.videothek.paket_aendern({"aktion": "ja", "titel": pfade[:4], "aktiv": True})
+    h.videothek.paket_aendern({"aktion": "ja", "titel": pfade[:10], "aktiv": True})
     return pfade
 
 

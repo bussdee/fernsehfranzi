@@ -164,14 +164,14 @@ ROUTEN = _routen({
         meintag meintag/tag franzi/sichtbar franzi huepfen/kind-level huepfen/highscores nachmalen lieder lieder/archiv lieder/aufnahme
         franzi/laerm franzi/versteck fernbedienung tablett sparziel wecker wecker/ton klang englisch-ton-liste englisch-ton
         sticker-bild band-song-audio hintergrund ausmalbilder ausmalbild huepfen/level huepfen/sets huepfen/set-bild
-        huepfen/figuren huepfen/figur-bild huepfen/kachel spielbilder videothek videothek/titel
-        projekte projekte/projekt projekte/ton einmessung ueben""",
+        huepfen/figuren huepfen/figur-bild huepfen/kachel spielbilder videothek videothek/titel videothek/szene
+        projekte projekte/projekt projekte/ton projekte/begleitung einmessung ueben""",
                 "POST": "stimme/vorab"},
     "bedienen": {"POST": """ort zurueck eingabe audio lautstaerke nacht meldungen/gesehen wecker/aktion hoerbuch/schlaf-ende
         hoeren hoeren/wecken hoeren/musik mikro einmessung"""},
     "geraet_dienst": {"GET": "kiosk/auftraege",
                       "POST": """geraet/cec-test kiosk/leistung kiosk/ort kiosk/domains kiosk/foto kiosk/kk-anmeldung kiosk/gesperrt
-        fernbedienung/gelernt tablett/gemeldet kiosk/youtube youtube/protokoll franzi/laerm"""},
+        fernbedienung/gelernt tablett/gemeldet kiosk/youtube youtube/protokoll franzi/laerm franzi/nachtbitte"""},
     "bitten": {"POST": "hilfe zeitbitte umfrage meine-musik/bitte"},
     "start_anfragen": {"POST": "start retro/start bass/oeffne bass/bibliothek kinderwelten/spiel"},
     "abspielen": {"POST": """youtube/extern youtube/fenster hoerbuch/stand hoerbuch/favorit hoerbuch/playlist

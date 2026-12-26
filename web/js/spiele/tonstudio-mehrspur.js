@@ -227,17 +227,16 @@ export async function mehrspur(st, ich, { id, name = "" }) {
     st.dialog({ titel: "Wozu spielst du?", klasse: "hoch", knoepfe: [
       takte.length ? { text: "Eigener Takt", symbol: "raster", ok: gruppe("Welcher Takt?", takte.slice(0, 12).map((x) => ausTakten(x, lang(x)))) } : null,
       lieder.length ? { text: "Dein Lied aus Takten", symbol: "reihe", ok: gruppe("Welches Lied?", lieder.slice(0, 12).map((x) => ausTakten(x, x.folge.map((t) => takte.find((y) => y.id === t)).filter(Boolean)))) } : null,
-      band.length ? { text: "Band-Song", symbol: "band", ok: gruppe("Welcher Band-Song?", band.slice(0, 12).map((x) => ({ text: x.titel, symbol: "band", ok: () => rechne(x.titel, Math.round(x.tempo), () => ausDatei(x.url)) }))) } : null,
+      band.length ? { text: "Band-Song", symbol: "band", ok: gruppe("Welcher Band-Song?", band.slice(0, 12).map((x) => ({ text: x.titel, symbol: "band", ok: () => rechne(x.titel, Math.round(x.tempo), () => ausSong(x.id)) }))) } : null,
       p.mischungen.length ? { text: "Fertige Fassung von hier", symbol: "mischen", ok: gruppe("Welche Fassung?", [...p.mischungen].reverse().map((m) => ({ text: m.name, symbol: "mischen", ok: () => rechne(m.name, p.tempo, async () => ausWav(await (await fetch(m.url)).arrayBuffer()).slice()) }))) } : null,
       begleitung() ? { text: "Ohne Begleitung", symbol: "stumm", ok: async () => { const b = begleitung(); try { p = await st.api.sende("/api/projekte/ton-loeschen", { projekt: p.id, id: b.id }); maschine.weg(b.id); huellen.delete(b.id); zeichne(); ruhe(); } catch (e) { st.fehler(e); } } } : null,
       { text: takte.length || band.length || lieder.length || p.mischungen.length ? "Zurück" : "Nur mit Klick" }].filter(Boolean) });
   }
-  async function ausDatei(url) {
-    const a = await fetch(url);
-    if (!a.ok) throw new Error("Der Song lädt gerade nicht.");
-    const b = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await a.arrayBuffer()), n = Math.min(b.length, p.grenzen.sekunden * RATE), aus = new Int16Array(n), k = b.numberOfChannels;
-    for (let c = 0; c < k; c++) { const x = b.getChannelData(c); for (let i = 0; i < n; i++) aus[i] += klemme(x[i], -1, 1) * 32767 / k; }
-    return aus;
+  /** 9.0.13: Der Server rechnet das Lied um. Im Browser brauchte das am Pi 3 über 70 MB am Stück, und die Seite stürzte ab. */
+  async function ausSong(song) {
+    const a = await fetch("/api/projekte/begleitung?id=" + encodeURIComponent(song));
+    if (!a.ok) throw new Error((await a.json().catch(() => ({}))).fehler || "Der Song lädt gerade nicht.");
+    return new Int16Array(await a.arrayBuffer());
   }
   async function rechne(titel, tempo, tun) {
     zustand = "rechnet"; uhr.textContent = "Ich rechne …";

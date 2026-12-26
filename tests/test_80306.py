@@ -105,6 +105,20 @@ class DemoImBrowser(unittest.TestCase):
             self.assertGreaterEqual(vorher, 6)
             rahmen = s.frame(url=lambda u: u.endswith("tv.html"))
             self.assertIn("mia", rahmen.inner_text("#gruss").lower())          # „Bühne“ schreibt groß
+            # 9.0.13: Schau-Kacheln zeigen Bild und Erklärung, darunter steht die Übersicht mit GitHub- und Spendenlink
+            ids = rahmen.evaluate("() => FernsehFranzi.zustand.alle.map((a) => a.id)")
+            self.assertEqual([i for i in demo_bauen.SCHAU_IDS if i not in ids], [])
+            self.assertTrue(rahmen.evaluate("() => FernsehFranziDemo.schau('archiv-video')"))
+            rahmen.wait_for_selector(".demo-schau img")
+            erstes = rahmen.get_attribute(".demo-schau img", "src")
+            s.wait_for_timeout(100)
+            s.click("[data-taste=ArrowRight]")
+            self.assertNotEqual(rahmen.get_attribute(".demo-schau img", "src"), erstes)
+            s.click("[data-taste=Escape]")
+            self.assertEqual(rahmen.locator(".demo-schau").count(), 0)
+            self.assertEqual(s.locator(".gitter button").count(), len(demo_bauen.SCHAU))
+            for link in ("https://github.com/bussdee/fernsehfranzi", "https://paypal.me/bussdee"):
+                self.assertEqual(s.locator("a[href='%s']" % link).count(), 1)
             # Mein Tag: abhaken bleibt nach dem Neuladen
             rahmen.evaluate("() => { location.hash = '#spiel-meintag'; location.reload(); }")
             s.wait_for_timeout(2500)

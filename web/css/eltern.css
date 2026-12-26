@@ -801,11 +801,18 @@ canvas.eh-tex-bild, canvas.eh-hk-bild, canvas.eh-hs-bild { image-rendering: pixe
 .eh-netzwerk-kopf small { color: var(--leise, #6b7385); }
 .eh-netzwerk-symbol { font-size: 28px; }
 .eh-netzwerk-projekt .eh-hilfe { margin: 6px 0 0 40px; }
-/* 8.0.214: Launen mit Folgen */
-.eh-liste-klein { margin: 4px 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.5; color: var(--leise, #9aa6b8); }
-.eh-liste-klein b { color: inherit; font-weight: 700; }
 .eh-hinweis { margin: 4px 0 8px; font-size: 14px; color: var(--warn-text); }
 .eh-hinweis:empty { display: none; }
+/* 9.0.10: Franzis Laune - ein Knopf je Laune mit ihrer Wirkung */
+.eh-launen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; margin-top: 10px; }
+.eh-knopf.eh-laune { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; margin: 0; padding: 10px 12px; text-align: left; white-space: normal;
+  background: var(--flaeche-2); color: var(--text); border: 2px solid transparent; box-shadow: none; }
+.eh-knopf.eh-laune.an { border-color: var(--akzent); }
+.eh-laune-bild { flex: none; width: 40px; text-align: center; font-size: 28px; line-height: 1; }
+.eh-laune-text b::first-letter { text-transform: uppercase; }
+.eh-laune-text b { display: block; }
+.eh-laune-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eh-laune-text small { font-size: 14px; font-weight: 400; line-height: 1.35; }
 /* 8.0.215: Nacht-Zeitleiste der Lärm-Wache */
 .eh-nacht > .eh-nacht-leiste, .eh-nacht > .eh-nacht-satz { margin-left: 14px; margin-right: 14px; }
 .eh-nacht > .eh-nacht-satz { margin-bottom: 12px; }

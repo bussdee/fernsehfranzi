@@ -1746,7 +1746,7 @@ export function elternHandy(wurzel) {
       sticker: karteStickerAlbum(),
       anleitungen: karte("Anleitungen zum Lesen und Drucken",
         el("div", { class: "eh-reihe" },                                                               /* 9.0.8 */
-          el("a", { class: "eh-knopf haupt", href: "https://link.amazon/B0b8f0np1", target: "_blank", rel: "noopener noreferrer", text: "📕 Die Anleitung als Buch bei Amazon" })),
+          el("a", { class: "eh-knopf haupt", href: "https://link.amazon/B0b8f0np1", target: "_blank", rel: "noopener noreferrer", text: "📕 Die Anleitung als Buch bei Amazon (Werbelink)" })),
         el("div", { class: "eh-reihe" },
           el("a", { class: "eh-knopf leise", href: "/handbuch.pdf", target: "_blank", text: "📖 Handbuch (PDF, alles)" }),
           el("a", { class: "eh-knopf leise", href: "/kurzanleitung.pdf", target: "_blank", text: "🗒️ Kurzanleitung zum Ausdrucken" })),

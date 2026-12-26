@@ -10,7 +10,10 @@ import os
 import re
 import secrets
 import shutil
+import subprocess
 import tempfile
+import threading
+import time
 
 from . import auftritte as auftritte_mod, band_songs as band_songs_mod, daten, lieder as lieder_mod, liederbuch as liederbuch_mod
 from . import musikstudio as musikstudio_mod, projekte, qr, ueben
@@ -20,9 +23,25 @@ log = logging.getLogger("fernsehfranzi.tonstudio")
 EINMESSUNG = "einmessung.json"
 MESSUNG_MAX_MS = 900
 LMMS = "lmms"
+BEGLEITUNGEN = "begleitung-cache"
+PLATZ_FREI = 1024 ** 3                          # so viel bleibt auf der Karte immer frei
 LINK_S = 600                                    # so lange gilt der Code zum Abholen am Handy
 LINKS_MAX = 8
 FORMATE = {"wav": "audio/wav", "m4a": "audio/mp4"}
+
+
+def _ffmpeg(pfad, rate, sekunden):
+    """9.0.13: Lied als rohe Proben (mono, 16 Bit). Der Browser am Pi 3 brauchte dafür 70 MB am Stück und stürzte ab."""
+    try:
+        r = subprocess.run(["nice", "-n", "5", "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", pfad, "-vn", "-t", str(sekunden), "-ac", "1", "-ar", str(rate),
+                            "-f", "s16le", "pipe:1"], stdin=subprocess.DEVNULL, capture_output=True, timeout=90, check=False)
+    except (OSError, subprocess.TimeoutExpired) as fehler:
+        log.warning("Begleitung: %s", fehler)
+        raise ValueError("Der Song lässt sich gerade nicht umrechnen.") from None
+    if r.returncode or len(r.stdout) < rate:
+        log.warning("Begleitung: %s", r.stderr.decode("utf-8", "replace").strip()[-200:])
+        raise ValueError("Dieser Song lässt sich nicht umrechnen.")
+    return r.stdout
 
 
 class Tonstudio:
@@ -30,6 +49,74 @@ class Tonstudio:
         self.hub = hub
         self._links = {}
         self._umzug_offen = False
+        self._rechnet = threading.Lock()                # 9.0.13: ein Lied nach dem anderen umrechnen
+
+    def begleitung(self, song, rechnen=_ffmpeg):
+        """9.0.13: Band-Song als Begleitung für die Mehrspur-Aufnahme: rohe Proben in der Rate des Mischpults.
+        Einmal umgerechnet liegt er fertig im Datenordner (BEGLEITUNGEN), gut 11 MB je Song."""
+        b = self.hub.band_song_datei(song)
+        if not b:
+            raise ValueError("Diesen Song gibt es nicht mehr.")
+        with self._rechnet:
+            fertig = os.path.join(self.hub.ordner, BEGLEITUNGEN, self._fertig_name(b[0]))
+            try:
+                with open(fertig, "rb") as f:
+                    return f.read()
+            except OSError:
+                pass
+            roh = rechnen(b[0], projekte.RATE, projekte.SEKUNDEN_MAX)
+            try:
+                os.makedirs(os.path.dirname(fertig), exist_ok=True)
+                if shutil.disk_usage(os.path.dirname(fertig)).free > PLATZ_FREI:
+                    with open(fertig + ".neu", "wb") as f:
+                        f.write(roh)
+                    os.replace(fertig + ".neu", fertig)
+            except OSError as fehler:
+                log.warning("Begleitung nicht abgelegt: %s", fehler)
+            return roh
+
+    @staticmethod
+    def _fertig_name(pfad):
+        s = os.stat(pfad)                               # neue Aufnahme unter gleichem Namen = neue Datei
+        return "%s-%d-%d.s16" % (os.path.splitext(os.path.basename(pfad))[0], s.st_size, int(s.st_mtime))
+
+    def begleitungen_vorbereiten(self, rechnen=_ffmpeg):
+        """9.0.13: Alle Band-Songs vorab umrechnen und Fertiges ohne Song weglegen. Ruht, solange etwas läuft. Gibt offene Songs zurück."""
+        ordner, soll, offen = os.path.join(self.hub.ordner, BEGLEITUNGEN), set(), 0
+        for s in band_songs_mod.lade(self.hub.ordner):
+            b = self.hub.band_song_datei(s["id"])
+            if not b:
+                continue
+            name = self._fertig_name(b[0])
+            soll.add(name)
+            if os.path.exists(os.path.join(ordner, name)):
+                continue
+            if self.hub.leistungsmodus():
+                offen += 1
+                continue
+            try:
+                self.begleitung(s["id"], rechnen)
+                log.info("Begleitung vorbereitet: %s", s["titel"])
+            except ValueError:
+                continue                                # steht schon im Protokoll
+        if os.path.isdir(ordner):
+            for name in os.listdir(ordner):
+                if name.endswith((".s16", ".s16.neu")) and name not in soll:
+                    with self._rechnet:
+                        os.remove(os.path.join(ordner, name))
+        return offen
+
+    def begleitungen_starten(self, warten=time.sleep):
+        def lauf():
+            warten(120)                                 # erst fertig hochfahren
+            while True:
+                offen = 1
+                try:
+                    offen = self.begleitungen_vorbereiten()
+                except Exception:   # noqa: BLE001 - nur Vorarbeit, das Studio geht auch ohne
+                    log.exception("Begleitungen vorbereiten")
+                warten(60 if offen else 900)            # neue Songs der Eltern kommen so von allein dran
+        threading.Thread(target=lauf, daemon=True, name="begleitungen").start()
 
     @property
     def wurzel(self):

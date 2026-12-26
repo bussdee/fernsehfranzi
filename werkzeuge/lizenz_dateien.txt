@@ -1,8 +1,15 @@
 # Jede mitgelieferte Mediendatei und ihr Eintrag in web/lizenzen.json. Pflege: python3 werkzeuge/lizenzen.py zuordnen ID DATEI …
+bildschirmfotos	docs/bilder/ansicht-buehne.png
+bildschirmfotos	docs/bilder/ansicht-franzis-welt.png
+bildschirmfotos	docs/bilder/ansicht-kino.png
+bildschirmfotos	docs/bilder/ansicht-klar.png
+bildschirmfotos	docs/bilder/ansicht-studio.png
 bildschirmfotos	docs/bilder/buch/bass-abenteuer.png
 bildschirmfotos	docs/bilder/buch/bass-anhoeren.png
 bildschirmfotos	docs/bilder/buch/bereich-filme.png
 bildschirmfotos	docs/bilder/buch/bewegungspause.png
+bildschirmfotos	docs/bilder/buch/detektiv-abenteuer.png
+bildschirmfotos	docs/bilder/buch/detektiv.png
 bildschirmfotos	docs/bilder/buch/diamanten.png
 bildschirmfotos	docs/bilder/buch/eltern-alles.png
 bildschirmfotos	docs/bilder/buch/eltern-app-neu.png
@@ -30,6 +37,7 @@ bildschirmfotos	docs/bilder/buch/handy-buzzer.png
 bildschirmfotos	docs/bilder/buch/handys-lobby.png
 bildschirmfotos	docs/bilder/buch/handys-rakete.png
 bildschirmfotos	docs/bilder/buch/handys-raumschiff.png
+bildschirmfotos	docs/bilder/buch/internet.png
 bildschirmfotos	docs/bilder/buch/jugend-einblick.png
 bildschirmfotos	docs/bilder/buch/jugend-vereinbarung.png
 bildschirmfotos	docs/bilder/buch/jugend-wochenkonto.png
@@ -41,10 +49,12 @@ bildschirmfotos	docs/bilder/buch/lesen.png
 bildschirmfotos	docs/bilder/buch/meintag-abend.png
 bildschirmfotos	docs/bilder/buch/meintag-liste.png
 bildschirmfotos	docs/bilder/buch/meintag-morgen.png
+bildschirmfotos	docs/bilder/buch/musik.png
 bildschirmfotos	docs/bilder/buch/musikstudio.png
 bildschirmfotos	docs/bilder/buch/nachricht-foto.png
 bildschirmfotos	docs/bilder/buch/nachricht.png
 bildschirmfotos	docs/bilder/buch/nachrichten.png
+bildschirmfotos	docs/bilder/buch/retro.png
 bildschirmfotos	docs/bilder/buch/schule.png
 bildschirmfotos	docs/bilder/buch/startseite-hell.png
 bildschirmfotos	docs/bilder/buch/sticker.png
@@ -59,8 +69,10 @@ bildschirmfotos	docs/bilder/buch/zaehneputzen.png
 bildschirmfotos	docs/bilder/designs.png
 bildschirmfotos	docs/bilder/eltern-seite.png
 bildschirmfotos	docs/bilder/franzi.png
+zeichnungen	docs/bilder/haarkeks-monster.png
 bildschirmfotos	docs/bilder/handyspiele-handy.png
 bildschirmfotos	docs/bilder/handyspiele.png
+bildschirmfotos	docs/bilder/selbst-gemalt.png
 bildschirmfotos	docs/bilder/spielzimmer.png
 bildschirmfotos	docs/bilder/startseite-spiele.png
 bildschirmfotos	docs/bilder/startseite.png

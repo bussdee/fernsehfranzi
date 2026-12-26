@@ -215,6 +215,35 @@ class VonDerIdeeBisZumAuftritt(Fall):
 
 
 class Randfaelle(Fall):
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg fehlt")
+    def test_band_song_als_begleitung(self):
+        """9.0.13: Der Server rechnet um - im Browser ging dem Pi 3 dabei der Speicher aus."""
+        pfad, _ = self.hub.band_song_datei(self.hub.band_songs()["songs"][0]["id"])
+        with wave.open(pfad, "wb") as w:                               # ffmpeg erkennt den Inhalt, nicht die Endung
+            w.setnchannels(2)
+            w.setsampwidth(2)
+            w.setframerate(44100)
+            w.writeframes(b"\x00\x10\x00\x10" * 44100 * 5)
+        self.hub.tonstudio.neu({"titel": "Mit Band"})
+        self.seite("#spiel-musikstudio/aufnehmen")
+        self.in_die_mehrspur("Mit Band")
+        for _ in range(3):                                              # mehrmals nacheinander, wie am 26.12.
+            self.zu("Begleitung", "ArrowDown", "ArrowLeft")
+            self.t("Enter")
+            self.da(".tn-dialog")
+            self.zu("Band-Song", "ArrowDown")
+            self.t("Enter")
+            self.s.wait_for_timeout(200)
+            self.zu("Entchen", "ArrowDown")
+            with self.s.expect_response(lambda r: "/api/projekte/spur?" in r.url and r.ok):
+                self.t("Enter")
+            self.da(".tn-spur")
+            self.s.wait_for_timeout(300)
+        spuren = self.projekt("Mit Band")["spuren"]
+        self.assertEqual([(x["name"], x["art"]) for x in spuren], [("Entchen", "begleitung")])
+        self.assertAlmostEqual(spuren[0]["sekunden"], 5, delta=0.1)
+        self.assertEqual(self.fehler, [])
+
     def test_volle_karte_und_kein_mikro(self):
         from fernsehfranzi import projekte
         self.seite("#spiel-musikstudio/aufnehmen")

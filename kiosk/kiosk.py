@@ -41,7 +41,7 @@ DESKTOP_MAX_S = 20 * 60
 # 8.0.42: Anker, die die Test-Seite im Elternbereich am Fernseher öffnen darf (nichts anderes)
 ANKER_ZURUECK = ("#spiel-kinderwelten", "#spiel-musikstudio/songbuch", "#spiel-bassabenteuer/songbuch")   # 8.0.52/8.1: nach STOP zurück in diese Seite statt nach „Zuhause“
 ANKER_TEST = ("#sonne-1-huegel", "#sonne-1-ostsee", "#sonne-1-wald", "#nacht", "#gute-nacht", "#pause-60", "#schoner",
-              "#spiel-franzi", "#bildrand")                                        # 8.0.200: Prüfbild Bildrand
+              "#spiel-franzi", "#bildrand", "#nachtbitte")                                        # 8.0.200: Prüfbild Bildrand
 LABWC_RC = os.path.expanduser("~/.config/labwc/rc.xml")
 REGEL_ANFANG, REGEL_ENDE = "<!-- KIOSK-PROGRAMM ANFANG -->", "<!-- KIOSK-PROGRAMM ENDE -->"
 
@@ -1107,6 +1107,59 @@ class Kiosk:
         except OSError:
             pass
 
+    # 9.0.13: Stürzt die Seite ab, beendet sich ihr Prozess auf dem Pi 3 (32 Bit) nicht, sondern dreht sich endlos im Not-Aus-Befehl.
+    # Chromium merkt davon nichts, das Bild steht, und keine Taste hilft (26.12.2026, 19:04 Uhr im Tonstudio).
+    HERZSCHLAG_S, HAENGT_NACH_S = 10, 30
+
+    def seite_lebt(self, warten=4):
+        try:
+            self.pipe.senden("Runtime.evaluate", {"expression": "1", "returnByValue": True}, sitzung=self.sitzung, warten=warten)
+        except TimeoutError:
+            return False
+        except (RuntimeError, OSError, AttributeError):
+            return True                           # antwortet noch (z. B. Seite wechselt gerade) oder startet gerade neu
+        return True
+
+    def haengt(self, takt=2.0):
+        """True, wenn die Seite HAENGT_NACH_S lang nicht antwortet und ihr Prozess dabei rechnet. Nur warten (eine offene
+        Rückfrage auf einer fremden Seite) zählt nicht."""
+        chromium = self.chromium
+        if chromium is None or chromium.poll() is not None or self.seite_lebt():
+            return False
+        rechnet = lambda: prozess_ticks(chromium.pid).get("renderer", 0)
+        start, vorher = time.monotonic(), rechnet()
+        while time.monotonic() - start < self.HAENGT_NACH_S:
+            time.sleep(takt)
+            if self.retro_pause.is_set() or self.chromium is not chromium or chromium.poll() is not None or self.seite_lebt():
+                return False
+        return rechnet() - vorher > 0.6 * (time.monotonic() - start) * os.sysconf("SC_CLK_TCK")
+
+    def neu_nach_haenger(self):
+        """Chromium samt Seitenprozessen hart beenden; laufen() startet es gleich neu."""
+        chromium = self.chromium
+        log.error("Die Seite antwortet nicht mehr und rechnet nur noch: Chromium wird neu gestartet (%s).", self.adresse.split("?")[0][:120])
+        pids = prozess_kinder(chromium.pid)
+        chromium.kill()
+        for pid in pids:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+        try:
+            self.server("/api/ort", {"app": None})
+        except (urllib.error.URLError, OSError, ValueError) as fehler:
+            log.warning("Server nach dem Hänger: %s", fehler)
+
+    def herzschlag(self):
+        while True:
+            time.sleep(self.HERZSCHLAG_S)
+            try:
+                if self.sitzung and not self.retro_pause.is_set() and self.haengt():
+                    self.neu_nach_haenger()
+                    time.sleep(60)                 # in Ruhe starten lassen
+            except Exception:   # noqa: BLE001 - die Wache darf nie ganz aufhören
+                log.exception("Herzschlag")
+
     def aufpassen(self):
         """Desktop-App beendet -> Startseite. Eltern-Desktop nach 20 min -> zurück in den Kiosk."""
         while True:
@@ -1142,6 +1195,7 @@ class Kiosk:
         threading.Thread(target=self.domains_melden, daemon=True).start()
         threading.Thread(target=self.retro_wache, daemon=True).start()
         threading.Thread(target=self.bildschirm_wache, daemon=True).start()          # 8.0.81
+        threading.Thread(target=self.herzschlag, daemon=True).start()                # 9.0.13
         while True:
             try:
                 self.bildschirm_einstellen()
@@ -1214,6 +1268,25 @@ def prozess_ticks(wurzel, proc="/proc"):
         if p == wurzel and wurzel:
             summe[arten[pid]] = summe.get(arten[pid], 0) + zeiten[pid]
     return summe
+
+
+def prozess_kinder(wurzel, proc="/proc"):
+    """9.0.13: PIDs aller Prozesse unter `wurzel` (ohne sie selbst)."""
+    eltern = {}
+    for name in os.listdir(proc):
+        if name.isdigit():
+            try:
+                with open(os.path.join(proc, name, "stat")) as f:
+                    eltern[int(name)] = int(f.read().rsplit(")", 1)[1].split()[1])
+            except (OSError, IndexError, ValueError):
+                continue
+    aus, reihe = [], [wurzel]
+    while reihe:
+        p = reihe.pop()
+        neu = [k for k, v in eltern.items() if v == p]
+        aus += neu
+        reihe += neu
+    return aus
 
 
 def ordner_groesse(pfad):

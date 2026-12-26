@@ -1884,6 +1884,7 @@ class Hub:
              "tv-an": ("tv", "an"), "tv-aus": ("tv", "standby"), "startseite": ("startseite", ""),
              "franzi-reise": ("reise", "#spiel-franzi"),                    # 8.0.51: Postkarte testen
              "leistung": ("leistung", "30"),                                # 8.0.74: Leistung am Gerät messen
+             "nachtbitte": ("nachtbitte", ""),                              # 9.0.11: Franzi bittet nachts um Ruhe
              "bildrand": ("anker", "#bildrand")}                            # 8.0.200: Prüfbild für den Bildrand
 
     def test_starten(self, was):
@@ -1897,6 +1898,9 @@ class Hub:
             self.auftrag("hinweis", text="🔧 Test vom Elternbereich: Hallo! Der Fernseher bekommt Nachrichten.")
         elif art == "startseite":
             self.auftrag("startseite")
+        elif art == "nachtbitte":
+            if not self.franzi_welt.nachtbitte("Test der Eltern"):
+                raise ValueError("Am Fernseher läuft gerade etwas – bitte erst beenden.")
         elif art == "leistung":
             self.auftrag("leistung", sekunden=int(wert))
         elif art == "reise":
@@ -2373,8 +2377,15 @@ class Hub:
         return self.franzi_welt.franzi_laune()
 
     def franzi_laune_setzen(self, art, minuten):
+        vorher = self.laune_jetzt()
         info = self.franzi_welt.franzi_laune_setzen(art, minuten)
-        if art == "stolz":                                   # 8.0.214, 9.0.6: Stolz bringt sofort Diamanten
+        neu = art != vorher                                  # 9.0.10: nochmal antippen verlängert nur
+        if neu and art == "aufgedreht":
+            self._runde = {"app": None, "s": 0, "gewarnt": False}      # die 10 Minuten zählen ab jetzt, mit Vorwarnung
+        text = franzi_mod.LAUNE_KIND.get(art)
+        if neu and text and self.franzi()["aktiv"]:
+            self.postfaecher.zustellen(text, "system", "Franzi", wie="kurz", ziel="spiel-franzi")
+        if neu and art == "stolz":                           # 8.0.214, 9.0.6: Stolz bringt sofort Diamanten
             jetzt = self.uhr()
             if self.belohnen("stolz", "🤩 Franzi ist stolz", "franzi", "stolz:%s" % jetzt.isoformat(timespec="minutes")):
                 self.postfaecher.zustellen("🤩 Franzi ist stolz auf dich – dafür gibt es %s!" % belohnungen_mod.text(self.belohnungen()["stolz"]),
@@ -2400,8 +2411,8 @@ class Hub:
         art = self.laune_jetzt(jetzt)
         if art == "muede":
             return "Franzi ist müde – heute nur Ruhiges: Filme, Bücher, Musik, Gute Nacht."
-        if art == "traurig" and not franzi_mod.getroestet(self.franzi_zustand, jetzt):
-            return "Franzi ist traurig. Tröste sie erst (streicheln) – dann geht's mit Spielen weiter."
+        if art == "traurig" and not franzi_mod.getroestet(self.franzi_zustand, jetzt) and self.franzi_sichtbar():   # 9.0.10: nur, wenn das Kind sie auch trösten kann
+            return "Franzi ist traurig. Tröste sie: Öffne Franzi und streichle sie, dann gehen die Spiele wieder."
         return None
 
     def laune_sterne(self, n, lernen_oder_bewegung=True):
@@ -2453,6 +2464,8 @@ class Hub:
 
     def franzi_laerm_melden(self, pegel, anteil, stumm=False):
         return self.franzi_welt.franzi_laerm_melden(pegel, anteil, stumm)
+
+    nachtmikro = None                              # 9.0.11: misst am Gerät ohne Browser (nachtmikro.py), nur von __main__ gestartet
 
     def franzi_laerm_liste(self):
         return self.franzi_welt.franzi_laerm_liste()
@@ -2955,6 +2968,8 @@ class Hub:
                                                    "zeit", wie="kurz")
                         break
         gesperrt = self.konto.sperre_fuer(app, jetzt) if app else None
+        if app and not gesperrt:                               # 9.0.14: durfte zwischendurch wieder - beim nächsten Mal neu beenden
+            self._sperr_erledigt -= {k for k in self._sperr_erledigt if k.startswith("ende:") and k.endswith(":%s" % app.get("id"))}
         if gesperrt:
             s, ende = gesperrt
             schluessel = "ende:%s@%s:%s" % (s["name"], ende.isoformat(), app.get("id"))
@@ -4220,6 +4235,7 @@ class Hub:
     def tick(self, sekunden=TICK_S):
         jetzt = self.uhr()
         self._auszeit_takt(jetzt)                  # 5.1: Auszeit vorbei -> frei
+        self.franzi_welt.nachtbitte_takt()         # 9.0.11
         if self.diamanten.reserviert and self.monoton() >= getattr(self, "_klaeren_ab", 0):
             self._klaeren_ab = self.monoton() + 60
             with self.lock:                                           # v9: ein Kauf, der sich nicht fertig speichern ließ

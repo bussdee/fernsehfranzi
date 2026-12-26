@@ -575,7 +575,7 @@ class Briefkasten:
         return {"faden": "tg:%d" % chat, "meldung": "An %s geschickt ✔" % ", ".join(namen)}
 
     def familie_antworten(self, text, faden="", betreff=""):
-        """Antwort an die Eltern: Sie steht auf der Eltern-Seite und kommt als kurzer Hinweis per Telegram. „klein“ wählt nur fertige Sätze."""
+        """Antwort an die Eltern: Sie steht auf der Eltern-Seite und kommt im Chat mit dem Kind per Telegram an. „klein“ wählt nur fertige Sätze."""
         pid = self._pid()
         r = rechte.pruefe(self.hub.profile.recht(), "familie_antworten")
         if not r.erlaubt:
@@ -599,8 +599,7 @@ class Briefkasten:
                  "gelesen": None}
             fach["familie"] = (fach["familie"] + [a])[-FAMILIE_MAX:]
             self._speichern(pid)
-        self.hub.telegram.melde_eltern("antwort", "💬 %s schreibt euch%s:\n%s\n(Antworten: Eltern-Seite → Postfach)" % (
-            self.hub.profile.name(pid), " (%s)" % betreff if betreff else "", text))
+        self.hub.telegram.kind_schreibt_eltern("%s%s: %s" % (self.hub.profile.name(pid), " (%s)" % betreff if betreff else "", text))
         return {"faden": "fam:" + faden, "meldung": "An Mama und Papa geschickt ✔"}
 
     # ------------------------------------------------------------ Eltern

@@ -5,7 +5,8 @@
 #   werkzeuge/deploy_v3.sh los               Ausliefern mit ZWEI Rückfragen am Terminal (die Eltern antworten)
 #   werkzeuge/deploy_v3.sh zurueck <stand>   Systemteil und Code vom Stand vor dem Deploy zurück (ZWEI Rückfragen)
 #
-# Code nach ~/fernsehfranzi (V3_PATH), Daten bleiben in ~/fernsehfranzi-daten (nie übertragen, nie gelöscht).
+# Code nach ~/fernsehfranzi (V3_PATH), Daten bleiben in ~/fernsehfranzi-daten (nie übertragen, nie gelöscht). Einzige Ausnahme
+# seit 9.0.13: fertig umgewandelte Band-Songs in begleitung-cache/ (vorarbeit.py), damit der Pi sie nicht selbst rechnen muss.
 # Die 2.x-Installation ~/familyhub bleibt liegen (Rückweg), ihre Dienste werden abgeschaltet.
 # v9: Direkt vor dem Übertragen kopiert das Gerät Code und Daten nach ~/fernsehfranzi-sicherungen/<version>-<zeit>/ (ohne
 # Browser-Profil, Zwischenspeicher, Sprachmodelle, Programme, Protokolle). Ohne diese Sicherung wird nicht übertragen.
@@ -61,7 +62,7 @@ sichere_geraet() {   # $1 = Zeit. Ausgabe: Name der Sicherung oder „keine“ (
   "${SSH[@]}" "$PI_HOST" "set -eu; umask 077; code=$V3_PATH; daten=\$HOME/fernsehfranzi-daten
     [ -f \$code/VERSION ] || { echo keine; exit 0; }
     if [ -f \$code/.umstellung ] && [ -d $SICHERUNGEN/\$(cat \$code/.umstellung)/code ]; then cat \$code/.umstellung; exit 0; fi
-    ohne=(--exclude=/chromium-profil/ --exclude=/klang-cache/ --exclude=/piper/ --exclude=/sprache/ --exclude=/programme/ --exclude=/logs/ --exclude=/wartung.json --exclude='.tmp-*')
+    ohne=(--exclude=/chromium-profil/ --exclude=/klang-cache/ --exclude=/begleitung-cache/ --exclude=/piper/ --exclude=/sprache/ --exclude=/programme/ --exclude=/logs/ --exclude=/wartung.json --exclude='.tmp-*')
     mkdir -p \$daten $SICHERUNGEN
     braucht=\$(( (\$(rsync -an --stats \$code/ /nirgends/ | sed -n 's/^Total file size: \([0-9.,]*\).*/\1/p' | tr -d ,.) + \$(rsync -an --stats \"\${ohne[@]}\" \$daten/ /nirgends/ | sed -n 's/^Total file size: \([0-9.,]*\).*/\1/p' | tr -d ,.)) / 1024 + $RESERVE_KB ))
     frei=\$(df -Pk $SICHERUNGEN | awk 'NR==2 {print \$4}')
@@ -165,7 +166,11 @@ case "${1:-}" in
     echo "Sicherung (lokal): $SICHERUNG"
     trap beim_ende EXIT
     trap 'exit 130' INT TERM HUP
+    echo "🎵 Dieser Computer nimmt dem Fernseher Rechenarbeit ab (Band-Songs fürs Studio) …"
+    VORARBEIT=1
+    python3 werkzeuge/vorarbeit.py rechnen "$PI_HOST" || VORARBEIT=0
     frage "❓ BESTÄTIGUNG 2/2: Jetzt übertragen und auf FernsehFranzi $VERSION umstellen?"
+    [ "$VORARBEIT" = 0 ] || python3 werkzeuge/vorarbeit.py bringen "$PI_HOST" || true      # Fernseher bleibt dabei benutzbar
     PHASE=vorher
     wartung_an
     echo "💾 Das Gerät sichert Code und Daten …"

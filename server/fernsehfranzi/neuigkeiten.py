@@ -37,6 +37,13 @@ NEUES = {
     "9.0.8": ["Mein Buch gibt es jetzt auch aus Papier, mit vielen Bildern zum Blättern! 📖",
               "In der Videothek gibt es oben jetzt „Filme“ und „Serien“. Schau mal, was Mama und Papa für dich freigegeben haben! 🎬"],
     "9.0.9": ["In der Videothek haben die Serien jetzt eigene Reihen. Bei jeder Folge siehst du, wie lang sie ist und was sie kostet! 📺"],
+    "9.0.10": ["Wenn ich krank bin, kannst du mit mir Doktor spielen! Danach geht es mir gleich viel besser. 🩺",
+               "Bin ich mal traurig, dann drück auf „Franzi trösten“. Das hilft immer! 🤗"],
+    "9.0.14": ["Abends macht die Videothek jetzt auch Feierabend. Dann hören wir zusammen eine Gute-Nacht-Geschichte! 🌙"],
+    "9.0.13": ["Im Musikstudio kannst du wieder zu deinen Band-Songs singen und spielen. Welchen nimmst du zuerst? 🎤"],
+    "9.0.12": ["Bleibt der Fernseher mal hängen? Dann wartest du kurz, und ich wache von allein wieder auf! 💤"],
+    "9.0.11": ["Die Videothek sieht ganz neu aus! Es gibt viel mehr Reihen, und jeden Tag schlage ich dir etwas anderes vor. 🍿",
+               "Manche Serien kannst du jetzt einmal kaufen und für immer behalten. 💎"],
     "9.0.1": ["Deine Lieblingsfarbe leuchtet jetzt auf noch mehr Seiten – schau mal in den Kalender! 🎨"],
 }
 NEUESTE = 5                      # so viele Versionen gelten als „ganz neu“ (öfter gesagt)

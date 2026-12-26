@@ -308,6 +308,9 @@ class Basis(BaseHTTPRequestHandler):
             return self.json(beispiel)
         if pfad == "/api/status":
             return self.json(dict(self.hub.status(), **self.PROBE_WACH))
+        if pfad == "/api/apps":                                          # 9.0.14: Ansehen geht für die Eltern auch in der Sperrzeit
+            return self.json({"apps": [dict(k, frei=True, grund="", sperre="") if k.get("sperre") in ("nacht", "schule", "sperrzeit", "zeit") else k
+                                       for k in self.hub.kacheln()]})
         if pfad == "/api/hoerbuch/datei" and abfrage.get("app") == ["archiv-video"]:
             raise Antwort(409, {"ok": False, "fehler": self.PROBE_NEIN["/api/videothek/"]})     # sonst liefe die Ausleihe des Kindes
         klasse = type(self)
@@ -774,6 +777,7 @@ class Basis(BaseHTTPRequestHandler):
             ("POST", "/api/eltern/videothek-aktion"): lambda s, q: s._eltern_ergebnis(h.videothek.aktion_aendern),
             ("POST", "/api/eltern/videothek-serie-zurueck"): lambda s, q: s._eltern_ergebnis(lambda d: h.videothek.serie_erstatten(d.get("id"))),   # 9.0.8
             ("POST", "/api/eltern/serien-ordner"): lambda s, q: s._eltern_ergebnis(h.videothek.ordner_aendern),   # 9.0.9
+            ("POST", "/api/eltern/serien-einlesen"): lambda s, q: s._eltern_ergebnis(lambda d: h.videothek.serien_einlesen()),   # 9.0.11
             ("POST", "/api/eltern/videothek-gelesen"): lambda s, q: s._eltern(lambda d: h.videothek.umstieg_gelesen()),
             # Medien prüfen und ausbessern (Filme & Musik): Liste mit Kategorien, Suche, Wahl, eigenes Cover, ohne Cover
             ("GET", "/api/eltern/medien"): lambda s, q: (s.eltern_pflicht(), s.json(h.medienarchiv.medien_liste(q.get("art", [""])[0]))),
@@ -1460,6 +1464,7 @@ class KioskHandler(Basis):
             ("GET", "/api/projekte"): lambda s, q: s.json(h.tonstudio.liste()),
             ("GET", "/api/projekte/projekt"): lambda s, q: s.json(h.tonstudio.projekt(q.get("id", [""])[0])),
             ("GET", "/api/projekte/ton"): lambda s, q: s._wav_senden(h.tonstudio.ton_pfad(q.get("projekt", [""])[0], q.get("id", [""])[0])),
+            ("GET", "/api/projekte/begleitung"): lambda s, q: s.sende(200, h.tonstudio.begleitung(q.get("id", [""])[0]), "application/octet-stream", {"Cache-Control": "no-store"}),   # 9.0.13
             ("POST", "/api/projekte/neu"): lambda s, q: s.json(h.tonstudio.neu(s.lies_json())),
             ("POST", "/api/projekte/aendern"): lambda s, q: s.json(h.tonstudio.aendern(s.lies_json())),
             ("POST", "/api/projekte/spur"): lambda s, q: s.json(h.tonstudio.spur_speichern(
@@ -1562,8 +1567,9 @@ class KioskHandler(Basis):
             ("GET", "/api/hoerbuch/cover"): lambda s, q: s._hoerbuch_cover(q),
             ("POST", "/api/hoerbuch/stand"): lambda s, q: s._hoerbuch_stand(),
             # v9: Videothek - jede Regel prüft der Server, die Seite fragt nur
-            ("GET", "/api/videothek"): lambda s, q: s.json(h.videothek.uebersicht()),
-            ("GET", "/api/videothek/titel"): lambda s, q: s.json(h.videothek.einzeln(q.get("pfad", [""])[0], q.get("ordner", [""])[0])),
+            ("GET", "/api/videothek"): lambda s, q: s.json(h.videothek.uebersicht(eltern=s.probe_gueltig())),
+            ("GET", "/api/videothek/titel"): lambda s, q: s.json(h.videothek.einzeln(q.get("pfad", [""])[0], q.get("ordner", [""])[0], eltern=s.probe_gueltig())),
+            ("GET", "/api/videothek/szene"): lambda s, q: s._szenenbild(q.get("pfad", [""])[0]),
             ("POST", "/api/videothek/leihen"): lambda s, q: (lambda d: s.json({"ok": True, "leihe": h.videothek.leihen(
                 str(d.get("pfad") or ""), str(d.get("art") or ""), str(d.get("ab") or ""), _ganz_oder_nichts(d.get("preis")), str(d.get("weg") or ""))}))(s.lies_json()),
             ("POST", "/api/videothek/paket-leihen"): lambda s, q: (lambda d: s.json({"ok": True, "leihen": h.videothek.aktion_leihen(d.get("id"), d.get("preis"))}))(s.lies_json()),
@@ -1706,8 +1712,9 @@ class KioskHandler(Basis):
             ("POST", "/api/lieder/soundboard"): lambda s, q: s.json({"ok": True, "soundboard": h.soundboard_speichern((s.lies_json() or {}).get("felder"))}),
             ("GET", "/api/lieder/archiv"): lambda s, q: s._klang_senden(*h.klang_archiv_pfad(q.get("id", [""])[0])),
             ("GET", "/api/lieder/aufnahme"): lambda s, q: s._wav_senden(h.lied_aufnahme_pfad(q.get("id", [""])[0])),
-            ("GET", "/api/franzi/laerm"): lambda s, q: s.json({"an": h.franzi_laerm_an()}),                        # 8.0.123
-            ("POST", "/api/franzi/laerm"): lambda s, q: (lambda d: s.json(h.franzi_laerm_melden(d.get("pegel"), d.get("anteil"), d.get("stumm") is True)))(s.lies_json() or {}),
+            ("GET", "/api/franzi/laerm"): lambda s, q: s.json({"an": h.franzi_laerm_an() and not (h.nachtmikro and h.nachtmikro.misst)}),                        # 8.0.123
+            ("POST", "/api/franzi/nachtbitte"): lambda s, q: (h.franzi_welt.nachtbitte_ende(s.lies_json().get("wach") is True), s.json({"ok": True})),     # 9.0.11
+            ("POST", "/api/franzi/laerm"): lambda s, q: (lambda d: s.json({"an": False} if h.nachtmikro and h.nachtmikro.misst else h.franzi_laerm_melden(d.get("pegel"), d.get("anteil"), d.get("stumm") is True)))(s.lies_json() or {}),
             ("POST", "/api/franzi/tun"): lambda s, q: (lambda d: s.json(dict(h.franzi_tun(str(d.get("aktion") or ""), **{k: v for k, v in d.items() if k in ("spiel", "punkte", "item", "an", "raum", "platz", "x", "y", "gesund", "ungesund", "falsch", "anteil", "ja", "lieblings", "igitt", "richtig", "frage", "wert")}), ok=True)))(s.lies_json()),
             ("POST", "/api/franzi/versteck"): lambda s, q: s.json(dict(h.franzi_versteck_gefunden(), ok=True)),      # 6.9.64
             ("GET", "/api/franzi/versteck"): lambda s, q: s.json(h.franzi_versteck_moeglich()),
@@ -1814,6 +1821,14 @@ class KioskHandler(Basis):
         if not adresse:
             raise Antwort(404, {"ok": False})
         self._durchreichen(adresse, adresse.split("?")[0])
+
+    def _szenenbild(self, pfad):
+        datei = self.hub.videothek.szenenbild(pfad)
+        if not datei:
+            raise Antwort(404, {"ok": False})
+        with open(datei, "rb") as f:
+            roh = f.read()
+        self.sende(200, roh, "image/png" if roh[:4] == b"\x89PNG" else "image/jpeg")
 
     def _hoerbuch_stand(self):
         d = self.lies_json()

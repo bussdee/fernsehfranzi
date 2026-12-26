@@ -2,6 +2,64 @@
 
 Alle nennenswerten Änderungen an FernsehFranzi. Versionsquelle ist die Datei `VERSION`.
 
+## 9.0.14 – Videothek ist in der Sperrzeit zu (26.12.2026)
+
+- Bisher blieb die ganze Videothek in den Ferien und am Wochenende auch in der Sperrzeit offen, wenn Premium eingeschaltet war. Jetzt ist
+  sie zu, auch zum Stöbern, und eine offene Videothek schließt sich zu Beginn der Sperrzeit. Hat euer Kind vorher einen Premium-Film
+  ausgeliehen, sieht es in der Sperrzeit nur diesen Film. Ausleihen geht erst danach wieder.
+- Serien: Die Tagesgrenze eines Serien-Ordners gilt jetzt für alle Serien darin zusammen. „2 Folgen am Tag“ heißt also zwei Folgen
+  insgesamt und nicht zwei von jeder Serie. Eine Serie mit eigener Grenze zählt für sich.
+- Eine App, die nach einer Freigabe erneut in dieselbe Sperrzeit läuft, wird jetzt wieder beendet.
+- Eltern-Seite, Fernseher-Ansicht: Zum Ansehen lassen sich die Kacheln auch während einer Sperrzeit öffnen.
+- Demo zum Ausprobieren: Fast alle Kacheln zeigen jetzt Bilder und eine Erklärung, dazu eine Übersicht aller Funktionen.
+- Handbuch und Anleitungen: neue Abschnitte zu Oberflächen für jedes Alter, Franzis Launen, der neuen Videothek und den Grenzen der
+  Serien-Ordner. Die Projektseite zeigt jetzt auf einen Blick, was es für Kleine, Schulkinder und Jugendliche gibt und wie
+  ihr mit eurem Kind eigene Bilder malt und austauscht.
+
+## 9.0.13 – Tonstudio stürzt nicht mehr ab (26.12.2026)
+
+- Mehrspur: Wählte euer Kind einen Band-Song als Begleitung, konnte der Seite am Raspberry Pi 3 der Speicher ausgehen, und das Bild blieb
+  bei „Ich rechne …“ stehen. Das Umrechnen übernimmt jetzt der Server und braucht im Browser nur noch einen Bruchteil des Speichers.
+  Alle Band-Songs werden dafür einmal vorab umgewandelt, sobald niemand spielt. Dann liegen sie fertig bereit.
+- Selbsthilfe: Antwortet die Seite rund 40 Sekunden lang nicht und rechnet nur noch, startet der Browser von allein neu und zeigt die
+  Startseite. Gespeicherte Aufnahmen bleiben erhalten.
+
+## 9.0.12 – Selbsthilfe nach einem Stillstand (26.12.2026)
+
+- Bleibt der ganze Raspberry Pi stehen, startet er sich nach spätestens etwa einer Minute selbst neu (eingebauter Wächter-Baustein).
+- Flugschreiber: Alle 20 Sekunden hält das Gerät Strom, Temperatur, Arbeitsspeicher und die offene App fest (`logs/geraet.log`), und das
+  Systemprotokoll übersteht einen Neustart (höchstens 64 MB). So lässt sich die Ursache eines Stillstands später finden.
+
+## 9.0.11 – Videothek mit vielen Reihen und ruhige Nächte (26.12.2026)
+
+- Videothek: neue Startseite mit vielen Reihen, zum Beispiel „Neu dazugekommen“, „Heute für dich“, „Weil du … gesehen hast“, eigene
+  Reihen je Serien-Ordner und Themen wie Zeichentrick oder Abenteuer. Themen und Szenenbilder holt der Fernseher nach und nach (TMDB).
+- Serien für immer: Neue Vorgabe „Einmal kaufen, für immer behalten“, gedacht für eigene Lernvideos und Kanäle. Je Ordner oder Serie legt ihr
+  fest, ob das Anschauen als Filmzeit, als Internetzeit oder gar nicht zählt.
+- Folgen heißen jetzt lesbar „Folge 3 – Hinter Gittern“ statt nach dem Dateinamen und stehen in der richtigen Reihenfolge. Liegen mehrere
+  Staffeln in einem Ordner, bekommt jede ihren eigenen Knopf.
+- Eltern-Seite, Serien: Knopf „Jetzt neu einlesen“ für neue Dateien.
+- Telegram mit zwei Bots: Schreibt euer Kind „An Mama und Papa“, kommt das jetzt im Familien-Bot an, und ihr antwortet direkt dort. Bisher
+  kam es als Meldung im Eltern-Bot. Meldungen, Knöpfe und Berichte bleiben im Eltern-Bot.
+- Film-Archiv: Löscht ihr einen Link, verschwinden seine Filme und Serien sofort.
+- Nachtruhe: Die Lärm-Wache hörte meist auf, sobald der Fernseher ausging. Jetzt misst das Gerät selbst die ganze Nacht. Es wird weiter nichts
+  aufgenommen. „Mittel“ und „hoch“ reagieren empfindlicher, weil das Bett weiter weg steht als beim Einmessen.
+- Neu: Ist es nachts lange laut, geht der Fernseher an und eine verschlafene Franzi bittet leise, wieder ins Bett zu gehen. Nach gut einer
+  Minute geht er wieder aus, höchstens dreimal je Nacht. Auf Wunsch bekommt ihr dazu eine Nachricht per Telegram (ab Werk aus).
+
+## 9.0.10 – Franzis Launen überarbeitet (26.12.2026)
+
+- Franzi: Hatten die Eltern ihre Laune auf „krank“ gestellt, öffnete sich ihr Zimmer nicht („Interner Fehler“). Jetzt geht es auf, und das
+  Kind kann Doktor mit ihr spielen. Die Laune endet weiter, wenn ihre Zeit um ist oder die Eltern sie beenden.
+- Traurig: Trösten hilft jetzt immer. Ging es Franzi sonst rundum gut oder wollte sie kurz Ruhe, zählte das Streicheln bisher nicht, und die
+  Spiele blieben zu. Danach schaut sie auch nicht mehr traurig. Auf Abenteuerreise sperrt die Laune keine Spiele mehr.
+- „Franzi trösten“ und „Doktor spielen“ stehen in ihrem Zimmer ganz oben, und sie sagt zuerst, wie es ihr geht.
+- Euer Kind bekommt eine kurze Nachricht, wenn eine Laune etwas am Fernseher ändert, zum Beispiel die halbe Zeit bei „krank“.
+- Krank oder traurig bleibt Franzi daheim und geht nicht in die Schule.
+- Aufgedreht: Die 10 Minuten zählen ab der Laune, mit Vorwarnung. Stolz: Nochmal antippen verlängert nur und gibt nicht erneut Diamanten.
+- Eltern-Seite: Jede Laune ist ein eigener Knopf mit ihrer Wirkung, die gewählte ist umrandet, und ihr seht, ob euer Kind Franzi schon
+  getröstet oder verarztet hat.
+
 ## 9.0.9 – Mehrere Serien-Ordner mit eigenen Regeln (26.12.2026)
 
 - Eltern-Seite, neu „Serien“ unter Medien & Internet: Ihr tragt mehrere Serien-Ordner mit eigenem Namen ein, zum Beispiel TV-Serien und

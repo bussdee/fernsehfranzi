@@ -39,6 +39,8 @@ LABWC_RC="$HOME_B/.config/labwc/rc.xml"
 LABWC_MENU="$HOME_B/.config/labwc/menu.xml"
 PW_CONF="$HOME_B/.config/pipewire/pipewire.conf.d/50-fernsehfranzi.conf"
 PW_PULSE="$HOME_B/.config/pipewire/pipewire-pulse.conf.d/50-fernsehfranzi.conf"
+WAECHTER=/etc/systemd/system.conf.d/50-fernsehfranzi.conf
+JOURNAL=/etc/systemd/journald.conf.d/50-fernsehfranzi.conf
 
 ohne_nullbytes() {  # Reste eines Stromausfalls (Dateiende voller \0) entfernen
   if [ -f "$1" ] && [ "$(tr -cd '\000' < "$1" | wc -c)" != 0 ]; then
@@ -62,7 +64,7 @@ for datei in /etc/systemd/system/familyhub-server.service /etc/systemd/system/fa
              /usr/local/lib/fernsehfranzi/bt-helfer /etc/systemd/system/fernsehfranzi-scraper.service \
              "$LABWC_SYS" "$LABWC_BEN" "$ES_INPUT" "$ES_SETTINGS" "$RA_CFG" \
              "$RICHTLINIEN/fernsehfranzi.json" "$RICHTLINIEN/fernsehfranzi-whitelist.json" \
-             "$HWDB" "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE"; do
+             "$HWDB" "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE" "$WAECHTER" "$JOURNAL"; do
   if [ -e "$datei" ]; then
     mkdir -p "$SICHERUNG$(dirname "$datei")"
     cp -a "$datei" "$SICHERUNG$datei"
@@ -106,6 +108,11 @@ for unit in fernsehfranzi-server fernsehfranzi-eingabe fernsehfranzi-retropie fe
   ersetze "$CODE/system/$unit.service" > "/etc/systemd/system/$unit.service"
   chmod 0644 "/etc/systemd/system/$unit.service"
 done
+# 9.0.12: Neustart nach einem Stillstand (Wächter-Baustein) und ein Systemprotokoll, das ihn übersteht; wirkt nach dem Neustart
+install -d -m 0755 "$(dirname "$WAECHTER")" "$(dirname "$JOURNAL")"
+install -m 0644 -o root -g root "$CODE/system/systemd/50-fernsehfranzi-waechter.conf" "$WAECHTER"
+install -m 0644 -o root -g root "$CODE/system/systemd/50-fernsehfranzi-journal.conf" "$JOURNAL"
+echo "   Wächter: Neustart, wenn das Gerät stehen bleibt"
 REGEL="$(mktemp)"
 ersetze "$CODE/system/sudoers.d/fernsehfranzi" > "$REGEL"
 visudo -c -f "$REGEL" > /dev/null

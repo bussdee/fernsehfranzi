@@ -415,6 +415,83 @@ class Premium(Basis):
         self.schauen(A, 30)
         self.assertIsNone(self.hub.aktuell)
 
+    def test_ohne_ausleihe_ist_die_videothek_in_der_sperrzeit_zu(self):
+        """9.0.14: Premium-Zeit allein öffnet nichts - auch nicht zum Stöbern."""
+        self.v.leihen(B)
+        self.uhr.jetzt = datetime(2026, 11, 20, 18, 59, 50)
+        self.oeffnen()
+        self.assertFalse(self.v.uebersicht().get("sperrzeit"))
+        for _ in range(4):
+            self.uhr.weiter(5)
+            self.hub.eingabe()
+            self.hub.tick(5)
+        self.assertIsNone(self.hub.aktuell, "die offene Videothek schließt sich")
+        self.assertFalse(self.hub.starte("archiv-video")[0])
+        self.assertFalse(next(k for k in self.hub.kacheln() if k["id"] == "archiv-video")["frei"])
+        for art in ("premium", "standard"):
+            with self.assertRaisesRegex(ValueError, "Sperrzeit"):
+                self.v.leihen(A, art)
+        with self.assertRaisesRegex(ValueError, "Sperrzeit"):
+            self.v.einzeln(A)
+        d = self.v.uebersicht()
+        self.assertTrue(d["sperrzeit"])
+        self.assertEqual([d[k] for k in ("titel", "leihen", "weiter", "liste", "paket", "aktionen", "youtube")], [[]] * 7)
+        self.assertGreater(len(self.v.uebersicht(eltern=True)["titel"]), 3, "die Eltern sehen am Handy alles")
+        self.assertEqual(self.v.einzeln(A, eltern=True)["pfad"], A)
+
+    def test_mit_premium_nur_dieser_film(self):
+        self.v.einstellen({"woche_max": 5})
+        self.v.leihen(A, "premium")
+        self.v.leihen(B)
+        self.uhr.jetzt = datetime(2026, 11, 20, 18, 59, 50)
+        self.oeffnen()
+        self.v.uebersicht()
+        for _ in range(4):
+            self.uhr.weiter(5)
+            self.hub.eingabe()
+            self.hub.tick(5)
+        self.assertIsNone(self.hub.aktuell, "die Seite mit allen Filmen schließt sich")
+        self.oeffnen()
+        d = self.v.uebersicht()
+        self.assertEqual(([t["pfad"] for t in d["titel"]], [x["pfad"] for x in d["leihen"]]), ([A], [A]))
+        for _ in range(12):
+            self.uhr.weiter(5)
+            self.hub.eingabe()
+            self.hub.tick(5)
+        self.assertEqual(self.hub.aktuell, "archiv-video", "die kleine Auswahl bleibt offen")
+        self.assertEqual(self.v.einzeln(A)["pfad"], A)
+        with self.assertRaisesRegex(ValueError, "Sperrzeit"):
+            self.v.einzeln(C)
+        with self.assertRaisesRegex(ValueError, "Sperrzeit"):
+            self.v.leihen(C, "premium")
+        with self.assertRaises(ValueError):
+            self.v.starten(B)
+        self.uhr.jetzt = datetime(2026, 11, 20, 22, 0, 5)
+        self.hub.tick(5)
+        self.assertIsNone(self.hub.aktuell, "nach der spätesten Endzeit ist auch das zu")
+        self.assertFalse(self.hub.starte("archiv-video")[0])
+
+    def test_nur_erlaubte_kacheln_sind_in_der_sperrzeit_offen(self):
+        from fernsehfranzi import kern
+        self.uhr.jetzt = datetime(2026, 11, 20, 19, 30)
+        for eintrag in kern.SPIELZIMMER:
+            app = self.hub.app(eintrag["id"])
+            if app:
+                self.assertEqual(self.hub._start_app(app, self.uhr(), True)[0], app.get("sperr_erlaubt") == "alle", eintrag["id"])
+
+    def test_nach_einer_freigabe_wird_wieder_beendet(self):
+        self.uhr.jetzt = datetime(2026, 11, 20, 19, 30)
+        self.hub.aktuell = "spiel-malen"
+        self.hub.tick(5)
+        self.assertIsNone(self.hub.aktuell)
+        zeit = copy.deepcopy(self.hub.einstellungen["zeit"])
+        self.hub.einstellungen_aendern({"zeit": dict(zeit, sperrzeiten=[])})
+        self.assertTrue(self.hub.starte("spiel-malen")[0])
+        self.hub.tick(5)
+        self.hub.einstellungen_aendern({"zeit": zeit})
+        self.hub.tick(5)
+        self.assertIsNone(self.hub.aktuell)
+
     def test_standard_bleibt_in_der_sperrzeit_zu(self):
         self.v.leihen(A)
         self.uhr.jetzt = datetime(2026, 11, 20, 19, 30)

@@ -27,7 +27,7 @@ Anleitungen (`docs/anleitung/`, als PDF in `web/`), die Änderungen je Version i
 
 ## 1 · Was FernsehFranzi ist
 
-Ein Raspberry Pi 3B+ am Fernseher wird zu einem **Smart-TV für Kinder**: eine schnelle Startseite mit Kacheln für Video
+Ein Raspberry Pi 3B+ am Fernseher wird zu einem **Smart-TV für Kinder und Jugendliche**: eine schnelle Startseite mit Kacheln für Video
 (Plex, YouTube-Auswahl der Eltern, eigene Video-Ordner), Bücher (Kavita), Hörbücher, Retro-Spiele (RetroPie), Lern-Apps
 und ein eigenes Spielzimmer mit kleinen Spielen. Dazu kommen ein **Zeitkonto** mit Regeln der Eltern, ein
 **Elternbereich** am Fernseher (PIN) und eine **Eltern-Seite** fürs Handy im Heimnetz.
@@ -472,6 +472,22 @@ Filme einzeln), Logs mit Wechsel (`RotatingFileHandler`). Siehe CHANGELOG.
   entscheidet der Server. Eltern-Seite: `eltern-videothek.js` (Medien → Videothek). Tests: `test_v9_videothek_regeln.py`,
   `test_v9_videothek.py` (jede Zeile der Regeltabelle), `test_v9_videothek_browser.py`. `video.js` bleibt für andere
   Video-Kacheln und startet die nächste Folge nicht mehr von selbst.
+- 9.0.14: `Videothek.nur_diese(jetzt)` ist die eine Stelle für „was darf in der Sperrzeit laufen“ (None = keine Sperrzeit, sonst eine Menge
+  von Titeln). `oeffenbar`, `leihen`, `uebersicht`, `einzeln` und `app_im_takt` richten sich danach; `_eng` merkt sich, ob die offene Seite
+  schon die kleine Auswahl zeigt.
+  `regeln.grenz_gruppe` sagt, womit zusammen die Tagesgrenze einer Serie zählt (Ordner „@s1“ oder die Serie selbst).
+- 9.0.13: `/api/projekte/begleitung?id=` liefert einen Band-Song als rohe Proben (ffmpeg, mono, 32 kHz, 16 Bit). Fertiges liegt in
+  `begleitung-cache/` (`Tonstudio.begleitungen_vorbereiten()`, nur im Leerlauf, neue Songs nach spätestens 15 Minuten).
+  `werkzeuge/vorarbeit.py` rechnet beim Deploy am PC vor und legt es dorthin; ohne diese Hilfe macht es das Gerät allein. Nie ganze Lieder mit
+  `decodeAudioData` im Browser auspacken. Geht der Seite am Pi 3 (32 Bit) der Speicher aus, endet ihr Prozess nicht, sondern dreht sich im
+  Not-Aus-Befehl; `Kiosk.herzschlag()` erkennt das (keine Antwort und volle Rechenlast) und startet Chromium neu.
+- 9.0.12: `system/systemd/` enthält zwei Drop-ins (Wächter `RuntimeWatchdogSec`, Journal auf der Karte), `install.sh` legt sie nach
+  `/etc/systemd/`, `rollback.sh` nimmt sie zurück. `flugschreiber.py` schreibt alle 20 s nach `logs/geraet.log` (nur am Pi).
+- 9.0.11: `web/js/videothek-reihen.js` stellt die Reihen der Startseite zusammen (jeder Titel höchstens zweimal), Themen, Szenenbild und
+  Folgennamen ergänzt `medienarchiv.film_zusatz_ergaenzen()` im Hintergrund. `folgennamen.py` liest Staffel, Folge und Titel aus Dateinamen;
+  `<ordner>/@staffel<N>` ist eine gedachte Staffel, wenn alle Folgen in einem Ordner liegen. `nachtmikro.py` misst nachts mit `parec`
+  (startet nur `__main__`); misst es, sagt `/api/franzi/laerm` der Seite `an: false`, sonst misst wie früher der Browser. Bei einer Störung
+  ruft `franzi_welt._nachts_laut()` die Seite `#nachtbitte` (start.js) und Telegram. Tests: `test_9011_nacht.py`, `test_909_serien_ordner.py`.
 - 9.0.2: `medienscan.py` liest bis 8 Ebenen und 5000 Ordner, meldet `nicht_lesbar`/`unvollstaendig` und verwirft Freigaben nur,
   wenn ihre Quelle antwortet; `umgezogen()` + `videothek.umziehen()` nehmen Preise, Leihen und Stellen an den neuen Ort mit.
   Film-Pakete: `aktionen` in `videothek.json`, eine Buchung und je Film eine Leihe mit Anteil (`regeln.aufteilen`).
@@ -863,7 +879,8 @@ Handbuch wird zweimal gedruckt, damit das Inhaltsverzeichnis die echten Seitenza
 eine Seite passen, sonst bricht das Werkzeug ab). Ein Test prüft, dass das PDF zur
 aktuellen HTML-Fassung passt.
 
-**Bildschirmfotos:** `make bildschirmfotos` erzeugt die Bilder in `docs/bilder/` (README, Handbuch) mit Beispieldaten in
+**Bildschirmfotos:** `werkzeuge/ansichten_github.py` nimmt dieselbe Startseite je Altersstufe und Oberfläche auf (`docs/bilder/ansicht-*.png`, README und
+Handbuch), danach baut `werkzeuge/titelbild_github.py` das Titelbild. `make bildschirmfotos` erzeugt die Bilder in `docs/bilder/` (README, Handbuch) mit Beispieldaten in
 einem temporären Ordner, ohne persönliche Werte (die Spielraum-Adresse ist ein Beispiel). Port 8765 muss frei sein.
 
 ## 13 · Ausliefern auf das Gerät

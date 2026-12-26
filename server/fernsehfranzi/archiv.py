@@ -31,7 +31,7 @@ def einstellungen(e):
         fr = x.get("freigaben") if isinstance(x.get("freigaben"), dict) else {}
         erg[art] = {"ordner": str(x.get("ordner") or ""),
                     "freigaben": {str(p): {f: bool((v or {}).get(f)) for f in FLAGGEN} if art == "video" else {}
-                                  for p, v in fr.items()}}
+                                  for p, v in fr.items() if _quelle_da(str(x.get("ordner") or ""), str(p))}}       # 9.0.11: Link gelöscht -> sein Inhalt auch
     return erg
 
 
@@ -40,6 +40,12 @@ def serien_ordner(e):
     "tmdb": Infos und Bilder von TMDB, "sammlung": [Pfade von Unterordnern, die selbst mehrere Serien enthalten]}]}."""
     e = e if isinstance(e, dict) else {}
     return {"nr": int(e.get("nr") or 0), "liste": [dict({"tmdb": True, "sammlung": []}, **o) for o in e.get("liste") or [] if isinstance(o, dict)]}
+
+
+def _quelle_da(ordner, pfad):
+    """Gibt es den Link noch, zu dem „@2/Film“ gehört? (Nur nicht erreichbar zählt als da.)"""
+    kopf = pfad.split("/")[0]
+    return not hoerbuch.QUELLE.match(kopf) or kopf.startswith("@s") or int(kopf[1:]) <= len(hoerbuch.links(ordner))
 
 
 def mit_serien(a, e):

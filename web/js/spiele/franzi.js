@@ -53,8 +53,10 @@ export default {
 
     async function lade(besuch = false) {
       try {
+        const vorher = z.d?.laune;
         z.d = await api.hole("/api/franzi" + (besuch ? "?besuch=1" : ""));
         setzeFranziLaune(z.d?.laune);                               /* 8.0.205 */
+        if (!besuch && vorher !== z.d?.laune) z.satz = z.d.satz;     /* 9.0.10: Laune beginnt oder endet, während ihr Zimmer offen ist */
         if (besuch && z.d.satz) z.satz = z.d.satz;
         z.fehler = "";
       } catch (e) { z.fehler = e.message || "Franzi ist gerade nicht erreichbar."; }
@@ -101,12 +103,14 @@ export default {
       }
       /* 8.0.234: in der Schule ist Franzi weg - nur ein Hinweis; danach stehen die Hausaufgaben ganz oben */
       if ((art() === "zimmer" || art() === "spielen") && d.schule?.jetzt) return [{ schulweg: true, symbol: "🏫", titel: "In der Schule", rechts: `bis ${d.schule.bis} Uhr` }];
-      if (art() === "zimmer") return [...(d.geschichte ? [{ geschichte: true, symbol: "📖", titel: "Geschichte von heute", rechts: "✨ neu" }] : []),   /* 8.1: statt Fenster */
+      const trost = d.laune === "traurig";                                    /* 9.0.10: was Franzi jetzt hilft, steht ganz oben */
+      if (art() === "zimmer") return [...(d.krank ? [{ id: "doktor", symbol: "🩺", titel: "Doktor spielen" }] : []),   /* 8.0.110 */
+        ...(trost ? [{ id: "streicheln", symbol: "🤗", titel: "Franzi trösten" }] : []),
+        ...(d.geschichte ? [{ geschichte: true, symbol: "📖", titel: "Geschichte von heute", rechts: "✨ neu" }] : []),   /* 8.1: statt Fenster */
         ...(d.schule?.hausaufgabe ? [{ id: "hausaufgabe", symbol: "✏️", titel: "Hausaufgaben", rechts: d.schule.symbol }] : []),
         ...(d.schlaeft ? [{ id: "pst", symbol: "🤫", titel: "Pst – leise zudecken", rechts: d.pst_heute ? "✔ heute" : "" }] : []),   /* 8.0.122 */
-        ...(d.krank ? [{ id: "doktor", symbol: "🩺", titel: "Doktor spielen" }] : []),   /* 8.0.110 */
         ...(d.advent_offen ? [{ id: "advent", symbol: "🚪", titel: "Adventstürchen öffnen", rechts: "🎄 heute" }] : []),   /* 8.0.111 */
-        ...AKTIONEN.filter(([a]) => a !== "ball" || d.besitz.includes("spielzeug-ball"))
+        ...AKTIONEN.filter(([a]) => !(trost && a === "streicheln")).filter(([a]) => a !== "ball" || d.besitz.includes("spielzeug-ball"))
         .map(([a, s, t]) => ({ id: a, symbol: s, titel: t })),
         ...(d.tricks?.naechster ? [{ id: "trick", symbol: "🎪", titel: "Trick üben", rechts: d.tricks.heute_geuebt ? "✔ heute" : `${d.tricks.naechster.symbol} ${d.tricks.naechster.uebung}/${d.tricks.naechster.noetig}` }] : []),   /* 8.0.111 */
         ...(d.musikbox ? [{ id: "musik", symbol: "🎶", titel: "Musik & tanzen" }] : []),

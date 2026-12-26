@@ -121,5 +121,37 @@
     pin.value = "1234";
     pin.insertAdjacentHTML("afterend", '<p class="demo-pin">Demo: einfach auf „Anmelden“ tippen – jede PIN geht.</p>');
   }).observe(document.documentElement, { childList: true, subtree: true });
-  window.FernsehFranziDemo = { zuruecksetzen() { localStorage.removeItem(AUS); localStorage.removeItem(MT); } };
+  /* 9.0.13 Schau-Kacheln: Was einen echten Pi braucht, zeigt Bild und Erklärung (schau.json). start.js fragt hier vor dem Öffnen. */
+  let schauListe = {};
+  echt(BASIS + "demo/schau.json").then((a) => a.json()).then((l) => { schauListe = Object.fromEntries(l.filter((x) => x.id).map((x) => [x.id, x])); }).catch(() => {});
+  const neu = (art, klasse, text) => { const k = document.createElement(art); if (klasse) k.className = klasse; if (text) k.textContent = text; return k; };
+  function schau(id) {
+    const x = schauListe[id === "ordner-retro" ? "games" : id];
+    if (!x) return false;
+    document.querySelector(".demo-schau")?.remove();
+    let nr = 0;
+    const seite = neu("section", "demo-schau"), text = neu("div", "demo-schau-text"), bild = neu("img"), punkte = neu("p", "demo-schau-punkte");
+    seite.dataset.id = id;
+    text.append(neu("h2", "", `${x.symbol} ${x.titel}`), ...x.text.map((t) => neu("p", "", t)));
+    const zeige = () => { bild.src = x.bilder[nr].bild; punkte.textContent = x.bilder.length > 1 ? `◀ Bild ${nr + 1} von ${x.bilder.length} ▶` : ""; };
+    if (x.bilder.length) { bild.alt = `So sieht „${x.titel}“ am Fernseher aus`; seite.append(bild); zeige(); } else seite.classList.add("ohne-bild");
+    const zurueck = neu("button", "", "Zurück");
+    text.append(punkte, neu("p", "demo-schau-hinweis", "In der Demo nur zum Ansehen."), zurueck);
+    seite.append(text);
+    const zu = () => { window.removeEventListener("keydown", taste, true); seite.remove(); };
+    const taste = (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.repeat) return;
+      const um = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (um && x.bilder.length > 1) { nr = (nr + um + x.bilder.length) % x.bilder.length; zeige(); }
+      if (["Enter", " ", "Escape", "Backspace", "Home"].includes(e.key)) zu();
+    };
+    /* Am Fenster, vor allen anderen Lauschern. Erst nach dem Tastendruck, der die Kachel geöffnet hat. */
+    setTimeout(() => { if (seite.isConnected) window.addEventListener("keydown", taste, true); }, 0);
+    zurueck.addEventListener("click", (e) => { e.stopPropagation(); zu(); });
+    bild.addEventListener("click", () => { if (x.bilder.length > 1) { nr = (nr + 1) % x.bilder.length; zeige(); } });
+    document.body.append(seite);
+    return true;
+  }
+  window.FernsehFranziDemo = { schau, zuruecksetzen() { localStorage.removeItem(AUS); localStorage.removeItem(MT); } };
 })();

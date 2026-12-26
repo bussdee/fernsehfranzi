@@ -25,15 +25,18 @@ MB = "https://musicbrainz.org/ws/2"
 CAA = "https://coverartarchive.org"
 TMDB = "https://api.themoviedb.org/3"
 TMDB_BILD = "https://image.tmdb.org/t/p/w342"
+TMDB_SZENE = "https://image.tmdb.org/t/p/w780"          # 9.0.11: breites Szenenbild für die Startseite der Videothek
 TMDB_KLEIN = "https://image.tmdb.org/t/p/w154"          # 8.0.45: Vorschau in der Suche von Hand (lädt der Browser der Eltern)
 TREFFER_AB = 55               # schlechter passende Treffer werden gar nicht erst übernommen
 KENNUNG = "FernsehFranzi/8 (Kinderfernseher, privat)"
 BILD_MAX = 1_500_000
-NAME = re.compile(r"[mf]-[0-9a-f]{16}\.jpg\Z")
+NAME = re.compile(r"[mfs]-[0-9a-f]{16}\.jpg\Z")
 MBID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 SCHLUESSEL = re.compile(r"[0-9a-fA-F]{32}\Z")
 
 
+ZUSATZ = ("genres", "reihe", "szene", "folgen")
+STAFFELN_MAX = 15
 SUCHSTAND = 2                 # höher: Alle nicht von Hand gewählten Treffer werden beim nächsten „Infos holen“ neu gesucht
 MB_VERSUCHE = 5
 SCHREIBEN_S = 30              # beim Holen vieler Infos nur so oft auf die Speicherkarte
@@ -487,10 +490,52 @@ class Metadaten:
                 e["cover"] = cover
             elif alt.get("tmdb") == e["tmdb"] and self.bild_pfad(alt.get("cover")):
                 e["cover"] = alt["cover"]
+        if alt.get("tmdb") == e["tmdb"]:                             # derselbe Film: Themen und Szenenbild bleiben
+            e.update({k: alt[k] for k in ZUSATZ if k in alt})
+        elif alt.get("szene") and self.bild_pfad(alt["szene"]):
+            os.remove(self.bild_pfad(alt["szene"]))
         self.daten["filme"][pfad] = e
         (self.daten["vergeblich"].get("filme") or {}).pop(pfad, None)
         self.speichern()
         return e
+
+    def zusatz_offen(self, pfad):
+        """9.0.11: Fehlen zu diesem Film noch Themen (Genres), Filmreihe und Szenenbild?"""
+        e = self.eintrag("filme", pfad) or {}
+        return isinstance(e.get("tmdb"), int) and e.get("art") in ("movie", "tv") and "genres" not in e
+
+    def zusatz_holen(self, pfad, schluessel, hoechste=None):
+        """Themen, Filmreihe und Szenenbild für die Reihen der Videothek. Titel, Cover und Beschreibung bleiben, wie sie sind.
+        Bei Serien auch die Namen der Folgen. ``hoechste``: {Staffel: höchste Folge im Ordner}; hat TMDB weniger, zählt es anders."""
+        self._pruefe_schluessel(schluessel)
+        e = self.eintrag("filme", pfad)
+        nr, art = e["tmdb"], e["art"]
+        d = self._json("%s/%s/%d?%s" % (TMDB, art, nr, urllib.parse.urlencode({"api_key": schluessel, "language": "de-DE"})))
+        if not isinstance(d, dict):
+            raise MetadatenFehler("Der Dienst antwortet gerade nicht.")
+        szene = self._bild(TMDB_SZENE + str(d["backdrop_path"]), "s", "szene:" + pfad) if d.get("backdrop_path") else None
+        folgen = {}
+        for s in (d.get("seasons") or [])[:STAFFELN_MAX] if art == "tv" else []:
+            n = s.get("season_number") if isinstance(s, dict) else None
+            if not isinstance(n, int) or n < 1:
+                continue
+            self.schlaf(.3)
+            liste = self._json("%s/tv/%d/season/%d?%s" % (TMDB, nr, n, urllib.parse.urlencode({"api_key": schluessel, "language": "de-DE"}))).get("episodes") or []
+            namen = {str(x["episode_number"]): str(x.get("name") or "")[:120] for x in liste if isinstance(x, dict) and isinstance(x.get("episode_number"), int)}
+            if (hoechste or {}).get(n, 0) <= max([int(k) for k in namen] or [0]):
+                folgen[str(n)] = {k: v for k, v in namen.items() if v and not re.fullmatch(r"(Episode|Folge)\s*\d+", v)}
+        if self.eintrag("filme", pfad) is not e or e.get("tmdb") != nr:             # die Eltern haben inzwischen etwas anderes gewählt
+            return False
+        e["genres"] = [g["id"] for g in d.get("genres") or [] if isinstance(g, dict) and isinstance(g.get("id"), int)][:8]
+        reihe = (d.get("belongs_to_collection") or {}).get("name") if isinstance(d.get("belongs_to_collection"), dict) else None
+        if reihe:
+            e["reihe"] = str(reihe)[:80]
+        if szene:
+            e["szene"] = szene
+        if any(folgen.values()):
+            e["folgen"] = folgen
+        self.speichern()
+        return True
 
     # ------------------------------------------------------------ Von Hand (Elternbereich)
     def _wahl_vorbereiten(self, art, pfad):
@@ -536,6 +581,7 @@ class Metadaten:
 
     def loeschen(self, art, pfad):
         e = self.daten.get(art, {}).pop(pfad, None)
-        if e and e.get("cover") and self.bild_pfad(e["cover"]):
-            os.remove(self.bild_pfad(e["cover"]))
+        for bild in ("cover", "szene"):
+            if e and e.get(bild) and self.bild_pfad(e[bild]):
+                os.remove(self.bild_pfad(e[bild]))
         self.speichern()

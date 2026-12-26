@@ -853,6 +853,26 @@ class Telegram:
             threading.Thread(target=self._ueber_eltern_bot(senden), daemon=True, name="telegram-meldung").start()
         return [c["name"] for c in ziele]
 
+    def kind_schreibt_eltern(self, text):
+        """9.0.11: Was das Kind selbst an Mama und Papa schreibt, kommt im Familien-Bot an, wo die Eltern direkt antworten können. Über den
+        Eltern-Bot geht es nur, wenn jemand den Familien-Bot nie gestartet hat - verloren gehen darf es nicht."""
+        if not self.aktiv():
+            return []
+        ziele = [c for c in self.einstellungen()["chats"] if c["eltern"] and (c.get("meldungen") or {}).get("antwort", True)]
+
+        def senden():
+            for c in ziele:
+                for eltern in (False, True) if self.eltern_bot() else (False,):
+                    self._kanal.eltern = eltern
+                    try:
+                        self._aufruf("sendMessage", {"chat_id": c["id"], "text": text}, timeout=15)
+                        break
+                    except (OSError, ValueError) as fehler:
+                        log.warning("Telegram, Nachricht vom Kind (%s-Bot): %s", self._bot(), self._ohne_token(fehler))
+        if ziele:
+            threading.Thread(target=senden, daemon=True, name="telegram-kind").start()
+        return [c["name"] for c in ziele]
+
     # ------------------------------------------------------------ 8.0.288: Knöpfe
     def abschliessen(self, schluessel, text):
         """Eine Meldung mit Knöpfen ist beantwortet: bei allen Eltern den Text ersetzen und die Knöpfe entfernen.

@@ -1,47 +1,136 @@
-<p align="center"><img src="docs/bilder/titel.png" alt="FernsehFranzi: der Fernseher für Kinder auf dem Raspberry Pi"></p>
+<p align="center"><img src="docs/bilder/titel.png" alt="FernsehFranzi: der Smart-TV für Kinder und Jugendliche auf dem Raspberry Pi. Drei Startseiten (Jugend, Kinder, für die Kleinen) und die Eltern-Seite am Handy"></p>
 
 # FernsehFranzi
 
-**Ein Raspberry Pi am Fernseher wird zum Smart-TV für Kinder.** Filme, Musik, Lernen, Spiele und Franzi, ein Haustier zum Pflegen.
-Es läuft nur, was die Eltern freigeben, und gespeichert wird auf dem eigenen Gerät. Bedient wird alles mit der normalen
-Fernbedienung, einem Controller oder einer Tastatur, eingestellt wird es am Handy.
+**Macht aus einem Raspberry Pi und eurem Fernseher einen Smart-TV für Kinder und Jugendliche.** Filme, Musik, Lernen und Spiele auf
+einer Startseite ohne Werbung und ohne Konto bei uns. Ihr bestimmt am Handy, was läuft und wie lange.
+Bedient wird alles mit der normalen Fernbedienung, einem Controller oder einer Tastatur.
 
 [![Version](https://img.shields.io/github/v/release/bussdee/fernsehfranzi?label=Version)](https://github.com/bussdee/fernsehfranzi/releases/latest)
-[![Lizenz: nur privat](https://img.shields.io/badge/Lizenz-nur%20privat-orange.svg)](LICENSE)
+[![Kostenlos für zu Hause](https://img.shields.io/badge/privat-kostenlos-2ea44f.svg)](LICENSE)
 ![Raspberry Pi 3B+](https://img.shields.io/badge/Raspberry%20Pi-3B%2B-c51a4a?logo=raspberrypi)
 ![Python](https://img.shields.io/badge/Python-nur%20Standardbibliothek-3776ab?logo=python&logoColor=white)
 
-**[▶️ Demo im Browser](https://fernsehfranzi.familienfabrik.at/)** · **[⬇️ Download](https://github.com/bussdee/fernsehfranzi/releases/latest)** ·
-**[🧰 Installation](docs/INSTALLATION.md)** · **[📝 Änderungen](CHANGELOG.md)**
+### [▶️ Demo im Browser](https://fernsehfranzi.familienfabrik.at/) · [⬇️ Download](https://github.com/bussdee/fernsehfranzi/releases/latest) · [🧰 Installation](docs/INSTALLATION.md) · [📕 Handbuch](web/handbuch.pdf)
 
-| Anleitung | Für wen |
-|---|---|
-| [📕 Handbuch (PDF)](web/handbuch.pdf) | Alles von A bis Z: Einrichtung, Regeln für jedes Alter, Datenschutz, häufige Fragen |
-| [📖 Anleitung für Eltern (PDF)](web/anleitung.pdf) | Der schnelle Einstieg |
-| [🧒 Anleitung für Kinder (PDF)](web/kinder-anleitung.pdf) | Zum Selberlesen |
-| [🗒️ Kurzanleitung (PDF)](web/kurzanleitung.pdf) | Eine Seite zum Ausdrucken neben den Fernseher |
-| [🛒 Das Handbuch als Buch bei Amazon](https://link.amazon/B0b8f0np1) (Werbelink) | Zum Blättern |
+*In English: FernsehFranzi turns a Raspberry Pi into a parent-controlled smart TV for kids and teens, with films, music, learning, games and
+screen-time rules. The interface and the manuals are in German.*
 
-## Neu in 9
+## Das Besondere
 
-- 📺 **Serien:** mehrere Ordner, zum Beispiel TV-Serien und YouTube-Serien. Preise und Tagesgrenzen stellt ihr je Serie ein, auch nach
-  Länge der Folgen.
-- 🎬 **Videothek:** ein Film-Archiv nach Kategorien, das Wochenpaket und Film-Pakete für besondere Tage, ausgeliehen mit selbst
-  verdienten Diamanten.
-- 👨‍👩‍👧 **Profile für die ganze Familie**, auch mit einer sachlichen Oberfläche für Jugendliche.
-- 📱 **Fernseher ansehen:** Eltern öffnen auf dem Handy genau das, was das Kind am Fernseher sieht.
-- 🎓 **Lernort** mit Tagesrunde und Lernpfad, 🎛️ **Musikstudio** mit eigenen Aufnahmen, 🗣️ **Musik per Sprache**, 🦷 **Zahnputz-Helden**,
-  🖨️ **Drucken** nach Freigabe.
+- 🔒 **Erst verboten, dann erlaubt:** Der Browser öffnet nur Adressen von eurer Liste. Keine freie Suche, keine fremden Kontakte, keine
+  YouTube-Vorschläge.
+- 📋 **Macht selbstständig:** Routinen für morgens und abends, Ranzen-Check und Aufgaben, die das Kind allein abhakt.
+- 🐾 **Franzi begleitet durch den Tag:** Sie erinnert, lobt, tröstet und will selbst umsorgt werden. Für Größere lässt sie sich ausschalten.
+- 🧒 **Wächst mit:** von vier großen Türen für die Kleinen bis zur sachlichen Oberfläche für Jugendliche.
+- 🎸 **Hört auf den echten Bass:** Das Mikrofon erkennt die gespielten Töne. Lieblingslieder kommen als Tab per Kopieren und Einfügen dazu.
+- 🎤 **Karaoke und Tonstudio:** mitsingen, Sterne sammeln, eigene Texte dichten, mehrere Spuren aufnehmen.
+- 🖍️ **Selbst gemalt:** Über 230 Grafiken lassen sich gegen eigene Bilder tauschen, dazu gibt es einen Level-Editor.
+- 💎 **Verdienen statt Dauerschauen:** Diamanten gibt es fürs Lernen und Üben, ausgegeben werden sie für Filme. Zeit kaufen geht damit nicht.
+- 🏠 **Bleibt zu Hause:** Einstellungen, Fotos und Aufnahmen liegen auf eurem Gerät, ohne Konto bei uns und ohne Werbung auf der Startseite.
 
-## Ein Rundgang
+## Euer Kind wird selbstständiger
+
+Der Fernseher hilft durch den Tag, statt nur zu laufen. Euer Kind sieht selbst, was dran ist, hakt ab und weiß, was es schon geschafft hat.
+Ihr müsst weniger erinnern und könnt es mit gutem Gefühl schauen, hören und spielen lassen: Es läuft nur, was ihr ausgesucht habt, und nur so
+lange, wie ihr es wollt.
 
 | | |
 |---|---|
-| ![Startseite](docs/bilder/startseite.png) **Startseite** mit Lieblingen, Weitermachen und Bereichen. Die Restzeit steht immer oben. | ![Franzis Welt](docs/bilder/buch/franzis-welt.png) **Franzis Welt**, eine von mehreren Ansichten. Eine eigene lässt sich auch bauen. |
-| ![Videothek](docs/bilder/buch/videothek.png) **Videothek** mit Filmen und Serien aus dem Heimnetz (hier erfundene). | ![Eine Serie](docs/bilder/buch/videothek-serie.png) **Serien:** eine Folge leihen oder alles auf einmal holen. |
-| ![Lernort](docs/bilder/buch/lernen.png) **Lernort** für Klasse 1 bis 4: Mathe, Deutsch, Englisch, Sachkunde. | ![Mein Tag](docs/bilder/buch/meintag-morgen.png) **Mein Tag:** Wetter, Termine und was in den Ranzen muss. |
-| ![Musikstudio](docs/bilder/buch/musikstudio.png) **Musikstudio:** üben, aufnehmen, Musik bauen, singen. | ![Bass-Abenteuer](docs/bilder/buch/bass-anhoeren.png) **Bass-Abenteuer** mit dem echten Bass am USB-Mikrofon. |
-| ![Franzis Zimmer](docs/bilder/franzi.png) **Franzi:** füttern, waschen, einrichten, spielen. | ![Spiele](docs/bilder/startseite-spiele.png) **Spiele:** eigene kleine Spiele und Retro-Klassiker. |
+| ![Mein Tag: Morgenliste](docs/bilder/buch/meintag-liste.png) **Morgens und abends:** ein Schritt nach dem anderen, mit einer Scheibe für die Zeit. | ![Mein Tag: Abend-Blick](docs/bilder/buch/meintag-abend.png) **Abend-Blick:** was heute gut war und was morgen kommt. |
+
+- 📋 **Routinen:** eigene Listen für morgens und abends mit Uhrzeit, Timern und Erinnerungen, in den Ferien auf Wunsch anders.
+- 🎒 **Ranzen-Check:** Aus dem Stundenplan wird die Packliste für den nächsten Schultag.
+- ⭐ **Aufgaben:** Das Kind meldet „fertig“, ihr bestätigt am Handy.
+- 🎓 **Erst lernen, dann spielen:** Auf Wunsch öffnen sich Spiele erst nach dem Lernen oder einer geschafften Liste.
+- ⏳ **Zeit im Blick:** Die Restzeit steht immer oben. Vor dem Ende kommt bei 10, 5 und 1 Minute ein Hinweis.
+- ⏰ **Selbst aufstehen:** Das Kind stellt seinen Wecker, der Fernseher wird auf Wunsch langsam hell wie ein Sonnenaufgang.
+- 🆘 **Hilfe-Knopf:** Ein Druck, und ihr bekommt sofort eine Nachricht über Telegram, wenn ihr ihn eingerichtet habt.
+
+## Franzi begleitet durch den Tag
+
+| | |
+|---|---|
+| ![Morgen-Blick mit Franzi](docs/bilder/buch/meintag-morgen.png) **Guten Morgen:** Wetter, Termine und was mit muss. | ![Franzis Zimmer](docs/bilder/franzi.png) **Zu Hause bei Franzi:** füttern, waschen, einrichten, spielen. |
+
+Franzi ist der kleine Fernseher mit Gesicht und viel mehr als ein Maskottchen:
+
+- 🌅 **Morgens** zeigt sie, was ansteht und wie das Wetter wird, und macht bei den Listen mit.
+- 🏫 **Tagsüber** geht sie später selbst zur Schule, erzählt davon und macht mit dem Kind kleine Hausaufgaben.
+- 💬 **Zwischendurch** erinnert sie, lobt, wenn etwas geschafft ist, und tröstet, wenn es nicht geklappt hat.
+- 🐾 **Sie braucht euer Kind:** Sie hat Hunger, wird müde und hat Launen. Es lernt, sich zu kümmern, und Gefühle lassen sich über Franzi
+  leichter besprechen. Sterben kann sie nicht.
+- 🌙 **Abends** schaut sie zurück, was gut war, und schläft nachts selbst.
+
+Ihr entscheidet je Kind: Franzi als Begleiterin, nur im Hintergrund oder ganz aus, zum Beispiel für Jugendliche.
+
+## Wächst mit
+
+Jede Person bekommt ein eigenes Profil mit eigener Schutzstufe, eigener Oberfläche, eigenen Zeiten und eigenen Apps.
+
+| | 🧸 Klein, bis etwa 6 | 🎒 Kind, 7 bis 12 | 🎧 Jugend, ab etwa 13 |
+|---|---|---|---|
+| **Startseite** | Vier große Türen in Franzis Welt | Bunte Kacheln mit Lieblingen und Diamanten | Sachlich, hell oder dunkel, ohne Maskottchen |
+| **Zeit** | Kurz und jeden Tag gleich | Bildschirmzeit und eigene Spielzeit | Wochenkonto, selbst eingeteilt |
+| **Regeln** | Legen die Eltern fest | Diamanten verdienen und Filme ausleihen | Vereinbarung, der beide Seiten zustimmen |
+| **Nachrichten** | Bilder, Vorlesen, fertige Antworten | Freigegebene Kontakte, E-Mails nach eurem Ja | E-Mails gelockert, und es steht da, wer mitliest |
+| **Internet** | Gar nicht | Einzelne Lernseiten | Eure Liste erlaubter Seiten |
+
+Das sind Vorschläge zum Start, ihr stellt alles selbst ein.
+
+| | |
+|---|---|
+| ![Klar](docs/bilder/ansicht-klar.png) **Klar:** schlicht und erwachsen, mit den Terminen von heute. | ![Kino](docs/bilder/ansicht-kino.png) **Kino:** dunkel, große Bilder, wenig Text. |
+| ![Studio](docs/bilder/ansicht-studio.png) **Studio:** alles auf einen Blick. | ![Bühne](docs/bilder/ansicht-buehne.png) **Bühne:** für kleine und große Musikfans. |
+| ![Franzis Welt](docs/bilder/ansicht-franzis-welt.png) **Franzis Welt:** vier Türen statt vieler Kacheln. | ![Gestalten](docs/bilder/buch/gestalten.png) **Konsole** oder **Meine eigene:** Farben, Kacheln und Hintergrund selbst zusammenstellen. |
+
+## Malt euer eigenes FernsehFranzi
+
+![Ein selbst gemaltes Monster, das Spiel ab Werk und dasselbe Spiel mit eigenen Bildern](docs/bilder/selbst-gemalt.png)
+
+Unsere Grafiken sind nur der Anfang. **Über 230 Bilder lassen sich einzeln austauschen**, ohne eine Zeile Code: Gegner, Landschaft und
+Sterne in „Franzi hüpft“, Memory-Karten, Gartenpflanzen, Spielsteine, Franzis Zimmer, ihre Augen und Münder. Dazu kommen eigene
+Hintergründe für die Startseite.
+
+1. **Zusammen malen:** auf Papier, am Tablet oder am PC. Vorlagen und Ausmalbilder zu den Grafiken gibt es zum Herunterladen.
+2. **Hochladen:** auf der Eltern-Seite unter „Eigene Grafiken“ (im erweiterten Modus) beim passenden Bild. Mehrere Bilder nebeneinander werden zu einer Animation.
+3. **Spielen:** Im Level-Editor entsteht dazu eine eigene Welt, auch mit eigener Spielfigur.
+
+Das HaarKeks-Monster im Bild ist so entstanden: gemeinsam mit Kind auf Papier gemalt, dann am PC mit Konturen versehen. Es ist ein Beispiel
+und nicht im Spiel enthalten. Die mitgelieferten Bilder sind mit einem Tipp zurück, und eure bleiben auch nach Updates erhalten.
+
+## Eigene Lieder: Bass, Karaoke, Tonstudio
+
+| | |
+|---|---|
+| ![Der Song-Editor auf der Eltern-Seite](docs/bilder/buch/eltern-bass-songs.png) **Song-Editor:** Tab einfügen oder Töne ins Raster eintragen. | ![Noten-Bahn und Griffbrett](docs/bilder/buch/bass-anhoeren.png) **Mitspielen:** Noten-Bahn oben, Griffbrett unten, Franzi hört zu. |
+| ![Karaoke](docs/bilder/buch/karaoke.png) **Karaoke:** Der Text läuft groß im Takt mit. | ![Musikstudio](docs/bilder/buch/musikstudio.png) **Musikstudio:** üben, aufnehmen, Musik bauen, singen. |
+
+- 📋 **Tab einfügen:** Bass-Tab als Text kopieren, auf der Eltern-Seite einfügen, „Übernehmen“. Den Rhythmus liest FernsehFranzi aus den
+  Taktstrichen. Nach dem Speichern steht das Lied sofort am Fernseher, zum Anhören, langsam Üben und Mitspielen.
+- 🤘 **Mit echter Band spielen:** Ladet eine Aufnahme hoch, und das Kind spielt auf der Bass-Bühne seine Linie dazu. Mit Liedtext wird sie
+  auch zum Karaoke-Lied.
+- 🎼 **Aus einer ABC-Partitur:** Wer Lieder mit YuE2 erzeugt, macht aus `score.abc` und der Aufnahme am PC ein fertiges Paket mit drei
+  Schwierigkeitsstufen: Grundton, Groove und Profi ([Werkzeug](werkzeuge/yue_bass.py), nur 4/4-Takt).
+- 🎤 **Karaoke:** Mit USB-Mikrofon gibt es am Ende Sterne fürs Mitsingen. Auftritte lassen sich behalten, und zu den Melodien der Band-Songs
+  schreibt das Kind eigene Texte.
+- 🎛️ **Tonstudio:** Spur für Spur aufnehmen, mischen und als Datei herunterladen.
+- 🎯 **Lernen mit Plan:** Missionen von der leeren Saite bis zur Basslinie, Stimmgerät, Metronom und Bass-Spiele, die nur auf echte Töne hören.
+
+## Für Jugendliche
+
+| | | |
+|---|---|---|
+| ![Wochenkonto](docs/bilder/buch/jugend-wochenkonto.png) **Wochenkonto:** eine Zeit für die ganze Woche, selbst eingeteilt. | ![Vereinbarung](docs/bilder/buch/jugend-vereinbarung.png) **Vereinbarung:** Neues gilt erst, wenn beide Ja sagen. | ![Was Eltern sehen](docs/bilder/buch/jugend-einblick.png) **Was Eltern sehen:** offen aufgelistet, nichts heimlich. |
+
+Dazu eigene Aufgaben, Prüfungen mit Countdown und ein Lern-Timer, den die Eltern nur sehen, wenn er freigegeben wird.
+
+## Was läuft
+
+| | |
+|---|---|
+| ![Videothek](docs/bilder/buch/videothek.png) **Videothek** mit euren Filmen und Serien aus dem Heimnetz (hier erfundene). | ![Lernort](docs/bilder/buch/lernen.png) **Lernort** für Klasse 1 bis 4: Mathe, Deutsch, Englisch, Sachkunde. |
+| ![Retro-Spiele](docs/bilder/buch/retro.png) **Retro-Spiele** mit RetroPie: C64, Amiga, N64 und mehr. ROMs sind nicht dabei. | ![Detektiv](docs/bilder/buch/detektiv.png) **Detektiv & Abenteuer:** Fälle lösen am Fernseher. |
 
 ## Für Eltern
 
@@ -61,6 +150,10 @@ schickt eine Nachricht auf den Bildschirm und legt alle Regeln fest.
 | „YouTube schlägt immer weiter vor.“ | Zu sehen sind nur die Videos und Playlisten, die ihr ausgesucht habt, ohne Suche und ohne Kommentare. |
 | „Fremde schreiben mein Kind an.“ | Nachrichten kommen nur von Kontakten an, die ihr erlaubt habt. |
 | „Es schaut zu lange.“ | Bildschirmzeit, Spielzeit und Sperrzeiten gelten für Schultage und freie Tage. Auf Wunsch gilt: erst lernen, dann spielen. |
+| „Es kauft etwas ein.“ | FernsehFranzi verkauft nichts. Diamanten kosten kein Geld, und Zahlungsdaten merkt sich der Browser nicht. |
+| „Es verstellt etwas.“ | Alle Einstellungen liegen hinter der Eltern-PIN, und das Gerät läuft mit einem Benutzer, der fast nichts darf. |
+| „Das Gerät hört mit.“ | Das Mikrofon läuft nur für Spiele, Aufnahmen und die Sprechtaste. Die Lärm-Wache misst nur die Lautstärke und ist ab Werk aus. Eine Kamera benutzt der Fernseher nicht. |
+| „Der Film ist nichts für ihr Alter.“ | Jedes Profil hat eine Altersgrenze. Das Alter tragt ihr ein, oder es kommt aus der Filmdatenbank TMDB. |
 | „Wo landen unsere Daten?“ | Auf eurem Raspberry Pi, ohne Konto bei uns. Dienste wie Telegram, YouTube oder Wetter sind freiwillig, und „Eure Daten“ zeigt, was sie erfahren. |
 
 FernsehFranzi regelt nur seinen eigenen HDMI-Eingang und beurteilt keine Inhalte. Die Kindersicherung des Fernsehers und ein Blick auf das,
@@ -70,14 +163,14 @@ was ihr freigebt, bleiben wichtig.
 
 **Alltag**
 
-- 📋 **Mein Tag:** Morgen- und Abendlisten mit Zeit-Scheibe, Ranzen-Check aus dem Stundenplan, Aufgaben, Kalender und Vorlesezeit.
+- 📋 **Mein Tag:** Listen, Ranzen, Aufgaben, Kalender, Wetter und Vorlesezeit.
 - 💎 **Diamanten:** für geschaffte Listen, Lernen und Üben. Das Kind spart auf ein Ziel, ihr bestimmt, wie viel es wofür gibt.
 - ⏰ **Zeitkonto:** Limits je App, Ferien des Bundeslandes, Gutschein-Codes zum Ausdrucken, Wecker und Bewegungspausen.
 - 💬 **Familie:** Nachrichten, Fotos und Sprachnachrichten am Fernseher, auch über Telegram und E-Mail. Drucken nach eurer Freigabe.
 
 **Sehen und hören**
 
-- 🎬 **Videothek, YouTube, Plex:** Weiterschauen, Merkliste, Altersgrenze je Profil.
+- 🎬 **Videothek, YouTube, Plex:** Weiterschauen, Merkliste, Altersgrenze je Profil. YouTube zeigt nur eure Auswahl.
 - 📚 **Bücher und Hörbücher:** Kavita für Bücher und Comics, „Gute Nacht“ mit Einschlaf-Timer, Geschichten und Rätsel.
 - 🎵 **Musik:** Alben und Playlisten aus euren Ordnern, Karaoke, Ton über Fernseher, Klinke oder Bluetooth-Kopfhörer.
 - 🗣️ **Sprachsteuerung:** „Spiel …“ und der Name der Band, „Wie wird das Wetter?“. Verarbeitet wird das nur im Gerät.
@@ -85,7 +178,6 @@ was ihr freigebt, bleiben wichtig.
 **Lernen und machen**
 
 - 🎓 **Lernort:** Tagesrunde, Lernpfad je Fach, Wiederholung, Wissens-Quiz und eine Lernwoche für die Eltern.
-- 🎸 **Bass-Abenteuer:** Missionen in fünf Welten, Stimmgerät, Noten-Bahn mit Griffbrett und eigene Songs aus einem Bass-Tab.
 - 🎨 **Malen:** Werkzeuge, Ausmalbilder und Zeichentablett. Texturen vieler Spiele lassen sich durch selbst gemalte Bilder ersetzen.
 - 🏫 **Schule:** Stundenplan, Hausaufgaben und Schulpost aus der Klassenkiste, dazu Wetter mit „Wann können wir raus?“.
 
@@ -100,6 +192,29 @@ was ihr freigebt, bleiben wichtig.
 ![Mit Handys spielen: QR-Code, Quizrennen, Raumschiff-Rettung und Ton-Treffer](docs/bilder/handyspiele.png)
 
 Vieles ist ab Werk aus. Ihr schaltet nur ein, was zu eurem Kind passt.
+
+## Neu in 9
+
+- 👨‍👩‍👧 **Profile für alle Kinder im Haus**, mit Schutzstufen und einer sachlichen Oberfläche für Jugendliche.
+- 🎬 **Videothek mit vielen Reihen:** „Neu dazugekommen“, „Heute für dich“, Themen und eure Ordner. Ausgeliehen wird mit selbst verdienten
+  Diamanten, auf Wunsch auch einmal gekauft und für immer behalten.
+- 📺 **Serien:** mehrere Ordner mit eigenen Preisen. Die Tagesgrenze eines Ordners gilt für alle Serien darin zusammen.
+- 📱 **Fernseher ansehen:** Eltern öffnen auf dem Handy dieselben Kacheln wie das Kind am Fernseher.
+- 🎛️ **Musikstudio** mit eigenen Aufnahmen, 🗣️ **Musik per Sprache**, 🎓 **Lernpfade**, 🦷 **Zahnputz-Helden**, 🖨️ **Drucken** nach Freigabe.
+- 🌙 **Ruhige Nächte:** Ist es nachts lange laut, bittet Franzi am Fernseher leise um Ruhe. Aufgenommen wird nichts.
+- 🛟 **Selbsthilfe:** Bleibt das Bild oder das ganze Gerät stehen, startet es sich von allein neu.
+
+Alle Schritte stehen in den [Änderungen](CHANGELOG.md).
+
+## Anleitungen
+
+| Anleitung | Für wen |
+|---|---|
+| [📕 Handbuch (PDF)](web/handbuch.pdf) | Alles von A bis Z: Einrichtung, Regeln für jedes Alter, Datenschutz, häufige Fragen |
+| [📖 Anleitung für Eltern (PDF)](web/anleitung.pdf) | Der schnelle Einstieg |
+| [🧒 Anleitung für Kinder (PDF)](web/kinder-anleitung.pdf) | Zum Selberlesen |
+| [🗒️ Kurzanleitung (PDF)](web/kurzanleitung.pdf) | Eine Seite zum Ausdrucken neben den Fernseher |
+| [🛒 Das Handbuch als Buch bei Amazon](https://link.amazon/B0b8f0np1) (Werbelink) | Zum Blättern |
 
 ## Bedienung
 
@@ -165,6 +280,8 @@ cp config/beispiel/pi.mk config/pi.mk                         # Zielgerät (nich
 make check         # statische Prüfungen
 make test          # alle Tests
 make bildschirmfotos   # die Bilder in docs/bilder neu erzeugen
+python3 werkzeuge/ansichten_github.py   # die Startseiten im Abschnitt „Wächst mit“
+python3 werkzeuge/gemalt_github.py      # der Vergleich „selbst gemalt“
 python3 werkzeuge/titelbild_github.py   # das Titelbild dieser Seite
 ```
 

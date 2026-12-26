@@ -18,6 +18,7 @@ log = logging.getLogger("fernsehfranzi.hub")
 class Medienarchiv:
     def __init__(self, hub):
         self.hub = hub
+        self._zusatz = {"laeuft": False, "ab": 0}
 
     # ------------------------------------------------------------ 6.9.41: Archiv-Ordner (Filme, Musik)
     def archiv(self):
@@ -131,6 +132,12 @@ class Medienarchiv:
                 bekannt.setdefault(p, {"pfad": p})
             wege = medienscan.umgezogen(bekannt.values(), scan["eintraege"])
             da = {x["pfad"] for x in scan["eintraege"]}
+            von = {n: a for a, n in wege.items()}
+            for x in scan["eintraege"]:                                     # 9.0.11: „Neu dazugekommen“ - beim allerersten Einlesen ist nichts neu
+                vorher = bekannt.get(x["pfad"]) or bekannt.get(von.get(x["pfad"]))
+                seit = vorher.get("seit") if vorher else self.hub.uhr().date().isoformat() if alt.get("eintraege") else None
+                if seit:
+                    x["seit"] = seit
             umzug = {a: wege.get(n, n) for a, n in (alt.get("umzug") or {}).items() if a not in da}      # gilt für alle Personen (videothek.umziehen)
             if wege:
                 log.info("Umsortiert (%s): %d Einträge ziehen mit.", art, len(wege))
@@ -150,6 +157,39 @@ class Medienarchiv:
         if not any(self.hub.metadaten.offen("filme", x["pfad"]) for x in kat.get("eintraege") or [] if not self.ohne_tmdb(x["pfad"], a)):
             return False
         self.metadaten_holen("video")
+        return True
+
+    def film_zusatz_ergaenzen(self):
+        """9.0.11: Themen und Szenenbilder für die Startseite der Videothek nach und nach nachholen (nur mit TMDB-Schlüssel). Läuft ein Film, wartet es."""
+        h, z = self.hub, self._zusatz
+        if z["laeuft"] or h.monoton() < z["ab"] or h._meta_stand.get("laeuft") or not metadaten_mod.SCHLUESSEL.fullmatch(h.tmdb_schluessel() or ""):
+            return False
+        offen = [p for p in h.videothek.titel() if h.metadaten.zusatz_offen(p) and not self.ohne_tmdb(p)]
+        if not offen:
+            return False
+        z["laeuft"] = True
+
+        def arbeit():
+            pannen = fertig = 0
+            try:
+                for p in offen:
+                    if h.videothek._lauf or h._meta_stand.get("laeuft") or pannen >= 3:
+                        break
+                    if not h.metadaten.zusatz_offen(p):
+                        continue
+                    try:
+                        h.metadaten.zusatz_holen(p, h.tmdb_schluessel(), h.videothek.hoechste_folgen(p))
+                        fertig, pannen = fertig + 1, 0
+                    except metadaten_mod.MetadatenFehler:
+                        pannen += 1
+                    h.metadaten.schlaf(.3)                                  # der Pi 3 soll nebenher flüssig bleiben
+            except Exception:   # noqa: BLE001 - Hintergrund-Arbeit darf nie den Server stören
+                log.exception("Themen der Filme")
+            finally:
+                z["ab"] = h.monoton() + (3600 if pannen else 60)
+                z["laeuft"] = False
+                log.info("Themen und Szenenbilder: %d von %d Titeln ergänzt.", fertig, len(offen))
+        threading.Thread(target=arbeit, daemon=True, name="filmthemen").start()
         return True
 
     def _film_aufgaben(self, ordner, oben, name):

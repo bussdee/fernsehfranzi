@@ -195,7 +195,7 @@ export function karteVideothek({ geheZu }) {
   }
   function premium() {
     const p = v.einstellungen.premium, feld = (name) => (w, i) => setze({ premium: { [name]: w } }, { feld: i });
-    return karte("✨ Premium", hilfe("Eine Premium-Ausleihe darf auch in der Sperrzeit laufen: von Freitagabend bis Sonntagmittag, in den Ferien und an Feiertagen. Vor einem Schultag gilt abends wieder die normale Sperrzeit. Nach der spätesten Endzeit ist immer Schluss."),
+    return karte("✨ Premium", hilfe("Eine Premium-Ausleihe darf auch in der Sperrzeit laufen: von Freitagabend bis Sonntagmittag, in den Ferien und an Feiertagen. Der Film muss vorher ausgeliehen sein. Sonst ist die Videothek in der Sperrzeit zu, auch zum Stöbern. Vor einem Schultag gilt abends wieder die normale Sperrzeit. Nach der spätesten Endzeit ist immer Schluss."),
       zeile("Premium anbieten", schalter(p.an, (an) => setze({ premium: { an } }, { neu: true }))),
       ...(p.an ? [zeile("Aufschlag in Prozent", zahl(p.aufschlag, 0, 300, feld("aufschlag"))), zeile("Freitag ab", uhr(p.ab, feld("ab"))), zeile("Sonntag bis", uhr(p.bis, feld("bis"))),
         zeile("Morgens frühestens", uhr(p.morgens, feld("morgens"))), zeile("Späteste Endzeit", uhr(p.ende, feld("ende")))] : []));
