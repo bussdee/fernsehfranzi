@@ -13,7 +13,7 @@ export function karteKalender(d) {
   const feld = (text, f) => el("label", { class: "eh-zeile eh-band-feld" }, el("span", { text }), f);
 
   function formular() {
-    const titel = el("input", { type: "text", maxlength: 40, placeholder: "z. B. Oma Geburtstag, Training, Zahnarzt", class: "eh-breit" });
+    const titel = el("input", { type: "text", maxlength: 40, placeholder: "z. B. Omas Geburtstag", class: "eh-breit" });
     const symbol = el("input", { type: "text", maxlength: 8, placeholder: "📌", class: "eh-zahl" });
     const datum = el("input", { type: "date" });
     const zeit = el("input", { type: "time" });

@@ -106,9 +106,9 @@ class AmFernseher(unittest.TestCase):
 
     def test_erst_lernen_schiebt_post_und_glocke_nicht_aus_dem_bild(self):
         """Der lange Satz „Erst noch 30 Minuten lernen …“ schob die Knöpfe daneben über den rechten Rand (1400 von 1280 Punkten)."""
-        self.status_mehr = {"rest_min": 90, "budget_min": 90,
+        self.status_mehr = {"rest_min": 153, "budget_min": 153, "bonus_min": 63,
                             "erst_dann": "Erst noch 30 Minuten lernen oder eine Liste in „Mein Tag“ rechtzeitig schaffen – dann gehen die Spiele!"}
-        for ansicht, mehrere in (("studio", False), ("klar", False), ("konsole", True), ("studio", True), ("franzis-welt", True)):
+        for ansicht, mehrere in (("studio", False), ("klar", False), ("konsole", True), ("studio", True), ("eigen", False), ("franzis-welt", True)):
             with self.subTest(ansicht=ansicht, mehrere=mehrere):
                 s = self.seite(ansicht, mehrere=mehrere)
                 s.wait_for_selector("#restzeit .rest-erst")
@@ -118,7 +118,14 @@ class AmFernseher(unittest.TestCase):
                     .filter(([, r]) => r.width < 20 || r.left < 0 || r.top < 0 || r.right > innerWidth).map(([id, r]) => [id, r.left, r.top, r.right])""")
                 self.assertEqual(raus, [])
                 self.assertLessEqual(s.evaluate("""() => document.querySelector('.rest-erst').getBoundingClientRect().bottom
-                    - document.getElementById('restzeit').getBoundingClientRect().bottom"""), 0)      # der ganze Satz steht im Schild
+                    - document.getElementById('restzeit').getBoundingClientRect().bottom"""), 0)      # beide Zeilen stehen im Schild
+                self.assertGreaterEqual(s.evaluate("""() => document.querySelector('#restzeit > span').getBoundingClientRect().top
+                    - document.getElementById('restzeit').getBoundingClientRect().top"""), 0)
+                self.assertIn("30 Minuten lernen", s.get_attribute("#restzeit", "data-info"))     # der ganze Satz unten, wenn das Feld gewählt ist
+                if ansicht != "franzis-welt":                                                     # 9.0.9: „Guten Morgen, G…“
+                    self.assertLessEqual(s.evaluate("() => { const g = document.getElementById('gruss'); return g.scrollWidth - g.clientWidth; }"), 0)
+                if os.environ.get("BILDER"):
+                    s.screenshot(path=os.path.join(os.environ["BILDER"], "kopf-%s-%s.png" % (ansicht, mehrere)), clip={"x": 0, "y": 0, "width": 1280, "height": 160})
                 if ansicht == "franzis-welt":                                       # auch neben einer langen Begrüßung
                     self.assertGreaterEqual(s.evaluate("""() => { document.querySelector('.sprech h1').textContent = 'Fröhliche Weihnachten, Mia! Was machen wir denn heute?';
                         return document.getElementById('restzeit').getBoundingClientRect().left - document.querySelector('.sprech').getBoundingClientRect().right; }"""), 0)

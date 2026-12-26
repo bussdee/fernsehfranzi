@@ -178,7 +178,7 @@ export function karteBandSongs() {
   let linien = [];
   const zahl = (wert, attr) => el("input", { type: "number", class: "eh-zahl", value: String(wert ?? ""), ...attr });
   const linienWahl = (gewaehlt) => el("select", {}, ...linien.map((l) => {
-    const o = el("option", { value: l.id, text: `${l.titel} (${l.takte} Takte, ${l.tempo}/min)` });
+    const o = el("option", { value: l.id, text: `${l.titel} · ${l.takte} Takte` });
     if (l.id === gewaehlt) o.selected = true;
     return o;
   }));

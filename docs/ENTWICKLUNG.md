@@ -476,6 +476,17 @@ Filme einzeln), Logs mit Wechsel (`RotatingFileHandler`). Siehe CHANGELOG.
   wenn ihre Quelle antwortet; `umgezogen()` + `videothek.umziehen()` nehmen Preise, Leihen und Stellen an den neuen Ort mit.
   Film-Pakete: `aktionen` in `videothek.json`, eine Buchung und je Film eine Leihe mit Anteil (`regeln.aufteilen`).
   `katalog.NEUER_ORT`/`Hub._bereiche_902` ordnen alte Bereichs-Wahlen einmalig neu. Tests: `test_902_videothek.py`, `test_902_ordnung.py`.
+- 9.0.8: Film-Archiv und Serien. Eine Leihe trägt `weg`: leer = Wochenpaket, `archiv` = einzelner Film, `folge` = eine Folge, `ganz` = gekaufte
+  Serie (keine Frist, keine `teile`; die Stelle steht wie im freien Archiv in `hoerbuch.json`). Folgen am Tag zählt `folgen_heute`. Einstellungen:
+  `film_archiv` und `serien` in `videothek_regeln.VORGABE`. Tests: `test_908_serien_archiv.py`, `test_908_videothek_browser.py`.
+- 9.0.9: Serien-Ordner. `einstellungen["serien_ordner"] = {"nr", "liste": [{"id": "s1", "name", "link", "tmdb", "sammlung"}]}`. `archiv.mit_serien()`
+  hängt sie als benannte Quellen an den Film-Link („@s1 http://…“, `hoerbuch.benannte`), Pfade beginnen mit `@s1/`. Nummern werden nie neu vergeben.
+  Regeln erben (`videothek_regeln._serie_werte`): ab Werk, Vorgabe `@s1`, Serie. `preis_art`/`je10`, `ganz_art`/`anteil`, `grenze`/`minuten`, dazu
+  `serien_min`. Längen misst `Videothek.messen()` im Hintergrund. Eltern-Seite: `eltern-serien.js`, `POST /api/eltern/serien-ordner`.
+  Tests: `test_909_serien_ordner.py`, `test_909_serien_browser.py`.
+- 9.0.8: Fernseher-Ansicht. `/fernseher-ansicht` liefert `index.html` ohne Token an Eltern mit Probe-Cookie, `<html data-ansicht="1">` schaltet in
+  `start.js` Schoner, Mikrofon, Profilwechsel und Sperren ab. POST wird nur bestätigt, `PROBE_NEIN` lehnt Ausleihen und Starten mit einem Satz ab.
+- 9.0.8: `tests/passform.js` findet abgeschnittene und überstehende Texte auf jeder Seite.
 - `web/js/youtube.js`, `video.js`, `hoerbuch.js`: eigene Player. 6.9.51: `video.js` ist eine Streaming-Seite (Titelbild,
   Reihen, Meine Liste, Staffeln/Folgen, Fortschritt je Titel, nächste Folge automatisch); 6.9.48: `musik.js` für die Kachel
   Musik (Alben, Lieblingslieder, Zufall/Wiederholen, ohne Schlaf-Timer; `musikQuelle`/`musikSpieler` nutzt auch die

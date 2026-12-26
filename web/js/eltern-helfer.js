@@ -108,3 +108,17 @@ export function tageWahl(tage, bei) {
   });
   return box;
 }
+
+/** 9.0.8: lange Listen nach Anfangsbuchstaben bündeln: [{von: "A", bis: "D", es: [...]}, …], höchstens etwa ``je`` Einträge zusammen */
+export function nachBuchstaben(alle, name, je = 18) {
+  const nach = new Map(), aus = [];
+  for (const e of alle) {
+    const z = name(e).normalize("NFD").replace(/^[^\p{L}\p{N}]+/u, "").charAt(0).toUpperCase(), b = /[A-Z]/.test(z) ? z : "#";
+    nach.set(b, [...(nach.get(b) || []), e]);
+  }
+  for (const [b, es] of [...nach].sort(([p], [q]) => (p < q ? -1 : 1))) {
+    const letzte = aus[aus.length - 1];
+    if (letzte && letzte.es.length + es.length <= je) { letzte.bis = b; letzte.es.push(...es); } else aus.push({ von: b, bis: b, es: [...es] });
+  }
+  return aus;
+}

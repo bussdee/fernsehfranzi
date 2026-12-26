@@ -111,11 +111,60 @@ def _ergebnis(lies, eintraege, kategorien, weg, neu):
             "nicht_lesbar": lies.nicht_lesbar, "unvollstaendig": lies.unvollstaendig, "weg": weg, "neu": neu}
 
 
-def filme_scannen(liste, freigaben):
+def _serien_ordner(lies, o, eintraege, kategorien):
+    """Ein Serien-Ordner der Eltern: Jeder Unterordner ist eine Serie, egal wie die Folgen heißen. Seine Unterordner sind Staffeln."""
+    kopf, sammlung = "@" + o["id"], set(o.get("sammlung") or [])
+
+    def inhalt(l):
+        return [x for x in l["ordner"] if not EXTRAS.match(x["name"])], [t for t in l["titel"] if not NEBEN.search(t["name"])]
+
+    def serie(pfad, name, gruppe, videos, unter):
+        teile = [lies(u["pfad"]) for u in unter]
+        folgen = len(videos) + sum(len(inhalt(t)[1]) for t in teile if t)
+        eintraege.append({"pfad": pfad, "name": name, "typ": "serie", "gruppe": gruppe, "folgen": folgen, "staffeln": len(unter)})
+
+    def mehrere(pfad, name, gruppe, l, tiefe):
+        unter, videos = inhalt(l)
+        kategorien.append({"pfad": pfad, "name": name, "eltern": gruppe, "lose": len(videos)})
+        for u in unter:
+            drin = lies(u["pfad"])
+            if drin is None:
+                continue
+            u2, v2 = inhalt(drin)
+            if not u2 and not v2:
+                continue
+            if tiefe < 3 and not v2 and (u["pfad"] in sammlung or _sicher_sammlung(u2)):
+                mehrere(u["pfad"], u["name"], pfad, drin, tiefe + 1)
+            else:
+                serie(u["pfad"], u["name"], pfad, v2, u2)
+
+    def _sicher_sammlung(unter):
+        """Kein Unterordner sieht nach Staffel aus, und mindestens einer hat selbst Staffeln: Das sind mehrere Serien."""
+        if not unter or any(STAFFEL.match(u["name"]) or DISC.match(u["name"]) for u in unter):
+            return False
+        for u in unter[:6]:
+            l = lies(u["pfad"])
+            if l and any(STAFFEL.match(x["name"]) for x in inhalt(l)[0]):
+                return True
+        return False
+
+    l = lies(kopf)
+    if l is None:
+        return
+    unter, videos = inhalt(l)
+    if (videos and not unter) or (unter and all(STAFFEL.match(u["name"]) for u in unter)):        # der Link zeigt direkt auf eine Serie
+        kategorien.append({"pfad": kopf, "name": o["name"], "eltern": "", "lose": 0})
+        serie(kopf, o["name"], kopf, videos, unter)
+    else:
+        mehrere(kopf, o["name"], "", l, 1)
+
+
+def filme_scannen(liste, freigaben, serien=()):
     """-> {"eintraege": [{"pfad", "name", "typ" (film|serie), "gruppe", "suche"}], "kategorien": [{"pfad", "name", "eltern"}], "gelesen",
            "fehler", "nicht_lesbar": [Ordner], "unvollstaendig", "weg": [Freigaben, die es nicht mehr gibt], "neu": [noch nicht freigegeben]}.
-    ``gruppe`` ist der Pfad der Kategorie (oder "" für Einträge ganz oben)."""
+    ``gruppe`` ist der Pfad der Kategorie (oder "" für Einträge ganz oben). ``serien``: die Serien-Ordner der Eltern (9.0.9)."""
     lies = _Leser(liste)
+    freigaben = [p for p in freigaben if p not in {"@" + o["id"] for o in serien}]
     eintraege, kategorien = [], []
 
     def ordner(pfad, gruppe, tiefe):
@@ -140,9 +189,14 @@ def filme_scannen(liste, freigaben):
             eintraege.append({"pfad": oben, "name": _name(oben), "typ": "film", "gruppe": ""})
         else:
             ordner(oben, "", 1)
+    eigene = []
+    for o in serien:
+        _serien_ordner(lies, o, eintraege, eigene)
     for e in eintraege:
         e["suche"] = sauberer_name(e["name"])
-    return _ergebnis(lies, eintraege, kategorien, weg, neu)
+    aus = _ergebnis(lies, eintraege, kategorien, weg, neu)
+    aus["kategorien"] += eigene                                 # auch ein leerer Serien-Ordner ist gelesen
+    return aus
 
 
 def musik_scannen(liste, freigaben):

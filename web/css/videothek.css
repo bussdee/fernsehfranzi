@@ -7,6 +7,8 @@
 .vt-kopf { display: flex; align-items: center; gap: 3rem; height: 6.6rem; flex: none; }
 .b-wurzel .vt-kopf h1 { font-size: 4.2rem; }
 .b-wurzel .vt-such { height: 5.6rem; }
+.vt-bereiche { display: flex; gap: 1.6rem; }
+.b-wurzel .vt-bereich.an:not(.gewaehlt) { box-shadow: inset 0 0 0 .3rem var(--akzent); }
 .vt-rechts { margin-left: auto; display: flex; gap: 3.4rem; white-space: nowrap; }
 .vt-stand { color: var(--leise); font-weight: 600; font-size: 2.5rem; }
 .vt-diamant { color: var(--schrift); }
@@ -128,3 +130,6 @@ body:is([data-ansicht="klar"][data-licht="tag"], [data-ansicht="franzis-welt"]) 
 .vt-idee b { font-size: 3.2rem; font-weight: var(--gewicht); }
 .vt-idee small { font-size: 2.4rem; color: var(--leise); }
 .vt-gross { font-size: 7rem; line-height: 1.2; }
+/* 9.0.8: Seite eines Titels - lange Namen stehen ganz da */
+.b-wurzel.vt .vt-detail .vt-titel.vt-titel { -webkit-line-clamp: 4; }
+.vt-bild.poster .vt-bild-name { font-size: 4rem; -webkit-line-clamp: 9; }

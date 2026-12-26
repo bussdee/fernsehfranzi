@@ -56,7 +56,7 @@ PERSON_DATEIEN = frozenset((
 PERSON_FELDER = frozenset((
     "name", "untertitel", "zeit", "zeit_pruefen", "schema_zeit", "gaming_46", "katalog_ergaenzt", "erst_dann", "familie",
     "startseite", "design", "kachel_reihenfolge", "bonus_wahl", "belohnungen", "spielzimmer", "franzi", "meintag", "motivation", "schule",
-    "archiv", "videothek", "playlisten", "youtube", "bass", "fotoalbum", "retro", "nachrichten", "lernen", "wochenkonto", "vereinbarung"))
+    "archiv", "serien_ordner", "videothek", "playlisten", "youtube", "bass", "fotoalbum", "retro", "nachrichten", "lernen", "wochenkonto", "vereinbarung"))
 MERKER_VORSATZ = "migration_"               # Merker einmaliger Umstellungen (design.py) gehören zu den Personen-Feldern
 # Zustand der Person im Hub: beim Wechsel beiseitegelegt und beim nächsten Mal weiterbenutzt (Erledigtes bleibt erledigt)
 PERSON_ATTRIBUTE = (

@@ -103,22 +103,20 @@
    "quelle": "Mit einem Bildgenerator von Google erzeugt, laut Herkunftsnachweis (C2PA) in den Originaldateien",
    "lizenz": "nicht belegt",
    "pflichten": "Bedingungen des benutzten Dienstes und eine Kennzeichnung als KI-Bild prüfen.",
-   "beleg": "Die Originale tragen den Vermerk „trainedAlgorithmicMedia“ mit Signatur von Google. Welcher Dienst und welche Bedingungen galten, ist nicht festgehalten.",
-   "vorschlag": "Dienst und Bedingungen nachtragen und die Bilder als KI-Bilder kennzeichnen, oder vor der Veröffentlichung neu zeichnen.",
+   "beleg": "Die Originale tragen den Vermerk „trainedAlgorithmicMedia“ mit Signatur von Google. Welcher Dienst und welche Bedingungen galten, ist nicht festgehalten. Von Sebastian Blunk am 25.12.2026 bestätigt: für FernsehFranzi erstellt, die Postkarten bleiben im Paket.",
+   "vorschlag": "Dienst und Bedingungen nachtragen.",
    "dringlich": 1
   },
   {
    "id": "postkarten",
    "titel": "Übrige Postkarten von Franzi",
    "gruppe": "Bilder",
-   "status": "ungeklaert",
+   "status": "eigen",
    "mitgeliefert": true,
-   "quelle": "nicht festgehalten",
-   "lizenz": "nicht belegt",
-   "pflichten": "Erst nach geklärter Herkunft bekannt.",
-   "beleg": "Die Motive sehen wie Fotos oder KI-Bilder aus (z. B. Tirol, Thailand, Billigurlaub). Im Projekt steht keine Quelle.",
-   "vorschlag": "Sebastian trägt die Herkunft jeder Karte nach. Was unklar bleibt, vor der Veröffentlichung durch eigene Zeichnungen ersetzen.",
-   "dringlich": 1
+   "quelle": "Für FernsehFranzi erstellt",
+   "lizenz": "Lizenz von FernsehFranzi",
+   "pflichten": "Keine fremden.",
+   "beleg": "Von Sebastian Blunk am 25.12.2026 bestätigt: Alle Postkarten sind eigens für FernsehFranzi entstanden. Mit welchem Werkzeug je Karte, ist nicht festgehalten."
   },
   {
    "id": "bildersatz-alt",

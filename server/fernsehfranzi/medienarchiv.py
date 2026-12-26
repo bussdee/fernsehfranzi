@@ -21,7 +21,7 @@ class Medienarchiv:
 
     # ------------------------------------------------------------ 6.9.41: Archiv-Ordner (Filme, Musik)
     def archiv(self):
-        return archiv_mod.einstellungen(self.hub.einstellungen.get("archiv"))
+        return archiv_mod.mit_serien(archiv_mod.einstellungen(self.hub.einstellungen.get("archiv")), self.hub.einstellungen.get("serien_ordner"))
 
     def metadaten_stand(self):
         m = self.hub.metadaten.daten
@@ -77,7 +77,7 @@ class Medienarchiv:
         """Freigegebene Filme/Serien mit Stand: hat Cover? Titel aus TMDB? (für die Liste im Elternbereich)"""
         aus = []
         weg = set((self.hub.metadaten.daten["katalog"].get("filme") or {}).get("weg") or [])
-        for pfad in sorted(set(self.hub.archiv()["video"]["freigaben"]) - weg):
+        for pfad in sorted(p for p in set(self.hub.archiv()["video"]["freigaben"]) - weg if not archiv_mod.ist_serien_ordner(p)):
             e = self.hub.metadaten.eintrag("filme", pfad) or {}
             aus.append({"pfad": pfad, "name": pfad.split("/")[-1], "suche": metadaten_mod.sauberer_name(pfad.split("/")[-1]),
                         "titel": e.get("titel"), "jahr": e.get("jahr"), "cover": bool(e.get("cover")), "von_hand": bool(e.get("von_hand"))})
@@ -101,11 +101,11 @@ class Medienarchiv:
         def liste(pfad):
             return hoerbuch.liste(a["ordner"], pfad, endungen=endungen)
         if art == "video":
-            scan = medienscan.filme_scannen(liste, a["freigaben"])
+            scan = medienscan.filme_scannen(liste, a["freigaben"], a.get("serien") or ())
             kat = {k["pfad"] for k in scan["kategorien"]}
             for pfad in [p for p, e in self.hub.metadaten.daten["filme"].items() if p in kat and not e.get("von_hand")]:
                 self.hub.metadaten.loeschen("filme", pfad)          # alter, falscher Eintrag für einen Kategorie-Ordner
-            aufgaben = [("filme", e["pfad"], (e["name"], e["typ"])) for e in scan["eintraege"]]
+            aufgaben = [("filme", e["pfad"], (e["name"], e["typ"])) for e in scan["eintraege"] if not self.ohne_tmdb(e["pfad"], a)]
         else:
             scan = medienscan.musik_scannen(liste, a["freigaben"])
             aufgaben = [("musik", e["pfad"], (e["kuenstler"], e["name"], e["tiefe"] <= 2)) for e in scan["eintraege"]]
@@ -113,6 +113,11 @@ class Medienarchiv:
         if scan["fehler"]:
             self.hub._meta_stand["fehler"] = "Nicht lesbar: " + scan["fehler"][0][:100]
         return aufgaben
+
+    def ohne_tmdb(self, pfad, a=None):
+        """Serien-Ordner, bei denen die Eltern TMDB ausgeschaltet haben (z. B. YouTube-Serien: dort gäbe es nur falsche Treffer)."""
+        return archiv_mod.ist_serien_ordner(pfad) and archiv_mod.oberster(pfad) in {
+            "@" + o["id"] for o in (a or self.hub.archiv()["video"]).get("serien") or [] if not o["tmdb"]}
 
     def _katalog_merken(self, art, scan):
         """Ergebnis des Scans übernehmen. Nicht lesbare Ordner behalten ihren alten Stand; ist ein Film nur in einen anderen Ordner
@@ -141,7 +146,8 @@ class Medienarchiv:
         if self.hub._meta_stand.get("laeuft") or not metadaten_mod.SCHLUESSEL.fullmatch(self.hub.tmdb_schluessel() or ""):
             return False
         kat = self.hub.metadaten.daten["katalog"].get("filme") or {}
-        if not any(self.hub.metadaten.offen("filme", x["pfad"]) for x in kat.get("eintraege") or []):
+        a = self.hub.archiv()["video"]
+        if not any(self.hub.metadaten.offen("filme", x["pfad"]) for x in kat.get("eintraege") or [] if not self.ohne_tmdb(x["pfad"], a)):
             return False
         self.metadaten_holen("video")
         return True
@@ -322,7 +328,7 @@ class Medienarchiv:
         """Für die Eltern: oberste Ebene des Archiv-Ordners (Ordner und Dateien) mit Freigabe-Stand."""
         if art not in archiv_mod.ARTEN:
             raise ValueError("Unbekanntes Archiv.")
-        a = self.hub.archiv()[art]
+        a = archiv_mod.einstellungen(self.hub.einstellungen.get("archiv"))[art]         # ohne Serien-Ordner
         if not a["ordner"]:
             return {"eintraege": [], "ordner": ""}
         l = hoerbuch.liste(a["ordner"], "", endungen=archiv_mod.ARTEN[art]["endungen"])

@@ -70,6 +70,52 @@ export function karteAusprobieren() {
     suche, leer, ...gruppen.map((x) => x.knoten));
 }
 
+/* 9.0.8: Der ganze Fernseher zum Ansehen - dieselbe Startseite mit allen Kacheln in einem Rahmen. ``app`` öffnet gleich eine Kachel. */
+const NUR_AM_TV = new Set(["desktop", "konsole", "web"]);
+export const zumAnsehen = (typ) => !NUR_AM_TV.has(typ);
+export function karteFernseher() {
+  return karte("📺 Den Fernseher ansehen",
+    hilfe("Zeigt den Fernseher eures Kindes mit allen Kacheln, auch den neuen. Ihr könnt überall hineinschauen, auch in der Sperrzeit. Es zählt keine Zeit, es wird nichts ausgeliehen und am Fernseher ändert sich nichts."),
+    el("div", { class: "eh-reihe" }, el("button", { type: "button", class: "eh-knopf haupt", text: "▶ Fernseher ansehen", onclick: () => fernseherAnsehen() })));
+}
+export async function fernseherAnsehen(app = "", name = "") {
+  try { await sende("/api/eltern/probe-start", {}); } catch (e) { zeige(fehlerText(e), true); return; }
+  const rahmen = el("iframe", { class: "eh-tv-bild", title: "Fernseher-Ansicht", src: "/fernseher-ansicht" });
+  const platz = el("div", { class: "eh-tv-platz" }, rahmen);
+  let offen = true;
+  const zu = () => {
+    if (!offen) return;
+    offen = false;
+    document.removeEventListener("keydown", tasten, true); removeEventListener("resize", passend);
+    schicht.remove();
+    sende("/api/eltern/probe-ende", {}).catch(protokoll("/api/eltern/probe-ende"));
+  };
+  const taste = (key) => { const w = rahmen.contentWindow; w?.document?.dispatchEvent(new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); };
+  const tasten = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.(".eh-tv-zu")) return;
+    e.preventDefault(); e.stopPropagation();
+    taste(e.key);
+  };
+  const tipp = (text, t, titel) => { const b = el("button", { type: "button", class: "eh-spieltest-knopf", text, title: titel });
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); taste(t); }); return b; };
+  const schicht = el("div", { class: "eh-probe eh-tv", role: "dialog", "aria-label": name ? `${name} ansehen` : "Fernseher ansehen" }, platz,
+    el("div", { class: "eh-spieltest-leiste eh-probe-leiste" }, el("span", { class: "eh-probe-marke", text: "👀 Nur zum Ansehen" }),
+      tipp("◀", "ArrowLeft", "links"), tipp("▲", "ArrowUp", "hoch"), tipp("▼", "ArrowDown", "runter"), tipp("▶", "ArrowRight", "rechts"),
+      tipp("OK", "Enter", "OK"), tipp("STOP", "Escape", "zurück (STOP)"),
+      el("button", { type: "button", class: "eh-spieltest-knopf eh-tv-zu", text: "✖ Schließen", title: "Ansicht schließen", onclick: zu })));
+  const passend = () => { const m = Math.min(platz.clientWidth / 1280, platz.clientHeight / 720); rahmen.style.transform = `translate(-50%, -50%) scale(${m})`; };
+  document.body.append(schicht);
+  passend();
+  addEventListener("resize", passend);
+  document.addEventListener("keydown", tasten, true);
+  if (!app) return;
+  for (let i = 0; i < 100 && offen; i++) {                                     /* bis die Kacheln da sind, höchstens 20 s */
+    const tv = rahmen.contentWindow?.FernsehFranzi;
+    if (tv?.startMs) { if (!tv.oeffneApp(app)) zeige(`${name || "Diese Kachel"} ist am Fernseher gerade nicht zu sehen.`, true); return; }
+    await new Promise((f) => setTimeout(f, 200));
+  }
+}
+
 const MIT_BAUSTEINEN = new Set(["spiel-nachrichten"]);
 export async function appAusprobieren([id, symbol, modul, name]) {
   try { await sende("/api/eltern/probe-start", {}); } catch (e) { zeige(fehlerText(e), true); return; }

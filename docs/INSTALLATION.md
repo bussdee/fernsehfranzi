@@ -18,7 +18,7 @@ durchgespielt** – bitte jeden Schritt prüfen und bei Abweichungen die Entwick
 
 ## 2 · Raspberry Pi OS aufsetzen
 
-1. Mit dem **Raspberry Pi Imager** „Raspberry Pi OS (mit Desktop)“ in der Fassung **Bookworm** auf die Karte schreiben.
+1. Mit dem **Raspberry Pi Imager** „Raspberry Pi OS (Legacy, 32-bit)“ mit Desktop auf die Karte schreiben. Das ist die Fassung **Bookworm**; Trixie ist nicht geprüft.
    In den Einstellungen des Imagers gleich festlegen:
    - Gerätename (z. B. „fernseher“),
    - Benutzer und Passwort – das wird der **Kiosk-Benutzer**, unter dem FernsehFranzi läuft,
@@ -34,7 +34,7 @@ durchgespielt** – bitte jeden Schritt prüfen und bei Abweichungen die Entwick
    - danach neu starten.
 4. Benötigte Pakete (meist schon vorhanden, sonst nachinstallieren):
    ```bash
-   sudo apt install -y chromium cec-utils rsync pipewire-pulse bluez
+   sudo apt install -y chromium cec-utils rsync pipewire-pulse bluez ffmpeg bubblewrap
    ```
    Auf älteren Fassungen heißt das Browser-Paket `chromium-browser`.
 
@@ -110,6 +110,7 @@ Ab dann laufen alle Updates über das Admin-Konto; sein Passwort wird bei jedem 
 5. Ton mit **ROT** (Fernseher) oder **GRÜN** (Klinke) wählen.
 
 Alles Weitere erklärt das Handbuch (`web/handbuch.pdf`, auch auf der Eltern-Seite).
+Zum Blättern: [Die Anleitung als Buch bei Amazon](https://link.amazon/B0b8f0np1) (Werbelink).
 
 ## 7 · Prüfliste
 

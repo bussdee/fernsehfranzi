@@ -2,6 +2,34 @@
 
 Alle nennenswerten Änderungen an FernsehFranzi. Versionsquelle ist die Datei `VERSION`.
 
+## 9.0.9 – Mehrere Serien-Ordner mit eigenen Regeln (26.12.2026)
+
+- Eltern-Seite, neu „Serien“ unter Medien & Internet: Ihr tragt mehrere Serien-Ordner mit eigenem Namen ein, zum Beispiel TV-Serien und
+  YouTube-Serien. Jeder Unterordner wird eine Serie, egal wie die Folgen heißen.
+- Je Ordner gilt eine Vorgabe, und jede Serie kann eigene Werte haben: angeboten oder nicht, einzelne Folgen, ganze Serie, Preise und Grenze
+  am Tag.
+- Fair bei verschieden langen Folgen: Der Preis richtet sich auf Wunsch nach der Länge (Diamanten je 10 Minuten), die ganze Serie kostet einen
+  Anteil aller Folgen, und die Tagesgrenze zählt Folgen oder Minuten. Dazu gibt es eine Grenze für alle Serien zusammen.
+- Die Eltern-Seite zeigt je Serie Folgen, Staffeln, gemessene Längen und was eine Folge kostet.
+- Videothek am Fernseher: Unter „Serien“ hat jeder Ordner seine eigene Reihe. Bei jeder Folge stehen Länge und Preis.
+- Startseite: Die Restzeit mit „Erst lernen, dann spielen“ passt wieder in ihr Feld, und der Name in der Begrüßung ist ganz zu lesen.
+
+## 9.0.8 – Film-Archiv, Serien und der Fernseher auf dem Handy (26.12.2026)
+
+- Videothek, neu „Filme“: Mit dem Film-Archiv leiht das Kind jeden freigegebenen Film einzeln für Diamanten, sortiert nach euren Ordnern.
+  Einmal ansehen, ohne Bildschirmzeit und ohne die Grenzen des Wochenpakets. Das Wochenpaket bleibt das günstigere Angebot.
+- Videothek, neu „Serien“: Ihr wählt jede Serie selbst aus und legt Preis je Folge, Preis für die ganze Serie und Folgen am Tag fest.
+  Eine gekaufte Serie bleibt.
+- Eltern-Seite: „Fernseher ansehen“ zeigt den Fernseher mit allen Kacheln auf Handy oder Computer. Dabei zählt keine Zeit, und nichts wird
+  ausgeliehen. Videothek und Apps haben dafür den Knopf „So sieht es euer Kind“.
+- Filme & Musik: Lange Listen mit vielen Bands haben eine Suche, einen Filter und zugeklappte Buchstaben-Gruppen. „x von y freigegeben“
+  zählt richtig, und die Knöpfe unter den Film-Ordnern sind wieder lesbar.
+- Viele Texte passen jetzt in ihre Knöpfe und Felder, zum Beispiel im Gartenladen, bei „Meine Ansicht bauen“ und bei den Klängen.
+- Eltern-Seite: Unter „Hilfe & Anleitungen“ steht ganz oben der Link zum gedruckten Buch, auch über die Suche zu finden.
+- Handbuch stark erweitert: neue Apps ergänzen, Sicherheit und Datenschutz, Dienste einrichten, Einstellungen für jedes Alter, häufige
+  Fragen, Installation Schritt für Schritt, Sicherung und Umzug, Stichwortverzeichnis.
+- Eltern-Seite: Die Knöpfe „Erlaubt in Sperrzeiten“ überlappen sich nicht mehr.
+
 ## 9.0.7 – Das Handbuch als Buch (25.12.2026)
 
 - Handbuch überarbeitet: „Was man braucht“, Einrichtung Schritt für Schritt, mehr Begriffserklärungen, neues Titelbild. Dieselbe Fassung

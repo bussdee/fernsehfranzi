@@ -254,6 +254,15 @@ class Basis(BaseHTTPRequestHandler):
                   "/api/postfach/entwurf": {"ok": True, "entwurf": postfach_beispiel.ENTWURF, "probe": True},
                   "/api/postfach/senden": {"ok": True, "meldung": "Probelauf: Es geht nichts raus.", "probe": True}}
 
+    # 9.0.8: Fernseher-Ansicht - hier erwartet die Seite echte Antworten; statt „ok“ kommt ein ehrlicher Satz
+    PROBE_NEIN = {"/api/videothek/": "Nur zum Ansehen: Hier wird nichts ausgeliehen und kein Film gestartet.",
+                  "/api/hoerbuch/favorit": "Nur zum Ansehen: Hier wird nichts gemerkt.",
+                  "/api/retro/start": "Nur zum Ansehen: Retro-Spiele starten nur am Fernseher.",
+                  "/api/youtube/extern": "Nur zum Ansehen: Videos laufen nur am Fernseher."}
+    PROBE_WACH = {"gesperrt": None, "wartung": None, "wecker": None, "routine": None, "sperrzeit": None, "still": False, "nachtruhe": False,
+                  "nachthimmel": False, "schlafen": False, "running": False, "pause": False, "pause_rest": 0, "meldungen": [],
+                  "meldung": {"nr": 0, "text": ""}, "eingang": {"neu": 0, "nachrichten": 0, "benachrichtigungen": 0}}
+
     def probe_token(self):
         for teil in (self.headers.get("Cookie") or "").split(";"):
             name, _, wert = teil.strip().partition("=")
@@ -287,6 +296,9 @@ class Basis(BaseHTTPRequestHandler):
                 self.rfile.read(laenge)                                  # Inhalt abholen, damit die Verbindung sauber bleibt
             if pfad in self.PROBE_FEST:
                 return self.json(self.PROBE_FEST[pfad])
+            nein = next((satz for vorn, satz in self.PROBE_NEIN.items() if pfad.startswith(vorn)), None)
+            if nein:
+                raise Antwort(409, {"ok": False, "fehler": nein, "probe": True})
             stand = next((ziel for vorn, ziel in self.PROBE_STAND if pfad.startswith(vorn)), None)
             if not stand:
                 return self.json({"ok": True, "probe": True})
@@ -295,7 +307,9 @@ class Basis(BaseHTTPRequestHandler):
         if beispiel is not None:
             return self.json(beispiel)
         if pfad == "/api/status":
-            return self.json(dict(self.hub.status(), meldungen=[], meldung={"nr": 0, "text": ""}, eingang={"neu": 0, "nachrichten": 0, "benachrichtigungen": 0}))
+            return self.json(dict(self.hub.status(), **self.PROBE_WACH))
+        if pfad == "/api/hoerbuch/datei" and abfrage.get("app") == ["archiv-video"]:
+            raise Antwort(409, {"ok": False, "fehler": self.PROBE_NEIN["/api/videothek/"]})     # sonst liefe die Ausleihe des Kindes
         klasse = type(self)
         mix = klasse.__dict__.get("_probe_klasse")
         if mix is None:                                                  # Heimnetz-Handler + Methoden des Fernseher-Handlers
@@ -311,18 +325,20 @@ class Basis(BaseHTTPRequestHandler):
             self.__class__ = klasse
 
     # ------------------------------------------------------------ Dateien
-    def datei(self, relativ, ersetze_token=False):
+    def datei(self, relativ, ersetze_token=False, ansicht=False):
         wurzel = os.path.realpath(self.web_ordner)
         pfad = os.path.realpath(os.path.join(wurzel, relativ))
         if not pfad.startswith(wurzel + os.sep) or not os.path.isfile(pfad):
             raise Antwort(404, {"ok": False, "fehler": "Nicht gefunden."})
-        merkmal = self._merkmal(pfad, self.hub.token if ersetze_token else "")
+        merkmal = self._merkmal(pfad, self.hub.token if ersetze_token else "ansicht" if ansicht else "")
         if self._unveraendert(merkmal, ersetze_token):
             return None
         with open(pfad, "rb") as f:
             inhalt = f.read()
         if ersetze_token:
             inhalt = inhalt.replace(b"__FF_TOKEN__", self.hub.token.encode())
+        if ansicht:                                                      # 9.0.8: Startseite im Elternbereich, ohne Schlüssel des Fernsehers
+            inhalt = inhalt.replace(b"__FF_TOKEN__", b"").replace(b"<html ", b'<html data-ansicht="1" ', 1)
         typ = mimetypes.guess_type(pfad)[0] or "application/octet-stream"
         if typ.startswith("text/") or typ in ("application/javascript", "text/javascript"):
             typ += "; charset=utf-8"
@@ -340,6 +356,9 @@ class Basis(BaseHTTPRequestHandler):
                 "script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube-nocookie.com; "
                 "connect-src 'self'; frame-ancestors 'none'")
             kopf["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if self.lan and (ansicht or relativ == "eltern.html"):           # 9.0.8: nur die Eltern-Seite zeigt die Fernseher-Ansicht, nur sich selbst
+            alt = "frame-ancestors 'none'" if ansicht else "frame-src 'none'"
+            kopf["Content-Security-Policy"] = kopf["Content-Security-Policy"].replace(alt, alt.replace("'none'", "'self'"))
         kopf["ETag"] = merkmal[0]
         if not ersetze_token:
             kopf["Last-Modified"] = merkmal[1]
@@ -753,6 +772,8 @@ class Basis(BaseHTTPRequestHandler):
             ("POST", "/api/eltern/videothek"): lambda s, q: s._eltern_ergebnis(h.videothek.einstellen),
             ("POST", "/api/eltern/videothek-paket"): lambda s, q: s._eltern_ergebnis(h.videothek.paket_aendern),
             ("POST", "/api/eltern/videothek-aktion"): lambda s, q: s._eltern_ergebnis(h.videothek.aktion_aendern),
+            ("POST", "/api/eltern/videothek-serie-zurueck"): lambda s, q: s._eltern_ergebnis(lambda d: h.videothek.serie_erstatten(d.get("id"))),   # 9.0.8
+            ("POST", "/api/eltern/serien-ordner"): lambda s, q: s._eltern_ergebnis(h.videothek.ordner_aendern),   # 9.0.9
             ("POST", "/api/eltern/videothek-gelesen"): lambda s, q: s._eltern(lambda d: h.videothek.umstieg_gelesen()),
             # Medien prüfen und ausbessern (Filme & Musik): Liste mit Kategorien, Suche, Wahl, eigenes Cover, ohne Cover
             ("GET", "/api/eltern/medien"): lambda s, q: (s.eltern_pflicht(), s.json(h.medienarchiv.medien_liste(q.get("art", [""])[0]))),
@@ -1544,7 +1565,7 @@ class KioskHandler(Basis):
             ("GET", "/api/videothek"): lambda s, q: s.json(h.videothek.uebersicht()),
             ("GET", "/api/videothek/titel"): lambda s, q: s.json(h.videothek.einzeln(q.get("pfad", [""])[0], q.get("ordner", [""])[0])),
             ("POST", "/api/videothek/leihen"): lambda s, q: (lambda d: s.json({"ok": True, "leihe": h.videothek.leihen(
-                str(d.get("pfad") or ""), str(d.get("art") or ""), str(d.get("ab") or ""), _ganz_oder_nichts(d.get("preis")))}))(s.lies_json()),
+                str(d.get("pfad") or ""), str(d.get("art") or ""), str(d.get("ab") or ""), _ganz_oder_nichts(d.get("preis")), str(d.get("weg") or ""))}))(s.lies_json()),
             ("POST", "/api/videothek/paket-leihen"): lambda s, q: (lambda d: s.json({"ok": True, "leihen": h.videothek.aktion_leihen(d.get("id"), d.get("preis"))}))(s.lies_json()),
             ("POST", "/api/videothek/zurueck"): lambda s, q: s.json({"ok": True, "leihe": h.videothek.zurueckgeben(s.lies_json().get("id"))}),
             ("POST", "/api/videothek/start"): lambda s, q: (lambda d: s.json(h.videothek.starten(
@@ -1999,6 +2020,10 @@ class LanHandler(Basis):
     def statisch(self, pfad):
         if pfad in ("/", "/eltern", "/eltern.html"):
             return self.datei("eltern.html")
+        if pfad == "/fernseher-ansicht" and self.probe_gueltig():       # 9.0.8
+            return self.datei("index.html", ansicht=True)
+        if pfad.startswith("/js/") and self.probe_gueltig():
+            return self.datei(pfad.lstrip("/"))
         if pfad in ("/eltern.webmanifest", "/eltern-sw.js", "/eltern-offline.html", "/lizenzen.json"):   # 8.0.280: Eltern-App (PWA)
             return self.datei(pfad.lstrip("/"))
         if pfad == "/fernsehfranzi-ca.crt":                 # 8.0.280: CA des Geräts fürs Handy (öffentlich, kein Geheimnis)

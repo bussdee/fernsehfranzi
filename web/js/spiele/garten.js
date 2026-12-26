@@ -30,7 +30,7 @@ export const PFLANZEN = {
 };
 export const DEKO = [["igel", "🦔", "Igel", 10], ["vogel", "🐦", "Vogelhaus", 15], ["frosch", "🐸", "Teich-Frosch", 20],
                      ["baum", "🌳", "Apfelbaum", 30], ["brunnen", "⛲", "Brunnen", 40], ["regenbogen", "🌈", "Regenbogen", 60],
-                     ["bienen", "🐝", "Bienenstock (+1 🪙 je Ernte)", 50], ["haus", "🏡", "Gartenhaus", 80], ["schneemann", "⛄", "Schneemann", 25]];
+                     ["bienen", "🐝", "Bienenstock (+1 🪙)", 50], ["haus", "🏡", "Gartenhaus", 80], ["schneemann", "⛄", "Schneemann", 25]];
 /* 8.1: Jahreszeiten - Monat 0..11 → Saison; Saison-Pflanzen bringen +50 % Taler */
 export const SAISONS = {
   fruehling: { name: "Frühling", zeichen: "🌸", samen: ["tulpe", "kirsche"], bonus: ["salat", "erdbeere", "tulpe", "kirsche"] },

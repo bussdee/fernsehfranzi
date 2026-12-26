@@ -1,6 +1,7 @@
-/* FernsehFranzi 9 - Eltern-Seite „Videothek“: Wochenübersicht, Wochenpaket, Ausleihe, freies Archiv und einzelne Titel.
+/* FernsehFranzi 9 - Eltern-Seite „Videothek“: Wochenübersicht, Film-Archiv, Serien, Wochenpaket, Ausleihe, freies Archiv und einzelne Titel.
  * Alles gilt für die Person, die oben auf der Eltern-Seite gewählt ist. Rechnen und Prüfen macht der Server (videothek.py). */
 import { hole, sende, el } from "./gemeinsam.js";
+import { fernseherAnsehen } from "./eltern-ausprobieren.js";
 import { TAGE, speichere, karte, hilfe, knopf, zeile, zahl, uhr, schalter, segment, auswahl } from "./eltern-helfer.js";
 
 const TAG_LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
@@ -25,7 +26,7 @@ export function karteVideothek({ geheZu }) {
     box.replaceChildren(...[
       v.umstieg ? umstieg() : null,
       !v.ordner ? karte("🍿 Videothek", el("p", { class: "eh-hinweis-warn", text: "Es ist noch kein Film-Ordner eingetragen." }), knopf("Ordner eintragen ›", () => { geheZu("mehr", "ordner"); return Promise.resolve(); }, "", "")) : null,
-      wocheKarte = wocheKarte || woche(), !erwachsen && v.paket_an ? wochenpaket() : null, erwachsen ? null : filmpakete(), erwachsen ? null : ausleihe(), archiv(erwachsen), erwachsen ? null : premium(), ende(), titel(erwachsen)].filter(Boolean));
+      ansehen(), wocheKarte = wocheKarte || woche(), erwachsen ? null : filmArchiv(), erwachsen ? null : serien(), !erwachsen && v.paket_an ? wochenpaket() : null, erwachsen ? null : filmpakete(), erwachsen ? null : ausleihe(), archiv(erwachsen), erwachsen ? null : premium(), ende(), titel(erwachsen)].filter(Boolean));
     if (v.scan) setTimeout(() => { if (box.isConnected) laden(); }, 5000);
   }
 
@@ -34,6 +35,26 @@ export function karteVideothek({ geheZu }) {
       el("p", { text: `Filme leiht euer Kind jetzt für Diamanten aus: höchstens ${v.einstellungen.woche_max} in der Woche und ${v.einstellungen.tag_max} am Tag. Das freie Archiv ist dafür ausgeschaltet.` }),
       el("p", { text: "Es ist nichts gelöscht. Freigaben, Merkliste und angefangene Filme sind noch da. Mit dem Schalter „Freies Archiv“ ist alles wie vorher." }),
       knopf("Verstanden", () => sende("/api/eltern/videothek-gelesen", {}).then(() => { v.umstieg = false; malen(); }), "haupt", ""));
+  }
+
+  /** 9.0.8: Die Videothek so ansehen, wie sie am Fernseher aussieht */
+  const ansehen = () => el("div", { class: "eh-reihe" }, el("button", { type: "button", class: "eh-knopf haupt", text: "▶ So sieht es euer Kind", onclick: () => fernseherAnsehen("archiv-video", "Videothek") }));
+
+  /* ------------------------------------------------ Film-Archiv (9.0.8) */
+  function filmArchiv() {
+    const a = v.einstellungen.film_archiv, n = v.film_archiv, feld = (name) => (w, i) => setze({ film_archiv: { [name]: w } }, { feld: i });
+    return karte("🎞️ Film-Archiv", hilfe("Alle freigegebenen Filme stehen am Fernseher unter „Filme“, sortiert nach euren Ordnern. Euer Kind leiht jeden Film einzeln und sieht ihn einmal an, innerhalb von 48 Stunden ab dem Start. Der Film kostet keine Bildschirmzeit und zählt nicht zu den Ausleihen der Woche. Sperrzeiten gelten weiter."),
+      zeile("Film-Archiv anbieten", schalter(a.an, (an) => setze({ film_archiv: { an } }, { neu: true }))),
+      el("p", { class: "eh-hilfe", text: `${viele(n.filme, "Film", "Filme")} ${a.an ? "zum Ausleihen" : "wären dabei"}.` + (n.zu_alt ? ` ${viele(n.zu_alt, "Film fehlt", "Filme fehlen")}, weil die FSK über eurer Grenze liegt (ab ${v.einstellungen.alter}).` : "") }),
+      ...(a.an ? [v.einstellungen.diamanten ? zeile("Preis je Film 💎", zahl(a.preis, 0, 1000, feld("preis"))) : null, zeile("Filme am Tag, höchstens (0 = egal)", zahl(a.tag, 0, 20, feld("tag"))),
+        hilfe("Einen anderen Preis für einzelne Filme oder ganze Ordner tragt ihr unten bei „Einzelne Filme und Serien“ ein. Im Wochenpaket gilt der Preis unter „Ausleihen“, so ist das Paket das Sonderangebot.")] : []));
+  }
+
+  /* ------------------------------------------------ Serien: eigene Seite (9.0.9) */
+  function serien() {
+    const alle = Object.values(v.serien), an = alle.filter((x) => x.werte.an).length;
+    return karte("📺 Serien", el("p", { class: "eh-hilfe", text: alle.length ? `${an} von ${viele(alle.length, "Serie", "Serien")} angeboten` : "Noch kein Serien-Ordner eingetragen." }),
+      knopf("Serien einstellen ›", () => { geheZu("medien", "serien"); return Promise.resolve(); }, "", ""));
   }
 
   /* ------------------------------------------------ Wochenübersicht */
@@ -153,11 +174,11 @@ export function karteVideothek({ geheZu }) {
   /* ------------------------------------------------ Regeln */
   function ausleihe() {
     const e = v.einstellungen, feld = (name) => (w, i) => setze({ [name]: w }, { feld: i });
-    return karte("💎 Ausleihen", hilfe("Ein Film wird einmal bezahlt und darf dann 48 Stunden lang geschaut werden, gerechnet ab dem Start. Vor dem Start kann euer Kind ihn zurückgeben und bekommt alles wieder. Eine Serie wird mit mehreren Folgen am Stück ausgeliehen, zusammen etwa so lang wie ein Film; das zählt wie ein Film."),
+    return karte("💎 Ausleihen", hilfe("Diese Regeln gelten für das Wochenpaket. Ein Film wird einmal bezahlt und darf dann 48 Stunden lang geschaut werden, gerechnet ab dem Start. Vor dem Start kann euer Kind ihn zurückgeben und bekommt alles wieder. Eine Serie wird mit mehreren Folgen am Stück ausgeliehen, zusammen etwa so lang wie ein Film; das zählt wie ein Film."),
       zeile("Kostet Diamanten", schalter(e.diamanten, (an) => setze({ diamanten: an }, { neu: true }))), e.diamanten ? zeile("Preis für einen Film", zahl(e.preis, 0, 1000, feld("preis"))) : null,
       zeile("Ausleihen je Woche", zahl(e.woche_max, 0, 21, feld("woche_max"))), zeile("Höchstens am Tag", zahl(e.tag_max, 1, 5, feld("tag_max"))), zeile("Serie: Minuten je Ausleihe", zahl(e.folgen_min, 20, 240, feld("folgen_min"))),
       zeile("Filme bis", auswahl(v.alter_auswahl.map((a) => [a, `ab ${a} Jahren`]), e.alter, (w) => setze({ alter: +w }, { neu: true }))),
-      v.leihen.length ? el("p", { class: "eh-hilfe", text: "Gerade ausgeliehen: " + v.leihen.map((x) => x.name).join(", ") }) : null);
+      v.leihen.some((x) => x.weg !== "ganz") ? el("p", { class: "eh-hilfe", text: "Gerade ausgeliehen: " + v.leihen.filter((x) => x.weg !== "ganz").map((x) => x.name + (x.weg === "folge" ? ` (${x.teile[0].name})` : "")).join(", ") }) : null);
   }
   function archiv(erwachsen) {
     const e = v.einstellungen, m = e.archiv_min || {};
@@ -197,9 +218,14 @@ export function karteVideothek({ geheZu }) {
       const preis = zahl(x.preis ?? "", 0, 1000, () => {});
       preis.placeholder = v.einstellungen.preis;
       preis.addEventListener("input", () => s(merke("preis", preis.value === "" ? null : +preis.value), preis));
+      const archivPreis = zahl(x.preis_archiv ?? "", 0, 1000, () => {});
+      archivPreis.placeholder = v.einstellungen.film_archiv.preis;
+      archivPreis.addEventListener("input", () => s(merke("preis_archiv", archivPreis.value === "" ? null : +archivPreis.value), archivPreis));
       return [zeile("Alter", auswahl([["", t.ordner || t.alter === null ? "nicht eingetragen" : `wie Ordner (ab ${t.alter})`], ...v.alter_auswahl.map((a) => [a, `ab ${a} Jahren`])], x.alter ?? "", (w) => s(merke("alter", w === "" ? null : +w)))),
         erwachsen || !v.einstellungen.archiv ? null : zeile("Gehört zu", auswahl([["", "wie üblich"], ["archiv", "Archiv"], ["paket", "Wochenpaket"]], x.modus ?? "", (w) => s(merke("modus", w || null)))),
-        erwachsen || !v.einstellungen.diamanten ? null : zeile("Preis 💎", preis)].filter(Boolean);
+        erwachsen || !v.einstellungen.diamanten ? null : zeile(v.einstellungen.film_archiv.an ? "Preis im Wochenpaket 💎" : "Preis 💎", preis),
+        ...(erwachsen || !v.einstellungen.film_archiv.an || t.typ === "serie" ? [] : [zeile("Im Film-Archiv", auswahl([["", t.ordner ? "ja" : "wie Ordner"], ["ja", "ja"], ["nein", "nein"]], x.im_archiv === undefined || x.im_archiv === null ? "" : x.im_archiv ? "ja" : "nein", (w) => s(merke("im_archiv", w === "" ? null : w === "ja")))),
+          v.einstellungen.diamanten ? zeile("Preis im Film-Archiv 💎", archivPreis) : null])].filter(Boolean);
     };
     const eintrag = (t) => {
       const x = eigen[t.pfad] || {}, d = el("details", { class: "eh-mt-gruppe" }, el("summary", {}, el("span", { text: t.name }), el("small", { text: t.ordner ? (x.alter === undefined || x.alter === null ? "" : `ab ${x.alter}`) : alterText({ ...t, alter: x.alter ?? t.alter }) })));

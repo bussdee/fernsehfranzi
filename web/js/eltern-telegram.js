@@ -273,7 +273,7 @@ export function seiteTelegram(d, { laden, geheZu, klangWahl, mediumZeigen }) {
       schritt(t.chats.length > 0, 4, "„Hallo“ schreiben", el("p", { text: "Jeder aus der Familie schreibt dem Bot einmal. Danach erscheint er unter „Kontakte“, dort tippt ihr auf „Erlauben“ und schaltet bei euch „Eltern“ ein." })),
       schritt(Boolean(t.eltern_token), 5, "Eigener Eltern-Bot (freiwillig)", el("p", { text: "Mit einem zweiten Bot trennt ihr beides: Meldungen, Knöpfe und Befehle kommen in den Eltern-Bot, im Familien-Bot schreibt ihr nur mit eurem Kind. " +
         "Legt ihn genauso an und schreibt ihm einmal /start." }),
-        el("div", { class: "eh-feld" }, el("span", { text: "Token des Eltern-Bots (wird danach nicht mehr angezeigt)" }), tokenFeld("eltern_token", "leer = kein eigener Eltern-Bot")))));
+        el("div", { class: "eh-feld" }, el("span", { text: "Token des Eltern-Bots (wird danach nicht mehr angezeigt)" }), tokenFeld("eltern_token", "leer = keiner")))));
   const bots = () => [einrichten(), t.aktiv && eltern().length ? karte("Kommt alles an?", el("p", { class: "tg-satz", text: "Schickt euch eine Testnachricht." }),
     el("div", { class: "eh-reihe" }, ...eltern().map((c) => knopf(`An ${c.name}`, async () => { await sende("/api/eltern/telegram-probe", { chat: c.id }); }, "leise", "Verschickt ✔ Schaut aufs Handy")))) : null];
 

@@ -52,6 +52,7 @@ KDP_CSS = """
 @page ohne { @bottom-center { content: none; } }
 .kdp-titel, .titelei, .teil, .kdp-vakat, .kdp-leer { page: ohne; }
 .titelei { height: 238mm; break-before: page; }
+.nur-pdf { display: none; }   /* Link zum gedruckten Buch: nur in web/handbuch.pdf, nicht im Buch selbst */
 .teil { height: 238mm; }
 .kdp-titel { height: 238mm; display: flex; flex-direction: column; justify-content: center; text-align: center; break-after: page; }
 .kdp-titel .k { font-family: "DejaVu Sans", sans-serif; letter-spacing: 2.5mm; font-size: 10pt; color: #5b7fd1; font-weight: 700; }
@@ -102,6 +103,7 @@ def vorbereiten(seite, k):
     }""", [KDP_CSS, impressum, str(k.get("isbn") or "")])
     seite.evaluate("document.fonts.ready")
     anleitung_pdf.bilder_begrenzen(seite)
+    anleitung_pdf.register_marken(seite)
 
 
 # Inhalt, Vorwort (Marke k01) und die Teile I–III und Anhang; die übrigen Kapitel folgen einfach auf neuer Seite
@@ -136,9 +138,10 @@ def rechts_ausrichten(seite, pdf, optionen):
 
 
 def seitentexte(pdf):
-    """Text je Seite ohne die Marken - so lässt sich vergleichen, ob ein Druck genauso umbricht wie der andere."""
+    """Wörter je Seite ohne die Marken - so lässt sich vergleichen, ob ein Druck genauso umbricht wie der andere.
+    Sortiert, weil pdftotext in Tabellen die Reihenfolge ändert, sobald eine Marke fehlt."""
     text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True, check=True).stdout
-    return [" ".join(re.sub(r"@@[kr]\d\d@@", " ", t).split()) for t in text.split("\f")]
+    return [sorted(re.sub(r"@@[krm]\d+@@", " ", t).split()) for t in text.split("\f")]
 
 
 def kleinste_schrift(seite):
@@ -156,8 +159,7 @@ def innenteil(browser, tmp, k):
     optionen = dict(print_background=True, prefer_css_page_size=True)
     rechts_ausrichten(seite, pdf, optionen)
     seiten = anleitung_pdf.kapitel_seiten(pdf)
-    seite.evaluate("""(s) => document.querySelectorAll('.toc li[data-k]').forEach(l => {
-        l.querySelector('.s').textContent = s[l.dataset.k]; })""", seiten)
+    anleitung_pdf.seitenzahlen_eintragen(seite, seiten)
     if seitenzahl(pdf) % 2:                                  # gerade Seitenzahl: eine leere Seite ans Ende
         seite.evaluate("document.body.append(Object.assign(document.createElement('div'), {className: 'kdp-leer'}))")
     seite.pdf(path=pdf, **optionen)
@@ -193,13 +195,13 @@ body { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
 .ruecken { left: %(rx).3fmm; width: %(r).3fmm; display: flex; align-items: center; justify-content: center; color: #fff; }
 .ruecken span { writing-mode: vertical-rl; font-size: 7.05pt; line-height: 1; font-weight: 700; letter-spacing: .4mm; white-space: nowrap; }
 .hinten h2 { font-size: 25pt; line-height: 1.2; margin: 0 0 5mm; }
-.hinten .ein { font-size: 12.5pt; line-height: 1.5; margin: 0 0 8mm; color: #f1edff; }
+.hinten .ein { font-size: 12pt; line-height: 1.45; margin: 0 0 6mm; color: #f1edff; }
 .hinten .reihe { display: flex; gap: 8mm; align-items: flex-start; }
 .hinten .punkte { flex: 1; }
-.hinten .punkt { display: flex; gap: 4mm; margin: 0 0 7mm; }
+.hinten .punkt { display: flex; gap: 4mm; margin: 0 0 3.6mm; }
 .hinten .punkt i { font-style: normal; font-size: 22pt; line-height: 1.1; width: 10mm; flex: none; }
 .hinten .punkt b { display: block; font-size: 14pt; margin-bottom: .8mm; color: #ffd98a; }
-.hinten .punkt span { display: block; font-size: 11.5pt; line-height: 1.45; }
+.hinten .punkt span { display: block; font-size: 10.8pt; line-height: 1.4; }
 .hinten .handy { width: 52mm; flex: none; }
 .hinten .handy div { background: #15182b; border-radius: 5mm; padding: 2mm; }
 .hinten .handy img { width: 100%%; display: block; border-radius: 3.4mm; }
@@ -209,19 +211,20 @@ body { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
 .hinten .drin b { font-size: 11pt; }
 </style></head><body class="himmel">
 <div class="feld hinten">
-  <h2>Euer Kind schaltet ein.<br>Die Regeln kommen von euch.</h2>
+  <h2>Der bessere Smart-TV.<br>Und der sichere für euer Kind.</h2>
   <p class="ein">FernsehFranzi macht aus einem Fernseher einen Ort nur für Kinder: Filme, Musik, Hörbücher, Spiele und
   Lernaufgaben auf einer eigenen Startseite, bedient mit der normalen Fernbedienung.</p>
   <div class="reihe"><div class="punkte">
     <div class="punkt"><i>🔒</i><div><b>Sicher</b><span>Kein offenes Internet, keine Kommentare, keine endlosen Vorschläge. Auf den Bildschirm kommt nur, was ihr freigebt.</span></div></div>
-    <div class="punkt"><i>🏠</i><div><b>Privat</b><span>Gespeichert wird auf eurem eigenen Gerät. Es gibt kein Konto bei uns und keine Auswertung. Welche Internetdienste dazukommen, entscheidet ihr.</span></div></div>
+    <div class="punkt"><i>➕</i><div><b>Erweiterbar</b><span>Aus Lernseiten, Programmen, eigenen Filmen und YouTube-Listen werden in Minuten neue Apps.</span></div></div>
+    <div class="punkt"><i>🏠</i><div><b>Privat</b><span>Gespeichert wird bei euch zu Hause, ohne Konto bei uns. Welche Internetdienste dazukommen, entscheidet ihr.</span></div></div>
     <div class="punkt"><i>🚀</i><div><b>Selbstständig</b><span>Einen Film aussuchen, Musik anmachen, die Morgenliste abhaken: Das schaffen Kinder hier allein.</span></div></div>
     <div class="punkt"><i>🎓</i><div><b>Lernen mit Freude</b><span>Mathe, Deutsch, Sachkunde und Englisch für Klasse 1 bis 4, dazu Bass üben. Für Geschafftes gibt es Diamanten.</span></div></div>
     <div class="punkt"><i>⏰</i><div><b>Klare Zeiten</b><span>Bildschirmzeit, Pausen und Nachtruhe stellt ihr am Handy ein. Der Fernseher hält sich daran.</span></div></div>
   </div>
   <div class="handy"><div><img src="../bilder/buch/eltern-zeit.png" alt=""></div><p>Die Eltern-Seite am Handy</p></div></div>
-  <div class="drin"><b>In diesem Handbuch</b><br>Teil I für die ganze Familie, Teil II für die Eltern, Teil III für Technik-Fans. Schritt für Schritt,
-  mit vielen Bildern.<br><b>Ihr braucht</b><br>einen Raspberry Pi, einen Fernseher mit HDMI und zum Einrichten einen Linux-PC.</div>
+  <div class="drin"><b>In diesem Handbuch</b><br>Bedienen, einrichten, neue Apps anlegen, Kinder schützen, installieren und Fehler beheben. Mit vielen Bildern,
+  häufigen Fragen und Stichwortverzeichnis.<br><b>Ihr braucht</b><br>einen Raspberry Pi, einen Fernseher mit HDMI und zum Einrichten einen Linux-PC.</div>
 </div>
 <div class="feld ruecken">%(rtext)s</div>
 <div class="feld vorne">%(front)s</div>
@@ -235,6 +238,9 @@ body { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
     seite = browser.new_page()
     seite.goto("file://" + quelle)
     seite.evaluate("document.fonts.ready")
+    if seite.evaluate("""() => { const kasten = document.querySelector('.hinten .drin').getBoundingClientRect();
+            return [...document.querySelectorAll('.hinten .punkt')].some(p => p.getBoundingClientRect().bottom > kasten.top); }"""):
+        raise SystemExit("Rückseite: Die Punkte laufen in den Kasten „In diesem Handbuch“ – Text kürzen.")
     pdf = os.path.join(tmp, "umschlag.pdf")
     seite.pdf(path=pdf, print_background=True, prefer_css_page_size=True)
     seite.close()

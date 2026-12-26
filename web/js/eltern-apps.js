@@ -4,8 +4,8 @@
  * setzeDaten(d) herein. Die Seite legt das Modul am Ende von elternHandy() an und leitet mit kleinen function-
  * Weiterleitungen dorthin weiter (so dürfen sich die Teile gegenseitig aufrufen). */
 import { hole, sende, el, BEREICHE, bereichVon } from "./gemeinsam.js";
-import { zeige, fehlerText, speichere, einstellung, knopf, karte, hilfe, zeile, eingabe, zahl, schalter, segment, auswahl } from "./eltern-helfer.js";
-import { appAusprobieren, PROBE_APPS } from "./eltern-ausprobieren.js";   /* 8.0.168 */
+import { zeige, fehlerText, speichere, einstellung, knopf, karte, hilfe, zeile, eingabe, zahl, schalter, segment, auswahl, nachBuchstaben } from "./eltern-helfer.js";
+import { appAusprobieren, fernseherAnsehen, zumAnsehen, PROBE_APPS } from "./eltern-ausprobieren.js";   /* 8.0.168 */
 
 const SYMBOL_WAHL = [["film", "🎬 Film"], ["musik", "🎵 Musik"], ["lernen", "🎓 Lernen"], ["buch", "📚 Buch"],
                      ["haus", "🏠 Haus"], ["spiel", "🕹️ Spiel"], ["stern", "⭐ Stern"], ["web", "🌐 Internet"],
@@ -87,7 +87,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     const stand = el("p", { class: "eh-hilfe", text: rd.aktiv ? "Frage das Familienradar …" : "Ausgeschaltet." });
     if (rd.aktiv) hole("/api/eltern/radar").then((r) => { stand.textContent = r.fehler ? `⚠️ ${r.fehler}` : `✔ ${r.orte} Orte im Radar.`; })
       .catch((f) => { stand.textContent = `⚠️ ${fehlerText(f)}`; });
-    const feld = eingabe(rd.stadtteil || "", () => {}, { placeholder: "z. B. Innenstadt (leer = alle)", maxlength: "60" });
+    const feld = eingabe(rd.stadtteil || "", () => {}, { placeholder: "leer = alle Stadtteile", maxlength: "60" });
     feld.addEventListener("change", () => { rd.stadtteil = feld.value.trim(); einstellung("radar", { aktiv: rd.aktiv, stadtteil: rd.stadtteil }, { feld, sofort: true }); });
     return karte("🗺️ Ausflugs-Radar (Familienradar)",
       hilfe("Kachel „Ausflugs-Radar“: Ausflugstipps von radar.familienfabrik.at – nur lesen, ohne Anmeldung. Zu jedem Ort zeigt der " +
@@ -358,7 +358,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
                    "den Knopf drückt, gespeichert auf dem Fernseher. Bei vielen Alben dauert das eine Stunde oder länger, der Fernseher läuft normal weiter. Eigene Cover im Ordner (cover.jpg) bleiben, wo nichts gefunden wird."),
       film ? el("div", { class: "eh-feld" }, el("span", { text: "TMDB-Schlüssel (API-Schlüssel v3, wird danach nicht mehr angezeigt)" }),
         eingabe(md.tmdb || "", (v, i) => { md.tmdb = v.trim(); einstellung("metadaten", md, { feld: i }); },
-          { type: "password", class: "eh-breit", autocomplete: "off", placeholder: "32 Zeichen von themoviedb.org → Einstellungen → API" })) : null,
+          { type: "password", class: "eh-breit", autocomplete: "off", placeholder: "API-Schlüssel (32 Zeichen)" })) : null,
       el("div", { class: "eh-reihe" }, knopf("🔎 Infos holen", () => holen(false), "haupt", "Läuft ✔"), knopf("Alles neu holen", () => holen(true), "leise", "Läuft ✔")),
       stand,
       film ? hilfe("Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.")
@@ -391,11 +391,18 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     const film = art === "video";
     const liste = el("div", { class: "eh-liste eh-archiv-liste" });
     const stand = el("p", { class: "eh-hilfe" });
-    let eintraege = [];
+    let eintraege = [], sucht = "", nur = "alle";
+    const offen = new Set(), VIELE = 12;
+    /* 9.0.8: bei vielen Einträgen (jede Band ein Ordner) suchen, filtern und nach Buchstaben zugeklappt statt einer endlosen Liste */
+    const suchfeld = el("input", { type: "search", class: "eh-breit", placeholder: film ? "Film oder Ordner suchen" : "Band oder Album suchen", "aria-label": film ? "Film-Archiv durchsuchen" : "Musik-Archiv durchsuchen" });
+    suchfeld.addEventListener("input", () => { sucht = suchfeld.value.trim().toLowerCase(); zeichneListe(); });
+    const werkzeuge = el("div", { class: "eh-archiv-werkzeuge", hidden: true }, suchfeld, segment([["alle", "Alle"], ["an", "Freigegeben"], ["aus", "Nicht frei"]], nur, (w) => { nur = w; zeichneListe(); }));
     const zeichneListe = () => {
-      const n = Object.keys(x.freigaben).length;
+      const n = eintraege.filter((e) => x.freigaben[e.pfad]).length, viele = eintraege.length > VIELE;      /* nur was im Ordner liegt - alte Freigaben zählen nicht mit */
+      werkzeuge.hidden = !viele;
+      liste.classList.toggle("dicht", viele);
       stand.textContent = !x.ordner ? "Noch kein Ordner eingetragen." : eintraege.length ? `${n} von ${eintraege.length} freigegeben.` : stand.textContent;
-      liste.replaceChildren(...eintraege.map((e) => {
+      const eintrag = (e) => {
         const fr = x.freigaben[e.pfad];
         const reihe = el("div", { class: "eh-eintrag spalte eh-archiv", "data-pfad": e.pfad });
         reihe.append(zeile(`${e.ordner ? "📁" : film ? "🎬" : "🎵"} ${e.name}`, schalter(Boolean(fr), (an) => {
@@ -411,6 +418,18 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
           reihe.append(el("div", { class: "eh-tage eh-chips-breit" }, chip("frei", "🎁 zählt nicht zur Zeit"), chip("sperre", "🌙 auch in Sperrzeiten")));
         }
         return reihe;
+      };
+      const passt = !viele ? eintraege : eintraege.filter((e) => e.name.toLowerCase().includes(sucht) && (nur === "alle" || Boolean(x.freigaben[e.pfad]) === (nur === "an")));
+      if (!viele) return liste.replaceChildren(...eintraege.map(eintrag));
+      if (!passt.length) return liste.replaceChildren(el("p", { class: "eh-hilfe", text: "Nichts gefunden." }));
+      if (sucht || passt.length <= VIELE) return liste.replaceChildren(el("div", { class: "eh-archiv-raster" }, ...passt.map(eintrag)));
+      liste.replaceChildren(...nachBuchstaben(passt, (e) => e.name).map((g) => {
+        const raster = el("div", { class: "eh-archiv-raster" }), frei = g.es.filter((e) => x.freigaben[e.pfad]).length;
+        const gruppe = el("details", { class: "eh-mt-gruppe eh-archiv-gruppe" }, el("summary", {}, el("span", { text: g.von === g.bis ? g.von : `${g.von} – ${g.bis}` }), el("small", { text: `${frei} von ${g.es.length} frei` })), raster);
+        gruppe.open = offen.has(g.von);
+        if (gruppe.open) raster.replaceChildren(...g.es.map(eintrag));
+        gruppe.addEventListener("toggle", () => { if (!gruppe.isConnected) return; if (gruppe.open) { offen.add(g.von); if (!raster.children.length) raster.replaceChildren(...g.es.map(eintrag)); } else offen.delete(g.von); });
+        return gruppe;
       }));
     };
     const laden_ = () => {
@@ -422,7 +441,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     const feld = eingabe(x.ordner, (v, i) => {
       x.ordner = v.trim();
       speichere("archiv", () => sende("/api/eltern/einstellungen", { einstellungen: { archiv: d.archiv } }).then(laden_), { feld: i });
-    }, { type: "url", placeholder: "http://server:8080/share/…", class: "eh-breit" });
+    }, { type: "url", placeholder: "http://…/share/…", class: "eh-breit" });
     const alle = (an) => knopf(an ? "Alle freigeben" : "Keine", () => {
       x.freigaben = an ? Object.fromEntries(eintraege.map((e) => [e.pfad, x.freigaben[e.pfad] || (film ? { frei: false, sperre: false } : {})])) : {};
       zeichneListe(); speichernA({ sofort: true }); return Promise.resolve();
@@ -434,7 +453,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
             (film ? " Ein Film als Belohnung kann ohne Zeitlimit laufen und/oder auch in Sperrzeiten (z. B. am Wochenende morgens)." : "")),
       ordnerVerweis(film ? "Film-Ordner" : "Musik-Ordner", x.ordner), stand,
       el("div", { class: "eh-reihe" }, alle(true), alle(false), knopf("Neu laden", () => laden_(), "leise", "")),
-      liste);
+      werkzeuge, liste);
   }
 
   function appDetail(e) {
@@ -449,7 +468,8 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
       el("p", { class: "eh-hilfe", text: "Was für alle Apps gleich ist: an/aus, Zeit, Sperrzeiten, Lernzeit, Bewegungspause und der Bereich auf der Startseite." }),
       zeile("auf der Startseite", sichtbarSchalter(e)),
       (() => { const p = PROBE_APPS.find((x) => x[0] === app.id);                  /* 8.0.168: gleich hier ausprobieren */
-        return p ? el("button", { type: "button", class: "eh-knopf", text: "▶ Hier ausprobieren", onclick: () => appAusprobieren(p) }) : null; })(),
+        return p ? el("button", { type: "button", class: "eh-knopf", text: "▶ Hier ausprobieren", onclick: () => appAusprobieren(p) })
+          : zumAnsehen(app.typ) ? el("button", { type: "button", class: "eh-knopf", text: "▶ So sieht es euer Kind", onclick: () => fernseherAnsehen(app.id, app.name) }) : null; })(),   /* 9.0.8 */
       el("p", { class: "eh-hilfe", text: `${BEREICHE.find((b) => b.id === startBereich(e))?.name || ""}${eingebaut ? " · eingebaut" : " · " + (TYP_NAME[app.typ] || app.typ)}` }),
       eingebaut ? null : programmKarte(app));
     /* Zeit */
@@ -560,9 +580,10 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     const fa = d.einstellungen.fotoalbum = Object.assign({ erlaubt: false, ordner: "", bildschirmschoner: false, auswahl: [] }, d.einstellungen.fotoalbum || {});
     const ds = d.design || {};
     const liste = [
-      { id: "archiv-video", symbol: "🎬", titel: "Filme (Film-Archiv)", text: "Ordner mit Filmen und Serien (am besten .mp4).", wert: (a.video || {}).ordner || "",
+      { id: "archiv-video", symbol: "🎬", titel: "Filme (Film-Archiv)", text: "Ordner mit Filmen (am besten .mp4).", wert: (a.video || {}).ordner || "",
         setze: (v) => { a.video = Object.assign({ ordner: "", freigaben: {} }, a.video || {}, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
         weiter: [null, "filme_musik"] },
+      { id: "serien", symbol: "📺", titel: "Serien", text: "TV-Serien, YouTube-Serien … Eigene Ordner mit Namen tragt ihr auf der Seite „Serien“ ein.", verweis: true, weiter: [null, "serien"] },
       { id: "archiv-musik", symbol: "🎵", titel: "Musik (Musik-Archiv)", text: "Ordner mit Musik – Künstler/Alben/Lieder (mp3 …).", wert: (a.musik || {}).ordner || "",
         setze: (v) => { a.musik = Object.assign({ ordner: "", freigaben: {} }, a.musik || {}, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
         weiter: [null, "filme_musik"] },
@@ -589,7 +610,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
       bei(v.join("\n"), v.length, feld);
     };
     const zeileNeu = (w) => {
-      const feld = eingabe(w, (_, i) => sichern(i), { type: "url", class: "eh-breit", placeholder: "http://server:8080/share/…" });
+      const feld = eingabe(w, (_, i) => sichern(i), { type: "url", class: "eh-breit", placeholder: "http://…/share/…" });
       const weg = el("button", { type: "button", class: "eh-knopf leise eh-ordner-weg", title: "Quelle entfernen", "aria-label": "Quelle entfernen", text: "×" });
       const reihe = el("div", { class: "eh-reihe eng eh-ordner-zeile" }, feld, weg);
       weg.addEventListener("click", () => { const war = feld.value.trim(); reihe.remove();
@@ -605,6 +626,8 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
   }
   function karteOrdner() {
     const zeilen = ordnerListe().map((o) => {
+      if (o.verweis) return el("div", { class: "eh-eintrag spalte eh-ordner", "data-ordner": o.id }, el("b", { text: `${o.symbol} ${o.titel}` }), el("small", { class: "eh-hilfe", text: o.text }),
+        el("div", { class: "eh-reihe eng" }, knopf("Serien-Ordner eintragen ›", () => { geheZu(...o.weiter); return Promise.resolve(); }, "", "")));
       /* 8.0.13: mehrere Quellen je Ordner - eine Zeile je Freigabelink, am Fernseher erscheint alles zusammen */
       const standText = (n) => n ? (n > 1 ? `✔ ${n} Quellen` : "✔ eingetragen") : "– kein Ordner";
       const n0 = String(o.wert || "").split("\n").filter((x) => x.trim()).length;

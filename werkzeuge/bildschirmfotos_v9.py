@@ -8,6 +8,7 @@ import os
 import shutil
 import tempfile
 import threading
+import time
 from datetime import datetime
 
 from fernsehfranzi import web
@@ -23,6 +24,8 @@ MORGEN = datetime(2026, 11, 18, 6, 50)
 FILME = (("Der Mondfuchs", "🦊", "#312e81", "#f59e0b"), ("Kapitän Seestern", "⛵", "#0e7490", "#fde68a"),
          ("Die Wolkenbäckerei", "🧁", "#be185d", "#fbcfe8"), ("Robo und der Regenwald", "🤖", "#14532d", "#a3e635"),
          ("Das Geheimnis im Leuchtturm", "🗼", "#1e293b", "#ef4444"), ("Schneckenpost", "🐌", "#7c2d12", "#fdba74"))
+SERIEN = (("Fuchs und Eule", "🦉", "#4c1d95", "#f0abfc"), ("Die Raketenklasse", "🚀", "#1e3a8a", "#67e8f9"))
+FOLGEN = ("Der erste Schnee", "Das verlorene Ei", "Ein Brief für alle", "Die lange Nacht")
 LISTEN = {"aktiv": True, "routinen": [
     {"nr": 1, "name": "Morgen", "symbol": "☀️", "zeit": "06:45", "fertig": "07:30", "tage": [0, 1, 2, 3, 4], "wann": "schule",
      "erinnern": True, "oeffnen": False, "schritte": [{"text": "Anziehen", "symbol": "👕"}, {"text": "Frühstücken", "symbol": "🥣"},
@@ -108,21 +111,54 @@ def geh(seite, ziel):
     seite.wait_for_timeout(900)
 
 
+def videothek_stand(z, browser, attrappe_link):
+    """Beispielstand der Videothek: Film-Archiv in drei Kategorien, zwei Serien, ein Wochenpaket."""
+    h = z.hub
+    z.name()
+    wo = lambda nr: ("Abenteuer", "Tiere", "Zum Lachen")[nr % 3]  # noqa: E731
+    pfade = ["%s/%s.mp4" % (wo(nr), n) for nr, (n, *_) in enumerate(FILME)]
+    for p in pfade:
+        BAUM.setdefault(p.split("/")[0], {})[p.split("/")[1]] = b"\x00" * 4000
+    ordner = ("TV-Serien", "YouTube-Serien")
+    for nr, (name, *_) in enumerate(SERIEN):
+        BAUM.setdefault(ordner[nr % 2], {})[name] = {"Staffel %d" % st: {"%d - %s.mp4" % (n + 1, t): b"\x00" * 4000 for n, t in enumerate(FOLGEN)} for st in (1, 2)}
+    frei = {k: {} for k in ("Abenteuer", "Tiere", "Zum Lachen")}
+    h.einstellungen_aendern({"archiv": {"video": {"ordner": attrappe_link, "freigaben": frei}}, "videothek": {
+        "film_archiv": {"an": True}}})
+    for name in ordner:
+        h.videothek.ordner_aendern({"name": name, "link": "%s/%s" % (attrappe_link, name)})
+        while h.videothek._scan["laeuft"]:
+            time.sleep(.05)
+    h.metadaten.daten["katalog"]["filme"]["zeit"] = "2000-01-01T00:00:00"
+    h.videothek._scan["ab"] = -1e9
+    h.videothek.einstellen({"serien": {"@s1": {"an": True}, "@s2": {"an": True}}})
+    h.videothek.scannen(warten=True)
+    for nr, (n, *bild) in enumerate(FILME):
+        h.videothek.laengen()[pfade[nr]] = (78 + 4 * nr) * 60
+        h.medienarchiv.medien_cover("filme", pfade[nr], titelbild(browser, n, *bild))
+    for nr, (n, *bild) in enumerate(SERIEN):
+        n = "@s%d/%s" % (nr % 2 + 1, n)
+        h.medienarchiv.medien_cover("filme", n, titelbild(browser, n.split("/")[1], *bild))
+        for st in (1, 2):
+            for i, t in enumerate(FOLGEN):
+                h.videothek.laengen()["%s/Staffel %d/%d - %s.mp4" % (n, st, i + 1, t)] = (18 + 5 * i) * 60
+    setze(h, 65)
+    if h.videothek.d["vorschlag"] is None:
+        h.videothek.wochenwechsel(z.uhr())
+    h.videothek.paket_aendern({"aktion": "ja", "titel": pfade[:4], "aktiv": True})
+    return pfade
+
+
 def videothek(browser, foto, attrappe_link):
     with Szene(browser, foto) as z:
-        h = z.hub
-        z.name()
-        BAUM["Kino"] = {n + ".mp4": b"\x00" * 4000 for n, *_ in FILME}
-        h.einstellungen_aendern({"archiv": {"video": {"ordner": attrappe_link, "freigaben": {"Kino": {}}}}, "videothek": {}})
-        h.videothek.scannen(warten=True)
-        for nr, (n, *bild) in enumerate(FILME):
-            pfad = "Kino/%s.mp4" % n
-            h.videothek.laengen()[pfad] = (78 + 4 * nr) * 60
-            h.medienarchiv.medien_cover("filme", pfad, titelbild(browser, n, *bild))
-        setze(h, 65)
-        if h.videothek.d["vorschlag"] is None:
-            h.videothek.wochenwechsel(z.uhr())
-        h.videothek.paket_aendern({"aktion": "ja", "titel": ["Kino/%s.mp4" % n for n, *_ in FILME[:5]]})
+        videothek_stand(z, browser, attrappe_link)
+        s = z.eltern()
+        geh(s, "medien/serien")
+        s.click(".eh-serien .eh-liste .eh-vt-serie >> nth=0 >> css=summary > span")
+        s.wait_for_timeout(500)
+        s.evaluate("() => { const k = [...document.querySelectorAll('.eh-serien .eh-karte')].find((x) => x.querySelector('h3')?.textContent === '📺 TV-Serien'); window.scrollTo(0, k.getBoundingClientRect().top + scrollY - 70); }")
+        s.wait_for_timeout(500)
+        foto(s, "eltern-serien.png")
         s = z.tv()
         s.evaluate("() => window.FernsehFranzi.zeige('archiv-video')")
         s.click(".kachel[data-id=archiv-video]")
@@ -134,7 +170,18 @@ def videothek(browser, foto, attrappe_link):
         s.wait_for_timeout(800)
         foto(s, "videothek-film.png")
         s.keyboard.press("Escape")
-        s.keyboard.press("Escape")
+        s.wait_for_selector(".vt-reihe")
+        for bereich, datei in (("Filme", "videothek-filme.png"), ("Serien", "videothek-serien.png")):
+            s.click(".vt-bereich:has-text('%s')" % bereich)
+            s.wait_for_timeout(700)
+            foto(s, datei)
+        s.keyboard.press("Enter")
+        s.wait_for_selector(".vt-detail.serie")
+        s.wait_for_timeout(800)
+        foto(s, "videothek-serie.png")
+        for _ in range(3):
+            s.keyboard.press("Escape")
+            s.wait_for_timeout(300)
         s.wait_for_timeout(900)
         foto(s, "bereich-filme.png")
 
@@ -316,6 +363,24 @@ def eltern_seite(browser, foto):
         foto(s, "eltern-person-neu.png")
 
 
+def neue_app(browser, foto):
+    """Handbuch, Kapitel „Neue Apps“: das Formular und danach die Regeln der angelegten App (erfundene Adresse)."""
+    with Szene(browser, foto) as z:
+        z.name()
+        s = z.eltern()
+        geh(s, "apps")
+        s.click(".eh-neu > summary")
+        s.fill(".eh-neu input[type=text]", "Rechen-Insel")
+        s.fill(".eh-neu input[type=url]", "https://lernen.example/rechnen")
+        s.evaluate("document.querySelector('.eh-neu').scrollIntoView()")
+        s.wait_for_timeout(400)
+        foto(s, "eltern-app-neu.png")
+        s.click(".eh-neu >> text=Anlegen >> nth=-1")
+        s.wait_for_timeout(1500)
+        geh(s, "apps/rechen-insel")
+        foto(s, "eltern-app-regeln.png")
+
+
 def alle(browser, foto):
     vorher = dict(BAUM)
     attrappe, link = starte_attrappe()
@@ -327,5 +392,5 @@ def alle(browser, foto):
         attrappe.server_close()
         BAUM.clear()
         BAUM.update(vorher)
-    for szene in (lernen, mein_tag, welt, franzi, diamanten, jugend, eltern_seite):
+    for szene in (lernen, mein_tag, welt, franzi, diamanten, jugend, eltern_seite, neue_app):
         szene(browser, foto)

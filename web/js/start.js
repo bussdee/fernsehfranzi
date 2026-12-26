@@ -32,6 +32,8 @@ const SPIEL_INFO = { "spiel-memory": ["🧠", "memory"], "spiel-vier": ["🟡", 
   "spiel-lieder": ["🎹", "liedbastler"], "spiel-bassabenteuer": ["🎸", "bass-abenteuer"],
   "spiel-musikstudio": ["🎵", "musikstudio"],                                                                                                 /* 8.1 */                                                             /* 8.0.129 */
 };
+/* 9.0.8: dieselbe Seite im Elternbereich zum Ansehen: nichts ist gesperrt, kein Schoner, kein Profilwechsel, kein Mikrofon */
+const ANSICHT = document.documentElement.dataset.ansicht === "1";
 const geladen = new Map();          // Pfad -> Promise des Moduls
 function lade(pfad) {
   if (!geladen.has(pfad)) geladen.set(pfad, import(pfad).catch((fehler) => { geladen.delete(pfad); throw fehler; }));
@@ -122,6 +124,7 @@ async function ladeKacheln() {
   let apps;
   try {
     apps = (await hole("/api/apps")).apps;
+    if (ANSICHT) apps = apps.map((a) => ({ ...a, frei: true, grund: "" }));
   } catch (_) {
     if (!zustand.alle) setzeText(document.querySelector("#reihen .b-warten"), "Die Startseite wartet auf den Server …");
     return false;
@@ -163,7 +166,7 @@ function profilUebernehmen(p) {
   const neu = p || false, alt = zustand.profil;
   profilMerken(neu?.id);                                                        /* gilt nur beim ersten Mal */
   /* Anderes Profil dran oder Rückfall nach Leerlauf: frisch laden, damit nichts von der vorigen Person bleibt */
-  if (alt && neu && (alt.id !== neu.id || (neu.auswahl_noetig && !alt.auswahl_noetig))) return neuLaden();
+  if (!ANSICHT && alt && neu && (alt.id !== neu.id || (neu.auswahl_noetig && !alt.auswahl_noetig))) return neuLaden();
   zustand.profil = neu;
   sachlichSetzen(neu?.sachlich);
   const knoten = document.getElementById("profil");
@@ -183,8 +186,9 @@ function neuLaden() {
 }
 window.addEventListener("ff-anderes-profil", neuLaden);
 /* Nach Start und Rückfall hat noch niemand gewählt: bis dahin startet nichts, und die Auswahl lässt sich nicht wegdrücken */
-const auswahlNoetig = () => Boolean(zustand.profil?.auswahl_noetig && zustand.profil.mehrere);
+const auswahlNoetig = () => !ANSICHT && Boolean(zustand.profil?.auswahl_noetig && zustand.profil.mehrere);
 function oeffneWerSchaut() {
+  if (ANSICHT) return hinweis("Das Profil wechselt ihr am Fernseher.");
   if (zustand.overlay) { if (zustand.overlay.id === "wer-schaut") return; schliesseOverlay(); }
   const box = el("section");
   document.getElementById("overlay-wurzel").replaceChildren(box);
@@ -259,6 +263,7 @@ async function oeffne(app) {
   if (app.typ === "youtube") return oeffneYoutubeBereich(app);
   if (app.id === "archiv-video") return oeffneVideothekBereich(app);               /* v9 */
   if (app.typ === "video") return oeffneVideoBereich(app);
+  if (ANSICHT) return hinweis(`${app.name} läuft nur am Fernseher selbst.`);
   try {
     const antwort = await sende("/api/start", { id: app.id });
     hinweis(antwort.meldung || "Los geht's!");
@@ -909,7 +914,8 @@ function zeigeRestzeit(rest, budget, bonus = 0, erstDann = null) {
     rest === null || rest === undefined ? null :
     el("span", { class: "balken" }, el("span", { style: `width: ${budget ? Math.max(0, Math.min(100, Math.round((100 * rest) / budget))) : 100}%` })),
     /* 8.0.49: Erst-dann - das Kind sieht, dass die Spiele nach dem Lernen gehen (nicht „Zeit um“) */
-    erstDann ? el("span", { class: "rest-erst", text: erstDann }) : null].filter(Boolean));
+    erstDann ? el("span", { class: "rest-erst", text: /lernen/.test(erstDann) ? "Erst lernen, dann spielen" : "Erst „Mein Tag“, dann spielen" }) : null].filter(Boolean));
+  box.dataset.info = erstDann || "OK zeigt dein Konto";                    /* 9.0.9: im Kopf nur kurz, der ganze Satz steht unten, wenn das Feld gewählt ist */
   const zahl = rest === null || rest === undefined ? 99 : rest;
   box.classList.toggle("aus", zahl <= 0);
   box.classList.toggle("knapp", zahl > 0 && zahl <= 10);
@@ -1131,7 +1137,7 @@ async function bildFuerSchirm(url, breite, hoehe) {
   return klein;
 }
 async function schonerPruefen(sofort = false) {
-  if (zustand.schoner || zustand.overlay || zustand.center || zustand.gesperrt?.auszeit || zustand.wartung || zustand.nachtSchwarz) return;
+  if (ANSICHT || zustand.schoner || zustand.overlay || zustand.center || zustand.gesperrt?.auszeit || zustand.wartung || zustand.nachtSchwarz) return;
   /* 6.1: In Sperrzeiten keine Diashow (stört beim Schlafen); nachts nach einer Minute der dunkle Nachthimmel */
   if (zustand.nacht || zustand.sperrzeit || zustand.gesperrt) {
     if (zustand.nacht && Date.now() - zustand.letzteTaste >= NACHTHIMMEL_NACH_MS) nachthimmelSchoner();
@@ -1438,7 +1444,7 @@ async function start() {
   const uhrTakt = () => { uhrStellen(); lichtStellen(zustand.gestaltung?.design?.eigen, zustand.gestaltung?.design?.abend_ab); setTimeout(uhrTakt, 60050 - (Date.now() % 60000)); };   /* v9: einmal je Minute, genau beim Wechsel */
   uhrTakt();
   setInterval(musikPruefen, 2000);                                  /* 6.9.40: billig, nur ein Vergleich */
-  nachtwacheStarten();                                              /* 8.0.123: Lärm, während Franzi schläft (fragt alle 5 min) */
+  if (!ANSICHT) nachtwacheStarten();                                              /* 8.0.123: Lärm, während Franzi schläft (fragt alle 5 min) */
   document.addEventListener("visibilitychange", musikPruefen);
   gruessen("");
   while (!(await ladeKacheln())) await pause(2000);
@@ -1450,7 +1456,7 @@ async function start() {
   setInterval(kopfFranzi, 15 * 60 * 1000);
   await statusAbfrage();
   let statusZaehler = 0;                                           /* 8.0.19: läuft eine App, nur alle 6 s */
-  statusStromStarten();                                            /* 8.0.147: Server-Push */
+  if (!ANSICHT) statusStromStarten();                              /* 8.0.147: Server-Push */
   setInterval(() => {
     if (document.hidden || (document.documentElement.dataset.app && ++statusZaehler % 3 !== 0)) return;
     /* Strom offen: den letzten Status lokal erneut anwenden (ohne Netz) - Dinge wie „Mein Tag öffnen, sobald nichts mehr
@@ -1467,7 +1473,7 @@ async function start() {
   setInterval(schonerPruefen, 30000);
 }
 
-window.FernsehFranzi = { zustand, ladeKacheln, oeffneEltern, zeige: seite.zeigeKachel, zuhause };   // für Tests und Fehlersuche
+window.FernsehFranzi = { zustand, ladeKacheln, oeffneEltern, oeffneApp: (id) => { const a = (zustand.alle || []).find((x) => x.id === id); if (a) oeffne(a); return Boolean(a); }, zeige: seite.zeigeKachel, zuhause };   // für Tests und Fehlersuche
 start();
 
 /* 8.0.200: Prüfbild für den Bildrand-Ausgleich - Rahmen genau am Bildschirmrand, Pfeile in den Ecken. Schneidet der

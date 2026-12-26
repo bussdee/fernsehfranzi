@@ -5,11 +5,14 @@ bildschirmfotos	docs/bilder/buch/bereich-filme.png
 bildschirmfotos	docs/bilder/buch/bewegungspause.png
 bildschirmfotos	docs/bilder/buch/diamanten.png
 bildschirmfotos	docs/bilder/buch/eltern-alles.png
+bildschirmfotos	docs/bilder/buch/eltern-app-neu.png
+bildschirmfotos	docs/bilder/buch/eltern-app-regeln.png
 bildschirmfotos	docs/bilder/buch/eltern-apps.png
 bildschirmfotos	docs/bilder/buch/eltern-bass-songs.png
 bildschirmfotos	docs/bilder/buch/eltern-menue.png
 bildschirmfotos	docs/bilder/buch/eltern-person-neu.png
 bildschirmfotos	docs/bilder/buch/eltern-personen.png
+bildschirmfotos	docs/bilder/buch/eltern-serien.png
 bildschirmfotos	docs/bilder/buch/eltern-suche.png
 bildschirmfotos	docs/bilder/buch/eltern-telegram.png
 bildschirmfotos	docs/bilder/buch/eltern-zeit.png
@@ -47,6 +50,7 @@ bildschirmfotos	docs/bilder/buch/startseite-hell.png
 bildschirmfotos	docs/bilder/buch/sticker.png
 bildschirmfotos	docs/bilder/buch/umschlag-franzis-welt.png
 bildschirmfotos	docs/bilder/buch/videothek-film.png
+bildschirmfotos	docs/bilder/buch/videothek-serie.png
 bildschirmfotos	docs/bilder/buch/videothek.png
 bildschirmfotos	docs/bilder/buch/wecker.png
 bildschirmfotos	docs/bilder/buch/wetter.png
@@ -60,6 +64,7 @@ bildschirmfotos	docs/bilder/handyspiele.png
 bildschirmfotos	docs/bilder/spielzimmer.png
 bildschirmfotos	docs/bilder/startseite-spiele.png
 bildschirmfotos	docs/bilder/startseite.png
+bildschirmfotos	docs/bilder/titel.png
 bildschirmfotos	docs/bilder/wetter-schule-geschichten.png
 testvideo	tests/daten/testfilm.webm
 anleitungen	web/anleitung.pdf

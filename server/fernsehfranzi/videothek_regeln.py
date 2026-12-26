@@ -5,10 +5,18 @@ Einstellung ``einstellungen["videothek"]`` (gehört der Person), alles freiwilli
     {"archiv": true, "vorgabe": {"film": "archiv", "serie": "archiv"}, "titel": {pfad: {"modus", "alter", "preis"}},
      "alter": 6, "diamanten": true, "preis": 20, "woche_max": 2, "tag_max": 1, "archiv_min": {"schultag": 45, "frei": 90},
      "premium": {"an", "aufschlag", "ab", "bis", "morgens", "ende"}, "paket": {"groesse", "tag", "zeit", "automatik"},
-     "autoplay": false, "folgen": 2, "folgen_min": 90}
+     "autoplay": false, "folgen": 2, "folgen_min": 90,
+     "film_archiv": {"an": false, "preis": 30, "tag": 0}, "serien": {pfad: {…SERIE}}, "serien_min": 0}
 
 - **Archiv** ist der alte Weg: Freigegebenes jederzeit ansehen. Für „klein“ und „kind“ ist es ab Werk aus, dann gibt es alles nur zum
   Ausleihen. Ist es an, entscheidet je Titel „modus“ (vom Titel, von seinem Ordner, sonst die Vorgabe für Filme und Serien).
+- **Film-Archiv (9.0.8):** Alle freigegebenen Filme lassen sich jederzeit einzeln leihen, zum eigenen Preis und ohne die Grenzen des
+  Wochenpakets. Je Titel oder Ordner: „preis_archiv“ und „im_archiv“ (false = nicht anbieten).
+- **Serien (9.0.8):** Von den Eltern einzeln angeboten: Preis für die ganze Serie und/oder je Folge, dazu Folgen am Tag. Sie gehören
+  dann nicht mehr zum Wochenpaket oder zum freien Archiv.
+- **Serien-Ordner (9.0.9):** Was in einem eigenen Serien-Ordner („@s1/…“) liegt, sieht das Kind nur, wenn die Serie angeboten wird. Angaben
+  zum Ordner selbst sind die Vorgabe für alle Serien darin; eigene Angaben einer Serie gehen vor. Preis je Folge fest oder nach Länge,
+  Tagesgrenze in Folgen oder Minuten. „serien_min“: alle Serien zusammen, Minuten am Tag (0 = keine Grenze).
 - **Videotag:** beginnt um 4 Uhr. Ein Film am Freitag bis 0:30 Uhr gehört zum Freitag.
 - **Woche:** beginnt am Wechseltag zur Wechselzeit, nicht am Montag. Ihr Name ist das Datum dieses Tages (kein Ärger am Jahresende).
 """
@@ -17,7 +25,7 @@ import math
 import random
 from datetime import date, datetime, time as uhrzeit, timedelta
 
-from . import ferien, hoerbuch, zeitkonto
+from . import archiv as archiv_mod, ferien, hoerbuch, zeitkonto
 
 MODI = ("archiv", "paket")
 ALTER = (0, 6, 12, 16, 18)
@@ -31,7 +39,15 @@ VORGABE = {
     "premium": {"an": True, "aufschlag": 50, "ab": "17:00", "bis": "13:00", "morgens": "07:00", "ende": "22:00"},
     "paket": {"groesse": 6, "tag": 4, "zeit": "14:00", "automatik": False},          # tag: 0 = Montag, 4 = Freitag
     "autoplay": False, "folgen": 2, "folgen_min": 90,
+    "film_archiv": {"an": False, "preis": 30, "tag": 0},             # tag: Filme am Tag, 0 = keine Grenze
+    "serien": {}, "serien_min": 0,
 }
+SERIE = {"an": False, "ganz": 200, "folge": 10, "tag": 2,            # Preis None: so gibt es sie nicht
+         "preis_art": "fest", "je10": 4,                             # „laenge“: Diamanten je 10 Minuten statt „folge“
+         "ganz_art": "fest", "anteil": 70,                           # „anteil“: ganze Serie = so viel Prozent aller Folgen zusammen
+         "grenze": "folgen", "minuten": 45}                          # „minuten“: Minuten am Tag statt „tag“
+SERIE_NEU = {"preis_art": "laenge", "ganz_art": "anteil", "grenze": "minuten"}       # Vorgabe eines neu eingetragenen Serien-Ordners
+SERIEN_MAX = 300
 FRIST_S = 48 * 3600
 GESEHEN = 0.9
 TITEL_MAX = 1000
@@ -45,7 +61,7 @@ def einstellungen(e, stufe="kind"):
     """Vollständige Einstellungen dieser Person."""
     aus = copy.deepcopy(VORGABE)
     for k, v in (e if isinstance(e, dict) else {}).items():
-        if k in ("vorgabe", "premium", "paket") and isinstance(v, dict):
+        if k in ("vorgabe", "premium", "paket", "film_archiv") and isinstance(v, dict):
             aus[k].update({f: w for f, w in v.items() if f in VORGABE[k]})
         elif k == "archiv_min":
             aus[k] = {a: v.get(a) for a in ("schultag", "frei")} if isinstance(v, dict) else {"schultag": None, "frei": None}
@@ -56,7 +72,9 @@ def einstellungen(e, stufe="kind"):
     if aus["alter"] is None:
         aus["alter"] = ALTER_STUFE.get(stufe, 0)
     if stufe == "erwachsen":                                        # ohne Diamanten, ohne Paket, ohne Grenzen
-        aus.update(archiv=True, diamanten=False, archiv_min={"schultag": None, "frei": None}, alter=18)
+        aus.update(archiv=True, diamanten=False, archiv_min={"schultag": None, "frei": None}, alter=18, serien={})
+        aus["film_archiv"]["an"] = False
+        aus["serien_min"], aus["alle_serien"] = 0, True
         aus["vorgabe"] = {"film": "archiv", "serie": "archiv"}
         aus["titel"] = {p: {k: v for k, v in t.items() if k != "modus"} for p, t in aus["titel"].items()}
     return aus
@@ -88,10 +106,10 @@ def pruefe(e):
     if e.get("alter") is not None and (isinstance(e["alter"], bool) or e["alter"] not in ALTER):
         raise ValueError("Videothek: unbekannte Altersfreigabe.")
     for feld, von, bis, was in (("preis", 0, 1000, "Preis"), ("woche_max", 0, 21, "Filme je Woche"), ("tag_max", 1, 5, "Filme am Tag"),
-                                ("folgen", 1, 10, "Folgen bis zum Schluss"), ("folgen_min", 20, 240, "Länge einer Serien-Ausleihe")):
+                                ("serien_min", 0, 600, "Serien am Tag, Minuten"), ("folgen", 1, 10, "Folgen bis zum Schluss"), ("folgen_min", 20, 240, "Länge einer Serien-Ausleihe")):
         if feld in e:
             _ganz(e[feld], von, bis, was)
-    for feld in ("vorgabe", "premium", "paket"):
+    for feld in ("vorgabe", "premium", "paket", "film_archiv"):
         if feld in e and (not isinstance(e[feld], dict) or set(e[feld]) - set(VORGABE[feld])):
             raise ValueError("Videothek: ungültige Angaben.")
     if any(m not in MODI for m in e.get("vorgabe", {}).values()):
@@ -118,20 +136,53 @@ def pruefe(e):
     _uhr(k["zeit"], "Wechselzeit")
     if not isinstance(k["automatik"], bool):
         raise ValueError("Videothek: Automatik muss an oder aus sein.")
+    fa = dict(VORGABE["film_archiv"], **e.get("film_archiv", {}))
+    if not isinstance(fa["an"], bool):
+        raise ValueError("Videothek: Das Film-Archiv muss an oder aus sein.")
+    _ganz(fa["preis"], 0, 1000, "Preis im Film-Archiv")
+    _ganz(fa["tag"], 0, 20, "Filme am Tag aus dem Film-Archiv")
+    _pruefe_serien(e.get("serien", {}))
     titel = e.get("titel", {})
     if not isinstance(titel, dict) or len(titel) > TITEL_MAX:
         raise ValueError("Videothek: zu viele einzelne Titel (höchstens %d)." % TITEL_MAX)
     for pfad, t in titel.items():
         if not isinstance(pfad, str) or not pfad or hoerbuch.sauberer_pfad(pfad) != pfad or not isinstance(t, dict) \
-                or set(t) - {"modus", "alter", "preis"}:
+                or set(t) - {"modus", "alter", "preis", "preis_archiv", "im_archiv"}:
             raise ValueError("Videothek: ungültige Angaben zu „%s“." % str(pfad)[:80])
         if t.get("modus") is not None and t["modus"] not in MODI:
             raise ValueError("Videothek: Archiv oder Wochenpaket („%s“)." % pfad[:80])
         if t.get("alter") is not None and (isinstance(t["alter"], bool) or t["alter"] not in ALTER):
             raise ValueError("Videothek: unbekannte Altersfreigabe („%s“)." % pfad[:80])
-        if t.get("preis") is not None:
-            _ganz(t["preis"], 0, 1000, "Preis für „%s“" % pfad[:80])
+        for feld in ("preis", "preis_archiv"):
+            if t.get(feld) is not None:
+                _ganz(t[feld], 0, 1000, "Preis für „%s“" % pfad[:80])
+        if t.get("im_archiv") is not None and not isinstance(t["im_archiv"], bool):
+            raise ValueError("Videothek: Im Film-Archiv ja oder nein („%s“)." % pfad[:80])
     return e
+
+
+def _pruefe_serien(serien):
+    if not isinstance(serien, dict) or len(serien) > SERIEN_MAX:
+        raise ValueError("Videothek: zu viele Serien (höchstens %d)." % SERIEN_MAX)
+    for pfad, s in serien.items():
+        if not isinstance(pfad, str) or not pfad or hoerbuch.sauberer_pfad(pfad) != pfad or not isinstance(s, dict) or set(s) - set(SERIE):
+            raise ValueError("Videothek: ungültige Angaben zur Serie „%s“." % str(pfad)[:80])
+        s, name = _serie_werte(serien, pfad), pfad.split("/")[-1][:60]
+        if name.startswith("@s"):
+            name = "Vorgabe des Ordners"
+        if s["preis_art"] not in ("fest", "laenge") or s["ganz_art"] not in ("fest", "anteil") or s["grenze"] not in ("folgen", "minuten"):
+            raise ValueError("Videothek: ungültige Angaben zur Serie „%s“." % name)
+        if not isinstance(s["an"], bool):
+            raise ValueError("Videothek: „%s“ muss an oder aus sein." % name)
+        for feld, was in (("ganz", "Preis für die ganze Serie"), ("folge", "Preis je Folge")):
+            if s[feld] is not None:
+                _ganz(s[feld], 0, 5000, "%s „%s“" % (was, name))
+        if s["an"] and s["ganz"] is None and s["folge"] is None:
+            raise ValueError("Videothek: „%s“ braucht einen Preis für die ganze Serie oder je Folge." % name)
+        _ganz(s["tag"], 1, 20, "Folgen am Tag für „%s“" % name)
+        _ganz(s["je10"], 0, 500, "Preis je 10 Minuten für „%s“" % name)
+        _ganz(s["anteil"], 10, 100, "Anteil in Prozent für „%s“" % name)
+        _ganz(s["minuten"], 5, 600, "Minuten am Tag für „%s“" % name)
 
 
 def _aufwaerts(pfad):
@@ -149,8 +200,60 @@ def wert_fuer(e, pfad, feld):
     return None
 
 
+def _serie_werte(serien, pfad):
+    """Angaben zu einer Serie: ab Werk, darüber die Vorgabe des Serien-Ordners, darüber die eigenen."""
+    aus = dict(SERIE)
+    for p in reversed(list(_aufwaerts(pfad))):
+        aus.update(serien.get(p) or {})
+    return aus
+
+
+def serie(e, pfad):
+    """Das Angebot der Eltern für diese Serie (auch für ihre Folgen) oder None."""
+    s = _serie_werte(e["serien"], pfad)
+    return s if s["an"] else None
+
+
+def folge_preis(s, dauer):
+    """Diamanten für eine Folge. Nach Länge: je 10 Minuten, gerundet, mindestens 1 (außer der Preis ist 0)."""
+    if s["folge"] is None:
+        return None
+    if s["preis_art"] == "fest":
+        return s["folge"]
+    return max(1, int((dauer or FOLGE_S) / 600 * s["je10"] + 0.5)) if s["je10"] else 0
+
+
+def alle_folgen_preis(s, laengen, folgen):
+    """Was alle Folgen einzeln kosten würden. Noch nicht gemessene zählen wie der Schnitt der gemessenen."""
+    s = dict(s, folge=SERIE["folge"] if s["folge"] is None else s["folge"])
+    preise = [folge_preis(s, x) for x in laengen] or [folge_preis(s, None)]
+    return int(sum(preise) / len(preise) * (folgen or len(laengen)) + 0.5)
+
+
+def ganz_preis(s, laengen, folgen):
+    """Diamanten für die ganze Serie oder None. Anteilig: Eine kurze Serie kostet weniger als eine lange, höchstens 5000."""
+    if s["ganz"] is None or s["ganz_art"] == "fest":
+        return s["ganz"]
+    summe = alle_folgen_preis(s, laengen, folgen)
+    return min(5000, max(1, int(summe * s["anteil"] / 100 + 0.5))) if summe else 0
+
+
+def im_film_archiv(e, pfad, typ):
+    """Lässt sich dieser Film jederzeit einzeln leihen? Was ohne Diamanten frei ist, braucht das nicht."""
+    return bool(e["film_archiv"]["an"]) and typ == "film" and wert_fuer(e, pfad, "im_archiv") is not False and modus(e, pfad, typ) == "paket"
+
+
+def leihen_an(e):
+    """Gibt es hier überhaupt etwas für Diamanten? Dann kostet Stöbern keine Zeit."""
+    return hat_paket(e) or bool(e["film_archiv"]["an"]) or any(s.get("an") for s in e["serien"].values())
+
+
 def modus(e, pfad, typ):
-    """„archiv“ oder „paket“. Unbekannter Typ: nur dann Archiv, wenn beide Vorgaben es sagen."""
+    """„serie“ (einzeln angeboten), „archiv“ oder „paket“. Unbekannter Typ: nur dann Archiv, wenn beide Vorgaben es sagen."""
+    if serie(e, pfad):
+        return "serie"
+    if archiv_mod.ist_serien_ordner(pfad):                          # im Serien-Ordner, aber nicht angeboten: gibt es für das Kind nicht
+        return "archiv" if e.get("alle_serien") else "aus"
     if not e["archiv"]:
         return "paket"
     eigen = wert_fuer(e, pfad, "modus")
@@ -169,11 +272,17 @@ def alter_passt(e, pfad):
     return None if a is None else a <= e["alter"]
 
 
-def preis(e, pfad, premium=False):
-    """Diamanten für diesen Titel. Premium: Aufschlag, aufgerundet."""
+def preis(e, pfad, premium=False, weg="", dauer=None, laengen=(), folgen=0):
+    """Diamanten für diesen Titel. Premium: Aufschlag, aufgerundet. ``weg``: "" (Wochenpaket), „archiv“, „folge“ oder „ganz“."""
     if not e["diamanten"]:
         return 0
+    if weg in ("folge", "ganz"):
+        s = serie(e, pfad) or SERIE
+        return (folge_preis(s, dauer) if weg == "folge" else ganz_preis(s, laengen, folgen)) or 0
     p = wert_fuer(e, pfad, "preis")
+    if weg == "archiv":                                             # nie billiger als derselbe Film im Wochenpaket
+        eigen = wert_fuer(e, pfad, "preis_archiv")
+        p = max(e["film_archiv"]["preis"], p or 0) if eigen is None else eigen
     p = e["preis"] if p is None else p
     return -(-p * (100 + e["premium"]["aufschlag"]) // 100) if premium else p
 

@@ -92,7 +92,7 @@ def _personen(hub):
 
 def _freigaben(einst):
     """Server-Namen aller eingetragenen Freigabe-Ordner (Filme, Musik, Bilder, Klänge)."""
-    links = [a["ordner"] for a in archiv.einstellungen(einst.get("archiv")).values()]
+    links = [a["ordner"] for a in archiv.einstellungen(einst.get("archiv")).values()] + [o["link"] for o in archiv.serien_ordner(einst.get("serien_ordner"))["liste"]]
     links.append(design.einstellungen(einst.get("design")).get("hintergrund_ordner"))
     kl = klaenge.einstellungen(einst.get("klaenge"))
     return [_host(z) for link in links + [kl["ordner"]] + list(kl["ordner_arten"].values()) for z in str(link or "").split()]

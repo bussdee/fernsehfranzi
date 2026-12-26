@@ -36,9 +36,13 @@ const STICHWORTE = [
   ["hintergrundbild tapete wallpaper", "Eigene Hintergründe", "design", "Hintergr"],
   ["leise laut lautstärke ton", "Lautstärke", "klaenge", "Lautstärke"],
   ["plex film serie freigeben fsk", "Filme freigeben", "filme_musik", ""],
+  ["film-archiv filmarchiv filme ausleihen leihen einzeln preis netflix kategorien diamanten", "Film-Archiv", "videothek", "Film-Archiv"],
+  ["serien serie folgen episoden staffel preis ganze serie folgen am tag serien-ordner youtube-serien tv-serien minuten länge", "Serien", "serien", ""],
+  ["fernseher ansehen vorschau kinderansicht kacheln ausprobieren probelauf einsehen", "Fernseher ansehen", "ausprobieren", ""],
   ["filmpaket weihnachten geburtstag ferien mehrere filme zu einem preis angebot aktion", "Film-Pakete für besondere Tage", "videothek", "Film-Pakete"],
   ["datenschutz daten privat speichern gespeichert internet dsgvo export exportieren mitnehmen tracking cloud", "Eure Daten", "daten", ""],
   ["lizenz urheber quelle impressum copyright tmdb emoji schrift info", "Über und Lizenzen", "ueber", ""],
+  ["handbuch anleitung buch amazon taschenbuch pdf drucken hilfe kurzanleitung", "Anleitungen und Buch", "hilfe", ""],
   ["update version neu aktualisieren", "Update", "geraet", "Update"],
 ];
 
@@ -51,7 +55,9 @@ const NACHGELADEN = {
   lieder: ["🎼 Lieder aus Takten", "🥁 Takte", "🎙 Kurze Geräusche", "Soundboard", "Klang-Tasten", "Höchstens so viele Aufnahmen behalten"],
   videothek: ["📊 Was wurde geschaut?", "📦 Wochenpaket", "Automatik (ohne Bestätigung)", "Filme und Serien im Paket", "Neues Paket am", "💎 Ausleihen", "Kostet Diamanten", "🎁 Film-Pakete für besondere Tage",
     "Preis für einen Film", "Ausleihen je Woche", "Höchstens am Tag", "Serie: Minuten je Ausleihe", "Filme bis", "📚 Freies Archiv", "✨ Premium", "Premium anbieten",
-    "Aufschlag in Prozent", "Freitag ab", "Sonntag bis", "Morgens frühestens", "Späteste Endzeit", "👋 Nach dem Film", "Folgen bis zum Schluss", "Nächste Folge von selbst"],
+    "Aufschlag in Prozent", "Freitag ab", "Sonntag bis", "Morgens frühestens", "Späteste Endzeit", "👋 Nach dem Film", "Folgen bis zum Schluss", "Nächste Folge von selbst",
+    "🎞️ Film-Archiv", "Film-Archiv anbieten", "📺 Serien"],
+  serien: ["📺 Serien", "Alle Serien zusammen, Minuten am Tag", "📁 Serien-Ordner", "Neuer Serien-Ordner", "Name am Fernseher", "🎬 Serien im Film-Ordner", "Bilder und Texte von TMDB", "Einzelne Folgen ausleihen", "Ganze Serie kaufen", "Folgen am Tag, höchstens", "Minuten am Tag, höchstens"],
   profile: ["Name", "Schutzstufe", "Oberfläche am Fernseher", "Franzi: Begleiterin, im Hintergrund oder aus", "am Fernseher selbst umstellen darf", "Schaut noch jemand fern?", "Person hinzufügen"],
   daten: ["Was das Haus verlässt", "Was gespeichert ist", "Mikrofon und Kamera"],
   ueber: ["Danke und Quellen", "Mitgelieferte Teile", "Dienste und Programme, die nicht mitgeliefert werden", "Hinweis"],
@@ -168,7 +174,7 @@ const ohneSymbol = (text) => text.replace(/^[^\p{L}\p{N}„(+]+/u, "") || text;
 
 /** Suchfeld mit Trefferliste. liste(): Verzeichnis, geheZu(reiter, bereich), wurzel: die ganze Seite */
 export function suchFeld({ liste, geheZu, wurzel }) {
-  const feld = el("input", { type: "search", class: "eh-breit eh-menue-suche", placeholder: "🔍 Einstellung oder App suchen …",
+  const feld = el("input", { type: "search", class: "eh-breit eh-menue-suche", placeholder: "🔍 Suchen …",
                              "aria-label": "Einstellung oder App suchen", autocomplete: "off" });
   const box = el("div", { class: "eh-such-treffer", hidden: true, role: "listbox" });
   const zeige = (alle = false) => {

@@ -84,7 +84,7 @@ export function karteDrucker({ einst, geaendert }) {
         : [hilfe("Kein Drucker gefunden. Ist er eingeschaltet und im selben WLAN wie der Fernseher?")]));
     } catch (f) { funde.replaceChildren(hilfe("⚠️ " + fehlerText(f))); }
   }
-  const feld = eingabe(e.adresse, () => {}, { placeholder: "Name oder Adresse vom Drucker", "aria-label": "Adresse vom Drucker", class: "eh-breit" });
+  const feld = eingabe(e.adresse, () => {}, { placeholder: "Name oder Adresse", "aria-label": "Adresse vom Drucker", class: "eh-breit" });
   return karte("Drucker",
     hilfe("Geht mit WLAN-Druckern, die ohne Treiber drucken können (AirPrint oder Mopria steht meist auf der Packung). Der Fernseher spricht direkt mit dem Drucker, nichts geht ins Internet."),
     stand, zeile("Drucken am Fernseher anbieten", an),

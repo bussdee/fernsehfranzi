@@ -12,12 +12,16 @@ Regeln (rein) stehen in ``videothek_regeln.py``. Hier: Stand der Person (``video
 - **Geprüft wird hier**, nicht in der Oberfläche: ``darf`` vor jeder Datei, ``starten`` vor jedem Film, ``leihen`` vor jeder Buchung.
 - **Diamanten** laufen nur über ``Kasse``. Jede Ausleihe hat einen Schlüssel. Erst steht die Ausleihe auf der Platte, dann wird
   abgebucht; ``klaeren`` bringt nach einem Stromausfall beides zusammen.
+- **Wege** (9.0.8): Ohne „weg“ kommt eine Ausleihe aus dem Wochenpaket. „archiv“ = einzelner Film aus dem Film-Archiv, „folge“ = eine
+  Folge, beide einmal ansehen in 48 Stunden. „ganz“ = eine gekaufte Serie: Sie bleibt für immer (Zustand „gestartet“, keine Frist, keine
+  Teile), die Stelle je Folge steht wie im Archiv in ``hoerbuch.json``. Folgen am Tag zählt ``folgen_heute``.
 - **Fristen** sind Sekunden seit 1970 (``timestamp``), damit 48 Stunden auch bei der Zeitumstellung 48 Stunden sind.
 - Solange die Uhr nicht sicher steht (Pi 3 ohne Echtzeituhr), startet keine Ausleihe, und nichts läuft ab.
 """
 import copy
 import logging
 import threading
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
@@ -41,6 +45,11 @@ PAUSE_S = 10 * 60             # so lange zählt ein angehaltener Film noch als �
 UNTERBROCHEN_S = 15 * 60     # höchstens so lange vor einer Sperrzeit geschaut: Sie hat den Film unterbrochen
 RUNDE_PAUSE_S = 30 * 60      # nach so viel Pause beginnt „zwei Folgen am Stück“ von vorn
 AKTIV = ("offen", "gestartet")
+WEGE = ("", "archiv", "folge", "ganz")
+MESSEN_MAX = 6000            # so viele Folgen misst ein Durchgang höchstens
+LAENGEN_MAX = 20000
+PASST_NOCH_S = 180           # so viel darf eine Folge länger sein als die Minuten, die heute noch übrig sind
+FOLGE_ZAEHLT_S = 60          # so lange muss eine Folge laufen, bis sie zu den Folgen des Tages zählt
 
 
 class Kasse:
@@ -119,6 +128,8 @@ class Videothek:
         self._index = (None, {})
         self._scan = {"laeuft": False, "ab": -1e9}
         self._laengen = None
+        self._laengen_je = {}
+        self._messung = {"laeuft": False, "fertig": False, "ohne": set()}
         self._umzug = None
         self._offen = True            # nach dem Laden einmal Buchungen klären
 
@@ -235,12 +246,15 @@ class Videothek:
                 self.speichern()
             eigen = copy.deepcopy(self.hub.einstellungen.get("videothek") or {})
             titel = eigen.get("titel") or {}
-            if any(p in wege for p in titel):
-                fertig = {p: t for p, t in titel.items() if p not in wege}
-                for p, t in titel.items():
-                    if p in wege:
-                        fertig.setdefault(wege[p], t)
-                self.hub.einstellungen_aendern({"videothek": dict(eigen, titel=fertig)})
+            serien = eigen.get("serien") or {}
+            if any(p in wege for p in [*titel, *serien]):
+                def mit(alle):
+                    fertig = {p: t for p, t in alle.items() if p not in wege}
+                    for p, t in alle.items():
+                        if p in wege:
+                            fertig.setdefault(wege[p], t)
+                    return fertig
+                self.hub.einstellungen_aendern({"videothek": dict(eigen, titel=mit(titel), **({"serien": mit(serien)} if serien else {}))})
             pfad = self.hub._pfad("hoerbuch.json")
             alle = daten.lies_json(pfad) or {}
             f, liste = alle.get(APP + "#fortschritt") or {}, alle.get(APP + "#favoriten") or []
@@ -257,26 +271,73 @@ class Videothek:
         """Im Hintergrund nachsehen, welche Filme es gibt. Ist der Ordner nicht erreichbar, bleibt der letzte Stand."""
         a = self.hub.archiv()["video"]
         if self._scan["laeuft"] or not a["ordner"] or not a["freigaben"] or self.hub.monoton() < self._scan["ab"] or not self.scan_noetig():
+            if not self._scan["laeuft"] and not self._messung["fertig"] and not self._messung["laeuft"] and a.get("serien"):
+                threading.Thread(target=self.messen, daemon=True, name="videolaengen").start()
             return self._scan["laeuft"]
         self._scan = {"laeuft": True, "ab": self.hub.monoton() + SCAN_PAUSE_S}
 
         def arbeit():
             try:
-                scan = medienscan.filme_scannen(lambda p: self._liste_holen(p), a["freigaben"])
+                scan = medienscan.filme_scannen(lambda p: self._liste_holen(p), a["freigaben"], a.get("serien") or ())
                 if scan["fehler"]:                       # was darunter lag, bleibt; alles andere wird neu
                     log.warning("Videothek: Ordner nicht lesbar (%s) - dort bleibt der letzte Stand.", scan["fehler"][0][:100])
                 if scan["eintraege"] or not scan["fehler"]:
                     self.hub.medienarchiv._katalog_merken("filme", scan)
                     self.hub.medienarchiv.film_infos_ergaenzen()
+                self._messung["fertig"] = False
             except Exception:   # noqa: BLE001 - Hintergrund-Arbeit darf nie den Server stören
                 log.exception("Videothek: Suche nach Filmen")
             finally:
                 self._scan["laeuft"] = False
+            self.messen()
         t = threading.Thread(target=arbeit, daemon=True, name="videothek")
         t.start()
         if warten:
             t.join(30)
         return self._scan["laeuft"]
+
+    def neu_scannen(self):
+        """Sofort nachsehen (die Eltern haben gerade einen Ordner eingetragen)."""
+        self._listen.clear()
+        kat = self.hub.metadaten.daten["katalog"].get("filme")
+        if kat:
+            kat["zeit"] = "2000-01-01T00:00:00"
+        self._scan["ab"] = -1e9
+        return self.scannen()
+
+    def messen(self):
+        """Im Hintergrund: wie lang die Folgen in den Serien-Ordnern sind. Daran hängen Preis und Tagesgrenze. Läuft gerade ein Film, wartet es."""
+        with self.lock:
+            if self._messung["laeuft"]:
+                return
+            self._messung["laeuft"] = True
+        neu = 0
+        try:
+            for t in [t for t in list(self.titel().values()) if t["typ"] == "serie" and archiv_mod.ist_serien_ordner(t["pfad"])]:
+                try:
+                    l = self._liste_holen(t["pfad"])
+                    dateien = self._videos(l)
+                    for o in l["ordner"]:
+                        if not medienscan.EXTRAS.match(o["name"]):
+                            dateien += self._videos(self._liste_holen(o["pfad"]))
+                except ValueError:
+                    continue
+                for f in dateien:
+                    if self.laengen().get(f) or f in self._messung["ohne"]:
+                        continue
+                    if self._lauf or neu >= MESSEN_MAX:                    # der Film hat Vorrang; beim nächsten Öffnen geht es weiter
+                        return
+                    if self.laenge(f, holen=True, sichern=neu % 50 == 49) is None:
+                        self._messung["ohne"].add(f)
+                    neu += 1
+            self._messung["fertig"] = True
+        except Exception:   # noqa: BLE001 - Hintergrund-Arbeit darf nie den Server stören
+            log.exception("Videothek: Länge der Folgen")
+        finally:
+            self._messung["laeuft"] = False
+            if neu:
+                self._laengen_sichern()
+                log.info("Videothek: %d Folgen gemessen.", neu)
 
     # ------------------------------------------------------------ Ordner, Länge, „ist die Datei da?“ (Netz, nie mit Sperre)
     def _link(self):
@@ -296,7 +357,11 @@ class Videothek:
         return l
 
     def _folgen(self, ordner):
-        return [t["pfad"] for t in self._liste(ordner)["titel"] if not medienscan.NEBEN.search(t["name"])]
+        return self._videos(self._liste(ordner))
+
+    @staticmethod
+    def _videos(l):
+        return [t["pfad"] for t in l["titel"] if not medienscan.NEBEN.search(t["name"])]
 
     def _lies(self, datei):
         adresse = hoerbuch.datei_adresse(self._link(), datei, hoerbuch.VIDEO)
@@ -315,7 +380,7 @@ class Videothek:
             self._laengen = roh if isinstance(roh, dict) else {}
         return self._laengen
 
-    def laenge(self, datei, holen=False):
+    def laenge(self, datei, holen=False, sichern=True):
         """Länge in Sekunden oder None. ``holen``: im Dateikopf nachsehen und merken."""
         alle = self.laengen()
         if alle.get(datei) or not holen:
@@ -326,21 +391,53 @@ class Videothek:
             log.info("Länge von %s: %s", datei, fehler)
             return None
         if s:
-            self._laenge_merken(datei, s)
+            self._laenge_merken(datei, s, sichern)
         return s
 
-    def _laenge_merken(self, datei, s):
+    def _laenge_merken(self, datei, s, sichern=True):
         with self.lock:
             alle = self.laengen()
             if alle.get(datei) == s:
                 return
-            if len(alle) > 4000:
+            if len(alle) > LAENGEN_MAX:
                 alle.clear()
             alle[datei] = s
+            if sichern:
+                self._laengen_sichern()
+
+    def _laengen_sichern(self):
+        with self.lock:
+            alle = self.laengen()
             try:
                 daten.schreibe_json(self.hub.profile.ablage.pfad(LAENGEN), alle)
             except OSError as fehler:
                 log.error("Videolängen: %s", fehler)
+
+    def serie_laengen(self, serie):
+        """Bekannte Längen aller Folgen dieser Serie, sortiert (Sekunden)."""
+        alle = [(f, s) for f, s in list(self.laengen().items()) if s]
+        marke, nach = (len(alle), sum(s for _, s in alle)), {}
+        if self._laengen_je.get("marke") != marke:                       # einmal ordnen statt für jede Serie alle Längen durchzugehen
+            for f, s in alle:
+                while "/" in f:
+                    f = f.rsplit("/", 1)[0]
+                    nach.setdefault(f, []).append(s)
+            self._laengen_je = {"marke": marke, "nach": {p: sorted(l) for p, l in nach.items()}}
+        return list(self._laengen_je["nach"].get(serie) or ())
+
+    def _ganz_preis(self, e, pfad):
+        """Was die ganze Serie gerade kostet."""
+        return regeln.preis(e, pfad, weg="ganz", laengen=self.serie_laengen(pfad), folgen=(self.titel().get(pfad) or {}).get("folgen") or 0)
+
+    def folge_dauer(self, datei, serie=None):
+        """Länge einer Folge. Lässt sie sich nicht messen, gilt die übliche Länge dieser Serie."""
+        s = self.laenge(datei)
+        if s:
+            return s
+        if serie is None:
+            serie = (self.titel_von(datei) or {}).get("pfad")
+        alle = self.serie_laengen(serie) if serie else []
+        return alle[len(alle) // 2] if alle else regeln.FOLGE_S
 
     def datei_da(self, datei):
         """„da“, „fehlt“ (gelöscht oder umbenannt) oder „weg“ (Netz oder Server antwortet nicht)."""
@@ -355,7 +452,7 @@ class Videothek:
         except (OSError, ValueError):
             return "weg"
         try:                                            # Antwortet auch die Freigabe selbst mit 404, liegt es nicht an diesem Film
-            self._liste_holen("")
+            self._liste_holen(archiv_mod.oberster(datei) if archiv_mod.ist_serien_ordner(datei) else "")
         except ValueError:
             return "weg"
         return "fehlt"
@@ -371,7 +468,69 @@ class Videothek:
                 for t in x["teile"]:
                     if t["datei"] == datei and not t["zu"]:
                         return x, t
-        return None, None
+        return self.gekauft(datei), None
+
+    def gekauft(self, pfad):
+        """Die ganz gekaufte Serie, zu der dieser Titel oder diese Folge gehört, oder None."""
+        return next((x for x in self.d["leihen"] if x.get("weg") == "ganz" and x["zustand"] in AKTIV
+                     and (pfad == x["pfad"] or pfad.startswith(x["pfad"] + "/"))), None)
+
+    def serie_heute(self, serie, jetzt, ohne=""):
+        """(Folgen, Sekunden) dieser Serie heute; ``serie`` None: alle Serien zusammen. Eine angefangene Folge zählt mit ihrer ganzen Länge,
+        der Rest einer Folge von gestern nicht noch einmal."""
+        tag, alle = self.d["tage"].get(regeln.videotag(jetzt).isoformat()) or {}, self.titel()
+        da = [(f, z) for f, z in tag.items() if f != ohne and not z.get("rest") and z["s"] >= FOLGE_ZAEHLT_S and z["art"] != "archiv"
+              and (z["titel"] == serie if serie else (alle.get(z["titel"]) or {}).get("typ") == "serie")]
+        return len(da), sum(max(z["s"], self.laenge(f) or 0) for f, z in da)
+
+    def folgen_heute(self, serie, jetzt, ohne=""):
+        return self.serie_heute(serie, jetzt, ohne)[0]
+
+    def _serie_regel(self, pfad, e):
+        """Tagesgrenze dieser Serie: das Angebot der Eltern, sonst was beim Kauf galt."""
+        s, x = regeln.serie(e, pfad), self.gekauft(pfad)
+        if s:
+            return s
+        return dict(regeln.SERIE, **dict({"tag": x.get("folgen_tag", regeln.SERIE["tag"])}, **x.get("regel") or {})) if x else None
+
+    def _serie_rest(self, serie, regel, e, jetzt, ohne=""):
+        """(Folgen, Sekunden), die heute von dieser Serie noch gehen; None = hier keine Grenze. Dazu, ob heute schon eine Serie lief."""
+        n, s = self.serie_heute(serie, jetzt, ohne)
+        folgen = regel["tag"] - n if regel["grenze"] == "folgen" else None
+        sekunden = None if regel["grenze"] == "folgen" else regel["minuten"] * 60 - s
+        gesamt = None
+        if e["serien_min"]:
+            m, alle = self.serie_heute(None, jetzt, ohne)
+            gesamt = e["serien_min"] * 60 - alle if m else None
+        return folgen, sekunden if n else None, gesamt
+
+    def _folge_grund(self, datei, jetzt, e):
+        """"" oder warum heute keine (weitere) Folge dieser Serie geht."""
+        t, regel = self.titel_von(datei), self._serie_regel(datei, e)
+        if regel is None or t is None:
+            return ""
+        folgen, sekunden, gesamt = self._serie_rest(t["pfad"], regel, e, jetzt, datei)
+        dauer, grund = self.folge_dauer(datei, t["pfad"]), ""
+        if folgen is not None and folgen <= 0:
+            grund = "Heute hast du von dieser Serie schon %s gesehen. Morgen geht es weiter." % ("eine Folge" if regel["tag"] == 1 else "%d Folgen" % regel["tag"])
+        for rest, was in ((sekunden, "von dieser Serie"), (gesamt, "für Serien")):               # die erste Folge des Tages geht immer
+            if not grund and rest is not None and rest + PASST_NOCH_S < dauer:
+                grund = "Heute sind %s noch %d Minuten übrig, diese Folge dauert %d. Morgen geht es weiter." % (was, rest // 60, regeln.minuten(dauer)) \
+                    if rest >= 120 else "Für heute hast du %s genug gesehen. Morgen geht es weiter." % was
+        if not grund:
+            return ""
+        z = (self.d["tage"].get(regeln.videotag(jetzt).isoformat()) or {}).get(datei) or {}
+        if z and (z.get("rest") or z["s"] >= FOLGE_ZAEHLT_S) or self._ist_rest(datei, jetzt):       # schon angefangen: darf zu Ende laufen
+            return ""
+        return grund
+
+    def _ist_rest(self, datei, jetzt):
+        """An einem früheren Tag angefangen und noch nicht zu Ende gesehen?"""
+        _, t = self.leihe_fuer(datei)
+        if (t["s"] if t else self._stelle(datei)) < FOLGE_ZAEHLT_S:
+            return False
+        heute = regeln.videotag(jetzt).isoformat()
+        return any(tag < heute and datei in z for tag, z in self.d["tage"].items())
 
     def aktive(self):
         return [x for x in self.d["leihen"] if x["zustand"] in AKTIV]
@@ -379,14 +538,14 @@ class Videothek:
     def woche_zahl(self, e, jetzt):
         """Ausleihen dieser Woche. Noch nicht Gestartetes zählt immer mit - so lässt sich nichts ansparen."""
         ab = regeln.woche_beginn(e, jetzt).isoformat()
-        return sum(1 for x in self.d["leihen"] if not x.get("aktion") and (x["zustand"] == "offen"
+        return sum(1 for x in self.d["leihen"] if not x.get("aktion") and not x.get("weg") and (x["zustand"] == "offen"
                    or (x["zustand"] in ("gestartet", "fertig", "abgelaufen") and x.get("start_zeit", "") >= ab)))
 
     def _heute_andere(self, jetzt, x):
         """Leihfilme, die heute schon liefen. Filme aus einem Film-Paket haben ihre eigene Grenze und zählen nur untereinander."""
         tag = regeln.videotag(jetzt).isoformat()
         return sum(1 for y in self.d["leihen"] if y["id"] != x["id"] and tag in y["tage"] and y["zustand"] not in ("zurueck", "fehlt")
-                   and y.get("aktion") == x.get("aktion"))
+                   and y.get("aktion") == x.get("aktion") and y.get("weg", "") == x.get("weg", ""))
 
     def aufraeumen(self, jetzt):
         """Klären, erstatten, ablaufen lassen. Wiederholbar, auch nach einem Stromausfall an jeder Stelle."""
@@ -402,7 +561,8 @@ class Videothek:
                 self._offen = False
                 e = self.e()
                 for x in self.aktive():
-                    if not self.freigegeben(x["pfad"], e):      # Eltern haben die Freigabe zurückgenommen
+                    ordner_weg = archiv_mod.ist_serien_ordner(x["pfad"]) and archiv_mod.oberster(x["pfad"]) not in self.freigaben()
+                    if ordner_weg or (not self.freigegeben(x["pfad"], e) and x.get("weg") != "ganz"):      # Eltern haben die Freigabe zurückgenommen
                         self._fehlt(x, jetzt)
                 for x in [x for x in self.d["leihen"] if x.get("erstatten")]:
                     self.kasse.zurueckgeben(jetzt, x, "Zurück: %s" % x["name"])
@@ -414,7 +574,7 @@ class Videothek:
             if self._uhr_ok():
                 for x in self.aktive():
                     self._sperre_beginnt(x, jetzt)
-                    if x["zustand"] == "gestartet" and jetzt.timestamp() >= x["frist"] and not self._laeuft(x["id"], jetzt):
+                    if self._frist_um(x, jetzt):
                         x["zustand"], geaendert = "abgelaufen", True
                         log.info("Ausleihe %s (%s) ist abgelaufen.", x["id"], x["pfad"])
             if geaendert:
@@ -428,7 +588,7 @@ class Videothek:
                 if t["gesehen"] and not t["zu"] and not (self._lauf and self._lauf["datei"] == t["datei"]):
                     t["zu"] = True
                     zu.append(t)
-            if x["zustand"] == "gestartet" and all(t["zu"] for t in x["teile"]):
+            if x["zustand"] == "gestartet" and x["teile"] and all(t["zu"] for t in x["teile"]):
                 x["zustand"] = "fertig"
                 log.info("Ausleihe %s (%s) ist angesehen.", x["id"], x["pfad"])
         for t in zu:                                                     # „schon gesehen“ für die Übersicht
@@ -437,6 +597,9 @@ class Videothek:
             except OSError as fehler:
                 log.error("Gesehen nicht gemerkt: %s", fehler)
         return zu
+
+    def _frist_um(self, x, jetzt):
+        return x["zustand"] == "gestartet" and x["frist"] is not None and jetzt.timestamp() >= x["frist"] and not self._laeuft(x["id"], jetzt)
 
     def _laeuft(self, lid, jetzt):
         """Läuft gerade und war beim Ablauf schon dran: darf zu Ende laufen, höchstens die Filmlänge lang."""
@@ -488,6 +651,15 @@ class Videothek:
         tag = self.d["tage"].get(regeln.videotag(jetzt).isoformat()) or {}
         return max(0, (grenze + extra) * 60 - sum(x["s"] for x in tag.values() if x["art"] == "archiv"))
 
+    def im_film_archiv(self, pfad, e=None):
+        """Jederzeit einzeln zu leihen? Kennt nur TMDB das Alter und liegt es über der Grenze, wird der Film nicht angeboten."""
+        e, t = e or self.e(), self.titel().get(pfad)
+        return bool(t) and regeln.im_film_archiv(e, pfad, t["typ"]) and not self.zu_alt(pfad, e)
+
+    def zu_alt(self, pfad, e):
+        fsk = (self.hub.metadaten.eintrag("filme", pfad) or {}).get("fsk")
+        return regeln.alter_passt(e, pfad) is None and fsk is not None and fsk > e["alter"]
+
     def archiv_frei(self, pfad, e=None):
         """Gehört ein Pfad zum freien Archiv (für die alten Wege: Liste, Datei, Merkliste)?"""
         e = e or self.e()
@@ -505,12 +677,19 @@ class Videothek:
         if x:
             if not self._uhr_ok():
                 return False, "Einen Moment, die Uhr stellt sich noch.", "uhr", x
-            if x["zustand"] == "gestartet" and jetzt.timestamp() >= x["frist"] and not self._laeuft(x["id"], jetzt):
+            if self._frist_um(x, jetzt):
                 return False, "Deine Leihzeit für diesen Film ist vorbei.", "frist", x
             premium = x["art"] == "premium" and bool(regeln.premium_bis(e, jetzt, self._regeln()))
             ok, grund, art = self.hub.konto.darf_starten(self._app_leihe(app, premium), jetzt)
             return ok, grund, art, x
+        if self.modus(datei, e) == "aus":
+            return False, "Diese Serie gibt es gerade nicht.", "frei", None
+        if self.modus(datei, e) == "serie":
+            return False, "Diese Folge kannst du ausleihen.", "leihen", None
         if self.modus(datei, e) == "paket":
+            t = self.titel_von(datei)
+            if t and self.im_film_archiv(t["pfad"], e):
+                return False, "Diesen Film kannst du ausleihen.", "leihen", None
             return False, "Diesen Film kannst du ausleihen, wenn er im Wochenpaket ist.", "leihen", None
         ok, grund, art = self.hub.konto.darf_starten(self.hub._archiv_eintrag_app(app, datei), jetzt, uhr_sicher=self._uhr_ok())
         if ok and self.archiv_rest_s(jetzt, e) == 0:
@@ -521,7 +700,7 @@ class Videothek:
         """Darf die Videothek offen sein, obwohl die Bildschirmzeit um ist oder eine Sperrzeit gilt? Stöbern und Ausleihen kostet
         keine Zeit; in einer Sperrzeit geht das nur während der Premium-Zeit."""
         e = self.e()
-        if not self._uhr_ok() or not (regeln.hat_paket(e) or self.aktive() or self._aktionen_tv_da(jetzt)):
+        if not self._uhr_ok() or not (regeln.leihen_an(e) or self.aktive() or self._aktionen_tv_da(jetzt)):
             return False
         return self.hub.konto.darf_starten(self._app_leihe(self.hub.app(APP), bool(regeln.premium_bis(e, jetzt, self._regeln()))), jetzt)[0]
 
@@ -547,20 +726,32 @@ class Videothek:
         return min(zu) if zu else None
 
     # ------------------------------------------------------------ Ausleihen und zurückgeben
-    def leih_grund(self, pfad, art, jetzt, e=None):
+    def leih_grund(self, pfad, art, jetzt, e=None, weg=""):
         """"" oder warum dieser Titel gerade nicht ausgeliehen werden kann (ohne den Diamanten-Stand)."""
         e = e or self.e()
         if not self._uhr_ok():
             return "Einen Moment, die Uhr stellt sich noch."
         if pfad not in self.titel() or not self.freigegeben(pfad, e):
             return "Diesen Film gibt es gerade nicht."
+        if weg in ("folge", "ganz"):
+            s = regeln.serie(e, pfad)
+            if not s or s[weg] is None:
+                return "Diese Serie gibt es so gerade nicht."
+            return "Diese Serie gehört dir schon." if self.gekauft(pfad) else ""
+        if weg == "archiv":
+            if not self.im_film_archiv(pfad, e):
+                return "Diesen Film gibt es gerade nicht."
+            return self._premium_grund(art, jetzt, e)
         if self.modus(pfad, e) != "paket":
             return "Diesen Film kannst du einfach so ansehen."
         if pfad not in self.paket_titel(e):
             return "Dieser Film ist diese Woche nicht im Paket."
         if self.woche_zahl(e, jetzt) >= e["woche_max"]:
             return "Für diese Woche hast du alle Filme ausgeliehen. Am %s geht es weiter." % self._wechsel_text(e, jetzt)
-        if art == "premium" and not regeln.premium_bis(e, jetzt, self._regeln()):
+        return self._premium_grund(art, jetzt, e)
+
+    def _premium_grund(self, art, jetzt, e):
+        if art == "premium" and not (e["premium"]["an"] and regeln.premium_bis(e, jetzt, self._regeln())):
             return "Premium gibt es am Wochenende, in den Ferien und an Feiertagen."
         return ""
 
@@ -569,7 +760,7 @@ class Videothek:
         w = regeln.naechste_woche(e, jetzt)
         return "%s um %s Uhr" % (("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")[w.weekday()], w.strftime("%H:%M"))
 
-    def _teile(self, t, ab, e):
+    def _teile(self, t, ab, e, weg=""):
         """Dateien dieser Ausleihe: der Film oder die nächsten Folgen, zusammen etwa so lang wie ein Film."""
         if VIDEO_ENDUNG.search(t["pfad"]):
             dateien = [t["pfad"]]
@@ -581,6 +772,11 @@ class Videothek:
             if ordner != t["pfad"] and not ordner.startswith(t["pfad"] + "/"):
                 raise ValueError("Mit welcher Folge soll es losgehen?")
             folgen = self._folgen(ordner)
+            if weg == "folge":
+                if ab not in folgen:
+                    raise ValueError("Diese Folge ist gerade nicht da.")
+                self.laenge(ab, holen=True)
+                folgen = [ab]
             nah = folgen[folgen.index(ab):][:regeln.FOLGEN_MAX] if ab in folgen else []
             dateien = regeln.folgen_paket(folgen, ab, {f: self.laenge(f, holen=True) for f in nah}, e["folgen_min"])
         if not dateien:
@@ -588,44 +784,64 @@ class Videothek:
         return [{"datei": f, "name": self._folge_name(f), "s": 0, "dauer": self.laenge(f) or 0, "geschaut": 0, "gesehen": False,
                  "zu": False} for f in dateien]
 
-    def leihen(self, pfad, art="standard", ab=None, preis=None):
-        """Ausleihen und bezahlen. Zweimal gedrückt ergibt dieselbe Ausleihe und eine Buchung. ``preis``: was auf dem Knopf stand."""
-        if art not in ("standard", "premium"):
+    def _schon_da(self, pfad, weg, ab):
+        """Dieselbe Ausleihe von eben (zweiter Druck). Von einer Serie dürfen mehrere einzelne Folgen ausgeliehen sein."""
+        gleich = [x for x in self.aktive() if x["pfad"] == pfad]
+        if weg == "folge":
+            return next((x for x in gleich if x["teile"] and x["teile"][0]["datei"] == ab and not x["teile"][0]["zu"]), None)
+        if weg == "ganz":
+            return next((x for x in gleich if x.get("weg") == "ganz"), None)
+        return next((x for x in gleich if x.get("weg") not in ("folge", "ganz")), None)
+
+    def leihen(self, pfad, art="standard", ab=None, preis=None, weg=""):
+        """Ausleihen und bezahlen. Zweimal gedrückt ergibt dieselbe Ausleihe und eine Buchung. ``preis``: was auf dem Knopf stand.
+        ``weg``: "" (Wochenpaket), „archiv“ (Film-Archiv), „folge“ (eine Folge, ``ab``) oder „ganz“ (Serie kaufen)."""
+        weg = weg or ""
+        if art not in ("standard", "premium") or weg not in WEGE or (weg in ("folge", "ganz") and art != "standard"):
             raise ValueError("Diese Ausleihe gibt es nicht.")
-        pfad, jetzt = hoerbuch.sauberer_pfad(pfad), self.hub.uhr()
+        pfad, jetzt, ab = hoerbuch.sauberer_pfad(pfad), self.hub.uhr(), hoerbuch.sauberer_pfad(ab or "")
         self.aufraeumen(jetzt)
         marke = self.hub.profile.marke
         with self.lock:
-            da = next((x for x in self.aktive() if x["pfad"] == pfad), None)
+            da = self._schon_da(pfad, weg, ab)
             if da:
                 return self._leihe_tv(da, jetzt)
-            grund = self._geraet_zu(jetzt) or self.leih_grund(pfad, art, jetzt)
+            grund = self._geraet_zu(jetzt) or self.leih_grund(pfad, art, jetzt, weg=weg) or (weg == "folge" and self._folge_grund(ab, jetzt, self.e()))
             if not grund and not self.oeffenbar(jetzt):
                 grund = "Gerade ist Sperrzeit. Ausleihen geht danach wieder."
             if grund:
                 raise ValueError(grund)
             t = self.titel()[pfad]
-        teile = self._teile(t, ab, self.e())                             # liest den Ordner: ohne Sperre
-        da = self.datei_da(teile[0]["datei"])
+        if weg == "ganz":
+            teile, da = [], "da" if self._serie_da(pfad) else "weg"
+        else:
+            teile = self._teile(t, ab, self.e(), weg)                    # liest den Ordner: ohne Sperre
+            da = self.datei_da(teile[0]["datei"])
         if da != "da":
             raise ValueError("Dieser Film ist nicht mehr da." if da == "fehlt" else "Die Filme sind gerade nicht erreichbar. Bitte später noch einmal versuchen.")
         with self.lock:
             if marke != self.hub.profile.marke or self.hub.videothek is not self:
                 raise ValueError("Gerade hat das Profil gewechselt. Bitte noch einmal versuchen.")
             e = self.e()
-            da = next((x for x in self.aktive() if x["pfad"] == pfad), None)
+            da = self._schon_da(pfad, weg, ab)
             if da:                                                       # der zweite Druck kam währenddessen
                 return self._leihe_tv(da, jetzt)
-            grund = self.leih_grund(pfad, art, jetzt, e)
+            grund = self.leih_grund(pfad, art, jetzt, e, weg)
             if grund:
                 raise ValueError(grund)
-            kostet = regeln.preis(e, pfad, art == "premium")
+            kostet = self._ganz_preis(e, pfad) if weg == "ganz" else regeln.preis(e, pfad, art == "premium", weg, self.folge_dauer(teile[0]["datei"], pfad) if weg == "folge" else None)
             if preis is not None and preis != kostet:
                 raise ValueError("Der Preis hat sich geändert: Jetzt sind es %d Diamanten." % kostet)
             x = {"id": "l%d" % self.d["naechste"], "pfad": pfad, "name": self.name(pfad), "typ": t["typ"], "art": art, "preis": kostet,
                  "zeit": jetzt.isoformat(timespec="seconds"), "zustand": "offen", "start": None, "start_zeit": "", "frist": None,
                  "sperre_bis": 0, "tage": [], "erstatten": False, "teile": teile}
             x["schluessel"] = "leihe:%s:%s" % (x["id"], x["zeit"])
+            if weg:
+                x["weg"] = weg
+            if weg == "ganz":
+                s = regeln.serie(e, pfad)                                # gilt weiter, wenn die Eltern die Serie nicht mehr anbieten
+                x["folgen_tag"], x["regel"] = s["tag"], {k: s[k] for k in ("grenze", "minuten")}
+            was = x["name"][:80] if weg != "folge" else "%s – %s" % (x["name"][:50], teile[0]["name"][:40])
 
             def liefern():
                 self.d["leihen"].append(x)
@@ -639,7 +855,7 @@ class Videothek:
                 return x
             if kostet:
                 self._offen = True      # vorher: Geht hier etwas schief (Karte voll), klärt der nächste Takt, was zurückgehalten blieb
-                if self.kasse.bezahlen(kostet, "🎬 %s%s" % ("Premium: " if art == "premium" else "", x["name"][:80]), x["schluessel"], liefern) is None:
+                if self.kasse.bezahlen(kostet, "🎬 %s%s" % ("Premium: " if art == "premium" else "Ganze Serie: " if weg == "ganz" else "", was), x["schluessel"], liefern) is None:
                     raise ValueError("Das hat gerade nicht geklappt. Bitte noch einmal versuchen.")
             else:
                 try:
@@ -648,6 +864,30 @@ class Videothek:
                     raise ValueError("Das Gerät kann gerade nichts speichern.") from None
         log.info("Ausgeliehen: %s (%s, %d Diamanten, %d Teile).", pfad, art, kostet, len(teile))
         return self._leihe_tv(x, jetzt)
+
+    def _serie_da(self, pfad):
+        try:
+            l = self._liste(pfad)
+        except ValueError:
+            return False
+        return bool(l["ordner"] or l["titel"])
+
+    def serie_erstatten(self, lid):
+        """Eltern: eine gekaufte Serie zurücknehmen, auch wenn schon etwas geschaut wurde. Alle Diamanten kommen zurück."""
+        jetzt = self.hub.uhr()
+        with self.lock:
+            x = self.leihe(str(lid or ""))
+            if x is None or x.get("weg") != "ganz" or x["zustand"] not in AKTIV:
+                raise ValueError("Diese Serie ist nicht (mehr) gekauft.")
+            vorher = x["zustand"]
+            x["zustand"], x["erstatten"] = "zurueck", True
+            try:
+                self.speichern()
+            except OSError:
+                x["zustand"], x["erstatten"] = vorher, False
+                raise ValueError("Das Gerät kann gerade nichts speichern.") from None
+            self.aufraeumen(jetzt)
+        return self.fuer_eltern()
 
     # ------------------------------------------------------------ Film-Pakete für besondere Tage (9.0.2)
     def aktion(self, aid):
@@ -836,12 +1076,14 @@ class Videothek:
         ok, grund, _, x = self.darf(datei, jetzt)
         if not ok:
             raise ValueError(grund)
-        self._tag_pruefen(x, jetzt)
+        self._tag_pruefen(x, jetzt, datei)
         da = self.datei_da(datei)
         if da == "weg":
             raise ValueError("Die Filme sind gerade nicht erreichbar. Deine Ausleihe bleibt." if x else "Die Filme sind gerade nicht erreichbar.")
         if da == "fehlt":
             self._listen.clear()
+            if x and x.get("weg") == "ganz":
+                raise ValueError("Diese Folge ist nicht mehr da. Bitte Mama oder Papa Bescheid sagen.")
             with self.lock:
                 if x and x["zustand"] in AKTIV:
                     try:
@@ -856,7 +1098,7 @@ class Videothek:
             ok, grund, _, x = self.darf(datei, jetzt)                    # der zweite Blick: inzwischen kann alles anders sein
             if not ok:
                 raise ValueError(grund)
-            self._tag_pruefen(x, jetzt)
+            self._tag_pruefen(x, jetzt, datei)
             t = next((t for t in x["teile"] if t["datei"] == datei), None) if x else None
             ab = t["s"] if t else self._stelle(datei)
             if t and dauer and ab > dauer * 0.97:                        # stand schon am Ende: von vorn
@@ -867,15 +1109,18 @@ class Videothek:
                 m = int((schluss - jetzt).total_seconds() // 60)
                 return {"ok": False, "minuten": m, "warnung": "Du schaffst heute %s%d %s, den Rest später." % (
                     "" if dauer else "ungefähr ", m, "Minute" if m == 1 else "Minuten")
-                    + (" Deine Leihzeit macht so lange Pause." if x else "")}
+                    + (" Deine Leihzeit macht so lange Pause." if x and x.get("weg") != "ganz" else "")}
             if x:
+                if self._ist_rest(datei, jetzt):                         # gestern angefangen: zählt heute nicht als neue Folge
+                    self.d["tage"].setdefault(regeln.videotag(jetzt).isoformat(), {}).setdefault(
+                        datei, {"s": 0, "art": x["art"], "titel": x["pfad"], "rest": True})
                 vorher = (x["zustand"], x["start"], x["start_zeit"], x["frist"], list(x["tage"]))
                 if x["zustand"] == "offen":
                     x.update(zustand="gestartet", start=int(jetzt.timestamp()), start_zeit=jetzt.isoformat(timespec="seconds"),
-                             frist=int(jetzt.timestamp()) + regeln.FRIST_S)
+                             frist=None if x.get("weg") == "ganz" else int(jetzt.timestamp()) + regeln.FRIST_S)
                 tag = regeln.videotag(jetzt).isoformat()
                 if tag not in x["tage"]:
-                    x["tage"].append(tag)
+                    x["tage"] = x["tage"][-TAGE_MAX:] + [tag]
                 if vorher != (x["zustand"], x["start"], x["start_zeit"], x["frist"], x["tage"]):
                     try:
                         self.speichern()
@@ -892,17 +1137,25 @@ class Videothek:
             erledigt.difference_update([k for k in erledigt if k.startswith("ende:") and k.endswith(":" + APP)])
             return {"ok": True, "ab": ab, "dauer": dauer, "leihe": self._leihe_tv(x, jetzt) if x else None}
 
-    def _tag_pruefen(self, x, jetzt):
+    def _tag_pruefen(self, x, jetzt, datei=""):
         e = self.e()
-        if x and x["zustand"] == "offen" and x.get("aktion"):
+        if x and x.get("weg") in ("folge", "ganz"):
+            grund = self._folge_grund(datei or x["teile"][0]["datei"], jetzt, e) if datei or x["teile"] else ""
+            if grund:
+                raise ValueError(grund)
+        elif x and x.get("weg") == "archiv" and x["zustand"] == "offen" and not e["film_archiv"]["tag"]:
+            pass                                                         # ab Werk ohne Tagesgrenze
+        elif x and x["zustand"] == "offen" and x.get("aktion"):
             hoechstens = x.get("aktion_tag") or 2
             if self._heute_andere(jetzt, x) >= hoechstens:
                 raise ValueError("Heute hast du aus diesem Paket schon %s gesehen. Dieser wartet auf morgen." % (
                     "einen Film" if hoechstens == 1 else "%d Filme" % hoechstens))
         elif x and x["zustand"] == "offen":
-            if self._heute_andere(jetzt, x) >= e["tag_max"]:
-                raise ValueError("Heute hast du schon einen Leihfilm gesehen. Dieser wartet auf morgen." if e["tag_max"] == 1 else
+            hoechstens = e["film_archiv"]["tag"] if x.get("weg") == "archiv" else e["tag_max"]
+            if self._heute_andere(jetzt, x) >= hoechstens:
+                raise ValueError("Heute hast du schon einen Leihfilm gesehen. Dieser wartet auf morgen." if hoechstens == 1 else
                                  "Heute hast du schon genug Leihfilme gesehen. Dieser wartet auf morgen.")
+        if x and x["zustand"] == "offen" and not x.get("aktion"):
             if x["art"] == "premium" and not regeln.premium_bis(e, jetzt, self._regeln()):
                 raise ValueError("Premium geht am Wochenende, in den Ferien und an Feiertagen. Bis dahin kannst du den Film zurückgeben.")
 
@@ -950,7 +1203,7 @@ class Videothek:
                     t["gesehen"] = t["gesehen"] or t["geschaut"] >= t["dauer"] * 0.5
             if not spielt or fertig or self.hub.monoton() - self._gespeichert >= SPEICHERN_S:
                 self._speichern_versuchen()
-                if not x:
+                if not t:                                                # freies Archiv oder gekaufte Serie
                     try:
                         self.hub.medienarchiv.stelle_merken(APP, datei.rsplit("/", 1)[0] if "/" in datei else "", datei, sekunde, dauer,
                                                             fertig or bool(dauer and sekunde > dauer * 0.97))
@@ -989,11 +1242,18 @@ class Videothek:
 
     def _naechste(self, datei, x, jetzt):
         try:
-            folgen = [t["datei"] for t in x["teile"]] if x else self._folgen(datei.rsplit("/", 1)[0])
+            folgen = [t["datei"] for t in x["teile"]] if x and x["teile"] else self._folgen(datei.rsplit("/", 1)[0])
         except (ValueError, IndexError):
             return None
         i = folgen.index(datei) + 1 if datei in folgen else len(folgen)
-        if i >= len(folgen) or not self.darf(folgen[i], jetzt)[0]:
+        if i >= len(folgen):
+            return None
+        ok, _, _, y = self.darf(folgen[i], jetzt)
+        try:
+            self._tag_pruefen(y, jetzt, folgen[i])
+        except ValueError:
+            ok = False
+        if not ok:
             return None
         return {"datei": folgen[i], "name": self._folge_name(folgen[i])}
 
@@ -1024,7 +1284,7 @@ class Videothek:
             return self._app_leihe(app, premium and l["art"] == "premium") if l["leihe"] else self.hub._archiv_eintrag_app(app, l["datei"])
         if l and l["leihe"]:                                             # angehalten
             return self._app_leihe(app, premium and l["art"] == "premium")
-        return self._app_leihe(app, premium) if regeln.hat_paket(e) or self.aktive() else app
+        return self._app_leihe(app, premium) if regeln.leihen_an(e) or self.aktive() else app
 
     def takt(self, jetzt, app_id, sekunden):
         """Zählt, warnt und beendet. Tut nichts, solange kein Film läuft (einmal je Minute: Fristen und Wochenwechsel)."""
@@ -1084,7 +1344,7 @@ class Videothek:
         """Eine Sperrzeit unterbricht den Leihfilm (oder er wurde kurz davor beendet): Die Frist macht so lange Pause. Beendet wird
         der Film wie jede App vom Hub."""
         ts = jetzt.timestamp()
-        if x["zustand"] != "gestartet" or ts < x["sperre_bis"] or ts - x.get("zuletzt", 0) > UNTERBROCHEN_S or not self._uhr_ok() \
+        if x["zustand"] != "gestartet" or x["frist"] is None or ts < x["sperre_bis"] or ts - x.get("zuletzt", 0) > UNTERBROCHEN_S or not self._uhr_ok() \
                 or self.hub.konto.sonder_aktiv(jetzt):
             return
         premium = x["art"] == "premium" and bool(regeln.premium_bis(self.e(), jetzt, self._regeln()))
@@ -1205,6 +1465,7 @@ class Videothek:
     # ------------------------------------------------------------ Für den Fernseher
     def _leihe_tv(self, x, jetzt):
         aus = {k: x[k] for k in ("id", "pfad", "name", "typ", "art", "preis", "zustand", "teile")}
+        aus["weg"] = x.get("weg", "")
         if x.get("aktion"):
             alle = self._aktion_leihen(x["aktion"])
             aus["aktion"] = {"name": x["aktion_name"], "filme": len(alle), "preis": sum(y["preis"] for y in alle),
@@ -1227,6 +1488,18 @@ class Videothek:
             aus["kurz"] = m["beschreibung"][:180]
         if mod == "paket":
             aus["preis"] = regeln.preis(e, t["pfad"])
+            if self.im_film_archiv(t["pfad"], e):
+                aus["einzeln"] = regeln.preis(e, t["pfad"], weg="archiv")
+        elif mod == "serie":
+            s, kosten = regeln.serie(e, t["pfad"]), e["diamanten"]
+            aus["serie"] = {"ganz": s["ganz"] if s["ganz"] is None else self._ganz_preis(e, t["pfad"]), "folge": s["folge"] and regeln.preis(e, t["pfad"], weg="folge"), "tag": s["tag"]}
+            if s["preis_art"] == "laenge" and s["folge"] is not None and kosten:       # verschieden lang: „ab“ dem kleinsten Preis
+                laengen = self.serie_laengen(t["pfad"]) or [regeln.FOLGE_S]
+                aus["serie"].update(folge=regeln.folge_preis(s, laengen[0]), folge_bis=regeln.folge_preis(s, laengen[-1]))
+            if t.get("folgen"):
+                aus["anzahl"] = t["folgen"]
+        if t["typ"] == "serie" and self.gekauft(t["pfad"]):
+            aus["gekauft"] = True
         f = stand.get(t["pfad"])
         if f and f.get("gesehen"):
             aus["gesehen"] = True
@@ -1240,7 +1513,8 @@ class Videothek:
         self.wochenwechsel(jetzt)
         e, stand = self.e(), self._fortschritt()
         paket = self.paket_titel(e)
-        alle = [t for t in self.titel().values() if self.freigegeben(t["pfad"], e)]
+        alle = [t for t in self.titel().values() if self.freigegeben(t["pfad"], e) and (regeln.modus(e, t["pfad"], t["typ"]) != "aus" or self.gekauft(t["pfad"])
+                                                                                         or any(x["pfad"] == t["pfad"] for x in self.aktive()))]
         kat = self.hub.medienarchiv.katalog_fuer_tv("video")["kategorien"]
         fav = [p for p in self.hub.favoriten(APP) if self.titel_von(p)]
         weiter = [{"datei": p, "titel": self.titel_von(p)["pfad"], "name": self._folge_name(p), "s": f.get("sekunde", 0), "dauer": f.get("dauer", 0),
@@ -1251,7 +1525,7 @@ class Videothek:
         pn = regeln.premium_naechstes(e, jetzt, self._regeln()) if not pj and e["premium"]["an"] else None
         rest = self.archiv_rest_s(jetzt, e)
         zahl = self.woche_zahl(e, jetzt)
-        return {"stufe": self.stufe(), "archiv": e["archiv"], "leihen_an": regeln.hat_paket(e), "diamanten": self.kasse.stand() if e["diamanten"] else None,
+        return {"stufe": self.stufe(), "archiv": e["archiv"], "leihen_an": regeln.hat_paket(e), "film_archiv": bool(e["film_archiv"]["an"]), "diamanten": self.kasse.stand() if e["diamanten"] else None,
                 "titel": sorted((self._titel_tv(t, e, set(paket), stand) for t in alle), key=lambda t: t["name"].lower()),
                 "aktionen": self._aktionen_tv(jetzt, e), "kategorien": kat, "paket": paket, "wechsel": regeln.naechste_woche(e, jetzt).isoformat(), "jetzt": jetzt.isoformat(timespec="seconds"),
                 "wartet": regeln.hat_paket(e) and not paket, "woche_max": e["woche_max"], "woche_zahl": zahl, "woche_frei": max(0, e["woche_max"] - zahl),
@@ -1282,7 +1556,11 @@ class Videothek:
         aus.update(beschreibung=m.get("beschreibung") or "", liste=t["pfad"] in {(self.titel_von(p) or {}).get("pfad") for p in self.hub.favoriten(APP)},
                    staffeln=[], folgen=[], ordner="", fehler="")
         dateien = [t["pfad"]] if VIDEO_ENDUNG.search(t["pfad"]) else []
-        x = next((x for x in self.aktive() if x["pfad"] == t["pfad"]), None)
+        meine = [x for x in self.aktive() if x["pfad"] == t["pfad"]]
+        gekauft, einzelne = self.gekauft(t["pfad"]), [x for x in meine if x.get("weg") == "folge"]
+        if aus["modus"] == "aus" and not gekauft and not einzelne:
+            raise ValueError("Diese Serie gibt es gerade nicht.")
+        x = next((x for x in meine if x.get("weg") not in ("folge", "ganz")), None)
         if not dateien:
             try:
                 l = self._liste(t["pfad"])
@@ -1291,6 +1569,8 @@ class Videothek:
                 wahl = hoerbuch.sauberer_pfad(ordner or "")
                 if not wahl and x:
                     wahl = x["teile"][0]["datei"].rsplit("/", 1)[0]
+                if not wahl and t["typ"] == "serie":
+                    wahl = self._letzte_staffel(t["pfad"], stand, einzelne)
                 if wahl not in [s["pfad"] for s in aus["staffeln"]]:
                     wahl = t["pfad"] if any(l["titel"]) or not aus["staffeln"] else aus["staffeln"][0]["pfad"]
                 aus["ordner"], dateien = wahl, self._folgen(wahl)
@@ -1317,8 +1597,13 @@ class Videothek:
                 except ValueError as fehler:
                     ok, grund = False, str(fehler)
             aus["leihe"].update(weiter=offen, ok=ok, grund=grund)
+        elif aus["modus"] == "serie" or (aus["modus"] != "archiv" and (gekauft or einzelne)):
+            self._serie_tv(aus, t, e, jetzt, gekauft, einzelne)
         elif aus["modus"] == "paket":
-            aus["angebote"] = [{"art": a, "preis": regeln.preis(e, t["pfad"], a == "premium"), "grund": self.leih_grund(t["pfad"], a, jetzt, e)}
+            weg = "" if t["pfad"] in self.paket_titel(e) or not self.im_film_archiv(t["pfad"], e) else "archiv"
+            if not weg and self.leih_grund(t["pfad"], "standard", jetzt, e) and self.im_film_archiv(t["pfad"], e):
+                weg = "archiv"                                           # die Ausleihen der Woche sind weg: Einzeln geht der Film weiter
+            aus["angebote"] = [{"art": a, "weg": weg, "preis": regeln.preis(e, t["pfad"], a == "premium", weg), "grund": self.leih_grund(t["pfad"], a, jetzt, e, weg)}
                                for a in ("standard", "premium") if a == "standard" or e["premium"]["an"]]
             aus["folgen_min"] = e["folgen_min"]
         if not x:
@@ -1327,7 +1612,163 @@ class Videothek:
         aus["premium_bis"] = getattr(regeln.premium_bis(e, jetzt, self._regeln()), "isoformat", lambda: None)()
         return aus
 
+    def _letzte_staffel(self, serie, stand, einzelne):
+        """Wo es weitergeht: die Staffel der zuletzt geschauten oder ausgeliehenen Folge."""
+        if einzelne:
+            return einzelne[-1]["teile"][0]["datei"].rsplit("/", 1)[0]
+        da = [(f.get("zeit") or "", p) for p, f in stand.items() if p.startswith(serie + "/")]
+        return max(da)[1].rsplit("/", 1)[0] if da else ""
+
+    def _serie_tv(self, aus, t, e, jetzt, gekauft, einzelne):
+        """Seite einer Serie mit Preisen: was sie kostet, was davon schon da ist und was heute noch geht."""
+        s = regeln.serie(e, t["pfad"])
+        self._messen_kurz([f["datei"] for f in aus["folgen"]])
+        for f in aus["folgen"]:
+            f["dauer"] = self.laenge(f["datei"]) or f["dauer"]
+        regel = self._serie_regel(t["pfad"], e) or regeln.SERIE
+        aus["modus"], aus["heute"], aus["folgen_heute"], aus["folgen_tag"] = "serie", self._heute_satz(t["pfad"], regel, e, jetzt), self.folgen_heute(t["pfad"], jetzt), regel["tag"]
+        aus["regel"] = {k: regel[k] for k in ("grenze", "tag", "minuten")}
+        aus["kauf"] = self._leihe_tv(gekauft, jetzt) if gekauft else None
+        preise = {} if gekauft or not s else {w: {"preis": self._ganz_preis(e, t["pfad"]) if w == "ganz" else regeln.preis(e, t["pfad"], weg=w), "grund": self.leih_grund(t["pfad"], "standard", jetzt, e, w)}
+                                               for w in ("folge", "ganz") if s[w] is not None}
+        if s and "folge" in preise and s["preis_art"] == "laenge" and e["diamanten"]:
+            for f in aus["folgen"]:
+                f["preis"] = regeln.preis(e, t["pfad"], weg="folge", dauer=self.folge_dauer(f["datei"], t["pfad"]))
+        aus["preise"] = preise
+        da = {x["teile"][0]["datei"]: x for x in einzelne}
+        for f in aus["folgen"]:
+            x = da.get(f["datei"])
+            if x:
+                teil = x["teile"][0]
+                f.update(leihe={"id": x["id"], "zustand": x["zustand"], "preis": x["preis"], "rest_s": self._leihe_tv(x, jetzt)["rest_s"]}, s=teil["s"], gesehen=False,
+                         dauer=teil["dauer"] or f["dauer"])
+            if x or gekauft:
+                ok, grund = self.darf(f["datei"], jetzt)[:2]
+                grund = grund if not ok else self._folge_grund(f["datei"], jetzt, e)
+            else:
+                grund = (preise.get("folge") or preise.get("ganz") or {"grund": "Diese Serie gibt es gerade nicht."})["grund"] or self._folge_grund(f["datei"], jetzt, e)
+            f["grund"] = grund
+
+    def _messen_kurz(self, dateien):
+        """Fehlende Längen der gezeigten Staffel nachholen, aber die Seite nicht länger als etwa drei Sekunden aufhalten."""
+        ende, neu = time.monotonic() + 3, 0
+        for f in dateien:
+            if self.laengen().get(f) or f in self._messung["ohne"]:
+                continue
+            if time.monotonic() > ende:
+                break
+            if self.laenge(f, holen=True, sichern=False) is None:
+                self._messung["ohne"].add(f)
+            neu += 1
+        if neu:
+            self._laengen_sichern()
+
+    def _heute_satz(self, serie, regel, e, jetzt):
+        """{"geht", "text"}: was von dieser Serie heute noch geht."""
+        folgen, sekunden, gesamt = self._serie_rest(serie, regel, e, jetzt)
+        schon = self.folgen_heute(serie, jetzt)
+        wort = lambda n: "%d %s" % (n, "Folge" if n == 1 else "Folgen")                       # noqa: E731
+        if gesamt is not None and gesamt < 120:
+            return {"geht": False, "text": "Für heute hast du genug Serien gesehen. Morgen geht es weiter."}
+        if folgen is not None:
+            if folgen <= 0:
+                return {"geht": False, "text": "Für heute sind alle Folgen gesehen. Morgen geht es weiter."}
+            text = "Heute %s noch %s." % ("geht" if folgen == 1 else "gehen", wort(folgen)) if schon else \
+                "Am Tag %s %s. Das kostet keine Bildschirmzeit." % ("geht" if regel["tag"] == 1 else "gehen", wort(regel["tag"]))
+        elif sekunden is not None and sekunden < 120:
+            return {"geht": False, "text": "Für heute hast du von dieser Serie genug gesehen. Morgen geht es weiter."}
+        else:
+            text = "Heute noch %d Minuten von dieser Serie." % (sekunden // 60) if schon and sekunden is not None else \
+                "Am Tag gehen %d Minuten von dieser Serie. Das kostet keine Bildschirmzeit." % regel["minuten"]
+        if gesamt is not None and (sekunden is None or gesamt < sekunden):
+            text += " Für alle Serien zusammen sind es noch %d Minuten." % (gesamt // 60)
+        return {"geht": True, "text": text}
+
     # ------------------------------------------------------------ Für die Eltern
+    def _serien_fuer_eltern(self, e):
+        """Je Serie: Folgen, Staffeln, Längen (Minuten) und was sie nach den Regeln kostet. ``werte``: gültig, ``eigen``: selbst gesetzt."""
+        aus = {}
+        for p, t in self.titel().items():
+            if t["typ"] != "serie":
+                continue
+            l, w = self.serie_laengen(p), regeln._serie_werte(e["serien"], p)
+            x = {"folgen": t.get("folgen") or len(l), "staffeln": t.get("staffeln") or 0, "gemessen": len(l), "werte": w, "eigen": e["serien"].get(p) or {}}
+            if l:
+                preise = [regeln.folge_preis(w, s) or 0 for s in l]
+                x.update(min=regeln.minuten(l[0]), max=regeln.minuten(l[-1]), mitte=regeln.minuten(l[len(l) // 2]), preis_min=min(preise), preis_max=max(preise))
+            elif w["folge"] is not None:
+                p1 = regeln.folge_preis(w, None)
+                x.update(preis_min=p1, preis_max=p1)
+            x.update(alle=regeln.alle_folgen_preis(w, l, x["folgen"]), ganz=regeln.ganz_preis(w, l, x["folgen"]))
+            aus[p] = x
+        return aus
+
+    def _ordner_fuer_eltern(self):
+        kat = self.hub.metadaten.daten["katalog"].get("filme") or {}
+        namen = {k["pfad"]: k for k in kat.get("kategorien") or []}
+        aus = []
+        for o in archiv_mod.serien_ordner(self.hub.einstellungen.get("serien_ordner"))["liste"]:
+            kopf = "@" + o["id"]
+            aus.append(dict(o, pfad=kopf, gelesen=kopf in namen, lose=(namen.get(kopf) or {}).get("lose", 0), nicht_lesbar=kopf in (kat.get("nicht_lesbar") or []),
+                            serien=sum(1 for t in self.titel().values() if archiv_mod.oberster(t["pfad"]) == kopf)))
+        return aus
+
+    def ordner_aendern(self, angaben):
+        """Eltern: Serien-Ordner anlegen {"name", "link"}, ändern {"id", …} oder entfernen {"id", "loeschen": true}."""
+        if not isinstance(angaben, dict) or set(angaben) - {"id", "name", "link", "tmdb", "sammlung", "loeschen"}:
+            raise ValueError("Serien-Ordner: ungültige Angaben.")
+        e = copy.deepcopy(archiv_mod.serien_ordner(self.hub.einstellungen.get("serien_ordner")))
+        oid, neu = angaben.get("id"), {k: v for k, v in angaben.items() if k not in ("id", "loeschen")}
+        for k in ("name", "link"):
+            if isinstance(neu.get(k), str):
+                neu[k] = " ".join(neu[k].split())
+        o = next((x for x in e["liste"] if x["id"] == oid), None)
+        if oid is not None and o is None:
+            raise ValueError("Diesen Serien-Ordner gibt es nicht mehr.")
+        vorher = dict(o or {})
+        if angaben.get("loeschen"):
+            if o is None:
+                raise ValueError("Diesen Serien-Ordner gibt es nicht mehr.")
+            e["liste"].remove(o)
+        elif o is None:
+            e["nr"] += 1                                                 # Nummern gibt es nie zweimal: Preise und Käufe hängen am Pfad
+            o = {"id": "s%d" % e["nr"], "name": "", "link": "", "tmdb": True, "sammlung": [], **neu}
+            e["liste"].append(o)
+        else:
+            o.update(neu)
+        archiv_mod.pruefe_serien_ordner(e, hoerbuch.pruefe_freigabe)
+        doppelt = [x for x in e["liste"] if x is not o and not angaben.get("loeschen") and x["link"].rstrip("/") == o["link"].rstrip("/")]
+        if doppelt:
+            raise ValueError("Diesen Link gibt es schon bei „%s“." % doppelt[0]["name"])
+        if not angaben.get("loeschen") and o["link"] != vorher.get("link"):
+            try:
+                hoerbuch.liste(o["link"], "", oeffne=self.oeffne, endungen=hoerbuch.VIDEO)                     # stimmt der Link?
+            except ValueError:
+                raise ValueError("Unter diesem Link antwortet gerade kein Ordner. Bitte den Freigabelink prüfen (Teilen, unbefristet, ohne Passwort).") from None
+        self.hub.einstellungen_aendern({"serien_ordner": e})
+        kopf = "@" + (oid or o["id"])
+        if oid is None:                                                  # Startwerte, die bei verschieden langen Folgen fair sind; angeboten wird noch nichts
+            eigen = copy.deepcopy(self.hub.einstellungen.get("videothek") or {})
+            eigen.setdefault("serien", {})[kopf] = dict(regeln.SERIE_NEU)
+            self.hub.einstellungen_aendern({"videothek": eigen})
+        if angaben.get("loeschen"):
+            eigen = copy.deepcopy(self.hub.einstellungen.get("videothek") or {})
+            eigen["serien"] = {p: w for p, w in (eigen.get("serien") or {}).items() if archiv_mod.oberster(p) != kopf}
+            self.hub.einstellungen_aendern({"videothek": eigen})
+            self.aufraeumen(self.hub.uhr())                              # Ausgeliehenes und Gekauftes daraus: Diamanten zurück
+        elif vorher.get("tmdb") and o["tmdb"] is False:                  # falsche Titel und Bilder wieder weg
+            md = self.hub.metadaten
+            for p in [p for p, m in md.daten["filme"].items() if p.startswith(kopf + "/") and not m.get("von_hand") and not m.get("cover_eigen")]:
+                md.loeschen("filme", p)
+        if set(angaben) - {"id", "name"}:
+            self.neu_scannen()
+        elif oid:                                                        # nur umbenannt: Der Name steht auch im Katalog
+            for k in (self.hub.metadaten.daten["katalog"].get("filme") or {}).get("kategorien") or []:
+                if k["pfad"] == kopf:
+                    k["name"] = o["name"]
+            self.hub.metadaten.speichern()
+        return self.fuer_eltern()
+
     def fuer_eltern(self):
         jetzt = self.hub.uhr()
         self.scannen()
@@ -1345,10 +1786,19 @@ class Videothek:
                 "wechsel": regeln.naechste_woche(e, jetzt).isoformat(), "woche_zahl": self.woche_zahl(e, jetzt), "umstieg": self.d["umstieg"] == "offen",
                 "kategorien": [{"pfad": p, "name": k["name"], "symbol": k["symbol"]} for p, k in namen.items()],
                 "titel": sorted(({"pfad": t["pfad"], "name": self.name(t["pfad"]), "typ": t["typ"], "gruppe": t.get("gruppe") or "",
-                                  "modus": regeln.modus(e, t["pfad"], t["typ"]), "alter": regeln.wert_fuer(e, t["pfad"], "alter"),
+                                  "modus": regeln.modus(e, t["pfad"], t["typ"]), "zu_alt": self.freigegeben(t["pfad"], e) is False or self.zu_alt(t["pfad"], e), "alter": regeln.wert_fuer(e, t["pfad"], "alter"),
                                   "fsk": (self.hub.metadaten.eintrag("filme", t["pfad"]) or {}).get("fsk")}
                                  for t in self.titel().values()), key=lambda t: t["name"].lower()),
+                "film_archiv": self._film_archiv_zahlen(e), "serie_vorgabe": regeln.SERIE, "serien": self._serien_fuer_eltern(e), "serien_ordner": self._ordner_fuer_eltern(),
+                "vorgaben": {o: regeln._serie_werte(e["serien"], o) for o in self.freigaben() if archiv_mod.ist_serien_ordner(o)}, "misst": self._messung["laeuft"],
                 "leihen": [self._leihe_tv(x, jetzt) for x in self.aktive()]}
+
+    def _film_archiv_zahlen(self, e):
+        """Wie viele Filme im Film-Archiv stehen (oder stünden) und wie viele TMDB für zu alt hält."""
+        an = dict(e, film_archiv=dict(e["film_archiv"], an=True))
+        filme = [p for p, t in self.titel().items() if regeln.im_film_archiv(an, p, t["typ"]) and self.freigegeben(p, e)]
+        alt = sum(1 for p in filme if self.zu_alt(p, e))
+        return {"filme": len(filme) - alt, "zu_alt": alt}
 
     def einstellen(self, angaben):
         """Einzelne Felder ändern. ``titel``: nur die genannten Pfade; ein Wert None löscht die Angabe wieder."""
@@ -1357,7 +1807,22 @@ class Videothek:
         with self.lock:
             neu = copy.deepcopy(self.hub.einstellungen.get("videothek") or {})
             for k, v in angaben.items():
-                if k == "titel":
+                if k == "serien":                                        # nur die genannten; None entfernt eine Serie ganz
+                    if not isinstance(v, dict) or any(t is not None and not isinstance(t, dict) for t in v.values()):
+                        raise ValueError("Videothek: ungültige Angaben.")
+                    alle = neu.setdefault("serien", {})
+                    for pfad, t in v.items():
+                        if t is None:
+                            alle.pop(pfad, None)
+                            continue
+                        im_ordner = archiv_mod.ist_serien_ordner(str(pfad)) and archiv_mod.oberster(pfad) in self.freigaben()
+                        if pfad not in alle and (self.titel().get(pfad) or {}).get("typ") != "serie" and not (im_ordner and "/" not in pfad):
+                            raise ValueError("„%s“ ist keine freigegebene Serie." % str(pfad)[:80])
+                        if t.get("wie_ordner"):                          # eigene Preise und Grenzen weg, das Angebot bleibt
+                            alle[pfad] = {k: w for k, w in (alle.get(pfad) or {}).items() if k == "an"}
+                            continue
+                        alle[pfad] = dict(alle.get(pfad) or ({} if im_ordner else regeln.SERIE), **t)
+                elif k == "titel":
                     if not isinstance(v, dict) or any(not isinstance(t, dict) for t in v.values()):
                         raise ValueError("Videothek: ungültige Angaben.")
                     alle = neu.setdefault("titel", {})
@@ -1365,7 +1830,7 @@ class Videothek:
                         alle[pfad] = {f: w for f, w in dict(alle.get(pfad) or {}, **t).items() if w is not None}
                         if not alle[pfad]:
                             del alle[pfad]
-                elif k in ("vorgabe", "premium", "paket", "archiv_min") and isinstance(v, dict):
+                elif k in ("vorgabe", "premium", "paket", "archiv_min", "film_archiv") and isinstance(v, dict):
                     neu[k] = dict(neu.get(k) or (regeln.VORGABE[k] if k == "archiv_min" else {}), **v)
                 elif v is None and k in ("archiv", "alter"):
                     neu.pop(k, None)
@@ -1406,7 +1871,7 @@ class Videothek:
             summe += minuten
             tage.append({"tag": tag, "min": minuten, "titel": liste})
         von, bis = montag.isoformat(), (montag + timedelta(days=7)).isoformat()
-        leihen = [{"name": x["name"], "art": x["art"], "preis": x["preis"], "zustand": x["zustand"], "zeit": x["zeit"]}
+        leihen = [{"name": x["name"], "art": x["art"], "preis": x["preis"], "zustand": x["zustand"], "zeit": x["zeit"], "weg": x.get("weg", "")}
                   for x in self.d["leihen"] if von <= x["zeit"][:10] < bis]
         return {"von": von, "tage": tage, "min": summe, "arten": arten, "leihen": leihen, "zurueck": zurueck,
                 "diamanten": sum(x["preis"] for x in leihen if x["zustand"] not in ("zurueck", "fehlt"))}

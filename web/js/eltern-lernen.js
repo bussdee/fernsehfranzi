@@ -75,7 +75,7 @@ export function lernKarten() {
       d.aelter ? null : zeile("Diamanten am Tag, höchstens", zahl(e.diamanten_tag, 0, 10, (v, i) => speichern("diamanten_tag", v, { feld: i }))),
       zeile("Wochenziel", zahl(e.ziel_tage, 1, 7, (v, i) => speichern("ziel_tage", v, { feld: i })), el("small", { text: "Tage" })),
       d.truhe_aufgaben ? el("p", { class: "eh-hilfe", text: "Die Schatztruhe kommt bei euch schon aus den Tagesaufgaben. Hier gibt es deshalb keine zweite." })
-        : zeile("Eure Belohnung in der Schatztruhe", eingabe(e.truhe_text, (v, i) => speichern("truhe_text", v.trim(), { feld: i }), { type: "text", maxlength: 80, placeholder: "z. B. Zusammen Eis essen" })));
+        : zeile("Eure Belohnung in der Schatztruhe", eingabe(e.truhe_text, (v, i) => speichern("truhe_text", v.trim(), { feld: i }), { type: "text", maxlength: 80, placeholder: "z. B. Eis essen" })));
   }
 
   /* ------------------------------------------------ Pakete */

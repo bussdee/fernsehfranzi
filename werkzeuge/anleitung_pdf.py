@@ -64,14 +64,44 @@ def bilder_begrenzen(seite):
     seite.evaluate(BILDER_JS)
 
 
+REGISTER_JS = """() => { const fehlt = []; let nr = 0;
+    const titel = [...document.querySelectorAll('h1, h2, h3')].map(h => {
+        const kopf = h.closest('section')?.querySelector('.kapitel-nr')?.textContent || '';
+        return {h, kapitel: kopf.replace(/\\D/g, ''), text: h.textContent.replace(/@@\\w+@@/g, '').replace(/^[^\\p{L}\\p{N}]+/u, '').replace(/\\s+/g, ' ').trim()}; });
+    document.querySelectorAll('.reg li[data-z]').forEach(l => { l.dataset.m = l.dataset.z.split('|').map(z => {
+        const [anfang, kapitel] = z.split('@');
+        const passt = titel.filter(t => !kapitel || t.kapitel === kapitel);
+        const t = passt.find(x => x.text === anfang) || passt.find(x => x.text.startsWith(anfang));
+        if (!t) { fehlt.push(z); return ''; }
+        if (!t.m) { t.m = 'm' + String(++nr).padStart(3, '0');
+            t.h.append(Object.assign(document.createElement('span'), {className: 'marke', textContent: '@@' + t.m + '@@'})); }
+        return t.m; }).join(' '); });
+    return fehlt; }"""
+
+
+def register_marken(seite):
+    """Stichwortverzeichnis: jedes Stichwort nennt Überschriften (data-z, „Anfang“ oder „Anfang@Kapitel“, mehrere mit |).
+    Sie bekommen Marken wie die Kapitel, damit die Seitenzahlen aus dem Druck kommen."""
+    fehlt = seite.evaluate(REGISTER_JS)
+    if fehlt:
+        raise SystemExit("Stichwortverzeichnis: keine Überschrift für %s" % ", ".join(fehlt))
+
+
+def seitenzahlen_eintragen(seite, seiten):
+    seite.evaluate("""(s) => { document.querySelectorAll('.toc li[data-k]').forEach(l => {
+            l.querySelector('.s').textContent = s[l.dataset.k]; });
+        document.querySelectorAll('.reg li[data-m]').forEach(l => { l.querySelector('.s').textContent =
+            [...new Set(l.dataset.m.split(' ').map(m => s[m]))].sort((a, b) => a - b).join(', '); }); }""", seiten)
+
+
 def kapitel_seiten(pdf):
-    """{"k01": 3, …}: auf welcher Seite steht welche Kapitel-Marke?"""
+    """{"k01": 3, "m001": 12, …}: auf welcher Seite steht welche Marke (Kapitel und Stichwörter)?"""
     import re
     import subprocess
     text = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True, check=True).stdout
     seiten = {}
     for nr, seite in enumerate(text.split("\f"), 1):
-        for marke in re.findall(r"@@(k\d\d)@@", seite):
+        for marke in re.findall(r"@@(k\d\d|m\d\d\d)@@", seite):
             seiten.setdefault(marke, nr)
     return seiten
 
@@ -85,6 +115,7 @@ def handbuch(browser, tmp):
     seite.evaluate("document.fonts.ready")
     version_eintragen(seite)
     bilder_begrenzen(seite)
+    register_marken(seite)
     optionen = dict(format="A4", print_background=True, display_header_footer=True, header_template="<span></span>",
                     footer_template=fusszeile("Das Handbuch"), prefer_css_page_size=True)
     seite.pdf(path=innen, **optionen)
@@ -92,8 +123,7 @@ def handbuch(browser, tmp):
     fehlt = [k for k in seite.evaluate("[...document.querySelectorAll('.toc li[data-k]')].map(l => l.dataset.k)") if k not in seiten]
     if fehlt:
         raise SystemExit("Kapitel-Marken nicht gefunden: %s" % ", ".join(fehlt))
-    seite.evaluate("""(s) => document.querySelectorAll('.toc li[data-k]').forEach(l => {
-        l.querySelector('.s').textContent = s[l.dataset.k]; })""", seiten)
+    seitenzahlen_eintragen(seite, seiten)
     seite.pdf(path=innen, **optionen)
     if kapitel_seiten(innen) != seiten:
         raise SystemExit("Seitenzahlen haben sich beim zweiten Druck verschoben.")

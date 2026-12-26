@@ -143,7 +143,7 @@ EINSTELLUNGEN_FELDER = {"name": str, "untertitel": str, "geburtstage": list, "ze
                         "youtube": dict, "inhalte": dict, "sticker_eigen": list, "meintag_blick": dict,
                         "startseite": dict, "fernbedienung": dict, "tablett": dict, "drucken": dict, "bonus_wahl": str, "belohnungen": dict, "telegram": dict, "handyspiele": dict, "speicher": dict, "fotoalbum": dict,
                         "spielzimmer": dict, "design": dict, "wetter": dict, "schule": dict, "kinderwelten": dict, "radar": dict,
-                        "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "browser": dict, "motivation": dict, "lernen": dict, "franzi": dict, "archiv": dict, "videothek": dict, "bildschirm": dict, "kachel_reihenfolge": dict, "playlisten": list, "metadaten": dict, "update": dict,
+                        "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "browser": dict, "motivation": dict, "lernen": dict, "franzi": dict, "archiv": dict, "serien_ordner": dict, "videothek": dict, "bildschirm": dict, "kachel_reihenfolge": dict, "playlisten": list, "metadaten": dict, "update": dict,
                         "erst_dann": dict, "eltern_ansicht": dict, "chromium": dict, "einrichtung": dict, "sprache": dict, "kalender": dict}
 ROMS = os.path.expanduser("~/RetroPie/roms")
 GAMELISTS = [os.path.expanduser("~/.emulationstation/gamelists"),
@@ -1332,7 +1332,7 @@ class Hub:
         """4.6: eingebaute Spiele und Kacheln mit den Einstellungen der Eltern (an/aus, Zeitart, Limit, Sperrzeiten,
         Bewegungspause)."""
         eigen = self.einstellungen.get("spielzimmer") or {}
-        archiv = archiv_mod.einstellungen(self.einstellungen.get("archiv"))
+        archiv = archiv_mod.mit_serien(archiv_mod.einstellungen(self.einstellungen.get("archiv")), self.einstellungen.get("serien_ordner"))
         return [dict(e, **eigen.get(e["id"], {}), **({"start": archiv[archiv_mod.APP_ART[e["id"]]]["ordner"]}
                                                       if e["id"] in archiv_mod.APP_ART else {})) for e in SPIELZIMMER]
 
@@ -4769,7 +4769,7 @@ class Hub:
             "regeln": self._regeln(), "apps": copy.deepcopy(self.katalog),
             "spielzimmer": copy.deepcopy(self.spielzimmer()),           # 4.6: eingebaute Spiele und Kacheln
             "bundeslaender": ferien_mod.LAENDER, "ferien_bekannt_bis": ferien_mod.bekannt_bis(),
-            "archiv": self.archiv(),                                                       # 6.9.41
+            "archiv": archiv_mod.einstellungen(self.einstellungen.get("archiv")),                                                       # 6.9.41
             "bildschirm": self.bildschirm(),                                               # 6.9.47
             "erst_dann": self.erst_dann(),                                                 # 6.9.66
             "kachel_reihenfolge": self.einstellungen.get("kachel_reihenfolge") or {},
@@ -4878,6 +4878,7 @@ class Hub:
                 neu["belohnungen"] = belohnungen_mod.pruefe(neu["belohnungen"])
             klaenge_mod.pruefe_einstellungen(neu.get("klaenge") or {}, hoerbuch.pruefe_freigabe)    # 6.9.40: Ordner je Art, Ereignisse
             archiv_mod.pruefe(neu.get("archiv") or {}, hoerbuch.pruefe_freigabe)                    # 6.9.41: Archiv-Ordner
+            archiv_mod.pruefe_serien_ordner(neu.get("serien_ordner") or {}, hoerbuch.pruefe_freigabe)      # 9.0.9
             videothek_regeln_mod.pruefe(neu.get("videothek") or {})                                 # v9
             md = neu.get("metadaten") or {}                                                         # 8.0.25
             if set(md) - {"tmdb"} or not isinstance(md.get("tmdb", ""), str) or (md.get("tmdb") and not metadaten_mod.SCHLUESSEL.fullmatch(md["tmdb"])

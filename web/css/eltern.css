@@ -759,6 +759,8 @@ canvas.eh-tex-bild, canvas.eh-hk-bild, canvas.eh-hs-bild { image-rendering: pixe
   --fokus: #ffffff; --gut: #4ccf8f; --warn: #ffc95a; --schlecht: #ff6b6b; --akzent: #7fa8ff; color-scheme: dark;
   font-family: "FF Emoji", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; user-select: none; }
 .eh-probe > .overlay { position: absolute; inset: 0 0 60px 0; z-index: auto; overflow: hidden; transform: translateZ(0); }   /* Vollbild-Ebenen der App bleiben in der Bühne */
+.eh-tv-platz { position: absolute; inset: 0 0 60px 0; overflow: hidden; }          /* 9.0.8: Fernseher-Ansicht, verkleinert auf jedes Handy */
+.eh-tv-bild { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; border: 0; background: #0b1019; }
 .eh-probe-leiste { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; display: flex; align-items: center; justify-content: center;
   gap: 8px; padding: 0 10px; background: #141a2b; border-top: 1px solid #2a3348; flex-wrap: nowrap; overflow-x: auto; z-index: 100; }
 .eh-probe-marke { margin-right: auto; font-size: 13px; color: #ffd27a; white-space: nowrap; }
@@ -1087,6 +1089,8 @@ html, body { background: radial-gradient(1200px 500px at 85% -10%, color-mix(in 
 .eh-liste + .eh-knopf, .eh-eintrag.spalte + .eh-eintrag:not(.spalte) { margin-top: 10px; }
 .eh-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 42px)); }
 .eh-tage button { width: 100%; padding: 0; }
+.eh-tage.eh-chips-breit { display: flex; }                       /* Namen der Sperrzeiten sind länger als „Mo“ */
+.eh-tage.eh-chips-breit button { width: auto; padding: 0 12px; }
 @media (max-width: 619px) {
   .eh-karte { padding-left: 12px; padding-right: 12px; }
   .eh-eintrag.spalte { padding-left: 10px; padding-right: 10px; }
@@ -1388,3 +1392,44 @@ h4 + .eh-kk-eintrag { border-top: 0; }
 .sp-verlauf { display: flex; flex-direction: column; gap: 8px; }
 .sp-blase { align-self: flex-start; max-width: min(92%, 72ch); padding: 9px 13px; border-radius: 14px; background: var(--flaeche-2); } .sp-blase.ich { align-self: flex-end; background: var(--akzent-hell); }
 .sp-schreiben { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; } .sp-schreiben textarea { width: 100%; box-sizing: border-box; font: inherit; border-radius: 12px; padding: 10px 12px; }
+
+/* 9.0.8: Hochformat am Handy - die Knöpfe unten brechen in zwei Reihen um, statt aus dem Bild zu laufen */
+@media (max-width: 640px) {
+  .eh-probe-leiste { height: 116px; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px 8px; overflow: hidden; }
+  .eh-probe-leiste .eh-probe-marke { display: none; }
+  .eh-probe > .overlay, .eh-tv-platz { inset: 0 0 116px 0; }
+}
+/* 9.0.8: Serien - Name oben, Preise darunter */
+.eh-videothek .eh-vt-serie > summary { flex-wrap: wrap; }
+.eh-serien .eh-vt-serie > summary { align-items: center; }
+.eh-serien .eh-mt-gruppe + .eh-liste, .eh-serien input[type=search] + .eh-liste { margin-top: 10px; }
+.eh-serien .eh-vt-serie > summary > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.eh-serien .eh-eintrag h4 { margin: 14px 0 2px; }
+.eh-videothek .eh-vt-serie > summary > small { flex: 0 0 calc(100% - 24px); margin-left: 24px; white-space: normal; }
+.eh-vt-gekauft { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.eh-zahl.breiter { width: 6.4em; }
+/* 9.0.8: Klang-Auswahl am Handy unter der Beschriftung in voller Breite, damit der Name des Klangs ganz zu lesen ist */
+@media (max-width: 640px) {
+  .eh-zeile:has(.eh-klang) { flex-direction: column; align-items: stretch; gap: 4px; padding: 8px 0; }
+  .eh-zeile:has(.eh-klang) > span:first-child, .eh-zeile:has(.eh-klang) > .eh-rechts { flex: none !important; }
+  .eh-klang { display: flex; width: 100%; }
+  .eh-klang select, .eh-rechts .eh-klang select { flex: 1; min-width: 0; max-width: none; }
+}
+.eh-probe-text small { -webkit-line-clamp: 3; }
+.eh-abschnitt-kopf .eh-kachel-text small { -webkit-line-clamp: 2; }
+.eh-karte .eh-knopf:not(.rund) { max-width: 100%; white-space: normal; }                   /* 9.0.8: lange Knöpfe brechen um */
+@media (max-width: 420px) { .eh-klang { flex-wrap: wrap; } .eh-klang select, .eh-rechts .eh-klang select, .eh-eintrag.spalte > .eh-klang select { flex: 1 1 100%; } }
+/* 9.0.8: Film- und Musik-Archiv mit vielen Ordnern - Suche, Filter, Buchstaben-Gruppen, Einträge dicht in Spalten */
+.eh-archiv-werkzeuge { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; } .eh-archiv-werkzeuge[hidden] { display: none; }
+.eh-archiv-werkzeuge > input { flex: 1 1 220px; min-width: 0; }
+.eh-archiv-liste { margin-top: 12px; }
+/* „Gefundene Alben“ ebenso */
+.eh-md-suche { margin-top: 10px; } .eh-md-suche[hidden] { display: none; }
+.eh-md-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); column-gap: 22px; }
+.eh-md-buendel > .eh-md-liste { padding: 0 10px 10px; }
+:is(.eh-archiv-gruppe, .eh-md-buendel) > summary { display: flex; align-items: baseline; gap: 8px; } :is(.eh-archiv-gruppe, .eh-md-buendel) > summary span { flex: 1; font-weight: 700; }
+.eh-archiv-gruppe > .eh-archiv-raster { padding: 4px 12px 10px; }
+.eh-archiv-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); column-gap: 22px; }
+.eh-archiv-liste.dicht .eh-archiv { margin: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--linie); border-radius: 0; }
+.eh-archiv-liste.dicht .eh-archiv > .eh-zeile { margin: 0; padding: 4px 0; min-height: 44px; background: none; border: 0; flex-wrap: nowrap; }
+.eh-archiv-liste.dicht .eh-archiv .eh-chips-breit { padding: 0 0 8px; }

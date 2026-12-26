@@ -368,11 +368,10 @@ details summary { cursor: pointer; font-weight: 700; color: var(--akzent); }
 .av[data-szene="hell"]::after { background: rgba(6, 8, 16, .22); } .av[data-szene="dunkel"]::after { background: rgba(4, 5, 10, .84); }
 .av-rahmen { position: relative; z-index: 1; display: flex; gap: 6%; height: 100%; min-height: 34vh; padding: 9% 7%; box-sizing: border-box; }
 .av-rahmen.rechts { flex-direction: row-reverse; }
-.av-spalte { flex: 0 0 38%; display: flex; flex-direction: column; gap: .7vh; }
+.av-spalte { flex: 0 0 56%; min-width: 0; display: flex; flex-direction: column; gap: .7vh; }
 .av-spalte b { font-size: clamp(20px, 2vw, 34px); line-height: 1; color: var(--eigen); }
-.av-spalte i { font-style: normal; font-size: clamp(15px, 1.25vw, 24px); padding: .6vh .5vw; border-radius: 6px; background: rgba(14, 19, 33, .82);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.av-kacheln { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .8vh; align-content: start; }
+.av-spalte i { font-style: normal; font-size: clamp(12px, 1vw, 20px); line-height: 1.15; padding: .6vh .4vw; border-radius: 6px; background: rgba(14, 19, 33, .82); }
+.av-kacheln { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8vh; align-content: start; }
 .av-kacheln span { display: grid; place-items: center; height: 7vh; font-size: clamp(18px, 1.7vw, 28px); border: 2px solid rgba(255, 255, 255, .14);
   background: rgba(14, 19, 33, .82); border-radius: 12px; }
 .av[data-groesse="klein"] .av-kacheln span { height: 5vh; } .av[data-groesse="gross"] .av-kacheln span { height: 9.5vh; font-size: clamp(24px, 2.4vw, 40px); }
@@ -1500,7 +1499,7 @@ html[data-franzi="aus"] .kopf-blase { display: none !important; }
 .sp-pegel.laut i { background: linear-gradient(0deg, #4ccf8f, #ff8a6e); }
 .stimm-laeuft .overlay-kopf .punkte { font-size: clamp(22px, 2.4vw, 40px); }
 /* 8.0.56: Labyrinth-Abenteuer - Menü im Spiel, Geschichte des Stockwerks, Schloss-Spiele */
-.lab-menue { inset: 18% 24%; gap: 1.4vh; } .lab-menue .knopf { width: 80%; font-size: clamp(18px, 1.8vw, 30px); }
+.lab-menue { inset: 5% 24%; gap: 1.2vh; } .lab-menue .knopf { width: 80%; font-size: clamp(18px, 1.8vw, 30px); }
 .lab-intro { position: relative; inset: auto; margin: 10vh auto 0; max-width: 1000px; padding: 5vh 4vw; }
 .ls-bahn { position: relative; width: 70%; height: 5vh; border-radius: 999px; background: rgba(255,255,255,.12); margin: 3vh auto; overflow: hidden; }
 .ls-feld { position: absolute; top: 0; bottom: 0; background: #4ccf8f; opacity: .85; }
@@ -2226,7 +2225,7 @@ html[data-franzi="aus"] .bs-figur::before { content: "🎸"; font-size: 57.6px; 
 .ga-menue .knopf { font-size: 2.4vh; padding: 1.2vh 1.2vw; }
 /* 8.0.240: Laden und Samen als kompaktes Raster in zwei Spalten - die große Menü-Liste lief unten aus dem Bild */
 .ga-menue .knopfreihe.gross { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1vh 1vw; width: 100%; }
-.ga-menue .knopfreihe.gross .knopf { font-size: 2vh; padding: 1vh .5vw; overflow: hidden; text-overflow: ellipsis; min-width: 0; min-height: 0; width: 100%; height: auto; white-space: nowrap; }
+.ga-menue .knopfreihe.gross .knopf { font-size: 2vh; padding: .8vh .5vw; min-width: 0; min-height: 0; width: 100%; height: auto; white-space: normal; line-height: 1.15; }
 .ga-rechts:has(.ga-menue .knopf) .ga-franzi { width: 14vh; }
 html[data-franzi="aus"] .ga-franzi::before { content: "🌻"; display: block; text-align: center; font-size: 16vh; font-family: "FF Spiel", "FF Emoji", sans-serif; }
 

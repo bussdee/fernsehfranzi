@@ -363,7 +363,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
       catch (e) { c.checked = !an; zeige(fehlerText(e), true); }
     });
     laden();
-    const name = el("input", { type: "text", class: "eh-breit", placeholder: "Name des Levels (z. B. Gruselwald)", maxlength: 40 });
+    const name = el("input", { type: "text", class: "eh-breit", placeholder: "Name, z. B. Gruselwald", maxlength: 40 });
     const datei = el("input", { type: "file", accept: "image/png", class: "eh-datei" });
     datei.addEventListener("change", async () => {
       const f = datei.files?.[0];
@@ -472,7 +472,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
   function karteLiedBastler() {
     const box = el("div", { class: "eh-liste" }), archivBox = el("div", { class: "eh-liste" });
     let spieler = null;
-    const kategorie = el("input", { type: "text", class: "eh-breit", style: "min-width:0;max-width:100%", maxlength: 30, placeholder: "Kategorie, z. B. Tiere, Trommeln, Lustig", "aria-label": "Kategorie für neue Klänge" });
+    const kategorie = el("input", { type: "text", class: "eh-breit", style: "min-width:0;max-width:100%", maxlength: 30, placeholder: "Kategorie, z. B. Tiere", "aria-label": "Kategorie für neue Klänge" });
     const dateien = el("input", { type: "file", accept: "audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/mp4,.mp3,.ogg,.wav,.m4a", multiple: true, style: "max-width:100%" });
     const fortschritt = el("p", { class: "eh-hilfe" });
     dateien.addEventListener("change", async () => {
@@ -1099,7 +1099,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
     const speichernW = (opt) => einstellung("wetter", { aktiv: w.aktiv, ort: w.ort, kopf: w.kopf, draussen: w.draussen }, opt);
     const ortText = el("b", { text: w.ort ? w.ort.name : "noch keiner" });
     const treffer = el("div", { class: "eh-liste" });
-    const such = el("input", { type: "search", placeholder: "Ort oder Postleitzahl", class: "eh-breit", maxlength: 60 });
+    const such = el("input", { type: "search", placeholder: "Ort oder PLZ", class: "eh-breit", maxlength: 60 });
     const suchen = async () => {
       const { orte } = await hole("/api/eltern/wetter/orte?q=" + encodeURIComponent(such.value.trim()));
       treffer.replaceChildren(...(orte.length ? orte.map((o) => {

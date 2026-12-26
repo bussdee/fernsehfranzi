@@ -27,12 +27,18 @@ class HoerbuchFehler(ValueError):
 
 
 QUELLEN_MAX = 8
-QUELLE = re.compile(r"^@(\d)$")          # 8.0.13: "@2/…" = Pfad in der zweiten Quelle
+QUELLE = re.compile(r"^@(\d|s\d{1,3})$")          # 8.0.13: "@2/…" = Pfad in der zweiten Quelle, 9.0.9: "@s1/…" = in einem Serien-Ordner
+BENANNT = re.compile(r"^(@s\d{1,3})\s+(\S+)$")     # Zeile „@s1 http://…“: fester Name statt Platz in der Liste
 
 
 def links(url):
     """8.0.13: Ein Ordner-Feld darf mehrere Freigabelinks enthalten (eine Zeile je Link)."""
-    return [z.strip() for z in str(url or "").splitlines() if z.strip()]
+    return [z.strip() for z in str(url or "").splitlines() if z.strip() and not BENANNT.match(z.strip())]
+
+
+def benannte(url):
+    """9.0.9: {"@s1": Freigabelink} - Quellen mit festem Namen (Serien-Ordner). Oben in der Liste erscheinen sie nicht."""
+    return dict(t.groups() for t in (BENANNT.match(z.strip()) for z in str(url or "").splitlines()) if t)
 
 
 def teile_pfad(url, pfad):
@@ -40,7 +46,12 @@ def teile_pfad(url, pfad):
     alle = links(url) or [""]
     rel = sauberer_pfad(pfad)
     kopf, _, rest = rel.partition("/")
+    fest = benannte(url)
+    if kopf in fest:
+        return fest[kopf], rest, kopf
     treffer = QUELLE.match(kopf)
+    if treffer and kopf.startswith("@s"):
+        raise HoerbuchFehler("Diesen Serien-Ordner gibt es nicht (mehr).")
     if treffer and len(alle) > 1:
         nr = int(treffer.group(1))
         if not 2 <= nr <= len(alle):
@@ -140,6 +151,8 @@ def liste(url, pfad="", oeffne=urllib.request.urlopen, endungen=AUDIO):
     8.0.13: Mehrere Links - auf oberster Ebene erscheinen die Inhalte aller Quellen zusammen
     (Pfade der 2., 3. … Quelle beginnen mit "@2/", "@3/" …); nicht erreichbare Quellen fehlen dann nur."""
     alle = links(url)
+    if not alle and benannte(url) and not sauberer_pfad(pfad):            # nur Serien-Ordner eingetragen
+        return {"pfad": "", "eltern": None, "ordner": [], "titel": [], "cover": None}
     if len(alle) > 1 and not sauberer_pfad(pfad):
         erg, fehler = None, None
         for nr, link in enumerate(alle, 1):

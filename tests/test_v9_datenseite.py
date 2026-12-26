@@ -23,7 +23,8 @@ except ImportError:
     sync_playwright = None
 
 PIN = "482913"
-KEINE_DIENSTE = {"www.w3.org"}                       # Namensraum für SVG, kein Abruf
+KEINE_DIENSTE = {"link.amazon",       # nur ein Link zum Buch auf der Eltern-Seite (9.0.8)
+                 "www.w3.org"}                       # Namensraum für SVG, kein Abruf
 
 
 class Stand(unittest.TestCase):

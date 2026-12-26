@@ -63,7 +63,7 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
           if (+v) s.timer = +v; else { delete s.timer; delete s.lied; } speichernM({ sofort: true }); zeichne(); })),
         /* 8.0.4: eigenes Lied je Timer-Schritt (Zähne putzen = Zahnputz-Lied, Aufräumen = Aufräum-Lied …) */
         s.timer ? zeile("Lied", liedWahl(s.lied, (k) => { if (k) s.lied = k; else delete s.lied; speichernM({ sofort: true }); },
-          "🎵 Eigenes Lied (automatisch)")) : null)));
+          "🎵 Eigenes Lied")) : null)));
       /* 6.9.65: jede Liste als zuklappbare Karte - Kopf mit Name, Uhrzeit und Erinnerung */
       const auf = el("details", { class: "eh-mt-gruppe" }, el("summary", {},
         el("b", { text: `${r.symbol || "📋"} ${r.name || "Neue Liste"}` }),
@@ -261,7 +261,7 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
       zeile("Franzi erschrickt bei lautem Krach", schalter(f.schreck === true, (an) => { f.schreck = an; speichernF({ sofort: true }); })),
       hilfe("Nur bei offener Franzi-App: Schreit jemand oder knallt es, erschrickt Franzi eine Weile und braucht danach etwas Ruhe. Das Mikro misst nur die Lautstärke, nichts wird aufgenommen."),
       zeile("Geburtstag eures Kindes", eingabe(f.geburtstag || "", (v, i) => { f.geburtstag = v.trim(); if (!v.trim() || /^\d{1,2}\.\d{1,2}\.?$/.test(v.trim())) speichernF({ feld: i }); },
-                                              { type: "text", maxlength: 6, placeholder: "TT.MM.", class: "eh-zahl" })),
+                                              { type: "text", maxlength: 6, placeholder: "TT.MM.", class: "eh-zahl breiter" })),
       hilfe("Freiwillig: Dann gratuliert Franzi an diesem Tag. Nur Tag und Monat, kein Jahr."));
   }
   /* 8.0.205: Franzis Laune vorgeben - z. B. bockig wie das Kind. Gilt für eine gewählte Zeit, dann ist Franzi wieder wie sonst. */

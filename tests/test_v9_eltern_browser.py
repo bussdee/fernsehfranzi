@@ -148,7 +148,7 @@ class ElternSeite(MitServer):
             s.click("text=Anmelden")
             s.wait_for_selector(".eh-leiste")
             an = s.locator("label.eh-zeile", has=s.locator("span", has_text=re.compile("^An$"))).locator("select")
-            s.fill("input[placeholder^='Nachricht an']", "Komm bitte essen")
+            s.fill("input[placeholder='Nachricht …']", "Komm bitte essen")
             s.locator("form button:has-text('Senden')").first.click()
             s.wait_for_selector(".eh-meldung.zeigen.fehler")                       # niemand gewählt: nichts geht an die falsche Person
             self.assertEqual((self.texte(), self.texte(p2)), ([], []))

@@ -34,6 +34,9 @@ NEUES = {
               "Schau mal nach oben: Da stehen jetzt deine Diamanten. Such dir in „Mein Konto“ etwas aus, auf das du sparst! 💎",
               "Jeden Tag wartet eine Bass-Mission auf dich. Lernst du am selben Tag auch noch, gibt es extra Diamanten! 🎸"],
     "9.0.7": ["Über mich gibt es jetzt ein richtiges Buch! Frag Mama oder Papa, dann schaut ihr es euch zusammen an. 📖"],
+    "9.0.8": ["Mein Buch gibt es jetzt auch aus Papier, mit vielen Bildern zum Blättern! 📖",
+              "In der Videothek gibt es oben jetzt „Filme“ und „Serien“. Schau mal, was Mama und Papa für dich freigegeben haben! 🎬"],
+    "9.0.9": ["In der Videothek haben die Serien jetzt eigene Reihen. Bei jeder Folge siehst du, wie lang sie ist und was sie kostet! 📺"],
     "9.0.1": ["Deine Lieblingsfarbe leuchtet jetzt auf noch mehr Seiten – schau mal in den Kalender! 🎨"],
 }
 NEUESTE = 5                      # so viele Versionen gelten als „ganz neu“ (öfter gesagt)

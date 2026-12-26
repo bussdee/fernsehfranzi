@@ -20,7 +20,7 @@
   h1 { font-size: 25pt; color: #1b2a4a; margin: 1.5mm 0 0; line-height: 1.15; }
   h2 { font-size: 13.5pt; color: #1b2a4a; margin: 6mm 0 2mm; break-after: avoid; }
   h3 { font-size: 11pt; color: #2a3f6b; margin: 5mm 0 1.5mm; break-after: avoid; }
-  .marke { font-size: 1px; color: #fff; }
+  .marke { position: absolute; font-size: 1px; color: #fff; }
   .einleitung { font-size: 12.2pt; color: #3a4560; font-style: italic; }
 
   /* Teile */
@@ -48,6 +48,11 @@
            font-weight: 700; font-size: 8.6pt; background: #fff; line-height: 1.5; white-space: nowrap; }
   .rot { background: #e44b4b; color: #fff; border-color: #a92f2f; } .gruen { background: #3bb36b; color: #fff; border-color: #23804a; }
   .gelb { background: #f2c230; border-color: #b18a14; } .blau { background: #3f74d9; color: #fff; border-color: #24509f; }
+  h3 + p { margin-top: 0; }
+  .zeilen td { height: 9mm; }
+  .reg { columns: 2; column-gap: 9mm; list-style: none; padding: 0; margin: 0; font-family: "DejaVu Sans", sans-serif; font-size: 8.8pt; }
+  .reg li { display: flex; gap: 2mm; margin: 0 0 1.1mm; break-inside: avoid; } .reg .w { flex: 1; } .reg .s { font-weight: 700; text-align: right; }
+  .reg li.b { font-weight: 700; color: #3c5fb3; font-size: 11pt; margin-top: 3mm; break-after: avoid; }
   figure { margin: 4mm 0 5mm; break-inside: avoid; text-align: center; }
   figure img { max-width: 100%; border-radius: 2mm; border: 0.3mm solid #c9d4ea; }
   .ausschnitt { overflow: hidden; aspect-ratio: 1600 / 470; margin: 0 auto; max-width: 82%; border-radius: 2mm; }
@@ -83,6 +88,7 @@
   technischen Betrieb. Die Bilder zeigen Beispieldaten; Namen, Filme und Nachrichten darin sind erfunden.</p>
   <p>Eine Kurzanleitung zum Ausdrucken für neben den Fernseher gibt es als eigenes Blatt (<i>kurzanleitung.pdf</i>),
   die Anleitung für Kinder als <i>kinder-anleitung.pdf</i>. Alle liegen auf der Eltern-Seite unter „Hilfe &amp; Anleitungen“.</p>
+  <p class="nur-pdf"><b>Lieber auf Papier?</b> Die Anleitung als Buch bei Amazon: <a href="https://link.amazon/B0b8f0np1">link.amazon/B0b8f0np1</a> (Werbelink)</p>
   <p>© 2026 Sebastian Blunk. FernsehFranzi (Programm, Texte und eigene Grafiken) darf im eigenen Haushalt privat und
   nicht-kommerziell genutzt und angepasst werden; Weitergabe, Verkauf und gewerbliche Nutzung nur mit schriftlicher Zustimmung
   (Datei LICENSE). Die Emoji-Schrift stammt aus Noto Color Emoji
@@ -115,15 +121,24 @@
     <li data-k="k12"><span class="t">16 · Zeit und Regeln</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k13"><span class="t">17 · Der Elternbereich am Fernseher</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k14"><span class="t">18 · Die Eltern-Seite am Handy</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k25"><span class="t">19 · Neue Geräte anschließen</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k15"><span class="t">20 · Häufige Aufgaben von A bis Z</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k16"><span class="t">21 · Wenn etwas nicht klappt</span><span class="punkte"></span><span class="s">00</span></li>
-    <li class="teil-z"><span class="t">TEIL III · TECHNIK</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k17"><span class="t">22 · Aufbau und Betrieb</span><span class="punkte"></span><span class="s">00</span></li>
-    <li data-k="k18"><span class="t">23 · Retro-Spiele einrichten</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k27"><span class="t">19 · Neue Apps: den Fernseher erweitern</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k28"><span class="t">20 · Sicherheit und Datenschutz</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k29"><span class="t">21 · Dienste einrichten</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k30"><span class="t">22 · Gute Einstellungen für jedes Alter</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k25"><span class="t">23 · Neue Geräte anschließen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k15"><span class="t">24 · Häufige Aufgaben von A bis Z</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k16"><span class="t">25 · Wenn etwas nicht klappt</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k31"><span class="t">26 · Häufige Fragen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li class="teil-z" style="break-before:page"><span class="t">TEIL III · TECHNIK</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k32"><span class="t">27 · Installation Schritt für Schritt</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k17"><span class="t">28 · Aufbau und Betrieb</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k33"><span class="t">29 · Updates, Sicherung und Umzug</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k18"><span class="t">30 · Retro-Spiele einrichten</span><span class="punkte"></span><span class="s">00</span></li>
     <li class="teil-z"><span class="t">ANHANG</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k19"><span class="t">A · Alle Tasten auf einen Blick</span><span class="punkte"></span><span class="s">00</span></li>
     <li data-k="k20"><span class="t">B · Symbole und Begriffe</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k34"><span class="t">C · Zum Ausfüllen</span><span class="punkte"></span><span class="s">00</span></li>
+    <li data-k="k35"><span class="t">D · Stichwortverzeichnis</span><span class="punkte"></span><span class="s">00</span></li>
   </ol>
 </section>
 
@@ -141,8 +156,16 @@
   „Gute Nacht“ mit einem Hörbuch beim Einschlafen.</p>
   <p>Dieses Buch ist in drei Teile gegliedert. <b>Teil I</b> erklärt alles, was die Familie am Fernseher braucht, und kann
   gut gemeinsam mit dem Kind gelesen werden. <b>Teil II</b> richtet sich an die Eltern: Einrichtung, Regeln, der
-  Elternbereich und die Eltern-Seite am Handy. Wie man in den Elternbereich kommt, steht deshalb nur dort. <b>Teil III</b> beschreibt die Technik für alle, die das Gerät betreuen.
-  Im Anhang stehen alle Tasten, Symbole und Fachwörter auf einen Blick. Vorkenntnisse braucht ihr für Teil I und II keine.</p>
+  Elternbereich, die Eltern-Seite am Handy, neue Apps, Sicherheit und häufige Fragen. Wie man in den Elternbereich kommt, steht deshalb nur dort. <b>Teil III</b> beschreibt die Technik für alle, die das Gerät betreuen.
+  Im Anhang stehen alle Tasten, Symbole und Fachwörter, Blätter zum Ausfüllen und ein Stichwortverzeichnis. Vorkenntnisse braucht ihr für Teil I und II keine.</p>
+  <h2>Wo ihr anfangt</h2>
+  <table>
+    <tr><td style="width:46%">Ihr überlegt noch, ob FernsehFranzi zu euch passt</td><td>Kapitel 1, 20 und 26</td></tr>
+    <tr><td>Der Raspberry Pi liegt noch in der Schachtel</td><td>Kapitel 27, dann 15</td></tr>
+    <tr><td>Die Startseite läuft, jetzt soll alles passen</td><td>Kapitel 15, 16 und 22</td></tr>
+    <tr><td>Ihr möchtet mehr Apps, Filme oder Nachrichten</td><td>Kapitel 19 und 21</td></tr>
+    <tr><td>Etwas geht nicht</td><td>Kapitel 25</td></tr>
+  </table>
   <div class="kasten"><b class="k">So liest man die Tasten</b>
   <p>Tasten der Fernbedienung stehen in Kästchen: <span class="taste">OK</span>, <span class="taste">STOP</span>,
   <span class="taste">EXIT</span>. Die Farbtasten sind farbig: <span class="taste rot">ROT</span>
@@ -164,8 +187,19 @@
   <p>Nach dem Einschalten des Fernsehers erscheint nach ein bis zwei Minuten die Startseite. Oben stehen Uhrzeit,
   Begrüßung und die verbleibende Spielzeit des Tages, darunter die Kacheln, sortiert nach Bereichen. Mit den Pfeiltasten
   wählt man eine Kachel aus, mit <span class="taste">OK</span> startet sie.</p>
-  <figure class="halb"><img src="../bilder/startseite.png" alt=""><figcaption>Die Startseite: oben Uhr und Restzeit, darunter die
+  <figure class="klein"><img src="../bilder/startseite.png" alt=""><figcaption>Die Startseite: oben Uhr und Restzeit, darunter die
   Bereiche mit ihren Kacheln.</figcaption></figure>
+  <h2>Was anders ist als bei einem Smart-TV</h2>
+  <p>Ein Smart-TV kann viel, aber er ist für Erwachsene gebaut, und seine Startseite gehört dem Hersteller. FernsehFranzi macht aus demselben Bildschirm einen Fernseher, der eurer Familie gehört: mit mehr Möglichkeiten für euch und mehr Schutz für euer Kind.</p>
+  <table>
+    <thead><tr><th style="width:21%"></th><th style="width:36%">Üblicher Smart-TV</th><th>FernsehFranzi</th></tr></thead>
+    <tr><td>Startseite</td><td>Vorschläge und oft Werbung</td><td>Nur Kacheln, die ihr ausgesucht habt</td></tr>
+    <tr><td>Neue Apps</td><td>Was der App-Store des Herstellers anbietet</td><td>Webseiten, Programme, eigene Ordner und YouTube-Listen, in wenigen Minuten angelegt (Kapitel 19)</td></tr>
+    <tr><td>Internet</td><td>Offen, einzelne Seiten lassen sich sperren</td><td>Geschlossen, einzelne Seiten lassen sich erlauben (Kapitel 20)</td></tr>
+    <tr><td>Zeit</td><td>Je nach Gerät eine einfache Sperre</td><td>Zeit je Tag, je App und je Art, Sperrzeiten, Ferien, Pausen (Kapitel 16)</td></tr>
+    <tr><td>Belohnung</td><td>Weiterschauen</td><td>Diamanten für Lernen, Aufgaben und Musik</td></tr>
+    <tr><td>Daten</td><td>Konto beim Hersteller</td><td>Kein Konto bei uns, gespeichert wird bei euch zu Hause</td></tr>
+  </table>
   <h2>Was auf dem Fernseher läuft</h2>
   <table>
     <thead><tr><th style="width:30%">Bereich</th><th>Inhalt</th></tr></thead>
@@ -188,8 +222,8 @@
     <tr><td>Raspberry Pi 3B+ oder neuer</td><td>Der kleine Computer, auf dem FernsehFranzi läuft, mit passendem Netzteil, Kühlkörper oder Lüfter und einer microSD-Karte (mindestens 16 GB, besser 32 GB).</td></tr>
     <tr><td>WLAN oder Netzwerkkabel</td><td>Für das Handy der Eltern, für Videos und für Inhalte aus dem Heimnetz.</td></tr>
     <tr><td>Handy oder PC der Eltern</td><td>Dort liegt die Eltern-Seite mit allen Einstellungen. Eine App muss niemand installieren.</td></tr>
-    <tr><td>Linux-PC, einmal zum Einrichten</td><td>Von ihm kommt FernsehFranzi auf den Raspberry Pi. Wie das geht, steht in Kapitel 22.</td></tr>
-    <tr><td>Wenn ihr mögt</td><td>Controller, Funk-Tastatur, USB-Mikrofon, Kopfhörer oder Zeichentablett (Kapitel 19)</td></tr>
+    <tr><td>Linux-PC, einmal zum Einrichten</td><td>Von ihm kommt FernsehFranzi auf den Raspberry Pi. Wie das geht, steht in Kapitel 27.</td></tr>
+    <tr><td>Wenn ihr mögt</td><td>Controller, Funk-Tastatur, USB-Mikrofon, Kopfhörer oder Zeichentablett (Kapitel 23)</td></tr>
     <tr><td>Dienste im Heimnetz, wenn ihr mögt</td><td><b>FileBrowser</b> gibt Ordner mit Filmen, Musik und Hörbüchern frei, <b>Plex</b> ist ein Server für Filme und Serien, <b>Kavita</b> einer für Bücher. Über <b>Telegram</b> kommen Nachrichten vom Handy auf den Fernseher.</td></tr>
   </table>
   <p>Ohne diese Dienste funktionieren die eigenen Spiele, der Lernort, das Musikstudio, Mein Tag und der Wecker trotzdem.</p>
@@ -234,7 +268,7 @@
   </table>
   <h2>Die kleine Funk-Tastatur</h2>
   <p>Eine Bluetooth-Tastatur mit Touchpad funktioniert wie die Fernbedienung und hat dazu Sondertasten. Sie wirken auf der
-  Startseite und ihren Seiten; in Retro-Spielen und Programmen gehört die Tastatur ganz dem Spiel. Koppeln: Kapitel 19.</p>
+  Startseite und ihren Seiten; in Retro-Spielen und Programmen gehört die Tastatur ganz dem Spiel. Koppeln: Kapitel 23.</p>
   <table>
     <thead><tr><th style="width:42%">Taste</th><th>Was sie tut</th></tr></thead>
     <tr><td>Pfeiltasten, Enter</td><td>Auswählen, öffnen</td></tr>
@@ -368,15 +402,47 @@ die Gitarre die Musik, das Bücherregal Geschichten und Hörbücher, das Bett Gu
   <tr><td>48 Stunden</td><td>So lange darf der Film ab dem Start geschaut werden. Vor dem Start kann das Kind ihn zurückgeben und bekommt alles wieder.</td></tr>
   <tr><td>Premium, 30 💎</td><td>Darf auch in der Sperrzeit laufen: Freitag 17 Uhr bis Sonntag 13 Uhr, in den Ferien und an Feiertagen, zwischen 7 und 22 Uhr.</td></tr>
   <tr><td>Film-Paket</td><td>Für Weihnachten, Geburtstage oder Ferien: 2 bis 12 Filme zu einem Preis, an den Tagen, die ihr festlegt. Es zählt nicht zu den Ausleihen der Woche.</td></tr>
+  <tr><td>Film-Archiv, je 30 💎</td><td>Schaltet ihr selbst ein. Alle freigegebenen Filme stehen dann unter „Filme“, sortiert nach euren Ordnern. Jeder Film wird einzeln geliehen und einmal angesehen. Er kostet keine Bildschirmzeit und zählt nicht zu den Ausleihen der Woche.</td></tr>
+  <tr><td>Serien</td><td>Unter <b>Medien &amp; Internet → Serien</b> tragt ihr einen oder mehrere Serien-Ordner ein und legt für jede Serie Preise und Grenzen fest. Euer Kind kauft die ganze Serie und darf sie immer wieder ansehen, oder es leiht eine Folge zum einmaligen Ansehen.</td></tr>
   <tr><td>Nach dem Film</td><td>Eine Seite mit Ideen für danach. Die nächste Folge startet nicht von selbst.</td></tr>
 </table>
-<p>Preise, Grenzen und Zeiten stellt ihr auf der Eltern-Seite unter „Videothek“ ein. Dort steht auch, was in der Woche geschaut wurde. Soll euer Kind
+<p>Preise, Grenzen und Zeiten stellt ihr auf der Eltern-Seite unter „Videothek“ ein. „So sieht es euer Kind“ zeigt euch dort die Videothek wie am Fernseher. Dort steht auch, was in der Woche geschaut wurde. Soll euer Kind
 freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Archiv</b> ein.</p>
 <div class="kasten">Reicht die Zeit bis zur Sperrzeit nicht mehr für den Film, sagt der Fernseher das vor dem Start.</div>
-  <p>In der Videothek stehen die Filme in Reihen: das Wochenpaket, die eigene Merkliste, YouTube und die Ordner der Eltern. Wer einen Titel
+  <p>Oben wechselt das Kind zwischen <b>Start</b>, <b>Filme</b> und <b>Serien</b>. Auf „Start“ stehen Angefangenes, das Wochenpaket, die eigene
+  Merkliste und YouTube, unter „Filme“ das Film-Archiv nach euren Ordnern, unter „Serien“ alle Serien, die ihr anbietet. Wer einen Titel
   öffnet, sieht Beschreibung, Länge und Preis. Eine Suche gibt es auch. Reicht das Konto oder die Zeit nicht, steht der Grund dabei.</p>
-  <figure><img src="../bilder/buch/videothek.png" alt=""><figcaption>Die Videothek: Wochenpaket, Merkliste und Ordner als Reihen (erfundene Filme).</figcaption></figure>
+  <figure><img src="../bilder/buch/videothek.png" alt=""><figcaption>Die Videothek mit den Bereichen Start, Filme und Serien (erfundene Filme).</figcaption></figure>
   <figure class="mittel"><img src="../bilder/buch/videothek-film.png" alt=""><figcaption>Ein Film mit Beschreibung, Länge und Preis.</figcaption></figure>
+  <figure class="mittel"><img src="../bilder/buch/videothek-serie.png" alt=""><figcaption>Eine Serie: einzelne Folgen leihen oder alles auf einmal holen.</figcaption></figure>
+  <h3>Film-Archiv einrichten</h3>
+  <ol>
+    <li>Öffnet <b>Medien &amp; Internet → Videothek</b>.</li>
+    <li>Schaltet unter <b>Film-Archiv</b> „Film-Archiv anbieten“ ein und tragt den Preis je Film ein. Bei „Filme am Tag“ heißt 0: keine Grenze.</li>
+    <li>Einen anderen Preis für einen Film oder einen ganzen Ordner tragt ihr unter „Einzelne Filme und Serien“ ein. Dort nehmt ihr auch
+    Filme aus dem Film-Archiv heraus.</li>
+  </ol>
+  <p>Filme, die laut Filmdatenbank für ältere Kinder sind, stehen nicht im Film-Archiv, bis ihr selbst ein Alter eintragt.</p>
+  <h3>Serien einrichten</h3>
+  <ol>
+    <li>Gebt im FileBrowser einen Ordner frei, in dem je Serie ein Unterordner liegt. Wie die Folgen heißen, ist egal. Unterordner in einer Serie sind Staffeln.</li>
+    <li>Öffnet <b>Medien &amp; Internet → Serien</b>, tippt den Namen ein, der am Fernseher stehen soll, und fügt den Freigabelink ein. Ihr könnt
+    mehrere Ordner eintragen, zum Beispiel „TV-Serien“ und „YouTube-Serien“. Bei YouTube-Serien schaltet ihr „Bilder und Texte von TMDB“ am besten aus.</li>
+    <li>Klappt <b>„Vorgabe für alle Serien hier“</b> auf. Was ihr hier einstellt, gilt für jede Serie in diesem Ordner.</li>
+    <li>Schaltet darunter die Serien ein, die euer Kind ausleihen darf. Tippt eine Serie an, wenn sie andere Preise oder Grenzen haben soll.
+    Mit „Wieder wie die Vorgabe“ nehmt ihr das zurück.</li>
+  </ol>
+  <figure class="mittel"><img src="../bilder/buch/eltern-serien.png" alt=""><figcaption>Die Seite „Serien“: ein Ordner mit Vorgabe, darunter eine Serie mit ihren Werten.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:26%">Einstellung</th><th>Das bedeutet sie</th></tr></thead>
+    <tr><td>Preis je Folge</td><td>Fest, oder nach Länge in Diamanten je 10 Minuten. Bei 4 💎 je 10 Minuten kostet eine Folge mit 10 Minuten 4 💎 und eine mit 45 Minuten 18 💎.</td></tr>
+    <tr><td>Ganze Serie</td><td>Ein fester Preis, oder ein Anteil von dem, was alle Folgen einzeln kosten. So ist eine kurze Serie günstiger als eine lange.</td></tr>
+    <tr><td>Grenze am Tag</td><td>Folgen oder Minuten. Minuten passen gut, wenn die Folgen verschieden lang sind. Eine Folge geht am Tag immer, auch wenn sie länger ist.</td></tr>
+    <tr><td>Alle Serien zusammen</td><td>Eine Grenze in Minuten am Tag für alle Serien. Bei 0 gelten nur die Grenzen der einzelnen Serien.</td></tr>
+  </table>
+  <p>Die Längen misst der Fernseher nach dem Eintragen selbst. Bei vielen Folgen dauert das eine Weile, bis dahin rechnet er mit 25 Minuten.
+  Eine angefangene Folge darf am nächsten Tag zu Ende laufen, ohne neu zu zählen. Eine gekaufte Serie könnt ihr zurücknehmen, dann bekommt euer
+  Kind alle Diamanten wieder.</p>
   <h2>Plex</h2>
   <p>Plex zeigt die Filme, Serien und Musik vom Server im Heimnetz, auf Wunsch gleich mit dem Kinderprofil. In Plex
   bewegen die Pfeiltasten die Auswahl, <span class="taste">OK</span> startet, <span class="taste">STOP</span> geht
@@ -715,7 +781,7 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
 <section class="kapitel dicht">
   <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 10</div><h1>Retro-Spiele<span class="marke">@@k09@@</span></h1></div>
   <p class="einleitung">Spiele wie früher: C64, Amiga, Super Nintendo, Game Boy, Nintendo 64 und mehr.</p>
-  <p>Die Kachel <b>🕹️ Games</b> öffnet die Spieleliste von RetroPie, einer Sammlung von Programmen, die alte Konsolen nachbilden. Die Spiele selbst bringt die Familie mit (Kapitel 23). Erst die Konsole aussuchen, dann das Spiel, und mit
+  <p>Die Kachel <b>🕹️ Games</b> öffnet die Spieleliste von RetroPie, einer Sammlung von Programmen, die alte Konsolen nachbilden. Die Spiele selbst bringt die Familie mit (Kapitel 30). Erst die Konsole aussuchen, dann das Spiel, und mit
   <span class="taste">A</span> starten. Die zuletzt gespielten Spiele stehen auch direkt auf der Seite „Retro-Spiele“. Während eines Spiels ist die Startseite ganz geschlossen, damit der Pi genug Speicher hat; danach dauert
   es ein paar Sekunden, bis sie wieder da ist.</p>
   <h2>Tricks: Xbox-Taste festhalten und dazu drücken</h2>
@@ -740,7 +806,7 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
     <tr><td>Anderer Joystick-Anschluss</td><td><span class="taste">LB</span></td></tr>
     <tr><td>Tastatur am Bildschirm</td><td><span class="taste">Back</span></td></tr>
   </table>
-  <p><b>Amiga:</b> Diskettenspiele starten direkt, auch mit mehreren Disketten in einer ZIP-Datei. Was CD32-Spiele zusätzlich brauchen, steht in Kapitel 23.</p>
+  <p><b>Amiga:</b> Diskettenspiele starten direkt, auch mit mehreren Disketten in einer ZIP-Datei. Was CD32-Spiele zusätzlich brauchen, steht in Kapitel 30.</p>
 </section>
 
 <section class="kapitel">
@@ -967,13 +1033,13 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
   <div class="gross">🔐</div>
   <div class="teil-nr">TEIL II</div>
   <div class="teil-titel">Für die Eltern</div>
-  <p>Einrichtung, Zeit und Regeln, der Elternbereich am Fernseher und die Eltern-Seite am Handy.</p>
+  <p>Einrichtung, Zeit und Regeln, neue Apps, Sicherheit, Dienste, Einstellungen für jedes Alter und Antworten auf eure Fragen.</p>
 </section>
 
 <section class="kapitel">
   <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 15</div><h1>Erste Einrichtung<span class="marke">@@k11@@</span></h1></div>
   <p class="einleitung">Drei Schritte, dann ist der Fernseher bereit: PIN festlegen, Grundeinstellungen wählen, Apps einrichten.</p>
-  <p>FernsehFranzi ist schon auf dem Raspberry Pi, und am Fernseher steht die Startseite? Dann geht es hier los. Sonst zuerst Kapitel 22.</p>
+  <p>FernsehFranzi ist schon auf dem Raspberry Pi, und am Fernseher steht die Startseite? Dann geht es hier los. Sonst zuerst Kapitel 27.</p>
   <h2>1. Die Eltern-PIN festlegen</h2>
   <ol>
     <li>Am Fernseher auf der Startseite zügig <span class="taste">↑ ↓ ↑ ↓ ← → ← →</span> drücken (Controller: Back und Start lange halten, Tastatur: Menü-Taste dreimal).</li>
@@ -1002,7 +1068,7 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
   <p>Auf der Eltern-Seite unter <b>Apps</b> bekommen Plex, Bücher, Gute Nacht und die Video-Ordner ihre Adressen im
   Heimnetz. Für Hörbücher, Video-Ordner und Wecktöne gibt man im FileBrowser einen Ordner frei („Teilen“, unbefristet,
   ohne Passwort) und fügt den Link ein. Unter <b>„YouTube“</b> werden Videos und Playlisten gespeichert.
-  Kapitel 20 beschreibt jede Aufgabe Schritt für Schritt.</p>
+  Kapitel 24 beschreibt jede Aufgabe Schritt für Schritt.</p>
 </section>
 
 <section class="kapitel">
@@ -1014,11 +1080,13 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
   Minuten am Wochenende und in den Ferien. Die <b>Gaming-Zeit</b> ist ein Teil davon, zum Beispiel höchstens 45 Minuten
   Spiele. Ist sie aufgebraucht, gehen Spiele nicht mehr – Filme, Lernen und Malen aber schon, solange Bildschirmzeit übrig
   ist. +15 / +30 Minuten der Eltern gelten für beide.</p>
-  <p>Jede App und jedes eingebaute Spiel bekommt unter <b>Apps</b> eine von vier Zeitarten:</p>
+  <p>Jede App und jedes eingebaute Spiel bekommt unter <b>Apps</b> eine von sechs Zeitarten:</p>
   <table>
     <thead><tr><th style="width:26%">Zeitart</th><th>Bedeutung</th></tr></thead>
     <tr><td>Bildschirmzeit</td><td>zieht von der Bildschirmzeit ab (z. B. YouTube, Videos)</td></tr>
     <tr><td>Gaming-Zeit</td><td>zieht von der Bildschirmzeit und von der Gaming-Zeit ab (z. B. Retro-Spiele, Memory, Keks-Wache)</td></tr>
+    <tr><td>Internet-Zeit</td><td>zieht von der Bildschirmzeit und von der Internet-Zeit ab (z. B. freigegebene Internetseiten)</td></tr>
+    <tr><td>Multimedia-Zeit</td><td>zieht von der Bildschirmzeit und von der Multimedia-Zeit ab (z. B. Filme, YouTube, Plex)</td></tr>
     <tr><td>Nur eigenes Limit</td><td>kostet keine Bildschirmzeit, hat aber eine eigene Höchstgrenze am Tag (z. B. 30 Minuten)</td></tr>
     <tr><td>Kein Limit</td><td>kostet keine Zeit, nur die Sperrzeiten gelten (z. B. Lernseiten, Malen, Gute Nacht)</td></tr>
   </table>
@@ -1169,8 +1237,13 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
   Für ein Profil „Erwachsen“ muss „Nur Kinderprofile“ aus sein. „Entfernen“ hebt die Daten einer Person bei den Sicherungen auf.</p>
   <h2>Erweiterter Modus</h2>
   <p>Unter <b>Gerät &amp; Hilfe → Gerät → Erweiterter Modus</b> (ab Werk aus) blendet ihr Seltenes ein: <b>Eigene Grafiken</b> unter „Aussehen &amp; Bilder“,
-  dazu <b>Ordner &amp; Quellen</b> und <b>Ausprobieren</b> im Menü unter „Gerät &amp; Hilfe“. „Ordner &amp; Quellen“ erreicht ihr
+  dazu <b>Ordner &amp; Quellen</b> im Menü unter „Gerät &amp; Hilfe“. „Ordner &amp; Quellen“ erreicht ihr
   auch ohne ihn, über den gleichnamigen Knopf bei Gute Nacht, Filme &amp; Musik, Fotoalbum und Wecker. Schaltet ihr ihn wieder aus, gelten hochgeladene Bilder weiter.</p>
+  <h2>Fernseher ansehen</h2>
+  <p>Unter <b>Gerät &amp; Hilfe → Fernseher ansehen</b> seht ihr den Fernseher eures Kindes mit allen Kacheln auf Handy oder Computer. Ihr
+  steuert ihn mit den Knöpfen darunter oder mit der Tastatur und könnt überall hineinschauen, auch in der Sperrzeit. Es zählt keine Zeit, es
+  wird nichts ausgeliehen, und am Fernseher ändert sich nichts. Auf den Seiten der einzelnen Apps und der Videothek öffnet
+  „So sieht es euer Kind“ gleich die passende Kachel. Programme wie Plex oder Tux Paint laufen nur am Fernseher selbst.</p>
   <h2>Eure Daten, Über und Lizenzen</h2>
   <p><b>Eure Daten</b> erklärt, was das Haus verlässt, was gespeichert wird und wann Mikrofon oder Kamera laufen. <b>Über und Lizenzen</b> nennt Version,
   Quellen und Lizenzen. Beides liegt unter „Gerät &amp; Hilfe“.</p>
@@ -1243,8 +1316,340 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
   Nachrichten und Bilder. Gebt die Datei deshalb nicht weiter.</p></div>
 </section>
 
+<section class="kapitel dicht">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 19</div><h1>Neue Apps: den Fernseher erweitern<span class="marke">@@k27@@</span></h1></div>
+  <p class="einleitung">Eine Lernseite aus der Schule, ein Malprogramm, ein Ordner mit Bastelvideos: Aus fast allem wird in wenigen Minuten eine eigene Kachel, mit euren Regeln.</p>
+  <p>Auf einem gewöhnlichen Smart-TV sucht der Hersteller aus, welche Apps es gibt und was auf der Startseite wirbt. Hier sucht ihr aus. Ihr
+  braucht keinen App-Store und kein Kundenkonto, und programmieren müsst ihr auch nicht: Name und Adresse eintragen, Symbol wählen, fertig. Die neue
+  Kachel gehorcht sofort denselben Regeln wie alles andere, also Zeit, Sperrzeiten und Pausen.</p>
+  <h2>Fünf Arten von Apps</h2>
+  <table>
+    <thead><tr><th style="width:22%">Art</th><th>Was daraus wird</th><th style="width:33%">Was ihr eintragt</th></tr></thead>
+    <tr><td>🌐 Webseite</td><td>Eine Lernseite, eine Mediathek für Kinder, die Schulseite oder ein Dienst in eurem Heimnetz</td><td>Die Adresse, zum Beispiel <code>https://…</code></td></tr>
+    <tr><td>🖥️ Programm</td><td>Ein Linux-Programm, das auf dem Raspberry Pi installiert ist</td><td>Nichts: Die Seite zeigt eine Liste, ihr tippt eins an</td></tr>
+    <tr><td>🎧 Hörbuch-Ordner</td><td>Ein eigener Hörbuch-Player, zum Beispiel „Hörspiele“ neben „Gute Nacht“</td><td>Den Freigabelink aus FileBrowser</td></tr>
+    <tr><td>🎬 Video-Ordner</td><td>Eine Kachel nur mit den Filmen aus einem Ordner, zum Beispiel „Urlaubsvideos“</td><td>Den Freigabelink aus FileBrowser</td></tr>
+    <tr><td>▶️ YouTube-Kachel</td><td>Eine weitere YouTube-Auswahl, zum Beispiel „Basteln“ oder „Musikvideos“</td><td>Nur den Namen, die Videos kommen danach dazu</td></tr>
+  </table>
+  <h2>Eine Lernseite als App, Schritt für Schritt</h2>
+  <ol class="schritte">
+    <li>Die Seite am Handy oder PC öffnen und die Adresse kopieren. Am besten gleich die Unterseite, mit der euer Kind anfangen soll.</li>
+    <li>Eltern-Seite → <b>Apps</b> → ganz unten <b>„➕ Neue App anlegen“</b>.</li>
+    <li>Art „🌐 Webseite“ lassen, <b>Name</b> eintippen und die <b>Adresse</b> einfügen.</li>
+    <li>Ein <b>Symbol</b> wählen. „Lernangebot“ anlassen, wenn die Zeit dort als Lernzeit gelten soll.</li>
+    <li><b>„Anlegen“</b> tippen. Die Kachel steht am Fernseher, die Adresse ist automatisch freigegeben.</li>
+    <li>Einmal selbst am Fernseher öffnen. Fehlen Bilder oder Videos, steht unter Medien &amp; Internet → <b>Internetseiten</b>, was blockiert wurde. „Erlauben“ tippen und die Seite neu öffnen.</li>
+  </ol>
+  <div class="zwei" style="max-width:108mm;margin:0 auto">
+    <figure><img src="../bilder/buch/eltern-app-neu.png" alt=""><figcaption>Neue App anlegen: Art, Name, Adresse, Symbol.</figcaption></figure>
+    <figure><img src="../bilder/buch/eltern-app-regeln.png" alt=""><figcaption>Danach bekommt die App ihre Regeln.</figcaption></figure>
+  </div>
+  <h2>Die Regeln einer App</h2>
+  <p>Tippt unter <b>Apps</b> auf den Namen der App. Jede Änderung gilt sofort.</p>
+  <table>
+    <thead><tr><th style="width:32%">Einstellung</th><th>Wirkung</th></tr></thead>
+    <tr><td>Schalter an/aus</td><td>Zeigt oder versteckt die Kachel. Eingestelltes bleibt erhalten.</td></tr>
+    <tr><td>Zeitart</td><td>Ob die App Bildschirmzeit kostet und zu welchem Teil sie zählt (Kapitel 16)</td></tr>
+    <tr><td>Höchstens … Minuten</td><td>Eigene Grenze für Schultage und für freie Tage</td></tr>
+    <tr><td>Erlaubt in Sperrzeiten</td><td>Zum Beispiel: Die Schulseite geht auch in der Sperrzeit „Schule“</td></tr>
+    <tr><td>Zählt als Lernzeit</td><td>Aktive Minuten bringen Diamanten, wenn ihr die Lernzeit eingeschaltet habt</td></tr>
+    <tr><td>Bewegungspause</td><td>Ob die Pause diese App unterbrechen darf</td></tr>
+    <tr><td>Erst nach dem Lernen</td><td>Die App öffnet erst, wenn heute gelernt wurde (nur mit eingeschaltetem „Erst-dann“)</td></tr>
+    <tr><td>Bereich und Reihenfolge</td><td>Wo die Kachel steht: Lernen, Spiele, Musik und so weiter</td></tr>
+    <tr><td>Weitere erlaubte Internetseiten</td><td>Adressen, von denen die Seite Bilder oder Videos nachlädt</td></tr>
+    <tr><td>App löschen</td><td>Entfernt nur Kacheln, die ihr selbst angelegt habt</td></tr>
+  </table>
+  <h2>Neun Programme, die schon vorbereitet sind</h2>
+  <p>Diese freien Programme kennt FernsehFranzi bereits, mit Kachel, Symbol und Beschreibung. Sie kosten nichts und zeigen keine Werbung. Ab Werk sind sie aus.</p>
+  <table>
+    <thead><tr><th style="width:18%">Programm</th><th>Was es kann</th><th style="width:27%">Auf dem Pi 3</th><th style="width:21%">Paket</th></tr></thead>
+    <tr><td>Tux Paint</td><td>Malen mit Stempeln, Zauberpinseln und Tönen</td><td>läuft flüssig</td><td><code>tuxpaint</code></td></tr>
+    <tr><td>GCompris</td><td>Über 180 Lernspiele für 2 bis 10 Jahre</td><td>brauchbar, startet langsam</td><td><code>gcompris-qt</code></td></tr>
+    <tr><td>Tux Mathe</td><td>Rechenaufgaben abschießen, bevor sie landen</td><td>läuft flüssig</td><td><code>tuxmath</code></td></tr>
+    <tr><td>Tux Tippen</td><td>Zehn-Finger-Tippen lernen, braucht eine Tastatur</td><td>läuft flüssig</td><td><code>tuxtype</code></td></tr>
+    <tr><td>KTurtle</td><td>Programmieren mit deutschen Befehlen, braucht eine Tastatur</td><td>brauchbar, startet langsam</td><td><code>kturtle</code></td></tr>
+    <tr><td>KolourPaint</td><td>Einfaches Malprogramm für Größere</td><td>Start in etwa 10 Sekunden</td><td><code>kolourpaint</code></td></tr>
+    <tr><td>Sonic Pi</td><td>Musik programmieren, braucht eine Tastatur</td><td>Start in 30 bis 60 Sekunden</td><td><code>sonic-pi pipewire-jack</code></td></tr>
+    <tr><td>LMMS</td><td>Musikstudio mit Beat-Raster, am besten mit Maus</td><td>nur kleine Projekte</td><td><code>lmms</code></td></tr>
+    <tr><td>Hydrogen</td><td>Schlagzeug-Muster bauen, am besten mit Maus</td><td>brauchbar, startet langsam</td><td><code>hydrogen pipewire-jack</code></td></tr>
+  </table>
+  <ol class="schritte">
+    <li>Eltern-Seite → <b>Apps</b> → Programm antippen. Fehlt es auf dem Gerät noch, steht dort der Befehl zum Installieren.</li>
+    <li>Am PC mit dem Gerät verbinden und den Befehl ausführen, für Tux Paint zum Beispiel:
+<pre>ssh ADMIN@GERÄT
+sudo apt install --no-install-recommends tuxpaint</pre></li>
+    <li>Auf der Eltern-Seite den Schalter einschalten.</li>
+  </ol>
+  <div class="kasten"><b class="k">Abgeschirmt</b><p>Diese neun Programme laufen in einem abgeschlossenen Bereich: ohne Internet, mit einem eigenen Ordner für ihre Dateien und
+  ohne Weg zu Terminal, Browser oder Dateimanager. Dafür muss auf dem Gerät das Paket <code>bubblewrap</code> installiert sein (Kapitel 27).</p></div>
+  <h2>Andere Linux-Programme</h2>
+  <p>Unter „🖥️ Programm“ zeigt die Eltern-Seite alle Programme mit einem Fenster, die auf dem Gerät installiert sind. Ein Tipp übernimmt Name und Befehl.
+  Am Fernseher startet das Programm im Vollbild. <span class="taste">EXIT</span> führt zur Startseite zurück und beendet es, also vorher speichern.</p>
+  <div class="kasten achtung"><b class="k">Selbst eingebundene Programme sind nicht abgeschirmt</b><p>Sie laufen mit allen Rechten des Kiosk-Benutzers und
+  können ins Internet. Zeitregeln gelten auch für sie, die Liste der erlaubten Internetseiten aber nur im Browser von FernsehFranzi. Bindet deshalb keine Browser, Dateimanager oder Terminals ein, und probiert jedes
+  Programm selbst aus, bevor ihr es freigebt.</p></div>
+  <h2>Passt die Seite zum Fernseher?</h2>
+  <ul>
+    <li><b>Bedienung:</b> Einfache Seiten gehen mit den Pfeilen und <span class="taste">OK</span>: Die Auswahl springt von Knopf zu Knopf. Seiten, die für Maus oder Finger gemacht sind, brauchen eine Funk-Tastatur mit Touchpad.</li>
+    <li><b>Anmeldung:</b> Muss sich euer Kind anmelden, macht ihr das einmal gemeinsam am Fernseher.</li>
+    <li><b>Werbung und Links:</b> FernsehFranzi öffnet nur erlaubte Adressen. Werbung, die die Seite selbst einbaut, kann trotzdem zu sehen sein.</li>
+    <li><b>Dateien:</b> Herunterladen und Hochladen sind im Browser des Fernsehers gesperrt.</li>
+    <li><b>Leistung:</b> Seiten mit viel 3D-Grafik sind für einen Raspberry Pi 3 zu schwer.</li>
+  </ul>
+  <h2>Ideen zum Loslegen</h2>
+  <table>
+    <thead><tr><th style="width:32%">Wunsch</th><th>So wird eine Kachel daraus</th></tr></thead>
+    <tr><td>Üben für die Schule</td><td>Webseite, „Lernangebot“ an, Zeitart „Kein Limit“, in „Schule“ erlaubt</td></tr>
+    <tr><td>Kindersendungen aus einer Mediathek</td><td>Webseite, Zeitart „Multimedia-Zeit“, Bewegungspause aus, damit kein Film unterbrochen wird</td></tr>
+    <tr><td>Bastelanleitungen</td><td>YouTube-Kachel „Basteln“, dazu eine eigene Kategorie mit Videos, die ihr gesehen habt</td></tr>
+    <tr><td>Videos vom letzten Urlaub</td><td>Video-Ordner „Unser Urlaub“, Zeitart „Kein Limit“</td></tr>
+    <tr><td>Programmieren ausprobieren</td><td>KTurtle einschalten, höchstens 45 Minuten, als Lernzeit zählen lassen</td></tr>
+    <tr><td>Hörspiele am Nachmittag</td><td>Hörbuch-Ordner „Hörspiele“, Zeitart „Kein Limit“, nur nachts gesperrt</td></tr>
+    <tr><td>Eine Playlist aus Plex</td><td>Plex am PC im Browser öffnen, die Playlist anklicken, die ganze Adresse kopieren und als Webseite anlegen</td></tr>
+    <tr><td>Der Familienkalender im Heimnetz</td><td>Webseite mit der Adresse eures Servers, in allen Sperrzeiten erlaubt</td></tr>
+  </table>
+  <p>Am Handy geht es noch schneller: Ist die Eltern-Seite als App installiert (Kapitel 21), schickt ihr eine Seite mit <b>Teilen → Franzi Eltern</b> hinüber und
+  erlaubt sie mit einem Tipp.</p>
+</section>
+
+<section class="kapitel dicht">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 20</div><h1>Sicherheit und Datenschutz<span class="marke">@@k28@@</span></h1></div>
+  <p class="einleitung">Was euer Kind schützt, was gespeichert wird, was das Haus verlässt und wo die Grenzen liegen.</p>
+  <h2>Der Grundsatz: Erst verboten, dann erlaubt</h2>
+  <p>Viele Kindersicherungen sperren einzelne schlechte Seiten und lassen den Rest offen. FernsehFranzi macht es umgekehrt: Der Browser am Fernseher öffnet nur Adressen, die auf eurer Liste stehen. Was neu ist, bleibt zu, bis ihr es erlaubt.</p>
+  <table>
+    <thead><tr><th style="width:34%">Sorge der Eltern</th><th>Was FernsehFranzi tut</th></tr></thead>
+    <tr><td>„Mein Kind landet auf ungeeigneten Seiten.“</td><td>Es öffnen sich nur erlaubte Adressen. Eine freie Internetsuche gibt es nicht. Auf Wunsch fragt das Kind euch per Knopfdruck nach einer Seite.</td></tr>
+    <tr><td>„YouTube schlägt immer weiter vor.“</td><td>Zu sehen sind nur die Videos und Playlisten, die ihr gespeichert habt: ohne Suche, ohne Kommentare, ohne nächste Empfehlung.</td></tr>
+    <tr><td>„Fremde schreiben mein Kind an.“</td><td>Nachrichten kommen nur von Kontakten an, die ihr erlaubt habt. Schreiben darf das Kind ihnen erst, wenn ihr das einschaltet. E-Mails warten ab Werk auf euer Ja.</td></tr>
+    <tr><td>„Es kauft etwas ein.“</td><td>FernsehFranzi selbst verkauft nichts. Diamanten sind eine Belohnung und kosten kein Geld. Formulare füllt der Browser nicht aus, Zahlungsdaten merkt er sich nicht.</td></tr>
+    <tr><td>„Es verstellt etwas.“</td><td>Alle Einstellungen liegen hinter der Eltern-PIN. Kein Desktop, kein Menü, kein Tastenkürzel führt hinaus.</td></tr>
+    <tr><td>„Das Gerät hört mit.“</td><td>Das Mikrofon läuft nur, solange ein Spiel, eine Aufnahme oder die Sprechtaste es braucht. Die Lärm-Wache in der Nacht misst nur die Lautstärke und nur, wenn ihr sie einschaltet. Eine Kamera benutzt der Fernseher nicht.</td></tr>
+    <tr><td>„Der Film ist nicht für ihr Alter.“</td><td>In der Videothek hat jedes Profil eine Altersgrenze. Ihr tragt das Alter je Film oder Ordner ein, oder es kommt aus der Filmdatenbank TMDB.</td></tr>
+  </table>
+  <h2>Drei Riegel hintereinander</h2>
+  <ol>
+    <li><b>Die Startseite</b> zeigt nur, was ihr freigegeben habt. Der Server prüft jeden Start noch einmal: Zeit, Sperrzeit und Schutzstufe.</li>
+    <li><b>Der Browser</b> lädt nur erlaubte Adressen. Herunterladen, private Fenster und Drucken sind gesperrt, die sichere Suche von Google und der eingeschränkte Modus von YouTube sind fest eingeschaltet.</li>
+    <li><b>Das Gerät</b> meldet sich mit einem Benutzer an, der fast nichts darf. Änderungen am System brauchen das Admin-Konto mit Passwort (Kapitel 27).</li>
+  </ol>
+  <p>Wer mag, setzt noch einen vierten davor: Unter Internetseiten → „Zusätzlich erlaubte Seiten“ gibt es die Liste als Datei für die <b>Fritzbox</b> oder für <b>Pi-hole</b>, einen Werbe- und Adressfilter für das Heimnetz.
+  Dann gilt sie auch im Router. Nach einer neuen App müsst ihr sie dort ergänzen.</p>
+  <h2>Wo der Schutz aufhört</h2>
+  <div class="kasten achtung"><b class="k">Bitte einmal prüfen</b>
+  <p><b>Der Fernseher selbst:</b> FernsehFranzi bestimmt nur über seinen eigenen HDMI-Eingang. Fernsehsender, die Apps des Herstellers und andere Eingänge kennt es nicht. Stellt dort die Kindersicherung des Fernsehers ein.</p>
+  <p><b>Andere Geräte:</b> Handy, Tablet und Spielkonsole brauchen eigene Regeln.</p>
+  <p><b>Stecker und Speicherkarte:</b> Wer den Raspberry Pi in die Hand bekommt, kann ihn abziehen oder die Karte herausnehmen. Stellt ihn so auf, dass er nicht zum Spielen einlädt.</p>
+  <p><b>Inhalte:</b> FernsehFranzi beurteilt keine Videos und keine Seiten. Schaut euch an, was ihr freigebt.</p>
+  <p>Kein technischer Schutz ersetzt das Gespräch. Am besten erklärt ihr eurem Kind, was hier warum gilt.</p></div>
+  <h2>Was gespeichert wird</h2>
+  <p>Alles liegt auf dem Raspberry Pi bei euch zu Hause. Es gibt kein Konto bei uns und keine Auswertung.</p>
+  <table>
+    <thead><tr><th style="width:27%">Was</th><th>Wie lange und wer es sieht</th></tr></thead>
+    <tr><td>Einstellungen</td><td>Namen, Regeln, Freigaben und Zugangsschlüssel, bis ihr sie ändert. Schlüssel zeigt die Eltern-Seite nach dem Eintragen nicht mehr an.</td></tr>
+    <tr><td>Zeit und Nutzung</td><td>62 Tage. Ihr seht sie in der Statistik, das Kind sein eigenes Konto.</td></tr>
+    <tr><td>Telegram-Nachrichten</td><td>Der Verlauf 30 Tage, Fotos und Sprachnachrichten 7 Tage. Was das Kind ins Album legt, bleibt.</td></tr>
+    <tr><td>E-Mails</td><td>Bis zu 400 Stück. Ihr seht das ganze Postfach, das Kind nur Mails erlaubter Kontakte.</td></tr>
+    <tr><td>Bilder, Lieder, Aufnahmen</td><td>Bis jemand sie löscht. Das Kind selbst und ihr.</td></tr>
+    <tr><td>Aufgaben, Lernstand, Diamanten</td><td>Bis ihr sie zurücksetzt. Das Kind selbst und ihr.</td></tr>
+    <tr><td>Besuchte Internetseiten</td><td>Nur der Name des Servers, nicht die einzelne Seite. Nur ihr.</td></tr>
+    <tr><td>Eltern-PIN</td><td>Nur als Prüfwert, aus dem sich die PIN nicht ablesen lässt.</td></tr>
+  </table>
+  <h2>Alles löschen</h2>
+  <p>Einzelne Bilder und Kontakte löscht ihr auf der Eltern-Seite. Entfernt ihr dort eine Person, liegen ihre Daten noch bei den Sicherungen auf dem Gerät. Gebt ihr den Raspberry Pi weiter, schreibt die
+  Speicherkarte neu (Kapitel 27, Schritt 1). Damit ist euer FernsehFranzi vom Gerät verschwunden. Nachrichten in Telegram und Mails beim Anbieter löscht ihr dort.</p>
+  <h2>Was das Haus verlässt</h2>
+  <p>Jeder dieser Dienste ist freiwillig. Was bei euch gerade eingeschaltet ist, zeigt Gerät &amp; Hilfe → <b>Eure Daten</b>.</p>
+  <table class="lang">
+    <thead><tr><th style="width:24%">Dienst</th><th style="width:26%">Wohin</th><th>Was dort ankommt</th></tr></thead>
+    <tr><td>Telegram</td><td>api.telegram.org</td><td>Nachrichten, Bilder und Sprachnachrichten, dazu Meldungen an euch. Chats mit Bots sind nicht Ende-zu-Ende-verschlüsselt, Telegram kann sie also technisch lesen.</td></tr>
+    <tr><td>E-Mail</td><td>euer Mail-Anbieter</td><td>Mails und die Anmeldung am Postfach</td></tr>
+    <tr><td>YouTube</td><td>Google</td><td>Welches Video läuft, eure Internet-Adresse und Gerätedaten. Google kann diese Daten auch im erweiterten Datenschutzmodus verarbeiten.</td></tr>
+    <tr><td>Wetter</td><td>Open-Meteo</td><td>Die Koordinaten des eingetragenen Orts</td></tr>
+    <tr><td>Filmposter</td><td>TMDB</td><td>Titel und Jahr eurer Filme und euer Schlüssel</td></tr>
+    <tr><td>Album-Cover</td><td>MusicBrainz, Cover Art Archive</td><td>Namen von Künstlern und Alben</td></tr>
+    <tr><td>Bilder für Retro-Spiele</td><td>GitHub</td><td>Zu welchen Spielen ein Bild fehlt</td></tr>
+    <tr><td>Kinderwelten</td><td>familienfabrik.at</td><td>Welche Geschichte oder welches Rätsel geöffnet wird</td></tr>
+    <tr><td>Klassenkiste</td><td>klassenkiste.eu</td><td>Die Anmeldung und was dort bearbeitet wird</td></tr>
+    <tr><td>Kinder-News</td><td>eure Quellen</td><td>Nur der Abruf der Schlagzeilen</td></tr>
+    <tr><td>Eigene Web-Apps</td><td>die jeweilige Seite</td><td>Internet-Adresse, Gerätedaten und alles, was dort eingegeben wird</td></tr>
+    <tr><td>Suche nach Updates</td><td>GitHub</td><td>Nur die Frage nach der neuesten Version. Abschaltbar unter Gerät.</td></tr>
+  </table>
+  <p>Sprachsteuerung, Bass-Erkennung, Vorlesen üben und Drucken laufen ganz im Haus.</p>
+  <h2>Gute Gewohnheiten</h2>
+  <ul>
+    <li>Die PIN nur ohne Zuschauer eingeben. Kennt das Kind sie, sofort ändern: Elternbereich → „PIN ändern“.</li>
+    <li>Die Eltern-Seite nie ins Internet freigeben, also keine Portfreigabe im Router. Von unterwegs geht vieles über Telegram.</li>
+    <li>Ein starkes WLAN-Passwort und ein Gäste-WLAN für Besuch. Für Handy-Spiele muss der Besuch allerdings ins selbe WLAN wie der Fernseher.</li>
+    <li>HTTPS für die Eltern-Seite einschalten (Kapitel 21), dann kann im WLAN niemand mitlesen.</li>
+    <li>Sicherungsdateien wie Briefe behandeln: Darin stehen Nachrichten, Bilder und zum Teil Zugangsschlüssel.</li>
+  </ul>
+</section>
+
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 19</div><h1>Neue Geräte anschließen<span class="marke">@@k25@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 21</div><h1>Dienste einrichten<span class="marke">@@k29@@</span></h1></div>
+  <p class="einleitung">Filme vom eigenen Server, Nachrichten vom Handy, Drucken, Sprechen: Jeder Abschnitt steht für sich. Nehmt nur, was ihr braucht.</p>
+  <table>
+    <thead><tr><th style="width:33%">Ihr möchtet …</th><th>Dafür braucht ihr</th><th style="width:27%">Kostet</th></tr></thead>
+    <tr><td>Hörbücher, eigene Filme, Musik, Fotos</td><td>FileBrowser auf einem Server oder PC im Heimnetz</td><td>nichts</td></tr>
+    <tr><td>Eine große Filmsammlung mit Profilen</td><td>Plex auf einem Server</td><td>siehe Plex</td></tr>
+    <tr><td>Bücher und Comics</td><td>Kavita auf einem Server</td><td>siehe Kavita</td></tr>
+    <tr><td>Nachrichten und Steuerung vom Handy</td><td>Telegram und einen eigenen Bot</td><td>nichts</td></tr>
+    <tr><td>E-Mail für das Kind</td><td>Ein eigenes Postfach mit IMAP und SMTP</td><td>je nach Anbieter</td></tr>
+    <tr><td>Drucken</td><td>WLAN-Drucker mit AirPrint oder Mopria</td><td>Papier und Tinte</td></tr>
+    <tr><td>Filmposter und Beschreibungen</td><td>Einen Schlüssel von TMDB</td><td>nichts (privat)</td></tr>
+    <tr><td>Mit dem Fernseher sprechen</td><td>USB-Mikrofon und einmal die Spracherkennung</td><td>nur das Mikrofon</td></tr>
+  </table>
+  <p>Ein „Server“ ist einfach ein Gerät, das läuft, wenn das Kind schaut: ein kleiner Computer, ein Netzwerkspeicher (NAS) oder ein PC, der an bleibt. Der Raspberry Pi am Fernseher selbst sollte frei bleiben, damit die Startseite flüssig läuft.</p>
+  <h2>FileBrowser: Ordner für den Fernseher</h2>
+  <p>FileBrowser ist ein kleines freies Programm, das Ordner im Browser zeigt und Links zum Teilen erzeugt. Wie ihr es installiert, steht auf <i>filebrowser.org</i>.</p>
+  <ol class="schritte">
+    <li>Legt eure Dateien in Ordner, zum Beispiel <code>Hörbücher</code>, <code>Filme</code>, <code>Musik</code>, <code>Fotos</code>.</li>
+    <li>FileBrowser im Browser öffnen, den Ordner markieren und auf <b>„Teilen“</b> tippen.</li>
+    <li>Zeit <b>unbefristet</b> lassen, <b>kein Passwort</b> setzen, Link erzeugen und kopieren.</li>
+    <li>Eltern-Seite → passende Seite öffnen (zum Beispiel Gute Nacht) → Knopf <b>„📁 Ordner &amp; Quellen“</b> → Link einfügen.</li>
+    <li>Bei Filmen und Musik danach unter Medien &amp; Internet → <b>Filme &amp; Musik</b> freigeben, was das Kind sehen darf.</li>
+  </ol>
+  <p>Mit „➕ weitere Quelle“ nimmt jeder Ordner bis zu acht Links auf. Der Fernseher kann darüber nur lesen, nichts löschen.</p>
+  <table>
+    <thead><tr><th style="width:20%">Inhalt</th><th>So sortiert ihr ihn</th></tr></thead>
+    <tr><td>Hörbücher</td><td>Ein Unterordner je Hörbuch, darin die Kapitel als MP3, dazu ein Bild <code>cover.jpg</code></td></tr>
+    <tr><td>Filme</td><td>Eine Datei oder ein Ordner je Film. MP4 (H.264) bis 720p läuft auf dem Pi 3 am besten.</td></tr>
+    <tr><td>Serien</td><td>Ein eigener Ordner, darin ein Unterordner je Serie. Unterordner darin sind Staffeln. Den Link tragt ihr unter <b>Medien &amp; Internet → Serien</b> ein.</td></tr>
+    <tr><td>Musik</td><td>Künstler → Album → Lieder</td></tr>
+    <tr><td>Fotos, Wecktöne</td><td>Je ein Ordner, Unterordner sind nicht nötig</td></tr>
+  </table>
+  <div class="kasten achtung"><b class="k">Der Link ist der Schlüssel</b><p>Wer den Freigabelink kennt, kann den Ordner lesen. FileBrowser gehört deshalb nur ins Heimnetz, und in den Ordner nur, was das Kind sehen darf. Kopiert nur Filme und Musik, die ihr selbst nutzen dürft.</p></div>
+  <h2>Plex und Kavita</h2>
+  <ol class="schritte">
+    <li>In Plex ein eigenes Profil für das Kind anlegen, ohne PIN, und dort die Altersgrenze setzen.</li>
+    <li>Eltern-Seite → Apps → <b>Plex</b> → Adresse eintragen, meist <code>http://SERVER:32400/web</code>.</li>
+    <li>Darunter den Namen des Kinderprofils genau wie in Plex eintragen. Der Fernseher wählt es dann von selbst.</li>
+    <li>Plex am Fernseher einmal öffnen und anmelden.</li>
+  </ol>
+  <p><b>Kavita</b> geht genauso: Apps → <b>Bücher</b> → Adresse eures Kavita-Servers, danach einmal am Fernseher anmelden, am besten mit einem eigenen Konto für das Kind.
+  Beide Programme haben eigene Bedingungen. Was sie kosten, steht bei den Anbietern.</p>
+  <h2>Telegram: Nachrichten und Steuerung vom Handy</h2>
+  <p>Ein Bot ist ein Konto in Telegram, das einem Programm gehört, hier eurem Fernseher. Ihr legt ihn selbst an. Euer Kind braucht dafür kein Handy und kein Telegram.</p>
+  <ol class="schritte">
+    <li>In Telegram <b>@BotFather</b> suchen, den Chat öffnen und <code>/newbot</code> senden.</li>
+    <li>Einen Namen eingeben, zum Beispiel „Unser Fernseher“, danach einen Benutzernamen, der auf <code>bot</code> endet.</li>
+    <li>BotFather antwortet mit dem <b>Token</b>, einer langen Zeichenfolge. Kopieren.</li>
+    <li>Eltern-Seite → Familie &amp; Fotos → <b>Telegram &amp; Kontakte → Bots</b>: Token einfügen, „Telegram an“ einschalten.</li>
+    <li>Jeder aus der Familie öffnet den Bot in Telegram und schreibt „Hallo“.</li>
+    <li>Unter <b>Kontakte</b> auf „Erlauben“ tippen und bei euch selbst „Eltern“ einschalten.</li>
+    <li>Unter <b>Bots</b> eine Testnachricht schicken. Kommt sie an, ist alles fertig.</li>
+  </ol>
+  <p><b>Ein zweiter Bot für die Eltern</b> ist freiwillig: Er bekommt Meldungen, Knöpfe und Befehle, und im ersten schreibt ihr nur mit eurem Kind. Legt ihn genauso an, tragt seinen Token als „Token des Eltern-Bots“ ein und schreibt ihm einmal <code>/start</code>.</p>
+  <div class="kasten achtung"><b class="k">Den Token geheim halten</b><p>Wer ihn hat, kann als euer Fernseher schreiben. Ist er in falsche Hände geraten: bei BotFather <code>/revoke</code> senden, den Bot wählen und den neuen Token eintragen. Benutzt den Bot für kein zweites Programm.</p></div>
+  <h2>E-Mail für das Kind</h2>
+  <ol class="schritte">
+    <li>Beim Mail-Anbieter ein eigenes Postfach anlegen, am besten eine Adresse, die nicht den vollen Namen verrät.</li>
+    <li>Dort die Namen der Server für Abrufen (IMAP) und Senden (SMTP) nachsehen. Übliche Ports sind 993 und 465.</li>
+    <li>Eltern-Seite → Familie &amp; Fotos → <b>Postfach</b> → „E-Mail-Konto einrichten“: Adresse, Passwort, Absendername und Server eintragen.</li>
+    <li>„🔌 Verbindung testen“, danach „E-Mail eingeschaltet“.</li>
+    <li>Kontakte anlegen. Erst dann kann das Kind schreiben, und jede Mail wartet auf euer Ja.</li>
+  </ol>
+  <p>Manche Anbieter erlauben fremden Programmen die Anmeldung nur nach einer Freigabe oder mit einem eigenen App-Passwort. Schlägt der Test fehl, seht dort zuerst nach.</p>
+  <h2>Drucken</h2>
+  <ol class="schritte">
+    <li>Drucker einschalten. Er muss im selben WLAN sein und AirPrint oder Mopria beherrschen.</li>
+    <li>Eltern-Seite → Familie &amp; Fotos → <b>Drucken</b> → Drucker suchen → „Diesen nehmen“.</li>
+    <li>Wird keiner gefunden, seine Adresse eintragen. Sie steht im Menü des Druckers oder in der Geräteliste des Routers.</li>
+    <li>Eine Probeseite drucken.</li>
+  </ol>
+  <p>Ohne euer Ja kommt kein Blatt aus dem Drucker. Ist er aus oder das Papier leer, bleibt die Bitte liegen.</p>
+  <h2>Filmposter und Altersangaben</h2>
+  <p>Legt auf <i>themoviedb.org</i> ein kostenloses Konto an. Unter Einstellungen → API bekommt ihr einen „API-Schlüssel (v3)“ mit 32 Zeichen. Tragt ihn unter Medien &amp; Internet → Filme &amp; Musik ein und tippt auf „Infos holen“.
+  Der Fernseher ergänzt Bild, Jahr, Beschreibung und Altersfreigabe. Kontrolliert das Alter, bevor ihr einen Film freigebt. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</p>
+  <h2>Sprachsteuerung</h2>
+  <p>Die Spracherkennung läuft auf dem Raspberry Pi und wird einmal vom PC aus eingerichtet. Dafür braucht das Gerät kurz Internet, sie lädt etwa 45 MB.</p>
+<pre>ssh KIOSK@GERÄT
+cd ~/fernsehfranzi
+bash install/sprache_einrichten.sh ~/fernsehfranzi-daten</pre>
+  <p>Danach Gerät &amp; Hilfe → <b>Sprachsteuerung</b> einschalten und ein USB-Mikrofon einstecken. Euer Kind drückt <span class="taste">0</span>, am Controller kurz <span class="taste">Back</span> oder an der Tastatur <span class="taste">F8</span> und spricht. Was es sagen kann, steht in Kapitel 3.</p>
+  <p><b>Franzis Stimme</b> ist ein eigener Schritt und nicht nötig: Piper, ein freies Programm zum Vorlesen, kommt in den Datenordner nach <code>piper/piper/</code>
+  (für den Pi 3 die Datei <code>piper_linux_armv7l.tar.gz</code> von <i>github.com/rhasspy/piper</i>), eine deutsche Stimme mit ihren beiden Dateien nach <code>piper/de/</code>. Welche Stimmen es gibt, steht auf der Eltern-Seite unter „Franzis Stimme einrichten“.</p>
+  <h2>Die Eltern-Seite als App auf dem Handy</h2>
+  <p>Am schnellsten: Im Browser des Handys das Menü öffnen und „Zum Startbildschirm hinzufügen“ wählen. Das Symbol öffnet dann die Seite. Auf Android lässt sie sich auch richtig installieren, mit Zahl am Symbol und „Teilen“ aus anderen Apps:</p>
+  <ol class="schritte">
+    <li>Gerät &amp; Hilfe → Gerät → <b>„🔒 Verschlüsselt im Heimnetz (HTTPS)“</b> einschalten. Der Browser warnt beim ersten Mal, weil euer Fernseher sein Zertifikat selbst ausstellt.</li>
+    <li>Gerät &amp; Hilfe → <b>Als App aufs Handy</b>: das Zertifikat laden. Bleibt der Download stehen, schickt es der Telegram-Bot mit <code>/zertifikat</code>.</li>
+    <li>In den Einstellungen des Handys nach „Zertifikat“ suchen und die Datei als <b>„CA-Zertifikat“</b> installieren.</li>
+    <li>Chrome ganz schließen, die Eltern-Seite mit <code>https://</code> öffnen und „📲 Jetzt als App installieren“ antippen.</li>
+  </ol>
+  <p>Android zeigt danach den Hinweis „Netzwerk wird eventuell überwacht“. Das ist bei eigenen Zertifikaten normal. Dieses hier gilt nur für Adressen im Heimnetz.</p>
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 22</div><h1>Gute Einstellungen für jedes Alter<span class="marke">@@k30@@</span></h1></div>
+  <p class="einleitung">Womit fangen wir an, wie viele Diamanten sind sinnvoll, und was machen wir in den Ferien? Vorschläge, die ihr anpassen könnt.</p>
+  <h2>Wie viel Zeit?</h2>
+  <p>Ab Werk stehen 90 Minuten für Schultage und 150 Minuten für freie Tage, davon höchstens 45 und 75 Minuten für Spiele. Das sind Startwerte, keine Empfehlung.
+  Zur Orientierung: Die Leitlinie der Kinder- und Jugendmedizin (AWMF-Register 027-075) nennt für Grundschulkinder von 6 bis 9 Jahren höchstens 30 bis 45 Minuten Freizeit am Bildschirm am Tag,
+  Hausaufgaben nicht mitgezählt. Eine Fassung für Eltern mit Werten für jedes Alter steht kostenlos auf <i>register.awmf.org</i>.</p>
+  <p>Der Einrichtungs-Schritt „Zeit“ lässt sich darum in einer Minute anpassen. Zählt alles zusammen, auch Handy und Konsole.</p>
+  <h2>Startpunkte nach Alter</h2>
+  <table>
+    <thead><tr><th style="width:18%"></th><th>Klein<br>(bis etwa 6)</th><th>Kind<br>(7 bis 12)</th><th>Jugend<br>(ab etwa 13)</th></tr></thead>
+    <tr><td>Oberfläche</td><td>Franzis Welt mit vier Türen</td><td>Konsole oder Franzis Welt, das Kind darf wechseln</td><td>Studio oder eine selbst gebaute Ansicht</td></tr>
+    <tr><td>Zeit</td><td>Kurz und jeden Tag gleich</td><td>Bildschirmzeit mit eigener Gaming-Zeit</td><td>Wochenkonto, selbst eingeteilt</td></tr>
+    <tr><td>Filme</td><td>Wochenpaket, das ihr bestätigt</td><td>Ausleihen für Diamanten</td><td>Freies Archiv mit Tagesgrenze</td></tr>
+    <tr><td>Nachrichten</td><td>Bilder und Vorlesen, fertige Antworten</td><td>Freigegebene Kontakte, E-Mails nach eurem Ja</td><td>E-Mails gelockert, das Kind weiß, wer mitliest</td></tr>
+    <tr><td>Internet</td><td>Gar nicht</td><td>Einzelne Lernseiten als App</td><td>Kachel „Internet“ mit eurer Liste, Mama/Papa fragen</td></tr>
+    <tr><td>Franzi</td><td>Als Haustier</td><td>Als Haustier, dazu Tagesaufgaben</td><td>Nach Wunsch, auch ganz aus</td></tr>
+    <tr><td>Mein Tag</td><td>Eine Liste für den Abend</td><td>Morgen, Abend und Ranzen-Check</td><td>Eigene Aufgaben, Prüfungen, Lern-Timer</td></tr>
+  </table>
+  <h2>In der ersten Woche</h2>
+  <ol class="schritte">
+    <li><b>Tag 1:</b> PIN, Zeiten und Nachtruhe. Dazu Malen, Memory und ein Hörbuch. Mehr muss es nicht sein.</li>
+    <li><b>Tag 2 und 3:</b> Gemeinsam die Tasten üben, vor allem <span class="taste">EXIT</span> und <span class="taste">STOP</span>. Die Kurzanleitung neben den Fernseher hängen.</li>
+    <li><b>Tag 4:</b> Die Abendliste in Mein Tag anlegen, mit höchstens vier Punkten.</li>
+    <li><b>Tag 5:</b> Den Lernort öffnen und zusammen eine Tagesrunde spielen.</li>
+    <li><b>Am Wochenende:</b> Den ersten Film ausleihen und in der Statistik nachsehen, ob die Zeiten passen.</li>
+  </ol>
+  <h2>Diamanten: wofür es wie viele gibt</h2>
+  <p>Alle Zahlen gelten ab Werk. Ihr ändert sie unter Franzi &amp; Belohnungen → <b>Diamanten, Level &amp; Aufgaben</b>, je Punkt von 0 bis 20. Null schaltet den Punkt ab.</p>
+  <table>
+    <thead><tr><th>Dafür</th><th style="width:12%">💎</th><th>Dafür</th><th style="width:12%">💎</th></tr></thead>
+    <tr><td>Eine Tagesaufgabe geschafft</td><td>1</td><td>Tagesrunde im Lernort gut geschafft</td><td>1</td></tr>
+    <tr><td>Alle Tagesaufgaben geschafft</td><td>1</td><td>Eine Lern-Station sitzt</td><td>1</td></tr>
+    <tr><td>Eine Liste in „Mein Tag“ pünktlich</td><td>2</td><td>Eine Lern-Station ist gekonnt</td><td>1</td></tr>
+    <tr><td>Ranzen gepackt</td><td>1</td><td>5 Minuten Bass geübt (1× am Tag)</td><td>2</td></tr>
+    <tr><td>Ranzen vor 18 Uhr gepackt, dazu</td><td>1</td><td>Eine Bass-Mission zum ersten Mal</td><td>1</td></tr>
+    <tr><td>Tagesziel im Lesepass erreicht</td><td>1</td><td>Bass-Mission des Tages</td><td>1</td></tr>
+    <tr><td>Zahnputz-Spiel gründlich (1× am Tag)</td><td>1</td><td>Übungsplan im Musikstudio</td><td>1</td></tr>
+    <tr><td>Bewegungspause (bis 3× am Tag)</td><td>1</td><td>Am selben Tag gelernt und Bass geübt</td><td>1</td></tr>
+    <tr><td>„Franzi ist stolz“, von euch vergeben</td><td>3</td><td>Franzi im Labyrinth gefunden</td><td>0</td></tr>
+  </table>
+  <p>Bis alle Aufgaben laufen, sind drei bis sechs Diamanten am Tag ein guter Richtwert. Ein Film kostet 20, das Kind spart also etwa eine halbe Woche darauf. Kleine Dinge für Franzi beginnen bei 2 oder 3 Diamanten.
+  Geht es zu schnell oder zu langsam, ändert lieber die Preise als die Belohnungen.</p>
+  <table>
+    <thead><tr><th style="width:30%">Zusätzlich möglich</th><th>Was es ist</th></tr></thead>
+    <tr><td>Tagesaufgaben und Schatztruhe</td><td>Bis zu drei kleine Aufgaben am Tag. Punkte füllen die Schatztruhe, die am Sonntag aufgeht, wenn das Wochenziel erreicht ist (ab Werk 5 Diamanten). Beides ist ab Werk aus.</td></tr>
+    <tr><td>Serie</td><td>Alle 3, 5, 7 oder 14 Tage am Stück gibt es Extra-Diamanten, wenn ihr das einschaltet.</td></tr>
+    <tr><td>Eigene Angebote im Shop</td><td>Etwas aus dem echten Leben, zum Beispiel „Kinoabend“ für 40 oder „Pizza aussuchen“ für 15 Diamanten.</td></tr>
+    <tr><td>Sparziel</td><td>Das Kind wählt in „Mein Konto“ ein Ziel und sieht, wie viel noch fehlt.</td></tr>
+  </table>
+  <div class="kasten"><b class="k">Warum keine Extra-Zeit?</b><p>Diamanten lassen sich nicht gegen Fernsehzeit tauschen. Sonst würde aus jeder Aufgabe ein Weg zu mehr Bildschirm. Mehr Zeit schenkt nur ihr, mit einem Tipp oder einem Gutschein.</p></div>
+  <h2>Besondere Tage</h2>
+  <table>
+    <thead><tr><th style="width:27%">Anlass</th><th>So geht's</th></tr></thead>
+    <tr><td>Ferien</td><td>Bundesland wählen und Ferien eintragen lassen. Es gelten die Zeiten für freie Tage, „Schule“ entfällt. Wecker lassen sich in den Ferien stumm schalten.</td></tr>
+    <tr><td>Krank zu Hause</td><td>Heute → +30 Minuten oder ohne Limit. Die Sperrzeit „Schule“ gilt weiter. Ein besonderer Gutschein öffnet auch dann alles für eine Weile.</td></tr>
+    <tr><td>Filmabend</td><td>Ein Premium-Film darf freitags ab 17 Uhr und samstags bis 22 Uhr laufen, auch in der Nachtruhe. Für einen anderen Abend passt ein besonderer Gutschein.</td></tr>
+    <tr><td>Babysitter oder Großeltern</td><td>Die Kurzanleitung hinlegen und ein bis zwei Gutscheine drucken. Die PIN bleibt bei euch.</td></tr>
+    <tr><td>Freunde zu Besuch</td><td>Mit Handys spielen, zwei Controller, Vier in einer Reihe. Ein eigenes Profil „Besuch“ schützt den Spielstand eures Kindes.</td></tr>
+    <tr><td>Heute bleibt der Fernseher aus</td><td>Heute → „🔒 Sperren“. Verdiente Diamanten bleiben erhalten.</td></tr>
+    <tr><td>Umzug oder Urlaub ohne Internet</td><td>Kapitel 26, „Geht es ohne Internet?“</td></tr>
+  </table>
+  <h2>Mehrere Kinder</h2>
+  <p>Legt für jedes Kind ein Profil an (Kapitel 18). Zeiten, Apps, Nachrichten, Lernstand und Diamanten sind getrennt. Eltern-Sperre, Wecker und Telegram gelten für alle zusammen. Ab zwei Profilen fragt der Fernseher, wer schaut.
+  Schauen beide zusammen, läuft die Zeit nur bei dem Kind, das angemeldet ist. Am einfachsten wechselt ihr euch ab.</p>
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 23</div><h1>Neue Geräte anschließen<span class="marke">@@k25@@</span></h1></div>
   <p class="einleitung">Controller, Tastatur, Grafik-Tablet und Mikrofon: einstecken oder am Handy koppeln.</p>
 <p>Bluetooth-Geräte koppelt ihr am Handy. Am Fernseher kann das Kind nichts koppeln.</p>
 <h2>So koppelt ihr ein Bluetooth-Gerät</h2>
@@ -1262,7 +1667,7 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
       <td>Der Fernseher erkennt ihn nach wenigen Sekunden. Hat er mehrere Modi, nehmt den <b>X-Modus</b> (XInput), dort ist er wie ein
       Xbox-Controller belegt. Xbox-Controller mit Kabel: nur einstecken. Ein zweiter Controller spielt als zweite Person mit.</td></tr>
   <tr><td><b>Bluetooth-Tastatur mit Touchpad</b></td><td>Wie oben koppeln. Verlangt sie beim Koppeln eine Zahl zum Eintippen, geht es auf der Eltern-Seite nicht.
-      Dann muss jemand sie am Raspberry Pi selbst koppeln (über SSH, Kapitel 22).</td>
+      Dann muss jemand sie am Raspberry Pi selbst koppeln (über SSH, Kapitel 28).</td>
       <td>Das Touchpad ist die Maus für Plex, Webseiten und Programme. Im YouTube-Fenster wirkt es nicht. Sondertasten: Kapitel 2.</td></tr>
   <tr><td><b>Zeichentablett</b></td><td>Am USB-Anschluss einstecken.</td>
       <td>Der Stift geht in „Malen“, in Tux Paint und als Zeiger auf Webseiten. In „Malen“ gilt: fester drücken malt dicker. Die zwei Tasten
@@ -1276,7 +1681,7 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 20</div><h1>Häufige Aufgaben von A bis Z<span class="marke">@@k15@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 24</div><h1>Häufige Aufgaben von A bis Z<span class="marke">@@k15@@</span></h1></div>
   <p class="einleitung">Zum Nachschlagen: ein Satz, ein Weg.</p>
   <p>Alles steht auf der Eltern-Seite. Am Anfang der Lösung steht der Weg im Menü. Schneller geht es oft mit der Suche.</p>
   <table class="lang" style="font-size:8.7pt">
@@ -1286,8 +1691,8 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
     <tr><td>Bewegungspause nur bei Spielen</td><td>Zeit &amp; Regeln → Erinnerungen &amp; Pausen → Bewegungspause → „Bei welchen Angeboten?“.</td></tr>
     <tr><td>Bilder des Kindes ansehen</td><td>Spiele → Malen &amp; Ausmalbilder. Neue Bilder sind markiert.</td></tr>
     <tr><td>Bilder für neue Retro-Spiele holen</td><td>Spiele → Retro-Spiele → „Bilder für neue Spiele holen“. Retro darf dabei nicht laufen. Läuft auch jede Nacht um 4 Uhr.</td></tr>
-    <tr><td>Bluetooth-Gerät koppeln</td><td>Gerät &amp; Hilfe → Gerät → Bluetooth → „Neue Geräte suchen“ → Koppeln. Ausführlich: Kapitel 19.</td></tr>
-    <tr><td>Bluetooth-Kopfhörer nutzen</td><td>Einmal koppeln (Kapitel 19). Verbindet er sich, kommt der Ton von selbst dorthin, danach zurück. Abschalten: Aussehen &amp; Bilder → Klänge &amp; Lautstärke → „Ton automatisch in den Bluetooth-Kopfhörer“.</td></tr>
+    <tr><td>Bluetooth-Gerät koppeln</td><td>Gerät &amp; Hilfe → Gerät → Bluetooth → „Neue Geräte suchen“ → Koppeln. Ausführlich: Kapitel 23.</td></tr>
+    <tr><td>Bluetooth-Kopfhörer nutzen</td><td>Einmal koppeln (Kapitel 23). Verbindet er sich, kommt der Ton von selbst dorthin, danach zurück. Abschalten: Aussehen &amp; Bilder → Klänge &amp; Lautstärke → „Ton automatisch in den Bluetooth-Kopfhörer“.</td></tr>
     <tr><td>E-Mail des Kindes freigeben</td><td>Familie &amp; Fotos → Postfach: Was wartet, steht oben.</td></tr>
     <tr><td>Erinnerung nicht in den Ferien</td><td>Zeit &amp; Regeln → Erinnerungen &amp; Pausen → Erinnerung → „nicht in den Ferien“.</td></tr>
     <tr><td>Ferien eintragen</td><td>Zeit &amp; Regeln → Zeit, Zusatzzeit &amp; Sperrzeiten → Ferien und freie Tage: Bundesland wählen → „📅 Ferien eintragen“. Eigene freie Tage mit „+ eigene freie Tage“.</td></tr>
@@ -1322,25 +1727,105 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 21</div><h1>Wenn etwas nicht klappt<span class="marke">@@k16@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 25</div><h1>Wenn etwas nicht klappt<span class="marke">@@k16@@</span></h1></div>
   <p class="einleitung">Die häufigsten Stolpersteine und was dann hilft.</p>
   <table>
     <thead><tr><th style="width:31%">Problem</th><th>Lösung</th></tr></thead>
     <tr><td>Fernbedienung reagiert nicht</td><td>Am Fernseher den richtigen HDMI-Eingang wählen. Sonst Elternbereich → Neustart.</td></tr>
     <tr><td>Man kommt nicht zurück</td><td><span class="taste">STOP</span> 2 Sekunden halten oder <span class="taste">EXIT</span> (im Retro-Spiel lange); auf der Startseite auch die Xbox-Taste.</td></tr>
-    <tr><td>Bluetooth-Gerät wird nicht gefunden</td><td>Blinkt es noch? Der Kopplungsmodus endet oft nach kurzer Zeit. Neu einschalten und noch einmal suchen (Kapitel 19).</td></tr>
+    <tr><td>Bluetooth-Gerät wird nicht gefunden</td><td>Blinkt es noch? Der Kopplungsmodus endet oft nach kurzer Zeit. Neu einschalten und noch einmal suchen (Kapitel 23).</td></tr>
     <tr><td>Aufnahme klingt versetzt</td><td>Musikstudio → Aufnehmen → Mikro einstellen.</td></tr>
     <tr><td>Kein Ton oder zu leise</td><td><span class="taste rot">ROT</span> oder <span class="taste gruen">GRÜN</span> passend zum Lautsprecher, dann <span class="taste gelb">GELB</span> + <span class="taste">↑</span>. Sonst die Höchstlautstärke auf der Eltern-Seite prüfen.</td></tr>
     <tr><td>Video oder Seite bleibt schwarz</td><td>Internetseiten: Blockiertes erlauben.</td></tr>
     <tr><td>YouTube-Video ruckelt oder puffert</td><td>Ein Raspberry Pi 3 bekommt höchstens die Auflösung 720p. Puffert es oft, hilft ein LAN-Kabel statt WLAN.</td></tr>
     <tr><td>Video im Songbuch „nicht verfügbar“</td><td>Der Kanal erlaubt das Abspielen außerhalb von YouTube nicht. Einen anderen Link eintragen.</td></tr>
-    <tr><td>Schwarzer Bildschirm nach dem Einschalten</td><td>Ein bis zwei Minuten warten, dann Elternbereich → Neustart. Bleibt es schwarz: Kapitel 22.</td></tr>
+    <tr><td>Schwarzer Bildschirm nach dem Einschalten</td><td>Ein bis zwei Minuten warten, dann Elternbereich → Neustart. Bleibt es schwarz: Kapitel 28.</td></tr>
     <tr><td>Retro-Spiel: Figur reagiert nicht</td><td>C64: <span class="taste">LB</span> wechselt den Joystick-Anschluss.</td></tr>
     <tr><td>Bild wirkt hineingezoomt, Ränder fehlen</td><td>Am Fernseher die Bildgröße auf „An Bildschirm anpassen“ stellen; sonst Gerät &amp; Hilfe → Gerät → Bildrand-Ausgleich mit dem Prüfbild einstellen (Kapitel 18).</td></tr>
     <tr><td>Song aus einem Tab klingt durcheinander</td><td>Der Tab hat kein Takt-Raster (mehrere Takte ohne „|“ dazwischen). Die Töne stimmen, den Rhythmus im Raster nachbessern oder die Teilung gröber stellen (Kapitel 9).</td></tr>
     <tr><td>Bass wird nicht erkannt</td><td>Bass-Abenteuer → 🎤 Mikro einstellen; Bass stimmen. Das USB-Mikro bzw. Audio-Interface muss am Fernseher stecken.</td></tr>
-    <tr><td>PIN vergessen</td><td>Kapitel 22, „PIN vergessen“ (braucht einen PC).</td></tr>
+    <tr><td>Fernbedienung ging noch nie</td><td>HDMI-CEC im Menü des Fernsehers einschalten (Kapitel 1). Einen anderen HDMI-Eingang und ein anderes Kabel probieren. Manche Fernseher geben nicht alle Tasten weiter: Dann in Gestalten → Meine Fernbedienung andere belegen oder Controller und Tastatur nehmen.</td></tr>
+    <tr><td>Eltern-Seite öffnet sich nicht</td><td>Handy im selben WLAN, nicht im Gäste-WLAN und nicht über mobile Daten? Im Elternbereich nachsehen, ob sie eingeschaltet ist, und die Adresse mit den Zahlen nehmen. Mit HTTPS muss <code>https://</code> davor stehen.</td></tr>
+    <tr><td>Browser warnt vor der Eltern-Seite</td><td>Das ist bei HTTPS im Heimnetz normal, der Fernseher stellt sein Zertifikat selbst aus. Stimmt die Adresse mit der im Elternbereich überein, könnt ihr fortfahren. Dauerhaft weg geht die Warnung mit dem Zertifikat (Kapitel 21).</td></tr>
+    <tr><td>Kacheln zeigen 🕐</td><td>Der Raspberry Pi wartet auf die Uhrzeit aus dem Internet. Verbindung prüfen, dann ein bis zwei Minuten warten.</td></tr>
+    <tr><td>Kachel zeigt ⚙️</td><td>Es fehlt eine Adresse oder ein Ordner: Apps → Filter „⚠️ Einrichten“.</td></tr>
+    <tr><td>Filme, Hörbücher oder Fotos fehlen</td><td>Läuft der Server? Den Freigabelink am PC öffnen. Zeigt er nichts, in FileBrowser neu teilen und unter „Ordner &amp; Quellen“ eintragen. Neue Filme zusätzlich unter Filme &amp; Musik freigeben.</td></tr>
+    <tr><td>Film ruckelt oder hat keinen Ton</td><td>Am Pi 3 MP4 (H.264) bis 720p verwenden. Andere Formate vorher am PC umwandeln.</td></tr>
+    <tr><td>Telegram: Meldungen kommen, Knöpfe wirken nicht</td><td>Zwei Programme benutzen denselben Bot, oder er hängt noch an einem fremden Dienst. Telegram &amp; Kontakte zeigt den Grund und die Schritte. Meist hilft ein neuer Token von BotFather.</td></tr>
+    <tr><td>Telegram: Der Bot antwortet gar nicht</td><td>Telegram eingeschaltet? Token richtig? Seid ihr unter „Kontakte“ erlaubt und als „Eltern“ markiert? „Jetzt prüfen“ antippen.</td></tr>
+    <tr><td>E-Mail: Verbindungstest schlägt fehl</td><td>Servernamen und Ports vergleichen (993 und 465). Manche Anbieter verlangen ein App-Passwort oder eine Freigabe für IMAP.</td></tr>
+    <tr><td>Wecker schaltet den Fernseher nicht ein</td><td>Zeit &amp; Regeln → Wecker → „Jetzt testen“. Klappt es nicht, kann euer Fernseher sich nicht per HDMI-CEC wecken lassen. Dann den Fernseher nachts im Standby prüfen: Manche schalten CEC im Energiesparmodus ab.</td></tr>
+    <tr><td>Sprachsteuerung versteht nichts</td><td>Steckt das Mikrofon? Erst Taste drücken, dann sprechen. Verstanden werden nur feste Sätze (Kapitel 3). Abstand von ein bis zwei Metern, Musik leiser.</td></tr>
+    <tr><td>Drucker wird nicht gefunden</td><td>Drucker wecken, gleiches WLAN prüfen, Adresse von Hand eintragen.</td></tr>
+    <tr><td>Controller reagiert nicht</td><td>Akku laden, auf XInput stellen, neu verbinden (Kapitel 23). In Retro-Spielen und Programmen gelten deren eigene Tasten.</td></tr>
+    <tr><td>„Speicher voll“</td><td>Alte Bilder und Aufnahmen löschen oder unter Fotoalbum &amp; Speicher mehr Platz geben.</td></tr>
+    <tr><td>Alles ist langsam</td><td>Neustart über den Elternbereich. Ist der Raspberry Pi heiß, hilft ein Lüfter. Unter Farben &amp; Themes die Bewegungen sparsam stellen.</td></tr>
+    <tr><td>Diamanten sind weniger als gedacht</td><td>Mein Konto → 💎 Diamanten zeigt jede Bewegung mit Grund.</td></tr>
+    <tr><td>PIN vergessen</td><td>Kapitel 28, „PIN vergessen“ (braucht einen PC).</td></tr>
   </table>
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 26</div><h1>Häufige Fragen<span class="marke">@@k31@@</span></h1></div>
+  <p class="einleitung">Was Eltern vor dem Start und in den ersten Wochen wissen wollen, kurz beantwortet.</p>
+  <h2>Vor dem Start</h2>
+  <h3>Was kostet FernsehFranzi?</h3>
+  <p>Das Programm kostet nichts, auch kein Abo. Es darf privat im eigenen Haushalt genutzt und angepasst werden. Weitergeben, verkaufen oder gewerblich nutzen dürft ihr es nur mit schriftlicher Zustimmung. Bezahlen müsst ihr nur die Technik:
+  Raspberry Pi, Netzteil, Speicherkarte, Gehäuse und nach Wunsch Controller, Tastatur oder Mikrofon.</p>
+  <h3>Brauche ich einen neuen Fernseher?</h3>
+  <p>Nein. Jeder Fernseher oder Monitor mit HDMI geht. Kann er HDMI-CEC, reicht seine eigene Fernbedienung. Ohne CEC bedient ihr alles mit Controller oder Funk-Tastatur.
+  Der Wecker kann den Fernseher ohne CEC aber nicht einschalten.</p>
+  <h3>Kann ich den Fernseher weiter normal benutzen?</h3>
+  <p>Ja. FernsehFranzi ist für den Fernseher ein Gerät an einem HDMI-Eingang. Mit der Quellen-Taste schaltet ihr auf Fernsehprogramm oder Konsole um. Dort gelten die Regeln von FernsehFranzi nicht (Kapitel 20).</p>
+  <h3>Welcher Raspberry Pi soll es sein?</h3>
+  <p>Entwickelt und jeden Tag benutzt wird FernsehFranzi auf einem Raspberry Pi 3B+. Darauf läuft alles, was in diesem Buch steht. Wer neu kauft und große Programme oder aufwendige Grafik möchte, ist mit einem Pi 4 besser bedient. Neuere Modelle sind schneller, aber weniger erprobt.</p>
+  <h3>Muss ich programmieren können?</h3>
+  <p>Nein. Für den Alltag reicht ein Handy. Nur die Installation braucht einen Linux-PC und einige Befehle zum Abtippen. Kapitel 27 erklärt jeden einzelnen. Wer sich damit unsicher fühlt, plant einen Nachmittag mit jemandem ein, der Linux kennt.</p>
+  <h3>Ich habe nur Windows oder einen Mac. Geht das?</h3>
+  <p>Die Speicherkarte könnt ihr dort beschreiben. Ausgeliefert wird von einem Linux-PC, damit ist der Weg geprüft. Möglich sind auch ein alter Laptop mit Linux oder ein zweiter Raspberry Pi mit Desktop. Unter Windows (WSL) und macOS ist es nicht ausprobiert.</p>
+  <h3>Ab welchem Alter passt es?</h3>
+  <p>Gebaut ist es für Grundschulkinder. Die Schutzstufe „Klein“ passt für Jüngere, die noch nicht lesen, „Jugend“ für Ältere. Der Lernort deckt Klasse 1 bis 4 ab.</p>
+  <h2>Filme, Apps und Internet</h2>
+  <h3>Gehen Netflix, Disney+ und ähnliche Dienste?</h3>
+  <p>Sie sind nicht eingebaut und nicht getestet. Solche Dienste verlangen einen Kopierschutz, der auf dem Raspberry Pi oft nicht oder nur eingeschränkt läuft. Nutzt dafür die App des Fernsehers und deren Kinderprofil. Dort zählt FernsehFranzi keine Zeit.</p>
+  <h3>Gibt es einen App-Store?</h3>
+  <p>Nein, und das ist Absicht. Euer Kind kann nichts selbst installieren. Neue Apps legt ihr in wenigen Minuten an: Webseiten, Programme, Ordner und YouTube-Kacheln (Kapitel 19).</p>
+  <h3>Laufen Android-Apps?</h3>
+  <p>Nein. Viele Angebote gibt es aber auch als Webseite, und die lässt sich als App anlegen.</p>
+  <h3>Gibt es Werbung?</h3>
+  <p>FernsehFranzi zeigt keine. YouTube kann vor Videos Werbung einblenden, und eine Webseite, die ihr als App anlegt, kann eigene Werbung enthalten.</p>
+  <h3>Geht es ohne Internet?</h3>
+  <p>Vieles ja: eigene Spiele, Lernort, Musikstudio, Mein Tag, Retro-Spiele und alles aus dem Heimnetz. Es fehlen YouTube, Wetter, Telegram, E-Mail und Internetseiten. Eine Besonderheit: Der Raspberry Pi 3 hat keine eigene Uhr.
+  Nach dem Einschalten holt er die Zeit aus dem Internet. Bis dahin zeigen Kacheln mit Zeitgrenze 🕐.</p>
+  <h3>Kann mein Kind aus FernsehFranzi ausbrechen?</h3>
+  <p>Über Fernbedienung, Controller und Tastatur kommt es weder auf den Desktop noch an die Einstellungen. Was bleibt, sind der Stecker, die Speicherkarte und die anderen Eingänge des Fernsehers. Kapitel 20 nennt alle bekannten Grenzen.</p>
+  <h2>Alltag</h2>
+  <h3>Was passiert, wenn die Zeit mitten im Film endet?</h3>
+  <p>Der Fernseher warnt 10, 5 und 1 Minute vorher. Danach gibt es zwei Minuten Kulanz. In der Videothek sagt er schon vor dem Start, wenn der Film nicht mehr passt. Mit +15 rettet ihr das Ende.</p>
+  <h3>Zählt die Zeit weiter, wenn niemand schaut?</h3>
+  <p>Ohne Tastendruck zählt nach drei Minuten nichts mehr. Filme und Videos zählen, solange sie laufen.</p>
+  <h3>Was, wenn der Strom ausfällt?</h3>
+  <p>Beim nächsten Einschalten startet alles von selbst. Zeitkonto und Diamanten werden laufend gespeichert. Trotzdem gilt: nicht absichtlich den Stecker ziehen, das kann die Speicherkarte beschädigen.</p>
+  <h3>Darf der Raspberry Pi immer an bleiben?</h3>
+  <p>Ja, dafür ist er gedacht. Er braucht wenig Strom und startet dann auch den Wecker. Stellt ihn luftig auf, nicht in eine geschlossene Schublade.</p>
+  <h3>Kann ich von unterwegs mehr Zeit geben?</h3>
+  <p>Ja, über Telegram, zum Beispiel mit <code>/zeit 15</code>. Die Eltern-Seite selbst geht nur zu Hause.</p>
+  <h3>Sieht mein Kind, dass ich nachschaue?</h3>
+  <p>Ja. Holt ihr ein Bild vom Fernseher, erscheint dort eine Meldung. Heimlich geht es nicht. Bei Jugendlichen zeigt „Was Eltern sehen“ den genauen Stand.</p>
+  <h3>Mein Kind hat keine Lust auf Aufgaben und Diamanten.</h3>
+  <p>Schaltet Franzi auf „Aus“ und nutzt FernsehFranzi einfach als Fernseher mit Zeiten. Alles andere geht weiter.</p>
+  <h3>Beide Eltern wollen einstellen. Geht das?</h3>
+  <p>Ja. Jeder öffnet die Eltern-Seite am eigenen Handy mit derselben PIN. In Telegram schaltet ihr bei beiden „Eltern“ ein und wählt, wer welche Meldung bekommt.</p>
+  <h2>Technik und Hilfe</h2>
+  <h3>Wie bekomme ich neue Versionen?</h3>
+  <p>Der Fernseher sieht einmal am Tag nach und zeigt es unter Gerät &amp; Hilfe → Gerät → Updates. Aufgespielt wird vom PC aus (Kapitel 29). Ohne Update läuft alles weiter wie bisher.</p>
+  <h3>Kann ich zurück?</h3>
+  <p>Ja. Vor jedem Update sichert das Werkzeug den alten Stand, ein Befehl holt ihn zurück. Und wer FernsehFranzi nicht mehr möchte, schreibt die Speicherkarte neu. Der Fernseher selbst wird nie verändert.</p>
+  <h3>Wo bekomme ich Hilfe?</h3>
+  <p>Zuerst in Kapitel 25. Danach auf <i>github.com/bussdee/fernsehfranzi</i> unter „Issues“: Dort beschreibt ihr einen Fehler oder einen Wunsch, dafür braucht ihr ein kostenloses GitHub-Konto. Es ist ein privates Projekt ohne Hotline, Antworten können dauern.
+  Schreibt dazu: Version, Gerät, was ihr getan habt und was stattdessen passiert ist. Bitte keine Namen, Fotos, Token oder Passwörter, denn die Seite ist öffentlich.</p>
+  <h3>Wer haftet, wenn etwas schiefgeht?</h3>
+  <p>Ihr nutzt FernsehFranzi auf eigene Verantwortung, es gibt keine Gewährleistung. Der genaue Wortlaut steht in der Datei LICENSE.</p>
 </section>
 
 <!-- ======================================================================= TEIL III -->
@@ -1348,23 +1833,122 @@ freigegebene Filme jederzeit ohne Ausleihen sehen, schaltet ihr das <b>freie Arc
   <div class="gross">🛠️</div>
   <div class="teil-nr">TEIL III</div>
   <div class="teil-titel">Technik</div>
-  <p>Für alle, die das Gerät betreuen: Aufbau, Konten, Ausliefern, Fehlersuche und Retro-Spiele.</p>
+  <p>Für alle, die das Gerät betreuen: Installation, Aufbau, Updates, Sicherung, Umzug und Retro-Spiele.</p>
+</section>
+
+<section class="kapitel dicht">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 27</div><h1>Installation Schritt für Schritt<span class="marke">@@k32@@</span></h1></div>
+  <p class="einleitung">Von der leeren Speicherkarte bis zur Startseite. Rechnet mit etwa zwei Stunden, mit Retro-Spielen länger.</p>
+  <div class="kasten achtung"><b class="k">Ehrlich gesagt</b><p>Diese Schritte beschreiben den Weg, auf dem FernsehFranzi entstanden ist. Am Stück auf einem ganz frischen Gerät sind sie noch nicht durchgespielt.
+  Lest jede Ausgabe, bevor ihr weitermacht. Weicht etwas ab, hilft die aktuelle Fassung in <i>docs/INSTALLATION.md</i> auf GitHub.</p></div>
+  <h2>Einkaufsliste</h2>
+  <table>
+    <thead><tr><th style="width:34%">Teil</th><th>Worauf ihr achtet</th></tr></thead>
+    <tr><td>☐ Raspberry Pi 3B+ oder neuer</td><td>Ein Pi 4 oder 5 hat Micro-HDMI und braucht ein anderes Kabel.</td></tr>
+    <tr><td>☐ Passendes Netzteil</td><td>Für den 3B+: 5 V und 2,5 A, Micro-USB. Schwache Handy-Netzteile führen zu Abstürzen.</td></tr>
+    <tr><td>☐ microSD-Karte</td><td>Mindestens 16 GB, besser 32 GB, Marke statt Schnäppchen</td></tr>
+    <tr><td>☐ Gehäuse mit Kühlkörper</td><td>Besser mit Lüfter: Der Pi 3B+ senkt ab 60 °C seinen Takt.</td></tr>
+    <tr><td>☐ HDMI-Kabel</td><td>Es überträgt auch die Tasten der Fernbedienung.</td></tr>
+    <tr><td>☐ Kartenleser am PC</td><td>Zum Beschreiben der Karte</td></tr>
+    <tr><td>☐ USB-Tastatur und Maus</td><td>Nur für die Einrichtung, geliehen reicht.</td></tr>
+    <tr><td>☐ Linux-PC</td><td>Mit <code>python3</code>, <code>make</code>, <code>ssh</code>, <code>rsync</code> und <code>git</code></td></tr>
+    <tr><td>☐ LAN-Kabel, freiwillig</td><td>Für Videos zuverlässiger als WLAN</td></tr>
+  </table>
+  <h2>Wörter, die ihr ersetzt</h2>
+  <table>
+    <thead><tr><th style="width:18%">Im Buch</th><th>Bei euch</th></tr></thead>
+    <tr><td><code>KIOSK</code></td><td>Der Benutzer, unter dem FernsehFranzi läuft. Ihr legt ihn in Schritt 1 fest.</td></tr>
+    <tr><td><code>GERÄT</code></td><td>Der Gerätename aus Schritt 1 und direkt dahinter <code>.local</code>, oder die IP-Adresse</td></tr>
+    <tr><td><code>ADMIN</code></td><td>Das Konto für Wartung aus Schritt 6. Bis dahin nehmt ihr KIOSK.</td></tr>
+  </table>
+  <p>Befehle gebt ihr in ein <b>Terminal</b> ein, ein Fenster für Textbefehle, und schickt sie mit <span class="taste">Enter</span> ab. Bei Passwörtern bleibt die Eingabe unsichtbar. Das ist richtig so.</p>
+  <h2>Schritt 1: Die Speicherkarte beschreiben</h2>
+  <ol class="schritte">
+    <li>Den <b>Raspberry Pi Imager</b> von <i>raspberrypi.com/software</i> installieren und starten.</li>
+    <li>Modell wählen. Als Betriebssystem <b>„Raspberry Pi OS (Legacy, 32-bit)“</b> mit Desktop nehmen. „Legacy“ steht für die Fassung <b>Bookworm</b>, auf der FernsehFranzi läuft. Die neuere Fassung Trixie ist nicht geprüft. Nicht „Lite“ wählen, dort fehlt der Desktop.</li>
+    <li>Die Speicherkarte wählen. <b>Alles darauf wird gelöscht.</b></li>
+    <li>Die Einstellungen anpassen: Gerätename, Benutzer (KIOSK) mit Passwort, WLAN, Land und Zeitzone. Unter „Dienste“ <b>SSH einschalten</b>, mit Passwort. SSH ist die Fernsteuerung vom PC aus.</li>
+    <li>Schreiben, warten, Karte in den Raspberry Pi stecken.</li>
+  </ol>
+  <h2>Schritt 2: Der erste Start</h2>
+  <p>Raspberry Pi mit HDMI-Kabel, Tastatur und Maus verbinden, zuletzt das Netzteil. Nach ein paar Minuten steht der Desktop da. Öffnet dort das Terminal:</p>
+<pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo raspi-config</pre>
+  <p>Der erste Befehl aktualisiert das System, das kann dauern. Der zweite öffnet ein Menü. Stellt dort ein:</p>
+  <ul>
+    <li><b>System Options → Boot / Auto Login → Desktop Autologin.</b> Der Fernseher soll ohne Anmeldung starten.</li>
+    <li><b>Advanced Options → Wayland → labwc.</b> Das ist die Fensterverwaltung, für die FernsehFranzi gebaut ist.</li>
+  </ul>
+  <p>Danach neu starten und die nötigen Pakete holen:</p>
+<pre>sudo apt install -y chromium cec-utils rsync pipewire-pulse bluez ffmpeg bubblewrap</pre>
+  <p>Meldet das Gerät, dass es <code>chromium</code> nicht gibt, heißt das Paket <code>chromium-browser</code>.</p>
+  <h2>Schritt 3: FernsehFranzi auf den PC holen</h2>
+  <p>Ab hier arbeitet ihr am Linux-PC. Fehlt dort ein Werkzeug, installiert ihr es zuerst, unter Ubuntu, Mint oder Debian so:</p>
+<pre>sudo apt install git make rsync openssh-client python3-venv nodejs poppler-utils</pre>
+<pre>git clone https://github.com/bussdee/fernsehfranzi.git
+cd fernsehfranzi
+make venv
+cp config/beispiel/pi.mk config/pi.mk</pre>
+  <p><code>git clone</code> lädt das Programm, <code>make venv</code> richtet die Prüfwerkzeuge ein, und die letzte Zeile legt eure eigene Einstellungsdatei an.
+  Öffnet <code>config/pi.mk</code> mit einem Texteditor und tragt Benutzer und Gerät ein:</p>
+<pre>PI_HOST := KIOSK@GERÄT</pre>
+  <h2>Schritt 4: PC und Fernseher bekannt machen</h2>
+<pre>ssh-keygen
+ssh-copy-id KIOSK@GERÄT</pre>
+  <p>Den ersten Befehl braucht ihr nur, wenn euer PC noch keinen Schlüssel hat; Enter übernimmt die Vorschläge. Der zweite fragt einmal nach dem Passwort des Kiosk-Benutzers. Danach verbindet sich der PC ohne Passwort. Zur Probe, ohne etwas zu verändern:</p>
+<pre>make check
+make pi-check-vor
+make v3-plan</pre>
+  <p><code>make check</code> prüft das Programm, <code>make pi-check-vor</code> liest den Zustand des Geräts, und <code>make v3-plan</code> zeigt, was übertragen würde. Steht irgendwo ein Fehler, klärt ihn zuerst.</p>
+  <h2>Schritt 5: Ausliefern</h2>
+<pre>make v3-deploy</pre>
+  <p>Das Werkzeug prüft alles, zeigt den Plan und fragt zweimal. Erst nach dem zweiten „ja“ ändert sich etwas. Es sichert den alten Stand, überträgt FernsehFranzi, richtet es ein und startet das Gerät neu.
+  Am Fernseher erscheint nach ein bis zwei Minuten die Startseite statt des Desktops. Zum Schluss:</p>
+<pre>make v3-pruefen</pre>
+  <p>Grün heißt: Alles läuft. Tastatur und Maus könnt ihr jetzt abziehen.</p>
+  <h2>Schritt 6: Das Gerät absichern</h2>
+  <p>Frisch aufgesetzt darf der Kiosk-Benutzer alles. Für den Alltag bekommt er nur noch die nötigsten Rechte, und ein eigenes Admin-Konto mit Passwort übernimmt die Wartung. Bitte nicht auslassen.</p>
+<pre>make admin-plan
+make admin-einrichten</pre>
+  <p>Den Namen des Kontos und das Passwort denkt ihr euch selbst aus. Schreibt beides auf und bewahrt es sicher auf: Jedes Update fragt danach.</p>
+  <h2>Schritt 7: Am Fernseher weiter</h2>
+  <ol>
+    <li>HDMI-CEC am Fernseher einschalten und den richtigen Eingang wählen. Die Fernbedienung bedient jetzt FernsehFranzi.</li>
+    <li>PIN festlegen und die sechs Einrichtungs-Schritte durchgehen (Kapitel 15).</li>
+    <li>Mit <span class="taste rot">ROT</span> oder <span class="taste gruen">GRÜN</span> den Lautsprecher wählen.</li>
+  </ol>
+  <h2>Prüfliste</h2>
+  <ul style="list-style:none;padding-left:0">
+    <li>☐ Nach dem Einschalten erscheint die Startseite, kein Desktop und keine Taskleiste.</li>
+    <li>☐ Pfeile, <span class="taste">OK</span>, <span class="taste">STOP</span> und <span class="taste">EXIT</span> der Fernbedienung wirken.</li>
+    <li>☐ <span class="taste">Strg</span> + <span class="taste">Alt</span> + <span class="taste">T</span> öffnet kein Terminal.</li>
+    <li>☐ Der Elternbereich öffnet sich, die PIN stimmt.</li>
+    <li>☐ Der Ton kommt aus dem richtigen Lautsprecher.</li>
+    <li>☐ Eine Web-App öffnet sich, <span class="taste">EXIT</span> führt zurück.</li>
+    <li>☐ Die Eltern-Seite ist am Handy erreichbar.</li>
+    <li>☐ <code>make v3-pruefen</code> ist grün.</li>
+    <li>☐ Admin-Passwort und Eltern-PIN liegen an einem sicheren Ort.</li>
+  </ul>
+  <h2>Wenn die Installation hakt</h2>
+  <table>
+    <thead><tr><th style="width:36%">Meldung oder Problem</th><th>Was hilft</th></tr></thead>
+    <tr><td>„Could not resolve hostname“</td><td>Der Gerätename stimmt nicht, oder euer Router kennt ihn nicht. Nehmt die IP-Adresse aus der Geräteliste des Routers.</td></tr>
+    <tr><td>„Connection refused“</td><td>SSH ist nicht eingeschaltet: am Gerät <code>sudo raspi-config</code> → Interface Options → SSH.</td></tr>
+    <tr><td>„Permission denied“</td><td>Benutzername oder Passwort stimmt nicht, oder <code>ssh-copy-id</code> fehlt noch.</td></tr>
+    <tr><td>„REMOTE HOST IDENTIFICATION HAS CHANGED“</td><td>Ihr habt die Karte neu beschrieben. <code>ssh-keygen -R GERÄT</code> vergisst den alten Schlüssel.</td></tr>
+    <tr><td>Nach dem Neustart kommt der Desktop</td><td>In <code>raspi-config</code> Autologin und labwc prüfen, dann <code>make v3-pruefen</code> ansehen.</td></tr>
+    <tr><td>Gelber Blitz im Bild</td><td>Das Netzteil ist zu schwach.</td></tr>
+    <tr><td>Abbruch mitten im Ausliefern</td><td>Die Ausgabe nennt den Befehl für den Rückweg. Er steht auch in <code>.local/RUECKWEG</code>.</td></tr>
+  </table>
+  <h2>Retro-Spiele, wenn ihr mögt</h2>
+  <p>RetroPie wird mit seinem eigenen Installationsskript auf dem Raspberry Pi eingerichtet. Der Weg steht auf <i>retropie.org.uk</i> unter „Manual Installation“. Wählt „Basic install“ und schaltet den Autostart von RetroPie <b>nicht</b> ein, FernsehFranzi startet es selbst.
+  Liefert danach mit <code>make v3-deploy</code> noch einmal aus, damit auch dort der Kiosk-Modus gilt. Weiter geht es in Kapitel 30.</p>
 </section>
 
 <section class="kapitel eng dicht">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 22</div><h1>Aufbau und Betrieb<span class="marke">@@k17@@</span></h1></div>
-  <p class="einleitung">Für alle, die das Gerät einrichten und pflegen. Hier hilft etwas Erfahrung mit Linux.</p>
-  <h2>Neu einrichten im Überblick</h2>
-  <ol>
-    <li>Mit dem Raspberry Pi Imager „Raspberry Pi OS (mit Desktop)“ in der Fassung Bookworm auf die microSD-Karte schreiben. Dabei Gerätename, Benutzer, WLAN und SSH (die Fernsteuerung über das Netz) festlegen.</li>
-    <li>Den Raspberry Pi am Fernseher starten, aktualisieren und die automatische Anmeldung einschalten.</li>
-    <li>Am Linux-PC den Quellcode holen und das Gerät in <code>config/pi.mk</code> eintragen.</li>
-    <li>Mit <code>make v3-plan</code> ansehen, was passieren würde, dann mit <code>make v3-deploy</code> ausliefern.</li>
-    <li>Am Fernseher die Eltern-PIN festlegen (Kapitel 15).</li>
-  </ol>
-  <p>Rechnet mit etwa zwei Stunden, mit RetroPie mit mehr. Jeden Befehl erklärt die Datei <i>docs/INSTALLATION.md</i> im Quellcode
-  (github.com/bussdee/fernsehfranzi). Sie beschreibt den Weg, auf dem FernsehFranzi entstanden ist, und ist auf einem ganz frischen Gerät
-  nicht vollständig durchgespielt. Prüft deshalb jeden Schritt. Alles Weitere zum Aufbau steht in <i>docs/ENTWICKLUNG.md</i>.</p>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 28</div><h1>Aufbau und Betrieb<span class="marke">@@k17@@</span></h1></div>
+  <p class="einleitung">Wie FernsehFranzi innen aufgebaut ist und wo ihr bei Problemen nachseht. Hier hilft etwas Erfahrung mit Linux.</p>
+  <p>Neu eingerichtet wird das Gerät nach Kapitel 27, Updates stehen in Kapitel 29. Alles Weitere zum Aufbau beschreibt <i>docs/ENTWICKLUNG.md</i> im Quellcode (github.com/bussdee/fernsehfranzi).</p>
   <h2>Die Teile</h2>
   <table>
     <thead><tr><th style="width:30%">Teil</th><th>Aufgabe</th><th style="width:20%">Läuft als</th></tr></thead>
@@ -1419,7 +2003,64 @@ sudo systemctl restart fernsehfranzi-server</pre>
 </section>
 
 <section class="kapitel">
-  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 23</div><h1>Retro-Spiele einrichten<span class="marke">@@k18@@</span></h1></div>
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 29</div><h1>Updates, Sicherung und Umzug<span class="marke">@@k33@@</span></h1></div>
+  <p class="einleitung">Damit nichts verloren geht, auch wenn eine Speicherkarte aufgibt.</p>
+  <h2>Eine neue Version aufspielen</h2>
+  <ol class="schritte">
+    <li>Eltern-Seite → Gerät &amp; Hilfe → Gerät → <b>Updates</b>: Dort steht, ob es eine neue Version gibt und was sich ändert.</li>
+    <li>Eine Sicherung herunterladen (nächster Abschnitt).</li>
+    <li>Am PC im Ordner von FernsehFranzi:
+<pre>git pull
+make v3-plan
+make v3-deploy
+make v3-pruefen</pre></li>
+    <li>Am Fernseher kurz prüfen: Startseite, Ton, ein Film, die Eltern-Seite.</li>
+  </ol>
+  <p>Nehmt euch dafür eine ruhige halbe Stunde, nicht den Moment vor der Lieblingssendung. Direkt am Fernseher lässt sich absichtlich kein Update starten, damit niemand über das Netz am Gerät etwas verändern kann.</p>
+  <h2>Zurück zur alten Version</h2>
+  <p>Das Ausliefern zeigt die passende Zeile an und schreibt sie in die Datei <code>.local/RUECKWEG</code>, zum Beispiel:</p>
+<pre>make v3-rollback SICHERUNG=9.0.6-20261225-090000</pre>
+  <p>Sie holt das Programm von vor dem Update zurück und startet neu. Einstellungen, Diamanten und Bilder bleiben, wie sie sind. Eine Kopie der Daten von vor dem Update liegt auf dem Gerät in <code>~/fernsehfranzi-sicherungen</code>.</p>
+  <h2>Drei Arten von Sicherung</h2>
+  <table>
+    <thead><tr><th style="width:23%">Sicherung</th><th>Was drin ist</th><th style="width:31%">Wann sinnvoll</th></tr></thead>
+    <tr><td><b>ZIP-Datei</b><br>von der Eltern-Seite</td><td>Einstellungen, Zeitkonto, Statistik, Diamanten, Lernstand, Gutscheine, Sticker, Kalender, Hörbuch-Stände und Bilder, für alle Personen</td><td>Einmal im Monat und vor jedem Update</td></tr>
+    <tr><td><b>Datenordner</b><br>vom PC aus</td><td>Alles, auch Aufnahmen, Band-Songs und hochgeladene Bilder</td><td>Alle paar Monate, vor einem Umzug</td></tr>
+    <tr><td><b>Abbild der Karte</b></td><td>Das ganze Gerät mit System, Programmen und Spielen</td><td>Einmal, wenn alles fertig eingerichtet ist</td></tr>
+  </table>
+  <h3>ZIP-Datei</h3>
+  <p>Gerät &amp; Hilfe → Gerät → <b>Sicherung</b>. Nicht enthalten sind PIN, Bot-Token, Mail-Passwort, Telegram-Verlauf und Aufnahmen. Kapitel 18 nennt die Einzelheiten.</p>
+  <h3>Datenordner</h3>
+  <p>Am PC, mit eigenem Datum im Namen:</p>
+<pre>rsync -a KIOSK@GERÄT:fernsehfranzi-daten/ ~/fernsehfranzi-daten-2026-12/</pre>
+  <h3>Abbild der Karte</h3>
+  <p>Fernseher über den Elternbereich ausschalten, warten, bis die grüne Lampe am Raspberry Pi aus ist, und den Stecker ziehen. Die Karte in den PC stecken. Unter Linux erstellt das Programm „Laufwerke“ über sein Menü ein <b>Laufwerksabbild</b>.
+  Mit demselben Programm oder dem Raspberry Pi Imager (Eigenes Image) kommt es auf eine neue Karte. Sie muss mindestens so groß sein wie die alte.</p>
+  <div class="kasten achtung"><b class="k">Private Daten</b><p>Datenordner und Abbild enthalten auch Passwörter und Token, dazu Nachrichten und Bilder. Bewahrt sie so auf wie Kontounterlagen, nicht offen in einer Cloud.</p></div>
+  <h2>Umzug auf ein neues Gerät</h2>
+  <ol class="schritte">
+    <li>Am alten Gerät die ZIP-Datei und den Datenordner sichern.</li>
+    <li>Das neue Gerät nach Kapitel 27 einrichten. Das alte so lange ausgeschaltet lassen, sonst melden sich zwei Fernseher mit demselben Bot.</li>
+    <li>PIN festlegen, Eltern-Seite öffnen, <b>Sicherung → Einspielen</b>.</li>
+    <li>Von Hand noch einmal eintragen: Token des Familien-Bots, Passwort des Mail-Postfachs, Anmeldung bei der Klassenkiste, in Plex und in Kavita.</li>
+    <li>Bluetooth-Geräte neu koppeln, HTTPS einschalten und das Zertifikat neu installieren, Sprachsteuerung und Programme wieder einrichten.</li>
+    <li>Aufnahmen bei Bedarf aus dem kopierten Datenordner holen.</li>
+  </ol>
+  <h2>Neues WLAN oder neuer Router</h2>
+  <p>Am einfachsten gebt ihr dem neuen Router denselben WLAN-Namen und dasselbe Passwort, dann merkt der Fernseher nichts davon. Sonst: LAN-Kabel einstecken oder Tastatur und Maus anschließen, im Elternbereich <b>„Linux-Desktop“</b> wählen, oben rechts das WLAN-Symbol
+  anklicken und das neue Netz eintragen. Zurück geht es über das Symbol auf dem Desktop, spätestens nach 20 Minuten von selbst. Danach die Adressen von FileBrowser, Plex und Kavita prüfen.</p>
+  <h2>Pflege im Jahr</h2>
+  <table>
+    <thead><tr><th style="width:27%">Wann</th><th>Was</th></tr></thead>
+    <tr><td>Jeden Monat</td><td>ZIP-Sicherung laden. Statistik ansehen und mit dem Kind darüber sprechen.</td></tr>
+    <tr><td>Jedes Vierteljahr</td><td>Freigegebene Apps, Kontakte und Seiten durchgehen: Passt das noch? Staub vom Lüfter entfernen.</td></tr>
+    <tr><td>Zum Schuljahr</td><td>Klasse im Lernort, Stundenplan, Schulzeit, Ferien und Schutzstufe anpassen.</td></tr>
+    <tr><td>Einmal im Jahr</td><td>System aktualisieren: am PC <code>ssh ADMIN@GERÄT</code>, dann <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code>. Vorher ein Abbild der Karte anlegen.</td></tr>
+  </table>
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Kapitel 30</div><h1>Retro-Spiele einrichten<span class="marke">@@k18@@</span></h1></div>
   <h2>Kiosk-Modus</h2>
   <p>RetroArch und EmulationStation laufen im Kiosk-Modus: Im Spielmenü gibt es nur Weiterspielen, Speichern, Laden und
   Beenden, in der Spieleliste keine Einstellungen. Zum Entsperren für Eltern gibt man in der Spieleliste den
@@ -1449,7 +2090,7 @@ sudo systemctl restart fernsehfranzi-server</pre>
   <div class="gross">📋</div>
   <div class="teil-nr">ANHANG</div>
   <div class="teil-titel">Zum Nachschlagen</div>
-  <p>Alle Tasten und Symbole auf einen Blick.</p>
+  <p>Alle Tasten und Symbole, Blätter zum Ausfüllen und das Stichwortverzeichnis.</p>
 </section>
 
 <section class="kapitel">
@@ -1529,5 +2170,188 @@ sudo systemctl restart fernsehfranzi-server</pre>
   dieses Buch und der Quellcode helfen weiter.</p></div>
 </section>
 
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Anhang C</div><h1>Zum Ausfüllen<span class="marke">@@k34@@</span></h1></div>
+  <p class="einleitung">Für die Schublade der Eltern, nicht für den Platz neben dem Fernseher.</p>
+  <h2>Unser Gerät</h2>
+  <table class="zeilen">
+    <tr><td style="width:42%">Gerätename und IP-Adresse</td><td></td></tr>
+    <tr><td>Name des Kiosk-Benutzers</td><td></td></tr>
+    <tr><td>Name des Admin-Kontos</td><td></td></tr>
+    <tr><td>Wo liegen Admin-Passwort und PIN?</td><td></td></tr>
+    <tr><td>Adresse der Eltern-Seite</td><td></td></tr>
+    <tr><td>Ordner von FernsehFranzi am PC</td><td></td></tr>
+    <tr><td>Letzte Sicherung, letztes Update</td><td></td></tr>
+  </table>
+  <h2>Unsere Regeln</h2>
+  <p>Füllt die Tabelle zusammen mit eurem Kind aus. Regeln, die es kennt, hält es leichter ein.</p>
+  <table class="zeilen">
+    <tr><td style="width:42%">An Schultagen dürfen wir so lange schauen</td><td></td></tr>
+    <tr><td>An freien Tagen</td><td></td></tr>
+    <tr><td>Abends ist Schluss um</td><td></td></tr>
+    <tr><td>Das machen wir vorher</td><td></td></tr>
+    <tr><td>Dafür gibt es Diamanten</td><td></td></tr>
+    <tr><td>Darauf sparen wir</td><td></td></tr>
+    <tr><td>Wen fragen wir, wenn etwas komisch ist?</td><td></td></tr>
+  </table>
+  <h2 style="break-before:page">Ideen für neue Kacheln</h2>
+  <table class="zeilen">
+    <thead><tr><th style="width:42%">Name</th><th>Adresse oder Ordner</th></tr></thead>
+    <tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr>
+  </table>
+</section>
+
+<section class="kapitel">
+  <div class="kapitel-kopf"><div class="kapitel-nr">Anhang D</div><h1>Stichwortverzeichnis<span class="marke">@@k35@@</span></h1></div>
+  <ul class="reg">
+    <li class="b">A</li>
+    <li data-z="Mein Tag@16"><span class="w">Abend-Blick und Morgen-Blick</span><span class="s"></span></li>
+    <li data-z="Schritt 6|Konten und Rechte"><span class="w">Admin-Konto</span><span class="s"></span></li>
+    <li data-z="Filmposter|Startpunkte"><span class="w">Altersfreigabe von Filmen</span><span class="s"></span></li>
+    <li data-z="C64 und Amiga|C64"><span class="w">Amiga</span><span class="s"></span></li>
+    <li data-z="Neue Apps"><span class="w">Apps ergänzen</span><span class="s"></span></li>
+    <li data-z="Die Regeln einer App"><span class="w">Apps, Regeln</span><span class="s"></span></li>
+    <li data-z="Mein Tag@16"><span class="w">Aufgaben (Ämter)</span><span class="s"></span></li>
+    <li data-z="Ausdrucken|Drucken"><span class="w">Ausdrucken</span><span class="s"></span></li>
+    <li data-z="Schritt 5|Ausliefern"><span class="w">Ausliefern (Deploy)</span><span class="s"></span></li>
+    <li data-z="Häufige Aufgaben|Der Elternbereich"><span class="w">Auszeit</span><span class="s"></span></li>
+    <li class="b">B</li>
+    <li data-z="Besondere Tage"><span class="w">Babysitter</span><span class="s"></span></li>
+    <li data-z="Das Bass-Abenteuer"><span class="w">Bass-Abenteuer</span><span class="s"></span></li>
+    <li data-z="Diamanten: wofür|Diamanten, Level"><span class="w">Belohnungen</span><span class="s"></span></li>
+    <li data-z="Bewegungspause|Bewegungspause und Lernzeit"><span class="w">Bewegungspause</span><span class="s"></span></li>
+    <li data-z="Bild passt nicht"><span class="w">Bildrand</span><span class="s"></span></li>
+    <li data-z="Das Bild vom Fernseher"><span class="w">Bildschirmfoto</span><span class="s"></span></li>
+    <li data-z="Bildschirmzeit und Gaming-Zeit|Wie viel Zeit?"><span class="w">Bildschirmzeit</span><span class="s"></span></li>
+    <li data-z="So koppelt ihr"><span class="w">Bluetooth</span><span class="s"></span></li>
+    <li data-z="Bücher|Plex und Kavita"><span class="w">Bücher</span><span class="s"></span></li>
+    <li class="b">C</li>
+    <li data-z="C64|C64 und Amiga"><span class="w">C64</span><span class="s"></span></li>
+    <li data-z="Was man braucht|Die TV-Fernbedienung"><span class="w">CEC</span><span class="s"></span></li>
+    <li data-z="Der Controller|Neue Geräte"><span class="w">Controller</span><span class="s"></span></li>
+    <li class="b">D</li>
+    <li data-z="Was gespeichert wird"><span class="w">Daten, gespeicherte</span><span class="s"></span></li>
+    <li data-z="Was das Haus verlässt|Sicherheit und Datenschutz"><span class="w">Datenschutz</span><span class="s"></span></li>
+    <li data-z="Diamanten, Level|Diamanten: wofür"><span class="w">Diamanten</span><span class="s"></span></li>
+    <li data-z="Gestalten und Diashow|Fotoalbum"><span class="w">Diashow</span><span class="s"></span></li>
+    <li data-z="Drucken"><span class="w">Drucker einrichten</span><span class="s"></span></li>
+    <li class="b">E</li>
+    <li data-z="E-Mail mit Freigabe|E-Mail für das Kind"><span class="w">E-Mail</span><span class="s"></span></li>
+    <li data-z="Einkaufsliste"><span class="w">Einkaufsliste</span><span class="s"></span></li>
+    <li data-z="Die Eltern-Seite am Handy|Die Eltern-Seite als App"><span class="w">Eltern-Seite</span><span class="s"></span></li>
+    <li data-z="Der Elternbereich"><span class="w">Elternbereich</span><span class="s"></span></li>
+    <li data-z="Erinnerungen"><span class="w">Erinnerungen</span><span class="s"></span></li>
+    <li data-z="Erst-dann"><span class="w">Erst-dann</span><span class="s"></span></li>
+    <li class="b">F</li>
+    <li data-z="Wo bekomme ich Hilfe?"><span class="w">Fehler melden</span><span class="s"></span></li>
+    <li data-z="Ferien und Feiertage|Besondere Tage"><span class="w">Ferien</span><span class="s"></span></li>
+    <li data-z="Die TV-Fernbedienung|Alle Tasten"><span class="w">Fernbedienung</span><span class="s"></span></li>
+    <li data-z="FileBrowser|Eigene Filme und Musik"><span class="w">FileBrowser</span><span class="s"></span></li>
+    <li data-z="Videothek|Eigene Filme und Musik"><span class="w">Filme</span><span class="s"></span></li>
+    <li data-z="Fotoalbum|Fotoalbum und Speicherplatz"><span class="w">Fotoalbum</span><span class="s"></span></li>
+    <li data-z="Franzi, das Haustier"><span class="w">Franzi</span><span class="s"></span></li>
+    <li data-z="Die eigenen Spiele"><span class="w">Franzi hüpft</span><span class="s"></span></li>
+    <li data-z="Franzis Welt"><span class="w">Franzis Welt</span><span class="s"></span></li>
+    <li data-z="Drei Riegel"><span class="w">Fritzbox</span><span class="s"></span></li>
+    <li class="b">G</li>
+    <li data-z="Bildschirmzeit und Gaming-Zeit"><span class="w">Gaming-Zeit</span><span class="s"></span></li>
+    <li data-z="Die eigenen Spiele"><span class="w">Garten</span><span class="s"></span></li>
+    <li data-z="Gute Nacht"><span class="w">Gute Nacht</span><span class="s"></span></li>
+    <li data-z="Gutscheine|Besondere Tage"><span class="w">Gutscheine</span><span class="s"></span></li>
+    <li class="b">H</li>
+    <li data-z="Mit Handys spielen"><span class="w">Handy-Spiele</span><span class="s"></span></li>
+    <li data-z="Hilfe-Knopf"><span class="w">Hilfe-Knopf</span><span class="s"></span></li>
+    <li data-z="Gute Nacht|FileBrowser"><span class="w">Hörbücher</span><span class="s"></span></li>
+    <li data-z="Die Eltern-Seite als App"><span class="w">HTTPS</span><span class="s"></span></li>
+    <li class="b">I</li>
+    <li data-z="Installation Schritt"><span class="w">Installation</span><span class="s"></span></li>
+    <li data-z="Geht es ohne Internet?"><span class="w">Internet, ohne</span><span class="s"></span></li>
+    <li data-z="Der Grundsatz|Eine Lernseite als App|Mama/Papa fragen"><span class="w">Internetseiten erlauben</span><span class="s"></span></li>
+    <li class="b">J</li>
+    <li data-z="Für Jugendliche|Startpunkte"><span class="w">Jugendliche</span><span class="s"></span></li>
+    <li class="b">K</li>
+    <li data-z="Karaoke"><span class="w">Karaoke</span><span class="s"></span></li>
+    <li data-z="Bücher|Plex und Kavita"><span class="w">Kavita</span><span class="s"></span></li>
+    <li data-z="Kinder-News"><span class="w">Kinder-News</span><span class="s"></span></li>
+    <li data-z="Klänge"><span class="w">Klänge</span><span class="s"></span></li>
+    <li data-z="Schule|Die Klassenkiste im Chat"><span class="w">Klassenkiste</span><span class="s"></span></li>
+    <li data-z="Was kostet|Dienste einrichten"><span class="w">Kosten</span><span class="s"></span></li>
+    <li class="b">L</li>
+    <li data-z="Der Lernort"><span class="w">Lernort</span><span class="s"></span></li>
+    <li data-z="Neun Programme"><span class="w">Lernprogramme</span><span class="s"></span></li>
+    <li data-z="Eine Lernseite als App"><span class="w">Lernseite als App</span><span class="s"></span></li>
+    <li data-z="Lernzeit bringt|Bewegungspause und Lernzeit"><span class="w">Lernzeit</span><span class="s"></span></li>
+    <li data-z="Was kostet|Wer haftet"><span class="w">Lizenz</span><span class="s"></span></li>
+    <li class="b">M</li>
+    <li data-z="Die eigenen Spiele|Neun Programme"><span class="w">Malen</span><span class="s"></span></li>
+    <li data-z="Mama/Papa fragen"><span class="w">Mama/Papa fragen</span><span class="s"></span></li>
+    <li data-z="Mehrere Kinder|Profile und Schutzstufe"><span class="w">Mehrere Kinder</span><span class="s"></span></li>
+    <li data-z="Mein Konto"><span class="w">Mein Konto</span><span class="s"></span></li>
+    <li data-z="Mein Tag@16"><span class="w">Mein Tag</span><span class="s"></span></li>
+    <li data-z="Neue Geräte|Der Grundsatz"><span class="w">Mikrofon</span><span class="s"></span></li>
+    <li data-z="Eigene Filme und Musik|Mein Musikstudio@8"><span class="w">Musik</span><span class="s"></span></li>
+    <li class="b">N</li>
+    <li data-z="Postfach und Ben|Selbst schreiben"><span class="w">Nachrichten</span><span class="s"></span></li>
+    <li data-z="Sperrzeiten|Nachtruhe und Zeitende"><span class="w">Nachtruhe</span><span class="s"></span></li>
+    <li data-z="Gehen Netflix"><span class="w">Netflix</span><span class="s"></span></li>
+    <li data-z="Neues WLAN"><span class="w">Netzwerk, neues</span><span class="s"></span></li>
+    <li class="b">O</li>
+    <li data-z="Gestalten und Diashow|Franzis Welt"><span class="w">Oberflächen</span><span class="s"></span></li>
+    <li data-z="FileBrowser"><span class="w">Ordner und Quellen</span><span class="s"></span></li>
+    <li class="b">P</li>
+    <li data-z="Wer schaut fern?"><span class="w">Personen anlegen</span><span class="s"></span></li>
+    <li data-z="Drei Riegel"><span class="w">Pi-hole</span><span class="s"></span></li>
+    <li data-z="1. Die Eltern-PIN|PIN vergessen"><span class="w">PIN</span><span class="s"></span></li>
+    <li data-z="Plex|Plex und Kavita"><span class="w">Plex</span><span class="s"></span></li>
+    <li data-z="Franzi zeigt, wie"><span class="w">Postkarten</span><span class="s"></span></li>
+    <li data-z="Neun Programme|Andere Linux-Programme"><span class="w">Programme</span><span class="s"></span></li>
+    <li class="b">R</li>
+    <li data-z="Mein Tag@16"><span class="w">Ranzen-Check</span><span class="s"></span></li>
+    <li data-z="Was man braucht|Welcher Raspberry Pi"><span class="w">Raspberry Pi</span><span class="s"></span></li>
+    <li data-z="Retro-Spiele@10|Retro-Spiele einrichten"><span class="w">Retro-Spiele</span><span class="s"></span></li>
+    <li data-z="Zurück zur alten Version"><span class="w">Rückweg (Rollback)</span><span class="s"></span></li>
+    <li class="b">S</li>
+    <li data-z="Profile und Schutzstufe|Startpunkte"><span class="w">Schutzstufen</span><span class="s"></span></li>
+    <li data-z="Sicherheit und Datenschutz|Wo der Schutz aufhört"><span class="w">Sicherheit</span><span class="s"></span></li>
+    <li data-z="Sicherung|Drei Arten von Sicherung"><span class="w">Sicherung</span><span class="s"></span></li>
+    <li data-z="Karaoke"><span class="w">Singen</span><span class="s"></span></li>
+    <li data-z="Was anders ist"><span class="w">Smart-TV, Unterschiede</span><span class="s"></span></li>
+    <li data-z="Für die Eltern: Meine Songs"><span class="w">Songs eintragen</span><span class="s"></span></li>
+    <li data-z="Mein Konto|Diamanten: wofür"><span class="w">Sparziel</span><span class="s"></span></li>
+    <li data-z="Fotoalbum und Speicherplatz"><span class="w">Speicherplatz</span><span class="s"></span></li>
+    <li data-z="Sperrzeiten"><span class="w">Sperrzeiten</span><span class="s"></span></li>
+    <li data-z="Mit dem Fernseher sprechen|Sprachsteuerung"><span class="w">Sprachsteuerung</span><span class="s"></span></li>
+    <li data-z="Schritt 1|Schritt 4"><span class="w">SSH</span><span class="s"></span></li>
+    <li data-z="Die 13 Gruppen"><span class="w">Statistik</span><span class="s"></span></li>
+    <li data-z="Mein Konto"><span class="w">Sticker</span><span class="s"></span></li>
+    <li data-z="Was, wenn der Strom"><span class="w">Stromausfall</span><span class="s"></span></li>
+    <li class="b">T</li>
+    <li data-z="Die kleine Funk-Tastatur|Neue Geräte"><span class="w">Tastatur</span><span class="s"></span></li>
+    <li data-z="Telegram: Kontakte|Telegram: Nachrichten"><span class="w">Telegram</span><span class="s"></span></li>
+    <li data-z="Befehle im Chat"><span class="w">Telegram-Befehle</span><span class="s"></span></li>
+    <li data-z="Themes|Gestalten und Diashow"><span class="w">Themes</span><span class="s"></span></li>
+    <li data-z="Neun Programme"><span class="w">Tux Paint</span><span class="s"></span></li>
+    <li class="b">U</li>
+    <li data-z="Umzug auf"><span class="w">Umzug</span><span class="s"></span></li>
+    <li data-z="Eine neue Version"><span class="w">Updates</span><span class="s"></span></li>
+    <li class="b">V</li>
+    <li data-z="Vereinbarung"><span class="w">Vereinbarung</span><span class="s"></span></li>
+    <li data-z="Videothek"><span class="w">Videothek</span><span class="s"></span></li>
+    <li class="b">W</li>
+    <li data-z="Wecker"><span class="w">Wecker</span><span class="s"></span></li>
+    <li data-z="Gibt es Werbung?|YouTube"><span class="w">Werbung</span><span class="s"></span></li>
+    <li data-z="Wetter"><span class="w">Wetter</span><span class="s"></span></li>
+    <li data-z="Ich habe nur Windows"><span class="w">Windows und Mac</span><span class="s"></span></li>
+    <li data-z="Neues WLAN"><span class="w">WLAN wechseln</span><span class="s"></span></li>
+    <li data-z="Wochenkonto"><span class="w">Wochenkonto</span><span class="s"></span></li>
+    <li class="b">Y</li>
+    <li data-z="YouTube|Fünf Arten"><span class="w">YouTube</span><span class="s"></span></li>
+    <li class="b">Z</li>
+    <li data-z="Zahnputz-Helden"><span class="w">Zähneputzen</span><span class="s"></span></li>
+    <li data-z="Neue Geräte"><span class="w">Zeichentablett</span><span class="s"></span></li>
+    <li data-z="Die Eltern-Seite als App"><span class="w">Zertifikat</span><span class="s"></span></li>
+    <li data-z="Der Elternbereich|Kann ich von unterwegs"><span class="w">Zusatzzeit</span><span class="s"></span></li>
+  </ul>
+</section>
 </body>
 </html>
