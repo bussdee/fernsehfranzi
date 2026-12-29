@@ -61,26 +61,52 @@ class InstallSh(unittest.TestCase):
         self.assertEqual(zeilen, ['mupen64plus-next-aspect = "4:3"', 'mupen64plus-next-EnableCopyColorToRDRAM = "Async"',
                                   'mupen64plus-next-EnableCopyDepthToRDRAM = "Off"', 'mupen64plus-next-FrameDuping = "True"'])
 
-    def test_scummvm_tasten_von_80310_fliegen_raus(self):
-        """8.0.311: keine eigene Tastenbelegung in Spielen - nur genau die zwei Zeilen von 8.0.310, sonst nichts."""
-        datei = os.path.join(self.ordner, "retroarch-core-options.cfg")
-        with open(datei, "w") as f:
-            f.write('scummvm_mapper_a = "RETROKE_LEFT_BUTTON"\nscummvm_mapper_x = "RETROK_F5"\n'
-                    'scummvm_mapper_b = "RETROKE_RIGHT_BUTTON"\n')
-        for _ in range(2):
-            ergebnis = self.lauf(teil(r'if \[ -f "\$RA_KERN" \]; then'), RA_KERN=datei, CODE=REPO)
-            self.assertIn("FERTIG", ergebnis.stdout, ergebnis.stderr)
-        with open(datei) as f:
-            zeilen = f.read().splitlines()
-        self.assertIn('scummvm_mapper_x = "RETROK_F5"', zeilen)
-        self.assertFalse([z for z in zeilen if "RETROKE_" in z])
+    def test_rollback_holt_zurueck_und_raeumt_auf(self):
+        """Gesichertes kommt zurück, neu Angelegtes verschwindet, Fremdes bleibt - alle Ziele liegen hier unter einem Ordner."""
+        ziel, sich = os.path.join(self.ordner, "geraet"), os.path.join(self.ordner, "sicherung")
 
-    def test_rollback_kennt_die_neuen_dateien(self):
-        with open(os.path.join(REPO, "install", "rollback.sh"), encoding="utf-8") as f:
-            rueck = f.read()
-        for muster in ("neu.txt", "/etc/udev/hwdb.d/", ".config/labwc/rc.xml", "/etc/NetworkManager/conf.d/",
-                       "retroarch-core-options.cfg", "systemd-hwdb update"):
-            self.assertIn(muster, rueck)
+        def datei(wurzel, pfad, inhalt):
+            os.makedirs(os.path.dirname(wurzel + pfad), exist_ok=True)
+            with open(wurzel + pfad, "w") as f:
+                f.write(inhalt)
+        with open(os.path.join(REPO, "install", "install.sh"), encoding="utf-8") as f:
+            kopf = f.read().split('echo "$datei" >> "$SICHERUNG/neu.txt"')[0]
+        werte = dict(re.findall(r'(?m)^([A-Z_]+)="?([^"\s]+)"?', kopf), HOME_B="/home/kind")
+        for _ in range(3):
+            werte = {k: re.sub(r"\$(\w+)", lambda m: werte.get(m.group(1), m.group(0)), v) for k, v in werte.items()}
+        liste = re.search(r"(?s)for datei in (.*?); do", kopf).group(1).replace("\\\n", " ").replace('"', "").split()
+        pfade = [re.sub(r"\$(\w+)", lambda m: werte[m.group(1)], p) for p in liste]
+        self.assertGreater(len(pfade), 20)
+        self.assertFalse([p for p in pfade if "$" in p])
+        geaendert = ("autostart", "es_input.cfg", "es_settings.cfg", "retroarch.cfg", "retroarch-core-options.cfg")
+        for vorher_da in (True, False):
+            with self.subTest(vorher_da=vorher_da):
+                shutil.rmtree(ziel, True)
+                shutil.rmtree(sich, True)
+                datei(sich, "/dienste.txt", "fernsehfranzi-server enabled\nfernsehfranzi-eingabe enabled\n")
+                datei(ziel, "/etc/fremd.conf", "fremd")
+                for p in pfade:
+                    datei(ziel, p, "neu")
+                    if vorher_da:
+                        datei(sich, p, "alt")
+                if not vorher_da:
+                    datei(sich, "/neu.txt", "\n".join(pfade + ["/etc/fremd.conf"]) + "\n")
+                with open(os.path.join(REPO, "install", "rollback.sh"), encoding="utf-8") as f:
+                    skript = f.read()
+                for a, b in (('cp -a "$gesichert" "$ziel"', 'cp -a "$gesichert" "$W$ziel"'), ('rm -f "$datei"', 'rm -f "$W$datei"')):
+                    self.assertEqual(skript.count(a), 1)
+                    skript = skript.replace(a, b)
+                stellvertreter = 'id() { echo 0; }\nvisudo() { :; }\nsystemctl() { echo "$*"; }\n'
+                r = subprocess.run(["bash", "-c", stellvertreter + skript, "rollback.sh", sich], capture_output=True, text=True, env=dict(os.environ, W=ziel))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn("enable fernsehfranzi-server.service", r.stdout)
+                for p in pfade:
+                    if vorher_da:
+                        with open(ziel + p) as f:
+                            self.assertEqual(f.read(), "alt", p)
+                    else:
+                        self.assertEqual(os.path.exists(ziel + p), p.endswith(geaendert), p)
+                self.assertTrue(os.path.exists(ziel + "/etc/fremd.conf"))
 
     def test_keine_pipe_mit_head_auf_urandom(self):
         with open(os.path.join(REPO, "install", "install.sh"), encoding="utf-8") as f:

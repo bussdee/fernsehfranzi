@@ -26,7 +26,7 @@ class Stillstand(unittest.TestCase):
             self.assertIn("50-fernsehfranzi-%s.conf" % name, lies("install", "install.sh"))
         self.assertIn('"$WAECHTER" "$JOURNAL"; do', lies("install", "install.sh"), "vorher gesichert")
         for ziel in ("system.conf.d", "journald.conf.d"):
-            self.assertEqual(lies("install", "rollback.sh").count("/etc/systemd/%s/50-fernsehfranzi.conf" % ziel), 2)
+            self.assertEqual(lies("install", "rollback.sh").count("/etc/systemd/%s/50-fernsehfranzi.conf" % ziel), 1)
 
     def test_flugschreiber(self):
         o = tempfile.mkdtemp(prefix="ff-9012-")

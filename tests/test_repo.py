@@ -137,12 +137,14 @@ class RueckfallwegB(unittest.TestCase):
         self.assertIn('if [ "$WEG" = B ]; then', system)
         self.assertIn("weg-b.conf", lies("familyhub", "install", "rollback-system.sh"))
 
-    def test_deploy_und_probe_reichen_weg_durch(self):
-        deploy = lies("werkzeuge", "deploy.sh")
-        self.assertIn('RETROPIE_WEG="${RETROPIE_WEG:-A}"', deploy)
-        self.assertIn("install/system.sh $RETROPIE_WEG", deploy)
-        self.assertIn('probe ${PI_HOST%%@*} $RETROPIE_WEG"', deploy)
-        self.assertIn("RETROPIE_WEG ?= A", lies("Makefile"))
+
+class NurEinDeployWeg(unittest.TestCase):
+    def test_nichts_mehr_von_der_umstellung_aus_2x(self):
+        """Ausliefern, Einrichten, Zurückholen und Prüfen kennen nur noch FernsehFranzi selbst, nicht mehr den Vorgänger ~/familyhub."""
+        for teile in (("werkzeuge", "deploy_v3.sh"), ("install", "install.sh"), ("install", "rollback.sh"), ("werkzeuge", "pi_check.py")):
+            self.assertNotIn("familyhub", lies(*teile), teile)
+        self.assertFalse(os.path.exists(os.path.join(REPO, "werkzeuge", "deploy.sh")))
+        self.assertNotRegex(lies("Makefile"), r"(?m)^(deploy|rollback|pi-probe|deploy-plan):")
 
 
 class Datenschutzscan(unittest.TestCase):

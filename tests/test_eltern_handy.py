@@ -63,16 +63,14 @@ class ElternAmHandy(unittest.TestCase):
 
     # 6.9.38: sechs Reiter; Apps ist eine eigene Seite (Übersicht + Detailseite je App)
     # 8.0.271: jede App/Funktion mit Inhalten hat einen eigenen Menüeintrag (Kategorie → Bereich)
-    REITER = {"zeit": "Zeit & Regeln", "wecker": "Zeit & Regeln", "erinnerungen": "Zeit & Regeln", "internet": "Medien & Internet",
+    REITER = {"zeit": "Zeit & Regeln", "wecker": "Zeit & Regeln", "erinnerungen": "Zeit & Regeln", "internet": "Zeit & Regeln",
               "meintag": "Mein Tag", "belohnungen": "Franzi & Belohnungen", "gutscheine_sticker": "Franzi & Belohnungen", "franzi": "Franzi & Belohnungen", "shop": "Franzi & Belohnungen",
-              "design": "Aussehen", "bildplaetze": "Aussehen", "klaenge": "Aussehen",
-              "telegram": "Familie", "fotoalbum": "Familie", "geraet": "Gerät & Hilfe", "hilfe": "Gerät & Hilfe",
-              "bass_fortschritt": "Bass & Musik", "bass_linien": "Bass & Musik", "songbuch": "Bass & Musik",
-              "lernquiz": "Lernen", "malen": "Spiele", "filme_musik": "Medien & Internet", "videothek": "Medien & Internet", "youtube": "Medien & Internet", "extras": "Medien & Internet"}   # 8.1: C1–C8
+              "design": "Gerät & Aussehen", "bildplaetze": "Gerät & Aussehen", "klaenge": "Gerät & Aussehen", "extras": "Gerät & Aussehen", "geraet": "Gerät & Aussehen", "hilfe": "Gerät & Aussehen",
+              "telegram": "Familie", "fotoalbum": "Familie", "bass_fortschritt": "Musik & Hörbücher", "musik": "Musik & Hörbücher", "hoerbuecher": "Musik & Hörbücher",
+              "lernquiz": "Lernen", "malen": "Lernen", "videothek": "Filme & Videos", "youtube": "Filme & Videos"}   # 9.1.1
     REITER_ID = {"Heute": "heute", "Zeit & Regeln": "regeln", "Apps": "apps", "Mein Tag": "meintag",
-                 "Franzi & Belohnungen": "franzi", "Familie": "familie", "Statistik": "statistik", "Lernen": "lernen", "Spiele": "spiele",
-                 "Bass & Musik": "bass", "Medien & Internet": "medien",
-                 "Aussehen": "aussehen", "Gerät & Hilfe": "mehr"}
+                 "Franzi & Belohnungen": "franzi", "Familie": "familie", "Statistik": "statistik", "Lernen": "lernen",
+                 "Musik & Hörbücher": "musik", "Filme & Videos": "medien", "Gerät & Aussehen": "mehr"}
 
     def reiter(self, seite, name):
         """8.0.21: am Handy stehen unten nur vier Reiter + Menü - die übrigen über das Menü."""
@@ -128,7 +126,7 @@ class ElternAmHandy(unittest.TestCase):
             for _ in range(sek // 60):
                 self.hub.nutzung.zaehle(jetzt, app, 60, True)
         seite = self.anmelden()
-        for name in ("Heute", "Zeit & Regeln", "Apps", "Franzi & Belohnungen", "Familie", "Aussehen", "Gerät & Hilfe"):
+        for name in ("Heute", "Zeit & Regeln", "Apps", "Franzi & Belohnungen", "Familie", "Musik & Hörbücher", "Gerät & Aussehen"):
             self.reiter(seite, name)
             seite.wait_for_timeout(250)
             breite = seite.evaluate("document.documentElement.scrollWidth")
@@ -137,13 +135,13 @@ class ElternAmHandy(unittest.TestCase):
         # 8.0.21: Handy-Menü - alle Kategorien, einklappbar
         seite.click(".eh-leiste >> text=Menü")
         seite.wait_for_selector(".eh-menue-gruppe")
-        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 13)   # v9 P13: zwei Kategorien zusammengelegt; 8.0.271: je Thema; 8.1: „Eigene Bilder“ unter Aussehen
+        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 11)   # 9.1.1: elf Kategorien
         seite.locator(".eh-menue-gruppe summary", has_text="Familie").click()
         seite.wait_for_selector(".eh-menue-punkt:visible >> text=Telegram")
         self.assertLessEqual(seite.evaluate("document.documentElement.scrollWidth"), 390, "Menü")
         seite.screenshot(path=os.path.join(FOTOS, "eltern-menue.png"), full_page=True)
         # 6.0: jeder Bereich jedes Reiters klappt ohne Fehler auf; die Zurück-Taste klappt wieder zu
-        self.assertEqual(len(self.REITER), 25)                     # 8.1: bass_grafik in bildplaetze, + Songbuch
+        self.assertEqual(len(self.REITER), 24)
         for b in self.REITER:
             self.bereich(seite, b)
             self.assertGreaterEqual(seite.locator(".eh-abschnitt.offen .eh-karte").count(), 1, b)
@@ -209,6 +207,7 @@ class ElternAmHandy(unittest.TestCase):
         for n in range(8):
             self.hub.familie.nachricht("Nachricht %d" % n, bleibt=True)
         seite = self.anmelden()
+        seite.click(".eh-tabs [data-tab=rueckblick]")
         karte = seite.locator("section.eh-karte", has_text="Nachrichten und Erinnerungen")
         karte.wait_for()
         self.assertEqual(karte.locator(":scope > .eh-eintrag").count(), 3)
@@ -250,13 +249,14 @@ class ElternAmHandy(unittest.TestCase):
         self.gespeichert(seite)
         self.assertNotIn("eh-falsch", feld.get_attribute("class"))
         # Sperrzeit: Uhrzeit ändern, Ferien-Schalter
+        seite.click(".eh-tabs [data-tab=sperren]")
         nacht = seite.locator(".eh-sperre").first
         nacht.locator("input[type=time]").first.fill("19:00")
         self.gespeichert(seite)
         self.assertEqual(self.hub.eltern_daten()["regeln"]["sperrzeiten"][0]["von"], "19:00")
         # Gute Nacht hat einen eigenen Menüeintrag (8.0.271: Medien → Gute Nacht)
         seite.evaluate("location.hash = '#medien/gutenacht'")
-        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=gutenacht]")
+        seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=hoerbuecher]")
         seite.locator(".eh-zeile", has_text="Zur Nachtruhe automatisch öffnen").locator(".eh-schalter").click()
         self.gespeichert(seite)
         self.assertTrue(self.hub.familie.einstellungen()["gute_nacht"]["automatisch"])
@@ -299,6 +299,7 @@ class ElternAmHandy(unittest.TestCase):
         seite.locator(".eh-zeile", has_text="Schultag").nth(1).locator("input").fill("40")     # Gaming Schultag
         self.gespeichert(seite)
         self.assertEqual(self.hub._regeln()["gaming_min"]["schultag"], 40)
+        seite.click(".eh-tabs [data-tab=ferien]")
         seite.select_option(".eh-zeile:has-text('Bundesland') select", "SH")
         seite.click("text=📅 Ferien eintragen")
         seite.wait_for_selector(".eh-meldung.zeigen:has-text('Schleswig-Holstein')")
@@ -369,6 +370,7 @@ class ElternAmHandy(unittest.TestCase):
         """6.9.40: Paket setzt alle Ereignisse, ein Ereignis einzeln, Ordner je Art wird gespeichert."""
         seite = self.anmelden()
         self.bereich(seite, "klaenge")
+        seite.click(".eh-tabs [data-tab=ereignisse]")
         seite.click(".eh-pakete [data-paket=sanft]")
         self.gespeichert(seite)
         kl = self.hub.eltern_daten()["einstellungen"]["klaenge"]
@@ -376,6 +378,7 @@ class ElternAmHandy(unittest.TestCase):
         seite.select_option(".eh-ereignis[data-ereignis=ok] select", "xylophon")
         self.gespeichert(seite)
         self.assertEqual(self.hub.eltern_daten()["einstellungen"]["klaenge"]["ereignisse"]["ok"], "xylophon")
+        seite.click(".eh-tabs [data-tab=eigene]")
         self.assertGreater(seite.locator(".eh-klang-ordner").count(), 0, "8.0.60: Ordner für eigene Klänge stehen direkt bei den Klängen")
         seite.click("text=Eigene Ordner je Zweck (optional)")
         seite.fill(".eh-klang-ordner[data-art=tasten] input", "http://server:8080/share/Tasten123")
@@ -391,13 +394,9 @@ class ElternAmHandy(unittest.TestCase):
         attrappe, link = starte_attrappe()
         self.addCleanup(attrappe.shutdown)
         seite = self.anmelden()
-        seite.evaluate("() => { location.hash = '#medien/filme_musik'; }")          # v9: die Kachel führt zur Videothek
-        seite.wait_for_selector(".eh-seitenkopf h2:has-text('Filme & Musik')")
-        self.assertEqual(seite.locator(".eh-karte:has-text('Film-Archiv') input[type=url]").count(), 0)   # 8.0.9: Ordner zentral
-        seite.click(".eh-karte:has-text('Film-Archiv') >> text=📁 Ordner & Quellen ›")
-        seite.fill(".eh-ordner[data-ordner=archiv-video] input", link)
+        seite.evaluate("() => { location.hash = '#medien/videothek/freigeben'; }")
+        seite.fill(".eh-ordner-feld[data-ordner=archiv-video] input", link)          # 9.1.1: der Ordner steht gleich hier
         self.gespeichert(seite)
-        seite.click(".eh-ordner[data-ordner=archiv-video] >> text=Einstellungen ›")
         seite.wait_for_selector(".eh-archiv[data-pfad='Bibi Blocksberg']", timeout=6000)
         seite.locator(".eh-archiv[data-pfad='Bibi Blocksberg'] .eh-schalter").click()
         self.gespeichert(seite)
@@ -457,7 +456,7 @@ class ElternAmHandy(unittest.TestCase):
 
     def test_bass_songs_als_felder(self):
         seite = self.anmelden()
-        self.bereich(seite, "songbuch")                                 # 8.1: Bass-Ecke → Songbuch (Bass & Musik)
+        seite.evaluate("location.hash = '#bass/songbuch'")                # altes Lesezeichen → Bass-Abenteuer, Reiter Songbuch
         seite.click("text=+ Song")
         song = seite.locator(".eh-eintrag.spalte").last
         song.locator("input[type=text]").fill("Seven Nation Army")
@@ -477,7 +476,7 @@ class ElternAmHandy(unittest.TestCase):
         self.inhalt(seite, "spiel-bassabenteuer")                                     # 8.0.271: App-Seite führt in den Menüeintrag
         seite.wait_for_selector(".eh-abschnitt.offen[data-bereich=bass_fortschritt]")
         karte = seite.locator(".eh-karte:has-text('Fortschritt im Bass-Abenteuer')")
-        karte.locator("text=2 von 28 geschafft").wait_for()
+        karte.locator("text=2 von %d geschafft" % len(self.hub.bass_abenteuer()["missionen"])).wait_for()
         text = karte.inner_text()
         for wort in ("Die A-Saite", "Leere E-Saite", "3 von 4 richtig", "Willkommen am Bass · Die E-Saite", "noch nicht – am Fernseher"):
             self.assertIn(wort, text)
@@ -486,7 +485,7 @@ class ElternAmHandy(unittest.TestCase):
     def test_eigene_bass_linie_aus_tab(self):
         """8.0.192: Bass-Abenteuer → Meine Songs: Tab einfügen, übernehmen, speichern – liegt danach im Datenordner."""
         seite = self.anmelden()
-        self.bereich(seite, "bass_linien")
+        seite.evaluate("location.hash = '#bass/bass_linien'")
         karte = seite.locator(".eh-karte:has-text('Meine Songs für Franzi')")
         karte.locator("button:has-text('Neuer Song')").click()
         karte.locator("input.eh-breit").fill("Unser Lied")

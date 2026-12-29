@@ -268,3 +268,26 @@ html.zeiger :is(.seite-reiter-knopf, .seite-eintrag, .gestalten-zeile, .kal-tag,
 .sprach-wahl h2 { margin: 0; font-size: clamp(30px, 3vw, 58px); }
 .sw-liste { display: flex; flex-direction: column; gap: 1.6vh; width: min(60vw, 1200px); }
 .sw-liste .b-knopf { width: 100%; font-size: clamp(22px, 2vw, 38px); padding: 2vh 2vw; text-align: left; }
+
+/* 9.1: Übersicht mit großen Karten (Mein Tag, Mein Konto) - spiele/uebersicht.js. 1rem = 1/192 der Bildbreite */
+.ue-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 29rem; gap: 2.2rem; align-content: start; padding: .8rem; text-align: left; }
+.ue-karten.viele { grid-auto-rows: 23rem; gap: 1.8rem; }
+.ue-karte { display: flex; flex-direction: column; min-width: 0; padding: 2rem 2.4rem; border: .4rem solid transparent; border-radius: 2.4rem; background: var(--flaeche, #141b2b); color: var(--schrift, #fff); cursor: pointer; }
+.ue-karte.jetzt { border-color: rgba(255, 211, 77, .55); }
+.ue-karte.gewaehlt { border-color: var(--fokus); background: var(--flaeche-2, #24304a); }
+.ue-kopf { display: flex; align-items: center; gap: 1.6rem; min-width: 0; }
+.ue-bild { flex: none; width: 6.4rem; height: 6.4rem; display: grid; place-items: center; font-size: 5.2rem; line-height: 1; }
+.ue-bild > .icon { width: 100%; height: 100%; object-fit: contain; }
+.ue-name { flex: 1; min-width: 0; font-size: 3rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.ue-jetzt { flex: none; padding: .3rem 1.4rem; border-radius: 9rem; background: #ffd34d; color: #1b1400; font-size: 2.2rem; font-weight: 800; }
+.ue-haken { flex: none; color: #58b985; } .ue-haken svg { width: 4rem; height: 4rem; stroke-width: 5; display: block; }
+.ue-wert { margin-top: auto; font-size: 3.3rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.ue-karte.fertig .ue-wert { color: #8fd8ae; }
+.ue-unter { color: var(--leise, #b6c1d3); font-size: 2.4rem; line-height: 1.25; margin-top: .3rem; }
+.ue-balken { flex: none; height: 1.1rem; margin-top: 1.2rem; border-radius: .6rem; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.ue-balken span { display: block; height: 100%; background: #58b985; transform-origin: left; border-radius: inherit; }
+.kt-flaeche.ue .ue-karten { grid-auto-rows: 32rem; } .kt-flaeche.ue .ue-karten.viele { grid-auto-rows: 24rem; }
+.b-wurzel .ue-karte.gewaehlt .ue-balken { background: rgba(0, 0, 0, .2); } .b-wurzel .ue-karte.gewaehlt .ue-balken span { background: #1f7a4d; }
+.b-wurzel .ue-karte.gewaehlt :is(.ue-wert, .ue-haken) { color: inherit; }
+.b-wurzel .mt-gast .overlay-kopf h2 { font-size: 4.2rem; color: var(--schrift); }
+.kt-pfad { color: #9aa6b8; font-weight: 600; }

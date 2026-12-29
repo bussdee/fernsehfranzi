@@ -8,11 +8,12 @@ const strich = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor
 const ZEICHEN = {
   filme: strich('<rect x="5" y="9" width="38" height="30" rx="4"/><path d="M20 17.5v13l11-6.5z" fill="currentColor"/>'),
   musik: strich('<path d="M11 6v36M24 6v36M37 6v36"/><g fill="var(--flaeche)"><rect x="6" y="25" width="10" height="8" rx="2"/><rect x="19" y="12" width="10" height="8" rx="2"/><rect x="32" y="29" width="10" height="8" rx="2"/></g>'),
+  kreativ: strich('<path d="M24 5C12.5 5 4 13 4 24s8.500 19 19 19c3.500 0 4.500-2.500 3.500-5-1.500-3.500.5-6.500 4.500-6.500h5.500c4.500 0 7.500-3 7.500-8C44 12.500 35 5 24 5z"/><g fill="currentColor" stroke-width="2.400"><circle cx="14" cy="21" r="2"/><circle cx="21" cy="13.500" r="2"/><circle cx="31" cy="15" r="2"/><circle cx="14.500" cy="30" r="2"/></g>'),
   spiele: strich('<path d="M15 13h18a10 10 0 0 1 10 9l1 9a5.5 5.5 0 0 1-10 3.5L31 30H17l-3 4.5A5.5 5.5 0 0 1 4 31l1-9a10 10 0 0 1 10-9z"/><path d="M16 18.5v7M12.5 22h7"/><circle cx="32" cy="22" r="1.6" fill="currentColor"/>'),
   lernen: strich('<path d="M24 13c-5-4-11-5-19-5v28c8 0 14 1 19 5 5-4 11-5 19-5V8c-8 0-14 1-19 5zM24 13v28"/>'),
   tag: strich('<path d="M4 36h40M11 36a13 13 0 0 1 26 0M24 8v7M8.5 15.5l4.5 4.5M39.5 15.5L35 20M16 42.5h16"/>'),
   familie: strich('<path d="M6 8h23a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H16l-7 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path d="M38 17h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-2v6l-7-6H22"/>'),
-  ruhe: strich('<path d="M41 28.5A18 18 0 1 1 20 6a14.5 14.5 0 0 0 21 22.5z"/><path d="M33 8h8l-8 9h8" stroke-width="3"/>'),
+  ruhe: strich('<path d="M9 8a4 4 0 0 1 4-4h26v32H13a4 4 0 0 0-4 4zM9 40a4 4 0 0 0 4 4h26v-8"/><path d="M29.500 22.500A8 8 0 1 1 21 12a6.500 6.500 0 0 0 8.500 10.500z" stroke-width="2.800"/>'),        /* 9.1: Buch mit Mond */
   welt: strich('<rect x="7" y="15" width="34" height="26" rx="6"/><path d="M18 15L13 6M30 15l5-9"/><circle cx="18.5" cy="25.5" r="1.9" fill="currentColor"/><circle cx="29.5" cy="25.5" r="1.9" fill="currentColor"/><path d="M18 32.5c3.5 3 8.5 3 12 0"/>'),
   internet: strich('<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c6 5 8 11 8 18s-2 13-8 18c-6-5-8-11-8-18s2-13 8-18z"/>'),
   post: strich('<rect x="4" y="10" width="40" height="28" rx="4"/><path d="M5 13l19 14 19-14"/>'),

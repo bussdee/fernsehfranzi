@@ -151,7 +151,7 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
       zeile("Ranzen-Check einschalten", schalter(r.aktiv, (an) => { r.aktiv = an; speichernM({ sofort: true }); })),
       el("div", { class: "eh-feld eh-ranzen-tage" }, el("span", { text: "Packen an diesen Tagen" }),            /* 8.0.13 */
         tageWahl(r.tage || [0, 1, 2, 3, 4, 5, 6], (tage) => { r.tage = tage; speichernM({ sofort: true }); })),
-      hilfe("Aus dem Stundenplan der Klassenkiste (Lernen → Schule muss an sein) entsteht für den nächsten Schultag eine Packliste: " +
+      hilfe("Aus dem Stundenplan der Klassenkiste (Lernen & Spielen → Schule muss an sein) entsteht für den nächsten Schultag eine Packliste: " +
             "was immer mit muss, dazu die Sachen der Fächer, die dran sind. Fällt eine Stunde aus, fehlt auch ihr Fach. Am Fernseher steht sie " +
             "in „Mein Tag“ unter „🎒 Ranzen“ und gilt bis zum Schultag. An Tagen ohne Haken (z. B. Samstag) erscheint kein Ranzen-Check."),
       el("div", { class: "eh-feld" }, el("span", { text: "Immer dabei" }),

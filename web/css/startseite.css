@@ -52,6 +52,9 @@ html[data-animation="aus"] .b-wurzel #reihen { transition: none; }
 body[data-spalte] .b-wurzel #reihen:has(.lieblinge > :nth-child(5)) { --hoehe-bereich: 13rem; gap: 1.8rem; }
 body[data-spalte] .b-wurzel #reihen:has(.lieblinge > :nth-child(5)) .zeile[data-art="zuletzt"] { --hoehe: minmax(18rem, 1fr); }
 .b-wurzel .zeile[data-art="bereiche"] .kachel .zusatz { display: none; }
+body:not([data-spalte]) .b-wurzel .zeile[data-art="bereiche"]:has(.kachel:nth-child(9)) .kachel:not(.b-quer) { padding-left: 1.2rem; padding-right: .8rem; }      /* 9.1: neun und mehr nebeneinander */
+body:not([data-spalte]) .b-wurzel .zeile[data-art="bereiche"]:has(.kachel:nth-child(9)) .kachel:not(.b-quer) .name { font-size: 2.2rem; letter-spacing: -.02em; }
+body:not([data-spalte]) .b-wurzel .zeile[data-art="bereiche"]:has(.kachel:nth-child(10)) .kachel:not(.b-quer) .name { font-size: 1.95rem; }
 .b-wurzel .zeile[data-art^="raster"] { --hoehe: 18.4rem; }
 .b-wurzel .zeile[data-art^="raster"] + .zeile[data-art^="raster"] { margin-top: -.4rem; }
 /* Bereich mit höchstens acht Apps: große Kacheln, Symbol und Satz haben Platz */
@@ -187,7 +190,7 @@ html[data-franzi="aus"] .sprech::before { display: none; }
 .b-wurzel .idee::after { border-color: #2b1a14; }
 .idee > :first-child { flex: none; width: 5rem; height: 5rem; font-size: 4rem; line-height: 5rem; }
 .idee > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.tueren { position: absolute; left: 58rem; right: 8rem; bottom: 19rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.4rem; }
+.tueren { position: absolute; left: 58rem; right: 8rem; bottom: 19rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.6rem; }
 .b-wurzel .tuer { height: 47rem; padding: 0; background: none; }
 .b-wurzel .tuer::after { display: none; }
 .tuer > svg { position: absolute; left: 0; top: 0; width: 100%; height: 37.5rem; overflow: visible; }

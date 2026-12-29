@@ -22,7 +22,7 @@ screen-time rules. The interface and the manuals are in German.*
   YouTube-Vorschläge.
 - 📋 **Macht selbstständig:** Routinen für morgens und abends, Ranzen-Check und Aufgaben, die das Kind allein abhakt.
 - 🐾 **Franzi begleitet durch den Tag:** Sie erinnert, lobt, tröstet und will selbst umsorgt werden. Für Größere lässt sie sich ausschalten.
-- 🧒 **Wächst mit:** von vier großen Türen für die Kleinen bis zur sachlichen Oberfläche für Jugendliche.
+- 🧒 **Wächst mit:** von fünf großen Türen für die Kleinen bis zur sachlichen Oberfläche für Jugendliche.
 - 🎸 **Hört auf den echten Bass:** Das Mikrofon erkennt die gespielten Töne. Lieblingslieder kommen als Tab per Kopieren und Einfügen dazu.
 - 🎤 **Karaoke und Tonstudio:** mitsingen, Sterne sammeln, eigene Texte dichten, mehrere Spuren aufnehmen.
 - 🖍️ **Selbst gemalt:** Über 230 Grafiken lassen sich gegen eigene Bilder tauschen, dazu gibt es einen Level-Editor.
@@ -70,7 +70,7 @@ Jede Person bekommt ein eigenes Profil mit eigener Schutzstufe, eigener Oberflä
 
 | | 🧸 Klein, bis etwa 6 | 🎒 Kind, 7 bis 12 | 🎧 Jugend, ab etwa 13 |
 |---|---|---|---|
-| **Startseite** | Vier große Türen in Franzis Welt | Bunte Kacheln mit Lieblingen und Diamanten | Sachlich, hell oder dunkel, ohne Maskottchen |
+| **Startseite** | Fünf große Türen in Franzis Welt | Bunte Kacheln mit Lieblingen und Diamanten | Sachlich, hell oder dunkel, ohne Maskottchen |
 | **Zeit** | Kurz und jeden Tag gleich | Bildschirmzeit und eigene Spielzeit | Wochenkonto, selbst eingeteilt |
 | **Regeln** | Legen die Eltern fest | Diamanten verdienen und Filme ausleihen | Vereinbarung, der beide Seiten zustimmen |
 | **Nachrichten** | Bilder, Vorlesen, fertige Antworten | Freigegebene Kontakte, E-Mails nach eurem Ja | E-Mails gelockert, und es steht da, wer mitliest |
@@ -82,7 +82,7 @@ Das sind Vorschläge zum Start, ihr stellt alles selbst ein.
 |---|---|
 | ![Klar](docs/bilder/ansicht-klar.png) **Klar:** schlicht und erwachsen, mit den Terminen von heute. | ![Kino](docs/bilder/ansicht-kino.png) **Kino:** dunkel, große Bilder, wenig Text. |
 | ![Studio](docs/bilder/ansicht-studio.png) **Studio:** alles auf einen Blick. | ![Bühne](docs/bilder/ansicht-buehne.png) **Bühne:** für kleine und große Musikfans. |
-| ![Franzis Welt](docs/bilder/ansicht-franzis-welt.png) **Franzis Welt:** vier Türen statt vieler Kacheln. | ![Gestalten](docs/bilder/buch/gestalten.png) **Konsole** oder **Meine eigene:** Farben, Kacheln und Hintergrund selbst zusammenstellen. |
+| ![Franzis Welt](docs/bilder/ansicht-franzis-welt.png) **Franzis Welt:** fünf Türen statt vieler Kacheln. | ![Gestalten](docs/bilder/buch/gestalten.png) **Konsole** oder **Meine eigene:** Farben, Kacheln und Hintergrund selbst zusammenstellen. |
 
 ## Malt euer eigenes FernsehFranzi
 
@@ -172,7 +172,7 @@ was ihr freigebt, bleiben wichtig.
 
 - 🎬 **Videothek, YouTube, Plex:** Weiterschauen, Merkliste, Altersgrenze je Profil. YouTube zeigt nur eure Auswahl.
 - 📚 **Bücher und Hörbücher:** Kavita für Bücher und Comics, „Gute Nacht“ mit Einschlaf-Timer, Geschichten und Rätsel.
-- 🎵 **Musik:** Alben und Playlisten aus euren Ordnern, Karaoke, Ton über Fernseher, Klinke oder Bluetooth-Kopfhörer.
+- 🎵 **Musik:** Alben und Playlisten aus euren Ordnern, auf Wunsch mit Shop für Musik und Hörbücher gegen Diamanten, Karaoke, Ton über Fernseher, Klinke oder Bluetooth-Kopfhörer.
 - 🗣️ **Sprachsteuerung:** „Spiel …“ und der Name der Band, „Wie wird das Wetter?“. Verarbeitet wird das nur im Gerät.
 
 **Lernen und machen**
@@ -202,6 +202,9 @@ Vieles ist ab Werk aus. Ihr schaltet nur ein, was zu eurem Kind passt.
 - 📱 **Fernseher ansehen:** Eltern öffnen auf dem Handy dieselben Kacheln wie das Kind am Fernseher.
 - 🎛️ **Musikstudio** mit eigenen Aufnahmen, 🗣️ **Musik per Sprache**, 🎓 **Lernpfade**, 🦷 **Zahnputz-Helden**, 🖨️ **Drucken** nach Freigabe.
 - 🌙 **Ruhige Nächte:** Ist es nachts lange laut, bittet Franzi am Fernseher leise um Ruhe. Aufgenommen wird nichts.
+- 🛍️ **Shop für Musik und Hörbücher:** Je Band oder Reihe wählt ihr „Aus“, „Im Shop“ oder „Gratis“. Euer Kind stöbert nach Kategorien und
+  Künstlern, hört hinein und baut sich seine eigene Sammlung auf.
+- 📱 **Neue Eltern-Seite:** elf Gruppen, ein Thema je Seite und eine Suche, die gleich an die richtige Stelle springt.
 - 🛟 **Selbsthilfe:** Bleibt das Bild oder das ganze Gerät stehen, startet es sich von allein neu.
 
 Alle Schritte stehen in den [Änderungen](CHANGELOG.md).

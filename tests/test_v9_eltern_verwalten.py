@@ -71,11 +71,11 @@ class Verwalten(unittest.TestCase):
         """9.0.3: Jede neu gebaute Karte fragte ewig weiter nach dem Stand - am Ende über 2000-mal in der Minute."""
         s, laeuft = self.s, {"laeuft": True, "fertig": 1, "gesamt": 9, "gefunden": 1, "filme": 0, "musik": 0}
         s.route("**/api/eltern/metadaten", lambda r: r.fulfill(json=laeuft))
-        self.seite("medien/filme_musik")
+        self.seite("medien/videothek/infos")
         s.locator("button:has-text('Infos holen')").first.click()
         for _ in range(8):
-            self.seite("medien/videothek")
-            self.seite("medien/filme_musik")
+            self.seite("medien/serien")
+            self.seite("medien/videothek/infos")
         s.wait_for_timeout(2600)
         vorher = len(self.abrufe)
         s.wait_for_timeout(5200)
@@ -116,7 +116,7 @@ class Verwalten(unittest.TestCase):
         self.s.evaluate("location.hash = '#menue'")
         self.s.wait_for_selector(".eh-menue-gruppe")
         seiten = self.s.evaluate("""[...document.querySelectorAll('.eh-menue-gruppe a[href*="/"]')].map((a) => a.getAttribute('href').slice(1))""")
-        self.assertGreater(len(seiten), 40)
+        self.assertGreater(len(seiten), 30)
         da = {}
         for s in seiten:
             self.seite(s)

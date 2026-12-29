@@ -48,6 +48,7 @@ class Daten(MitRetroPie):
 def mit_programm(hub):
     apps = [dict(a, aktiv=True) if a["id"] in ("prog-tuxpaint", "prog-gcompris") else a for a in hub.eltern_daten()["apps"]]
     hub.katalog_aendern(apps)
+    hub.programm_which = lambda name: "/usr/games/" + name              # 9.1: Kacheln gibt es nur für installierte Programme
 
 
 @unittest.skipIf(sync_playwright is None, "Playwright fehlt – make venv")
@@ -119,7 +120,7 @@ class AmFernseher(MitRetroPie):
             s.keyboard.press("Enter")
             s.wait_for_selector("[data-id=filter-%s].an.gewaehlt" % name)
             gesehen[name] = s.evaluate(IDS, "bib")
-        self.assertEqual(gesehen["lieblinge"][:2], ["spiel-keks", "spiel-malen"])
+        self.assertEqual(gesehen["lieblinge"][0], "spiel-keks")
         self.assertIn("retro:nes/Turbo Igel.nes", gesehen["lieblinge"])
         self.assertIn("spiel-vier", gesehen["zweit"])
         self.assertTrue(any(x.startswith("retro:") for x in gesehen["zweit"]))

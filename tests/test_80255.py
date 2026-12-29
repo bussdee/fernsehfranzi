@@ -92,7 +92,7 @@ class AufloesungKarte(unittest.TestCase):
         fehler = []
         s.on("pageerror", lambda e: fehler.append(str(e)))
         s.goto(self.url); s.fill(".eh-pin", PIN); s.click("text=Anmelden"); s.wait_for_selector(".eh-leiste")
-        s.evaluate("location.hash = '#geraet'")
+        s.evaluate("location.hash = '#mehr/geraet/bild'")
         karte = s.locator(".eh-karte", has_text="Bild & Auflösung").first
         karte.wait_for()
         self.assertNotIn("null", karte.inner_text())

@@ -310,7 +310,7 @@ class ImBrowser(vb.VideothekImBrowser):
         s.fill(".eh-pin", PIN)
         s.click("text=Anmelden")
         s.wait_for_selector(".eh-leiste")
-        s.evaluate("() => { location.hash = '#medien/videothek'; }")
+        s.evaluate("() => { location.hash = '#medien/videothek/pakete'; }")
         s.click("text=＋ Neues Film-Paket")
         s.fill("[aria-label='Name des Pakets']", "Geburtstag")
         karte = s.locator(".eh-karte:has-text('Neues Film-Paket')")

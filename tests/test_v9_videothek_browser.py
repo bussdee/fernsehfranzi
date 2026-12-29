@@ -180,12 +180,13 @@ class VideothekImBrowser(vt.Basis):
         s.click("text=Anmelden")
         s.wait_for_selector(".eh-leiste")
         s.evaluate("() => { location.hash = '#medien/videothek'; }")
-        s.wait_for_selector(".eh-vt-tage")
+        s.wait_for_selector(".eh-vt-tage", state="attached")
         if s.locator("text=Verstanden").count():
             s.click("text=Verstanden")
         s.get_by_label("Freies Archiv").click()
         s.wait_for_selector("text=Tagesgrenze an Schultagen")
         self.assertTrue(self.v.e()["archiv"])
+        s.click(".eh-tabs [data-tab=regeln]")
         with s.expect_response("**/api/eltern/videothek"):
             s.get_by_label("Preis für einen Film").fill("25")
         self.assertEqual(self.v.e()["preis"], 25)

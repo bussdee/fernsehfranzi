@@ -1,14 +1,13 @@
 #!/bin/bash
-# FernsehFranzi 3.0 – Umstellung und Ausliefern auf den Fernseh-Pi. Aufruf nur über make.
+# FernsehFranzi auf den Fernseh-Pi bringen und zurückholen. Aufruf nur über make.
 #
 #   werkzeuge/deploy_v3.sh plan              Trockenlauf (ändert nichts)
 #   werkzeuge/deploy_v3.sh los               Ausliefern mit ZWEI Rückfragen am Terminal (die Eltern antworten)
-#   werkzeuge/deploy_v3.sh zurueck <stand>   Systemteil und Code vom Stand vor dem Deploy zurück (ZWEI Rückfragen)
+#   werkzeuge/deploy_v3.sh zurueck <stand>   Code und Systemteil vom Stand vor einem Deploy zurück (ZWEI Rückfragen)
 #
-# Code nach ~/fernsehfranzi (V3_PATH), Daten bleiben in ~/fernsehfranzi-daten (nie übertragen, nie gelöscht). Einzige Ausnahme
-# seit 9.0.13: fertig umgewandelte Band-Songs in begleitung-cache/ (vorarbeit.py), damit der Pi sie nicht selbst rechnen muss.
-# Die 2.x-Installation ~/familyhub bleibt liegen (Rückweg), ihre Dienste werden abgeschaltet.
-# v9: Direkt vor dem Übertragen kopiert das Gerät Code und Daten nach ~/fernsehfranzi-sicherungen/<version>-<zeit>/ (ohne
+# Code nach ~/fernsehfranzi (V3_PATH). Daten bleiben in ~/fernsehfranzi-daten: nie übertragen, nie gelöscht. Einzige Ausnahme:
+# fertig umgewandelte Band-Songs in begleitung-cache/ (vorarbeit.py), damit der Pi sie nicht selbst rechnen muss.
+# Direkt vor dem Übertragen kopiert das Gerät Code und Daten nach ~/fernsehfranzi-sicherungen/<version>-<zeit>/ (ohne
 # Browser-Profil, Zwischenspeicher, Sprachmodelle, Programme, Protokolle). Ohne diese Sicherung wird nicht übertragen.
 # Übertragen wird in einen Ordner daneben (<V3_PATH>-neu); erst wenn alles da ist, tauscht das Gerät den Code selbst aus.
 # Reißt die Verbindung vorher ab, läuft am Fernseher unverändert die alte Version. Der Name der Sicherung ist zugleich der
@@ -22,25 +21,22 @@ cd "$REPO"
 V3_PATH="${V3_PATH:-~/fernsehfranzi}"
 BENUTZER="${PI_HOST%%@*}"
 VERSION="$(tr -d '[:space:]' < VERSION)"
-case "$VERSION" in
-  3.*|4.*|5.*|6.*|8.*|9.*) ;;     # 4.0, 5.0, 6.0, 8.0 und 9.0 nutzen denselben Weg (gleicher Aufbau, gleiche Daten, keine neuen Pakete)
-  *) echo "❌ VERSION ist $VERSION – dieses Werkzeug liefert 3.x bis 9.x aus."; exit 2 ;;
-esac
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "❌ In VERSION steht keine Versionsnummer: $VERSION"; exit 2; }
 LEBT=(-o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)      # tote Verbindung nach 1 Minute erkannt
 SSH=(ssh -o BatchMode=yes "${LEBT[@]}")
-# Root-Schritte: über das Admin-Konto (sudo mit Passwort, seit make admin-einrichten), sonst wie bisher
-# über den Kiosk-Benutzer (sudo -n, nur solange er noch volles sudo hat).
+# Root-Schritte: über das Admin-Konto (sudo mit Passwort, siehe make admin-einrichten). Ist noch keines eingerichtet, über den
+# Kiosk-Benutzer (sudo -n, solange er volles sudo hat).
 ADMIN_HOST="${ADMIN_HOST:-}"
-als_root() {   # $1 = Befehl (Pfade absolut, ~ wäre beim Admin dessen Home)
+als_root() {   # $1 = Befehl (Pfade absolut, ~ wäre beim Admin dessen Home), $2 = wofür das Passwort gebraucht wird
   if [ -n "$ADMIN_HOST" ]; then
-    echo "    (als root über $ADMIN_HOST – bitte dessen Passwort eingeben)"
+    echo "🔑 Admin-Passwort für $ADMIN_HOST (${2:-Einrichten}):"
     ssh -tt "${LEBT[@]}" "$ADMIN_HOST" "sudo $1"
   else
     "${SSH[@]}" "$PI_HOST" "sudo -n $1"
   fi
 }
 TEILE=(VERSION server web kiosk eingabe fernbedienung system install)
-# 5.3: Wartungsmodus - eine Datei im Datenordner (nur diese, nichts sonst). Der Server zeigt dann einen Warnbildschirm und
+# Wartungsmodus: eine Datei im Datenordner (nur diese, nichts sonst). Der Server zeigt dann einen Warnbildschirm und
 # nimmt keine Taste an; make v3-pruefen löscht sie, wenn alles grün ist. Spätestens nach 45 Minuten endet er von selbst.
 WARTUNG_MIN=45
 WARTUNG_VORWARNUNG_S=10            # so lange läuft vorher ein Countdown in der Ecke (schnell speichern)
@@ -107,7 +103,7 @@ beim_ende() {
         || echo "   Keine Verbindung: Der Wartungsbildschirm endet nach $WARTUNG_MIN min von selbst oder mit: make v3-wartung-aus"
       echo "   Einfach später noch einmal: make v3-deploy" ;;
     mittendrin)
-      echo ""; echo "❌ Mitten in der Umstellung abgebrochen. Das Gerät nicht benutzen, sondern zurück auf den Stand davor:"
+      echo ""; echo "❌ Mitten im Austausch abgebrochen. Das Gerät nicht benutzen, sondern zurück auf den Stand davor:"
       rueckweg
       echo "   (steht auch in .local/RUECKWEG; oder make v3-deploy noch einmal, die Sicherung von davor bleibt gültig)" ;;
   esac
@@ -116,20 +112,24 @@ beim_ende() {
 }
 
 zeige_plan() {
-  echo "=== FernsehFranzi $VERSION → $PI_HOST:$V3_PATH/ ==="
-  echo "    Übertragen: ${TEILE[*]}"
-  rsync_v3 "$V3_PATH" --dry-run --itemize-changes | grep -v '^\.' | sed 's/^/    /' | tail -n 40 || true
+  local alt liste
+  alt="$("${SSH[@]}" "$PI_HOST" "cat $V3_PATH/VERSION 2>/dev/null || true")" || { echo "❌ Keine Verbindung zu $PI_HOST."; exit 1; }
+  liste="$(rsync_v3 "$V3_PATH" --dry-run --itemize-changes 2>/dev/null | grep -v '^\.' | grep -v '/$' || true)"
+  echo "=== FernsehFranzi auf $PI_HOST: ${alt:-noch nicht installiert} → $VERSION ==="
   echo ""
-  echo "    Vorher auf dem Gerät: Code und Daten nach ~/fernsehfranzi-sicherungen/<version>-<zeit>/"
-  echo "    Danach als root: install/install.sh $BENUTZER"
-  echo "      – Sicherung nach /var/backups/fernsehfranzi/v3-<zeit> (Rückweg: make v3-rollback)"
-  echo "      – Daten aus ~/familyhub übernehmen (Name, Adressen, Ton, Zeichnungen)"
-  echo "      – Units fernsehfranzi-server/-eingabe, sudo-Regel, Chromium-Richtlinie, labwc-Autostart,"
-  echo "        ES-Tastatur, RetroArch-Netzwerkbefehle; familyhub-server/-cec werden abgeschaltet"
-  echo "      – 4.1: labwc ohne Tastenkürzel (kein Terminal per Tastatur), (8.0.311: keine feste Tasten-Umlegung mehr),"
-  echo "        Bluetooth-Helfer + eine Zeile mehr in der sudo-Regel, N64-Einstellungen, WLAN-Energiesparen aus"
-  echo "      – 4.2: Dienst fernsehfranzi-scraper (Bilder für Retro-Spiele) + eine Zeile mehr in der sudo-Regel"
-  echo "    Danach startet das Gerät von selbst EINMAL sauber neu (8.0.190); am Ende steht nur noch: make v3-pruefen"
+  echo "    Dateien: $(grep -c '^<f+' <<< "$liste" || true) neu, $(grep '^<f' <<< "$liste" | grep -vc '^<f+' || true) geändert, $(grep -c '^\*deleting' <<< "$liste" || true) entfernt"
+  if [ -n "$liste" ]; then
+    head -n 15 <<< "$liste" | sed -E 's/^<f\+\S* /    neu       /; s/^<f\S* /    geändert  /; s/^\*deleting +/    entfernt  /'
+    [ "$(wc -l <<< "$liste")" -le 15 ] || echo "    … und $(( $(wc -l <<< "$liste") - 15 )) weitere"
+  fi
+  echo ""
+  echo "    Ablauf:"
+  echo "      1. Gerät prüfen, Band-Songs am PC vorbereiten"
+  echo "      2. Wartungsbildschirm, dann Sicherung von Code und Daten auf dem Gerät"
+  echo "      3. Übertragen und austauschen; die Daten eures Kindes bleiben, wie sie sind"
+  echo "      4. Einrichten mit Admin-Passwort: Dienste, Rechte, Browser-Regeln, Kiosk, Retro-Spiele, WLAN"
+  echo "      5. Prüfen und einmal sauber neu starten (noch einmal Admin-Passwort)"
+  echo "    Danach von Hand: make v3-pruefen"
 }
 
 frage() {
@@ -151,7 +151,7 @@ case "${1:-}" in
     zeige_plan
     echo ""
     echo "╔══════════════════════════════════════════════════════════════════════╗"
-    echo "║  ⚠️   UMSTELLUNG AUF FERNSEHFRANZI $VERSION – $PI_HOST"
+    echo "║  ⚠️   UPDATE AUF FERNSEHFRANZI $VERSION – $PI_HOST"
     echo "║  Der Fernseh-Pi ist das Gerät eines Kindes – kein Testserver.        ║"
     echo "╚══════════════════════════════════════════════════════════════════════╝"
     frage "❓ BESTÄTIGUNG 1/2: Plan gelesen, lokale Version geprüft und freigegeben?"
@@ -160,16 +160,12 @@ case "${1:-}" in
     VOR="$(python3 werkzeuge/pi_check.py vor --host "$PI_HOST" --pfad "$V3_PATH")" || {
       printf '%s\n' "$VOR"; echo "❌ pi-check vor ist rot – nichts übertragen."; exit 1; }
     printf '%s\n' "$VOR"
-    SICHERUNG=".local/pi-sicherung/vor-v3-$ZEIT"
-    mkdir -p "$SICHERUNG"
-    rsync -a --exclude '/.kiosk-profile/' -e "${SSH[*]}" "$PI_HOST:~/familyhub/" "$SICHERUNG/familyhub/" || true
-    echo "Sicherung (lokal): $SICHERUNG"
     trap beim_ende EXIT
     trap 'exit 130' INT TERM HUP
     echo "🎵 Dieser Computer nimmt dem Fernseher Rechenarbeit ab (Band-Songs fürs Studio) …"
     VORARBEIT=1
     python3 werkzeuge/vorarbeit.py rechnen "$PI_HOST" || VORARBEIT=0
-    frage "❓ BESTÄTIGUNG 2/2: Jetzt übertragen und auf FernsehFranzi $VERSION umstellen?"
+    frage "❓ BESTÄTIGUNG 2/2: Jetzt FernsehFranzi $VERSION auf den Fernseher bringen?"
     [ "$VORARBEIT" = 0 ] || python3 werkzeuge/vorarbeit.py bringen "$PI_HOST" || true      # Fernseher bleibt dabei benutzbar
     PHASE=vorher
     wartung_an
@@ -191,11 +187,10 @@ case "${1:-}" in
     als_root "bash $CODE_ABS/install/install.sh $BENUTZER" | tee ".local/INSTALL-$VERSION-$ZEIT.log" || INSTALL_OK=0
     sleep 8
     NACH_CODE=0
-    NACH="$(python3 werkzeuge/pi_check.py nach --host "$PI_HOST" --pfad "$V3_PATH" --version "$VERSION" \
-            --abgeloest familyhub-server.service --abgeloest familyhub-cec.service)" || NACH_CODE=$?
+    NACH="$(python3 werkzeuge/pi_check.py nach --host "$PI_HOST" --pfad "$V3_PATH" --version "$VERSION")" || NACH_CODE=$?
     printf '%s\n' "$NACH"
     {
-      echo "# Umstellung auf $VERSION"; echo ""
+      echo "# Deploy von $VERSION"; echo ""
       echo "- Zeit: $ZEIT · Ziel: \`$PI_HOST:$V3_PATH\` · Commit: \`$(git rev-parse --short HEAD)\`"
       echo "- Systemteil: $([ "$INSTALL_OK" = 1 ] && echo ja || echo 'NEIN – Fehler') (Log: .local/INSTALL-$VERSION-$ZEIT.log)"
       echo "## pi-check vor"; echo '```'; printf '%s\n' "$VOR"; echo '```'
@@ -211,10 +206,10 @@ case "${1:-}" in
     "${SSH[@]}" "$PI_HOST" "rm -f $V3_PATH/.umstellung"      # fertig: das nächste Deploy sichert wieder neu
     PHASE=""
     echo "✅ Übertragen und eingerichtet: $VERSION"
-    # 8.0.190: der saubere Neustart gehört zum Deploy (vorher ein Schritt von Hand). Wartungsmodus bleibt an,
-    # bis „make v3-pruefen“ grün ist. Kommt der Pi nicht wieder, steht unten der Rückweg.
+    # Der saubere Neustart gehört zum Deploy: Erst danach läuft die neue Version. Der Wartungsmodus bleibt an, bis
+    # „make v3-pruefen“ grün ist. Kommt der Pi nicht wieder, steht unten der Rückweg.
     echo "🔄 Gerät wird jetzt sauber neu gestartet (kein Strom ziehen) …"
-    als_root "systemctl reboot" || true          # die Verbindung bricht dabei ab - das ist gewollt
+    als_root "systemctl reboot" "Neustart" || true          # die Verbindung bricht dabei ab - das ist gewollt
     sleep 20
     ZURUECK=0
     for _ in $(seq 1 36); do                     # bis zu 6 Minuten auf den Pi warten
@@ -236,7 +231,7 @@ case "${1:-}" in
     ;;
   zurueck)
     WAS="${2:-}"
-    # Erlaubt: Name der Sicherung (8.0.317-20261224-090000) oder ein Ordner des Systemteils (…/v3-…, von früher).
+    # Erlaubt: Name der Sicherung (8.0.317-20261224-090000) oder ein Ordner des Systemteils (…/v3-…, steht in der Ausgabe von install.sh).
     case "$WAS" in
       *[!A-Za-z0-9./-]*|*..*|"") echo "❌ Welcher Stand? make v3-rollback SICHERUNG=<name> (steht in .local/RUECKWEG)"; exit 2 ;;
       "$SYSTEM"/v3-*|[0-9]*) ;;
@@ -248,7 +243,7 @@ case "${1:-}" in
       case '$WAS' in
         /*) [ -f '$WAS/dienste.txt' ] || { echo fehlt; exit 0; }
             for s in \$sich/*/; do s=\${s%/}; [ -f \"\$s/system-vorher.txt\" ] && [ \"\$(danach \"\$s\")\" = '$WAS' ] && { echo \"stand|\$s|$WAS|\$(cat \"\$s/code/VERSION\")\"; exit 0; }; done
-            grep -q '^familyhub-server enabled' '$WAS/dienste.txt' && echo 'alt||$WAS|2.5' || echo ohne-code ;;
+            echo ohne-code ;;
         *) s=\$sich/$WAS; [ -f \"\$s/code/VERSION\" ] && [ -f \"\$s/system-vorher.txt\" ] || { echo fehlt; ls \$sich 2>/dev/null | grep -v unfertig; exit 0; }
            echo \"stand|\$s|\$(danach \"\$s\")|\$(cat \"\$s/code/VERSION\")\" ;;
       esac")" || { echo "❌ Keine Verbindung zu $PI_HOST – nichts geändert. Später derselbe Befehl noch einmal."; exit 1; }
@@ -257,14 +252,13 @@ case "${1:-}" in
       stand)
         echo "=== Zurück auf $ZURUECK_AUF: $PI_HOST, Code $STAND, Systemteil ${ORDNER:-unverändert} ==="
         echo "    Die Daten bleiben, wie sie jetzt sind. Der Stand von vor dem Deploy liegt in $STAND/daten." ;;
-      alt) echo "=== Zurück auf 2.5: $PI_HOST, Sicherung $ORDNER ===" ;;
       ohne-code)
         echo "❌ Zu $WAS gibt es keinen gesicherten Code. Damit bliebe der Fernseher ohne passendes Programm."
         echo "   Stattdessen den alten Stand auschecken (Commit aus git log) und dort make v3-deploy starten."
         exit 2 ;;
       *) echo "❌ Diese Sicherung gibt es auf dem Gerät nicht: $WAS. Vorhanden:"; printf '%s\n' "$GEFUNDEN" | sed -n '2,$s/^/   /p'; exit 2 ;;
     esac
-    frage "❓ BESTÄTIGUNG 1/2: Zurückrollen auf den Stand vor der Umstellung?"
+    frage "❓ BESTÄTIGUNG 1/2: Zurückrollen auf $ZURUECK_AUF?"
     frage "❓ BESTÄTIGUNG 2/2: Jetzt auf dem Fernseh-Pi zurückrollen?"
     trap 'echo ""; echo "❌ Zurückrollen unterbrochen. Derselbe Befehl noch einmal macht es fertig: make v3-rollback SICHERUNG=$WAS"' EXIT
     trap 'exit 130' INT TERM HUP
@@ -272,22 +266,17 @@ case "${1:-}" in
       echo "❌ Auf dem Gerät läuft die Einrichtung noch. Zwei Minuten warten, dann derselbe Befehl noch einmal."; exit 1
     fi
     CODE_ABS="$("${SSH[@]}" "$PI_HOST" "cd $V3_PATH && pwd")"
-    if [ "$ART" = stand ]; then      # rollback.sh von hier: Der Code auf dem Gerät kann halb ausgetauscht sein
-      "${SSH[@]}" "$PI_HOST" "cat > '$STAND/rollback.sh.neu' && mv '$STAND/rollback.sh.neu' '$STAND/rollback.sh'" < install/rollback.sh
-      "${SSH[@]}" "$PI_HOST" "rsync -a --delete '$STAND/code/' '$CODE_ABS/' && rm -rf '$CODE_ABS-neu' && sync"
-      [ -z "$ORDNER" ] || als_root "bash $STAND/rollback.sh '$ORDNER'"
-      echo "✅ Code und Systemteil sind zurück. Der Neustart fehlt noch:"
-      trap - EXIT
-      als_root "systemctl reboot" || true
-      echo "🔄 Das Gerät startet neu (falls nicht: denselben Befehl noch einmal). Läuft die Startseite wieder: make v3-wartung-aus"
-    else
-      als_root "bash $CODE_ABS/install/rollback.sh '$ORDNER'"
-      trap - EXIT
-      echo "Bitte das Gerät neu starten, danach: make pi-check-nach"
-    fi
+    # rollback.sh von hier: Der Code auf dem Gerät kann halb ausgetauscht sein
+    "${SSH[@]}" "$PI_HOST" "cat > '$STAND/rollback.sh.neu' && mv '$STAND/rollback.sh.neu' '$STAND/rollback.sh'" < install/rollback.sh
+    "${SSH[@]}" "$PI_HOST" "rsync -a --delete '$STAND/code/' '$CODE_ABS/' && rm -rf '$CODE_ABS-neu' && sync"
+    [ -z "$ORDNER" ] || als_root "bash $STAND/rollback.sh '$ORDNER'"
+    echo "✅ Code und Systemteil sind zurück. Der Neustart fehlt noch:"
+    trap - EXIT
+    als_root "systemctl reboot" "Neustart" || true
+    echo "🔄 Das Gerät startet neu (falls nicht: denselben Befehl noch einmal). Läuft die Startseite wieder: make v3-wartung-aus"
     ;;
   *)
-    echo "Aufruf: werkzeuge/deploy_v3.sh plan|los|zurueck <ordner> (über make)"
+    echo "Aufruf: werkzeuge/deploy_v3.sh plan|los|zurueck <stand> (über make)"
     exit 2
     ;;
 esac

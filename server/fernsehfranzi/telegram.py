@@ -421,7 +421,7 @@ class Telegram:
         Download mitunter ab, solange es dem Zertifikat noch nicht vertraut - genau dafür wird es aber gebraucht."""
         pem = tls_mod.ca_pem(self.hub.ordner) if self.hub.heimnetz_tls() else None
         if not pem:
-            raise ValueError("Schaltet zuerst auf der Eltern-Seite unter „Gerät & Hilfe“ HTTPS ein.")
+            raise ValueError("Schaltet zuerst auf der Eltern-Seite unter „Gerät & Aussehen“ HTTPS ein.")
         self._hochladen("sendDocument", "document", c["id"], ssl.PEM_cert_to_DER_cert(pem), "fernsehfranzi-ca.crt", "application/x-x509-ca-cert",
                         "🔒 Zertifikat eures Fernsehers\n\n1. Datei über ⋮ in „Downloads“ speichern.\n2. In den Android-Einstellungen nach „CA-Zertifikat“ "
                         "suchen, „CA-Zertifikat“ wählen (nicht WLAN, nicht VPN und Apps) und diese Datei nehmen.\n3. Chrome ganz schließen und öffnen:\n%s\n"

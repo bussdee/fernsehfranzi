@@ -17,7 +17,7 @@ export function karteBelohnungen(d, einstellung) {
     ...gruppen.flatMap((g) => [el("h4", { text: g }), ...liste.filter((b) => b.gruppe === g).map((b) => zeile(`${b.symbol} ${b.text}`,
       zahl(b.anzahl, 0, 20, (v, i) => { b.anzahl = werte[b.id] = v; einstellung("belohnungen", werte, { feld: i }); }), el("small", { text: "💎" })))]),
     hilfe("An anderer Stelle stellt ihr ein: Schatztruhe und Serie (Karte darunter), Lernzeit (Erinnerungen & Pausen), Ämter (je Aufgabe) und wie viele Diamanten " +
-          "es im Lernort höchstens am Tag gibt (Lernen → Belohnung)."));
+          "es im Lernort höchstens am Tag gibt (Lernort → Belohnung)."));
 }
 
 export function karteDiamanten() {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Vorher-/Nachher-Prüfung des Fernseh-Pi. Ändert auf dem Gerät nichts.
 
-    python3 werkzeuge/pi_check.py vor  --host BENUTZER@GERAET --pfad ~/familyhub
-    python3 werkzeuge/pi_check.py nach --host BENUTZER@GERAET --pfad ~/familyhub [--version 2.4.0]
+    python3 werkzeuge/pi_check.py vor  --host BENUTZER@GERAET --pfad ~/fernsehfranzi
+    python3 werkzeuge/pi_check.py nach --host BENUTZER@GERAET --pfad ~/fernsehfranzi [--version 9.1.1]
 
 `vor` liest den Zustand (Dienste, Ports, Speicher, Version, Server-Antwort) per ssh,
 prüft die Voraussetzungen und speichert einen Schnappschuss unter `.local/pi-check/`.
@@ -25,8 +25,6 @@ LETZTER_VOR = os.path.join(SCHNAPPSCHUSS_DIR, "letzter-vor.json")
 
 # Dienste, deren Zustand vorher und nachher verglichen wird.
 DIENSTE = [
-    "familyhub-server.service",
-    "familyhub-cec.service",
     "fernsehfranzi-server.service",
     "fernsehfranzi-eingabe.service",
     "fernsehfranzi-retropie.service",
@@ -78,16 +76,13 @@ st = os.statvfs("/")
 z["platte_frei_mib"] = st.f_bavail * st.f_frsize // (1024 * 1024)
 z["version"] = lies(os.path.join(pfad, "VERSION"))
 z["hub_ordner"] = os.path.isdir(pfad)
-rc, aus = lauf("curl", "-sf", "--max-time", "3", "http://127.0.0.1:8765/api/status")   # 3.0
-if rc != 0:
-    rc, aus = lauf("curl", "-sf", "--max-time", "3", "http://127.0.0.1:8765/status")   # 2.x
+rc, aus = lauf("curl", "-sf", "--max-time", "3", "http://127.0.0.1:8765/api/status")
 z["server_status"] = aus if rc == 0 else None
 z["cec_client_anzahl"] = len(lauf("pgrep", "-x", "cec-client")[1].split())
 z["chromium_laeuft"] = lauf("pgrep", "-x", "chromium")[0] == 0
-# 4.1: Kiosk-Tastenkürzel, Sondertasten, Bluetooth-Helfer, WLAN-Energiesparen
+# Kiosk-Tastenkürzel, Bluetooth-Helfer, WLAN-Energiesparen
 iw = next((b for b in ("/usr/sbin/iw", "/sbin/iw") if os.path.exists(b)), "iw")
-z["stand_41"] = {"labwc_kiosk": os.path.isfile(os.path.expanduser("~/.config/labwc/rc.xml")),
-                 "tasten_hwdb": os.path.isfile("/etc/udev/hwdb.d/90-fernsehfranzi-tastatur.hwdb"),
+z["einrichtung"] = {"labwc_kiosk": os.path.isfile(os.path.expanduser("~/.config/labwc/rc.xml")),
                  "bt_helfer": os.path.isfile("/usr/local/lib/fernsehfranzi/bt-helfer"),
                  "wlan_sparen": lauf(iw, "dev", "wlan0", "get", "power_save")[1].strip()}
 # 8.0.141: HTTPS-Zertifikat im Heimnetz (nur wenn eingeschaltet) - Ablaufdatum
@@ -148,7 +143,7 @@ def pruefe_vor(z):
     p.append(("ok" if d >= MIN_PLATTE_MIB else "rot",
               "Platte frei: %d MiB (mind. %d)" % (d, MIN_PLATTE_MIB)))
     p.append(("ok" if z["hub_ordner"] else "warn",
-              "Hub-Ordner %s %s" % (z["pfad"], "vorhanden" if z["hub_ordner"] else "fehlt (Erstinstallation?)")))
+              "Programm-Ordner %s %s" % (z["pfad"], "vorhanden" if z["hub_ordner"] else "fehlt (erste Installation?)")))
     p.append(("ok", "Version auf dem Gerät: %s" % (z["version"] or "keine VERSION-Datei")))
     if z["fehlgeschlagen"]:
         p.append(("warn", "Schon vorher fehlgeschlagene Units: " + ", ".join(z["fehlgeschlagen"])))
@@ -171,7 +166,7 @@ def zeitweise(port):
     return port.endswith(ZEITWEISE_PORTS)
 
 
-def pruefe_nach(vor, nach, erwartete_version=None, neustart_erlaubt=False, neue_ports=(), abgeloest=()):
+def pruefe_nach(vor, nach, erwartete_version=None, neustart_erlaubt=False, neue_ports=()):
     """Vergleicht zwei Zustände. erwartete_version None = nicht prüfen."""
     p = []
     if vor["host"] != nach["host"]:
@@ -183,10 +178,10 @@ def pruefe_nach(vor, nach, erwartete_version=None, neustart_erlaubt=False, neue_
     else:
         p.append(("ok", "Kein Neustart des Geräts"))
     for dienst, stand_vor in sorted(vor["dienste"].items()):
-        stand_nach = nach["dienste"].get(dienst, "unbekannt")
-        if stand_vor == "active" and stand_nach != "active" and dienst in abgeloest:
-            p.append(("ok", "%s abgelöst (jetzt %s)" % (dienst, stand_nach)))
-        elif stand_vor == "active" and stand_nach != "active":
+        if dienst not in nach["dienste"]:          # Schnappschuss eines älteren Werkzeugs: wird nicht mehr beobachtet
+            continue
+        stand_nach = nach["dienste"][dienst]
+        if stand_vor == "active" and stand_nach != "active":
             p.append(("rot", "%s war aktiv, ist jetzt %s" % (dienst, stand_nach)))
         elif stand_vor != stand_nach:
             p.append(("warn", "%s: %s → %s" % (dienst, stand_vor, stand_nach)))
@@ -216,11 +211,11 @@ def pruefe_nach(vor, nach, erwartete_version=None, neustart_erlaubt=False, neue_
     except ValueError:
         antwort = None
     if isinstance(antwort, dict) and "running" in antwort:
-        p.append(("ok", "Server 127.0.0.1:8765 antwortet: %s" % status))
+        p.append(("ok", "Server antwortet (meldet Version %s)" % antwort.get("version", "?")))
     elif vor["server_status"]:
-        p.append(("rot", "Server 127.0.0.1:8765 antwortet nicht mehr (vorher: %s)" % vor["server_status"]))
+        p.append(("rot", "Server antwortet nicht mehr"))
     else:
-        p.append(("warn", "Server 127.0.0.1:8765 antwortet nicht (vorher auch nicht)"))
+        p.append(("warn", "Server antwortet nicht (vorher auch nicht)"))
     p.append(("ok" if nach["cec_client_anzahl"] <= 1 else "rot",
               "cec-client läuft %d-mal (höchstens 1)" % nach["cec_client_anzahl"]))
     if vor["chromium_laeuft"] and not nach["chromium_laeuft"]:
@@ -230,14 +225,12 @@ def pruefe_nach(vor, nach, erwartete_version=None, neustart_erlaubt=False, neue_
                              "Linux-Anmeldebildschirm da. Fernseher einschalten und das Gerät noch einmal neu starten." % nach["uptime_s"]))
         else:
             p.append(("warn", "Chromium lief vorher, jetzt nicht (direkt nach dem Neustart normal – in 1–2 min noch einmal prüfen)"))
-    s41 = nach.get("stand_41")
-    if s41 and str(nach.get("version") or "") >= "4.1":
+    s = nach.get("einrichtung")
+    if s:
         for schluessel, text in (("labwc_kiosk", "Kiosk ohne Tastenkürzel (labwc)"), ("bt_helfer", "Bluetooth-Helfer installiert")):
-            p.append(("ok" if s41.get(schluessel) else "warn", text + ("" if s41.get(schluessel) else " – fehlt")))
-        if s41.get("tasten_hwdb"):                 # 8.0.311: die Umlegung macht nur noch eingabe.py (auf Franzis Seiten)
-            p.append(("warn", "Alte feste Tasten-Umlegung (hwdb) noch da – install.sh entfernt sie"))
-        sparen = s41.get("wlan_sparen", "")
-        p.append(("ok" if "off" in sparen else "warn", "WLAN-Energiesparen: %s" % (sparen or "nicht lesbar (Kabel?)")))
+            p.append(("ok" if s.get(schluessel) else "warn", text + ("" if s.get(schluessel) else " – fehlt")))
+        sparen = s.get("wlan_sparen", "")
+        p.append(("ok" if "off" in sparen else "warn", "WLAN-Energiesparen: %s" % ("aus" if "off" in sparen else sparen or "nicht lesbar (Kabel?)")))
     if erwartete_version is not None:
         p.append(("ok" if nach["version"] == erwartete_version else "rot",
                   "Version auf dem Gerät: %s (erwartet %s)" % (nach["version"], erwartete_version)))
@@ -263,11 +256,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("modus", choices=["vor", "nach"])
     ap.add_argument("--host", required=True, help="BENUTZER@GERAET (aus config/pi.mk)")
-    ap.add_argument("--pfad", required=True, help="Hub-Ordner auf dem Gerät")
+    ap.add_argument("--pfad", required=True, help="Programm-Ordner auf dem Gerät")
     ap.add_argument("--version", default=None, help="nach: erwartete Version (sonst nicht geprüft)")
     ap.add_argument("--neustart-erlaubt", action="store_true", help="nach: Neustart war angekündigt")
     ap.add_argument("--neuer-port", action="append", default=[], help="nach: angemeldeter neuer Port, z. B. 127.0.0.1:8765")
-    ap.add_argument("--abgeloest", action="append", default=[], help="nach: Dienst darf aus sein (Umstellung)")
     a = ap.parse_args(argv)
     try:
         zustand = erhebe(a.host, a.pfad)
@@ -301,8 +293,7 @@ def main(argv=None):
     with open(os.path.join(SCHNAPPSCHUSS_DIR, "nach-%s.json" % zustand["zeit"].replace(":", "")), "w") as f:
         json.dump(zustand, f, indent=1, ensure_ascii=False)
     return berichte("pi-check nach · %s · %s (vor: %s)" % (a.host, zustand["zeit"], vor["zeit"]),
-                    pruefe_nach(vor, zustand, a.version, a.neustart_erlaubt, set(a.neuer_port),
-                                set(a.abgeloest)))
+                    pruefe_nach(vor, zustand, a.version, a.neustart_erlaubt, set(a.neuer_port)))
 
 
 if __name__ == "__main__":

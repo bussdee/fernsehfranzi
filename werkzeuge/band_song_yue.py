@@ -425,7 +425,7 @@ def alle():
             continue
         with zipfile.ZipFile(pfad, "w") as z:
             z.writestr("LIESMICH.txt", "FernsehFranzi – Band-Songs (selbst gemacht mit YuE2%s).\n"
-                       "Im Elternbereich unter Bass & Musik → 🤘 Band-Songs dieses ZIP hochladen – alle Songs werden auf einmal angelegt.\n"
+                       "Im Elternbereich unter Bass-Abenteuer → 🤘 Band-Songs dieses ZIP hochladen – alle Songs werden auf einmal angelegt.\n"
                        "Reihenfolge = Freischalt-Reihenfolge; 🎉 Spaß-Fassungen laufen ohne Sterne.\n"
                        % (", nur für die Familie" if mit_privat else ", frei verwendbar"))
             for nr, (_, name, song, _, _) in enumerate(auswahl):

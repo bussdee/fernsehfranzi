@@ -1,6 +1,8 @@
 /* FernsehFranzi 9 - Mein Tag: die Listen der Eltern (Morgen, Abend …) am Fernseher abhaken, dazu der Tag auf einen Blick.
  *
- * ← → andere Liste · ↑ ↓ Schritt wählen · OK abhaken (oder Timer starten) · STOP zurück
+ * 9.1: Zuerst die Übersicht „Heute“ - je Liste, Ranzen, Aufgaben … eine Karte mit ihrem Stand. OK öffnet, STOP geht eine Ebene
+ * zurück. Läuft gerade eine Liste, steht man gleich darin.
+ * In einer Liste: ↑ ↓ Schritt wählen · OK abhaken (oder Timer starten) · ← → nächste Liste
  * Oben steht groß, was gerade gewählt ist (nach jedem Haken der nächste Schritt), daneben die Zeit-Scheibe: wie lange noch bis
  * „fertig um“. Rechts Termine, Ranzen und Woche, nur zum Ansehen. Morgens und abends steht davor ein kurzer Blick auf den Tag.
  * Schritte mit Timer (z. B. Zähne putzen, 2 Minuten): eine Zeit-Scheibe läuft ab, ein kleines Lied spielt.
@@ -8,9 +10,10 @@
  * Franzi begleitet nur: Ohne sie fehlen ihre Figur und ihre Sätze, sonst nichts. Freundlich, nie beschämend.
  * Das Kind kann nur abhaken - die Listen legen die Eltern auf der Eltern-Seite an. Aussehen: css/mein-tag.css.
  */
-import { protokoll, el, bild, franzi, setzeFranzi, persoenlich, tastenHilfe } from "../gemeinsam.js";
+import { protokoll, el, bild, franzi, persoenlich, tastenHilfe } from "../gemeinsam.js";
 import { ton, ereignis, konfetti, liedSpielen, liedFuerSchritt } from "./kern.js";
-import { reiter } from "./seite.js";
+import { uebersicht, weiter } from "./uebersicht.js";
+import aufgabenSeite from "./aufgaben.js";
 import { pegel } from "./stimme.js";
 import { zeichen } from "../bausteine.js";
 import { meinPlan } from "./mein-plan.js";
@@ -46,7 +49,8 @@ const datumText = (iso) => new Date(iso + "T12:00").toLocaleDateString("de-DE", 
 /* Franzi ist nur dabei, wenn sie an, gerade da und Begleiterin ist */
 const mitFranzi = () => { const d = document.documentElement.dataset; return d.franzi === "an" && (d.franziArt || "begleiterin") === "begleiterin"; };
 
-const HILFE = "← → Liste · ↑ ↓ wählen · OK abhaken · STOP zurück";
+const HILFE = "↑ ↓ wählen · OK abhaken · ← → nächste Seite · STOP zurück";
+const HILFE_HEUTE = "Pfeile wählen · OK öffnen · STOP zurück";
 const HILFE_BLICK = "OK weiter · STOP zurück";
 const BLICK_WEITER_MS = 20000;            /* läuft gerade eine Liste, wartet der Morgen-Blick nicht ewig auf OK */
 const BLICK_NACH_LISTE_MS = 4000;         /* nach der letzten Liste am Abend: erst jubeln, dann der Abend-Blick */
@@ -56,10 +60,10 @@ export default {
   symbol: "📋",
   oeffne(box, api) {
     box.className = "overlay b-wurzel b-seite mt b-rein";
-    const punkte = el("span", { class: "mt-punkte" }), marken = el("div", { class: "mt-marken" }), datum = el("span", { class: "mt-datum" });
+    const punkte = el("span", { class: "mt-punkte" }), marken = el("div", { class: "mt-marken" }), datum = el("span", { class: "mt-datum" }), ort = el("span", { class: "mt-ort" });
     const inhalt = el("div", { class: "mt-inhalt" }), hilfe = tastenHilfe(el("div", { class: "b-hilfe hilfe", text: HILFE }));
-    box.append(el("header", { class: "mt-kopf" }, el("h1", { text: "Mein Tag" }), datum, marken, punkte), inhalt, hilfe);
-    const z = { daten: null, tag: null, liste: 0, wahl: 0, timer: null, geladen: 0, tagGeladen: 0, folge: 0, sendet: false, bild: "", zu: false, blickUhr: 0 };
+    box.append(el("header", { class: "mt-kopf" }, el("h1", { text: "Mein Tag" }), ort, datum, marken, punkte), inhalt, hilfe);
+    const z = { daten: null, tag: null, liste: 0, wahl: 0, timer: null, geladen: 0, tagGeladen: 0, folge: 0, sendet: false, bild: "", zu: false, blickUhr: 0, extra: null, gast: null, ort: null };
     const leer = (symbol, text, unter = "") => el("div", { class: "b-leer" }, mitFranzi() ? franzi("froh") : el("div", { class: "mt-leer-bild" }, bild(symbol)),
       el("div", { text }), unter ? el("div", { class: "leise", text: unter }) : null);
 
@@ -67,55 +71,117 @@ export default {
     const plan = meinPlan({ api, senden: (tun) => senden(tun, false), inhalt, scheibe, timer: (an) => { z.timer = an; if (!an) z.bild = ""; },
       hilfe: (text) => { hilfe.textContent = text; }, zeige: (wahl) => { if (wahl !== undefined) z.wahl = wahl; if (!z.zu && !z.timer) zeige(); } });
 
-    /* Reiter: der Blick auf den Tag, die Listen der Eltern, 🎒 Ranzen, ⭐ Aufgaben, 📖 Lesen, Diamanten */
+    /* Seiten: vorn die Übersicht, dahinter der Blick auf den Tag, die Listen der Eltern, 🎒 Ranzen, ⭐ Aufgaben, 📖 Lesen.
+       9.1: Diamanten und Level stehen nur noch in „Mein Konto“, Anziehen geht bei Franzi. */
     const seiten = () => {
       const d = z.daten, eigen = z.tag?.eigenes && plan.da() ? [{ art: "eigen" }] : [];
-      if (!d?.aktiv) return eigen;
-      return [z.tag?.blick ? { art: "blick" } : null, ...d.routinen.map((r) => ({ art: "routine", r })), d.ranzen ? { art: "ranzen" } : null,
-              d.aufgaben?.length ? { art: "aufgaben" } : null, ...eigen, d.lesen ? { art: "lesen" } : null,
-              d.sachen && d.diamanten !== false ? { art: "franzi" } : null].filter(Boolean);
+      const alle = !d?.aktiv ? eigen
+        : [z.tag?.blick ? { art: "blick" } : null, ...d.routinen.map((r) => ({ art: "routine", r })), d.ranzen ? { art: "ranzen" } : null,
+           d.aufgaben?.length ? { art: "aufgaben" } : null, ...eigen, d.lesen ? { art: "lesen" } : null, z.extra ? { art: "extra" } : null].filter(Boolean);
+      return alle.length > 1 || d?.woche || (alle.length === 1 && alle[0].art === "extra") ? [{ art: "heute" }, ...alle] : alle;
     };
     const seite = () => seiten()[z.liste];
+    const platz = (ort) => seiten().findIndex((x) => x.art === ort.art && x.r?.nr === ort.nr);
     const routine = () => (seite()?.art === "routine" ? seite().r : null);
-    const SACH_SYMBOL = { hut: "🎩", brille: "🕶️", extra: "🎀", farbe: "🎨" };
     const ohneDia = () => z.daten?.diamanten === false;                              /* v9: Erwachsene haben keine Diamanten */
     const AUFGABE_STAND = { wartet: "⏳ Mama oder Papa schauen nach", ja: "💎 bestätigt", nein: "Fast – nochmal schauen?" };
     function eintraege() {
       const s = seite(), d = z.daten;
-      if (!s || s.art === "blick") return [];
+      if (!s || s.art === "blick" || s.art === "extra") return [];
+      if (s.art === "heute") return karten();
       if (s.art === "routine") return s.r.schritte;
       if (s.art === "eigen") return plan.zeilen();
       if (s.art === "ranzen") return d.ranzen.sachen.map((x) => ({ text: x.text, symbol: "", erledigt: x.erledigt, chip: x.fach }));
       if (s.art === "lesen") return [{ text: d.lesen.stempel_heute ? "Weiter vorlesen" : `Vorlesen starten (${d.lesen.ziel_min} Minuten)`,
                                          symbol: "🎤", lesen: true, chip: `heute ${Math.floor(d.lesen.heute_min)} min` }];
-      if (s.art === "franzi") {
-        /* 6.9.37: Die Liste zeigt, was die Level bringen (angezogen wird bei Franzi). v9: ohne Franzi gibt es nichts anzuziehen */
-        const sachen = d.franzi_an === false ? [] : d.sachen.map((x) => ({ text: x.name, symbol: x.symbol || SACH_SYMBOL[x.art], erledigt: x.an || (x.belohnung && x.frei),
-                                               gesperrt: !x.frei, sache: x, belohnung: x.belohnung,
-                                               chip: !x.frei ? `🔒 ab Level ${x.level}` + (x.tage > (d.sammeltage || 0) ? ` · ${x.tage} Diamanten-Tage` : "")
-                                                 : x.belohnung ? "✔ bei Franzi" : x.an ? "trägt Franzi" : "OK = anziehen" }));
-        return sachen;
-      }
       return d.aufgaben.map((a) => ({ text: a.text, symbol: a.symbol, erledigt: a.stand === "ja", wartet: a.stand === "wartet",
                                       chip: (ohneDia() && a.stand === "ja" ? "✔ bestätigt" : AUFGABE_STAND[a.stand]) || (ohneDia() ? "" : "💎".repeat(a.sterne || 1)) }));
     }
-    const ersterOffene = () => Math.max(0, eintraege().findIndex((s) => !s.erledigt));
-    const zurListe = () => {                                   /* zur laufenden (sonst nächsten) Liste, sonst zum ersten Reiter nach dem Blick */
-      const alle = seiten(), i = alle.findIndex((x) => x.art === "routine" && x.r.nr === z.daten.aktuell);
+    const ersterOffene = () => { const l = eintraege(), jetzt = l.findIndex((x) => x.jetzt); return jetzt >= 0 ? jetzt : Math.max(0, l.findIndex((x) => !x.erledigt && !x.fertig)); };
+    const laeuft = () => z.daten.routinen?.find((r) => r.laeuft && !r.geschafft);
+    const zurListe = () => {                                   /* zur laufenden Liste, sonst zur Übersicht (oder zur einzigen Seite) */
+      const alle = seiten(), r = laeuft(), i = r ? alle.findIndex((x) => x.art === "routine" && x.r.nr === r.nr) : -1;
       return i >= 0 ? i : Math.max(0, alle.findIndex((x) => x.art !== "blick"));
     };
+
+    /* ------------------------------------------------ Übersicht „Heute“: eine Karte je Seite */
+    const vonAnzahl = (n, m) => `${n} von ${m}`;
+    function karte(x) {
+      const d = z.daten, name = seitenName(x);
+      if (x.art === "blick") return { symbol: z.tag.blick.art === "morgen" ? "🌅" : "🌙", name, wert: z.tag.blick.art === "morgen" ? "Das bringt der Tag" : "So war dein Tag", unter: "Termine, Wetter und mehr", ruhig: true };
+      if (x.art === "routine") {
+        const r = x.r, los = r.laeuft && !r.geschafft;
+        return { symbol: r.symbol || "📋", name, jetzt: los, fertig: Boolean(r.geschafft), ruhig: r.vorbei, anteil: r.erledigt / r.anzahl,
+                 wert: r.geschafft ? "Geschafft!" : los || r.erledigt ? `${vonAnzahl(r.erledigt, r.anzahl)} erledigt` : r.vorbei ? "Noch offen" : `Ab ${r.zeit} Uhr`,
+                 unter: r.geschafft ? `um ${r.geschafft} Uhr` : r.vorbei ? "Abhaken geht noch" : `fertig bis ${r.fertig} Uhr` };
+      }
+      if (x.art === "ranzen") {
+        const n = d.ranzen.sachen.length, e = d.ranzen.erledigt;
+        return { symbol: "🎒", name, fertig: e === n, anteil: e / Math.max(1, n), wert: e === n ? "Alles eingepackt!" : `${vonAnzahl(e, n)} eingepackt`, unter: `für ${d.ranzen.name || "morgen"}` };
+      }
+      if (x.art === "aufgaben") {
+        const offen = d.aufgaben.filter((a) => a.stand !== "ja" && a.stand !== "wartet").length, wartet = d.aufgaben.some((a) => a.stand === "wartet");
+        return { symbol: "⭐", name, fertig: !offen && !wartet, wert: offen ? viele(offen, "Aufgabe offen", "Aufgaben offen") : wartet ? "Wird nachgeschaut" : "Alles geschafft!", unter: "von deinen Eltern" };
+      }
+      if (x.art === "lesen") {
+        const l = d.lesen;
+        return { symbol: "📖", name, fertig: Boolean(l.stempel_heute), anteil: l.heute_min / Math.max(1, l.ziel_min),
+                 wert: l.stempel_heute ? "Stempel geholt!" : `${Math.floor(l.heute_min)} von ${l.ziel_min} Minuten`, unter: "laut vorlesen" };
+      }
+      if (x.art === "extra") {
+        const a = z.extra, e = a.aufgaben.filter((y) => y.erledigt).length, n = a.aufgaben.length;
+        return { symbol: "🧰", name, fertig: Boolean(n) && e === n, anteil: n ? e / n : undefined, wert: n ? `${vonAnzahl(e, n)} geschafft` : "Schatztruhe",
+                 unter: a.truhe.offen ? "Die Schatztruhe ist offen!" : a.truhe.bereit ? "Die Schatztruhe ist voll!" : `Schatztruhe: ${vonAnzahl(a.truhe.punkte, a.truhe.ziel)}` };
+      }
+      const zeilen = plan.zeilen().filter((y) => y.erledigt !== undefined && !y.ruhig), e = zeilen.filter((y) => y.erledigt).length;
+      return { symbol: "🎯", name, wert: zeilen.length ? `${vonAnzahl(e, zeilen.length)} erledigt` : "Eigene Listen", unter: "Ziele, Prüfungen, Lernen" };
+    }
+    /* der Blick auf den Tag und verpasste Listen sind nie vorausgewählt, darum gelten sie hier als erledigt */
+    const karten = () => seiten().slice(1).map((x) => { const k = karte(x); return { ...k, erledigt: k.fertig || k.ruhig }; });
+    function heuteSeite() {
+      const d = z.daten, w = d.woche;
+      punkte.textContent = "";
+      return [w ? el("div", { class: "mt-woche", text: "🎉 Diese Woche geschafft: " +
+        ([w.listen ? viele(w.listen, "Liste", "Listen") : "", w.sterne && !ohneDia() ? `💎 ${viele(w.sterne, "Diamant", "Diamanten")}` : ""].filter(Boolean).join(" und ") || "Zeit zum Ausruhen") + "!" }) : null,
+      uebersicht(karten(), z.wahl, (i) => { z.wahl = i; ok(); })].filter(Boolean);
+    }
+    function oeffneKarte() {
+      const x = seiten()[z.wahl + 1];
+      if (!x) return;
+      ton("ok");
+      if (x.art === "extra") { gastAuf(); return; }
+      z.liste = z.wahl + 1; plan.anfang(); z.wahl = ersterOffene();
+      zeige();
+    }
+    /** „Franzis Aufgaben“ liegt als eigene Seite über Mein Tag; STOP führt hierher zurück */
+    function gastAuf() {
+      const box2 = el("div", { class: "overlay mt-gast" });
+      box.append(box2);
+      z.gast = { box: box2, teil: aufgabenSeite.oeffne(box2, api) };
+    }
+    function gastZu() { z.gast?.teil.schliesse(); z.gast?.box.remove(); z.gast = null; }
+    function zurUebersicht() {
+      const war = z.liste;
+      if (seiten()[0]?.art !== "heute" || war === 0) return false;
+      z.liste = 0; z.wahl = war - 1; ton("bewegen"); zeige();
+      return true;
+    }
 
     /* ------------------------------------------------ Laden */
     const BLICK_GESEHEN = persoenlich("ff-meintag-blick");
     const blickNeu = () => { try { return Boolean(z.tag?.blick) && localStorage.getItem(BLICK_GESEHEN) !== `${z.tag.datum} ${z.tag.blick.art}`; } catch (_) { return Boolean(z.tag?.blick); } };
     const blickMerken = () => { try { localStorage.setItem(BLICK_GESEHEN, `${z.tag.datum} ${z.tag.blick.art}`); } catch (_) { /* egal */ } };
     async function tagLaden() {                                /* Termine, Wetter, Blick: Zugabe - ohne sie laufen die Listen weiter */
-      try { z.tag = await api.hole("/api/meintag/tag"); z.tagGeladen = Date.now(); } catch (f) { protokoll("/api/meintag/tag")(f); }
+      const mitExtra = window.FernsehFranzi?.zustand?.alle?.some((a) => a.id === "spiel-aufgaben");
+      const [tag, extra] = await Promise.all([api.hole("/api/meintag/tag").catch(protokoll("/api/meintag/tag")),
+                                              mitExtra ? api.hole("/api/aufgaben").catch(protokoll("/api/aufgaben")) : null]);
+      if (tag) { z.tag = tag; z.tagGeladen = Date.now(); }
+      if (extra) z.extra = extra.aktiv ? extra : null;
       const folge = z.folge;
       if (z.tag?.eigenes) await plan.laden(() => folge === z.folge && !z.sendet && !z.timer).catch(protokoll("/api/meintag/plan"));
     }
     async function lade(ersteMal = false) {
-      const folge = z.folge, war = seite();
+      const folge = z.folge;
       const [daten] = await Promise.all([api.hole("/api/meintag").catch((f) => f), ersteMal || Date.now() - z.tagGeladen > TAG_FRISCH_MS ? tagLaden() : null]);
       if (z.zu) return;
       if (daten instanceof Error) { if (!z.daten) inhalt.replaceChildren(leer("⚠️", daten.message, "Bitte später noch einmal versuchen.")); return; }
@@ -124,11 +190,10 @@ export default {
       z.geladen = Date.now();
       if (ersteMal) {
         z.liste = zurListe();
-        if (daten.woche) { const i = seiten().findIndex((x) => x.art === "franzi"); if (i >= 0) z.liste = i; }      /* Sonntag: Wochenrückblick zuerst */
-        if (blickNeu() && (z.tag.blick.art === "morgen" || !daten.routinen.some((r) => r.laeuft && !r.geschafft))) z.liste = 0;
+        if (blickNeu() && (z.tag.blick.art === "morgen" || !laeuft())) z.liste = seiten().findIndex((x) => x.art === "blick");
         z.wahl = ersterOffene();
-      } else if (war) {                                        /* der Blick kam dazu oder fiel weg: bei derselben Liste bleiben */
-        const i = seiten().findIndex((x) => x.art === war.art && x.r?.nr === war.r?.nr);
+      } else if (z.ort) {                                        /* der Blick kam dazu oder fiel weg: bei derselben Liste bleiben */
+        const i = platz(z.ort);        /* wo man JETZT steht: Während des Ladens kann eine Karte geöffnet worden sein */
         if (i >= 0) z.liste = i; else { z.liste = zurListe(); z.wahl = ersterOffene(); }
       }
       if (!z.timer) zeige();
@@ -177,16 +242,8 @@ export default {
       marken.replaceChildren(...[z.daten?.ferien ? el("span", { class: "b-marke", text: "🏖️ Ferien" }) : null,
         w && w.temp !== undefined ? el("span", { class: "b-marke" }, bild(w.symbol), `${w.temp}°`) : null].filter(Boolean));
     }
-    const reiterName = (x) => { const d = z.daten;
-      return x.art === "blick" ? (z.tag.blick.art === "morgen" ? "🌅 Morgen-Blick" : "🌙 Abend-Blick")
-        : x.art === "routine" ? `${x.r.symbol || "📋"} ${ohneFerien(x.r.name)}`
-        : x.art === "ranzen" ? "🎒 Ranzen"
-        : x.art === "eigen" ? "🎯 Meins"
-        : x.art === "franzi" ? `${d.franzi_an === false ? "💎 Diamanten" : "🌟 Franzi"} · Level ${d.level}`
-        : x.art === "lesen" ? "📖 Lesen" : "⭐ Aufgaben"; };
-
-    const reiterFertig = (x) => (x.art === "routine" ? Boolean(x.r.geschafft) : x.art === "ranzen" ? z.daten.ranzen.erledigt === z.daten.ranzen.sachen.length
-      : x.art === "lesen" && z.daten.lesen.stempel_heute);
+    const seitenName = (x) => (x.art === "blick" ? (z.tag.blick.art === "morgen" ? "Morgen-Blick" : "Abend-Blick") : x.art === "routine" ? ohneFerien(x.r.name)
+      : { heute: "Heute", ranzen: "Ranzen", eigen: "Meins", lesen: "Lesen", aufgaben: "Aufgaben", extra: "Franzis Aufgaben" }[x.art]);
 
     const gestartet = new Set();                       /* 8.0.8: Listen, deren Zeitmessung schon läuft */
     /** Zeichnet nur neu, wenn sich etwas geändert hat (Pi 3: im Leerlauf bleibt alles stehen). */
@@ -195,35 +252,31 @@ export default {
       z.liste = Math.max(0, Math.min(z.liste, alle.length - 1));
       z.wahl = Math.max(0, Math.min(z.wahl, eintraege().length - 1));
       clearTimeout(z.blickUhr);
-      const r = routine();
+      const hier = seite(), r = routine();
+      z.ort = hier ? { art: hier.art, nr: hier.r?.nr } : null;
       /* 8.0.8: ab dem Öffnen misst Mein Tag die Zeit für den ersten Schritt (einmal je Liste und Tag) */
       if (r?.laeuft && !r.geschafft && !gestartet.has(r.nr)) { gestartet.add(r.nr); api.sende("/api/meintag/start", { nr: r.nr }).catch(protokoll("/api/meintag/start")); }
       if (seite()?.art === "blick") {
         blickMerken();
         if (z.daten.routinen.some((x) => x.laeuft && !x.geschafft)) z.blickUhr = setTimeout(blickWeiter, BLICK_WEITER_MS);
       }
-      const stand = JSON.stringify([z.daten.routinen?.map((x) => ({ ...x, rest_s: x.rest_s > 60 ? Math.ceil(x.rest_s / 60) * 60 : x.rest_s })), { ...z.daten, routinen: 0 }, z.tag, z.liste, z.wahl, mitFranzi(), seite()?.art === "eigen" ? plan.stand() : 0]);
+      const stand = JSON.stringify([z.daten.routinen?.map((x) => ({ ...x, rest_s: x.rest_s > 60 ? Math.ceil(x.rest_s / 60) * 60 : x.rest_s })), { ...z.daten, routinen: 0 }, z.tag, z.extra, z.liste, z.wahl, mitFranzi(), seite()?.art === "eigen" ? plan.stand() : 0]);
       if (stand === z.bild && inhalt.querySelector(".mt-seite")) return;
       z.bild = stand;
       kopfzeile();
-      hilfe.textContent = seite()?.art === "blick" ? HILFE_BLICK : seite()?.art === "eigen" ? plan.hilfe() : HILFE;
-      const leiste = alle.length > 1 ? reiter(alle.map(reiterName), z.liste) : null;
-      alle.forEach((x, i) => { if (leiste && reiterFertig(x)) leiste.children[i].append(zeichen("haken")); });
+      const vorn = alle[0]?.art === "heute", art = seite()?.art;
+      ort.textContent = art && vorn && art !== "heute" ? `› ${seitenName(seite())}` : "";
+      datum.hidden = Boolean(ort.textContent);
+      hilfe.textContent = art === "heute" ? HILFE_HEUTE : seite()?.art === "blick" ? HILFE_BLICK : seite()?.art === "eigen" ? plan.hilfe() : HILFE;
       if (!alle.length) {
         punkte.textContent = "";
         inhalt.replaceChildren(el("div", { class: "mt-seite" }, el("div", { class: "mt-haupt" }, leer("🌈", "Heute gibt es keine Liste.", "Einen schönen Tag!")), spalte(z.daten)));
         return;
       }
-      if (seite().art === "blick") inhalt.replaceChildren(el("div", { class: "mt-seite breit" }, leiste, blickSeite()));
+      if (seite().art === "blick") inhalt.replaceChildren(el("div", { class: "mt-seite breit" }, blickSeite()));
       else {
-        const teile = r ? listenSeite(r) : andereSeite();
-        inhalt.replaceChildren(el("div", { class: "mt-seite" + (leiste ? " mit-reiter" : "") }, leiste, el("div", { class: "mt-haupt" }, ...teile), spalte(z.daten)));
-      }
-      const an = leiste?.querySelector(".an");
-      if (an) leiste.scrollLeft = an.offsetLeft - leiste.clientWidth / 2 + an.offsetWidth / 2;
-      if (leiste) {                                            /* passt nicht alles hinein, läuft der Rand weich aus */
-        leiste.classList.toggle("mehr-links", leiste.scrollLeft > 2);
-        leiste.classList.toggle("mehr-rechts", leiste.scrollLeft + leiste.clientWidth < leiste.scrollWidth - 2);
+        const teile = art === "heute" ? heuteSeite() : r ? listenSeite(r) : andereSeite();
+        inhalt.replaceChildren(el("div", { class: "mt-seite" }, el("div", { class: "mt-haupt" }, ...teile), spalte(z.daten)));
       }
       insBild();
     }
@@ -270,7 +323,7 @@ export default {
       return [held, zeilen()];
     }
 
-    /* ------------------------------------------------ 6.3: Ranzen, Aufgaben, Lesen, Diamanten */
+    /* ------------------------------------------------ 6.3: Ranzen, Aufgaben, Lesen */
     function andereSeite() {
       const d = z.daten, art = seite().art;
       const held = (symbol, wort, gross, unten, mehr = null) => el("section", { class: "mt-held" }, el("div", { class: "mt-held-bild" }, typeof symbol === "string" ? bild(symbol) : symbol),
@@ -294,15 +347,6 @@ export default {
         el("div", { class: "mt-stempel-reihe" }, ...d.lesen.tage.map((t) => el("div", { class: "mt-stempel" + (t.stempel ? " an" : "") },
           el("div", { class: "mt-stempel-kreis", text: t.stempel ? "📖" : "" }), el("span", { text: t.kurz })))),
         zeilen(), el("p", { class: "mt-klein", text: "Das Mikro hört nur, ob du vorliest – es nimmt nichts auf." })];
-      }
-      if (art === "franzi") {
-        punkte.textContent = `💎 ${d.sterne}`;
-        const im = d.verdient - (d.level - 1) * 10;
-        const k = held(d.franzi_an !== false && mitFranzi() ? franzi("froh") : "💎", `Level ${d.level}`, `Noch ${d.naechstes_bei - d.verdient} 💎 bis Level ${d.level + 1}`, "", balken(im / 10));
-        k.querySelector(".mt-held-text").classList.add("mt-franzi-info");
-        if (d.woche) k.querySelector(".mt-gross").before(el("div", { class: "mt-woche", text: "🎉 Diese Woche geschafft: " +
-          [d.woche.listen ? viele(d.woche.listen, "Liste", "Listen") : "", `💎 ${viele(d.woche.sterne, "Diamant", "Diamanten")}`].filter(Boolean).join(" und ") + "!" }));
-        return [k, zeilen()];
       }
       punkte.textContent = ohneDia() ? "" : `💎 ${d.sterne}`;
       const x = eintraege()[z.wahl];
@@ -334,7 +378,7 @@ export default {
         karten.push(blickKarte(`Morgen, ${b.tag}`, ...(morgen.length ? morgen : [punkt("🌈", "Nichts geplant")])));
         if (b.wetter) karten.push(wetterKarte("Wetter morgen", b.wetter));
       }
-      const wohin = seiten()[zurListe()], ziel = wohin?.art === "routine" && !wohin.r.geschafft ? `Weiter: ${ohneFerien(wohin.r.name)}` : morgens ? "Los geht's" : "Weiter";
+      const wohin = seiten()[zurListe()], ziel = wohin?.art === "routine" && !wohin.r.geschafft ? `Weiter: ${ohneFerien(wohin.r.name)}` : "Weiter";
       const k = el("button", { class: "b-knopf gewaehlt", type: "button", tabindex: "-1", "data-f": true, text: ziel });
       k.addEventListener("click", blickWeiter);
       return el("div", { class: "mt-blick" },
@@ -354,11 +398,11 @@ export default {
       if (z.daten.routinen.some((r) => !r.geschafft && !r.vorbei)) return;
       await tagLaden();
       if (z.zu || z.tag?.blick?.art !== "abend") return;
-      const war = routine()?.nr;
-      if (war !== undefined) z.liste = seiten().findIndex((x) => x.art === "routine" && x.r.nr === war);      /* der neue Reiter schiebt sich davor */
+      const hier = z.ort ? platz(z.ort) : -1;
+      if (hier >= 0) z.liste = hier;      /* der neue Reiter schiebt sich davor */
       zeige();
       if (!blickNeu()) return;
-      z.blickUhr = setTimeout(() => { if (!z.timer && !z.zu) { z.liste = 0; z.wahl = 0; zeige(); } }, BLICK_NACH_LISTE_MS);
+      z.blickUhr = setTimeout(() => { if (!z.timer && !z.zu && !z.gast) { z.liste = Math.max(0, seiten().findIndex((x) => x.art === "blick")); z.wahl = 0; zeige(); } }, BLICK_NACH_LISTE_MS);
     }
 
     /* ------------------------------------------------ OK */
@@ -383,19 +427,6 @@ export default {
         if (!await senden(() => api.sende("/api/meintag/ranzen", { nr: z.wahl, an: !x.erledigt }))) return;
         if (gepackt() && !vorher) { ereignis("geschafft", "sieg"); konfetti(box); } else ton(x.erledigt ? "bewegen" : "ok");
         if (!x.erledigt) { const w = eintraege().findIndex((y, i) => i > z.wahl && !y.erledigt); if (w >= 0) z.wahl = w; }
-      } else if (art === "franzi") {
-        if (x.gesperrt) {
-          api.hinweis(`Noch ${z.daten.naechstes_bei - z.daten.verdient} Diamanten bis Level ${z.daten.level + 1} – du schaffst das!`);
-          return;
-        } else if (x.belohnung) {
-          api.hinweis(`${x.text} wartet bei Franzi – schau in ihrem Schrank vorbei!`);
-          return;
-        } else {
-          if (!await senden(() => api.sende("/api/meintag/franzi", { art: x.sache.art, id: x.erledigt ? "" : x.sache.id }))) return;
-          setzeFranzi(z.daten.franzi);
-          document.getElementById("franzi-kopf")?.replaceChildren(franzi("froh"));
-          ton("ok");
-        }
       } else {
         if (x.erledigt) { api.hinweis(ohneDia() ? "Schon bestätigt." : "Schon bestätigt – toll gemacht! 💎"); return; }
         if (x.wartet) { api.hinweis("Mama oder Papa schauen gleich nach."); return; }
@@ -430,6 +461,7 @@ export default {
     function ok() {
       const r = routine();
       if (seite()?.art === "blick") { blickWeiter(); return; }
+      if (seite()?.art === "heute") { oeffneKarte(); return; }
       if (!r) { andereOk(); return; }
       const s = r.schritte[z.wahl];
       if (s.timer && !s.erledigt && !s.gesperrt) timerStart(s); else haken(!s.erledigt);
@@ -554,6 +586,7 @@ export default {
     return {
       taste(t) {
         const zurueck = t === "Escape" || t === "Backspace", bestaetigt = t === "Enter" || t === " ";
+        if (z.gast) { if (!z.gast.teil.taste(t)) { gastZu(); lade(); } return true; }
         if (z.timer) {
           if (z.timer.taste) return z.timer.taste(t);                                        /* v9: Tastatur in „Meins“ */
           if (zurueck) z.timer.abbrechen();
@@ -562,12 +595,18 @@ export default {
           return true;                                    /* während des Timers keine anderen Tasten */
         }
         if (seite()?.art === "eigen" && !z.sendet && (zurueck ? plan.zurueck() : plan.taste(t))) return true;
-        if (zurueck) return false;
+        if (zurueck) { clearTimeout(z.blickUhr); return !z.sendet && zurUebersicht(); }
         const n = seiten().length;
         if (!n || z.sendet) return true;
         clearTimeout(z.blickUhr);
-        if (t === "ArrowLeft" || t === "ArrowRight") {
-          if (n > 1) { z.liste = (z.liste + (t === "ArrowLeft" ? n - 1 : 1)) % n; plan.anfang(); z.wahl = ersterOffene(); ton("bewegen"); zeige(); }
+        if (seite().art === "heute" && t.startsWith("Arrow")) {
+          const neu = weiter(t, z.wahl, eintraege().length);
+          if (neu !== z.wahl) { z.wahl = neu; ton("bewegen"); zeige(); }
+          return true;
+        }
+        if (t === "ArrowLeft" || t === "ArrowRight") {             /* von Seite zu Seite blättern, die Übersicht und Franzis Aufgaben ausgelassen */
+          const ziele = seiten().map((x, i) => i).filter((i) => !["heute", "extra"].includes(seiten()[i].art)), hier = ziele.indexOf(z.liste);
+          if (ziele.length > 1) { z.liste = ziele[(hier + (t === "ArrowLeft" ? ziele.length - 1 : 1)) % ziele.length]; plan.anfang(); z.wahl = ersterOffene(); ton("bewegen"); zeige(); }
           return true;
         }
         if (seite().art === "blick" && (bestaetigt || t === "ArrowDown")) { ton("ok"); blickWeiter(); return true; }
@@ -579,7 +618,7 @@ export default {
         if (bestaetigt) ok();
         return true;
       },
-      schliesse() { z.zu = true; clearInterval(auffrischen); clearTimeout(z.blickUhr); z.timer?.stopp(); z.timer = null; },
+      schliesse() { z.zu = true; gastZu(); clearInterval(auffrischen); clearTimeout(z.blickUhr); z.timer?.stopp(); z.timer = null; },
     };
   },
 };

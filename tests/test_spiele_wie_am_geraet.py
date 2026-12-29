@@ -174,9 +174,7 @@ class WieAmGeraet(unittest.TestCase):
             self.assertIn("Noto Color Emoji", self.schriften(".kachel .symbol .als-text"))
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('spiel-konto')")   # 8.1: Album in „Mein Konto“
         seite.locator("[data-id=spiel-konto]").click()
-        seite.wait_for_selector(".kt-reiter")
-        for t in ("ArrowLeft", "ArrowLeft", "ArrowDown"):
-            seite.keyboard.press(t)
+        seite.locator(".ue-karte", has_text="Meine Sticker").click()
         seite.wait_for_selector(".sticker-karte")
         self.assertEqual(self.schriften(".sticker-karte span"), {"Noto Color Emoji"})
 

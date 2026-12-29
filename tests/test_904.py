@@ -294,11 +294,10 @@ class AmFernseher(FernseherBasis):
         self.hub.familie.offene_meldungen = lambda: []           # das Lob läge sonst über dem Konto
         s.reload()
         s.wait_for_selector(".kachel")
-        self.oeffne("spiel-konto", ".seite-reiter-knopf")
-        s.keyboard.press("ArrowRight")
+        self.oeffne("spiel-konto", ".ue-karte")
+        s.locator(".ue-karte", has_text="Diamanten holen").click()
         s.wait_for_selector(".kt-lohn")
         self.assertEqual(s.locator(".kt-lohn[data-id=liste-1]").get_attribute("class").split()[2], "geschafft")
-        s.keyboard.press("ArrowDown")
         if os.environ.get("FF_FOTO"):
             s.screenshot(path=os.path.join(os.environ["FF_FOTO"], "verdienen.png"))
         self.assertEqual(s.locator(".kt-lohn.gewaehlt").count(), 1)

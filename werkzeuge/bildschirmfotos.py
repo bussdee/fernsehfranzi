@@ -146,8 +146,7 @@ def buch_bilder(browser, hub, lan_url):
     gelesen()
     for kachel, tasten, name in (("spiel-nachrichten", [], "nachrichten"), ("spiel-konto", ["1", 200, "2", 200, "3", 400], "gutschein"),
                                  ("spiel-wecker", [], "wecker"), ("spiel-gestalten", [], "gestalten"),
-                                 ("spiel-konto", ["ArrowLeft", 300, "ArrowLeft", 300, "ArrowDown", 500], "sticker"), ("spiel-musikstudio", [], "musikstudio"),
-                                 ("spiel-konto", [], "mein-konto"),
+                                 ("spiel-musikstudio", [], "musikstudio"),
                                  ("youtube", [], "youtube"), ("youtube", ["Enter", 500], "youtube-videos")):
         seite = tv_seite(browser)
         seite.wait_for_function("k => window.FernsehFranzi && FernsehFranzi.zeige(k)", arg=kachel)
@@ -229,7 +228,8 @@ def bass_bilder(browser, hub, lan_url):
     seite.fill(".eh-pin", PIN)
     seite.click("text=Anmelden")
     seite.wait_for_selector(".eh-leiste")
-    eltern_zu(seite, "bass", "bass_linien")
+    eltern_zu(seite, "musik", "bass_fortschritt")
+    seite.click(".eh-tabs [data-tab=songs]")
     karte = seite.locator(".eh-karte:has-text('Meine Songs für Franzi')")
     karte.locator("button:has-text('Bearbeiten'), button:has-text('✏')").first.click()
     seite.wait_for_selector(".bl-feld")

@@ -281,6 +281,19 @@ class MitFreigabe(test_904.MitHub):
         with self.assertRaises(ValueError):
             self.st.tux_bild("../../einstellungen.json")
 
+    def test_tux_bilder_ziehen_einmal_nach_malen_um(self):
+        ziel = os.path.join(self.hub.ordner, "zeichnungen")
+        os.makedirs(self.st._tux())
+        for n in ("20261224101010.png", "20261224111111.png"):
+            with open(os.path.join(self.st._tux(), n), "wb") as f:
+                f.write(b"\x89PNG" + n.encode())
+        self.assertEqual(self.st.tux_uebernehmen(ziel), 2)
+        self.assertEqual(sorted(os.listdir(ziel)), ["zeichnung-20261224-101010.png", "zeichnung-20261224-111111.png"])
+        self.assertEqual(self.st.tux_bilder(), [], "sonst stünde jedes Bild zweimal da")
+        self.assertEqual(len([n for n in os.listdir(self.st._tux()) if n.endswith(".png")]), 2, "die Originale bleiben")
+        os.remove(os.path.join(ziel, "zeichnung-20261224-101010.png"))
+        self.assertEqual(self.st.tux_uebernehmen(ziel), 0, "gelöscht bleibt gelöscht")
+
 
 BILDER_JS = """async () => {
   const c = document.createElement("canvas"); c.width = 900; c.height = 500; const g = c.getContext("2d");
@@ -365,6 +378,8 @@ class AmFernseher(test_904.FernseherBasis):
         s.keyboard.press("Enter")
         s.wait_for_selector(".galerie-bild")
         s.keyboard.press("Enter")
+        s.locator(".knopf.gewaehlt", has_text="Weitermalen").wait_for()      # 9.1
+        s.keyboard.press("ArrowDown")
         s.locator(".knopf.gewaehlt", has_text="Ausdrucken").wait_for()
         s.keyboard.press("Enter")
         s.wait_for_selector(".dr-blatt canvas")
@@ -372,6 +387,34 @@ class AmFernseher(test_904.FernseherBasis):
         s.wait_for_selector(".dr-box", state="detached")
         self.assertEqual(s.locator(".galerie-bild").count(), 1)
         self.assertEqual(self.hub.druckstelle.d["bitten"], [])
+
+    def test_urkunde_gleich_beim_abzeichen(self):
+        """9.1: Am Ende der Runde ist „Urkunde ausdrucken“ der erste, schon gewählte Knopf; bei zwei Abzeichen kommt danach die zweite."""
+        s = self.seite
+        self.hub.einstellungen_aendern({"inhalte": {"klasse": 3}})
+        s.reload()
+        s.wait_for_selector(".kachel[data-id=ordner-lernen]")
+        self.hub.lernort.urkunde = lambda sid: {"name": "Mia", "station": sid, "symbol": "🦴", "ziel": "", "fach": "Sachkunde", "datum": "2026-12-20", "aelter": False}
+        s.evaluate("document.querySelector('.kachel[data-id=ordner-lernen]').click()")
+        s.wait_for_selector(".lo-start .lo-held")
+        s.evaluate("""async () => { const { runde } = await import('/js/spiele/lern-runde.js'); const { hole, sende } = await import('/js/gemeinsam.js');
+          const ende = { art: 'tag', richtig: 9, gesamt: 10, zurueck: 0, sekunden: 240, sterne: 3, sticker: [], serie: { tage: 1, joker: 2 }, truhe: 'zu',
+            woche: { fertig: 1, ziel: 4, tage: Array(7).fill({}) }, ereignisse: ['Steinzeit', 'Wald'].map((n) => ({ art: 'gekonnt', sid: n, name: n, diamanten: 1 })) };
+          const r = runde({ box: document.querySelector('.lernort'), u: { aelter: false, franzi: true }, zurueck() { window.__zurueck = true; }, nochmal() {},
+            api: { hole, sende: (p, d) => (p === '/api/lernen/ende' ? Promise.resolve(ende) : sende(p, d)), hinweis() {} } }, { runde: 1, pos: 1, gesamt: 1, erg: [], aufgabe: null });
+          window.FernsehFranzi.zustand.overlay = { ...r, id: 'spiel-lernen' }; }""")
+        s.locator(".le-druck.gewaehlt").wait_for()
+        foto(s, "druck-ende")
+        for n, name in enumerate(("Steinzeit", "Wald"), 1):
+            self.assertIn(name, s.inner_text(".le-druck"))
+            s.keyboard.press("Enter")
+            s.wait_for_selector(".dr-blatt.quer canvas")
+            s.keyboard.press("Enter")
+            self.assertEqual(self.bitten(n)["titel"], "Urkunde: " + name)
+            s.wait_for_selector(".dr-box", state="detached")
+        s.wait_for_selector(".le-gefragt")
+        s.keyboard.press("Enter")
+        self.assertTrue(s.evaluate("window.__zurueck"))
 
     def test_urkunde(self):
         s = self.seite

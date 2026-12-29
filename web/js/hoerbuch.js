@@ -10,7 +10,7 @@
  * wo am Vorabend aufgehört wurde. Automatisch geöffnet (opt.automatisch) und niemand wählt: kleiner Alarm nach
  * 5, 15 und 25 Minuten, nach 30 Minuten ein Countdown, dann Fernseher aus.
  */
-import { el, tastenHilfe } from "./gemeinsam.js";
+import { el, lesbar, tastenHilfe } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
 import { starte as sternenhimmel } from "./sternenhimmel.js";
 import { fehlerZeile } from "./spiele/seite.js";
@@ -34,7 +34,8 @@ function zeit(s) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
 }
 
-function ohneEndung(name) { return String(name).replace(/\.[^.]+$/, ""); }
+/* 9.1.1: ohne Endung und ohne „[58293212] [2009]“ */
+function ohneEndung(name) { return lesbar(String(name).replace(/\.(mp3|m4a|m4b|ogg|opus|aac|wav|flac)$/i, "")); }
 
 export function oeffneHoerbuch(box, api, app, opt = {}) {
   const audio = new Audio();
@@ -98,11 +99,11 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
       if (!d.pfad && d.stand && d.stand.titel) {
         z.eintraege.push({ art: "weiter", klasse: "weiter", stelle: stelleVon(d.stand, d.fortschritt) });
       }
-      for (const o of d.ordner) z.eintraege.push({ art: "ordner", text: "📁 " + o.name, pfad: o.pfad });
+      for (const o of d.ordner) z.eintraege.push({ art: "ordner", text: "📁 " + lesbar(o.name), pfad: o.pfad });
       d.titel.forEach((t, i) => z.eintraege.push({ art: "titel", text: "🎵 " + ohneEndung(t.name), pfad: t.pfad, i, alle: d.titel }));
       if (!d.ordner.length && !d.titel.length) z.eintraege.push({ art: "leer", text: "Hier sind keine Hörbücher." });
       z.wahl = Math.min(z.wahl, z.eintraege.length - 1);
-      ort.textContent = d.pfad ? d.pfad.split("/").join(" › ") : "";
+      ort.textContent = d.pfad ? d.pfad.split("/").map(lesbar).join(" › ") : "";
       zeigeListe();
       if (z.erstesLaden && opt.weiter) {
         const weiter = z.eintraege.findIndex((e) => e.art === "weiter");
@@ -226,7 +227,7 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     audio.play().catch((f) => api.hinweis("Abspielen geht gerade nicht: " + f.message));
     titelAnzeige.textContent = ohneEndung(t.name);
     zeigeCover(ordner);
-    ordnerAnzeige.textContent = ordner ? ordner.split("/").pop() : "";
+    ordnerAnzeige.textContent = ordner ? lesbar(ordner.split("/").pop()) : "";
     z.schwarzAb = Date.now() + SCHWARZ_NACH_S * 1000;
     zeigeListe();
   }
@@ -331,7 +332,18 @@ export function oeffneHoerbuch(box, api, app, opt = {}) {
     }
   }, 1000);
 
-  lade("");
+  /* 9.1.1: aus der Musik-Kachel mit einem Buch in der Hand - nur noch nach der Zeit fragen */
+  async function mitBuch(pfad) {
+    const einzeln = /\.(mp3|m4a|m4b|ogg|opus|aac|wav|flac)$/i.test(pfad);
+    await lade(einzeln ? pfad.split("/").slice(0, -1).join("/") : pfad);
+    const i = z.eintraege.findIndex((e) => e.art === "titel" && (!einzeln || e.pfad === pfad));
+    if (i < 0) return;
+    z.wahl = i; zeigeListe();
+    /* angefangen? dann dort weiter, wo die letzte Stelle in diesem Buch ist */
+    const s = z.stand, nr = s ? z.eintraege.findIndex((e) => e.art === "titel" && e.pfad === s.titel) : -1;
+    if (nr >= 0 && (!einzeln || s.titel === pfad)) { z.wahl = nr; zeigeListe(); const e = z.eintraege[nr]; frageSchlaf(() => spiele(e.alle, e.i, z.pfad, s.sekunde)); } else aktiviere();
+  }
+  if (opt.buch) mitBuch(opt.buch); else lade("");
 
   return {
     taste(t) {

@@ -438,22 +438,19 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
       return hole("/api/eltern/archiv?art=" + art).then((r) => { eintraege = r.eintraege || []; if (!eintraege.length) stand.textContent = "Der Ordner ist leer."; zeichneListe(); })
         .catch((f) => { eintraege = []; liste.replaceChildren(); stand.textContent = "⚠️ " + f.message; });
     };
-    const feld = eingabe(x.ordner, (v, i) => {
-      x.ordner = v.trim();
-      speichere("archiv", () => sende("/api/eltern/einstellungen", { einstellungen: { archiv: d.archiv } }).then(laden_), { feld: i });
-    }, { type: "url", placeholder: "http://…/share/…", class: "eh-breit" });
     const alle = (an) => knopf(an ? "Alle freigeben" : "Keine", () => {
       x.freigaben = an ? Object.fromEntries(eintraege.map((e) => [e.pfad, x.freigaben[e.pfad] || (film ? { frei: false, sperre: false } : {})])) : {};
       zeichneListe(); speichernA({ sofort: true }); return Promise.resolve();
     }, "leise", "");
     laden_();
-    return karte(film ? "🎬 Film-Archiv" : "🎵 Musik-Archiv",
+    const box = karte(film ? "🎬 Film-Archiv" : "🎵 Musik-Archiv",
       hilfe((film ? "Einen Ordner mit Filmen (am besten .mp4) im FileBrowser freigeben" : "Einen Ordner mit Musik (mp3 …) im FileBrowser freigeben") +
             " (unbefristet, ohne Passwort) und den Link eintragen. Dann jeden Eintrag einzeln freigeben – am Fernseher erscheint nur, was hier an ist." +
             (film ? " Ein Film als Belohnung kann ohne Zeitlimit laufen und/oder auch in Sperrzeiten (z. B. am Wochenende morgens)." : "")),
-      ordnerVerweis(film ? "Film-Ordner" : "Musik-Ordner", x.ordner), stand,
+      ordnerFeld("archiv-video", "Film-Ordner", (v) => { x.ordner = v; return laden_(); }), stand,
       el("div", { class: "eh-reihe" }, alle(true), alle(false), knopf("Neu laden", () => laden_(), "leise", "")),
       werkzeuge, liste);
+    return box;
   }
 
   function appDetail(e) {
@@ -509,7 +506,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     /* Allgemein (nur eigene Apps haben Adresse, Bereich, Löschen) */
     const allgemein = [];
     if (!eingebaut && app.typ !== "konsole") {
-      if (["hoerbuch", "video"].includes(app.typ)) allgemein.push(ordnerVerweis("Ordner dieser App", app.start));   /* 8.0.9 */
+      if (["hoerbuch", "video"].includes(app.typ)) allgemein.push(ordnerFeld("app-" + app.id, "Ordner dieser App"));   /* 8.0.9 */
       else {
         const adresse = eingabe(app.start, (v, i) => { app.start = v.trim(); geaendert({ feld: i }); }, { type: "url", class: "eh-breit", placeholder: "https://…" });
         allgemein.push(el("div", { class: "eh-feld" }, el("span", { text: "Adresse" }), adresse));
@@ -581,16 +578,16 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     const ds = d.design || {};
     const liste = [
       { id: "archiv-video", symbol: "🎬", titel: "Filme (Film-Archiv)", text: "Ordner mit Filmen (am besten .mp4).", wert: (a.video || {}).ordner || "",
-        setze: (v) => { a.video = Object.assign({ ordner: "", freigaben: {} }, a.video || {}, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
-        weiter: [null, "filme_musik"] },
+        setze: (v) => { a.video = Object.assign(a.video || { freigaben: {} }, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
+        weiter: [null, "videothek"] },
       { id: "serien", symbol: "📺", titel: "Serien", text: "TV-Serien, YouTube-Serien … Eigene Ordner mit Namen tragt ihr auf der Seite „Serien“ ein.", verweis: true, weiter: [null, "serien"] },
       { id: "archiv-musik", symbol: "🎵", titel: "Musik (Musik-Archiv)", text: "Ordner mit Musik – Künstler/Alben/Lieder (mp3 …).", wert: (a.musik || {}).ordner || "",
-        setze: (v) => { a.musik = Object.assign({ ordner: "", freigaben: {} }, a.musik || {}, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
-        weiter: [null, "filme_musik"] },
+        setze: (v) => { a.musik = Object.assign(a.musik || { freigaben: {} }, { ordner: v }); return sende("/api/eltern/einstellungen", { einstellungen: { archiv: a } }); },
+        weiter: [null, "musik"] },
       ...(d.apps || []).filter((x) => ["hoerbuch", "video"].includes(x.typ)).map((x) => ({
         id: "app-" + x.id, symbol: x.typ === "video" ? "📼" : "🎧", titel: `${x.name} (${x.typ === "video" ? "Videos" : "Hörbücher"})`,
         text: x.id === "gute-nacht" ? "Hörbücher zum Einschlafen." : "Ordner dieser Kachel.", wert: x.start || "",
-        setze: (v) => { x.start = v; return sende("/api/eltern/apps", { apps: d.apps }); }, weiter: x.id === "gute-nacht" ? [null, "gutenacht"] : ["apps", x.id] })),
+        setze: (v) => { x.start = v; return sende("/api/eltern/apps", { apps: d.apps }); }, weiter: x.id === "gute-nacht" ? [null, "hoerbuecher"] : ["apps", x.id] })),
       { id: "fotos", symbol: "🖼️", titel: "Fotos (Fotoalbum)", text: "Familienfotos für das Fotoalbum am Fernseher.", wert: fa.ordner || "",
         setze: (v) => { fa.ordner = v; return sende("/api/eltern/einstellungen", { einstellungen: { fotoalbum: fa } }); }, weiter: [null, "fotoalbum"] },
       { id: "wecktoene", symbol: "⏰", titel: "Wecktöne", text: "Lieder/Töne, die das Kind als Weckton wählen kann.", wert: (d.wecker || {}).toene || "",
@@ -646,20 +643,25 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
             "wird (Freigaben je Eintrag, Belohnungen, Reihenfolge), stellt ihr bei der jeweiligen App ein (Knopf „Einstellungen“)."),
       hoerbuchHilfe(), ...zeilen);
   }
-  /** kurzer Stand mit Sprung zur Seite „Ordner & Quellen“ (statt eines Eingabefelds in jeder Einstellung) */
-  function ordnerVerweis(titel, wert) {
-    const k = el("button", { type: "button", class: "eh-knopf leise", text: "📁 Ordner & Quellen ›" });
-    k.addEventListener("click", () => geheZu("mehr", "ordner"));
-    const n = String(wert || "").split("\n").filter((x) => x.trim()).length;
-    return zeile(`${titel}: ${n > 1 ? `✔ ${n} Quellen` : n ? "✔ eingetragen" : "– noch kein Ordner"}`, k);
+  /** 9.1.1: Ordner gleich hier eintragen und ändern (id wie in ordnerListe). Zugeklappt, sobald etwas eingetragen ist. danach(link) nach dem Speichern */
+  function ordnerFeld(id, titel, danach = null) {
+    const o = ordnerListe().find((x) => x.id === id);
+    if (!o) return null;
+    const anzahl = (w) => String(w || "").split("\n").filter((x) => x.trim()).length;
+    const text = (n) => `📁 ${titel}: ${n > 1 ? `${n} Ordner eingetragen` : n ? "eingetragen" : "noch keiner"}`;
+    const kopf = el("summary", { text: text(anzahl(o.wert)) });
+    const box = el("details", { class: "eh-ordner-feld", "data-ordner": id }, kopf,
+      quellenFelder(o.wert, (w, n, i) => speichere("ordner:" + id, () => o.setze(w).then(() => { o.wert = w; kopf.textContent = text(n); return danach?.(w); }), { feld: i })), hoerbuchHilfe());
+    box.open = !anzahl(o.wert);
+    return box;
   }
   function hoerbuchHilfe() {
     return el("details", { class: "eh-hilfe-box" }, el("summary", { text: "Wie bekomme ich den Freigabelink?" }),
       el("ol", {},
-        el("li", { text: "FileBrowser auf dem Server öffnen und zum Hörbuch-Ordner gehen." }),
+        el("li", { text: "FileBrowser auf dem Server öffnen und zu eurem Ordner gehen." }),
         el("li", { text: "Ordner markieren → „Teilen“ (Symbol mit dem Pfeil)." }),
         el("li", { text: "Zeit „unbefristet“ lassen, kein Passwort → Link erstellen und kopieren." }),
-        el("li", { text: "Hier einfügen. Unterordner erscheinen am Fernseher als einzelne Hörbücher." })),
+        el("li", { text: "Hier einfügen. Jeder Ordner darin wird am Fernseher ein eigener Eintrag." })),
       hilfe("Der Fernseher kann darüber nur lesen und abspielen, nichts löschen."));
   }
 
@@ -727,7 +729,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     karteRadar,
     karteOrdner,
     ordnerListe,
-    ordnerVerweis,
+    ordnerFeld,
     quellenFelder,
     seiteApps,
     sortiert,

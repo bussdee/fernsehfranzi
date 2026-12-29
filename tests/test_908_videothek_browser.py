@@ -88,13 +88,12 @@ class ImBrowser(vb.VideothekImBrowser):
         return s
 
     def test_eltern_stellen_serie_und_archiv_ein_und_sehen_den_fernseher(self):
-        s = self.elternseite("#medien/videothek")
-        s.click("text=Serien einstellen")                              # 9.0.9: eigene Seite
+        s = self.elternseite("#medien/serien")                         # 9.0.9: eigene Seite
         s.click(".eh-vt-serie summary > span")
         with s.expect_response("**/api/eltern/videothek"):
             s.get_by_label("Folgen am Tag, höchstens").fill("3")
         s.evaluate("() => { location.hash = '#medien/videothek'; }")
-        s.wait_for_selector("text=Serien einstellen")
+        s.wait_for_selector("text=Preis je Film")
         if s.locator("text=Verstanden").count():
             s.click("text=Verstanden")
         with s.expect_response("**/api/eltern/videothek"):
@@ -130,7 +129,7 @@ class ImBrowser(vb.VideothekImBrowser):
     def test_elternseiten_ohne_abgeschnittene_texte(self):
         for breite in (360, 1280):
             s = self.elternseite("#heute", breite)
-            for ziel in ("heute", "regeln/erinnerungen", "meintag/meintag", "medien/videothek", "medien/serien", "medien/filme_musik", "medien", "mehr/ausprobieren", "aussehen/klaenge"):
+            for ziel in ("heute", "regeln/erinnerungen", "meintag/meintag", "medien/videothek", "medien/serien", "medien/videothek/freigeben", "musik/musik/auswahl", "musik/musik/shop", "musik/hoerbuecher/auswahl", "medien", "mehr/ausprobieren", "mehr/klaenge"):
                 s.evaluate("(z) => { location.hash = '#' + z; }", ziel)
                 s.wait_for_timeout(800)
                 s.evaluate("() => document.querySelectorAll('details').forEach((d) => { d.open = true; })")
@@ -144,11 +143,13 @@ class ImBrowser(vb.VideothekImBrowser):
         echt = self.hub.archiv_inhalt
         self.hub.archiv_inhalt = lambda art: {"eintraege": [{"pfad": n, "name": n, "ordner": True} for n in namen]} if art == "musik" else echt(art)
         s = self.elternseite("#medien/filme_musik")
-        s.wait_for_selector("text=1 von 60 freigegeben.")
-        self.assertEqual(s.locator(".eh-archiv-raster .eh-archiv").count(), 0, "zugeklappt")
-        s.get_by_label("Musik-Archiv durchsuchen").fill("c 3")
-        s.locator(".eh-archiv[data-pfad='C 3'] .eh-schalter").click()
-        s.wait_for_selector("text=2 von 60 freigegeben.")
+        s.wait_for_selector(".eh-quelle:has-text('1 frei · 59 aus')")
+        self.assertEqual(s.locator(".eh-wahl").count(), 0, "zugeklappt")
+        s.get_by_label("Band oder Album suchen").fill("c 3")
+        s.locator(".eh-wahl[data-pfad='C 3']").get_by_role("button", name="Frei").click()
+        s.wait_for_timeout(500)
+        s.get_by_label("Band oder Album suchen").fill("")
+        s.wait_for_selector(".eh-quelle:has-text('2 frei · 58 aus')")
         s.wait_for_timeout(300)
         self.assertEqual(set(self.hub.einstellungen["archiv"]["musik"]["freigaben"]), {"A 0", "Alt", "C 3"})
 

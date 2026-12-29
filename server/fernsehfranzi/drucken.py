@@ -14,6 +14,7 @@ import itertools
 import logging
 import os
 import re
+import shutil
 import ssl
 import struct
 import subprocess
@@ -464,7 +465,7 @@ class Druckstelle:
         except DruckFehler as fehler:
             b = self._setze(nr, "fehler", str(fehler))
             log.warning("Drucken: Bitte %d: %s", nr, fehler)
-            self.hub.telegram.melde_eltern("drucken", "🖨️ „%s“ kam nicht aus dem Drucker: %s Noch einmal geht im Elternbereich (Familie & Fotos → Drucken)." % (b["titel"], fehler))
+            self.hub.telegram.melde_eltern("drucken", "🖨️ „%s“ kam nicht aus dem Drucker: %s Noch einmal geht im Elternbereich (Familie & Post → Drucken)." % (b["titel"], fehler))
         except Exception:  # noqa: BLE001 - die Bitte darf nicht ewig auf „druckt“ stehen
             log.exception("Drucken: Bitte %d", nr)
             self._setze(nr, "fehler", "Unerwarteter Fehler beim Drucken.")
@@ -496,9 +497,37 @@ class Druckstelle:
     def _tux(self):
         return self.hub._pfad(os.path.join("programme", "tuxpaint", "bilder", "saved"))
 
+    TUX_LISTE = "uebernommen.json"
+
+    def tux_uebernehmen(self, ziel):
+        """9.1: Bilder aus Tux Paint einmal nach „Meine Bilder“ in Malen kopieren (die Originale bleiben liegen). Die Liste merkt
+        sich, was schon da war: Löscht das Kind sein Bild in Malen, kommt es nicht wieder."""
+        liste = os.path.join(os.path.dirname(self._tux()), self.TUX_LISTE)
+        schon, neu = set(daten.lies_json(liste, []) or []), []
+        for eintrag in reversed(self.tux_bilder()):
+            name = eintrag["datei"]
+            m = re.match(r"(\d{8})(\d{6})", name)
+            quelle = os.path.join(self._tux(), name)
+            if not m or name in schon:
+                continue
+            os.makedirs(ziel, exist_ok=True)
+            stamm, n = "zeichnung-%s-%s" % m.groups(), 1
+            neuer = stamm + ".png"
+            while os.path.exists(os.path.join(ziel, neuer)):
+                n += 1
+                neuer = "%s-%d.png" % (stamm, n)
+            shutil.copy2(quelle, os.path.join(ziel, neuer))
+            neu.append(name)
+        if neu:
+            daten.schreibe_json(liste, sorted(schon | set(neu)))
+            log.info("Tux Paint: %d Bilder nach „Meine Bilder“ übernommen.", len(neu))
+        return len(neu)
+
     def tux_bilder(self):
+        """Nur, was noch nicht unter „Meine Bilder“ steht - sonst gäbe es jedes Bild zweimal."""
+        schon = set(daten.lies_json(os.path.join(os.path.dirname(self._tux()), self.TUX_LISTE), []) or [])
         try:
-            namen = sorted((n for n in os.listdir(self._tux()) if TUX_NAME.fullmatch(n)), reverse=True)
+            namen = sorted((n for n in os.listdir(self._tux()) if TUX_NAME.fullmatch(n) and n not in schon), reverse=True)
         except OSError:
             return []
         return [{"datei": n, "url": "/api/drucken/tux-bild?datei=" + n} for n in namen[:60]]

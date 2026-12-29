@@ -56,7 +56,9 @@ def main(was, host):
     if was == "rechnen":
         os.makedirs(ORT, exist_ok=True)
         rsync("--delete", "%s:%s/%s/" % (host, DATEN, band_songs.ORDNER), os.path.join(ORT, band_songs.ORDNER) + "/")
-        print("   %d von %d Songs neu umgewandelt." % rechnen(ORT))
+        neu, gesamt = rechnen(ORT)
+        fertig = len(os.listdir(os.path.join(ORT, tonstudio.BEGLEITUNGEN)))
+        print("   %d von %d Songs sind fertig umgewandelt (%s)." % (fertig, gesamt, "%d davon neu" % neu if neu else "nichts Neues dabei"))
     elif was == "bringen":
         rsync("--ignore-existing", "--exclude=*.neu", os.path.join(ORT, tonstudio.BEGLEITUNGEN) + "/", "%s:%s/%s/" % (host, DATEN, tonstudio.BEGLEITUNGEN))
         print("   Fertige Begleitungen liegen auf dem Gerät.")

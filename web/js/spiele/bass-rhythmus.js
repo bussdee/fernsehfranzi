@@ -50,3 +50,28 @@ export function auswerten(soll, anschlaege) {
   const treffer = Math.max(0, schlaege.filter((x) => x.stufe === "sehr-gut" || x.stufe === "gut").length - zuViel);
   return { schlaege, zuViel, treffer, versuche: soll.filter((s) => s.spielen).length + zuViel, versatz: Math.round(versatz) };
 }
+
+/** 9.1: Rückmeldung schon beim Spielen. Rückgabe: Funktion (Zeit eines Anschlags) → { i, abw, richtung: "genau"|"frueh"|"spaet" } oder null.
+    `anfang` = Versatz der letzten Runde; ab dem dritten Ton gilt der Median dieser Runde (wie in auswerten). */
+export function mitzaehler(soll, anfang = 40) {
+  const schlag = soll.length > 1 ? soll[1].t - soll[0].t : 1000, fenster = Math.min(300, schlag * 0.45);
+  const benutzt = new Set(), roh = [];
+  return (t) => {
+    let i = -1;
+    soll.forEach((s, j) => { if (s.spielen && !benutzt.has(j) && Math.abs(t - s.t) <= fenster && (i < 0 || Math.abs(t - s.t) < Math.abs(t - soll[i].t))) i = j; });
+    if (i < 0) return null;
+    benutzt.add(i);
+    roh.push(t - soll[i].t);
+    const mitte = roh.length < 3 ? anfang : [...roh].sort((a, b) => a - b)[Math.floor(roh.length / 2)];
+    const abw = Math.round(t - soll[i].t - Math.max(VERSATZ[0], Math.min(VERSATZ[1], mitte)));
+    return { i, abw, stufe: stufe(abw), richtung: Math.abs(abw) <= STUFEN[0][0] ? "genau" : abw < 0 ? "frueh" : "spaet" };
+  };
+}
+
+/** 9.1: Neigung einer Runde für den Tipp danach: "frueh" (eilt), "spaet" (hinkt) oder null */
+export function neigung(schlaege) {
+  const da = schlaege.filter((x) => x.spielen && x.abw !== null && Math.abs(x.abw) > STUFEN[0][0]);
+  const frueh = da.filter((x) => x.abw < 0).length, spaet = da.length - frueh;
+  if (da.length < 2 || frueh === spaet) return null;
+  return frueh > spaet ? "frueh" : "spaet";
+}

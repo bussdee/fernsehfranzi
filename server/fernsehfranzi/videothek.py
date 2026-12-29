@@ -1478,13 +1478,13 @@ class Videothek:
                     v = None
                 elif v is None:                                          # auch bei Automatik, wenn überall die Altersangabe fehlt
                     v = {"woche": diese, "titel": self._vorschlagen(e, diese, automatik=False), "ok": False}
-                    fragen = "Ein neues Wochenpaket für die Videothek wartet auf euer Ja (Eltern-Seite → Medien → Videothek)."
+                    fragen = "Ein neues Wochenpaket für die Videothek wartet auf euer Ja (Eltern-Seite → Filme & Videos → Videothek)."
                 elif v["woche"] < diese:                                 # nie bestätigt: Der alte Vorschlag gilt weiter
                     v = dict(v, woche=diese)
             elif v is None and not auto and naechste - jetzt <= timedelta(days=2):
                 woche = naechste.date().isoformat()
                 v = {"woche": woche, "titel": self._vorschlagen(e, woche, ohne=self.d["paket"]["titel"]), "ok": False}
-                fragen = "Der Vorschlag für das nächste Wochenpaket ist da (Eltern-Seite → Medien → Videothek)."
+                fragen = "Der Vorschlag für das nächste Wochenpaket ist da (Eltern-Seite → Filme & Videos → Videothek)."
             self.d["vorschlag"] = v if v and v["titel"] else None
             if (repr(self.d["vorschlag"]), repr(self.d["paket"])) != alt:
                 self._speichern_versuchen()
@@ -1505,7 +1505,7 @@ class Videothek:
             self._speichern_versuchen()
             if self.d["umstieg"] == "offen":
                 self._eltern_fragen("Neu: Filme und Serien gibt es für euer Kind jetzt in der Videothek zum Ausleihen, das freie Archiv ist aus. "
-                                    "Freigaben und Merklisten sind noch da. Einschalten: Eltern-Seite → Medien → Videothek.")
+                                    "Freigaben und Merklisten sind noch da. Einschalten: Eltern-Seite → Filme & Videos → Videothek.")
 
     def _paket_setzen(self, v):
         self.d["paket"] = {"woche": v["woche"], "titel": list(v["titel"])}

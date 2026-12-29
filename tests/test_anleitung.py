@@ -34,9 +34,10 @@ class Anleitung(unittest.TestCase):
         self.assertGreaterEqual(int(info.split("Pages:")[1].split()[0]), 25)
         info = subprocess.run(["pdfinfo", anleitung_pdf.KURZ_ZIEL], capture_output=True, text=True, check=True).stdout
         self.assertEqual(int(info.split("Pages:")[1].split()[0]), 1)
-        text = subprocess.run(["pdftotext", "-f", "3", "-l", "3", anleitung_pdf.HANDBUCH_ZIEL, "-"],
+        text = subprocess.run(["pdftotext", "-f", "3", "-l", "10", anleitung_pdf.HANDBUCH_ZIEL, "-"],
                               capture_output=True, text=True, check=True).stdout
-        self.assertIn("Inhalt", text)
+        self.assertTrue(text.startswith("Darum geht es"), "9.1.1: vorn steht, worum es geht (Leseprobe bei Amazon)")
+        self.assertIn("\fInhalt\n", text)
         self.assertNotIn(" 00\n", text, "Inhaltsverzeichnis ohne Seitenzahlen")
         with open(anleitung_pdf.KURZ_QUELLE, encoding="utf-8") as f:
             kurz = f.read()

@@ -162,8 +162,8 @@ class ElternSeite(MitServer):
             with s.expect_response("**/api/eltern/postfach"):
                 s.locator(".eh-eintrag:has-text('Chat %d') label.eh-zeile:has-text('Schreibt mit') select" % FREUND).select_option(p2)
             self.assertEqual(self.h.telegram.person_von({"id": FREUND}), p2)
-            s.evaluate("location.hash = '#belohnungen'")
-            s.wait_for_selector(".eh-stern:has-text('Zimmer aufgeräumt')", timeout=8000)
+            s.evaluate("location.hash = '#franzi/belohnungen/konto'")
+            s.wait_for_selector(".eh-stern:has-text('Zimmer aufgeräumt')", timeout=8000, state="attached")
             self.assertIn("3 💎", s.locator(".eh-karte:has-text('Diamanten-Buchungen')").first.inner_text())
             b.close()
         self.assertEqual(fehler, [])

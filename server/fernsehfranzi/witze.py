@@ -1,6 +1,6 @@
 """8.1: Witze, die Franzi erzählt (vorher die Kachel „Witz“). Ein Witz ist eine Liste von Zeilen; die letzte ist die Pointe.
 
-``fuer_tv(inhalte)`` hängt die eigenen Witze der Eltern an (Eltern-Seite → Spiele → Witze & Quizfragen,
+``fuer_tv(inhalte)`` hängt die eigenen Witze der Eltern an (Eltern-Seite → Lernen & Spielen → Witze & Quizfragen,
 Einstellung ``inhalte.witze``: ``{"zeilen": [...]}`` oder alt ``{"frage", "pointe"}``). Franzi erzählt sie in ihrem
 Zimmer Zeile für Zeile (OK = weiter); ihre Sprechblase auf der Startseite nutzt dafür ``sprueche.WITZE``.
 """

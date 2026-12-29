@@ -110,8 +110,8 @@ class Songs(unittest.TestCase):
                     z.writestr(k + "/song.json", json.dumps({"titel": k, "linie": k[:2], "tempo": 90, "start": 0.1, "einsaetze": [4]}))
                     z.writestr(k + "/aufnahme.ogg", OGG)
                 if mit_fehler:
-                    z.writestr("k9-kaputt/song.json", json.dumps({"titel": "x", "linie": "k9", "tempo": 90, "start": 0, "einsaetze": [4]}))
-                    z.writestr("k9-kaputt/aufnahme.ogg", OGG)
+                    z.writestr("k99-kaputt/song.json", json.dumps({"titel": "x", "linie": "k99", "tempo": 90, "start": 0, "einsaetze": [4]}))
+                    z.writestr("k99-kaputt/aufnahme.ogg", OGG)
             return puffer.getvalue()
         with self.assertRaises(ValueError):
             self.hub.band_songs_anlegen({}, self.datei(paket(True), "f.zip"))

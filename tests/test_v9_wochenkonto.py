@@ -243,7 +243,7 @@ class ImBrowser(unittest.TestCase):
 
     def test_eltern_schalten_ein_und_jugendlicher_sieht_es(self):
         h = hub_fuer(self, uhr=Uhr(MO))
-        s = eltern_seite(self, self.browser, h, "regeln/zeit")
+        s = eltern_seite(self, self.browser, h, "regeln/zeit/konto")
         karte = s.locator(".eh-karte:has(h2:text-is('🗓️ Wochenkonto')), .eh-karte:has(h3:text-is('🗓️ Wochenkonto'))")
         karte.wait_for()
         karte.locator("input[type=number]").first.fill("600")
@@ -254,8 +254,7 @@ class ImBrowser(unittest.TestCase):
         self.assertEqual(self.fehler, [])
         tv = oeffne_tv(self, self.browser, h)
         tv.evaluate("() => { location.hash = '#spiel-konto'; }")
-        tv.wait_for_selector(".kt-karte")
-        tv.keyboard.press("ArrowRight")
+        tv.locator(".ue-karte", has_text="Wochenkonto").click()
         tv.wait_for_selector(".kt-wk")
         text = tv.inner_text(".kt-flaeche")
         self.assertIn("10 h 00 min übrig", text)
@@ -269,8 +268,8 @@ class ImBrowser(unittest.TestCase):
         self.assertEqual(s.locator("text=Wochenkonto").count(), 0)
         tv = oeffne_tv(self, self.browser, h)
         tv.evaluate("() => { location.hash = '#spiel-konto'; }")
-        tv.wait_for_selector(".kt-karte")
-        self.assertEqual(tv.locator(".seite-reiter-knopf").all_inner_texts()[-2:], ["🏅 Sticker", "🎟️ Gutschein"])
+        tv.wait_for_selector(".ue-karte")
+        self.assertEqual(tv.locator(".ue-name").all_inner_texts()[-2:], ["Meine Sticker", "Gutschein"])
         self.assertNotIn("Wochenkonto", tv.inner_text("#overlay-wurzel"))
 
 

@@ -109,6 +109,27 @@ export function tageWahl(tage, bei) {
   return box;
 }
 
+/* 9.1.1: Lange Seiten haben oben Reiter; zu sehen ist immer nur eine Gruppe. Gebaut werden alle, damit die Suche jede Einstellung findet
+ * und direkt dorthin springt (Ereignis „eh-tab“). Die Wahl bleibt, auch wenn die Seite neu gezeichnet wird. */
+const tabWahl = new Map();
+export const tabMerken = (seite, tab) => { if (tab) tabWahl.set(seite, tab); };
+/** gruppen: [[Kürzel, Beschriftung, Karten], …]; leere Gruppen fallen weg */
+export function unterseiten(seite, gruppen) {
+  const da = gruppen.map(([k, t, karten]) => [k, t, [].concat(karten).filter(Boolean)]).filter((x) => x[2].length);
+  if (da.length < 2) return da.flatMap((x) => x[2]);
+  const flaechen = da.map(([k, , karten]) => el("div", { class: "eh-tab", "data-tab": k, role: "tabpanel" }, ...karten));
+  const knoepfe = da.map(([k, t]) => el("button", { type: "button", role: "tab", "data-tab": k, text: t }));
+  const oeffne = (k) => da.forEach(([x], i) => { flaechen[i].hidden = x !== k; knoepfe[i].classList.toggle("an", x === k); knoepfe[i].setAttribute("aria-selected", String(x === k)); });
+  const waehle = (k) => {
+    oeffne(k); tabWahl.set(seite, k);
+    const teile = location.hash.slice(1).split("/");
+    if (teile[1] === seite) history.replaceState(null, "", `#${teile[0]}/${seite}/${k}`);
+  };
+  da.forEach(([k], i) => { knoepfe[i].addEventListener("click", () => waehle(k)); flaechen[i].addEventListener("eh-tab", () => waehle(k)); });
+  oeffne(da.some(([k]) => k === tabWahl.get(seite)) ? tabWahl.get(seite) : da[0][0]);
+  return [el("div", { class: "eh-tabs", role: "tablist" }, ...knoepfe), ...flaechen];
+}
+
 /** 9.0.8: lange Listen nach Anfangsbuchstaben bündeln: [{von: "A", bis: "D", es: [...]}, …], höchstens etwa ``je`` Einträge zusammen */
 export function nachBuchstaben(alle, name, je = 18) {
   const nach = new Map(), aus = [];

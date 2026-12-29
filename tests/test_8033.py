@@ -29,7 +29,7 @@ class Erweitert(unittest.TestCase):
         for bereich in ("testen", "franzitest"):                         # 8.0.168/8.0.212: für alle sichtbar
             self.assertNotIn('"%s"' % bereich, erweitert)
         self.assertIn("nurErweitert(x.scraper)", js)
-        self.assertIn("karteEigeneKlaenge(), karteMusik()", js)          # 8.0.60: Klang-Ordner wieder für alle sichtbar
+        self.assertIn("klaengeEigen: karteEigeneKlaenge()", js)          # 8.0.60: Klang-Ordner wieder für alle sichtbar
         self.assertIn("karteErweitert()", js)
         self.assertNotIn("REITER[r].bereiche.map(", js)
 

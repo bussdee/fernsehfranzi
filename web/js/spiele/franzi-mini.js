@@ -1,7 +1,7 @@
 /* FernsehFranzi 8.0.53 - kleine Spiele bei Franzi (ohne Sterne, wie die anderen Minispiele bei ihr; Zähne putzen: zaehneputzen.js):
  *   Schlaflied: Jedes OK spielt den nächsten Ton einer Spieluhr-Melodie; Franzi wird müder, nach 16 Tönen schläft sie.
  * DOM statt Canvas (ruhig für den Pi 3), keine Daueranimation - nur ein Glitzern beim Fertigwerden. */
-import { el, franzi } from "../gemeinsam.js";
+import { el, franzi, franziTraegt } from "../gemeinsam.js";
 import { ton, liedSpielen, hafter } from "./kern.js";
 import { ZEICHNUNG } from "./franzi-daten.js";
 import { gemalt } from "./spielgrafik.js";              /* v9 P19: gezeichnete Motive und Szenen */
@@ -111,13 +111,16 @@ export function trickUeben(flaeche, info, fertig) {
       reihe, satz)));
   const neu = () => { z.folge = Array.from({ length: laenge }, () => Object.keys(PFEILE)[Math.floor(Math.random() * 4)]); };
   const zeigeReihe = () => reihe.replaceChildren(...z.folge.map((p, i) => el("span", { class: "tr-feld" + (i < z.eingabe ? " ok" : ""), text: i < z.eingabe ? PFEILE[p] : "?" })));
+  /* 9.1: gewachsen macht Franzi jeden Pfeil mit Armen und Beinen vor (klein bleibt es beim Pfeil) */
+  const ZEIGT = { ArrowLeft: "links", ArrowRight: "rechts", ArrowUp: "hoch", ArrowDown: "runter" };
+  const zeigFigur = (pfeil = "") => figur.replaceChildren(franzi("froh", "tr-figur", { ...franziTraegt(), haltung: ZEIGT[pfeil] || "" }));
   function vormachen() {
     z.zeigt = true; z.eingabe = 0; zeigeReihe();
     let i = 0;
     z.uhr?.();
     z.uhr = haft.intervall(() => {
-      if (i >= z.folge.length) { z.uhr?.(); anzeige.textContent = ""; z.zeigt = false; satz.textContent = "Jetzt du! Drück die Pfeile in der gleichen Reihenfolge."; return; }
-      anzeige.textContent = PFEILE[z.folge[i]]; anzeige.classList.remove("an"); void anzeige.offsetWidth; anzeige.classList.add("an");
+      if (i >= z.folge.length) { z.uhr?.(); zeigFigur(); anzeige.textContent = ""; z.zeigt = false; satz.textContent = "Jetzt du! Drück die Pfeile in der gleichen Reihenfolge."; return; }
+      zeigFigur(z.folge[i]); anzeige.textContent = PFEILE[z.folge[i]]; anzeige.classList.remove("an"); void anzeige.offsetWidth; anzeige.classList.add("an");
       ton("bewegen", { faktor: 1 + i * 0.1 }); i++;
     }, 800);
   }
@@ -128,7 +131,7 @@ export function trickUeben(flaeche, info, fertig) {
       if (z.aus || z.zeigt) return true;
       if (!PFEILE[t]) return t === "Enter" || t === " ";
       if (t === z.folge[z.eingabe]) {
-        z.eingabe++; ton("punkt", { faktor: 1 + z.eingabe * 0.08 }); zeigeReihe();
+        z.eingabe++; zeigFigur(t); ton("punkt", { faktor: 1 + z.eingabe * 0.08 }); zeigeReihe();
         if (z.eingabe >= z.folge.length) {
           figur.replaceChildren(franzi("jubel", "tr-figur")); figur.classList.add("tr-geschafft");
           satz.textContent = "Super! Genau so geht das! 🌟"; ton("sieg"); ende(true);

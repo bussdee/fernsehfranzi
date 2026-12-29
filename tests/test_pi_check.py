@@ -8,9 +8,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import pi_check  # noqa: E402
 
 VOR = {
-    "host": "nutzer@geraet", "pfad": "~/familyhub", "zeit": "2026-11-20T19:00:00",
+    "host": "nutzer@geraet", "pfad": "~/fernsehfranzi", "zeit": "2026-11-20T19:00:00",
     "boot_id": "a", "uptime_s": 100.0,
-    "dienste": {"familyhub-server.service": "active", "familyhub-cec.service": "active",
+    "dienste": {"fernsehfranzi-server.service": "active", "fernsehfranzi-eingabe.service": "active",
                 "fernsehfranzi-retropie.service": "inactive"},
     "fehlgeschlagen": [], "ports": ["0.0.0.0:22", "127.0.0.1:8765"],
     "speicher_verfuegbar_mib": 400, "platte_frei_mib": 40000, "version": "2.4.0", "hub_ordner": True,
@@ -29,8 +29,8 @@ class Nach(unittest.TestCase):
 
     def test_dienst_ausgefallen_ist_rot(self):
         nach = copy.deepcopy(VOR)
-        nach["dienste"]["familyhub-server.service"] = "failed"
-        nach["fehlgeschlagen"] = ["familyhub-server.service"]
+        nach["dienste"]["fernsehfranzi-server.service"] = "failed"
+        nach["fehlgeschlagen"] = ["fernsehfranzi-server.service"]
         punkte = pi_check.pruefe_nach(VOR, nach)
         self.assertEqual(stufen(punkte).count("rot"), 2)
 

@@ -141,7 +141,7 @@ class AmFernseher(unittest.TestCase):
             for wort in ("Franzis", "Diamant", "Sticker", "Mama"):
                 self.assertNotIn(wort, text, bereich)
         s.evaluate("() => { location.hash = '#spiel-konto'; }")
-        s.wait_for_selector(".kt-karte")
+        s.wait_for_selector(".ue-karte")
         text = s.inner_text("#overlay-wurzel")
         for wort in ("Sticker", "💎", "Diamant", "Mama"):
             self.assertNotIn(wort, text)

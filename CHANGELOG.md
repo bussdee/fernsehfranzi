@@ -2,6 +2,45 @@
 
 Alle nennenswerten Änderungen an FernsehFranzi. Versionsquelle ist die Datei `VERSION`.
 
+## 9.1.1 – Übersichtlicher Elternbereich, Hörbücher im Shop (30.12.2026)
+
+- **Elternbereich neu geordnet**: elf statt dreizehn Gruppen und ein Thema je Seite. Lange Seiten haben oben Reiter, die Suche springt gleich
+  in den richtigen. „Filme & Musik“ gibt es nicht mehr: Alles zu Filmen steht in der Videothek, Musik und Hörbücher haben je eine eigene
+  Seite. Das Bass-Abenteuer ist eine Seite statt vier. Alte Lesezeichen führen weiter.
+- **Musik und Hörbücher auswählen**: eine Liste statt drei. Je Ordner, Band oder Reihe steht da „Aus“, „Im Shop“ oder „Gratis“, auch für
+  einen ganzen Ordner auf einmal. Ordner heißen wie auf eurem Server. Ist der Shop an und nichts gratis, warnt die Seite.
+- **Ordner** tragt ihr jetzt direkt auf der passenden Seite ein.
+- **Hörbuch-Shop** (ab Werk aus): Ihr gebt Reihen gratis frei, weitere Hörbücher holt sich euer Kind mit Diamanten. „Gute Nacht“ spielt
+  dann nur, was ihm gehört. Schon gehörte Hörbücher lassen sich beim Umstieg mit einem Knopf schenken.
+- **Musik-Shop zum Stöbern**: Alben nach Kategorien (Kinderlieder, Pop, Rock, Hip-Hop …), nach Künstlern oder alle von A bis Z. Bisher
+  standen nur zehn Alben im Schaufenster. Eine Vorschau aufs Angebot steht jetzt auch unter der eigenen Musik. Die Kategorien
+  holt sich der Fernseher beim ersten Öffnen im Hintergrund, bei vielen Alben dauert das einige Minuten. Der Shop öffnet schneller.
+- **Musik-Kachel**: oben Musik, Hörbücher, Shop und Gute Nacht. Hörbücher gehen auch am Tag, ohne Einschlaf-Timer. Ist die Musik
+  gesperrt, steht Gute Nacht weiter allein auf der Startseite.
+- **Handbuch**: Am Anfang steht jetzt auf vier Seiten, worum es geht und für wen FernsehFranzi passt. Bilder, Wege und Beschreibungen
+  sind auf dem Stand dieser Version, das Taschenbuch ist neu gesetzt.
+- **Ausliefern aufgeräumt** (für Entwickler): `make v3-deploy`, das Einrichten auf dem Gerät und die Prüfung kennen nur noch
+  FernsehFranzi selbst. Alles zur Umstellung von Version 2.5 ist weg, ebenso die alten Befehle `make deploy`, `make rollback` und
+  `make pi-probe`. Der Plan zeigt die Version auf dem Fernseher und was neu, geändert und entfernt ist.
+
+## 9.1.0 – Musik-Shop, Malen, Bass im Takt und mehr Überblick (29.12.2026)
+
+- **Mein Tag und Mein Konto** beginnen jetzt mit einer Übersicht aus großen Karten. Jede Karte zeigt gleich, wie es steht: „2 von 5
+  erledigt“, „noch 45 min“, „12 von 72“. OK öffnet eine Karte, STOP führt immer genau eine Ebene zurück. Läuft gerade eine Liste, steht
+  euer Kind sofort darin. Diamanten und Level stehen nur noch in „Mein Konto“, „Franzis Aufgaben“ ist eine Karte in „Mein Tag“. Auch
+  die beiden Kacheln sagen, was ansteht.
+- **Musik-Shop** (ab Werk aus, Eltern-Seite → Medien → Filme & Musik): Statt des ganzen Archivs hört euer Kind seine eigene Sammlung. Ihr
+  gebt Ordner gratis frei, Alben und Lieder gibt es für Diamanten, mit Reinhören und Wunschzettel. Ihr könnt Lieder auch schenken.
+- **Malen**: Sticker sind wieder zu sehen und lassen sich aufkleben und drehen. Neu sind Sprühdose, Glitzer, Regenbogen,
+  Stempel, gefüllte Formen, Spiegel-Malen und Hintergründe. Ein angefangenes Bild bleibt als Entwurf erhalten.
+- **Bass-Abenteuer**: Zu jedem Ton leuchtet im richtigen Moment das Zupf-Tor der Saite auf, dazu zählen Lampen „1 und 2 und“ mit. Franzi
+  sagt gleich, ob ein Ton zu früh oder zu spät kam. 35 neue Übungen zu Takt, Groove und Stilen und 9 neue Lieder.
+- **Bereiche**: Malen, Fotos und Gestalten stehen jetzt unter „Kreativ“, Hörbücher und Vorlesen unter „Geschichten“.
+- **Die gewachsene Franzi** bewegt sich an den gezeichneten Gelenken, hat eigene Haltungen und ist überall eingebaut.
+- **Urkunden** lassen sich direkt beim Erreichen drucken.
+- **Tux Paint**: Bilder aus Tux Paint stehen jetzt in Malen unter „Meine Bilder“. Ist ein freies Programm nicht mehr installiert,
+  verschwindet seine Kachel.
+
 ## 9.0.14 – Videothek ist in der Sperrzeit zu (26.12.2026)
 
 - Bisher blieb die ganze Videothek in den Ferien und am Wochenende auch in der Sperrzeit offen, wenn Premium eingeschaltet war. Jetzt ist

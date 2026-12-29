@@ -82,7 +82,9 @@ export default {
           el("div", { class: "lo-balken" }, el("i", { style: `transform: scaleX(${f.stationen ? f.gekonnt / f.stationen : 0})` })), el("span", { class: "stand", text: f.stationen ? `${f.gekonnt} von ${f.stationen} gekonnt` : "Noch leer" })), () => karte(f.id));
         return k;
       }));
-      const unten = el("div", { class: "lo-unten" }, u.faellig ? knopf(`Wiederholen (${u.faellig})`, () => starte("start", { art: "wackel" })) : null, knopf("Was kann ich?", statistik), knopf(u.abzeichen ? `Abzeichen (${u.abzeichen})` : "Abzeichen", abzeichen),
+      const abz = knopf(u.abzeichen ? `Abzeichen (${u.abzeichen})` : "Abzeichen", abzeichen);
+      if (u.abzeichen) druckStand(api).then((x) => { if (x.aktiv) abz.textContent = `🖨️ Urkunden (${u.abzeichen})`; });      /* 9.1 */
+      const unten = el("div", { class: "lo-unten" }, u.faellig ? knopf(`Wiederholen (${u.faellig})`, () => starte("start", { art: "wackel" })) : null, knopf("Was kann ich?", statistik), abz,
         api.oeffneOrdner ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null);
       if (!u.faecher.length) return void blatt([kopf("Lernen", ""), el("div", { class: "b-leer lo-leer" }, el("span", { text: "Hier ist gerade kein Fach eingeschaltet." }), el("span", { class: "leise", text: "Eure Eltern können Fächer auf der Eltern-Seite auswählen." }), api.oeffneOrdner ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null)]);
       blatt([kopf("Lernen", u.aelter ? "" : `Klasse ${u.klasse}`, u.aelter ? null : marke("⭐", String(u.sterne), `${u.sterne} Sterne gesammelt`), u.diamanten.grenze ? marke("💎", `${u.diamanten.heute} von ${u.diamanten.grenze} heute`, "Diamanten heute") : null),
@@ -170,8 +172,9 @@ export default {
 
     /* ---------------------------------------------------------------- Abzeichen */
     async function abzeichen() {
-      const d = await lade(async () => ({ ...(await api.hole("/api/lernen/statistik")), druck: (await druckStand(api)).aktiv }), abzeichen);
+      const d = await lade(async () => ({ ...(await api.hole("/api/lernen/statistik")), ...await druckStand(api).then((x) => ({ druck: x.aktiv, bitten: x.bitten })) }), abzeichen);
       if (!d) return;
+      const gefragt = (x) => d.bitten.some((b) => b.art === "urkunde" && b.titel === "Urkunde: " + x.name && b.stand !== "nein");
       const auffrischen = (x) => starte("start", { art: "station", sid: x.sid }, { zurueck: abzeichen });
       /* 9.0.4: mit Drucker fragt OK erst, was das Kind möchte */
       const waehle = (x) => { if (!d.druck) { auffrischen(x); return; }
@@ -186,8 +189,8 @@ export default {
         } catch (e) { api.hinweis(e.message, 5000); ton("fehler"); }
       };
       const info = el("div", { class: "lp-info" });
-      const k = d.abzeichen.map((x) => { const m = waehlbar(el("button", { class: "lo-medaille", type: "button", tabindex: "-1", style: `--fach: ${FACH[x.fach].farbe}` }, el("span", { class: "band" }), el("span", { class: "muenze" }, bild(x.symbol)), el("span", { class: "name", text: x.name })), () => waehle(x)); m.__x = x; return m; });
-      blatt([kopf("Meine Abzeichen", k.length ? (k.length === 1 ? "1 Abzeichen" : `${k.length} Abzeichen`) : ""), k.length ? el("div", { class: "lo-medaillen", "data-rollt": "" }, ...k) : el("div", { class: "b-leer lo-leer" }, u.franzi ? franzi("froh") : null, el("span", { text: "Dein erstes Abzeichen wartet auf dich." }), el("span", { class: "leise", text: "Du bekommst es, wenn eine Station an drei Tagen sitzt." }), knopf("Zur Übersicht", uebersicht)), k.length ? info : null,
+      const k = d.abzeichen.map((x) => { const m = waehlbar(el("button", { class: "lo-medaille", type: "button", tabindex: "-1", style: `--fach: ${FACH[x.fach].farbe}` }, el("span", { class: "band" }), el("span", { class: "muenze" }, bild(x.symbol)), el("span", { class: "name", text: x.name }), d.druck ? el("span", { class: "druck", text: gefragt(x) ? "✅ unterwegs" : "🖨️ Urkunde" }) : null), () => waehle(x)); m.__x = x; return m; });
+      blatt([kopf(d.druck && k.length ? "Meine Abzeichen und Urkunden" : "Meine Abzeichen", k.length ? (k.length === 1 ? "1 Abzeichen" : `${k.length} Abzeichen`) : ""), k.length ? el("div", { class: "lo-medaillen", "data-rollt": "" }, ...k) : el("div", { class: "b-leer lo-leer" }, u.franzi ? franzi("froh") : null, el("span", { text: "Dein erstes Abzeichen wartet auf dich." }), el("span", { class: "leise", text: "Du bekommst es, wenn eine Station an drei Tagen sitzt." }), knopf("Zur Übersicht", uebersicht)), k.length ? info : null,
         hilfe(["← → ↑ ↓", "anschauen"], ["OK", k.length ? (d.druck ? "auswählen" : "auffrischen") : "zurück"], ["STOP", "zurück"])], { klasse: "lo-abz", zurueck: uebersicht,
         beiWahl: (m) => m?.__x && info.replaceChildren(el("b", { text: `Gekonnt seit ${datum(m.__x.seit)}` }), el("span", { text: d.druck ? "OK: Urkunde ausdrucken oder noch einmal üben" : u.aelter ? "" : "Mama und Papa können dir dafür eine Urkunde drucken." })) });
     }

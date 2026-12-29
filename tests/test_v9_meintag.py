@@ -293,11 +293,13 @@ class AmFernseher(Fall):
             s.wait_for_selector(".mt-held.geschafft")
             self.assertEqual(self.hub.diamanten.verfuegbar, 2)
             s.keyboard.press("Escape")
+            s.wait_for_selector(".ue-karte.fertig")
+            s.keyboard.press("Escape")
             s.wait_for_selector(".overlay", state="detached")
             s.reload()                                                  # der Blick kommt nur einmal von selbst
             self.oeffnen(s)
             self.assertEqual(s.locator(".mt-blick").count(), 0)
-            self.assertEqual(s.locator(".seite-reiter-knopf:has-text('Morgen-Blick')").count(), 1, "nachlesen geht weiter")
+            self.assertEqual(s.locator(".ue-karte:has-text('Morgen-Blick')").count(), 1, "nachlesen geht weiter")
         self.assertEqual(self.fehler, [])
 
     def test_alte_antwort_nimmt_keinen_haken_zurueck(self):

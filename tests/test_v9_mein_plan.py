@@ -269,7 +269,7 @@ class AmFernseher(Fall):
             s.fill(".eh-pin", "482913")
             s.click("button:has-text('Anmelden')")
             s.wait_for_selector(".eh-leiste")
-            s.goto(url + "#meintag/meintag")
+            s.goto(url + "#meintag/meintag/eigenes")
             k = s.locator(".eh-eigenes")
             k.locator("text=Mathe").wait_for()
             self.assertIn("in 3 Tagen", k.inner_text())

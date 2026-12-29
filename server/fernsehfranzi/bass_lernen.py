@@ -15,7 +15,7 @@ import logging
 import math
 import os
 
-from . import daten
+from . import bass_linien, daten
 
 log = logging.getLogger("fernsehfranzi.bass")
 
@@ -30,9 +30,11 @@ REGIONEN = [
     {"id": "instrument", "name": "Der Instrumenten-Start", "symbol": "🎸"},
     {"id": "saiten", "name": "Die Saiten-Werkstatt", "symbol": "🧰"},
     {"id": "rhythmus", "name": "Das Rhythmus-Studio", "symbol": "🥁"},
+    {"id": "takt", "name": "Die Takt-Schule", "symbol": "⏱️"},                                 # 9.1
     {"id": "griffbrett", "name": "Der Griffbrett-Dschungel", "symbol": "🌴"},                  # 8.0.178
     {"id": "basslinien", "name": "Die Basslinien-Arena", "symbol": "🏟️"},                    # 8.0.183
-    {"id": "buehne", "name": "Die Rockband-Bühne", "symbol": "🎤", "bald": True},
+    {"id": "groove", "name": "Der Groove-Keller", "symbol": "🕺"},                             # 9.1: mit Schlagzeug
+    {"id": "stile", "name": "Die Musik-Weltreise", "symbol": "🌍"},                            # 9.1: Rock, Reggae, Blues …
 ]
 
 FAEHIGKEITEN = {
@@ -43,6 +45,8 @@ FAEHIGKEITEN = {
     "griff_e": "Greifen auf der E-Saite", "griff_a": "Greifen auf der A-Saite", "tonleiter": "Erste Ton-Treppe",   # 8.0.178
     "linie_lernen": "Basslinien lernen", "linie_takt": "Basslinien im Takt",                                      # 8.0.183
     "griff_d": "Greifen auf der D-Saite", "saiten_wechsel": "Saiten wechseln", "tempo": "Schneller spielen",    # 8.0.256
+    "puls": "Den Puls halten", "achtel": "Achtelnoten", "groove": "Mit dem Schlagzeug spielen", "sprung": "Quinten und Oktaven",
+    "stile": "Musikstile spielen",                                                                               # 9.1
 }
 
 # typ: kennenlernen (irgendein Ton) · ton (Saiten der Reihe nach) · mix (zufällige Reihenfolge) · rhythmus (Muster zum Metronom)
@@ -151,10 +155,104 @@ MISSIONEN += [                                                                  
      "ziel": "*", "punkte": 30, "sticker": "bass-rock",
      "franzi": "Jetzt wird's laut: die Rock-Linie! Ton, Pause, zwei Töne – Haare schütteln erlaubt!"},
 ]
+
+
+def _uebung(mid, titel, region, voraus, faehig, tempo, noten, franzi, teilung=1, punkte=20, **mehr):
+    """9.1: Rhythmus-Mission aus einer Kurzschrift. Je Schritt ein Zeichen: "*" = irgendeine Saite, "." = Pause, "E" = leere Saite,
+    "A2" = A-Saite, 2. Bund. ``band``: mit Schlagzeug · ``leise``: Takte ohne Klick (ab 0) · ``takt``: Schläge je Takt."""
+    schritte = [None if z in ".*" else [z[0], int(z[1:] or 0)] for z in noten.split()]
+    muster = "".join("." if z == "." else "x" for z in noten.split())
+    m = {"id": mid, "titel": titel, "region": region, "typ": "rhythmus", "voraus": [voraus], "faehigkeiten": faehig.split(), "tempo": tempo,
+         "teilung": teilung, "muster": muster, "ziel": "*", "punkte": punkte, "franzi": franzi, **mehr}
+    if any(schritte):
+        m.update(schritte=schritte, toene=[bass_linien.ton(*s) if s else "-" for s in schritte])
+    return m
+
+
+MISSIONEN += [                                                                   # 9.1: Takt-Schule - nur der Takt zählt
+    _uebung("puls-1", "Der Herzschlag", "takt", "takt-1", "puls", 60, "* * * * " * 4,
+            "Musik hat einen Herzschlag. Zähl laut mit: 1, 2, 3, 4! Schau, wie die Knöpfe leuchten."),
+    _uebung("puls-2", "Nur die Eins", "takt", "puls-1", "puls pausen", 70, "* . . . " * 4,
+            "Die Eins ist der wichtigste Schlag. Zupf nur bei der Eins und zähl leise weiter."),
+    _uebung("puls-3", "Eins und drei", "takt", "puls-2", "puls pausen", 76, "* . * . " * 4,
+            "Fuß tippen hilft! Dein Fuß geht immer, die Finger nur bei 1 und 3."),
+    _uebung("puls-4", "Zwei und vier", "takt", "puls-3", "puls pausen", 70, ". * . * " * 4,
+            "Jetzt andersherum: Bei 2 und 4 klatscht das Publikum. Da zupfst du!"),
+    _uebung("puls-5", "Klick-Versteck", "takt", "puls-3", "puls", 70, "* * * * " * 4,
+            "Im dritten Takt versteckt sich der Klick. Spiel einfach weiter. Die Lampen helfen dir!", leise=[2], sticker="bass-puls", punkte=30),
+    _uebung("achtel-1", "Eins und zwei und", "takt", "puls-4", "achtel", 60, "* . * . * * * . " * 2,
+            "Zwischen zwei Schlägen ist Platz für ein „und“. Zähl: eins, zwei, drei-und-vier!", teilung=2),
+    _uebung("achtel-2", "Regentropfen", "takt", "achtel-1", "achtel", 56, "* * * * * * * * " * 2,
+            "Lauter Achtel, wie Regentropfen: eins-und-zwei-und-drei-und-vier-und. Nimm zwei Finger abwechselnd!", teilung=2),
+    _uebung("walzer-1", "Drei statt vier", "takt", "puls-4", "puls", 84, "* . . * . . * * * * . . ",
+            "Ein Walzer zählt nur bis drei: EINS, zwei, drei. Dazu kann man sich im Kreis drehen!", takt=3),
+    _uebung("puls-6", "Großes Klick-Versteck", "takt", "puls-5", "puls", 76, "* * * * " * 5,
+            "Jetzt versteckt sich der Klick zweimal. Bleib ganz ruhig in deinem Puls.", leise=[1, 3]),
+    _uebung("puls-7", "Flotter Puls", "takt", "puls-6", "puls tempo", 96, "* * * * " * 4,
+            "Schneller, aber locker. Kleine Bewegungen, die Hand bleibt nah an der Saite."),
+    _uebung("achtel-3", "Dazwischen", "takt", "achtel-2", "achtel pausen", 56, ". * . * . * . * " * 2,
+            "Das ist knifflig: Zupf nur beim „und“! Der Klick kommt immer kurz vor dir.", teilung=2),
+    _uebung("takt-meister", "Takt-Meister-Prüfung", "takt", "achtel-3", "puls achtel pausen", 66, "* . * . * * * . * . . . * * * . " * 2,
+            "Die große Prüfung mit Schlagzeug! Viertel, Achtel und Pausen, alles dabei.", teilung=2, band=True, punkte=40, sticker="bass-takt-meister"),
+]
+MISSIONEN += [                                                                   # 9.1: Groove-Keller - Töne zum Schlagzeug
+    _uebung("groove-1", "Deine erste Band-Probe", "groove", "takt-3", "groove", 70, "E E E E " * 4,
+            "Heute spielt ein Schlagzeug mit! Bleib auf der E-Saite. Bass und Schlagzeug sind beste Freunde.", band=True),
+    _uebung("groove-2", "Wechsel auf der Eins", "groove", "groove-1", "groove saiten_wechsel", 72, "E E E E A A A A " * 2,
+            "Auf der Eins wechselst du die Saite. Schau schon vorher auf den Ring!", band=True),
+    _uebung("groove-3", "Luft im Groove", "groove", "groove-2", "groove pausen", 72, "E . E E A . A A " * 2,
+            "Pausen machen einen Groove erst cool. Leg den Finger kurz auf die Saite, dann ist sie still.", band=True),
+    _uebung("groove-4", "Runde durch drei Saiten", "groove", "groove-2", "groove saiten_wechsel", 76, "E E E E A A A A D D D D A A A A",
+            "E, A, D und zurück: So sind viele Lieder gebaut.", band=True),
+    _uebung("groove-5", "Der gute Nachbar", "groove", "groove-3", "groove sprung", 66, "E E A2 A2 A A D2 D2 " * 2,
+            "Zu jedem Grundton gibt es einen Nachbarn, der immer passt: eine Saite höher, zwei Bünde weiter. Er heißt Quinte.", band=True),
+    _uebung("groove-6", "Oktav-Sprung", "groove", "groove-5", "groove sprung", 66, "E D2 E D2 A G2 A G2 " * 2,
+            "Tief und hoch, derselbe Ton! Von der E-Saite zur D-Saite, zweiter Bund.", band=True),
+    _uebung("groove-7", "Achtel-Motor", "groove", "groove-4", "groove achtel", 58, "E E E E E E E E A A A A A A A A",
+            "Jetzt brummt der Motor: Achtel auf einem Ton. Ganz gleichmäßig!", teilung=2, band=True),
+    _uebung("groove-8", "Vier Akkorde für tausend Lieder", "groove", "groove-5", "groove griff_e griff_a", 72,
+            "A A A A E1 E1 E1 E1 A3 A3 A3 A3 E3 E3 E3 E3", "A, F, C, G: Mit diesen vier Tönen kannst du unglaublich viele Lieder begleiten.", band=True),
+    _uebung("groove-9", "Anschub", "groove", "groove-7", "groove achtel pausen", 62, "E . E E . E E . A . A A . A A . ",
+            "Ein Groove zum Kopfnicken. Hör ihn dir erst an!", teilung=2, band=True),
+    _uebung("groove-10", "Der Spaziergang", "groove", "groove-8", "groove tonleiter", 72, "E E3 A A2 A A3 D D2 " * 2,
+            "Der Bass geht spazieren: Jeder Schritt ist ein neuer Ton.", band=True, punkte=40, sticker="bass-groove"),
+]
+MISSIONEN += [                                                                   # 9.1: Musik-Weltreise - eigene Muster je Stil
+    _uebung("stil-rock", "Rock", "stile", "groove-7", "stile achtel", 66, "E E E E E E E3 E3 A A A A A A E3 E3 " * 2,
+            "Rock! Kräftige Achtel, immer nach vorn.", teilung=2, band=True),
+    _uebung("stil-reggae", "Reggae", "stile", "groove-5", "stile pausen", 60, ". . E . A2 . E . . . A . D2 . A . " * 2,
+            "Auf Jamaika lässt der Bass die Eins oft frei. Lehn dich zurück und genieß die Pause.", teilung=2, band=True),
+    _uebung("stil-country", "Country", "stile", "groove-5", "stile sprung", 88, "E . A2 . E . A2 . A . D2 . A . D2 . ",
+            "Yippie! Der Bass wippt wie ein Pferd: Grundton, Quinte, Grundton, Quinte.", band=True),
+    _uebung("stil-disco", "Disco", "stile", "groove-6", "stile sprung achtel", 56, "E D2 E D2 E D2 E D2 A G2 A G2 A G2 A G2 ",
+            "Unter der Glitzerkugel hüpft der Bass in Oktaven.", teilung=2, band=True),
+    _uebung("stil-walzer", "Walzer", "stile", "walzer-1", "stile", 92, "E . . A2 . . E . . A2 . . A . . D2 . . A . . E . . ",
+            "Willkommen in Wien! Eins, zwei, drei. Du spielst nur die Eins.", takt=3, band=True),
+    _uebung("stil-ballade", "Ballade", "stile", "groove-8", "stile", 60, "A . . A3 E1 . . E3 A3 . . A2 E3 . . E3 ",
+            "Ein langsames Lied für Kerzenlicht. Lass die Töne lange klingen.", band=True),
+    _uebung("stil-funk", "Funk", "stile", "groove-9", "stile achtel pausen", 58, "E . . E . E3 E . " * 4,
+            "Funk ist wie Verstecken spielen: Die Töne kommen da, wo man sie nicht erwartet.", teilung=2, band=True),
+    _uebung("stil-latin", "Latin", "stile", "groove-9", "stile achtel pausen", 58, "A . . A3 . . E . E . . A2 . . A . " * 2,
+            "Sonne, Strand und Trommeln: drei Töne, die tanzen wollen.", teilung=2, band=True),
+    _uebung("stil-blues", "Der zwölftaktige Blues", "stile", "groove-10", "stile groove", 84,
+            "E E E E " * 4 + "A A A A " * 2 + "E E E E " * 2 + "A2 A2 A2 A2 A A A A E E E E A2 A2 A2 A2",
+            "Zwölf Takte, drei Töne: Damit hat fast die ganze Rockmusik angefangen. Du schaffst das!", band=True, punkte=40, sticker="bass-blues"),
+    _uebung("stil-finale", "Weltreise-Finale", "stile", "stil-blues", "stile groove achtel", 64,
+            "E . E E A2 . E . A . A A D2 . A . E D2 E D2 A G2 A G2 A2 . A2 . E . . . ",
+            "Das Finale: ein bisschen Rock, ein bisschen Disco und ein großer Schlusston. Bühne frei!", teilung=2, band=True, punkte=50, sticker="bass-weltreise"),
+]
+MISSIONEN += [                                                                   # 9.1: Griffbrett - Tonleitern zum Klick
+    _uebung("leiter-1", "Die C-Leiter hinauf", "griffbrett", "springer", "tonleiter", 50, "A3 . D . D2 . D3 . G . G2 . G4 . G5 . ",
+            "C, D, E, F, G, A, H, C: Das ist eine ganze Tonleiter! Zwischen den Tönen hast du Zeit zum Greifen."),
+    _uebung("leiter-2", "Die C-Leiter hinunter", "griffbrett", "leiter-1", "tonleiter", 50, "G5 . G4 . G2 . G . D3 . D2 . D . A3 . ",
+            "Und wieder herunter, Stufe für Stufe."),
+    _uebung("leiter-3", "Die Rock-Leiter", "griffbrett", "leiter-1", "tonleiter saiten_wechsel", 60, "E E3 A A2 D D2 D A2 A E3 E . ",
+            "Fünf Töne, die immer nach Rock klingen. Damit kannst du dir eigene Soli ausdenken.", punkte=30, sticker="bass-leiter"),
+]
 for _m in MISSIONEN:
     if _m["typ"] == "rhythmus" and "toene" in _m:
         assert len(_m["toene"]) == len(_m["muster"]) and all((t == "-") == (z == ".") for t, z in zip(_m["toene"], _m["muster"]))
-        _m["griffe"] = {z: GRIFFE.get(z, [z, 0]) for z in _m["toene"] if z != "-"}
+        _m["griffe"] = {z: s for z, s in zip(_m["toene"], _m["schritte"]) if s} if "schritte" in _m else {z: GRIFFE.get(z, [z, 0]) for z in _m["toene"] if z != "-"}
 for _m in MISSIONEN:
     if _m["typ"] == "griff":
         _m["griffe"] = {z: GRIFFE[z] for z in _m["ziele"]}

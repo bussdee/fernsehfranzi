@@ -1,6 +1,7 @@
 /* FernsehFranzi 3.0 - gemeinsame Helfer (Startseite und Eltern-Seite im Heimnetz). */
 
 import { anrede, ohneFigur } from "./jugend.js";
+import { franziGross, GROSS_FELD, GROSS_PLATZ, GROSS_SCHUB } from "./franzi-gross.js";
 const TOKEN = document.querySelector('meta[name="ff-token"]')?.content || "";
 let elternToken = "";
 
@@ -51,6 +52,9 @@ export async function sende(pfad, daten) {
   const antwort = await fetch(pfad, { method: "POST", headers: kopf(true), body, keepalive: profil.geht && body.length < KEEPALIVE_MAX });
   return auswerten(antwort);
 }
+
+/** 9.1.1: Ordner- und Dateinamen lesbar: „ 001-Die Handy-Falle [58293212] [2009]“ → „001-Die Handy-Falle“ */
+export const lesbar = (name) => String(name).replace(/\s*\[[^\]]*\]/g, " ").replace(/_+/g, " ").replace(/\s+/g, " ").trim() || String(name);
 
 /** 8.0.144 (F4): statt .catch(() => {}) - der Fehler bleibt im Hintergrund, steht aber in der Konsole (Chromium-Protokoll). */
 export const protokoll = (wo) => (e) => { console.warn(`[${wo}]`, e?.message || e); return null; };
@@ -257,6 +261,7 @@ export function franziBlinken(farbe) {
 }
 /** 6.4: was Franzi trägt ({farbe, hut, brille, extra}) - gilt für jede Franzi, die danach gezeichnet wird */
 export function setzeFranzi(sachen) { franziSachen = sachen && typeof sachen === "object" ? sachen : {}; }
+export const franziTraegt = () => ({ ...franziSachen });
 /* 8.0.205: Laune der Eltern - solange sie gilt, zeigt jede Franzi (Kopf, Kachel, Schoner, Spiele …) statt fröhlicher Gesichter das Gesicht
    der Laune. Schlafen bleibt Schlafen. */
 let franziLaune = null;
@@ -279,24 +284,6 @@ const FRANZI_GLANZ_VERLAUF = '<defs><linearGradient id="f-glanz-v" x1="0" x2="1"
 const FRANZI_GITARRE = (bildTeil) => '<g class="f-gitarre">' + bildTeil("gitarre-fest", "fg-fest") +
   bildTeil("gitarre-ab", "fg-ab") + bildTeil("gitarre-auf", "fg-auf") +
   [1, 2, 3, 4].map((n) => bildTeil(`gitarre-bund-${n}`, `fg-bund fg-bund-${n}`)).join("") + "</g>";
-
-/* 8.0.14: Franzi wächst (8.0.94: einmal, bei Level 25) - Körper v2 mit Armen und Beinen aus Einzelteilen (Schablone 512 × 815, der Kopf
-   bleibt an seiner Stelle), steht in der Ausgangsposition. Posen je Gefühl kommen als eigene Bilder (BILDERLISTE). */
-const FRANZI_V2 = { "oberarm-links": [69, 220, 56, 139], "unterarm-links": [46, 331, 54, 142], "hand-links": [24, 450, 91, 116],
-  "oberarm-rechts": [386, 220, 55, 139], "unterarm-rechts": [410, 331, 55, 142], "hand-rechts": [396, 450, 91, 116],
-  "oberschenkel-links": [160, 387, 61, 178], "unterschenkel-links": [164, 540, 56, 166], "fuss-links": [107, 689, 117, 69],
-  "oberschenkel-rechts": [289, 387, 61, 178], "unterschenkel-rechts": [291, 539, 55, 166], "fuss-rechts": [286, 689, 117, 68] };
-const v2Teil = (n) => { const [x, y, b, h] = FRANZI_V2[n]; return `<image href="/bilder/franzi-v2/${n}.png" x="${x}" y="${y}" width="${b}" height="${h}"/>`; };
-/* 8.0.115: Ebenen und Drehpunkte nach Sebastians Schablone (rote Kreuze, Ebene „Malebene 7“): Arme unten→oben Oberarm,
-   Unterarm, Hand; Beine Unterschenkel, Fuß, Oberschenkel ganz oben. Jedes Glied dreht an seinem Gelenk (CSS .f2-*). */
-const v2Arm = (s) => `<g class="f2-oberarm-${s}">${v2Teil(`oberarm-${s}`)}<g class="f2-unterarm-${s}">${v2Teil(`unterarm-${s}`)}` +
-  `<g class="f2-hand-${s}">${v2Teil(`hand-${s}`)}</g></g></g>`;
-const v2Bein = (s) => `<g class="f2-oberschenkel-${s}"><g class="f2-unterschenkel-${s}">${v2Teil(`unterschenkel-${s}`)}` +
-  `<g class="f2-fuss-${s}">${v2Teil(`fuss-${s}`)}</g></g>${v2Teil(`oberschenkel-${s}`)}</g>`;
-const FRANZI_V2_ARME = v2Arm("links") + v2Arm("rechts");
-const FRANZI_V2_BEINE = v2Bein("links") + v2Bein("rechts");
-/* Nur wo Platz ist, steht Franzi in voller Größe (im Kopf der Startseite und in der Ecke bleibt sie klein) */
-const FRANZI_GROSS_PLATZ = ["fz-figur", "mt-franzi-gross", "wecker-franzi", "nf-franzi", "franzi-sperre", "franzi-konfetti", "fs-figur"];
 
 /* 8.0.66: Franzis Bild-Ebenen (512er-PNGs) einer Stimmung - zum Stempeln auf eine Leinwand (Malen-Sticker).
    Rückgabe: [{src, umdrehen}] in Zeichen-Reihenfolge; Antennen grün (rot bei müden Stimmungen), ohne Kleidung. */
@@ -323,12 +310,13 @@ export function franzi(stimmung = "froh", klasse = "", eigene = null) {
   const licht = s === "schlaf" ? "" : ["genervt", "grummelig", "muede", "traurig"].includes(s) ? "rot" : "gruen";
   const bildTeil = (name, klasse_ = "") => `<image${klasse_ ? ` class="${klasse_}"` : ""} href="${FRANZI_PFAD}${name}.png" width="512" height="512"/>`;
   const blink = Date.now() < blinkBis ? ` f-blink-${blinkFarbe}` : "";
-  const gross = (sachen.groesse === "1" || sachen.groesse === "2") && FRANZI_GROSS_PLATZ.some((k) => klasse.split(" ").includes(k));
-  const knoten = el("span", { class: `franzi franzi-${s}${licht ? ` f-licht-${licht}` : ""}${blink}${gross ? ` f-gross f-gross-${sachen.groesse}${t.winken && !sachen.gitarre ? " f2-winkt" : ""}` : ""} ${klasse}`.trim(), "aria-hidden": "true" });
-  knoten.innerHTML = `<svg viewBox="67 93 378 ${gross ? 673 : 391}" xmlns="http://www.w3.org/2000/svg">` +   /* fester Inhalt aus diesem Modul */
-    (gross ? `<g class="f2-beine">${FRANZI_V2_BEINE}</g>` : "") +
+  const gross = (sachen.groesse === "1" || sachen.groesse === "2") && GROSS_PLATZ.some((k) => klasse.split(" ").includes(k));
+  const knoten = el("span", { class: `franzi franzi-${s}${licht ? ` f-licht-${licht}` : ""}${blink}${gross ? ` f-gross${sachen.haltung ? ` h-${sachen.haltung}` : ""}` : ""} ${klasse}`.trim(), "aria-hidden": "true" });
+  const v2 = gross ? franziGross(sachen.haltung || s, farbe) : null;                      /* 9.1: Haltung je Stimmung, Gelenke an den roten Kreuzen */
+  knoten.innerHTML = `<svg viewBox="${v2 ? GROSS_FELD : "67 93 378 391"}" xmlns="http://www.w3.org/2000/svg">` +   /* fester Inhalt aus diesem Modul */
+    (v2 ? `<g transform="translate(0 ${GROSS_SCHUB + v2.tief})">${v2.beine}<g transform="rotate(${v2.kopf} 256 425)">` : "") +
     '<g class="f-koerper">' +
-    (gross ? (sachen.gitarre ? "" : `<g class="f2-arme">${FRANZI_V2_ARME}</g>`) : (sachen.gitarre ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join("")) +
+    (v2 ? (sachen.gitarre ? "" : v2.hinten) : (sachen.gitarre ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join("")) +
     (t.winken && !sachen.gitarre ? `<g class="f-winken">${bildTeil(`arm-${t.winken}-${farbe}`)}</g>` : "")) +
     bildTeil(`koerper-${farbe}`) +
     (OHNE_ANTENNE.has(sachen.hut) ? "" : '<g class="f-antenne">' + ["gruen", "rot"].map((l) => bildTeil(`antenne-${l}-a-${farbe}`, `f-ant-a f-ant-${l}`) +
@@ -344,7 +332,7 @@ export function franzi(stimmung = "froh", klasse = "", eigene = null) {
       if (name) return bildTeil(name);
       const alt = ({ brille: FRANZI_BRILLE, hut: FRANZI_HUT, extra: FRANZI_EXTRA })[teil][sachen[teil]];
       return alt ? `<g transform="${FRANZI_ALT_MASS}">${alt}</g>` : "";
-    }).join("") + (sachen.gitarre ? FRANZI_GITARRE(bildTeil) : "") + "</g></svg>";
+    }).join("") + (sachen.gitarre ? FRANZI_GITARRE(bildTeil) : v2 ? v2.vorn : "") + "</g>" + (v2 ? "</g></g>" : "") + "</svg>";
   return knoten;
 }
 
@@ -380,17 +368,19 @@ if (typeof window !== "undefined" && !window.__ffFranziRegen) {
 export const BEREICHE = [
   { id: "filme", name: "Videothek", symbol: "🎬", farbe: "#b0442f", speicherbar: true },
   { id: "musik", name: "Musik", symbol: "🎸", farbe: "#a8326b", speicherbar: true },
+  { id: "kreativ", name: "Kreativ", symbol: "🎨", farbe: "#c25a1f", speicherbar: true },          /* 9.1: Malen & Co. hatten keinen Ort */
   { id: "spiele", name: "Spiele", symbol: "🎮", farbe: "#2f8a5e", speicherbar: true },
   { id: "lernen", name: "Lernen", symbol: "🎓", farbe: "#2f6db5", speicherbar: true },
   { id: "tag", name: "Mein Tag", symbol: "☀️", farbe: "#a8791c", speicherbar: true },
   { id: "familie", name: "Familie", symbol: "💌", farbe: "#8a4fc2", speicherbar: true },
-  { id: "ruhe", name: "Ruhe", symbol: "🌙", farbe: "#3b4ba8", speicherbar: true },
+  { id: "ruhe", name: "Geschichten", symbol: "📖", farbe: "#3b4ba8", speicherbar: true },
   { id: "internet", name: "Internet", symbol: "🌐", farbe: "#1f7f8f", speicherbar: true },        /* 8.0.184: Browser und gespeicherte Seiten */
   { id: "retro", name: "Retro-Spiele", symbol: "🕹️", farbe: "#6b2fa8", speicherbar: true },      /* 8.1: eigene Seite, Kachel steht in Spiele */
   { id: "welt", name: "Franzis Welt", symbol: "🐾", farbe: "#1f7f8f" },                           /* Türen und Wohnung, keine App-Liste */
 ];
-const ORT = { tag: ["spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-schule", "spiel-wetter", "spiel-aufgaben", "spiel-konto", "spiel-gestalten", "spiel-franzi"],
-              familie: ["spiel-nachrichten", "spiel-fotoalbum", "spiel-hilfe", "spiel-radar", "familie"],
+const ORT = { tag: ["spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-schule", "spiel-wetter", "spiel-aufgaben", "spiel-konto", "spiel-franzi"],
+              kreativ: ["spiel-malen", "spiel-fotoalbum", "spiel-gestalten", "prog-tuxpaint", "prog-kolourpaint", "spiel-huepfen-bau"],
+              familie: ["spiel-nachrichten", "spiel-hilfe", "spiel-radar", "familie"],
               ruhe: ["gute-nacht", "kinderwelten", "spiel-kinderwelten"], lernen: ["klassenkiste", "buecher", "spiel-news"],
               musik: ["archiv-musik", "spiel-musikstudio", "spiel-bassabenteuer", "spiel-karaoke", "spiel-lieder"], internet: ["spiel-browser"] };
 export const NETZWERK_IDS = ["klassenkiste", "kinderwelten", "spiel-schule", "spiel-kinderwelten", "spiel-detektiv", "spiel-radar"];   /* 8.0.209: Projekte der Familienfabrik */

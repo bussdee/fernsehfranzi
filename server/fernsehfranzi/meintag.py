@@ -586,3 +586,20 @@ def laufende_liste(m, jetzt, ferien, zustand=None):
                     "offen": max(0, len(r["schritte"]) - len(z["erledigt"].get(str(r["nr"]), []))), "anzahl": len(r["schritte"]),
                     "rest_min": int((fertig - jetzt).total_seconds() // 60)}
     return None
+
+
+def kurz(h, jetzt):
+    """9.1: Der Tag in einem Satz für die Kachel, h = heute(...)."""
+    offen = [r for r in h.get("routinen") or [] if not r["geschafft"]]
+    laeuft = next((r for r in offen if r["laeuft"]), None)
+    if laeuft:
+        return "Jetzt: %s · %d von %d" % (laeuft["name"], laeuft["erledigt"], laeuft["anzahl"])
+    ranzen, aufgaben = h.get("ranzen"), sum(1 for a in h.get("aufgaben") or [] if a.get("stand") not in ("ja", "wartet"))
+    if ranzen and ranzen["erledigt"] < len(ranzen["sachen"]):
+        return "Ranzen packen: %d von %d" % (ranzen["erledigt"], len(ranzen["sachen"]))
+    if aufgaben:
+        return "1 Aufgabe wartet" if aufgaben == 1 else "%d Aufgaben warten" % aufgaben
+    spaeter = next((r for r in offen if not r["vorbei"]), None)
+    if spaeter:
+        return "%s ab %s Uhr" % (spaeter["name"], spaeter["zeit"])
+    return "Alles geschafft!" if h.get("routinen") and not offen else ""

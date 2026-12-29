@@ -4,6 +4,7 @@ Quelle: die gezeichneten Einzelteile in Graustufen (512 × 512 auf der Franzi-Sc
 Ziel:   web/bilder/franzi/ – Körper und Arme je Farbe eingefärbt (nur das Gehäuse; Bildschirm, Weiß und farbige
         Stellen bleiben), Augen und Münder unverändert. Aufruf aus dem Projektordner:
         python3 werkzeuge/franzi_bilder.py .local/bilder/abgabe
+        python3 werkzeuge/franzi_bilder.py gross     (Arme und Beine der gewachsenen Franzi)
 """
 import os
 import sys
@@ -61,5 +62,20 @@ def main(quelle, ziel="web/bilder/franzi"):
     print("fertig:", len(os.listdir(ziel)), "Dateien in", ziel)
 
 
+def gross(ziel="web/bilder/franzi-v2"):
+    """9.1: Arme und Beine der gewachsenen Franzi in ihren Farben (aus den grauen Teilen im selben Ordner)."""
+    for datei in sorted(os.listdir(ziel)):
+        teil, _, farbe = datei[:-4].rpartition("-")
+        if not datei.endswith(".png") or farbe in FARBEN:
+            continue
+        im = Image.open(os.path.join(ziel, datei)).convert("RGBA")
+        for name, wert in FARBEN.items():
+            if wert:
+                einfaerben(im, wert).save(os.path.join(ziel, "%s-%s.png" % (datei[:-4], name)), optimize=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["gross"]:
+        gross()
+        raise SystemExit
     main(*sys.argv[1:])

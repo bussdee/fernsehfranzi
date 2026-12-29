@@ -96,7 +96,7 @@ class Ausliefern(unittest.TestCase):
         schreibe(os.path.join(self.daten, "chromium-profil", "Cookies"), "geheim")
         self.umgebung = dict(os.environ, PATH=stub + ":" + os.environ["PATH"], GERAET=self.geraet, PYTHON=sys.executable, PI_HOST="probe@geraet.test", ADMIN_HOST="",
                              V3_PATH="~/fernsehfranzi", LC_ALL="C.UTF-8",
-                             DIENSTE="familyhub-server disabled\\nfernsehfranzi-server enabled\\nfernsehfranzi-eingabe enabled\\n")
+                             DIENSTE="fernsehfranzi-server enabled\\nfernsehfranzi-eingabe enabled\\n")
 
     def lauf(self, *was, antworten=("ja", "ja"), **umgebung):
         """Wie am Terminal: Rückfragen bekommen der Reihe nach diese Antworten. Rückgabe: Ende, Ausgabe, Zahl der Rückfragen."""
@@ -187,6 +187,15 @@ class Ausliefern(unittest.TestCase):
         self.assertIn("Kein Terminal", ohne.stdout)
         self.alter_code()
 
+    def test_plan_sagt_was_sich_aendert(self):
+        code, aus, gefragt = self.lauf("plan")
+        self.assertEqual((code, gefragt), (0, 0), aus)
+        self.assertIn("8.0.317 → 9.0.0", aus)
+        self.assertRegex(aus, r"Dateien: \d+ neu, 1 geändert, 1 entfernt")
+        self.assertRegex(aus, r"entfernt +server/alt.txt")
+        self.alter_code()
+        self.assertIn("Keine Verbindung", self.lauf("plan", NETZ_WEG="cat ~")[1])
+
     def test_auch_zurueck_braucht_beide_ja(self):
         name = self.stand(self.lauf("los")[1])
         for antworten in (("nein",), ("ja", "nein")):
@@ -251,7 +260,7 @@ class Ausliefern(unittest.TestCase):
             self.assertEqual(self.lauf("zurueck", falsch)[0], 2, falsch)
 
     def test_alte_sicherung_ohne_code_wird_abgelehnt(self):
-        schreibe(os.path.join(self.geraet, "var", "backups", "fernsehfranzi", "v3-alt", "dienste.txt"), "familyhub-server disabled\nfernsehfranzi-server enabled\n")
+        schreibe(os.path.join(self.geraet, "var", "backups", "fernsehfranzi", "v3-alt", "dienste.txt"), "fernsehfranzi-server enabled\n")
         code, aus, _ = self.lauf("zurueck", "/var/backups/fernsehfranzi/v3-alt")
         self.assertEqual(code, 2, aus)
         self.assertIn("keinen gesicherten Code", aus)
@@ -262,7 +271,7 @@ class Rollback(unittest.TestCase):
     def test_schaltet_die_dienste_wieder_ein(self):
         schleife = re.search(r"(?ms)^while read -r dienst zustand; do.*?^done < [^\n]*", lies(REPO, "install", "rollback.sh")).group(0)
         with tempfile.TemporaryDirectory() as o:
-            schreibe(os.path.join(o, "dienste.txt"), "familyhub-server disabled\nfernsehfranzi-server enabled\nfernsehfranzi-eingabe enabled\n")
+            schreibe(os.path.join(o, "dienste.txt"), "fernsehfranzi-server enabled\nfernsehfranzi-eingabe enabled\n")
             aus = subprocess.run(["bash", "-c", 'set -euo pipefail\nsystemctl() { echo "$*"; }\nSICHERUNG=%s\n%s' % (o, schleife)],
                                  capture_output=True, text=True, check=True).stdout
         self.assertEqual(aus.split("\n")[:2], ["enable fernsehfranzi-server.service", "enable fernsehfranzi-eingabe.service"])

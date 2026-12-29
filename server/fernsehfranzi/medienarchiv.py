@@ -19,6 +19,9 @@ class Medienarchiv:
     def __init__(self, hub):
         self.hub = hub
         self._zusatz = {"laeuft": False, "ab": 0}
+        self._stile = {"laeuft": False, "ab": 0}
+        self._hoerscan = {"laeuft": False, "ab": 0}
+        self._quellen = {}
 
     # ------------------------------------------------------------ 6.9.41: Archiv-Ordner (Filme, Musik)
     def archiv(self):
@@ -115,6 +118,52 @@ class Medienarchiv:
             self.hub._meta_stand["fehler"] = "Nicht lesbar: " + scan["fehler"][0][:100]
         return aufgaben
 
+    # ------------------------------------------------------------ 9.1.1: Hörbücher für den Shop einlesen
+    HOERSCAN_S = 24 * 3600
+
+    def hoerbuecher_liest(self):
+        return bool(self._hoerscan["laeuft"])
+
+    def hoerbuecher_scannen(self, neu=False, warten=False):
+        """Welche Hörbücher gibt es? Im Hintergrund, höchstens einmal am Tag oder auf Knopfdruck. Holt nichts aus dem Internet."""
+        app = self.hub.app("gute-nacht") or {}
+        link, z = app.get("start") or "", self._hoerscan
+        kat = self.hub.metadaten.daten["katalog"].get("hoerbuch") or {}
+        frisch = kat.get("link") == link and self.hub.monoton() < z["ab"]
+        if not link or z["laeuft"] or frisch and not neu:
+            return z["laeuft"]
+        z["laeuft"] = True
+
+        def arbeit():
+            try:
+                scan = medienscan.hoerbuecher_scannen(lambda p: hoerbuch.liste(link, p))
+                if scan["eintraege"]:
+                    self._katalog_merken("hoerbuch", scan)
+                    self.hub.metadaten.daten["katalog"]["hoerbuch"]["link"] = link
+                    self.hub.metadaten.speichern()
+                z["ab"] = self.hub.monoton() + self.HOERSCAN_S
+                log.info("Hörbücher eingelesen: %d.", len(scan["eintraege"]))
+            except Exception as f:   # noqa: BLE001 - Hintergrund-Arbeit darf nie den Server stören
+                z["ab"] = self.hub.monoton() + 600
+                log.warning("Hörbücher nicht eingelesen: %s", f)
+            finally:
+                z["laeuft"] = False
+        t = threading.Thread(target=arbeit, daemon=True, name="hoerbuecher")
+        t.start()
+        if warten:
+            t.join(60)
+        return z["laeuft"]
+
+    def quellen_namen(self, url):
+        """Wie die freigegebenen Ordner auf dem Server heißen („Musik (Kinder)“) - verständlicher als „Ordner 2“. Eine Stunde gemerkt."""
+        aus = []
+        for nr, link in enumerate(hoerbuch.links(url), 1):
+            alt = self._quellen.get(link)
+            if not alt or self.hub.monoton() > alt[1]:
+                alt = self._quellen[link] = (hoerbuch.ordner_name(link), self.hub.monoton() + 3600)
+            aus.append(alt[0] or "Ordner %d" % nr)
+        return aus
+
     def ohne_tmdb(self, pfad, a=None):
         """Serien-Ordner, bei denen die Eltern TMDB ausgeschaltet haben (z. B. YouTube-Serien: dort gäbe es nur falsche Treffer)."""
         return archiv_mod.ist_serien_ordner(pfad) and archiv_mod.oberster(pfad) in {
@@ -190,6 +239,42 @@ class Medienarchiv:
                 z["laeuft"] = False
                 log.info("Themen und Szenenbilder: %d von %d Titeln ergänzt.", fertig, len(offen))
         threading.Thread(target=arbeit, daemon=True, name="filmthemen").start()
+        return True
+
+    def musik_stile_ergaenzen(self):
+        """9.1.1: Stile für die Kategorien im Musik-Shop nach und nach nachholen (einmal je Album, höchstens eine Anfrage je Sekunde)."""
+        h, z = self.hub, self._stile
+        if z["laeuft"] or h.monoton() < z["ab"] or h._meta_stand.get("laeuft"):
+            return False
+        offen = [x["pfad"] for x in (h.metadaten.daten["katalog"].get("musik") or {}).get("eintraege") or [] if h.metadaten.stile_offen(x["pfad"])]
+        if not offen:
+            z["ab"] = h.monoton() + 600
+            return False
+        z["laeuft"] = True
+
+        def arbeit():
+            pannen = fertig = 0
+            md = h.metadaten
+            try:
+                md.sammeln(True)
+                for p in offen:
+                    if h._meta_stand.get("laeuft") or pannen >= 3:
+                        break
+                    if md.stile_offen(p):
+                        try:
+                            md.stile_holen(p)
+                            fertig, pannen = fertig + 1, 0
+                        except metadaten_mod.MetadatenFehler:
+                            pannen += 1
+            except Exception:   # noqa: BLE001 - Hintergrund-Arbeit darf nie den Server stören
+                log.exception("Kategorien der Musik")
+            finally:
+                if not h._meta_stand.get("laeuft"):                         # „Infos holen“ schreibt selbst zu Ende
+                    md.sammeln(False)
+                z["ab"] = h.monoton() + (3600 if pannen else 60)
+                z["laeuft"] = False
+                log.info("Musik-Kategorien: %d von %d Alben ergänzt.", fertig, len(offen))
+        threading.Thread(target=arbeit, daemon=True, name="musikstile").start()
         return True
 
     def _film_aufgaben(self, ordner, oben, name):
@@ -361,6 +446,8 @@ class Medienarchiv:
             return False
         if art == "video" and not self.hub.videothek.archiv_frei(pfad):        # v9: aus, zu alt oder nur zum Ausleihen
             return False
+        if art == "musik" and not self.hub.musikshop.sichtbar(pfad):           # 9.1: Musik-Shop - nur, was dem Kind gehört
+            return False
         ok, _, _ = self.hub.konto.darf_starten(self.hub._archiv_eintrag_app(app, pfad), jetzt, uhr_sicher=bool(self.hub.uhr_sicher()))
         return ok
 
@@ -412,17 +499,22 @@ class Medienarchiv:
             jetzt = self.hub.uhr()
             ergebnis["ordner"] = [x for x in ergebnis["ordner"] if self._archiv_jetzt_erlaubt(app, x["pfad"], jetzt)]
             ergebnis["titel"] = [x for x in ergebnis["titel"] if self._archiv_jetzt_erlaubt(app, x["pfad"], jetzt)]
+        shop = self.hub.shop_von(app_id)
+        if shop:
+            shop.filtern(ergebnis)
         ergebnis["stand"] = (daten.lies_json(self.hub._pfad("hoerbuch.json")) or {}).get(app_id)
         st = ergebnis["stand"]
         if app_id in archiv_mod.APP_ART and st and not self._archiv_jetzt_erlaubt(app, st.get("titel") or st.get("ordner") or "", self.hub.uhr()):
             ergebnis["stand"] = None                         # 6.9.41: „Weiterschauen“ nur bei Freigegebenem
+        if app_id == "gute-nacht" and st and st.get("titel") and not shop.frei(st["titel"]):
+            ergebnis["stand"] = None
         # 6.9.51: Fortschritt je Titel (nur was hier sichtbar sein darf) und Belohnungs-Zeichen
         fs = (daten.lies_json(self.hub._pfad("hoerbuch.json")) or {}).get(app_id + "#fortschritt") or {}
         if app_id in archiv_mod.APP_ART:
             jetzt = self.hub.uhr()
             fs = {k: v for k, v in fs.items() if self._archiv_jetzt_erlaubt(app, k, jetzt)}
             fr = self.hub.archiv()[archiv_mod.APP_ART[app_id]]["freigaben"]
-            ergebnis["belohnung"] = {k: v for k, v in fr.items() if any(v.values())}
+            ergebnis["belohnung"] = {k: v for k, v in fr.items() if any(v.get(f) for f in archiv_mod.FLAGGEN)}
         ergebnis["fortschritt"] = fs
         ergebnis["schlaf_max_min"] = self.schlaf_max_min(self.hub.uhr())
         ergebnis["schlaf_laenger"] = ergebnis["schlaf_max_min"] > int(self.hub.familie.einstellungen()["hoerbuch"].get("schlaf_max_min", 60))   # v9
@@ -496,11 +588,24 @@ class Medienarchiv:
         treffer = self.hub._cover_cache.get(schluessel)
         if treffer is None or self.hub.monoton() - treffer[1] > 3600:
             try:
-                treffer = (hoerbuch.cover_in(app["start"], ordner), self.hub.monoton())
+                treffer = (self._cover_suchen(app, schluessel[1]), self.hub.monoton())
             except hoerbuch.HoerbuchFehler:
                 treffer = (None, self.hub.monoton())
             self.hub._cover_cache[schluessel] = treffer
         return hoerbuch.bild_adresse(app["start"], treffer[0]) if treffer[0] else None
+
+    def _cover_suchen(self, app, ordner):
+        """Bild im Ordner. Bei Hörbüchern: für eine einzelne Folge das der Reihe, für eine Reihe das ihrer ersten Folge."""
+        if app["id"] != "gute-nacht":
+            return hoerbuch.cover_in(app["start"], ordner)
+        if ordner.lower().endswith(hoerbuch.AUDIO):
+            ordner = ordner.rpartition("/")[0]
+        bild = hoerbuch.cover_in(app["start"], ordner)
+        if not bild and ordner:
+            erste = next((x["pfad"] for x in (self.hub.metadaten.daten["katalog"].get("hoerbuch") or {}).get("eintraege") or []
+                          if x["pfad"].startswith(ordner + "/") and not x.get("datei")), None)
+            bild = hoerbuch.cover_in(app["start"], erste) if erste else None
+        return bild
 
     def hoerbuch_datei(self, app_id, pfad):
         app = self.hub._hoerbuch_app(app_id)
@@ -510,6 +615,8 @@ class Medienarchiv:
                 raise ValueError(grund)
         elif app_id in archiv_mod.APP_ART and not self._archiv_jetzt_erlaubt(app, pfad, self.hub.uhr()):
             raise ValueError("Das ist gerade nicht freigegeben.")
+        else:
+            self.hub.shop_pruefen(app_id, pfad)
         return hoerbuch.datei_adresse(app["start"], pfad, hoerbuch.VIDEO if app["typ"] == "video" else hoerbuch.AUDIO)
 
     def hoerbuch_stand(self, app_id, ordner, titel, sekunde, spielt=False, dunkel=False, dauer=0, fertig=False):
@@ -521,7 +628,7 @@ class Medienarchiv:
         if app_id == archiv_mod.ARTEN["video"]["app"] and titel and spielt:      # v9: zählt auch über diesen Weg für die Tagesgrenze
             self.hub.videothek.laeuft(hoerbuch.sauberer_pfad(titel))
         self.hub._hoerbuch_spielt_bis = self.hub.monoton() + 60 if spielt else 0
-        if spielt and app_id == "gute-nacht":                   # 8.1: Einschlaf-Protokoll - wann ging es los, was lief
+        if spielt and app_id == "gute-nacht" and self.hub.aktuell != archiv_mod.ARTEN["musik"]["app"]:                   # 8.1: Einschlaf-Protokoll - wann ging es los, was lief
             self.schlaf_merken("start", titel or "")
         self.hub._dunkel_bis = self.hub.monoton() + 60 if dunkel else 0
         if not titel:
@@ -557,7 +664,9 @@ class Medienarchiv:
     def playlisten(self, app_id):
         self.hub._hoerbuch_app(app_id)
         alle = daten.lies_json(self.hub._pfad("hoerbuch.json")) or {}
-        return [dict(p, titel=list(alle.get("%s#liste:%s" % (app_id, p["id"])) or [])) for p in self.hub.playlisten_def()]
+        shop = self.hub.shop_von(app_id)
+        eigene = shop.nur_eigene if shop else list
+        return [dict(p, titel=eigene(alle.get("%s#liste:%s" % (app_id, p["id"])) or [])) for p in self.hub.playlisten_def()]
 
     def playlist_titel(self, app_id, liste, pfad, an):
         self.hub._hoerbuch_app(app_id)
@@ -568,6 +677,7 @@ class Medienarchiv:
             raise ValueError("Welches Lied?")
         if app_id in archiv_mod.APP_ART and archiv_mod.oberster(pfad) not in self.hub.archiv()[archiv_mod.APP_ART[app_id]]["freigaben"]:
             raise ValueError("Das ist gerade nicht freigegeben.")
+        self.hub.shop_pruefen(app_id, pfad)
         schluessel = "%s#liste:%s" % (app_id, liste)
         with self.hub.lock:
             alle = daten.lies_json(self.hub._pfad("hoerbuch.json")) or {}

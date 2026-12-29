@@ -17,13 +17,13 @@ class Kinderlieder(unittest.TestCase):
 
     def test_immer_da_und_nach_den_eigenen(self):
         tv = bass_linien.fuer_tv(self.tmp.name)
-        self.assertEqual([x["titel"] for x in tv], ["Alle meine Entchen", "Hänschen klein", "Morgen kommt der Weihnachtsmann", "Bruder Jakob"])
+        self.assertEqual([x["titel"] for x in tv][:4], ["Alle meine Entchen", "Hänschen klein", "Morgen kommt der Weihnachtsmann", "Bruder Jakob"])
         self.assertTrue(all(x["eingebaut"] for x in tv))
         bass_linien.speichern(self.tmp.name, {"titel": "Unser Lied", "tempo": 80, "schritte": [["E", 0], None, ["A", 0]]}, datetime(2026, 12, 14))
         tv = bass_linien.fuer_tv(self.tmp.name)
         self.assertEqual(tv[0]["titel"], "Unser Lied")
         self.assertFalse(tv[0]["eingebaut"])
-        self.assertEqual(len(tv), 5)
+        self.assertEqual(len(tv), 1 + len(bass_linien.LIEDER))
         self.assertEqual([x["titel"] for x in bass_linien.lade(self.tmp.name)], ["Unser Lied"])   # Eltern sehen nur ihre
         with self.assertRaises(ValueError):
             bass_linien.loeschen(self.tmp.name, "k1")

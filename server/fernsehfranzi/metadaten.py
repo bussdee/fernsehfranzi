@@ -186,7 +186,7 @@ class Metadaten:
 
     def umziehen(self, art, wege):
         """Der Film oder das Album liegt jetzt in einem anderen Ordner: Infos und Cover ziehen mit, der alte Eintrag geht."""
-        alle, geaendert = self.daten[art], False
+        alle, geaendert = self.daten.get(art) or {}, False
         for alt, neu in wege.items():
             e = alle.get(alt)
             if not e:
@@ -300,13 +300,40 @@ class Metadaten:
         self.speichern()
         return e
 
+    @staticmethod
+    def _stile(voll):
+        """9.1.1: Stile eines Albums, die meistgenannten zuerst: von der Platte, sonst vom Künstler."""
+        gruppe = voll.get("release-group") if isinstance(voll.get("release-group"), dict) else {}
+        def namen(x):
+            liste = [g for g in (x or {}).get("genres") or [] if isinstance(g, dict) and g.get("name")]
+            return [str(g["name"])[:40] for g in sorted(liste, key=lambda g: -(g.get("count") or 0))]
+        aus = ["soundtrack"] if "Soundtrack" in (gruppe.get("secondary-types") or []) else []
+        aus += namen(gruppe) + namen(voll)
+        for a in voll.get("artist-credit") or []:
+            wer = namen(a.get("artist")) if isinstance(a, dict) and isinstance(a.get("artist"), dict) else []
+            aus += wer if len(aus) < 2 else [s for s in wer if re.search(r"child|kinder", s, re.I)]
+        return list(dict.fromkeys(aus))[:8]
+
+    def stile_offen(self, pfad):
+        e = self.eintrag("musik", pfad) or {}
+        return "stile" not in e and bool(MBID.fullmatch(str(e.get("mbid") or "")))
+
+    def stile_holen(self, pfad):
+        """Nur die Stile zu einem schon gefundenen Album nachholen; Titel und Cover bleiben."""
+        e = self.eintrag("musik", pfad)
+        stile = self._stile(self._mb("release/%s" % e["mbid"], inc="artist-credits+release-groups+genres"))
+        if self.eintrag("musik", pfad) is e:
+            e["stile"] = stile
+            self.speichern()
+
     def _album_speichern(self, pfad, mbid, suche="", rel=None):
-        voll = dict(rel or {}, **{k: v for k, v in self._mb("release/%s" % mbid, inc="recordings+artist-credits+release-groups").items() if v})
+        voll = dict(rel or {}, **{k: v for k, v in self._mb("release/%s" % mbid, inc="recordings+artist-credits+release-groups+genres").items() if v})
         titel = [str(t.get("title") or "") for m in voll.get("media") or [] for t in m.get("tracks") or []][:60]
         kuenstler_ = ", ".join(str(x.get("name") or "") for x in voll.get("artist-credit") or [] if isinstance(x, dict))
         alt = self.daten["musik"].get(pfad) or {}
         e = {"titel": str(voll.get("title") or suche)[:120], "kuenstler": kuenstler_[:120], "jahr": str(voll.get("date") or "")[:4],
              "titelliste": titel, "quelle": "musicbrainz", "mbid": str(voll.get("id") or mbid)}
+        e["stile"] = self._stile(voll)
         if alt.get("kein_cover"):
             e["kein_cover"] = True                                   # „ohne Cover“ der Eltern bleibt
         elif alt.get("cover_eigen") and self.bild_pfad(alt.get("cover")):

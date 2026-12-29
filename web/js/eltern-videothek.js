@@ -2,7 +2,7 @@
  * Alles gilt für die Person, die oben auf der Eltern-Seite gewählt ist. Rechnen und Prüfen macht der Server (videothek.py). */
 import { hole, sende, el } from "./gemeinsam.js";
 import { fernseherAnsehen } from "./eltern-ausprobieren.js";
-import { TAGE, speichere, karte, hilfe, knopf, zeile, zahl, uhr, schalter, segment, auswahl } from "./eltern-helfer.js";
+import { TAGE, speichere, karte, hilfe, knopf, zeile, zahl, uhr, schalter, segment, auswahl, unterseiten } from "./eltern-helfer.js";
 
 const TAG_LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const ART = { standard: "💎 ausgeliehen", premium: "✨ Premium", archiv: "📚 Archiv", andere: "📺 andere App" };
@@ -10,8 +10,10 @@ const std = (min) => (min >= 60 ? `${Math.floor(min / 60)} Std. ${min % 60 ? `${
 const viele = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
 const datum = (iso) => { const [, m, t] = iso.slice(0, 10).split("-"); return `${+t}.${+m}.`; };
 
-export function karteVideothek({ geheZu }) {
-  const box = el("div", { class: "eh-videothek" }, karte("🍿 Videothek", el("p", { class: "eh-hilfe", text: "Wird geladen …" })));
+/** freigeben, infos: Karten der Eltern-Seite (Filme freigeben, Cover), die hier als eigene Reiter stehen */
+export function karteVideothek({ geheZu, freigeben = [], infos = [] }) {
+  const box = el("div", { class: "eh-videothek" }, ...unterseiten("videothek", [["angebot", "🍿 Angebot", karte("🍿 Videothek", el("p", { class: "eh-hilfe", text: "Wird geladen …" }))],
+    ["freigeben", "✅ Freigeben", freigeben], ["infos", "🖼️ Cover & Infos", infos]]));
   let v = null, wocheKarte = null, zurueck = 0, suche = "", wahl = null, entwurf = null;
   const titelOffen = new Set();
 
@@ -25,8 +27,15 @@ export function karteVideothek({ geheZu }) {
     const erwachsen = v.stufe === "erwachsen";
     box.replaceChildren(...[
       v.umstieg ? umstieg() : null,
-      !v.ordner ? karte("🍿 Videothek", el("p", { class: "eh-hinweis-warn", text: "Es ist noch kein Film-Ordner eingetragen." }), knopf("Ordner eintragen ›", () => { geheZu("mehr", "ordner"); return Promise.resolve(); }, "", "")) : null,
-      ansehen(), wocheKarte = wocheKarte || woche(), erwachsen ? null : filmArchiv(), erwachsen ? null : serien(), !erwachsen && v.paket_an ? wochenpaket() : null, erwachsen ? null : filmpakete(), erwachsen ? null : ausleihe(), archiv(erwachsen), erwachsen ? null : premium(), ende(), titel(erwachsen)].filter(Boolean));
+      !v.ordner ? karte("🍿 Videothek", el("p", { class: "eh-hinweis-warn", text: "Es ist noch kein Film-Ordner eingetragen." }), knopf("Ordner eintragen ›", () => { geheZu("medien", "videothek", "freigeben"); return Promise.resolve(); }, "", "")) : null,
+      ...unterseiten("videothek", [                                          /* 9.1.1: Reiter statt einer langen Seite */
+        ["angebot", "🍿 Angebot", erwachsen ? [ansehen(), archiv(true), ende()] : [ansehen(), filmArchiv(), archiv(false)]],
+        ["pakete", "📦 Pakete", erwachsen ? [] : [v.paket_an ? wochenpaket() : null, filmpakete()]],
+        ["freigeben", "✅ Freigeben", freigeben],
+        ["regeln", "💎 Regeln", erwachsen ? [] : [ausleihe(), premium(), ende()]],
+        ["titel", "🎬 Einzelne Titel", titel(erwachsen)],
+        ["infos", "🖼️ Cover & Infos", infos],
+        ["woche", "📊 Geschaut", wocheKarte = wocheKarte || woche()]])].filter(Boolean));
     if (v.scan) setTimeout(() => { if (box.isConnected) laden(); }, 5000);
   }
 
@@ -48,13 +57,6 @@ export function karteVideothek({ geheZu }) {
       el("p", { class: "eh-hilfe", text: `${viele(n.filme, "Film", "Filme")} ${a.an ? "zum Ausleihen" : "wären dabei"}.` + (n.zu_alt ? ` ${viele(n.zu_alt, "Film fehlt", "Filme fehlen")}, weil die FSK über eurer Grenze liegt (ab ${v.einstellungen.alter}).` : "") }),
       ...(a.an ? [v.einstellungen.diamanten ? zeile("Preis je Film 💎", zahl(a.preis, 0, 1000, feld("preis"))) : null, zeile("Filme am Tag, höchstens (0 = egal)", zahl(a.tag, 0, 20, feld("tag"))),
         hilfe("Einen anderen Preis für einzelne Filme oder ganze Ordner tragt ihr unten bei „Einzelne Filme und Serien“ ein. Im Wochenpaket gilt der Preis unter „Ausleihen“, so ist das Paket das Sonderangebot.")] : []));
-  }
-
-  /* ------------------------------------------------ Serien: eigene Seite (9.0.9) */
-  function serien() {
-    const alle = Object.values(v.serien), an = alle.filter((x) => x.werte.an).length;
-    return karte("📺 Serien", el("p", { class: "eh-hilfe", text: alle.length ? `${an} von ${viele(alle.length, "Serie", "Serien")} angeboten` : "Noch kein Serien-Ordner eingetragen." }),
-      knopf("Serien einstellen ›", () => { geheZu("medien", "serien"); return Promise.resolve(); }, "", ""));
   }
 
   /* ------------------------------------------------ Wochenübersicht */
@@ -90,7 +92,7 @@ export function karteVideothek({ geheZu }) {
           knopf("Andere vorschlagen", () => paket({ aktion: "neu" }), "leise", ""))));
     } else if (!v.paket) {
       teile.push(el("p", { class: "eh-hinweis-warn", text: v.scan ? "Die Filme werden gerade gelesen. Danach kommt der erste Vorschlag." : passend().length ? "Es gibt noch kein Wochenpaket. Wählt die Filme selbst aus." : "Es sind noch keine Filme freigegeben." }),
-        passend().length ? knopf("Filme auswählen", () => { wahl = { aktiv: false, titel: new Set() }; malen(); return Promise.resolve(); }, "", "") : knopf("Filme freigeben ›", () => { geheZu("medien", "filme_musik"); return Promise.resolve(); }, "", ""));
+        passend().length ? knopf("Filme auswählen", () => { wahl = { aktiv: false, titel: new Set() }; malen(); return Promise.resolve(); }, "", "") : knopf("Filme freigeben ›", () => { geheZu("medien", "videothek", "freigeben"); return Promise.resolve(); }, "", ""));
     }
     if (v.paket) {
       teile.push(el("div", { class: "eh-eintrag spalte" }, el("b", { text: "Diese Woche" }), liste(v.paket.titel),
@@ -247,7 +249,7 @@ export function karteVideothek({ geheZu }) {
       fsk.length ? el("div", {}, knopf(`FSK für ${viele(fsk.length, "Titel", "Titel")} übernehmen`, () => (!zuAlt || confirm(`${viele(zuAlt, "Titel liegt", "Titel liegen")} über eurer Grenze (ab ${v.einstellungen.alter}) und ${zuAlt === 1 ? "ist" : "sind"} danach für euer Kind nicht mehr zu sehen. Übernehmen?`)
         ? sende("/api/eltern/videothek", { titel: Object.fromEntries(fsk.map((t) => [t.pfad, { alter: t.fsk }])) }).then((r) => { v = r; malen(); }) : Promise.resolve()), "", "FSK übernommen ✔"),
         hilfe("Die Altersfreigaben kommen mit den Film-Infos von TMDB. Bitte schaut kurz drüber.")) : null, such, liste,
-      knopf("Filme freigeben und Cover ›", () => { geheZu("medien", "filme_musik"); return Promise.resolve(); }, "leise", ""));
+      knopf("Filme freigeben und Cover ›", () => { geheZu("medien", "videothek", "freigeben"); return Promise.resolve(); }, "leise", ""));
   }
 
   laden();

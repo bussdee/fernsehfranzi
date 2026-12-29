@@ -118,12 +118,10 @@ class Logik(unittest.TestCase):
         self.assertEqual(self.aktionen, [("server", "/api/zurueck", {}), ("server", "/api/zurueck", {"eltern": True})])
 
     def test_keine_feste_tasten_umlegung_mehr(self):
-        """8.0.311: die hwdb-Datei ist weg - install.sh entfernt sie, eingabe.py legt nur auf Franzis Seiten um."""
+        """8.0.311: die hwdb-Datei ist weg, eingabe.py legt nur auf Franzis Seiten um."""
         self.assertFalse(os.path.exists(os.path.join(REPO, "system", "udev", "90-fernsehfranzi-tastatur.hwdb")))
         with open(os.path.join(REPO, "install", "install.sh"), encoding="utf-8") as f:
-            text = f.read()
-        self.assertIn('rm -f "$HWDB"', text)
-        self.assertNotIn("90-fernsehfranzi-tastatur.hwdb\" \"$HWDB\"", text)
+            self.assertNotIn("hwdb", f.read())
 
     def test_labwc_kiosk_ohne_tastenkuerzel(self):
         import xml.etree.ElementTree as ET

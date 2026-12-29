@@ -30,7 +30,7 @@ def einstellungen(e):
         x = e.get(art) if isinstance(e.get(art), dict) else {}
         fr = x.get("freigaben") if isinstance(x.get("freigaben"), dict) else {}
         erg[art] = {"ordner": str(x.get("ordner") or ""),
-                    "freigaben": {str(p): {f: bool((v or {}).get(f)) for f in FLAGGEN} if art == "video" else {}
+                    "freigaben": {str(p): {f: bool((v or {}).get(f)) for f in FLAGGEN} if art == "video" else {"gratis": True} if (v or {}).get("gratis") else {}      # 9.1: gratis im Musik-Shop
                                   for p, v in fr.items() if _quelle_da(str(x.get("ordner") or ""), str(p))}}       # 9.0.11: Link gelöscht -> sein Inhalt auch
     return erg
 
@@ -106,9 +106,9 @@ def pruefe(e, freigabe_fehler):
         for pfad, v in fr.items():
             if hoerbuch.sauberer_pfad(pfad) != pfad or not pfad or oberster(pfad) != pfad:
                 raise ValueError("Archiv %s: ungültiger Eintrag „%s“." % (name, pfad))
-            if not isinstance(v, dict) or set(v) - set(FLAGGEN) or any(not isinstance(b, bool) for b in v.values()):
+            if not isinstance(v, dict) or set(v) - set(FLAGGEN if art == "video" else FLAGGEN + ("gratis",)) or any(not isinstance(b, bool) for b in v.values()):
                 raise ValueError("Archiv %s: ungültige Angaben zu „%s“." % (name, pfad))
-            if art == "musik" and any(v.values()):
+            if art == "musik" and any(v.get(f) for f in FLAGGEN):
                 raise ValueError("Archiv Musik: Belohnungen gibt es nur bei Filmen.")
     return e
 

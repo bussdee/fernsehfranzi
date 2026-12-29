@@ -13,6 +13,15 @@ from test_v9_videothek import Basis  # noqa: E402
 
 
 class Ordnung(Basis):
+    def test_malen_zieht_einmal_nach_kreativ(self):
+        self.hub.einstellungen.pop("bereiche_91")
+        self.hub.einstellungen["spielzimmer"] = {"spiel-malen": {"bereich": "ruhe", "zeit": "frei"}}
+        self.hub._lade_katalog()
+        self.assertEqual(self.hub.einstellungen["spielzimmer"], {"spiel-malen": {"zeit": "frei"}})
+        self.hub.einstellungen["spielzimmer"]["spiel-malen"]["bereich"] = "lernen"
+        self.hub._lade_katalog()
+        self.assertEqual(self.hub.einstellungen["spielzimmer"]["spiel-malen"]["bereich"], "lernen", "danach gilt die Wahl der Eltern")
+
     def test_alte_wahl_einmal_loesen(self):
         pfad = self.hub._pfad("apps.json")
         apps = [dict(e, bereich="musik") if e["id"] in ("gute-nacht", "youtube") else e for e in daten.lies_json(pfad)]

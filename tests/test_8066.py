@@ -150,10 +150,11 @@ class MalenImBrowser(unittest.TestCase):
             self.assertEqual(px(300 * f, 300 * f)[:3], [255, 77, 77], "Kreis innen rot")
             self.assertEqual(px(640 * f, 300 * f)[:3], [255, 255, 255], "Quadrat bleibt weiß (Linie hält)")
             self.assertEqual(px(50 * f, 50 * f)[:3], [255, 255, 255], "außen bleibt weiß")
-            # Sticker: Leiste (4 Spalten) → Werkzeug Sticker → Auswahl
+            # Sticker: Leiste (5 Spalten, 9.1) → Werkzeug Sticker → Auswahl
             seite.keyboard.press("0")
-            seite.keyboard.press("ArrowDown")                           # von Füllen runter zu Rechteck
-            seite.keyboard.press("ArrowRight")                          # Sticker
+            seite.keyboard.press("ArrowDown")                           # von Füllen runter zu Linie
+            for _ in range(3):
+                seite.keyboard.press("ArrowRight")                      # Kreis, Rechteck, Sticker
             seite.keyboard.press("Enter")
             seite.wait_for_selector(".ml-st.gewaehlt")
             self.assertGreaterEqual(seite.locator(".ml-st").count(), 3, "drei Franzi-Posen")

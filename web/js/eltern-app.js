@@ -68,7 +68,7 @@ export function karteGeteilt(teil, sende, d, fertig) {
       knopf("Verwerfen", () => { fertig(); return Promise.resolve(); }, "leise", "")));
 }
 
-/** Karte „Als App aufs Handy“ (Gerät & Hilfe). */
+/** Karte „Als App aufs Handy“ (Hilfe & Anleitungen). */
 export function karteApp(d, neuZeichnen, sende) {
   beimWechsel.clear();
   beimWechsel.add(neuZeichnen);

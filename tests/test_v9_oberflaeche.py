@@ -168,13 +168,13 @@ class AmFernseher(unittest.TestCase):
     def test_welt_wohnung_und_zurueck(self):
         s = self.seite("franzis-welt")
         s.wait_for_selector("#welt.welt")
-        self.assertEqual(s.locator(".tuer").count(), 4)
+        self.assertEqual(s.locator(".tuer").count(), 5)                     # 9.1: dazu „Kreativ“
         self.assertEqual(s.evaluate(GEWAEHLT), "tuer-spielen")
-        self.tasten(s, "ArrowRight", "ArrowRight", "ArrowRight", "Enter")
+        self.tasten(s, "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "Enter")
         s.wait_for_selector("#welt.wohnung")
         self.assertEqual(s.evaluate(GEWAEHLT), "ding-franzi")
-        s.locator("[data-id=ding-regal]").click()                                 # Bücherregal -> Ruhe
-        s.wait_for_selector("#pfad:has-text('Ruhe')")
+        s.locator("[data-id=ding-regal]").click()                                 # Bücherregal -> Geschichten
+        s.wait_for_selector("#pfad:has-text('Geschichten')")
         self.tasten(s, "Escape")
         s.wait_for_selector("#welt.wohnung")
         self.assertEqual(s.evaluate(GEWAEHLT), "ding-regal", "STOP führt zu dem Ding zurück, von dem man kam")

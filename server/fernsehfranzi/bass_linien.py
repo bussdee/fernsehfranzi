@@ -32,15 +32,25 @@ def ton(saite, bund):
 # 8.0.229: eingebaute Kinderlieder (gemeinfreie Volkslieder, nur die Melodie) - immer in „Meine Songs“, nicht änderbar.
 # C-Dur auf A-, D- und G-Saite: tiefes G = E3, C = A3, D = D0, E = D2, F = D3, G = G0, A = G2, H = G4. Ein Zeichen je Schritt,
 # "." = Pause (bei Teilung 1 eine Viertel, bei Teilung 2 eine Achtel).
-_GRIFF = {"g": ["E", 3], "C": ["A", 3], "D": ["D", 0], "E": ["D", 2], "F": ["D", 3], "G": ["G", 0], "A": ["G", 2], "H": ["G", 4]}
+_GRIFF = {"g": ["E", 3], "a": ["A", 0], "h": ["A", 2], "c": ["G", 5], "C": ["A", 3], "D": ["D", 0], "E": ["D", 2], "F": ["D", 3], "G": ["G", 0], "A": ["G", 2], "H": ["G", 4]}
 _LIEDER = [
     ("k1", "Alle meine Entchen", 90, 1, "CDEF G.G. AAAA G... AAAA G... FFFF E.E. DDDD C..."),
     ("k2", "Hänschen klein", 100, 1, "GEE. FDD. CDEF GGG. GEE. FDD. CEGG C..."),
     ("k3", "Morgen kommt der Weihnachtsmann", 90, 1, "CCGG AAG. FFEE DDC. GGFF EED. GGFF EED. CCGG AAG. FFEE DDC."),
     ("k4", "Bruder Jakob", 80, 2, "C.D.E.C. C.D.E.C. E.F.G... E.F.G... GAGFE.C. GAGFE.C. C.g.C... C.g.C..."),
+    # 9.1: mehr zum Mitspielen (alle gemeinfrei: Volkslieder, Beethoven, Pierpont 1857)
+    ("k5", "Mary hat ein kleines Lamm", 90, 1, "EDCD EEE. DDD. EGG. EDCD EEEE DDED C..."),
+    ("k6", "Summ, summ, summ", 76, 2, "G.F.E... DEFDC... EFGEDEFD EFGEDEFD G.F.E... DEFDC..."),
+    ("k7", "Old MacDonald", 100, 1, "GGGD EED. HHAA G..D GGGD EED. HHAA G..."),
+    ("k8", "Kuckuck, Kuckuck", 96, 1, "GE. GE. DCD C.. DDE FD. EEF GE. GE. GE. FED C..", 3),
+    ("k9", "Au clair de la lune", 90, 1, "CCCD E.D. CEDD C... CCCD E.D. CEDD C... DDDD a.a. DCha g... CCCD E.D. CEDD C..."),
+    ("k10", "London Bridge", 96, 1, "GAGF EFG. DEF. EFG. GAGF EFG. D.G. EC.."),
+    ("k11", "Oh When the Saints", 110, 1, ".CEF G... .CEF G... .CEF G.E. C.E. D... .EED C..C E.GG F... ..EF G.E. C.D. C..."),
+    ("k12", "Ode an die Freude", 90, 2, "E.E.F.G. G.F.E.D. C.C.D.E. E..DD... E.E.F.G. G.F.E.D. C.C.D.E. D..CC... D.D.E.C. D.EFE.C. D.EFE.D. C.D.g... E.E.F.G. G.F.E.D. C.C.D.E. D..CC..."),
+    ("k13", "Jingle Bells", 96, 2, "E.E.E... E.E.E... E.G.C..D E....... F.F.F..F F.E.E.EE E.D.D.E. D...G... E.E.E... E.E.E... E.G.C..D E....... F.F.F..F F.E.E.EE G.G.F.D. C......."),
 ]
-LIEDER = [{"id": lid, "titel": titel, "tempo": tempo, "teilung": teilung,
-           "schritte": [_GRIFF[z] if z != "." else None for z in noten.replace(" ", "").rstrip(".")]} for lid, titel, tempo, teilung, noten in _LIEDER]
+LIEDER = [{**({"takt": mehr[0]} if mehr else {}), "id": lid, "titel": titel, "tempo": tempo, "teilung": teilung,
+           "schritte": [_GRIFF[z] if z != "." else None for z in noten.replace(" ", "").rstrip(".")]} for lid, titel, tempo, teilung, noten, *mehr in _LIEDER]
 
 
 def lade(ordner):
@@ -125,7 +135,7 @@ def fuer_tv(ordner, dazu=()):
             if s:
                 griffe.setdefault(ton(*s), s)
         aus.append({"id": x["id"], "titel": x["titel"], "tempo": x["tempo"], "teilung": x.get("teilung", 1), "muster": "".join("x" if s else "." for s in x["schritte"]),
-                    "toene": toene, "griffe": griffe, "schritte": x["schritte"], "eingebaut": x in LIEDER, **({"band": True} if x.get("band") else {})})
+                    "toene": toene, "griffe": griffe, "schritte": x["schritte"], "eingebaut": x in LIEDER, **({"band": True} if x.get("band") else {}), **({"takt": x["takt"]} if x.get("takt") else {})})
     return aus
 
 

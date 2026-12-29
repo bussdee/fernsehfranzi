@@ -546,7 +546,6 @@ body::before, body::after { display: none !important; }
 /* 8.0.86: gewachsene Franzi (Körper v2) ist höher - schmaler zeichnen, damit sie mit Hut, Krone oder Mütze ins Fenster passt
    (wie am Fernseher: .fz-franzi:has(.f-gross) in start.css) */
 .eh-ft-buehne .eh-ft-figur.f-gross { width: 23%; }
-.eh-ft-buehne .eh-ft-figur.f-gross-2 { width: 21%; }
 
 /* 8.0.67: Statistik - Bereiche, Trend, Wochentag × Uhrzeit */
 .st-trend { color: var(--akzent); font-size: 12px; }
@@ -1440,3 +1439,35 @@ h4 + .eh-kk-eintrag { border-top: 0; }
 .eh-archiv-liste.dicht .eh-archiv { margin: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--linie); border-radius: 0; }
 .eh-archiv-liste.dicht .eh-archiv > .eh-zeile { margin: 0; padding: 4px 0; min-height: 44px; background: none; border: 0; flex-wrap: nowrap; }
 .eh-archiv-liste.dicht .eh-archiv .eh-chips-breit { padding: 0 0 8px; }
+
+/* 9.1.1: Reiter langer Seiten, Auswahl „aus · im Shop · gratis“, Ordner direkt eintragen */
+.eh-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.eh-tabs button { border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); border-radius: 999px; padding: 9px 15px; min-height: 42px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.eh-tabs button.an { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.eh-tab, .eh-stapel, .eh-videothek { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.eh-tab[hidden] { display: none; }
+.eh-tab > .eh-karte, .eh-stapel > .eh-karte { margin: 0 !important; }
+.eh-legende { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--leise); font-size: 14px; }
+.eh-legende b { color: var(--text); }
+.eh-quelle { border: 1px solid var(--linie); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.eh-quelle-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.eh-quelle-kopf b { display: block; font-size: 17px; overflow-wrap: anywhere; }
+.eh-quelle-kopf small, .eh-wahl small { color: var(--leise); }
+.eh-quelle-alle { display: flex; align-items: center; gap: 8px; }
+.eh-wahl-liste { display: flex; flex-direction: column; }
+.eh-wahl { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--linie); }
+.eh-wahl > span { min-width: 0; } .eh-wahl b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.eh-wahl .eh-segment { flex: none; } .eh-wahl .eh-segment button { padding: 6px 10px; min-height: 36px; font-size: 14px; }
+.eh-ordner-feld { border: 1px solid var(--linie); border-radius: 14px; padding: 10px 12px; }
+.eh-ordner-feld > summary { cursor: pointer; font-weight: 600; }
+.eh-ordner-feld[open] > summary { margin-bottom: 10px; }
+.eh-quelle-alle > small { white-space: nowrap; }
+.eh-quelle-alle .eh-segment, .eh-wahl .eh-segment { flex-wrap: nowrap; } .eh-quelle-alle .eh-segment button { padding-left: 11px; padding-right: 11px; white-space: nowrap; }
+.eh-stapel > .eh-karte > * + .eh-stapel, .eh-stapel > .eh-karte > * + input, .eh-legende { margin-top: 10px; }
+/* 9.1.1: am Handy steht der Name in voller Breite, die Wahl darunter */
+@media (max-width: 640px) {
+  .eh-wahl { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; }
+  .eh-wahl .eh-segment { display: flex; margin: 0; }
+  .eh-wahl .eh-segment button { flex: 1; }
+  .eh-quelle-alle .eh-segment button { padding-left: 8px; padding-right: 8px; font-size: 14px; }
+}

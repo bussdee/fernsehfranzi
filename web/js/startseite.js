@@ -32,20 +32,22 @@ const DUNKEL = new Set(["🎵", "🎶", "🐾", "🎓"]);                       
 const BESCHREIBUNG = { "gute-nacht": "Hörbuch zum Einschlafen", "spiel-wecker": "Deine Wecker", "spiel-kalender": "Termine, Geburtstage und Vorfreude",
   "spiel-musikstudio": "Bass, singen, aufnehmen, Musik bauen", "spiel-bassabenteuer": "Mit Franzi Bass spielen lernen", youtube: "Deine Videos", games: "Alle Retro-Spiele",
   "spiel-wetter": "Wann kann ich raus?", "spiel-schule": "Stundenplan und Hausaufgaben", "spiel-kinderwelten": "Geschichten, Rätsel, Draußen-Spiele",
-  "spiel-detektiv": "Fälle lösen, Wege wählen, Quiz", "spiel-radar": "Ausflugstipps aus dem Familienradar", "spiel-news": "Nachrichten für Kinder", "spiel-meintag": "Deine Listen für heute",
+  "spiel-detektiv": "Fälle lösen, Wege wählen, Quiz", "spiel-radar": "Ausflugstipps aus dem Familienradar", "spiel-news": "Nachrichten für Kinder", "spiel-meintag": "Was heute ansteht",
   "spiel-franzi": "Dein Haustier: pflegen, spielen, Shop", "archiv-video": "Filme und Serien ausleihen", "archiv-musik": "Deine Musik",
   "spiel-vier": "Vier Steine in eine Reihe bringen", "spiel-puzzle": "Eure Fotos wieder zusammenschieben", "spiel-garten": "Pflanzen, gießen, ernten",
   "spiel-keks": "Helfer aufstellen, Krabbler verscheuchen", "spiel-labyrinth": "Finde den Schatz in 3D", "spiel-huepfen": "Laufen, springen, Sterne sammeln",
-  "spiel-konto": "Zeit, Diamanten, Sticker und Gutschein", "spiel-browser": "Seiten, die Mama und Papa erlauben", "spiel-aufgaben": "Heute für dich, Schatztruhe, Lern-Sticker",
+  "spiel-konto": "Deine Zeit, Diamanten und Sticker", "spiel-browser": "Seiten, die Mama und Papa erlauben", "spiel-aufgaben": "Heute für dich, Schatztruhe, Lern-Sticker",
   "spiel-lieder": "Musik aus Klötzchen bauen", "spiel-hilfe": "Mama und Papa sofort Bescheid sagen",
-  plex: "Filme und Serien", buecher: "Lesen und stöbern", "spiel-nachrichten": "E-Mail, Telegram, Familie und Umfragen", "spiel-malen": "Malen und ausmalen",
+  plex: "Filme und Serien", buecher: "Lesen und stöbern", "spiel-nachrichten": "E-Mail, Telegram, Familie und Umfragen", "spiel-malen": "Malen, stempeln und ausmalen",
   kinderwelten: "Geschichten, Rätsel, Draußen-Spiele", klassenkiste: "Üben für die Schule", "spiel-lernen": "Tagesrunde, Lernpfad und Abzeichen",
   "spiel-gestalten": "Lieblinge und Farben aussuchen", "spiel-fotoalbum": "Deine Bilder und die Diashow" };
 const BEREICH_INFO = { filme: "Filme, Serien und Videos", musik: "Hören, singen und selbst machen", spiele: "Alle Spiele", lernen: "Üben, Lesen, Schule", tag: "Listen, Kalender, Wecker und mehr",
-  familie: "Nachrichten, Fotos und Hilfe", ruhe: "Hörbücher und Geschichten", internet: "Erlaubte Seiten", welt: "Franzi und ihre Wohnung" };
+  familie: "Nachrichten, Ausflüge und Hilfe", kreativ: "Malen, Fotos und Gestalten", ruhe: "Hörbücher und Gute Nacht", internet: "Erlaubte Seiten", welt: "Franzi und ihre Wohnung" };
 /* Bild hinter „Weitermachen“, wenn eine App kein eigenes hat (web/bilder/start, aus unseren gezeichneten Themes) */
 const MOTIV = { filme: ["ostsee", "wald", "huegel"], musik: ["rockband", "cyber"], spiele: ["cyber", "huegel", "rockband"], retro: ["cyber", "rockband"], lernen: ["werkstatt", "wald"],
-                tag: ["huegel", "ostsee"], familie: ["huegel", "wald"], ruhe: ["wald", "ostsee"], internet: ["werkstatt", "cyber"] };
+                tag: ["huegel", "ostsee"], familie: ["huegel", "wald"], kreativ: ["werkstatt", "huegel"], ruhe: ["wald", "ostsee"], internet: ["werkstatt", "cyber"] };
+/* 9.1: Reihenfolge ab Werk - das Wichtigste vorn; die Eltern können sie je Bereich ändern */
+const VORN = { tag: ["spiel-meintag", "spiel-konto", "spiel-kalender", "spiel-franzi", "spiel-wecker"] };
 const LIEBLINGE_MAX = 6, ZULETZT_MAX = 3;
 const freiZuerst = (liste) => liste.filter((a) => a.frei !== false && a.eingerichtet !== false)
   .concat(liste.filter((a) => a.frei === false || a.eingerichtet === false));
@@ -225,9 +227,10 @@ export function startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz, 
     const b = BEREICHE.find((x) => x.id === zustand.ordner), st = zustand.gestaltung || {};
     pfad(b.name);
     /* 6.9.52: Reihenfolge der Eltern je Bereich (Elternbereich → Apps, ↑↓); nicht Genannte danach wie bisher */
-    const reihe = (st.reihenfolge || {})[b.id] || [], rang = (a) => { const i = reihe.indexOf(a.id); return i < 0 ? 1e6 : i; };
-    const alle = (zustand.alle || []).filter((a) => !a.im_studio);
-    const drin = freiZuerst(alle.filter((a) => bereichVon(a) === b.id || (b.id === "musik" && zustand.vonWelt && a.id === "spiel-malen"))   /* Tür „Musik & Malen“ */
+    const reihe = (st.reihenfolge || {})[b.id] || [], vorn = VORN[b.id] || [];
+    const rang = (a) => { const i = reihe.indexOf(a.id), v = vorn.indexOf(a.id); return i >= 0 ? i : v >= 0 ? 1e5 + v : 1e6; };
+    const alle = (zustand.alle || []).filter((a) => !a.im_studio && !a.in_mein_tag && !a.in_musik);
+    const drin = freiZuerst(alle.filter((a) => bereichVon(a) === b.id)
       .map((a, i) => [a, i]).sort((x, y) => rang(x[0]) - rang(y[0]) || x[1] - y[1]).map(([a]) => a));
     if (b.id === "spiele" && retroDa()) {
       const r = BEREICHE.find((x) => x.id === "retro"), g = app("games"), n = zustand.retro.anzahl;

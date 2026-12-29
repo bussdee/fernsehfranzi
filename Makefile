@@ -7,11 +7,10 @@ SHELL := /bin/bash
 # Zielgerät: config/pi.mk (nicht im Repository, Vorlage config/beispiel/pi.mk).
 -include config/pi.mk
 PI_HOST ?=
-PI_PATH ?= ~/familyhub
-# RetroPie-Weg: A = Konsolenwechsel (Vorgabe), B = Desktop fürs Spielen beenden. Aufruf z. B.:
-#   make pi-probe RETROPIE_WEG=B   ·   make deploy RETROPIE_WEG=B
-RETROPIE_WEG ?= A
-export PI_HOST PI_PATH RETROPIE_WEG
+ADMIN_HOST ?=
+# Programm-Ordner auf dem Gerät
+V3_PATH ?= ~/fernsehfranzi
+export PI_HOST ADMIN_HOST V3_PATH
 
 VENV   := .venv
 PY     := $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
@@ -25,7 +24,7 @@ SUDOERS    := $(wildcard familyhub/install/sudoers.d/* system/sudoers.d/*)
 JSON       := $(shell git ls-files --cached --others --exclude-standard -- '*.json')
 TMP        := $(shell mktemp -d -u /tmp/fernsehfranzi-check.XXXXXX)
 
-.PHONY: kdp help venv check test test-wenn-noetig deploy-plan deploy rollback pi-probe pi-check-vor pi-check-nach _pi_host \
+.PHONY: kdp help venv check test test-wenn-noetig pi-check-vor pi-check-nach _pi_host \
         v3-lokal v3-plan v3-deploy v3-pruefen v3-wartung-aus v3-rollback retro-plan retro-erweitern retro-einrichten-plan retro-einrichten amiga-bibliothek-plan amiga-bibliothek scummvm-plan scummvm-einrichten admin-plan admin-einrichten admin-zurueck anleitung bildschirmfotos
 
 help:
@@ -36,27 +35,24 @@ help:
 	@echo "  make check          Statische Prüfungen (Python, JS, Shell, Units, sudoers, JSON, private Daten, Lizenzen)"
 	@echo "  make test           Unittests + Oberflächentests (Playwright)"
 	@echo ""
-	@echo "  make pi-check-vor   Zustand des Fernseh-Pi lesen und sichern (ändert nichts)"
-	@echo "  make pi-check-nach  Mit dem letzten 'vor' vergleichen (ändert nichts)"
-	@echo "  make deploy-plan    Trockenlauf: was würde übertragen/gelöscht (ändert nichts)"
-	@echo "  make deploy         Ausliefern – fragt ZWEIMAL"
-	@echo "  make pi-probe       Probelauf RetroPie auf tty8 (keine Dateien) – fragt ZWEIMAL"
-	@echo "                      Rückfallweg: make pi-probe RETROPIE_WEG=B · make deploy RETROPIE_WEG=B"
-	@echo "  make rollback SICHERUNG=.local/pi-sicherung/vor-deploy-…  – fragt ZWEIMAL"
+	@echo "  make v3-lokal       Server lokal starten: http://127.0.0.1:8765/ (Daten in /tmp)"
 	@echo ""
-	@echo "  FernsehFranzi 3.0 (Umstellung von 2.5):"
-	@echo "  make v3-lokal       Server 3.0 lokal starten: http://127.0.0.1:8765/ (Daten in /tmp)"
-	@echo "  make v3-plan        Trockenlauf der Umstellung (ändert nichts)"
-	@echo "  make v3-deploy      Umstellen – fragt ZWEIMAL, danach Gerät einmal neu starten"
+	@echo "  Auf den Fernseher bringen:"
+	@echo "  make v3-plan        Trockenlauf: was sich ändern würde (ändert nichts)"
+	@echo "  make v3-deploy      Ausliefern – fragt ZWEIMAL, startet das Gerät am Ende selbst neu"
 	@echo "  make v3-pruefen     Nach dem Neustart: Nachprüfung; grün = Wartungsmodus aus"
 	@echo "  make v3-wartung-aus Wartungsmodus am Fernseher von Hand beenden"
-	@echo "  make v3-rollback SICHERUNG=<name>  – zurück auf den Stand vor dem Deploy (Name: .local/RUECKWEG), fragt ZWEIMAL"
+	@echo "  make v3-rollback SICHERUNG=<name>  Zurück auf den Stand vor einem Deploy (Name: .local/RUECKWEG) – fragt ZWEIMAL"
+	@echo "  make pi-check-vor   Zustand des Fernsehers lesen und merken · make pi-check-nach  damit vergleichen (ändert nichts)"
+	@echo ""
+	@echo "  Einmalig einrichten:"
 	@echo "  make retro-plan     Was für C64/Amiga in RetroPie fehlt (ändert nichts)"
 	@echo "  make retro-erweitern  C64 + Amiga nachinstallieren – fragt ZWEIMAL"
 	@echo "  make retro-einrichten-plan / retro-einrichten  Kickstarts, C64-Schnelllauf, CD32 entpacken – fragt ZWEIMAL"
 	@echo "  make amiga-bibliothek-plan / amiga-bibliothek  fehlende Bibliothek für Amiberry (apt) – fragt ZWEIMAL"
 	@echo "  make scummvm-plan / scummvm-einrichten  ScummVM (Day of the Tentacle …) installieren und einrichten – fragt ZWEIMAL"
-	@echo "  make admin-einrichten Admin-Konto anlegen, Kiosk-Benutzer ohne volles sudo – fragt je Schritt ZWEIMAL"
+	@echo "  make admin-einrichten  Admin-Konto anlegen, Kiosk-Benutzer ohne volles sudo – fragt je Schritt ZWEIMAL"
+	@echo ""
 	@echo "  make anleitung      Anleitungen, Handbuch und Kurzanleitung als PDF · make bildschirmfotos  Bilder für README/Doku (docs/bilder)"
 	@echo ""
 
@@ -105,7 +101,7 @@ test:
 	@python3 werkzeuge/tests_laufen.py stempeln
 	@echo "✅ test grün"
 
-# 8.0.33: genau dieser Stand schon vollständig getestet (Test-Stempel)? Dann kein erneuter Testlauf (gut 1,5 Minuten parallel) beim Deploy.
+# Genau dieser Stand schon vollständig getestet (Test-Stempel)? Dann kein erneuter Testlauf (gut 1,5 Minuten parallel) beim Deploy.
 test-wenn-noetig:
 	@if python3 werkzeuge/tests_laufen.py pruefen; then echo "✓ Genau dieser Stand ist schon vollständig getestet (Test-Stempel) – Tests übersprungen"; \
 	else $(MAKE) --no-print-directory test; fi
@@ -114,28 +110,12 @@ _pi_host:
 	@test -n "$(PI_HOST)" || { echo "❌ PI_HOST fehlt – config/pi.mk anlegen (Vorlage: config/beispiel/pi.mk)"; exit 1; }
 
 pi-check-vor: _pi_host
-	@python3 werkzeuge/pi_check.py vor --host "$(PI_HOST)" --pfad "$(PI_PATH)"
+	@python3 werkzeuge/pi_check.py vor --host "$(PI_HOST)" --pfad "$(V3_PATH)"
 
 pi-check-nach: _pi_host
-	@python3 werkzeuge/pi_check.py nach --host "$(PI_HOST)" --pfad "$(PI_PATH)" $(if $(PI_CHECK_VERSION),--version $(PI_CHECK_VERSION))
+	@python3 werkzeuge/pi_check.py nach --host "$(PI_HOST)" --pfad "$(V3_PATH)" $(if $(PI_CHECK_VERSION),--version $(PI_CHECK_VERSION))
 
-deploy-plan: _pi_host
-	@bash werkzeuge/deploy.sh plan
-
-deploy: _pi_host check test
-	@bash werkzeuge/deploy.sh los
-
-rollback: _pi_host
-	@bash werkzeuge/deploy.sh zurueck "$(SICHERUNG)"
-
-pi-probe: _pi_host
-	@bash werkzeuge/deploy.sh probe
-
-# ---------------------------------------------------------------- FernsehFranzi 3.0
-V3_PATH ?= ~/fernsehfranzi
-ADMIN_HOST ?=
-export V3_PATH ADMIN_HOST
-
+# ---------------------------------------------------------------- Ausliefern
 v3-lokal:
 	@mkdir -p /tmp/fernsehfranzi-lokal
 	@cd server && FERNSEHFRANZI_DATEN=/tmp/fernsehfranzi-lokal python3 -m fernsehfranzi
@@ -148,11 +128,11 @@ v3-deploy: _pi_host check test-wenn-noetig
 
 v3-pruefen: _pi_host
 	@python3 werkzeuge/pi_check.py nach --host "$(PI_HOST)" --pfad "$(V3_PATH)" --version "$(VERSION)" \
-	  --neustart-erlaubt --abgeloest familyhub-server.service --abgeloest familyhub-cec.service \
+	  --neustart-erlaubt \
 	  || { echo "🛠️  Wartungsmodus bleibt an (endet spätestens nach 45 min oder mit: make v3-wartung-aus)."; exit 1; }
 	@$(MAKE) --no-print-directory v3-wartung-aus
 
-# 5.3: Wartungsmodus beenden - löscht nur die Datei wartung.json im Datenordner des Fernseh-Pi
+# Wartungsmodus beenden - löscht nur die Datei wartung.json im Datenordner des Fernseh-Pi
 v3-wartung-aus: _pi_host
 	@ssh -o BatchMode=yes -o ConnectTimeout=10 "$(PI_HOST)" 'rm -f "$$HOME/fernsehfranzi-daten/wartung.json"' \
 	  && echo "✅ Wartungsmodus aus – der Fernseher ist wieder frei." \
@@ -180,7 +160,7 @@ amiga-bibliothek-plan: _pi_host
 amiga-bibliothek: _pi_host
 	@bash werkzeuge/retro_erweitern.sh amiga-bibliothek
 
-# 8.0.310: ScummVM (lr-scummvm) + Startdateien für die Abenteuer-Spiele
+# ScummVM (lr-scummvm) + Startdateien für die Abenteuer-Spiele
 scummvm-plan: _pi_host
 	@bash werkzeuge/scummvm_einrichten.sh plan
 
@@ -201,7 +181,7 @@ admin-zurueck: _pi_host
 anleitung:
 	@$(PY) werkzeuge/anleitung_pdf.py
 
-# 8.0.231: Handbuch als Taschenbuch für Amazon KDP (Innenteil + Umschlag in dist/kdp/, Impressum aus config/kdp.json)
+# Handbuch als Taschenbuch für Amazon KDP (Innenteil + Umschlag in dist/kdp/, Impressum aus config/kdp.json)
 kdp:
 	@$(PY) werkzeuge/kdp_buch.py
 

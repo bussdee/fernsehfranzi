@@ -60,7 +60,7 @@ export default {
       if (api.lied) { z.lieder = [api.lied]; z.eigenes = true; singenMitFrage(0); return; }     /* v9: eigenes Lied aus „Meine Musik“ auftreten */
       inhalt.replaceChildren(el("div", { class: "witz", text: "Ich hole die Lieder …" }));
       /* 6.9.35: Karaoke gibt es nur mit einem Klassenkiste-Premium-Konto - bei Fehler oder leerer Liste darauf hinweisen */
-      const PREMIUM = "Hinweis: Lieder mit Text kommen aus den Band-Songs (Elternbereich → Bass & Musik) oder aus einem Klassenkiste-Premium-Konto.";
+      const PREMIUM = "Hinweis: Lieder mit Text kommen aus den Band-Songs (Elternbereich → Bass-Abenteuer) oder aus einem Klassenkiste-Premium-Konto.";
       /* 8.0.294: Band-Songs und Liederbuch sofort (auf dem Gerät), die Klassenkiste danach (übers Internet, kann dauern) */
       try {
         const band = (await api.hole("/api/karaoke?quelle=band")).lieder;

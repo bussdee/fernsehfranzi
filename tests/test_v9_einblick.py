@@ -14,12 +14,12 @@ from test_v9_jugend import hub_fuer, oeffne_tv, sync_playwright  # noqa: E402
 
 # Von Hand eingeordnet: Karte der Übersicht oder "" = sagt nichts über die Person (Technik, Vorlagen, Einstellungen der Eltern).
 # Schlägt der Test hier fehl, zeigt die Eltern-Seite etwas Neues: Gehört es zur Person, muss es in einblick.py stehen.
-ROUTEN = {"": """telegram-seite datenseite archiv band-songs bildersatz bildersatz-vorlage.zip bluetooth cec-test drucker-suche tablett fernbedienung hardware hintergrund-ordner huepfen-figuren
+ROUTEN = {"": """telegram-seite datenseite archiv musikshop-ordner band-songs bildersatz bildersatz-vorlage.zip bluetooth cec-test drucker-suche tablett fernbedienung hardware hintergrund-ordner huepfen-figuren
               huepfen-gegner huepfen-kacheln huepfen-sets huepfen-vorlagen.zip klaenge-eigen leistung medien medien-bild metadaten metadaten-filme
               programme qr radar scraper spiel-vorlagen.zip sprache stimme-probe wecker-toene wetter/orte bass-linien""",
           "nutzung": "daten statistik profile retro", "bild": "bildschirm", "filme": "videothek videothek-woche", "internet": "whitelist",
           "familie": "postfach postfach-faden vereinbarung", "mail": "post post-bild", "lernen": "lernen lernen/urkunde bass-abenteuer schule/konto",
-          "belohnung": "sterne franzi-jetzt franzi-laune", "meintag": "kalender", "nacht": "schlaf franzi-laerm", "geraet": "sicherung",
+          "belohnung": "sterne franzi-jetzt franzi-laune musikshop", "meintag": "kalender", "nacht": "schlaf franzi-laerm", "geraet": "sicherung",
           "kreativ": """auftritt-audio drucken druck-bild huepfen-level huepfen-level-bild huepfen-level-editor klang-archiv kreativ lied-aufnahme lieder meine-musik
                      musik-datei zeichnungen"""}
 FELDER = {"": """einrichtung_offen version englisch_ton telegram_unbekannt telegram_stoerung empfaenger ton_jetzt kopfhoerer telegram_meldungen
@@ -130,12 +130,10 @@ class AmFernseher(unittest.TestCase):
         for hoehe in (720, 1080):
             s = oeffne_tv(self, b, h, hoehe)
             s.evaluate("() => { location.hash = '#spiel-konto'; }")
-            s.wait_for_selector(".kt-karte")
-            s.keyboard.press("ArrowLeft")
+            s.locator(".ue-karte", has_text="Was Eltern sehen").click()
             s.wait_for_selector(".kt-einblick")
             n = s.locator(".kt-einblick .kt-karte").count()
             self.assertEqual(n, len(einblick.uebersicht(h)["karten"]))
-            s.keyboard.press("Enter")
             gesehen = set()
             for i in range(n):
                 s.wait_for_selector(".kt-einblick .gewaehlt")
@@ -147,7 +145,7 @@ class AmFernseher(unittest.TestCase):
             self.assertEqual(len(gesehen), n)
             self.assertEqual(self.fehler, [])
             s.keyboard.press("Escape")
-            s.wait_for_selector(".seite-reiter-knopf.fokus")
+            s.wait_for_selector(".ue-karte.gewaehlt")
 
 
 if __name__ == "__main__":

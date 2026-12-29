@@ -157,12 +157,11 @@ canvas.spielfeld { background: #0e1522; border-radius: 16px; max-width: 100%; ma
 .ml-buehne canvas { position: absolute; left: 0; top: 0; }
 .ml-buehne { cursor: none; touch-action: none; }   /* 9.0.4: der Ring ist der Zeiger */
 .ml-zelle { cursor: pointer; }
-.ml-raster:has(.ml-aktion) { grid-template-columns: repeat(5, 1fr); }
-.ml-leiste { width: min(17vw, 300px); display: flex; flex-direction: column; gap: 1vh; padding: 1.2vh .8vw; border-radius: 16px;
+.ml-leiste { width: min(20vw, 380px); display: flex; flex-direction: column; gap: 1vh; padding: 1.2vh .8vw; border-radius: 16px;
   background: rgba(255, 255, 255, .06); border: 3px solid transparent; }
 .ml-leiste.fokus { border-color: #ffd23f; }
 .ml-gruppe small { color: var(--leise); font-size: clamp(15px, 1.25vw, 24px); }
-.ml-raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45vw; margin-top: .3vh; }
+.ml-raster { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45vw; margin-top: .3vh; }
 .ml-zelle { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: clamp(18px, 1.7vw, 30px);
   background: rgba(255, 255, 255, .09); border: 3px solid transparent; }
 .ml-zelle.aktiv { border-color: #fff; }
@@ -177,7 +176,15 @@ canvas.spielfeld { background: #0e1522; border-radius: 16px; max-width: 100%; ma
 .ml-st-raster { display: grid; grid-template-columns: repeat(auto-fit, min(9vw, 150px)); justify-content: center; gap: 1vw; }
 .ml-st { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: rgba(255, 255, 255, .08);
   border: 4px solid transparent; font-size: 6vh; }
-.ml-st img { max-width: 86%; max-height: 86%; }
+.ml-st img, .ml-st canvas { max-width: 86%; max-height: 86%; }
+.ml-st-reiterzeile { display: flex; gap: .7vw; justify-content: center; }
+.ml-st-reiter { display: flex; flex-direction: column; align-items: center; gap: .3vh; min-width: 7.4vw; padding: .8vh .5vw; border-radius: 14px; border: 4px solid transparent; background: rgba(255, 255, 255, .06); cursor: pointer; }
+.ml-st-reiter b { font-size: clamp(14px, 1vw, 20px); white-space: nowrap; } .ml-st-sym { font-size: 3.4vh; line-height: 1.1; }
+.ml-st-reiter.an { background: rgba(255, 255, 255, .22); } .ml-st-reiter.gewaehlt { border-color: #ffd23f; }
+.ml-stickerwahl { justify-content: flex-start; padding-top: 3vh; }
+.ml-stickerwahl .ml-st-raster { grid-template-columns: repeat(10, min(7.4vw, 12.6vh)); align-content: start; min-height: 58vh; gap: 1.1vh; }
+.ml-gr-raster { display: grid; grid-template-columns: repeat(5, 15.5vw); gap: 1vw; } .ml-gr { display: grid; gap: .8vh; justify-items: center; padding: .7vw; border-radius: 16px; border: 5px solid transparent; background: rgba(255, 255, 255, .08); cursor: pointer; }
+.ml-gr canvas { width: 100%; border-radius: 10px; } .ml-gr b { font-size: clamp(16px, 1.2vw, 24px); } .ml-gr.gewaehlt { border-color: #ffd23f; }
 .ml-st.gewaehlt { border-color: #ffd23f; transform: scale(1.06); }
 .galerie-bild { max-width: 80vw; max-height: 70vh; border-radius: 16px; background: #fff; }
 
@@ -1109,6 +1116,32 @@ html[data-animation="hoch"] .karte.offen { animation: karte-dreh .35s ease-out 1
 .mu-zeit { color: #8b97b2; font-size: clamp(15px, 1.25vw, 24px); }
 .mu-steuer { display: flex; gap: .8vw; align-items: center; }
 .mu-leiste[hidden] { display: none; }
+/* 9.1: Musik-Shop */
+.mu-oben .ms-konto { margin-left: auto; }
+.ms-konto { padding: 1vh 1.4vw; border-radius: 999px; background: rgba(120,200,255,.16); color: #d8f1ff; font-weight: 800; font-size: clamp(18px, 1.8vw, 30px); width: max-content; }
+.mu-album-links .ms-konto { margin-top: 1.6vh; }
+.ms-titel { margin: 1.2vh 0 1.2vh; font-size: clamp(20px, 2vw, 34px); color: #fff; }
+.mu-raster + .ms-titel { margin-top: 3vh; }
+.ms-wer { color: #aab6d0; font-size: clamp(15px, 1.15vw, 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-preis { margin-top: .5vh; font-weight: 800; font-size: clamp(16px, 1.35vw, 24px); color: #9fdcff; }
+.ms-preis.meins { color: #4fd987; }
+.mu-knopf.ms-kaufen { background: #ffd35c; color: #2a1c00; font-weight: 800; }
+.ms-fehlt { margin-top: 1.2vh; max-width: 22vw; color: #ffd9a0; font-size: clamp(16px, 1.3vw, 22px); }
+.ms-abc { gap: .5vw; }
+.ms-abc { flex-wrap: wrap; }
+.mu-oben .ms-titel { margin: 0; align-self: center; }
+.ms-alle { margin-top: 2vh; }
+.ms-kats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vh 1.1vw; margin-bottom: 2.6vh; }
+.mu-knopf.ms-kat { display: flex; align-items: center; gap: .9vw; padding: 1.5vh 1vw; border-radius: 18px; text-align: left; max-width: none; white-space: normal; }
+.ms-kat-bild { font-size: clamp(30px, 3vw, 54px); line-height: 1; }
+.ms-kat b { display: block; font-size: clamp(17px, 1.4vw, 26px); line-height: 1.15; }
+.ms-kat small { color: #aab6d0; font-size: clamp(14px, 1.05vw, 19px); }
+/* 9.1.1: Reiter oben auf der Musik-Seite */
+.mu-reiterzeile { gap: .8vw; padding-bottom: 1.8vh; border-bottom: 2px solid rgba(255,255,255,.1); }
+.mu-knopf.mu-reiter { padding: 1.5vh 1.8vw; border-radius: 18px; font-weight: 800; font-size: clamp(18px, 1.75vw, 30px); }
+.mu-knopf.mu-reiter.an { background: #1db954; color: #04130a; }
+.mu-knopf.ms-buchstabe { padding: 1vh .9vw; }
+.mu-knopf.ms-buchstabe.an { background: #1db954; color: #04130a; }
 /* 6.9.49: Postkarten - Vorderseite, OK dreht zur Rückseite (in „sparsam“ ohne Drehung, nur Wechsel) */
 .pk-ansicht { position: absolute; inset: 0; z-index: 20; background: rgba(5,8,18,.82); display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 2vh; }
@@ -1318,15 +1351,6 @@ html:not([data-animation="aus"]) .fz-ding.fz-effekt > .fz-ding-png, html:not([da
 .fz-haupt { grid-template-rows: minmax(0, 1fr); height: calc(100vh - 22vh); max-height: calc(100vh - 22vh); }
 .fz-haupt > .fz-raum { height: 100%; min-height: 0; }
 .fz-haupt > .fz-seite { min-height: 0; overflow: hidden; }
-
-
-/* 8.0.14: Franzi wächst - Körper v2 in der Ausgangsposition. 8.0.16: Gelenk-Drehungen wieder entfernt - die Haltungen und
-   Bewegungen kommen als eigene Zeichnungen (BILDERLISTE: Franzi v2 - Posen). Nur der Kopf wippt beim „Regen“ leicht. */
-.franzi.f-gross.f-regen .f-koerper { animation: f2-kopf 1.6s ease-in-out 1; }
-@keyframes f2-kopf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-/* Größe: gewachsene Franzi ist höher - im Zimmer etwas schmaler, damit sie hineinpasst; Stufe 2 noch ein Stück größer */
-.fz-franzi:has(.f-gross) { max-width: 24vh; }
-.fz-franzi:has(.f-gross-2) { max-width: 27vh; }
 
 
 /* 8.0.19: Leistung - hinter einem offenen Overlay ruht die Startseite ganz (display: none hält auch CSS-Animationen an;
@@ -1677,7 +1701,8 @@ html[data-animation="aus"] .fz-herzen span { opacity: 1; }
 @keyframes fz-ballhuepf { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-160%); opacity: 1; } }
 html[data-animation="aus"] .fz-akt-teile span { opacity: 1; }
 
-/* 8.0.115: Franzi v2 - Drehpunkte aus Sebastians Schablone (Koordinaten im 512 × 815-Raster) */
+/* 9.1: die gewachsene Franzi. Die Haltung je Stimmung steht in js/franzi-gross.js; hier bewegen sich die Glieder zusätzlich,
+   jedes um sein rotes Kreuz aus der Schablone. Das Feld beginnt bei 0 0, damit der Drehpunkt in jedem Chromium stimmt. */
 .f-gross [class^="f2-"] { transform-box: view-box; }
 .f-gross .f2-oberarm-links { transform-origin: 108px 275px; } .f-gross .f2-oberarm-rechts { transform-origin: 400px 275px; }
 .f-gross .f2-unterarm-links { transform-origin: 84px 340px; } .f-gross .f2-unterarm-rechts { transform-origin: 425px 340px; }
@@ -1685,23 +1710,58 @@ html[data-animation="aus"] .fz-akt-teile span { opacity: 1; }
 .f-gross .f2-oberschenkel-links { transform-origin: 193px 438px; } .f-gross .f2-oberschenkel-rechts { transform-origin: 318px 438px; }
 .f-gross .f2-unterschenkel-links { transform-origin: 183px 551px; } .f-gross .f2-unterschenkel-rechts { transform-origin: 327px 551px; }
 .f-gross .f2-fuss-links { transform-origin: 201px 695px; } .f-gross .f2-fuss-rechts { transform-origin: 314px 695px; }
-/* Winken: Arm hoch, Unterarm wedelt, Hand kippt mit (4× wie v1) */
-.f2-winkt .f2-oberarm-links { animation: f2-arm-hoch 2.6s ease-in-out .4s 1 both; }
-.f2-winkt .f2-unterarm-links { animation: f2-wedeln .5s ease-in-out .9s 4 alternate; }
-@keyframes f2-arm-hoch { 0%, 100% { transform: rotate(0); } 15%, 85% { transform: rotate(130deg); } }
-@keyframes f2-wedeln { from { transform: rotate(-15deg); } to { transform: rotate(25deg); } }
-/* Tanzen (Trick): Knie im Wechsel, Arme schwingen */
-.fz-trick-tanzen .f2-unterschenkel-links, .fz-trick-tanzen .f2-unterschenkel-rechts { animation: f2-knie .4s ease-in-out 6 alternate; }
-.fz-trick-tanzen .f2-unterschenkel-rechts { animation-delay: .4s; }
-.fz-trick-tanzen .f2-oberarm-links { animation: f2-schwung .4s ease-in-out 6 alternate; }
-.fz-trick-tanzen .f2-oberarm-rechts { animation: f2-schwung-r .4s ease-in-out 6 alternate; }
-@keyframes f2-knie { from { transform: rotate(0); } to { transform: rotate(-22deg); } }
-@keyframes f2-schwung { from { transform: rotate(-10deg); } to { transform: rotate(40deg); } }
-@keyframes f2-schwung-r { from { transform: rotate(10deg); } to { transform: rotate(-40deg); } }
-/* Ruhe-Atmen (nur „hoch“): Arme pendeln leicht */
-html[data-animation="hoch"] .fz-franzi .f-gross:not(.f2-winkt) .f2-unterarm-links { animation: f2-pendel 3.2s ease-in-out infinite alternate; }
-html[data-animation="hoch"] .fz-franzi .f-gross .f2-unterarm-rechts { animation: f2-pendel 3.2s ease-in-out infinite alternate-reverse; }
-@keyframes f2-pendel { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes f2-dreh { from { transform: rotate(0); } to { transform: rotate(var(--d, 10deg)); } }              /* hin und (mit alternate) zurück */
+@keyframes f2-kopf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* Stimmungen: bewegen sich beim Erscheinen ein paar Mal und stehen dann still (der Pi 3 bleibt kühl) */
+.f-gross:is(.franzi-hallo, .franzi-frech) .f2-unterarm-links { --d: -34deg; animation: f2-dreh .42s ease-in-out .3s 8 alternate; }
+.f-gross:is(.franzi-hallo, .franzi-frech) .f2-hand-links { --d: -14deg; animation: f2-dreh .42s ease-in-out .36s 8 alternate; }
+.f-gross.franzi-jubel .f2-oberarm-links { --d: -24deg; animation: f2-dreh .3s ease-in-out 10 alternate; }
+.f-gross.franzi-jubel .f2-oberarm-rechts { --d: 24deg; animation: f2-dreh .3s ease-in-out 10 alternate; }
+.f-gross.franzi-jubel .f2-hand-links { --d: 20deg; animation: f2-dreh .3s ease-in-out .08s 10 alternate; }
+.f-gross.franzi-jubel .f2-hand-rechts { --d: -20deg; animation: f2-dreh .3s ease-in-out .08s 10 alternate; }
+.f-gross.franzi-staunen .f2-hand-links { --d: 16deg; animation: f2-dreh .12s linear 8 alternate; }
+.f-gross.franzi-staunen .f2-hand-rechts { --d: -16deg; animation: f2-dreh .12s linear 8 alternate; }
+.f-gross.franzi-genervt .f2-fuss-rechts { --d: 14deg; animation: f2-dreh .22s ease-out .3s 12 alternate; }                                 /* tippt mit dem Fuß */
+.f-gross.franzi-schwindelig .f2-arme > g > g { --d: 14deg; animation: f2-dreh .7s ease-in-out 6 alternate; }
+/* Alle acht Sekunden ein Lebenszeichen (f-regen setzt gemeinsam.js): Kopf hebt sich, die Arme schwingen mit */
+.franzi.f-gross.f-regen .f-koerper { animation: f2-kopf 1.6s ease-in-out 1; }
+.f-gross.f-regen:not(.franzi-schlaf) .f2-oberarm-links { --d: 5deg; animation: f2-dreh .8s ease-in-out 2 alternate; }
+.f-gross.f-regen:not(.franzi-schlaf) .f2-oberarm-rechts { --d: -5deg; animation: f2-dreh .8s ease-in-out 2 alternate; }
+.f-gross.f-regen:is(.franzi-hallo, .franzi-frech) .f2-unterarm-links { animation: f2-dreh .4s ease-in-out 4 alternate; }
+html[data-animation="hoch"] .fz-franzi .f-gross:not(.franzi-hallo, .franzi-frech) .f2-unterarm-links { --d: 6deg; animation: f2-dreh 3.2s ease-in-out infinite alternate; }
+html[data-animation="hoch"] .fz-franzi .f-gross .f2-unterarm-rechts { --d: -6deg; animation: f2-dreh 3.2s ease-in-out infinite alternate; }
+/* Pflege: Hand zum Mund, Ball schießen, Zähne putzen, Abrubbeln */
+.f-gross.h-essen .f2-unterarm-links { --d: 20deg; animation: f2-dreh .42s ease-in-out 10 alternate; }
+.f-gross.h-putzen .f2-hand-links { --d: 22deg; animation: f2-dreh .14s linear 28 alternate; }
+.f-gross.h-schuss .f2-oberschenkel-rechts { animation: f2-schuss-bein .6s ease-in-out 4; }
+.f-gross.h-schuss .f2-unterschenkel-rechts { animation: f2-schuss-knie .6s ease-in-out 4; }
+@keyframes f2-schuss-bein { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(14deg); } 60% { transform: rotate(-38deg); } }
+@keyframes f2-schuss-knie { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(34deg); } 60% { transform: rotate(-6deg); } }
+.f-gross.h-rubbeln .f2-unterarm-links { --d: 24deg; animation: f2-dreh .18s linear 14 alternate; }
+.f-gross.h-rubbeln .f2-unterarm-rechts { --d: -24deg; animation: f2-dreh .18s linear .09s 14 alternate; }
+/* Tanzen und Tricks: Knie im Wechsel, Arme schwingen */
+:is(.fz-trick-tanzen, .fz-tanz-haltung.an) .f-gross .f2-oberschenkel-links { --d: 10deg; animation: f2-dreh .4s ease-in-out 12 alternate; }
+:is(.fz-trick-tanzen, .fz-tanz-haltung.an) .f-gross .f2-unterschenkel-links { --d: -26deg; animation: f2-dreh .4s ease-in-out 12 alternate; }
+:is(.fz-trick-tanzen, .fz-tanz-haltung.an) .f-gross .f2-oberschenkel-rechts { --d: -10deg; animation: f2-dreh .4s ease-in-out .4s 12 alternate; }
+:is(.fz-trick-tanzen, .fz-tanz-haltung.an) .f-gross .f2-unterschenkel-rechts { --d: 26deg; animation: f2-dreh .4s ease-in-out .4s 12 alternate; }
+.fz-trick-tanzen .f-gross .f2-oberarm-links { --d: 60deg; animation: f2-dreh .4s ease-in-out 12 alternate; }
+.fz-trick-tanzen .f-gross .f2-oberarm-rechts { --d: -60deg; animation: f2-dreh .4s ease-in-out .4s 12 alternate; }
+:is(.fz-trick-huepfen, .fz-trick-jonglieren) .f-gross .f2-unterschenkel-links { --d: -20deg; animation: f2-dreh .25s ease-in-out 6 alternate; }
+:is(.fz-trick-huepfen, .fz-trick-jonglieren) .f-gross .f2-unterschenkel-rechts { --d: 20deg; animation: f2-dreh .25s ease-in-out 6 alternate; }
+html[data-animation="aus"] .f-gross [class^="f2-"] { animation: none !important; }
+/* Größe je Ort: das Feld ist 512 × 706, also höher als breit. Gewachsen heißt: der Kopf ist so groß wie vorher, dazu Beine. */
+.fz-raum .fz-franzi:has(.f-gross) { width: 46%; max-width: 37vh; }
+.fz-raum .fz-franzi.fz-im-bett:has(.f-gross) { width: 28%; }
+.fz-raum .fz-franzi.fz-schlaeft:not(.fz-im-bett):has(.f-gross) { left: 60%; bottom: 4%; }
+.franzi-konfetti.f-gross { width: clamp(170px, 19vw, 330px); }
+.franzi-sperre.f-gross { width: clamp(170px, 18vw, 320px); }
+.nf-franzi.f-gross { width: clamp(160px, 18vw, 300px); } .nachtbitte .nf-franzi.f-gross { width: clamp(220px, 27vw, 520px); }
+.ding > .franzi.f-gross { aspect-ratio: 512 / 706; }
+.lo-held .lo-franzi.f-gross { width: 21rem; } .lo-klassen .lo-franzi.f-gross { width: 17.4rem; } .le-oben .le-franzi.f-gross { width: 18.2rem; }
+.wecker-kopf:has(.f-gross) { aspect-ratio: 512 / 706; } .wecker-franzi.f-gross { width: 100%; }
+.melde-franzi.f-gross { width: 42rem; }
+.mt-franzi-gross.f-gross { width: 34rem; } .mt-franzi-platz:has(.f-gross) .mt-buerste { right: 66%; top: 34%; transform: rotate(-30deg) scaleX(-1); }
+.fs-franzi .franzi.f-gross { width: clamp(180px, 20vw, 340px); }
 
 /* 8.0.116: Sebastians Zeichnungen - Bad-/Fest-Deko, Franzi schläft im gezeichneten Bett, Doktor- und Trick-Bühne */
 .fz-deko-png { height: 1em; width: auto; display: block; }
@@ -2115,20 +2175,39 @@ html[data-franzi="aus"] .bs-figur::before { content: "🎸"; font-size: 57.6px; 
 @keyframes bs-druck { 50% { transform: scale(1.18); } }
 
 /* 8.0.191: Noten-Bahn - kommende Saiten früh zeigen, ruhig (nur ein transform je Bild) */
-.nb-feld { position: relative; width: min(1500px, 90vw); height: 300px; margin: 6px auto; border-radius: 16px; overflow: hidden;
-  background: #141c2e; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08); }
+.nb-ganz { width: min(1500px, 90vw); margin: 6px auto; }
+.nb-feld { position: relative; height: 300px; border-radius: 16px; overflow: hidden; background: #141c2e; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08); }
 .nb-bahn { position: absolute; left: 0; right: 0; top: calc(var(--i) * 25%); height: 25%; }
 .nb-bahn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(2px + var(--i) * 1px); background: #c9b98f; opacity: 0.45; }
-.nb-name { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 24px; font-weight: 800; opacity: 0.7; z-index: 2; }
-.nb-linie { position: absolute; left: 14%; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #f6c453; z-index: 2; }
 .nb-streifen { position: absolute; left: 0; top: 0; bottom: 0; width: 0; will-change: transform; }
-.nb-note { position: absolute; top: calc(var(--i) * 25% + 12.5%); transform: translate(-50%, -50%); min-width: 64px; height: 56px; padding: 0 10px;
-  border-radius: 14px; background: #3fae6e; color: #0b0f17; font-size: 27.2px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+/* 9.1: Taktstriche - dünn je Schlag, kräftig auf der Eins */
+.nb-raster { position: absolute; top: 0; bottom: 0; background-image: linear-gradient(90deg, rgba(255,255,255,.6) 4px, transparent 4px), linear-gradient(90deg, rgba(255,255,255,.2) 2px, transparent 2px);
+  background-size: var(--t) 100%, var(--s) 100%; }
+.nb-linie { position: absolute; left: 16%; top: 0; bottom: 0; width: 10px; margin-left: -5px; background: #f6c453; opacity: .55; }
+.nb-linie.schlag { opacity: 1; }
+.nb-linie.puls { animation: nb-puls .3s ease-out; }
+@keyframes nb-puls { from { box-shadow: 0 0 0 26px rgba(255, 214, 110, .55); } to { box-shadow: 0 0 0 0 rgba(255, 214, 110, 0); } }
+.nb-platte { position: absolute; left: 16%; top: calc(var(--i) * 25% + 12.5%); width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; z-index: 3; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #fff; background: #0b0f17; border: 5px solid var(--sf); }
+.nb-platte.gleich { box-shadow: 0 0 0 5px #fff; }
+.nb-platte.an { background: #fff; color: #0b0f17; border-color: #fff; transform: scale(1.15); box-shadow: 0 0 0 12px var(--sf); }
+.nb-note { position: absolute; top: calc(var(--i) * 25% + 12.5%); transform: translateY(-50%); margin-left: -28px; min-width: 56px; height: 56px; padding: 0 14px; box-sizing: border-box;
+  border-radius: 28px; background: var(--sf, #3fae6e); color: #0b0f17; font-size: 27.2px; font-weight: 800; display: flex; align-items: center; justify-content: flex-start; white-space: nowrap;
   box-shadow: 0 0 0 3px #0b0f17; }
-.nb-note.alle { top: 50%; height: 92%; min-width: 34px; border-radius: 12px; background: rgba(63, 174, 110, 0.85); }
-.nb-note[data-stufe="sehr-gut"], .nb-note[data-stufe="gut"] { background: #49c98a; }
+.nb-note.alle { top: 50%; height: 92%; border-radius: 16px; background: rgba(63, 174, 110, 0.6); border-left: 12px solid #6fe3a1; margin-left: -6px; }
+.nb-note[data-stufe="sehr-gut"], .nb-note[data-stufe="gut"] { background: #fff; box-shadow: 0 0 0 6px #49c98a; }
+.nb-note[data-stufe="fast"] { box-shadow: 0 0 0 6px #ff9d3c; }
 .nb-note[data-stufe="ton"] { background: #4a8fe0; }
 .nb-note[data-stufe="verpasst"], .nb-note[data-stufe="nochmal"] { background: #8a8f99; }
+.nb-meldung { position: absolute; left: calc(16% + 60px); top: 10px; z-index: 4; padding: 4px 18px; border-radius: 999px; font-size: 30px; font-weight: 900; color: #0b0f17; background: #ffb45c; }
+.nb-meldung:empty { display: none; }
+.nb-meldung[data-wie="genau"] { background: #6fe3a1; }
+.nb-lampen { display: flex; justify-content: center; gap: 18px; margin-top: 10px; }
+.nb-lampe { min-width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #aab6d0; background: #1d2740; }
+.nb-lampe.und { min-width: 52px; height: 52px; font-size: 18px; align-self: center; }
+.nb-lampe.an { color: #0b0f17; background: #ffd35c; }
+.nb-lampe:first-child.an { background: #ff8a5c; }
+.ba-gross.nb-an { color: #fff; transform: scale(1.12); }
 .ba-gross.ba-gross-klein { font-size: 64px; min-height: 0; }
 
 /* 8.0.200: Prüfbild Bildrand */

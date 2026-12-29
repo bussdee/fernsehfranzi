@@ -76,6 +76,12 @@ STICKER = [
     ("bass-tempo", "Tempo-Macherin", "🔥", "Im Rhythmus-Studio schneller gespielt"),                  # 8.0.256
     ("bass-springer", "Saiten-Springerin", "🐸", "Im Griffbrett-Dschungel zwischen den Saiten gehüpft"),
     ("bass-rock", "Rock-Bassistin", "🎸", "Die Rock-Linie im Bass-Abenteuer geschafft"),
+    ("bass-puls", "Innere Uhr", "💓", "Ohne Klick im Takt geblieben (Klick-Versteck)"),                 # 9.1
+    ("bass-takt-meister", "Takt-Meister", "⏱️", "Die Prüfung der Takt-Schule geschafft"),
+    ("bass-groove", "Groove-Königin", "👑", "Den Groove-Keller im Bass-Abenteuer durchgespielt"),
+    ("bass-leiter", "Leiter-Akrobatin", "🪜", "Die Rock-Leiter auf dem Bass gespielt"),
+    ("bass-blues", "Blues-Schwester", "🎷", "Den zwölftaktigen Blues geschafft"),
+    ("bass-weltreise", "Weltreisende", "🌍", "Das Finale der Musik-Weltreise gespielt"),
     ("lernen-60", "Fleißig gelernt", "📚", "Eine Stunde gelernt"),
     ("pause", "Bewegungs-Held", "🤸", "Eine Bewegungspause mitgemacht"),
     ("duell", "Duell-Sieg", "🤝", "Zu zweit gewonnen – bei „Vier in einer Reihe“ oder mit Handys"),

@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
 from . import profile as profile_mod, rechte  # noqa: E402  (v9: Personen-Profile, Rechte)
-from . import belohnungen as belohnungen_mod, kk_waechter as kk_waechter_mod, sparziel as sparziel_mod, sprachantwort as sprachantwort_mod, sprachmusik as sprachmusik_mod  # noqa: E402  (9.0.6)
+from . import belohnungen as belohnungen_mod, kk_waechter as kk_waechter_mod, sparziel as sparziel_mod, sprachantwort as sprachantwort_mod, sprachmusik as sprachmusik_mod, musikshop as musikshop_mod  # noqa: E402  (9.0.6)
 from . import lernstand as lernstand_mod  # noqa: E402  (8.0.54)
 from . import huepfen_level as huepfen_mod  # noqa: E402  (8.0.104)
 from . import huepfen_sets as hsets_mod  # noqa: E402  (8.0.125)
@@ -143,7 +143,7 @@ EINSTELLUNGEN_FELDER = {"name": str, "untertitel": str, "geburtstage": list, "ze
                         "youtube": dict, "inhalte": dict, "sticker_eigen": list, "meintag_blick": dict,
                         "startseite": dict, "fernbedienung": dict, "tablett": dict, "drucken": dict, "bonus_wahl": str, "belohnungen": dict, "telegram": dict, "handyspiele": dict, "speicher": dict, "fotoalbum": dict,
                         "spielzimmer": dict, "design": dict, "wetter": dict, "schule": dict, "kinderwelten": dict, "radar": dict,
-                        "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "browser": dict, "motivation": dict, "lernen": dict, "franzi": dict, "archiv": dict, "serien_ordner": dict, "videothek": dict, "bildschirm": dict, "kachel_reihenfolge": dict, "playlisten": list, "metadaten": dict, "update": dict,
+                        "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "browser": dict, "motivation": dict, "lernen": dict, "franzi": dict, "archiv": dict, "serien_ordner": dict, "videothek": dict, "musikshop": dict, "bildschirm": dict, "kachel_reihenfolge": dict, "playlisten": list, "metadaten": dict, "update": dict,
                         "erst_dann": dict, "eltern_ansicht": dict, "chromium": dict, "einrichtung": dict, "sprache": dict, "kalender": dict}
 ROMS = os.path.expanduser("~/RetroPie/roms")
 GAMELISTS = [os.path.expanduser("~/.emulationstation/gamelists"),
@@ -230,6 +230,8 @@ class Hub:
         self.bildersatz = bildersatz_mod.Bildersatz(os.path.join(self.ordner, "bilder"))        # v9 P13
         self.telegram = telegram_mod.Telegram(self)      # 4.0: Nachrichten der Familie per Telegram (vor den Personen-Daten: die melden schon)
         self.druckstelle = drucken_mod.Druckstelle(self)       # 9.0.4: Drucken mit Freigabe der Eltern
+        self.musikshop = musikshop_mod.Musikshop(self)          # 9.1
+        self.hoerbuchshop = musikshop_mod.Hoerbuchshop(self)    # 9.1.1
         self.sprachmusik = sprachmusik_mod.Sprachmusik(self)    # 9.0.6: „Spiel <Künstler>“
         self.kk_waechter = kk_waechter_mod.Waechter(self)       # 9.0.6: am Fernseher nur das Konto des Kindes
         self.klassenkiste = klassenkiste_mod.Klassenkiste(self)  # 9.0.2: Eltern-Konto (gehört der Familie, nicht der Person)
@@ -1279,6 +1281,7 @@ class Hub:
             korrigiert = True
             self.einstellungen_schreiben()
         korrigiert = self._bereiche_902(eintraege) or korrigiert
+        self._bereiche_91()
         if korrigiert:
             try:
                 daten.schreibe_json(self._pfad("apps.json"), eintraege)
@@ -1308,6 +1311,18 @@ class Hub:
             log.info("9.0.2: Bereich wieder automatisch: %s.", ", ".join(weg))
         self.einstellungen_schreiben()
         return bool(weg)
+
+    def _bereiche_91(self):
+        """9.1: neuer Bereich „Kreativ“. Malen lag mangels Alternative unter Ruhe, Lernen oder Spiele: einmal die alte Wahl lösen."""
+        if self.einstellungen.get("bereiche_91"):
+            return
+        self.einstellungen["bereiche_91"] = True
+        spiele = self.einstellungen.get("spielzimmer")
+        for app_id in ("spiel-malen", "spiel-gestalten"):
+            e = spiele.get(app_id) if isinstance(spiele, dict) else None
+            if isinstance(e, dict) and e.pop("bereich", None):
+                log.info("9.1: %s liegt jetzt im Bereich Kreativ.", app_id)
+        self.einstellungen_schreiben()
 
     def _apps_aus(self, grund):
         """v9: Die App-Liste eines weiteren Profils ist nicht zu gebrauchen: alles aus, die Eltern schalten wieder ein.
@@ -1527,8 +1542,9 @@ class Hub:
             namen = {k[0]: k[2] for k in franzi_mod.KATALOG}
             dinge = [{"id": i, "name": namen.get(i, i)} for i in self.franzi_zustand.get("besitz", [])
                      if str(i).startswith(("moebel-", "spielzeug-", "fisch-"))]
-        emoji = [s["symbol"] for s in self.familie.album() if s.get("seit")]
-        return {"franzi": franzi_posen, "dinge": dinge, "emoji": emoji, "naechste_runden": naechste}
+        eigene = [s for s in self.familie.album() if s.get("seit")]
+        return {"franzi": franzi_posen, "dinge": dinge, "emoji": [s["symbol"] for s in eigene if not s.get("bild")],
+                "bilder": [{"name": s["name"], "bild": s["bild"]} for s in eigene if s.get("bild")], "naechste_runden": naechste}
 
     # ------------------------------------------------------------ 6.9.52: Bild-Plätze (eigene Bilder statt der Vorgaben)
     def _bildplatz_ordner(self):
@@ -1787,7 +1803,21 @@ class Hub:
     def favoriten(self, app_id):
         """6.9.48: Lieblingslieder/-filme je App (Pfade), z. B. für die Musik-Seite."""
         self._hoerbuch_app(app_id)
-        return list((daten.lies_json(self._pfad("hoerbuch.json")) or {}).get(app_id + "#favoriten") or [])
+        alle = list((daten.lies_json(self._pfad("hoerbuch.json")) or {}).get(app_id + "#favoriten") or [])
+        shop = self.shop_von(app_id)
+        return shop.nur_eigene(alle) if shop else alle
+
+    def shop_von(self, app_id):
+        """Musik- oder Hörbuch-Shop zu einer Kachel, sonst None."""
+        return {self.musikshop.APP: self.musikshop, self.hoerbuchshop.APP: self.hoerbuchshop}.get(app_id)
+
+    def shop_art(self, art):
+        return self.hoerbuchshop if art == "hoerbuch" else self.musikshop
+
+    def shop_pruefen(self, app_id, pfad):
+        shop = self.shop_von(app_id)
+        if shop and not shop.frei(pfad):
+            raise ValueError("Das steht noch im %s." % shop.WO if shop.an() else "Das ist gerade nicht freigegeben.")
 
     def favorit_setzen(self, app_id, pfad, an):
         app = self._hoerbuch_app(app_id)
@@ -1796,6 +1826,7 @@ class Hub:
             raise ValueError("Was soll gemerkt werden?")
         if app_id in archiv_mod.APP_ART and archiv_mod.oberster(pfad) not in self.archiv()[archiv_mod.APP_ART[app_id]]["freigaben"]:
             raise ValueError("Das ist gerade nicht freigegeben.")
+        self.shop_pruefen(app_id, pfad)
         with self.lock:
             alle = daten.lies_json(self._pfad("hoerbuch.json")) or {}
             liste = [x for x in (alle.get(app_id + "#favoriten") or []) if x != pfad]
@@ -1804,7 +1835,7 @@ class Hub:
             alle[app_id + "#favoriten"] = liste[:self.FAVORITEN_MAX]
             daten.schreibe_json(self._pfad("hoerbuch.json"), alle)
         log.debug("Favorit %s %s: %s", app.get("id"), "an" if an else "aus", pfad)
-        return alle[app_id + "#favoriten"]
+        return self.favoriten(app_id)
 
     # 8.0.17: Playlisten - die Eltern legen Listen an (Name + Symbol), das Kind füllt sie am Fernseher
     PLAYLISTEN_VORGABE = [{"id": "party", "name": "Party", "symbol": "🎉"}, {"id": "schlafen", "name": "Einschlafen", "symbol": "🌙"},
@@ -2558,11 +2589,11 @@ class Hub:
     def _diamanten_klaeren(self):
         """Offene Reservierungen des Shops und des Tauschs: Ist die Ware da, wird abgebucht, sonst sind die Diamanten wieder frei.
         Reservierungen anderer Quellen (Ausleihe, P5) klärt deren Modul."""
-        offen = [r for r in self.diamanten.reserviert if r["quelle"] in ("shop", "tausch")]
+        offen = [r for r in self.diamanten.reserviert if r["quelle"] in ("shop", "tausch", self.musikshop.QUELLE, self.hoerbuchshop.QUELLE)]
         veraltet = (self.meintag_zustand.get("sterne", 0), self.meintag_zustand.get("verdient", 0)) != (self.diamanten.stand, self.diamanten.verdient)
         if not offen and not (veraltet and self.meintag_zustand.get("protokoll")):      # der Spiegel für 8.x blieb zurück
             return
-        da = set((self.franzi_zustand or {}).get("kaeufe") or []) | set(self.konto.zustand.get("kaeufe") or [])
+        da = set((self.franzi_zustand or {}).get("kaeufe") or []) | set(self.konto.zustand.get("kaeufe") or []) | self.musikshop.schluessel() | self.hoerbuchshop.schluessel()
         jetzt = self.uhr()
         try:
             for r in offen:
@@ -3381,6 +3412,8 @@ class Hub:
                 app = self.app(kachel["id"])
                 if app and app.get("typ") == "youtube" and not self.youtube_ok():      # 8.0.19
                     continue
+                if app and self._programm_fehlt(app):                    # 9.1: deinstalliert = keine Kachel, die nichts tut
+                    continue
                 ok, grund, art = self._start_app(app, jetzt, sicher)
                 if self.gesperrt:
                     ok, grund, art = False, self.gesperrt.get("text") or "Der Fernseher ist gerade gesperrt.", "eltern"
@@ -3388,6 +3421,12 @@ class Hub:
                     a_ = self.motivation.fuer_tv(self.motivation_einst(), jetzt)["aufgaben"]
                     if a_:
                         kachel = dict(kachel, zusatz="%d von %d geschafft" % (sum(1 for x in a_ if x["erledigt"]), len(a_)))
+                    if self.meintag_bereit():                            # 9.1: steht als Karte in „Mein Tag“, dort keine eigene Kachel
+                        kachel = dict(kachel, in_mein_tag=True)
+                elif kachel["id"] in ("spiel-meintag", "spiel-konto"):   # 9.1: Die Kachel sagt, wie es steht
+                    stand = self._kachel_stand(kachel["id"], jetzt)
+                    if stand:
+                        kachel = dict(kachel, zusatz=stand)
                 ergebnis.append(dict(kachel, frei=ok, grund=grund, sperre=art, zaehlt=zeitkonto.zaehlt(app)))
             # 8.1: Bass-Abenteuer, Karaoke und Tonstudio wohnen im Musikstudio - ist es da, stehen sie nicht mehr auf der Startseite
             # (bleiben aber für Sprachbefehle, Deep-Links und das Studio in der Liste). Ist das Studio aus, gibt es sie einzeln.
@@ -3397,7 +3436,34 @@ class Hub:
                     k["sprachnamen"] = musikstudio_mod.sprachnamen(k["id"])
                     if studio and k["id"] != musikstudio_mod.STUDIO_ID:
                         k["im_studio"] = True
+            # 9.1.1: „Gute Nacht“ steckt in der Musik-Kachel. Ist die gerade gesperrt (abends) oder aus, steht es wieder allein da.
+            nach = {k["id"]: k for k in ergebnis}
+            gn, mu = nach.get(GUTE_NACHT_ID), nach.get(musikshop_mod.APP)
+            if gn and mu and mu["frei"] and mu.get("eingerichtet") is not False:
+                gn["in_musik"] = True
             return jugend_mod.kacheln(ergebnis) if self.profile.sachlich() else ergebnis
+
+    def _programm_fehlt(self, app):
+        start = str(app.get("start") or "")
+        if app.get("typ") != "desktop" or not start.startswith(programme_mod.PRAEFIX):
+            return False
+        prog = (programme_mod.aus_start(start) or (None, None))[1]
+        return bool(prog) and not programme_mod.installiert(prog, self.programm_which)
+
+    def _kachel_stand(self, app_id, jetzt):
+        """9.1: ein kurzer Satz für die Kacheln „Mein Tag“ und „Mein Konto“; "" = die feste Beschreibung. Keine Minuten: Die
+        stehen oben im Kopf, und jede Änderung hier baut die Startseite neu."""
+        try:
+            if app_id == "spiel-meintag":
+                return meintag_mod.kurz(self.meintag_heute(jetzt), jetzt) if self.meintag_bereit() else ""
+            if self.profile.sachlich():
+                return ""
+            d, s = self.diamanten_status(jetzt), self._konto_sticker()
+            return " · ".join(x for x in ("%d Diamanten" % d["stand"] if d and d["stand"] != 1 else "1 Diamant" if d else "",
+                                          "%d von %d Stickern" % (s["gesammelt"], s["gesamt"]) if s["gesamt"] else "") if x)
+        except Exception:  # noqa: BLE001 - eine Zeile Text darf nie die Startseite kosten
+            log.exception("Kachel %s: Stand", app_id)
+            return ""
 
     # ------------------------------------------------------------ Starten und Zurück
     def starte(self, app_id, merken=True):
@@ -4895,6 +4961,7 @@ class Hub:
             klaenge_mod.pruefe_einstellungen(neu.get("klaenge") or {}, hoerbuch.pruefe_freigabe)    # 6.9.40: Ordner je Art, Ereignisse
             archiv_mod.pruefe(neu.get("archiv") or {}, hoerbuch.pruefe_freigabe)                    # 6.9.41: Archiv-Ordner
             archiv_mod.pruefe_serien_ordner(neu.get("serien_ordner") or {}, hoerbuch.pruefe_freigabe)      # 9.0.9
+            musikshop_mod.pruefe(neu.get("musikshop") or {})                                        # 9.1
             videothek_regeln_mod.pruefe(neu.get("videothek") or {})                                 # v9
             md = neu.get("metadaten") or {}                                                         # 8.0.25
             if set(md) - {"tmdb"} or not isinstance(md.get("tmdb", ""), str) or (md.get("tmdb") and not metadaten_mod.SCHLUESSEL.fullmatch(md["tmdb"])

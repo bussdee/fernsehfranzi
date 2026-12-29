@@ -6,6 +6,7 @@ import { ton, konfetti } from "./kern.js";
 import { sage, verstumme, stimmeAn, stimmeVorab } from "../sprache.js";
 import { sprichEnglisch, stoppeEnglisch } from "./englisch.js";
 import { fachZeichen, aufgabenBild, haken } from "./lern-bilder.js";
+import { druckFrage, druckStand } from "./druckblatt.js";      /* 9.1: Urkunde gleich beim Abzeichen drucken */
 import { baue, loesungText } from "./lern-aufgaben.js";
 
 const LOB = ["Richtig!", "Stimmt genau!", "Sehr gut!", "Genau so!", "Klasse!", "Ja, richtig!"], TROST = ["Fast!", "Noch nicht ganz.", "Knapp daneben.", "Das üben wir noch."];
@@ -19,7 +20,7 @@ const sprechbar = (t) => t.replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").
 
 export function runde(o, stand) {
   const { box, api, u } = o, ruhig = u.aelter, wurzel = el("div", { class: "lo-seite lo-runde" + (ruhig ? "" : " szene") });
-  let fokus = seitenFokus(wurzel, { ton }), a = null, auf = null, seit = 0, phase = "", ereignisse = [], zu = false, stimme = false, gelesen = "", ohne = false;
+  let fokus = seitenFokus(wurzel, { ton }), a = null, auf = null, seit = 0, phase = "", ereignisse = [], zu = false, stimme = false, gelesen = "", ohne = false, frage = null;
   const waehle = (k) => { if (!k) return; fokus.waehle(k); k.__gewaehlt?.(); };
 
   /* ------------------------------------------------ Vorlesen und Ton */
@@ -124,7 +125,9 @@ export function runde(o, stand) {
     const dia = ereignisse.reduce((n, e) => n + (e.diamanten || 0), 0), quote = d.gesamt ? d.richtig / d.gesamt : 0;
     const karte = (symbol, titel, text, mehr = "") => el("div", { class: "le-karte " + mehr }, bild(symbol), el("div", {}, el("b", { text: titel }), el("span", { text })));
     const gekonnt = ereignisse.filter((e) => e.art === "gekonnt"), karten = [];
-    for (const e of gekonnt) karten.push(karte("🏅", e.name, "Neues Abzeichen! Die Urkunde gibt es bei Mama und Papa.", "gold"), e.geschenk && karte("🎁", e.geschenk, "Neu für Franzis Wohnung", "gold"));
+    const mitDruck = gekonnt.length > 0 && (await druckStand(api)).aktiv;
+    if (zu) return undefined;
+    for (const e of gekonnt) karten.push(karte("🏅", e.name, mitDruck ? "Neues Abzeichen mit Urkunde!" : "Neues Abzeichen! Die Urkunde gibt es bei Mama und Papa.", "gold"), e.geschenk && karte("🎁", e.geschenk, "Neu für Franzis Wohnung", "gold"));
     for (const e of ereignisse.filter((x) => (x.art === "sitzt" && !gekonnt.some((g) => g.sid === x.sid)) || x.art === "wieder")) karten.push(karte("🎯", e.name, e.art === "wieder" ? "Sitzt wieder!" : `Sitzt heute. Tag ${e.mal} von ${e.ziel}`));
     if (dia) karten.unshift(karte("💎", dia === 1 ? "1 Diamant" : `${dia} Diamanten`, "Für deinen Fortschritt", "gold"));
     if (d.zurueck) karten.push(karte("🔁", d.zurueck === 1 ? "1 Fehler ausgebügelt" : `${d.zurueck} Fehler ausgebügelt`, "Beim zweiten Mal richtig"));
@@ -133,6 +136,23 @@ export function runde(o, stand) {
     const titel = d.art === "tag" ? "Tagesrunde geschafft!" : quote >= .8 ? "Richtig stark!" : "Gut geübt!";
     const bereit = d.truhe === "bereit" && o.truhe;
     const fertig = knopf("Fertig", o.zurueck), los = bereit ? knopf("Schatztruhe öffnen", o.truhe) : knopf("Noch eine Runde", () => o.nochmal(d));
+    /* 9.1: der Drucker läuft täglich - die Urkunde ist der erste, große Knopf (bei mehreren Abzeichen eine nach der anderen) */
+    const offen = mitDruck ? [...gekonnt] : [], druckText = () => (gekonnt.length > 1 ? `Urkunde „${offen[0].name}“ drucken` : "Urkunde ausdrucken");
+    const drucken = offen.length ? knopf("🖨️ " + druckText(), async () => {
+      const e = offen[0];
+      if (!e || frage) return;
+      try {
+        const f = druckFrage(wurzel, api, { art: "urkunde", titel: "Urkunde: " + e.name, urkunde: await api.hole("/api/lernen/urkunde?sid=" + encodeURIComponent(e.sid)) }, (gefragt) => {
+          frage = null;
+          if (!gefragt) return;
+          offen.shift();
+          if (offen.length) { drucken.textContent = "🖨️ " + druckText(); return; }
+          drucken.replaceWith(el("div", { class: "le-gefragt", text: "✅ Mama und Papa wissen Bescheid" })); waehle(bereit ? los : fertig);
+        });
+        frage = f;
+      } catch (x) { api.hinweis(x.message, 5000); ton("fehler"); }
+    }) : null;
+    drucken?.classList.add("le-druck");
     const w = d.woche;
     wurzel.classList.remove("szene"); wurzel.classList.add("lo-ende");
     wurzel.replaceChildren(
@@ -141,8 +161,8 @@ export function runde(o, stand) {
           el("p", { text: `${d.richtig} von ${d.gesamt} beim ersten Mal richtig` + (d.sekunden >= 60 ? ` · ${Math.round(d.sekunden / 60)} Minuten` : "") }))),
       el("div", { class: "le-karten" }, ...karten.filter(Boolean).slice(0, 6)),
       el("div", { class: "le-woche" }, el("span", { text: `Deine Woche: ${w.fertig} von ${w.ziel} Tagen` }), wochenPunkte(w)),
-      el("div", { class: "lr-fuss" }, bereit ? los : fertig, bereit ? fertig : los), hilfe(["← →", "wählen"], ["OK", "los"]));
-    waehle(bereit ? los : fertig);
+      el("div", { class: "lr-fuss" }, drucken, bereit ? los : fertig, bereit ? fertig : los), hilfe(["← →", "wählen"], ["OK", "los"]));
+    waehle(drucken || (bereit ? los : fertig));
     if (!ruhig && (quote >= .8 || gekonnt.length || d.art === "tag") && document.documentElement.dataset.animation !== "aus") feier(wurzel, u.franzi);
     ton("sieg");
     if (u.vorlesen && stimme) sage(titel);
@@ -153,6 +173,7 @@ export function runde(o, stand) {
   stimmeAn().then((an) => { stimme = an; }).catch(() => {}).finally(() => { if (!zu) zeige(); });
   return {
     taste(t) {
+      if (frage) return frage.taste(t);
       if (t === "Escape") { if (phase === "ende") o.zurueck(); else { ton("bewegen"); api.hinweis(`Pause. Aufgabe ${stand.pos + 1} von ${stand.gesamt} wartet auf dich.`); o.zurueck(); } return true; }
       if (phase === "wartet" || phase === "") return true;
       const k = fokus.jetzt();
@@ -166,7 +187,7 @@ export function runde(o, stand) {
       if (t === "Backspace") { o.zurueck(); return true; }
       return false;
     },
-    schliesse() { zu = true; verstumme(); stoppeEnglisch(); },
+    schliesse() { zu = true; frage?.schliesse(); verstumme(); stoppeEnglisch(); },
   };
 }
 

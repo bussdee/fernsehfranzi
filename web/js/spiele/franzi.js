@@ -341,7 +341,8 @@ export default {
           const akt = z.akt && z.akt.bis > Date.now() && !schlaeft ? z.akt.art : null;          /* 8.0.112 */
           raum.append(el("div", { class: "fz-franzi" + (schlaeft ? " fz-schlaeft" + (bett ? " fz-im-bett" + (hatDingBild("moebel-bett") ? " fz-bett-bild" : "") : "") : "") + (trick ? " fz-trick-" + trick : "") + (akt ? " fz-akt-" + akt : "") +
                                   zeichen_.map((x) => " fz-z-" + x).join(""), style: lage },
-            franzi(gesicht, "fz-figur", schlaeft ? {} : sachen),
+            franzi(akt === "ball" ? "jubel" : akt === "streicheln" ? "verliebt" : gesicht, "fz-figur",
+              { ...(schlaeft ? { groesse: sachen.groesse, farbe: sachen.farbe } : sachen), haltung: HALTUNG_AKT[akt] || (d.krank === "bauchweh" ? "bauch" : "") }),
             ...zeichenKnoten(zeichen_),
             akt ? el("div", { class: "fz-akt-teile" }, ...({ fuettern: ["🍎", "😋", "🍌"], waschen: ["🫧", "🫧", "🫧"], streicheln: ["💛", "💗", "💛"],
                                                           ball: ["⚽"], zaehne: ["✨"], advent: ["🎄", "✨"] }[akt] || []).map((e, i) => el("span", { class: "t" + i }, bild(e)))) : null,
@@ -355,6 +356,7 @@ export default {
                            : el("div", { class: "fz-blase", text: z.satz || d.satz }));
       return raum;
     }
+    const HALTUNG_AKT = { fuettern: "essen", waschen: "rubbeln", ball: "schuss", zaehne: "putzen" };        /* 9.1: nur gewachsen sichtbar */
     /* 8.0.108: Bedürfnisse sieht man Franzi an - kurze Zeichen (einmal animiert, dann still) */
     function zeichenKnoten(liste) {
       const k = [];

@@ -3,7 +3,7 @@
  * Designs, Hintergründe, Wetter, Schule, Kinderwelten, Kinder-News, Franzi hüpft (Level, Texturen, Kacheln, Sets, Figuren),
  * Ausmalbilder, Bildplätze, Lied-Bastler, Motivation/Sterne, Franzi-Test, Testen und erweiterte Einstellungen.
  * inhalteKarten(ctx) bekommt von der Seite, was sie teilt (anmelden, erweitert, klangWahl, laden, ordnerListe,
- * ordnerVerweis, zeichne); die Daten vom Server reicht die Seite nach jedem Laden mit setzeDaten(d) herein.
+ * ordnerFeld, zeichne); die Daten vom Server reicht die Seite nach jedem Laden mit setzeDaten(d) herein.
  */
 import { hole, sende, el, leseElternToken, franzi as franziFigur, FRANZI_STIMMUNGEN, FRANZI_FARBEN_LISTE, FRANZI_KLEIDUNG,
          anfrageKopf } from "./gemeinsam.js";
@@ -33,7 +33,7 @@ function streifenWahl(url, aktuell, aendern, { auto = false } = {}) {
 }
 const streifenText = (n) => (n > 1 ? ` · 🎞 ${n} Bilder` : "");
 
-export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, ordnerListe, ordnerVerweis, zeichne }) {
+export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, ordnerListe, ordnerFeld, zeichne }) {
   let d = null;                     /* Daten vom Server - setzt die Seite nach jedem Laden */
 
   /* ================================================================ 5.0: Designs, Wetter, Schule, Kinderwelten, Kinder-News */
@@ -52,7 +52,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
         zeichne();
       })),
       el("p", { class: "eh-hilfe", text: "Für Bastler: eigene Grafiken und Bildersätze, Texturen für „Franzi hüpft“, alle Ordner auf einen Blick, Apps im Browser ausprobieren und Bilder für Retro-Spiele. Im Alltag braucht ihr das nicht." }),
-      ea.erweitert ? knopf("Eigene Grafiken öffnen ›", () => { geheZu("aussehen", "bildplaetze"); return Promise.resolve(); }, "leise", "") : null,
+      ea.erweitert ? knopf("Eigene Grafiken öffnen ›", () => { geheZu("mehr", "bildplaetze"); return Promise.resolve(); }, "leise", "") : null,
       el("p", { class: "eh-hilfe", text: "Bilder, die ihr schon hochgeladen habt, bleiben auch bei ausgeschaltetem Modus am Fernseher." }));
   }
 
@@ -542,7 +542,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
               knopf("Löschen", async () => { if (!confirm(`Aufnahme „${a.name}“ löschen?`)) return; await sende("/api/eltern/lied-aufnahme-loeschen", { id: a.id }); await laden(); }, "gefahr leise", "Gelöscht ✔"));
           }) : [hilfe("Noch keine Aufnahmen.")]),
           st.samples ? hilfe("✔ Der Ordner „Samples“ ist eingetragen – seine Klänge stehen im Musikstudio zur Auswahl – Ordner für Ordner wie auf dem Server (Unterordner = Kategorie).")
-            : el("p", { class: "eh-hilfe", text: "Tipp: Unter Gerät & Hilfe → Klänge einen Ordner „Samples“ eintragen (kurze mp3/ogg/wav, Unterordner = Kategorie wie Trommeln, Tiere, Stimmen) – dann gibt es mehr Klänge zur Auswahl." }));
+            : el("p", { class: "eh-hilfe", text: "Tipp: Unter Gerät & Aussehen → Klänge einen Ordner „Samples“ eintragen (kurze mp3/ogg/wav, Unterordner = Kategorie wie Trommeln, Tiere, Stimmen) – dann gibt es mehr Klänge zur Auswahl." }));
       } catch (e) { box.replaceChildren(hilfe("⚠️ " + e.message)); }
     };
     /* 8.0.168: Höchstzahl der Aufnahmen einstellbar, mit belegtem Platz */
@@ -918,7 +918,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
       box,
       el("details", { class: "eh-mehr" }, el("summary", { text: "Aus einem FileBrowser-Ordner übernehmen" }),
         hilfe("Bilder aus dem Hintergrund-Ordner einzeln übernehmen – sie werden auf den Fernseher kopiert."),
-        ordnerVerweis("Hintergrund-Ordner", ds.hintergrund_ordner), ordnerListe));
+        ordnerFeld("hintergruende", "Hintergrund-Ordner"), ordnerListe));
   }
 
   /* 8.0.42: jede Funktion per Knopf am Fernseher starten (zählt nie zur Zeit; STOP am Fernseher beendet den Test) */

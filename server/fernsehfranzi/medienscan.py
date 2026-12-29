@@ -230,6 +230,30 @@ def musik_scannen(liste, freigaben):
     return _ergebnis(lies, eintraege, kategorien, weg, neu)
 
 
+FOLGE_AB_BYTES, FOLGEN_AB = 20_000_000, 3           # so groß ist eine ganze Hörspiel-Folge als eine Datei (Kapitel sind viel kleiner)
+
+
+def hoerbuecher_scannen(liste):
+    """Hörbücher und Hörspiele: wie Musik (Reihe = Künstler, Folge = Album). Liegen in einem Ordner lauter große Dateien, ist jede eine Folge."""
+    gelesen = {}
+
+    def merken(pfad):
+        l = liste(pfad)
+        gelesen[pfad] = l
+        return l
+    oben = merken("")
+    scan = musik_scannen(merken, [x["pfad"] for x in oben["ordner"]])
+    aus = []
+    for x in scan["eintraege"]:
+        titel = (gelesen.get(x["pfad"]) or {}).get("titel") or []
+        if len(titel) >= FOLGEN_AB and sum(t.get("groesse") or 0 for t in titel) / len(titel) >= FOLGE_AB_BYTES:
+            aus += [dict(x, pfad=t["pfad"], name=t["name"], gruppe=x["pfad"], kuenstler=x["name"], datei=True) for t in titel]
+        else:
+            aus.append(x)
+    return dict(scan, eintraege=aus + [{"pfad": t["pfad"], "name": t["name"], "typ": "album", "gruppe": "", "kuenstler": "", "tiefe": 1, "datei": True}
+                                       for t in oben["titel"]])
+
+
 def alten_stand_uebernehmen(scan, alt):
     """Was unter einem gerade nicht lesbaren Ordner lag, bleibt aus dem letzten Katalog stehen."""
     zu = scan.get("nicht_lesbar") or []

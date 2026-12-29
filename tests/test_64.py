@@ -110,9 +110,7 @@ class AmFernseher(unittest.TestCase):
             seite.click("[data-id=spiel-meintag]")
             seite.wait_for_selector(".mt-woche")                     # Sonntag: Rückblick zuerst
             self.assertIn("💎 12 Diamanten", seite.inner_text(".mt-woche"))
-            self.assertIn("Level 2", seite.inner_text(".mt-franzi-info"))
-            # v9: Franzi ist aus - Diamanten bleiben, zum Anziehen gibt es nichts
-            self.assertIn("Diamanten", seite.inner_text(".seite-reiter-knopf.an"))
+            self.assertEqual(seite.locator(".ue-karte").count(), 1, "9.1: Level und Diamanten stehen in Mein Konto")
             self.assertEqual(seite.locator(".mt-schritt.sache, .mt .franzi").count(), 0)
             self.assertEqual(fehler, [])
             browser.close()

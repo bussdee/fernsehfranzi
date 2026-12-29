@@ -90,12 +90,15 @@ class Zeiger(unittest.TestCase):
 
     def test_klick_waehlt_in_listen_die_nur_pfeile_kennen(self):
         self.hinein("tag", "spiel-konto")
-        self.p.click(".seite-reiter-knopf >> nth=2")
-        self.p.wait_for_function("document.querySelectorAll('.seite-reiter-knopf')[2].classList.contains('an')")
+        self.p.click(".ue-karte >> nth=2")
+        self.p.wait_for_selector(".kt-pfad:not(:empty)")
+        self.p.keyboard.press("Escape")                                           # 9.1: zurück zur Übersicht
+        self.p.wait_for_selector(".ue-karte")
         self.p.keyboard.press("Escape")
         self.warte("tag")
-        self.p.click('[data-id="spiel-gestalten"]')
-        self.warte("spiel-gestalten")
+        self.p.keyboard.press("Escape")
+        self.warte("")
+        self.hinein("kreativ", "spiel-gestalten")                                 # 9.1: wohnt jetzt bei „Kreativ“
         vorher = self.p.inner_text(".gestalten-zeile >> nth=0")
         self.p.click(".gestalten-zeile >> nth=0")                                 # „◀ Hügel ▶“ schaltet weiter
         self.p.wait_for_function("(t) => document.querySelector('.gestalten-zeile').innerText !== t", arg=vorher)

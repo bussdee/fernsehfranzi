@@ -67,6 +67,9 @@ PERSON_ATTRIBUTE = (
 # Videothek (videothek.py)
 PERSON_DATEIEN |= {"videothek.json"}
 PERSON_ATTRIBUTE += ("videothek",)
+# Musik-Shop (musikshop.py)
+PERSON_FELDER |= {"musikshop"}
+PERSON_DATEIEN |= {"musikshop.json", "hoerbuchshop.json"}
 # Mein Tag (meintag_blick.py, mein_plan.py)
 PERSON_FELDER |= {"meintag_blick"}
 PERSON_DATEIEN |= {"mein-plan.json"}

@@ -4,6 +4,11 @@
 .mt-kopf { display: flex; align-items: center; gap: 2.4rem; height: 6.6rem; flex: none; }
 .b-wurzel .mt-kopf h1 { font-size: 4.2rem; }
 .mt-datum { color: var(--leise); font-size: 2.6rem; font-weight: 600; white-space: nowrap; }
+.mt-ort { color: var(--akzent); font-size: 3.4rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-ort:empty { display: none; }
+.mt-haupt > .ue-karten { grid-auto-rows: 27rem; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: -.8rem; }
+.mt-haupt > .ue-karten.viele { grid-auto-rows: 23rem; }
+.mt-gast { z-index: 5; }
 .mt-marken { margin-left: auto; display: flex; gap: 1.4rem; }
 .b-wurzel .mt-marken .b-marke { height: 5.4rem; padding: 0 2rem; }
 .mt-punkte { font-size: 2.8rem; font-weight: 700; white-space: nowrap; text-align: right; }
@@ -12,25 +17,12 @@
 .b-wurzel.mt > .hilfe { flex: none; margin: 0; padding: 1.2rem 0 0; min-height: 4.4rem; gap: .6rem; white-space: pre-wrap; background: none; border: 0; }
 
 .mt-seite { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 48rem; gap: 3.4rem; }
-.mt-seite.mit-reiter { grid-template-rows: auto minmax(0, 1fr); row-gap: 1.8rem; }
-.mt-seite.mit-reiter > .seite-reiter { grid-column: 1 / -1; }
 .mt-seite.breit { display: flex; flex-direction: column; gap: 2.4rem; }
 .mt-haupt { display: flex; flex-direction: column; gap: 1.8rem; min-height: 0; min-width: 0; }
 .mt-haupt > * { flex: none; }
 .mt-haupt > .b-leer { flex: 1; }
 .mt-leer-bild { font-size: 11rem; line-height: 1; }
 .mt-leer-bild > .icon { width: 12rem; height: 12rem; display: block; }
-
-/* Reiter: die gewählte Liste rollt in die Mitte */
-.b-wurzel.mt .seite-reiter { display: flex; flex-wrap: nowrap; gap: 1.2rem; overflow: hidden; flex: none; }
-.b-wurzel.mt .seite-reiter-knopf { flex: none; padding: .9rem 2.2rem; border: .3rem solid transparent; border-radius: 99rem; background: var(--flaeche); color: var(--leise);
-  font-size: 2.5rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
-.b-wurzel.mt .seite-reiter-knopf.an { background: var(--flaeche-2); border-color: var(--fokus); color: var(--schrift); }
-
-.b-wurzel.mt .seite-reiter.mehr-links { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9rem); mask-image: linear-gradient(90deg, transparent, #000 9rem); }
-.b-wurzel.mt .seite-reiter.mehr-rechts { -webkit-mask-image: linear-gradient(270deg, transparent, #000 9rem); mask-image: linear-gradient(270deg, transparent, #000 9rem); }
-.b-wurzel.mt .seite-reiter.mehr-links.mehr-rechts { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9rem calc(100% - 9rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 9rem calc(100% - 9rem), transparent); }
-.mt-seite .seite-reiter-knopf > svg { width: 2.6rem; height: 2.6rem; margin-left: 1rem; vertical-align: -.4rem; color: #58b985; stroke-width: 5; }
 
 /* Groß: was jetzt dran ist, daneben die Zeit-Scheibe */
 .mt-held { display: flex; align-items: center; gap: 3.4rem; min-height: 25rem; padding: 2.4rem 3.4rem; border-radius: calc(var(--ecke) * 1.4); background: var(--flaeche); }

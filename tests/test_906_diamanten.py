@@ -107,8 +107,8 @@ class AmFernseher(unittest.TestCase):
         s.wait_for_function("() => document.getElementById('st-diamanten').innerText.includes('12')")
         s.wait_for_selector("#dia-feier", state="detached", timeout=8000)
         s.click("#st-diamanten")                                          # OK auf die Karte: gleich beim richtigen Reiter
-        s.wait_for_selector(".konto .kt-reiter")
-        s.wait_for_function("() => /Verdienen/.test(document.querySelector('.kt-reiter .an, .kt-reiter .gewaehlt, .kt-reiter .aktiv')?.textContent || '')")
+        s.wait_for_selector(".konto .kt-lohn")
+        self.assertIn("Diamanten holen", s.inner_text(".kt-pfad"))
         self.assertEqual(self.fehler, [])
 
     def test_nachts_wird_nicht_gefeiert(self):

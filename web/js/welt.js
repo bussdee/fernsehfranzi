@@ -1,4 +1,4 @@
-/* FernsehFranzi 9 - Franzis Welt: Begrüßung mit vier Türen und Franzis Wohnung, in der Dinge die Bereiche öffnen.
+/* FernsehFranzi 9 - Franzis Welt: Begrüßung mit den Türen und Franzis Wohnung, in der Dinge die Bereiche öffnen.
  * Beide Seiten bestehen aus anwählbaren Dingen (data-f), startseite.js führt den Fokus. Das Gewählte antwortet mit einer
  * kleinen Bewegung (Tür geht auf), sonst steht alles still. Die Bilder: bilder/start/HERKUNFT.txt. */
 import { el, bild, franzi } from "./gemeinsam.js";
@@ -55,7 +55,7 @@ export function weltSeite({ frei, gehe, start, symbol, gesicht, mitFranzi, name,
   const spielen = tuer("tuer-spielen", "Spielen", "#3f9d6c", "#2d7a52", bild("🎮"), gehe("spiele"));
   spielen.dataset.start = "";
   /* Das normale Menü: jeder Bereich, der keine eigene Tür hat - so geht jeder Weg der Wohnung auch von hier */
-  const wege = bereiche.filter((b) => !["spiele", "lernen", "musik"].includes(b.id)).map((b) => waehlbar(el("button", { class: "weg", type: "button", tabindex: "-1", "data-id": "weg-" + b.id },
+  const wege = bereiche.filter((b) => !["spiele", "lernen", "musik", "kreativ"].includes(b.id)).map((b) => waehlbar(el("button", { class: "weg", type: "button", tabindex: "-1", "data-id": "weg-" + b.id },
     bild(b.symbol), el("span", { text: b.name }), b.id === "familie" && neu ? el("b", { class: "weg-neu", text: String(neu) }) : null), gehe(b.id)));
   return el("section", { class: "b-papier welt b-rein", style: 'background-image: url("/bilder/themes/huegel.jpg")' },
     el("div", { class: "marken" }),
@@ -64,8 +64,9 @@ export function weltSeite({ frei, gehe, start, symbol, gesicht, mitFranzi, name,
     mitFranzi ? franzi(gesicht() === "schlaf" ? "schlaf" : "hallo", "welt-franzi") : null,
     el("div", { class: "tueren" }, spielen,
       tuer("tuer-lernen", "Lernen", "#3f7fc9", "#2c61a0", bild("🎓"), gehe("lernen")),
-      tuer("tuer-musik", "Musik & Malen", "#c24a80", "#963460", bild("🎨"), gehe("musik")),
-      tuer("tuer-wohnung", mitFranzi ? "Franzis Wohnung" : "Wohnung", "#d9793a", "#b05c26", mitFranzi ? franzi("jubel") : bild("🏠"), gehe("wohnung"))),
+      tuer("tuer-musik", "Musik", "#c24a80", "#963460", bild("🎸"), gehe("musik")),
+      bereiche.some((b) => b.id === "kreativ") ? tuer("tuer-kreativ", "Kreativ", "#8a5fc7", "#66439b", bild("🎨"), gehe("kreativ")) : null,
+      tuer("tuer-wohnung", "Wohnung", "#d9793a", "#b05c26", mitFranzi ? franzi("jubel") : bild("🏠"), gehe("wohnung"))),
     wege.length ? el("div", { class: "wege" }, ...wege) : null,
     hilfe(["Pfeile", "wählen"], ["OK", "aufmachen"], ["STOP", "zurück"]));
 }
@@ -87,11 +88,12 @@ export function wohnungSeite({ app, frei, gehe, start, gesicht, mitFranzi, neu }
     style: `left:${x}rem;top:${y}rem;width:${b}rem;height:${h}rem` }, knoten, el("div", { class: "schild", text: name }, el("small", { text: was }))), ok);
   const dinge = DINGE.map(([id, x, y, b, h, bildname, name, was, ziel, lage]) => {
     const istApp = ziel === "gute-nacht" || ziel.startsWith("spiel-");
-    if (istApp && !app(ziel)) { if (ziel === "gute-nacht") return ding(id, [x, y, b, h], el("img", { src: `/bilder/${bildname}.png`, alt: "" }), name, "Ruhe", gehe("ruhe"), lage); return null; }
+    if (istApp && !app(ziel)) { if (ziel === "gute-nacht") return ding(id, [x, y, b, h], el("img", { src: `/bilder/${bildname}.png`, alt: "" }), name, "Geschichten", gehe("ruhe"), lage); return null; }
     return ding(id, [x, y, b, h], el("img", { src: `/bilder/${bildname}.png`, alt: "", draggable: "false" }),
       name, was, istApp ? start(ziel) : gehe(ziel), lage);
   });
-  const figur = mitFranzi && app("spiel-franzi") ? ding("franzi", [65, 86.5, 22, 18], franzi(gesicht()), "Franzi", frei("spiel-franzi") ? "Pflegen und spielen" : "Gerade nicht da", start("spiel-franzi")) : null;
+  const figurBild = mitFranzi ? franzi(gesicht(), "wohnung-franzi") : null;                 /* 9.1: gewachsen steht sie mitten im Zimmer */
+  const figur = figurBild && app("spiel-franzi") ? ding("franzi", figurBild.classList.contains("f-gross") ? [62, 56, 24, 40] : [65, 86.5, 22, 18], figurBild, "Franzi", frei("spiel-franzi") ? "Pflegen und spielen" : "Gerade nicht da", start("spiel-franzi")) : null;
   if (figur) figur.dataset.start = "";
   /* Im Briefkasten liegt Post: das sieht man, ohne hinzugehen */
   if (neu) dinge.find((d) => d?.dataset.id === "ding-post")?.append(el("b", { class: "ding-neu", text: String(neu) }));

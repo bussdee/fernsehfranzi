@@ -141,6 +141,8 @@ class AmFernseher(unittest.TestCase):
             s.goto(URL + "/")
             s.wait_for_selector(".overlay:has-text('Anziehen')", timeout=15000)
             s.keyboard.press("Escape")
+            s.wait_for_selector(".ue-karte")                                        # 9.1: erst die Übersicht
+            s.keyboard.press("Escape")
             s.wait_for_selector(".overlay", state="detached")
             for _ in range(24):                                                     # 12 Minuten: neue Erinnerungsrunde
                 uhr.weiter(30)

@@ -126,6 +126,16 @@ def _eintraege(url, pfad, oeffne):
         raise HoerbuchFehler("Der Hörbuch-Ordner ist gerade nicht erreichbar (%s)." % fehler) from None
 
 
+def ordner_name(link, oeffne=urllib.request.urlopen):
+    """Name des freigegebenen Ordners, wie er auf dem Server heißt, oder ""."""
+    try:
+        wurzel, kennung, rel = _voll(link, "")
+        with oeffne(urllib.request.Request("%s/api/public/share/%s/%s" % (wurzel, kennung, rel), headers={"Accept": "application/json"}), timeout=ZEITLIMIT_S) as a:
+            return str(json.loads(a.read().decode("utf-8")).get("name") or "").strip("/ ")[:60]
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
 def cover_in(url, pfad="", oeffne=urllib.request.urlopen):
     """4.0: Cover-Bild eines Ordners (cover.jpg, folder.jpg … oder das erste Bild) - Pfad oder None."""
     url, pfad, praefix = teile_pfad(url, pfad)

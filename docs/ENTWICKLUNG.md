@@ -104,9 +104,8 @@ Optional im Heimnetz: Plex, Kavita, FileBrowser (für Hörbücher, Video-Ordner 
 (`system/sudoers.d/fernsehfranzi`). Ein eigenes **Admin-Konto** mit Passwort übernimmt Deploys und Installationen
 (`make admin-einrichten`, siehe [Abschnitt 13](#13--ausliefern-auf-das-gerät)).
 
-> **Hinweis:** Die Werkzeuge sind für genau diesen Aufbau geschrieben. Eine fertige Installationsanleitung für ein
-> frisch aufgesetztes Gerät gibt es noch nicht. `install/install.sh` übernimmt eine vorhandene 2.x-Installation
-> (`~/familyhub`), funktioniert aber auch ohne sie.
+> **Hinweis:** Die Werkzeuge sind für genau diesen Aufbau geschrieben. Die Installation auf einem frisch
+> aufgesetzten Gerät beschreibt [INSTALLATION.md](INSTALLATION.md).
 
 ## 4 · Architektur
 
@@ -214,12 +213,12 @@ gilt, was das Programm selbst vorgibt; FernsehFranzi schreibt keine eigenen Tast
 | `eingabe/` | `eingabe.py`: CEC, Controller, Tastatur-Sondertasten → virtuelle Tastatur |
 | `fernbedienung/` | Chromium-Erweiterung: Pfeiltasten in Plex, immer 100 % Zoom. 8.0.254: **kein Eingriff in YouTube** – das frühere `youtube.js` (H.264 erzwingen) ließ YouTube nach ~60 s abbrechen (Fehler 5) |
 | `system/` | systemd-Units, sudo-Regel, Chromium-Richtlinie, labwc-Kiosk-Konfiguration, NetworkManager, RetroArch, Helfer |
-| `install/` | `install.sh` und `rollback.sh` (laufen als root auf dem Gerät), ES-Tastatur, RetroPie-Probe |
+| `install/` | `install.sh` und `rollback.sh` (laufen als root auf dem Gerät), ES-Tastatur, Sprachsteuerung |
 | `werkzeuge/` | Deploy, Gerätprüfung, RetroPie-Erweiterung, Admin-Konto, PDF- und Emoji-Erzeugung, paralleler Testlauf, Spielgrafik (`spielgrafik.py`: Motive, Szenen, Einzelbilder und die Farbschrift „FF Spiel“ aus den Textdateien in `werkzeuge/spielgrafik/`; `spielbilder_vorgaben.py`: Vorgaben der Bild-Plätze) (laufen am PC) |
 | `config/beispiel/` | Vorlagen für die nicht versionierte Konfiguration (`config/pi.mk`, `config/einstellungen.js`) |
 | `tests/` | Unittests, Oberflächentests (Playwright), Prüfung auf private Daten |
 | `docs/` | Diese Dokumentation, Anleitungen als HTML (Quellen der PDFs) |
-| `familyhub/` | Version 2.x zum Nachlesen und für den Rückweg (`make v3-rollback`); wird nicht mehr weiterentwickelt |
+| `familyhub/` | Version 2.x zum Nachlesen; wird nicht mehr weiterentwickelt und nicht mehr ausgeliefert |
 
 Nicht versioniert (`.gitignore`): `config/*` außer den Vorlagen, `.local/` (Gerätedaten, Protokolle, private Notizen),
 `.venv/`, Laufzeitdaten.
@@ -288,7 +287,6 @@ Kiosk-Server auf `127.0.0.1:8765`, bei Bedarf den LAN-Server für die Eltern-Sei
 | `qr.py` | 4.3: QR-Codes (Byte-Modus, Fehlerkorrektur M, Versionen 1–10) als SVG, nur Standardbibliothek |
 | `kern.py` (6.8.5/6.8.6) | dazu: Hilfe-Knopf (`hilfe_rufen`, Telegram an Eltern, höchstens alle 2 min) und „Mama/Papa fragen“ (`seite_gesperrt`, `frage_stellen`, `frage_beantworten` → `domains_erlauben`); Status-Feld `fragen_host` für eingabe.py |
 | `kern.py` (4.4) | dazu: Speicherplatz des Kindes, Album, Fotoalbum (Auswahl, 6.8.7: Diashow nur von Hand), Bilder teilen, Karaoke (Anmeldung der Klassenkiste über kiosk.py, nur GET auf `/api/playlists/karaoke` und den Musik-Stream) |
-| `uebernahme.py` | Einmalige Übernahme aus Version 2.x |
 
 **Schnittstellen.** Alle Routen stehen als Tabellen in `web.py` (`KioskHandler.routen`, `Basis.eltern_routen`; der
 LAN-Server `LanHandler` liefert nur die Eltern-Routen).
@@ -437,9 +435,12 @@ Filme einzeln), Logs mit Wechsel (`RotatingFileHandler`). Siehe CHANGELOG.
   `#reiter/bereich` mit `history.pushState`, damit die Zurück-Taste des Handys zuklappt; ein einzelner Bereichsname und
   `ALTE_SEITEN` führen alte Lesezeichen weiter. `hilfe()` klappt lange Erklärungen hinter „ℹ️“ ein. Neue Einstellungen
   als Karte in den passenden Bereich hängen, nicht als neue Seite.
-  Seit der finalen Runde (nach 8.0.270): 16 Kategorien (`LEISTE`/`REITER`: Heute · Zeit & Regeln · Mein Tag · Belohnungen ·
-  Franzi · Apps · Lernen · Spiele · Bass & Musik · Medien · Internet & Netzwerk · Familie & Fotos · Aussehen & Klang ·
-  Eigene Bilder · Statistik · Gerät & Hilfe). **Jede App mit eigenen Inhalten hat einen eigenen Menüeintrag** in `bereiche()`;
+  Seit 9.1.1: elf Kategorien (`LEISTE`/`REITER`: Heute · Zeit & Regeln · Mein Tag · Franzi & Belohnungen · Apps · Filme & Videos ·
+  Musik & Hörbücher · Lernen & Spielen · Familie & Post · Statistik · Gerät & Aussehen). Ein Thema = eine Seite; lange Seiten haben oben
+  Reiter (`unterseiten(seite, [[Kürzel, Text, Karten], …])` in `eltern-helfer.js`, Adresse `#kategorie/seite/reiter`). Alle Reiter werden gebaut
+  und nur versteckt, damit die Suche jede Einstellung findet; `hinspringen` öffnet den richtigen (Ereignis `eh-tab`). `aufloesen()` übersetzt
+  Adressen und alte Namen (`ALTE_SEITEN`). Ordner trägt man dort ein, wo sie gebraucht werden: `ordnerFeld(id, titel)`.
+  **Jede App mit eigenen Inhalten hat einen eigenen Menüeintrag** in `bereiche()`;
   dessen Feld `apps: [...]` nennt die Kacheln, die dazugehören (oben im Eintrag: Schalter + „Zeit & Regeln ›“,
   `eltern-apps.js` `appLeiste()`), und daraus ergibt sich `menueFuerApp(id)`. Die App-Liste (`#apps`, `#apps/<id>`) zeigt
   nur noch die gemeinsamen Schalter (an/aus, Zeit, Sperrzeiten, Lernzeit, Erst-dann, Bewegungspause, Bereich, Reihenfolge)
@@ -469,7 +470,7 @@ Filme einzeln), Logs mit Wechsel (`RotatingFileHandler`). Siehe CHANGELOG.
 - `web/js/videothek.js` (9.0): Startseite, Titelseite und Suche der Videothek, `videothek-spieler.js` Player und Schluss-Seite, Styles
   `videothek.css` (Präfix `vt-`, lädt erst beim Öffnen). Es stehen immer nur die sichtbaren Karten im Dokument (höchstens neun je
   Reihe, zwei Reihen). Vor jedem Film `POST /api/videothek/start`, dann alle 15 s `/stand`, beim Verlassen `/ende`; was gilt,
-  entscheidet der Server. Eltern-Seite: `eltern-videothek.js` (Medien → Videothek). Tests: `test_v9_videothek_regeln.py`,
+  entscheidet der Server. Eltern-Seite: `eltern-videothek.js` (Filme & Videos → Videothek). Tests: `test_v9_videothek_regeln.py`,
   `test_v9_videothek.py` (jede Zeile der Regeltabelle), `test_v9_videothek_browser.py`. `video.js` bleibt für andere
   Video-Kacheln und startet die nächste Folge nicht mehr von selbst.
 - 9.0.14: `Videothek.nur_diese(jetzt)` ist die eine Stelle für „was darf in der Sperrzeit laufen“ (None = keine Sperrzeit, sonst eine Menge
@@ -583,7 +584,7 @@ RetroArch hielt sie für die erste Maus und übersah das Touchpad). Das Feld `ei
 eine virtuelle Tastatur (uinput). Die Sondertasten einer Tastatur (Zurück → Esc, Home → F20, Suche → F21, Menü → F22)
 legt `TastenUmleger` im Kernel um (`EVIOCSKEYCODE_V2`, je Gerät nach dem Auslesen der Belegung), damit Chromium sie nicht
 selbst ausführt – aber nur, solange Franzis Seiten vorn sind. In RetroPie und Programmen bekommen sie ihre eigene
-Belegung zurück (8.0.311; vorher legte eine hwdb-Datei sie fest und überall um, `install.sh` entfernt sie). Nur USB- und
+Belegung zurück (8.0.311; vorher legte eine hwdb-Datei sie fest und überall um). Nur USB- und
 Bluetooth-Tastaturen zählen, nicht das CEC-Gerät „vc4-hdmi“ des Kernels.
 CEC-Befehle des Servers (`standby`, `an`, `test`) holt eingabe.py mit dem Status ab. 6.1: Mit `pow 0` fragt es den
 Zustand des Fernsehers ab; der Test (aus, 15 s, an) und das Wecken bei ausgeschaltetem Fernseher melden das Ergebnis an
@@ -672,7 +673,7 @@ Amiga nach und richtet Kickstarts, C64-Tasten und CD32-Abbilder ein (`make retro
 Startdatei `<Spielname>.svm` an: EmulationStation zeigt für scummvm nur `.svm`/`.sh`, der Kern erkennt das Spiel aus
 dem Ordner einer Datei, die nicht auf `.scummvm` endet. Der Ordner wird nicht umbenannt, weil `retro.lese_katalog`
 Dateien (eine Ebene tief) listet – so haben EmulationStation und der Retro-Bereich denselben Pfad. Eine eigene
-Tastenbelegung gibt es nicht (mehr): die zwei Zeilen `scummvm_mapper_a/b` von 8.0.310 entfernen Skript und `install.sh`.
+Tastenbelegung gibt es nicht (mehr): die zwei Zeilen `scummvm_mapper_a/b` von 8.0.310 entfernt das Skript.
 
 **Scraper:** `fernsehfranzi-scraper.service` (oneshot, Kiosk-Benutzer) ordnet ROM-Dateinamen den Namen der
 libretro-thumbnails zu (mit und ohne Artikel, ohne Klammerzusätze), lädt fehlende Bilder und ergänzt die
@@ -704,7 +705,8 @@ Einstellungen entfernter Kacheln weg, Lieblinge/`kachel_reihenfolge` umgeschrieb
 Sticker an war; `Hub.zuletzt()` bildet alte IDs ab. `franzi.ERSTATTEN` + `Hub._spiele_erstatten()` geben gekaufte, entfernte
 Shop-Spiele als Diamanten zurück (nur Kontostand, nicht „verdient“; Nachricht ans Kind; beide Dateien sofort geschrieben).
 SPIELZIMMER-Einträge mit `nur_franzi` (Stimm-Spiele) zählen wie Kacheln (Zeitkonto, Statistik), erscheinen aber nie auf der
-Startseite. „Mein Konto“ (`web/js/spiele/konto.js`): Reiter Heute · Woche · Diamanten · Sticker · Gutschein; `GET /api/mein-konto`
+Startseite. „Mein Konto“ (`web/js/spiele/konto.js`) und „Mein Tag“ beginnen seit 9.1 mit einer Übersicht aus Karten
+(`web/js/spiele/uebersicht.js`, STOP = eine Ebene zurück; Text auf den Kacheln: `Hub._kachel_stand`). Musik-Shop: `musikshop.py`, `web/js/musik-shop.js`. 9.1.1: Hörbuch-Shop = Unterklasse `Hoerbuchshop` (App `gute-nacht`, eigene Sammlung `hoerbuchshop.json`, Einstellungen `hoerbuch_an`, `hoerbuch`, `hoerbuecher` in `musikshop`); Katalog aus `medienscan.hoerbuecher_scannen` (große Dateien = je eine Folge), höchstens einmal am Tag. Alle Routen `/api/musikshop…` und `/api/eltern/musikshop…` nehmen `art=hoerbuch`. Solange nichts eingelesen ist, bleibt alles frei. Eltern-Seite: `eltern-musikshop.js`. Stöbern: `GET /api/musikshop/alben?kat=&b=`; Kategorien rechnet `musikstile.py` aus `stile` je Album (MusicBrainz-Genres, `medienarchiv.musik_stile_ergaenzen` holt sie im Hintergrund nach). Die Kachel Gute Nacht trägt `in_musik`, solange die Musik-Kachel frei ist; `GET /api/mein-konto`
 liefert dazu `diamanten` (`_konto_diamanten`: Stand, Level-Fortschritt, Verlauf aus dem Sterne-Protokoll, Tausch), `sticker`,
 `motivation` und je Tag `diamanten`/`lernen`. Witze: `witze.py` (eingebaute + `inhalte.witze` der Eltern), `GET /api/witze`,
 Franzis Zimmer `witzWeiter()`. Handy-Spiele: `raum.BallDuell` (Gewinner bleibt, Stufe 1 mit Fernseher, 2 nur Handys) und
@@ -892,7 +894,7 @@ Alle Befehle laufen am PC im Projektordner. `config/pi.mk` enthält `PI_HOST` (K
 | `make v3-plan` | Trockenlauf: was übertragen würde (ändert nichts) |
 | `make v3-deploy` | `check` + `test`, zwei Rückfragen, Sicherung, Code per rsync, `install/install.sh` als root über das Admin-Konto, Protokoll in `.local/` |
 | `make v3-pruefen` | Nachprüfung nach dem Neustart: Dienste, Ports, Version, Kiosk-Härtung; grün = Wartungsmodus aus (löscht nur `wartung.json`) |
-| `make v3-wartung-aus` | 5.3: Wartungsmodus am Fernseher von Hand beenden |
+| `make v3-wartung-aus` | Wartungsmodus am Fernseher von Hand beenden |
 | `make v3-rollback SICHERUNG=<version>-<zeit>` | Zurück auf den Stand vor einem Deploy (Name steht in `.local/RUECKWEG`) |
 | `make pi-check-vor` / `pi-check-nach` | Zustand lesen und vergleichen (ändert nichts) |
 | `make admin-plan` / `admin-einrichten` / `admin-zurueck` | Admin-Konto anlegen, volles sudo des Kiosk-Benutzers entfernen bzw. zurückgeben |

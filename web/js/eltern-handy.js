@@ -12,7 +12,7 @@ import { hole, sende, el, profilSetzen, leseProfil, setzeElternToken, leseEltern
          franzi as franziFigur, FRANZI_STIMMUNGEN, FRANZI_FARBEN_LISTE, FRANZI_KLEIDUNG, anfrageKopf } from "./gemeinsam.js";
 /* 8.0.144 (F1): Bausteine ohne Seitenzustand in eigenem Modul */
 import { TAGE, meldung, zeige, fehlerText, speichere, einstellung, aktion, knopf, karte, hilfe, kurzliste, zeile, eingabe, zahl, uhr,
-         schalter, segment, auswahl, tageWahl } from "./eltern-helfer.js";
+         schalter, segment, auswahl, tageWahl, unterseiten, tabMerken } from "./eltern-helfer.js";
 import { inhalteKarten } from "./eltern-inhalte.js";
 import { karteDiamanten, karteBelohnungen } from "./eltern-diamanten.js";
 import { karteBassFortschritt, karteEigeneLinien, karteBandSongs } from "./eltern-basslinien.js";   /* 8.0.194 */
@@ -27,6 +27,7 @@ import { meinTagKarten } from "./eltern-meintag.js";
 import { zeitSeite } from "./eltern-zeit.js";                              /* 8.1: Zeit & Regeln neu geordnet */
 import { karteMedien } from "./eltern-medien.js";
 import { karteSerien } from "./eltern-serien.js";                          /* 9.0.9 */
+import { shopTeil } from "./eltern-musikshop.js";                  /* 9.1 */
 import { karteVideothek } from "./eltern-videothek.js";                    /* v9 */
 import { karteSprache } from "./eltern-sprache.js";                       /* 8.0.286 */
 import { karteKalender } from "./eltern-kalender.js";                     /* 8.0.289 */
@@ -60,37 +61,47 @@ const STICKER_SYMBOLE = ["🦄", "🌟", "🏆", "🥇", "💎", "👑", "🚀",
    Symbole sind im ganzen Menü eindeutig (Test: tests/test_eltern_menue.py). */
 /* 8.1 (C1–C8): weniger Bereiche - Belohnungen in drei, Test-Werkzeuge als ein „Ausprobieren“ (nur Erweitert), Hüpfen in einem,
    alle eigenen Bilder unter Aussehen (kein eigener Reiter mehr), Wetter/News/Netzwerk als „Extras aus dem Netz“, Zeiten in Mein Tag */
+/* 9.1.1: elf statt dreizehn Kategorien und deutlich weniger Seiten. Ein Thema = eine Seite; lange Seiten haben oben Reiter (unterseiten):
+   Filme stehen ganz in der Videothek, Musik und Hörbücher je auf einer Seite (Auswahl, Shop, Ordner …), das Bass-Abenteuer auf einer. */
 const LEISTE = [["heute", "🏠", "Heute"], ["regeln", "⏰", "Zeit & Regeln"], ["meintag", "📋", "Mein Tag"],
-                ["franzi", "🐾", "Franzi & Belohnungen"], ["apps", "🧩", "Apps"], ["lernen", "🎓", "Lernen"], ["spiele", "🕹️", "Spiele"],
-                ["bass", "🎸", "Bass & Musik"], ["medien", "📺", "Medien & Internet"],
-                ["familie", "👪", "Familie & Fotos"], ["aussehen", "🎨", "Aussehen & Bilder"],
-                ["statistik", "📊", "Statistik"], ["mehr", "⚙️", "Gerät & Hilfe"]];
+                ["franzi", "🐾", "Franzi & Belohnungen"], ["apps", "🧩", "Apps"], ["medien", "📺", "Filme & Videos"], ["musik", "🎵", "Musik & Hörbücher"],
+                ["lernen", "🎓", "Lernen & Spielen"], ["familie", "👪", "Familie & Post"],
+                ["statistik", "📊", "Statistik"], ["mehr", "⚙️", "Gerät & Aussehen"]];
 const HANDY_LEISTE = ["heute", "regeln", "apps", "meintag"];
 const REITER = {
-  regeln: { titel: "Zeit & Regeln", bereiche: ["zeit", "erinnerungen", "wecker"] },
+  regeln: { titel: "Zeit & Regeln", bereiche: ["zeit", "internet", "wecker", "erinnerungen"] },
   meintag: { titel: "Mein Tag", bereiche: ["meintag", "kalender", "aufgaben", "ranzen", "lesen"] },
-  franzi: { titel: "Franzi & Belohnungen", bereiche: ["franzi", "belohnungen", "shop", "gutscheine_sticker"] },   /* v9: alles mit Diamanten an einem Ort */
-  lernen: { titel: "Lernen", bereiche: ["lernquiz", "schule", "kinderwelten"] },
-  spiele: { titel: "Spiele", bereiche: ["retro", "huepfen_level", "malen", "witze", "handyspiele"] },
-  bass: { titel: "Bass & Musik", bereiche: ["bass_fortschritt", "bass_linien", "band_songs", "kreativ", "songbuch", "lieder"] },   /* 8.1: Bass-Ecke → Songbuch */   /* Bass-Abenteuer bleibt vorne */
-  medien: { titel: "Medien & Internet", bereiche: ["videothek", "serien", "filme_musik", "youtube", "gutenacht", "internet", "extras"] },   /* Filme & Musik: Platz für Scan-Ergebnisse/Cover (Koordination) */
-  familie: { titel: "Familie & Fotos", bereiche: ["profile", "post", "telegram", "fotoalbum", "drucken"] },
-  aussehen: { titel: "Aussehen & Bilder", bereiche: ["design", "klaenge", "bildplaetze"] },
-  mehr: { titel: "Gerät & Hilfe", bereiche: ["geraet", "sprache", "app", "hilfe", "daten", "ueber", "ordner", "ausprobieren"] },
+  franzi: { titel: "Franzi & Belohnungen", bereiche: ["belohnungen", "shop", "gutscheine_sticker", "franzi"] },
+  medien: { titel: "Filme & Videos", bereiche: ["videothek", "serien", "youtube"] },
+  musik: { titel: "Musik & Hörbücher", bereiche: ["musik", "hoerbuecher", "bass_fortschritt", "kreativ", "lieder"] },
+  lernen: { titel: "Lernen & Spielen", bereiche: ["lernquiz", "schule", "kinderwelten", "retro", "huepfen_level", "malen", "witze", "handyspiele"] },
+  familie: { titel: "Familie & Post", bereiche: ["profile", "post", "telegram", "fotoalbum", "drucken"] },
+  mehr: { titel: "Gerät & Aussehen", bereiche: ["geraet", "design", "klaenge", "sprache", "extras", "ausprobieren", "hilfe", "daten", "ordner", "bildplaetze"] },
 };
-/* Lesezeichen von früher führen weiter (Reiter und Bereiche bis 8.0.270) */
-const ALTE_SEITEN = { filme: "medien/filme_musik", musik: "medien/filme_musik", mehr_alt: "mehr", technik: "mehr", inhalte: "apps", huepfen: "spiele/huepfen_level",
-                      belohnung: "franzi", netz: "medien",      /* v9: 13 statt 15 Kategorien */
+/* Lesezeichen von früher führen weiter: alter Name → kategorie[/seite[/reiter]] */
+const ALTE_SEITEN = { filme: "medien/videothek/freigeben", filme_musik: "musik/musik", gutenacht: "musik/hoerbuecher/nacht", mehr_alt: "mehr", technik: "mehr", inhalte: "apps",
+                      huepfen: "lernen/huepfen_level", belohnung: "franzi", netz: "regeln/internet", spiele: "lernen", aussehen: "mehr", bass: "musik/bass_fortschritt",
                       abend: "regeln/wecker", bilder: "familie/fotoalbum",
-                      /* 8.1: zusammengelegte Bereiche */
-                      uploads: "aussehen/bildplaetze", sterne: "franzi/belohnungen", motivation: "franzi/belohnungen",
-                      gutscheine: "franzi/gutscheine_sticker", sticker: "franzi/gutscheine_sticker", mt_zeiten: "meintag/meintag",
+                      uploads: "mehr/bildplaetze", sterne: "franzi/belohnungen", motivation: "franzi/belohnungen/level",
+                      gutscheine: "franzi/gutscheine_sticker", sticker: "franzi/gutscheine_sticker/sticker", mt_zeiten: "meintag/meintag/zeiten",
                       franzitest: "mehr/ausprobieren", probe_apps: "mehr/ausprobieren", testen: "mehr/ausprobieren",
-                      huepfen_sets: "spiele/huepfen_level", bass_grafik: "aussehen/bildplaetze",
-                      netzwerk: "medien/extras", news: "medien/extras", wetter: "medien/extras", bass_ecke: "bass/songbuch" };
+                      huepfen_sets: "lernen/huepfen_level", bass_grafik: "mehr/bildplaetze",
+                      netzwerk: "mehr/extras", news: "mehr/extras/news", wetter: "mehr/extras", app: "mehr/hilfe/app", ueber: "mehr/daten/ueber",
+                      bass_linien: "musik/bass_fortschritt/songs", band_songs: "musik/bass_fortschritt/band", songbuch: "musik/bass_fortschritt/songbuch", bass_ecke: "musik/bass_fortschritt/songbuch" };
 /* 8.0.33: Bereiche nur im „Erweiterten Modus“ (Gerät → 🛠️) - für den normalen Alltag nicht nötig */
 const ERWEITERT = new Set(["ordner", "bildplaetze"]);    /* 8.1: C1 + C8; v9 P13: eigene Grafiken nur für Bastler */
 const reiterVon = (bereich) => Object.keys(REITER).find((r) => REITER[r].bereiche.includes(bereich));
+/** Adresse → [Kategorie, Seite, Reiter]; kennt auch alte Namen und Seiten, die umgezogen sind */
+function aufloesen(r, b = null, t = null) {
+  const alt = (x) => { const [r2, b2 = null, t2 = null] = ALTE_SEITEN[x].split("/"); return [r2, b2, t2]; };
+  if (r === "menue" || r === "apps") return [r, b, t];
+  if (ALTE_SEITEN[r] === "apps") return ["apps", b, t];
+  if (b && reiterVon(b)) return [reiterVon(b), b, t];
+  if (b && ALTE_SEITEN[b]) return alt(b);
+  if (LEISTE.some(([id]) => id === r)) return [r, b, t];
+  if (ALTE_SEITEN[r]) return alt(r);
+  return reiterVon(r) ? [reiterVon(r), r, b] : ["heute", null, null];
+}
 
 /* 8.1: Einschlaf-Protokoll - wann Gute Nacht anfing und wann der Sleep-Timer endete (≈ eingeschlafen) */
 function schlafProtokoll() {
@@ -113,16 +124,8 @@ export function elternHandy(wurzel) {
   let d = null;                     /* Daten vom Server (wird beim Speichern mitgeändert) */
   /* Adresse: #reiter oder #reiter/bereich (aufgeklappt); ein einzelner Bereichsname führt in seinen Reiter */
   function ausAdresse() {
-    const s = decodeURIComponent((location.hash || "#heute").slice(1)) || "heute";
-    let [r, b] = s.split("/");
-    if (r === "menue") return { r, b: null };                        /* 8.0.21: Handy-Menü */
-    if (r === "apps") return { r, b: b || null };                   /* #apps/<app-id> und #apps/bereich-<id> */
-    if (!LEISTE.some(([id]) => id === r)) {
-      const ziel = (b && ALTE_SEITEN[b]) || ALTE_SEITEN[r];
-      if (ziel) { const [r2, b2] = ziel.split("/"); r = r2; b = b2 || b; }   /* #inhalte/youtube → #apps/youtube */
-      else { b = r; r = reiterVon(r) || "heute"; }
-    } else if (b && ALTE_SEITEN[b] && !reiterVon(b)) [r, b] = ALTE_SEITEN[b].split("/");   /* z. B. #regeln/abend */
-    else if (b && REITER[r] && !REITER[r].bereiche.includes(b) && reiterVon(b)) r = reiterVon(b);   /* z. B. #regeln/franzi */
+    const [r, b, t] = aufloesen(...(decodeURIComponent((location.hash || "#heute").slice(1)) || "heute").split("/").map((x) => x || null));
+    tabMerken(b, t);
     return { r, b: b || null };
   }
   let { r: seite, b: offen } = ausAdresse();
@@ -130,12 +133,16 @@ export function elternHandy(wurzel) {
   const vonAdresse = () => { if (d) { ({ r: seite, b: offen } = ausAdresse()); zeichne(); } };
   window.addEventListener("popstate", vonAdresse);   /* Zurück-Taste des Handys */
   window.addEventListener("hashchange", vonAdresse);
+  /* 9.1.1: ein Link auf eine andere Seite beginnt oben (die Zurück-Taste behält ihre Stelle) */
+  let linkGetippt = false;
+  document.addEventListener("click", (e) => { linkGetippt = Boolean(e.target.closest?.('a[href^="#"]')); }, true);
+  window.addEventListener("hashchange", () => { if (linkGetippt) scrollTo(0, 0); linkGetippt = false; });
   /* geheZu(reiter, bereich): liegt der Bereich in einer anderen Kategorie (oder fehlt der Reiter), geht es dorthin */
-  function geheZu(ziel, bereich = null) {
-    if (bereich && ziel !== "apps" && reiterVon(bereich) && !REITER[ziel]?.bereiche.includes(bereich)) ziel = reiterVon(bereich);
-    if (!bereich && ALTE_SEITEN[ziel]) ziel = ALTE_SEITEN[ziel].split("/")[0];
+  function geheZu(ziel, bereich = null, reiter = null) {
+    [ziel, bereich, reiter] = aufloesen(ziel || reiterVon(bereich) || bereich, ziel || reiterVon(bereich) ? bereich : null, reiter);
+    tabMerken(bereich, reiter);
     seite = ziel; offen = bereich;
-    history.pushState(null, "", "#" + ziel + (bereich ? "/" + bereich : ""));
+    history.pushState(null, "", "#" + [ziel, bereich, reiter].filter(Boolean).join("/"));
     zeichne();
     scrollTo(0, 0);
   }
@@ -377,6 +384,13 @@ export function elternHandy(wurzel) {
   }
 
   /* ================================================================ 4.5: Menü und Bereiche */
+  /* 9.1.1: Ist der Shop an, aber nichts gratis, hört das Kind womöglich nichts - das steht schon in der Übersicht */
+  function musikStand() {
+    const m = d.archiv?.musik || {}, frei = Object.values(m.freigaben || {}), gratis = frei.filter((x) => x?.gratis).length, shop = d.einstellungen.musikshop?.an;
+    if (!m.ordner) return { status: "noch kein Ordner" };
+    return { status: shop ? (gratis ? `Shop an · ${gratis} gratis` : "Shop an, aber nichts ist gratis") : `${frei.length} freigegeben`, warn: Boolean(shop && !gratis) };
+  }
+
   function bereiche() {
     const tg = d.einstellungen.telegram || {};
     const blockiert = Object.entries(d.domains || {}).filter(([h, x]) => x.blockiert > 0 && !(d.einstellungen.whitelist?.zusatz || []).includes(h)).length;
@@ -400,7 +414,7 @@ export function elternHandy(wurzel) {
                  status: d.meintag.aktiv ? `${d.meintag.routinen.length} Listen · ${d.meintag.aufgaben.length} Aufgaben`
                    : d.meintag.routinen.length || d.meintag.aufgaben.length ? "angelegt, aber aus" : "aus",
                  warn: !d.meintag.aktiv && Boolean(d.meintag.routinen.length || d.meintag.aufgaben.length),
-                 inhalt: () => [karteMeinTag(), meinTagKartenTeil.karteEigenes(), karteMeinTagZeiten(30)] },                    /* 8.1: C4 - Zeiten & Verlauf gleich darunter */
+                 inhalt: () => unterseiten("meintag", [["listen", "📝 Listen", karteMeinTag()], ["eigenes", "🧒 Vom Kind", meinTagKartenTeil.karteEigenes()], ["zeiten", "📈 Zeiten & Verlauf", karteMeinTagZeiten(30)]]) },                    /* 8.1: C4 - Zeiten & Verlauf gleich darunter */
       aufgaben: { symbol: "🧹", titel: "Ämter & Aufgaben", text: "Aufgaben an bestimmten Tagen, die ihr bestätigt.",
                   status: d.meintag.aufgaben.length ? `${d.meintag.aufgaben.length} Aufgaben` : "keine", inhalt: () => [karteAufgaben()] },
       ranzen: { symbol: "🎒", titel: "Ranzen-Check", text: "Packliste aus dem Stundenplan.", status: anAus(d.meintag.ranzen?.aktiv),
@@ -413,10 +427,10 @@ export function elternHandy(wurzel) {
       belohnungen: { symbol: "💎", titel: "Diamanten, Level & Aufgaben", text: "Wofür es wie viele Diamanten gibt, was die Level bringen, Franzis Tagesaufgaben und Schatztruhe; Kachel „Mein Konto“.",
                      apps: ["spiel-konto", "spiel-aufgaben"],
                      status: d.meintag.aktiv ? `💎 ${d.meintag_heute?.sterne ?? 0} · Level ${d.meintag_heute?.level ?? 1}` : "",
-                     inhalt: () => [karteSterne(), karteBelohnungen(d, einstellung), karteMotivation(), karteDiamanten()] },
+                     inhalt: () => unterseiten("belohnungen", [["wofuer", "💎 Wofür?", [karteSterne(), karteBelohnungen(d, einstellung)]], ["level", "⭐ Level & Aufgaben", karteMotivation()], ["konto", "📒 Konto", karteDiamanten()]]) },
       gutscheine_sticker: { symbol: "🎟️", titel: "Gutscheine & Sticker", text: "Gutscheine für Spielzeit, Bildschirmzeit, Nachrichten verschenken; Sticker-Album und eigene Sticker. Eingelöst und angesehen wird in „Mein Konto“.",
                             status: `🌟 ${(d.sticker || []).filter((s) => s.seit).length} von ${(d.sticker || []).length}`,
-                            inhalt: () => { const x = m(); return [x.gutscheine, x.stickerEigen, x.sticker]; } },
+                            inhalt: () => { const x = m(); return unterseiten("gutscheine_sticker", [["gutscheine", "🎟️ Gutscheine", x.gutscheine], ["sticker", "🌟 Sticker", [x.stickerEigen, x.sticker]]]); } },
       /* ---------------------------------------------------------------- Franzi */
       franzi: { symbol: "💚", titel: "Franzi als Haustier", text: "Laune vorgeben, ein- und ausschalten, Abenteuer-Pause, Geburtstag, was Franzi sagt.", apps: ["spiel-franzi"],
                 status: anAus(d.franzi.aktiv), inhalt: () => [karteFranziLaune(), karteFranzi(), karteFranziLaerm(), karteSprueche()] },
@@ -446,38 +460,34 @@ export function elternHandy(wurzel) {
       handyspiele: { symbol: "📱", titel: "Mit Handys spielen", text: "Spiele, bei denen alle mit dem eigenen Handy mitspielen.", apps: ["spiel-handys"],
                      status: anAus(d.einstellungen.handyspiele?.aktiv), inhalt: () => [m().handyspiele] },
       /* ---------------------------------------------------------------- Bass & Musik */
-      bass_fortschritt: { symbol: "📈", titel: "Bass-Abenteuer: Fortschritt", text: "Missionen, Fähigkeiten, Übungsserie und was als Nächstes kommt.", apps: ["spiel-bassabenteuer"],
-                          status: "", inhalt: () => [karteBassFortschritt()] },
-      bass_linien: { symbol: "🎼", titel: "Bass-Abenteuer: Meine Songs", text: "Bass-Linien aus Lieblingsliedern eintragen oder als Tab einfügen (am besten am PC).",
-                     status: "", inhalt: () => [karteEigeneLinien()] },
-      band_songs: { symbol: "🤘", titel: "Bass-Bühne: Band-Songs", text: "Eine echte Aufnahme hochladen – euer Kind spielt auf der Bass-Bühne die Linie dazu.",   /* 8.0.281 */
-                    status: (d.band_songs || []).length ? `${d.band_songs.length} Songs` : "", inhalt: () => [karteBandSongs()] },
-      songbuch: { symbol: "📒", titel: "Bass-Abenteuer: Songbuch", text: "Songs mit Tabs, Backing Track und Erklärvideo, dazu Plex-Bibliotheken (8.1: früher Bass-Ecke).",
-                  status: (() => { const n = (d.einstellungen.bass || []).length; return n ? `${n} Songs` : ""; })(), inhalt: () => seiteBass() },
+      bass_fortschritt: { symbol: "🎸", titel: "Bass-Abenteuer", text: "Wie weit euer Kind ist, eigene Songs und Tabs, Band-Songs für die Bühne, Songbuch.", apps: ["spiel-bassabenteuer"],
+                          status: (d.band_songs || []).length ? `${d.band_songs.length} Band-Songs` : "",
+                          inhalt: () => unterseiten("bass_fortschritt", [["stand", "📈 Fortschritt", karteBassFortschritt()], ["songs", "🎼 Meine Songs", karteEigeneLinien()], ["band", "🤘 Band-Songs", karteBandSongs()], ["songbuch", "📒 Songbuch", seiteBass()]]) },
       lieder: { symbol: "🥁", titel: "Lied-Bastler", text: "Eigene Lieder, Aufnahmen und der Ordner für Samples.", apps: ["spiel-lieder"],
                 status: "", inhalt: () => [karteLiedBastler(), karte("🥁 Eigene Samples", hilfe("Den Ordner für eigene Samples tragt ihr bei den Klängen ein."),
-                  knopf("🔊 Klänge & Lautstärke öffnen ›", () => { geheZu("aussehen", "klaenge"); return Promise.resolve(); }, "leise", ""))] },
+                  knopf("🔊 Klänge & Lautstärke öffnen ›", () => { geheZu("mehr", "klaenge"); return Promise.resolve(); }, "leise", ""))] },
       /* ---------------------------------------------------------------- Filme & Hören */
       youtube: { symbol: "▶️", titel: "YouTube", text: "Kategorien, Kanäle und Videos, die euer Kind sehen darf.",
                  apps: ["youtube", ...d.apps.filter((a) => a.typ === "youtube" && a.id !== "youtube").map((a) => a.id)],
                  status: `${(d.youtube?.kategorien || []).length} Kategorien`, inhalt: () => [karteYoutube()] },
-      videothek: { symbol: "🍿", titel: "Videothek", text: "Film-Archiv und Pakete zum Ausleihen, Preise und was geschaut wurde.",
-                   apps: ["archiv-video"], status: "", inhalt: () => [karteVideothek({ geheZu })] },
+      videothek: { symbol: "🍿", titel: "Videothek", text: "Alles zu Filmen: freigeben, Preise und Regeln, Cover, was geschaut wurde.",
+                   apps: ["archiv-video"], status: "", inhalt: () => [karteVideothek({ geheZu, freigeben: [karteArchiv("video")], infos: [karteMetadaten("video"), karteMedien("video")] })] },
       serien: { symbol: "📼", titel: "Serien", text: "Serien-Ordner, Preise je Folge und Serie, Grenzen am Tag.", apps: [], status: "", inhalt: () => [karteSerien({ geheZu })] },
-      /* Filme & Musik aus euren Ordnern - hier gehören auch Scan-Ergebnisse und Cover zum Kontrollieren hin */
-      filme_musik: { symbol: "🎬", titel: "Filme & Musik", text: "Filme, Serien und Alben aus euren Ordnern freigeben, Cover und Beschreibungen, Playlisten.",
-                     apps: ["archiv-musik"],
-                     status: (() => { const a = d.archiv || {}; const n = (x) => Object.keys(x?.freigaben || {}).length;
-                       return a.video?.ordner || a.musik?.ordner ? `${n(a.video)} Filme · ${n(a.musik)} Alben` : "noch kein Ordner"; })(),
-                     inhalt: () => [karteArchiv("video"), karteMetadaten("video"), karteMedien("video"), karteArchiv("musik"), karteMetadaten("musik"), karteMedien("musik"), kartePlaylisten()] },
-      gutenacht: { symbol: "🌙", titel: "Gute Nacht", text: "Hörbuch zum Einschlafen mit Sleep-Timer.", apps: ["gute-nacht"],
-                   status: gn?.start ? "" : "Hörbuch-Ordner fehlt", warn: !gn?.start, inhalt: () => [r().gutenacht] },
+      /* ---------------------------------------------------------------- Musik & Hörbücher (9.1.1) */
+      musik: { symbol: "🎶", titel: "Musik", text: "Was euer Kind hören darf, Musik-Shop, Cover, Playlisten.", apps: ["archiv-musik"], ...musikStand(),
+               inhalt: () => { const t = shopTeil("musik", { d, ordner: (neu) => ordnerFeld("archiv-musik", "Musik-Ordner", neu) });
+                 return unterseiten("musik", [["auswahl", "🎁 Auswahl", t.auswahl], ["shop", "🛍️ Shop", t.shop], ["playlisten", "📋 Playlisten", kartePlaylisten()], ["infos", "🖼️ Cover & Infos", [karteMetadaten("musik"), karteMedien("musik")]],
+                   ["ordner", "📁 Ordner", karte("📁 Woher kommt die Musik?", t.ordner)]]); } },
+      hoerbuecher: { symbol: "🎧", titel: "Hörbücher & Gute Nacht", text: "Was euer Kind hören darf, Hörbuch-Shop, Einschlafen mit Timer.", apps: ["gute-nacht"],
+                     status: gn?.start ? (d.einstellungen.musikshop?.hoerbuch_an ? "Shop an" : "") : "noch kein Ordner", warn: !gn?.start,
+                     inhalt: () => { const t = shopTeil("hoerbuch", { d, ordner: (neu) => ordnerFeld("app-gute-nacht", "Hörbuch-Ordner", neu) });
+                       return unterseiten("hoerbuecher", [["auswahl", "🎁 Auswahl", t.auswahl], ["shop", "🛍️ Shop", t.shop], ["nacht", "🌙 Gute Nacht", r().gutenacht], ["ordner", "📁 Ordner", karte("📁 Woher kommen die Hörbücher?", t.ordner)]]); } },
       /* ---------------------------------------------------------------- Internet & Netzwerk */
       internet: { symbol: "🛡️", titel: "Internetseiten", text: "Kinder-Browser, welche Seiten der Fernseher laden darf, Fragen an euch.", apps: ["spiel-browser"],
-                  status: blockiert ? `${blockiert} blockiert` : "", warn: blockiert > 0, inhalt: () => { const x = m(); return [karteBrowser(), karteFragen(), x.internet, x.zusatz]; } },
+                  status: blockiert ? `${blockiert} blockiert` : "", warn: blockiert > 0, inhalt: () => { const x = m(); return unterseiten("internet", [["browser", "🧒 Kinder-Browser", [karteBrowser(), karteFragen()]], ["seiten", "🛡️ Erlaubte Seiten", [x.internet, x.zusatz]]]); } },
       /* 8.1: C6 - Wetter, Kinder-News und eure Projekte zusammen */
       extras: { symbol: "📡", titel: "Extras aus dem Netz", text: "Wetter, Kinder-News (eure RSS-Quellen) und eure Projekte (Klassenkiste, Kinderwelten, Familienradar, Ausflugs-Radar).",
-                apps: ["spiel-wetter", "spiel-news", "spiel-radar"], status: "", inhalt: () => [karteWetter(), karteNews(), karteNetzwerk(), karteRadar()] },
+                apps: ["spiel-wetter", "spiel-news", "spiel-radar"], status: "", inhalt: () => unterseiten("extras", [["wetter", "🌤️ Wetter", karteWetter()], ["news", "📰 Kinder-News", karteNews()], ["projekte", "🔗 Projekte", [karteNetzwerk(), karteRadar()]]]) },
       /* ---------------------------------------------------------------- Familie & Fotos */
       profile: { symbol: "👥", titel: "Wer schaut fern?", text: "Name, Schutzstufe, Oberfläche und Franzi. Auch für Geschwister und Erwachsene.",   /* v9 P13 */
                  status: (d.empfaenger || []).length > 1 ? `${d.empfaenger.length} Personen` : "",
@@ -497,7 +507,7 @@ export function elternHandy(wurzel) {
                 status: `${d.design.erlaubt.length} Themes`, inhalt: () => [karteDesign(), karteHintergruende(), eigeneGrafikHinweis()] },
       klaenge: { symbol: "🔊", titel: "Klänge & Lautstärke", text: "Lautstärke, Klang je Ereignis, Ordner für eigene Klänge, Hintergrundmusik.",
                  status: Object.values(d.einstellungen.klaenge?.ereignisse || {}).some(Boolean) ? "eigene Auswahl" : "",
-                 inhalt: () => { const x = r(); return [x.lautstaerke, karteKlangEreignisse(), karteEigeneKlaenge(), karteMusik()]; } },
+                 inhalt: () => { const x = r(); return unterseiten("klaenge", [["laut", "🔊 Lautstärke", [x.lautstaerke, karteMusik()]], ["ereignisse", "🔔 Klang je Ereignis", karteKlangEreignisse()], ["eigene", "📁 Eigene Klänge", karteEigeneKlaenge()]]); } },
       /* ---------------------------------------------------------------- Eigene Bilder */
       /* 8.1: C2 - alle Bild-Plätze an einem Ort (Räume, Postkarten, Franzi, Spiele, Bass) */
       bildplaetze: { symbol: "🖌️", titel: "Eigene Grafiken", text: "Einen ganzen Bildersatz wählen oder einzelne Bilder von Räumen, Franzi und Spielen ersetzen, mit Vorlagen zum Ausmalen.",
@@ -506,7 +516,8 @@ export function elternHandy(wurzel) {
       /* ---------------------------------------------------------------- Gerät & Hilfe */
       geraet: { symbol: "🔧", titel: "Gerät", text: "Updates, Bild & Auflösung, Bildschirmschoner, Standby, Bluetooth, Sicherung, Neustart.",
                 status: `Version ${d.version || ""}` + (d.update?.neu ? ` · 🆕 ${d.update.version} verfügbar` : ""), warn: Boolean(d.update?.neu),
-                inhalt: () => { const x = m(); return [karteUpdate(), x.geraet, karteHttps(), karteAufloesung(), karteBildschirm(), x.bluetooth, karteFernbedienung(), karteTablett(), nurErweitert(x.scraper), x.sicherung, karteErweitert()]; } },
+                inhalt: () => { const x = m(); return unterseiten("geraet", [["geraet", "🔧 Gerät", [karteUpdate(), x.geraet, karteErweitert()]], ["bild", "🖥️ Bild", [karteAufloesung(), karteBildschirm()]], ["zubehoer", "🎮 Zubehör", [x.bluetooth, karteFernbedienung(), karteTablett()]],
+                  ["sicher", "💾 Sicherung & HTTPS", [x.sicherung, karteHttps(), nurErweitert(x.scraper)]]]); } },
       kreativ: { symbol: "✍️", titel: "Meine Musik", text: "Alles, was euer Kind im Musikstudio gemacht hat – Löschen-Bitten beantworten, Lieder lesen, Auftritte anhören.",   /* 8.0.296; 8.1 */
                  apps: ["spiel-musikstudio", "spiel-karaoke"], status: d.musik_bitten ? `🕓 ${d.musik_bitten} ${d.musik_bitten === 1 ? "Bitte" : "Bitten"}` : "",
                  warn: Boolean(d.musik_bitten), inhalt: () => [karteMeineMusik(), karteKreativ()] },
@@ -514,26 +525,22 @@ export function elternHandy(wurzel) {
                   apps: ["spiel-kalender"], status: "", inhalt: () => [karteKalender(d)] },
       sprache: { symbol: "🎤", titel: "Sprachsteuerung", text: "Euer Kind sagt „Musik“, „zurück“ oder „Ja“ – erkannt nur auf dem Fernseher, ohne Internet.",   /* 8.0.286 */
                  status: d.einstellungen.sprache?.aktiv ? "an" : "aus", inhalt: () => [karteSprache(d)] },
-      app: { symbol: "📲", titel: "Als App aufs Handy", text: "Eltern-Seite auf Android als App installieren: eigenes Symbol, Zahl für offene Fragen, Teilen.",   /* 8.0.280 */
-             status: matchMedia("(display-mode: standalone)").matches ? "installiert" : "", inhalt: () => [karteApp(d, zeichne, sende)] },
       ordner: { symbol: "📁", titel: "Ordner & Quellen", text: "Alle freigegebenen Ordner: Filme, Musik, Hörbücher, Fotos, Wecktöne, Hintergründe, Klänge.",
                 status: (() => { const n = ordnerListe().filter((o) => o.wert).length; return `${n} von ${ordnerListe().filter((o) => !o.verweis).length} eingetragen`; })(),
                 inhalt: () => [karteOrdner(), karte("🔊 Eigene Klänge", hilfe("Den Klang-Ordner und die Ordner je Art stellt ihr bei den Klängen ein."),   /* v9: nur noch an einem Ort */
-                  knopf("Klänge & Lautstärke öffnen ›", () => { geheZu("aussehen", "klaenge"); return Promise.resolve(); }, "leise", ""))] },
+                  knopf("Klänge & Lautstärke öffnen ›", () => { geheZu("mehr", "klaenge"); return Promise.resolve(); }, "leise", ""))] },
       /* 8.1: C1 - an einem Ort; 9.0.8: für alle, nur die Werkzeuge für Bastler bleiben in „Erweitert“ */
       ausprobieren: { symbol: "👀", titel: "Fernseher ansehen", text: "Den Fernseher eures Kindes mit allen Kacheln ansehen und jede App hier ausprobieren. Zählt nicht für euer Kind.",
                       status: "", inhalt: () => [karteFernseher(), karteAusprobieren(), nurErweitert(karteTesten()), nurErweitert(karteFranziTest())] },
       /* v9 P15: Datenseite und Lizenzen */
-      daten: { symbol: "🔒", titel: "Eure Daten", text: "Was gespeichert ist, wer es sieht, was das Haus verlässt, und alles als Datei mitnehmen.",
-               status: "", inhalt: () => kartenDaten(m().sicherung) },
-      ueber: { symbol: "⚖️", titel: "Über und Lizenzen", text: "Version, Quellen und Lizenzen von Bildern, Schriften, Klängen und Diensten.",
-               status: "", inhalt: () => kartenUeber(d.version) },
-      hilfe: { symbol: "❓", titel: "Hilfe & Anleitungen", text: "Handbuch, Kurzanleitung zum Ausdrucken, Anleitung für Kinder.",
-               status: "", inhalt: () => [m().anleitungen, karte("So funktioniert diese Seite",
-                 hilfe("Am Handy unten: Heute, Zeit & Regeln, Apps, Mein Tag und „📂 Menü“ mit allen Kategorien und der Suche. Am PC links alle Kategorien – der Pfeil klappt die Unterpunkte auf und zu, oben sucht ihr nach jeder Einstellung."),
+      daten: { symbol: "🔒", titel: "Eure Daten & Lizenzen", text: "Was gespeichert ist, wer es sieht, was das Haus verlässt; Version, Quellen und Lizenzen.",
+               status: "", inhalt: () => unterseiten("daten", [["daten", "🔒 Eure Daten", kartenDaten(m().sicherung)], ["ueber", "⚖️ Über und Lizenzen", kartenUeber(d.version)]]) },
+      hilfe: { symbol: "❓", titel: "Hilfe & Anleitungen", text: "Handbuch, Kurzanleitung, Anleitung für Kinder, diese Seite als App aufs Handy.",
+               status: "", inhalt: () => unterseiten("hilfe", [["lesen", "📖 Anleitungen", [m().anleitungen, karte("So funktioniert diese Seite",
+                 hilfe("Am Handy unten: Heute, Zeit & Regeln, Apps, Mein Tag und „📂 Menü“ mit allen Kategorien und der Suche. Am PC links alle Kategorien – der Pfeil klappt die Unterpunkte auf und zu, oben sucht ihr nach jeder Einstellung. Lange Seiten haben oben Reiter."),
                  hilfe("Jede App mit eigenen Inhalten hat einen eigenen Menüeintrag. Unter „🧩 Apps“ stellt ihr für alle Apps dasselbe ein: an/aus, Zeit, Lernzeit, Bewegungspause, Bereich und Reihenfolge."),
                  hilfe("Es gibt keine Speichern-Knöpfe: Jede Änderung wird kurz nach der Eingabe gespeichert, unten erscheint „Gespeichert ✔“. Nur lange Textlisten haben einen eigenen Knopf."),
-                 hilfe("Die Seite geht nur im Heimnetz. Von unterwegs steuert ihr den Fernseher über Telegram (/status, /zeit 30 …)."))] },
+                 hilfe("Die Seite geht nur im Heimnetz. Von unterwegs steuert ihr den Fernseher über Telegram (/status, /zeit 30 …)."))]], ["app", "📲 Als App aufs Handy", karteApp(d, zeichne, sende)]]) },
     };
   }
 
@@ -619,7 +626,7 @@ export function elternHandy(wurzel) {
     const groesste = Math.max(30, ...woche.map(([, w]) => w.genutzt_min));
     const ton = d.ton_jetzt || d.einstellungen.ton?.ziel || "hdmi";
     const datum = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-    return [
+    const jetzt = [
       el("div", { class: "eh-heute-kopf" }, el("h2", { class: "eh-reiter-titel", text: "Heute" }), el("small", { text: datum })),   /* 8.0.230 */
       teil ? karteGeteilt(teil, sende, d, () => { teil = null; return laden(); }) : null,                                          /* 8.0.280 */
       postWartet() ? el("section", { class: "eh-karte ep-hinweis" }, el("b", { text: `📮 ${postWartet()}` }), knopf("Postfach öffnen ›", () => { geheZu("familie", "post"); return Promise.resolve(); }, "haupt", "")) : null,   /* v9 */
@@ -660,14 +667,6 @@ export function elternHandy(wurzel) {
       karte("Nachricht", anWahl, vonWahl, form,
         el("div", { class: "eh-chips" }, ...["Essen ist fertig!", "Bitte Zähne putzen!", "In 5 Minuten ausschalten, bitte.", "Komm mal kurz zu mir"]
           .map((t) => knopf(t, () => senden(t), "chip", "Gesendet ✔")))),
-      karteNachrichtenHeute(),                                                                      /* 8.0.26 */
-      karteLernwoche(),                                                                             /* 8.0.54 */
-      karte("Schnellzugriff", el("div", { class: "eh-sprung" }, ...[["regeln", "zeit", "⏳", "Spielzeit"], ["meintag", null, "📋", "Mein Tag"],
-        ["apps", null, "🧩", "Apps"], ["franzi", "shop", "🛍️", "Diamanten-Shop"], ["franzi", "franzi", "🐾", "Franzi"], ["aussehen", "klaenge", "🔊", "Klänge"],
-        ["familie", "post", "📮", "Postfach"], ["statistik", null, "📊", "Statistik"], ["mehr", "ordner", "📁", "Ordner"],
-        ["lernen", "lernquiz", "🎓", "Lernen"], ["franzi", "gutscheine_sticker", "🎟️", "Gutscheine"], ["medien", "internet", "🛡️", "Internet"]]
-        .map(([r, b, sym, t]) => { const k = el("button", { type: "button", class: "eh-sprung-knopf" }, el("span", { text: sym }), el("small", { text: t }));
-          k.addEventListener("click", () => geheZu(r, b)); return k; }))),
       karte("Fernseher",
         zeile("Ton", segment([["hdmi", "Fernseher"], ["klinke", "Klinke"], ...(d.kopfhoerer ? [["kopfhoerer", "🎧 Kopfhörer"]] : [])], ton,
           (z) => speichere("ton", async () => {
@@ -678,6 +677,12 @@ export function elternHandy(wurzel) {
         zeile("Lautstärke", knopf("−", () => sende("/api/eltern/lautstaerke", { richtung: "leiser" }), "rund", ""),
           knopf("+", () => sende("/api/eltern/lautstaerke", { richtung: "lauter" }), "rund", "")),
         fotoBereich()),
+      fragenHeute(),
+      d.druck_bitten ? karteDruckBitten({ geaendert: laden, kurz: true }) : null,      /* 9.0.4 */
+      meinTagKartenTeil.nachrichtenFragen(),
+      meintagHeute(),
+    ].filter(Boolean);
+    const rueckblick = [karteNachrichtenHeute(),
       (d.meldungen || []).length ? karte("Nachrichten und Erinnerungen", ...kurzliste(d.meldungen.map((m) => el("div", { class: "eh-eintrag" },
         el("div", { class: "eh-app-name" }, el("b", { text: m.text }),
           el("small", { text: `${m.quelle ? m.quelle + " · " : ""}${m.zeit.slice(11, 16)} Uhr` })),
@@ -686,16 +691,13 @@ export function elternHandy(wurzel) {
         el("div", { title: `${w.genutzt_min} min` }, el("i", { style: `height:${Math.round(w.genutzt_min / groesste * 100)}%` }),
           el("small", { text: TAGE[(new Date(tag).getDay() + 6) % 7] }), el("b", { text: String(w.genutzt_min) })))),
         hilfe("Minuten Spielzeit pro Tag (nur was zählt)")) : null,
-      fragenHeute(),
-      d.druck_bitten ? karteDruckBitten({ geaendert: laden, kurz: true }) : null,      /* 9.0.4 */
-      meinTagKartenTeil.nachrichtenFragen(),
-      meintagHeute(),
       karte("Lernen & Üben",   /* 8.0.231: als Zeilen wie in den anderen Karten */
         zeile("📚 Heute gelernt", el("b", { text: `${d.lernstand.bestaetigt_min} min bestätigt` + (d.lernstand.offen_min ? `, ${d.lernstand.offen_min} min offen` : "") +
                           (d.lernstand.diamanten ? ` · ${d.lernstand.diamanten} 💎` : "") })),
         zeile("🎸 Bass geübt", el("b", { text: d.bass_tagebuch.serie ? `${d.bass_tagebuch.serie} Tage am Stück · ${d.bass_tagebuch.gesamt_min} min`
                                                 : `insgesamt ${d.bass_tagebuch.gesamt_min} min` }))),
-    ].filter(Boolean);
+      karteLernwoche()];
+    return [jetzt[0], ...unterseiten("heute", [["jetzt", "🏠 Jetzt", jetzt.slice(1)], ["rueckblick", "🗓️ Rückblick", rueckblick]])];
   }
 
   /* 8.0.29: Updates - einmal am Tag bei GitHub nachsehen; aufgespielt wird bewusst vom PC aus (sicher) */
@@ -840,8 +842,7 @@ export function elternHandy(wurzel) {
           .map(([w, t]) => [String(w), t])], String(f.hoerbuch?.schlaf_max_min_frei ?? ""), (v) => {
           const hb = { ...(f.hoerbuch || {}) }; if (v) hb.schlaf_max_min_frei = +v; else delete hb.schlaf_max_min_frei;
           f.hoerbuch = hb; familie({ sofort: true }); })),
-        schlafProtokoll(),
-        appsSeiteTeil.ordnerVerweis("Hörbuch-Ordner", gn?.start)),
+        schlafProtokoll()),
       wecker: karteWecker(),
       ferien: karte("Ferien und freie Tage",
         zeile("Bundesland", auswahl([["", "bitte wählen …"], ...Object.entries(d.bundeslaender || {}).sort((a, b) => a[1].localeCompare(b[1]))],
@@ -894,7 +895,7 @@ export function elternHandy(wurzel) {
   let zeitTeil = null;                                          /* 8.1: Zeit & Regeln (eltern-zeit.js) */
   function karteOrdner(...a) { return appsSeiteTeil.karteOrdner(...a); }
   function ordnerListe(...a) { return appsSeiteTeil.ordnerListe(...a); }
-  function ordnerVerweis(...a) { return appsSeiteTeil.ordnerVerweis(...a); }
+  function ordnerFeld(...a) { return appsSeiteTeil.ordnerFeld(...a); }
   function quellenFelder(...a) { return appsSeiteTeil.quellenFelder(...a); }
   function seiteApps(...a) { return appsSeiteTeil.seiteApps(...a); }
   function sortiert(...a) { return appsSeiteTeil.sortiert(...a); }
@@ -1071,7 +1072,7 @@ export function elternHandy(wurzel) {
       zeile("Kind darf am Fernseher Wecker stellen", schalter(w.kind_darf !== false, (an) => { w.kind_darf = an; speichernW({ sofort: true }); })),
       zeile("frühestens", uhr(w.fruehestens, (v, i) => { w.fruehestens = v; speichernW({ feld: i }); })),
       zeile("höchste Lautstärke", zahl(w.max_laut, 10, 100, (v, i) => { w.max_laut = v; speichernW({ feld: i }); }), el("small", { text: "%" })),
-      ordnerVerweis("Weckton-Ordner", w.toene),
+      ordnerFeld("wecktoene", "Weckton-Ordner"),
       box,
       w.liste.length < 5 ? knopf("+ Wecker", () => {
         w.liste.push({ nr: Math.max(0, ...w.liste.map((x) => x.nr)) + 1, zeit: w.fruehestens > "07:00" ? w.fruehestens : "07:00",
@@ -1243,7 +1244,7 @@ export function elternHandy(wurzel) {
       hilfe(`Zeichnungen und Album-Fotos belegen ${s.belegt_mb} von ${s.limit_mb} MB.` + (s.voll ? " Der Speicher ist voll – das Kind muss erst alte Bilder löschen (Fotoalbum am Fernseher)." : "")),
       zeile("Speicherplatz für das Kind (MB)", zahl(sp.limit_mb, 10, 5000, (v, i) => { sp.limit_mb = v; einstellung("speicher", sp, { feld: i }); })),
       zeile("Fotoalbum erlauben", schalter(fa.erlaubt, (an) => { fa.erlaubt = an; einstellung("fotoalbum", fa, { sofort: true }); })),
-      ordnerVerweis("Foto-Ordner", fa.ordner),
+      ordnerFeld("fotos", "Foto-Ordner"),
       hilfe("Am Fernseher wählt das Kind in der Kachel „Fotoalbum“ Bilder aus diesem Ordner und aus seinem Album (⭐) und startet mit „▶ Diashow“ " +
             "selbst eine Diashow – z. B. wenn Freunde zu Besuch sind. Seit 6.8.7 startet die Diashow nie mehr von allein (sie hat den Pi zu warm werden lassen)."));
   }
@@ -1268,7 +1269,7 @@ export function elternHandy(wurzel) {
       hilfe("Eltern-Seite und Mitspielen laufen dann über https:// – niemand im WLAN kann mitlesen, und Handys dürfen bei der " +
             "Lautstärke-Rakete ihr eigenes Mikrofon benutzen. Das Zertifikat stellt der Fernseher selbst aus: Beim ersten Öffnen " +
             "warnt der Browser einmal („nicht sicher“/„Zertifikat unbekannt“) – dort „Erweitert → trotzdem öffnen“ wählen. " +
-            "Ohne jede Warnung (und als installierbare App): Zertifikat des Fernsehers einmal aufs Handy laden – siehe Gerät & Hilfe → 📲 Als App aufs Handy."),
+            "Ohne jede Warnung (und als installierbare App): Zertifikat des Fernsehers einmal aufs Handy laden – siehe Hilfe & Anleitungen → 📲 Als App aufs Handy."),
       zeile("HTTPS benutzen", schalter(Boolean(lan.tls), (an) => {
         lan.tls = an;
         einstellung("eltern_lan", lan, { sofort: true });
@@ -1669,7 +1670,7 @@ export function elternHandy(wurzel) {
   }
 
   /* ================================================================ 8.0.144 (F1): Inhalte & Gestaltung in eltern-inhalte.js */
-  const inhalte = inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, ordnerListe, ordnerVerweis, zeichne });
+  const inhalte = inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, ordnerListe, ordnerFeld, zeichne });
   const { karteErweitert, karteBildplaetze, karteHuepfenTexturen, karteAusmalbilder, karteHuepfenLevel, karteHuepfenKacheln, karteLiedBastler,
           karteHuepfenFiguren, karteHuepfenGegner, karteHuepfenSets, karteHintergruende, karteTesten, karteFranziTest, karteMotivation, karteDesign, karteAufloesung, karteWetter, karteSchule, karteKinderwelten, karteNews } = inhalte;
 

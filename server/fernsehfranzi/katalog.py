@@ -18,7 +18,7 @@ TYPEN = ("web", "desktop", "konsole", "hoerbuch", "youtube", "video")   # hoerbu
 ZEIT = ("zaehlt", "gaming", "internet", "multimedia", "frei", "nie")   # "nie" = zählt nie (Plex, Dashboard - Grundsatz 8); 4.6: "gaming" = Teil der
                                             # Bildschirmzeit mit eigener Gaming-Zeit
 EINGABE = ("tasten", "maus")
-BEREICHE = ("", "start", "spiele", "lernen", "internet", "netzwerk", "musik", "filme", "retro", "tag", "familie", "ruhe")   # 8.0.209: netzwerk   # 3.5: Startseite (leer = automatisch)
+BEREICHE = ("", "start", "spiele", "lernen", "internet", "netzwerk", "musik", "filme", "retro", "tag", "familie", "ruhe", "kreativ")   # 8.0.209: netzwerk   # 3.5: Startseite (leer = automatisch)
 # 9.0.2: Diese Apps haben seit Version 9 einen eigenen Ort (gemeinsam.js ORT), den man vorher nicht wählen konnte
 NEUER_ORT = ("gute-nacht", "kinderwelten", "familie", "spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-schule", "spiel-wetter", "spiel-aufgaben",
              "spiel-konto", "spiel-gestalten", "spiel-franzi", "spiel-nachrichten", "spiel-fotoalbum", "spiel-hilfe", "spiel-radar", "spiel-kinderwelten")

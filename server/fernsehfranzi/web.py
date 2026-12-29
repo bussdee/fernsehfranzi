@@ -256,6 +256,7 @@ class Basis(BaseHTTPRequestHandler):
 
     # 9.0.8: Fernseher-Ansicht - hier erwartet die Seite echte Antworten; statt „ok“ kommt ein ehrlicher Satz
     PROBE_NEIN = {"/api/videothek/": "Nur zum Ansehen: Hier wird nichts ausgeliehen und kein Film gestartet.",
+                  "/api/musikshop/": "Nur zum Ansehen: Hier wird nichts gekauft.",
                   "/api/hoerbuch/favorit": "Nur zum Ansehen: Hier wird nichts gemerkt.",
                   "/api/retro/start": "Nur zum Ansehen: Retro-Spiele starten nur am Fernseher.",
                   "/api/youtube/extern": "Nur zum Ansehen: Videos laufen nur am Fernseher."}
@@ -770,6 +771,10 @@ class Basis(BaseHTTPRequestHandler):
             ("POST", "/api/eltern/metadaten-suche"): lambda s, q: s._eltern_ergebnis(lambda d: {"treffer": h.metadaten_suche(d.get("text"))}),
             ("POST", "/api/eltern/metadaten-waehlen"): lambda s, q: s._eltern_ergebnis(lambda d: h.metadaten_waehlen(str(d.get("pfad") or ""), d.get("id"), str(d.get("art") or ""))),
             # v9: Videothek
+            ("GET", "/api/eltern/musikshop"): lambda s, q: (s.eltern_pflicht(), s.json(h.shop_art(q.get("art", [""])[0]).fuer_eltern())),          # 9.1
+            ("GET", "/api/eltern/musikshop-ordner"): lambda s, q: (s.eltern_pflicht(), s.json(h.shop_art(q.get("art", [""])[0]).ordner_liste())),
+            ("POST", "/api/eltern/musikshop"): lambda s, q: s._eltern_ergebnis(lambda d: h.shop_art(d.pop("art", "")).einstellen(d)),
+            ("POST", "/api/eltern/musikshop-aktion"): lambda s, q: s._eltern_ergebnis(lambda d: h.shop_art(d.get("art")).eltern_aktion(d)),
             ("GET", "/api/eltern/videothek"): lambda s, q: (s.eltern_pflicht(), s.json(h.videothek.fuer_eltern())),
             ("GET", "/api/eltern/videothek-woche"): lambda s, q: (s.eltern_pflicht(), s.json(h.videothek.woche(q.get("zurueck", ["0"])[0]))),
             ("POST", "/api/eltern/videothek"): lambda s, q: s._eltern_ergebnis(h.videothek.einstellen),
@@ -1562,6 +1567,13 @@ class KioskHandler(Basis):
             ("GET", "/api/karaoke"): lambda s, q: s.json({"lieder": h.band_karaoke() if q.get("quelle", [""])[0] == "band" else h.karaoke_liste()}),   # 8.0.294: band = schnell
             ("GET", "/api/karaoke/musik"): lambda s, q: s._karaoke_musik(q),
             # 3.3 Hörbücher: Liste und Dateien kommen über den Server (Chromium spricht nur mit 127.0.0.1)
+            ("GET", "/api/musikshop"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).uebersicht()),                       # 9.1
+            ("GET", "/api/musikshop/kuenstler"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).von_kuenstler(q.get("name", [""])[0])),
+            ("GET", "/api/musikshop/alben"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).stoebern(q.get("kat", [""])[0], q.get("b", [""])[0])),   # 9.1.1
+            ("GET", "/api/musikshop/album"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).album(q.get("pfad", [""])[0])),
+            ("GET", "/api/musikshop/probe"): lambda s, q: s._durchreichen(h.shop_art(q.get("art", [""])[0]).probe(q.get("pfad", [""])[0]), q.get("pfad", [""])[0]),
+            ("POST", "/api/musikshop/kaufen"): lambda s, q: (lambda d: s.json({"ok": True, "album": h.shop_art(d.get("art")).kaufen(d.get("pfad"), d.get("preis"), d.get("anfrage"))}))(s.lies_json()),
+            ("POST", "/api/musikshop/wunsch"): lambda s, q: (lambda d: s.json(dict(h.shop_art(d.get("art")).wuenschen(d.get("pfad"), d.get("an") is True), ok=True)))(s.lies_json()),
             ("GET", "/api/hoerbuch/liste"): lambda s, q: s._hoerbuch_liste(q),
             ("GET", "/api/hoerbuch/datei"): lambda s, q: s._hoerbuch_datei(q),
             ("GET", "/api/hoerbuch/cover"): lambda s, q: s._hoerbuch_cover(q),
@@ -2047,7 +2059,7 @@ class LanHandler(Basis):
             return self.datei(pfad.lstrip("/"))
         if pfad.startswith("/bilder/privat/") and not self.eltern_oder_probe():   # 8.0.23: private Bilder (Familie, Lizenz) nur für den
             raise Antwort(404, {"ok": False, "fehler": "Nicht gefunden."})            # Fernseher; 8.0.168: und angemeldete Eltern (Ausprobieren)
-        if pfad.startswith(("/css/", "/js/eltern", "/js/gemeinsam", "/js/jugend.js", "/js/spiele/", "/js/musik.js", "/js/bausteine.js", "/js/sprache.js", "/js/anfrage.js", "/js/schreibtastatur.js", "/js/postfach-", "/fonts/", "/icons/", "/klang/")):   # 8.0.243: /klang/ (Vorsprechen)   # 8.0.117: Icons/Sticker + Spiel-Code (Level-Test)
+        if pfad.startswith(("/css/", "/js/eltern", "/js/gemeinsam", "/js/jugend.js", "/js/franzi-gross.js", "/js/spiele/", "/js/musik.js", "/js/musik-shop.js", "/js/bausteine.js", "/js/sprache.js", "/js/anfrage.js", "/js/schreibtastatur.js", "/js/postfach-", "/fonts/", "/icons/", "/klang/")):   # 8.0.243: /klang/ (Vorsprechen)   # 8.0.117: Icons/Sticker + Spiel-Code (Level-Test)
             return self.datei(pfad.lstrip("/"))
         if pfad.startswith("/bilder/"):                     # 6.9.52: Vorschau der Bild-Plätze im Elternbereich
             if self.eigenes_bild(pfad):

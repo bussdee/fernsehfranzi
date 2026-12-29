@@ -35,13 +35,17 @@ const STICHWORTE = [
   ["konsole rom emulator retropie nintendo sega", "Retro-Spiele", "retro", ""],
   ["hintergrundbild tapete wallpaper", "Eigene Hintergründe", "design", "Hintergr"],
   ["leise laut lautstärke ton", "Lautstärke", "klaenge", "Lautstärke"],
-  ["plex film serie freigeben fsk", "Filme freigeben", "filme_musik", ""],
+  ["plex film serie freigeben fsk", "Filme freigeben", "videothek", "Film-Ordner"],
+  ["musik shop musikshop diamanten kaufen alben lieder preis gratis kinderlieder", "Musik-Shop einschalten", "musik", "Musik-Shop einschalten"],
+  ["hörbuch hörbücher hörspiel shop kaufen preis gratis reihe diamanten", "Hörbuch-Shop einschalten", "hoerbuecher", "Hörbuch-Shop einschalten"],
+  ["band künstler album freigeben gratis im shop kinderlieder", "Welche Musik darf euer Kind hören?", "musik", "Welche Musik"],
+  ["einschlafen sleep-timer nachtruhe hörbuch schlafen", "Gute Nacht (Hörbuch zum Einschlafen)", "hoerbuecher", "Gute Nacht"],
   ["film-archiv filmarchiv filme ausleihen leihen einzeln preis netflix kategorien diamanten", "Film-Archiv", "videothek", "Film-Archiv"],
   ["serien serie folgen episoden staffel preis ganze serie folgen am tag serien-ordner youtube-serien tv-serien minuten länge", "Serien", "serien", ""],
   ["fernseher ansehen vorschau kinderansicht kacheln ausprobieren probelauf einsehen", "Fernseher ansehen", "ausprobieren", ""],
   ["filmpaket weihnachten geburtstag ferien mehrere filme zu einem preis angebot aktion", "Film-Pakete für besondere Tage", "videothek", "Film-Pakete"],
   ["datenschutz daten privat speichern gespeichert internet dsgvo export exportieren mitnehmen tracking cloud", "Eure Daten", "daten", ""],
-  ["lizenz urheber quelle impressum copyright tmdb emoji schrift info", "Über und Lizenzen", "ueber", ""],
+  ["lizenz urheber quelle impressum copyright tmdb emoji schrift info", "Über und Lizenzen", "daten", "Danke und Quellen"],
   ["handbuch anleitung buch amazon taschenbuch pdf drucken hilfe kurzanleitung", "Anleitungen und Buch", "hilfe", ""],
   ["update version neu aktualisieren", "Update", "geraet", "Update"],
 ];
@@ -51,7 +55,7 @@ const STICHWORTE = [
 const NACHGELADEN = {
   schule: ["Euer Eltern-Konto", "E-Mail", "Passwort", "Euer Kind", "Offene Hausaufgaben", "Zuletzt erledigt", "Persönliche Nachrichten", "Persönliche Nachrichten melden"],
   huepfen_level: ["Kind darf im Spiel die Figur wechseln", "🌳 Wiese", "🌲 Wald", "🪨 Höhle", "☁️ Wolken", "🌈 Himmel & Erde"],
-  band_songs: ["➕ Neuen Band-Song oder Paket (ZIP) hochladen", "Aufnahme oder Paket (ZIP)", "Tempo (Schläge/min)", "Takt 0 beginnt bei (Sekunden)", "🎉 Nur zum Spaß (ohne Sterne)"],
+  bass_fortschritt: ["Fähigkeiten", "➕ Neuen Band-Song oder Paket (ZIP) hochladen", "Aufnahme oder Paket (ZIP)", "Tempo (Schläge/min)", "Takt 0 beginnt bei (Sekunden)", "🎉 Nur zum Spaß (ohne Sterne)"],
   lieder: ["🎼 Lieder aus Takten", "🥁 Takte", "🎙 Kurze Geräusche", "Soundboard", "Klang-Tasten", "Höchstens so viele Aufnahmen behalten"],
   videothek: ["📊 Was wurde geschaut?", "📦 Wochenpaket", "Automatik (ohne Bestätigung)", "Filme und Serien im Paket", "Neues Paket am", "💎 Ausleihen", "Kostet Diamanten", "🎁 Film-Pakete für besondere Tage",
     "Preis für einen Film", "Ausleihen je Woche", "Höchstens am Tag", "Serie: Minuten je Ausleihe", "Filme bis", "📚 Freies Archiv", "✨ Premium", "Premium anbieten",
@@ -59,8 +63,9 @@ const NACHGELADEN = {
     "🎞️ Film-Archiv", "Film-Archiv anbieten", "📺 Serien"],
   serien: ["📺 Serien", "Alle Serien zusammen, Minuten am Tag", "📁 Serien-Ordner", "Neuer Serien-Ordner", "Name am Fernseher", "🎬 Serien im Film-Ordner", "Bilder und Texte von TMDB", "Einzelne Folgen ausleihen", "Ganze Serie kaufen", "Folgen am Tag, höchstens", "Minuten am Tag, höchstens"],
   profile: ["Name", "Schutzstufe", "Oberfläche am Fernseher", "Franzi: Begleiterin, im Hintergrund oder aus", "am Fernseher selbst umstellen darf", "Schaut noch jemand fern?", "Person hinzufügen"],
-  daten: ["Was das Haus verlässt", "Was gespeichert ist", "Mikrofon und Kamera"],
-  ueber: ["Danke und Quellen", "Mitgelieferte Teile", "Dienste und Programme, die nicht mitgeliefert werden", "Hinweis"],
+  daten: ["Was das Haus verlässt", "Was gespeichert ist", "Mikrofon und Kamera", "Danke und Quellen", "Mitgelieferte Teile", "Dienste und Programme, die nicht mitgeliefert werden", "Hinweis"],
+  musik: ["Welche Musik darf euer Kind hören?", "Musik-Shop einschalten", "Preis je Album 💎", "Preis je Lied 💎", "💝 Wunschzettel"],
+  hoerbuecher: ["Welche Hörbücher darf euer Kind hören?", "Hörbuch-Shop einschalten", "Preis je Hörbuch 💎"],
   bildplaetze: ["Bildersatz", "Eigenen Bildersatz hinzufügen", "Name des Bildersatzes"],
 };
 
@@ -160,6 +165,7 @@ export function hinspringen(wurzel, text) {
     const alle = [...wurzel.querySelectorAll(`main :is(${MARKEN})`)];
     const m = alle.find((x) => sauber(x.textContent) === text) || alle.find((x) => sauber(x.textContent).includes(text));
     if (!m) { if (Date.now() < bis) setTimeout(suche, 200); return; }
+    m.closest(".eh-tab[hidden]")?.dispatchEvent(new CustomEvent("eh-tab"));
     for (let auf = m.closest("details"); auf; auf = auf.parentElement?.closest("details")) auf.open = true;
     const ziel = m.closest(".eh-zeile, .eh-feld") || (m.matches("h3") && m.closest(".eh-karte")) || m;
     ziel.scrollIntoView({ block: ziel.matches(".eh-karte") ? "start" : "center" });

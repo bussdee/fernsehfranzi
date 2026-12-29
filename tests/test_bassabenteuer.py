@@ -742,7 +742,7 @@ class MitMikro(unittest.TestCase):
         self.warte_titel(seite, "Im Takt")
         self.assertEqual(seite.locator(".ba-muster span.zupf").count(), 8)
         seite.keyboard.press("Enter")
-        self.warte_text(seite, "4 Klicks vorweg", 8000)
+        self.warte_text(seite, "Hör zu und zähl mit", 8000)
         self.warte_text(seite, "Jetzt du", 10000)
         # 8.0.191: Noten-Bahn - die Noten sind schon beim Vorzählen da und wandern nach links
         seite.wait_for_selector(".nb-feld .nb-note")

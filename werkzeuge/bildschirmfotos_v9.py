@@ -113,6 +113,7 @@ class Szene:
 def geh(seite, ziel):
     seite.evaluate("(z) => { location.hash = '#' + z; }", ziel)
     seite.wait_for_timeout(900)
+    seite.evaluate("() => scrollTo(0, 0)")
 
 
 def videothek_stand(z, browser, attrappe_link):
@@ -326,6 +327,28 @@ def diamanten(browser, foto):
         foto(s, "diamanten.png")
 
 
+def mein_konto(browser, foto):
+    """9.1.1: Übersicht mit Karten und das Sticker-Album (vorher über feste Pfeiltasten, das traf nach dem Umbau die falsche Seite)."""
+    from fernsehfranzi import sparziel
+    with Szene(browser, foto) as z:
+        z.name()
+        z.franzi()
+        z.hub.einstellungen_aendern({"motivation": {"aktiv": True}, "startseite": {"thema": "huegel"}})
+        setze(z.hub, 9, 36)
+        sparziel.setzen(z.hub, max(sparziel.waehlbar(z.hub), key=lambda x: x["preis"])["id"])
+        for nr, x in enumerate(z.hub.familie._alle_sticker()):
+            if nr % 5 == 0:
+                z.hub.familie.sticker(x[0])
+        z.hub.familie.meldungen_gesehen([m["nr"] for m in z.hub.familie.offene_meldungen()])
+        s = z.tv()
+        geh(s, "spiel-konto")
+        s.wait_for_timeout(1200)
+        foto(s, "mein-konto.png")
+        s.click(".overlay >> text=Meine Sticker")
+        s.wait_for_timeout(1200)
+        foto(s, "sticker.png")
+
+
 def jugend(browser, foto):
     with Szene(browser, foto) as z:
         h = z.hub
@@ -339,13 +362,12 @@ def jugend(browser, foto):
         h.vereinbarung_handeln("jugend", {"aktion": "zustimmen", "nr": nr()})
         h.vereinbarung_handeln("eltern", {"aktion": "vorschlagen", "nr": nr(), "regeln": ["Hausaufgaben vor dem Fernseher", "Handy aus um 21:30 Uhr", "Samstag ist Filmabend"]})
         s = z.tv("#spiel-konto")
-        s.wait_for_selector(".kt-karte")
-        for schritte, name in ((1, "wochenkonto"), (3, "vereinbarung"), (1, "einblick")):
-            for _ in range(schritte):
-                s.keyboard.press("ArrowRight")
-                s.wait_for_timeout(300)
+        for karte, name in (("Wochenkonto", "wochenkonto"), ("Vereinbarung", "vereinbarung"), ("Was Eltern sehen", "einblick")):
+            s.locator(".ue-karte", has_text=karte).first.click()
             s.wait_for_timeout(900)
             foto(s, "jugend-%s.png" % name)
+            s.keyboard.press("Escape")
+            s.wait_for_selector(".ue-karte")
 
 
 def eltern_seite(browser, foto):
@@ -365,6 +387,57 @@ def eltern_seite(browser, foto):
         s.locator(".ew-neu").scroll_into_view_if_needed()
         s.evaluate("document.querySelector('.ew-neu').scrollIntoView()")
         foto(s, "eltern-person-neu.png")
+
+
+def musik_und_buecher(browser, foto):
+    """Handbuch, Kapitel 4: die Musik-Kachel mit Reitern und die Auswahl auf der Eltern-Seite (erfundene Namen)."""
+    from fernsehfranzi import medienscan
+    datei, gross = b"\0" * 100, b"\0" * 5000
+    BAUM["_Bücher"] = {"Die Mondbande": {"%03d-%s" % (n, t): {"01.mp3": datei, "02.mp3": datei} for n, t in enumerate(("Nachtwache", "Sternenjagd", "Der leise Dieb"), 1)},
+                       "Käptn Pudding": {"%d Der Schatz.mp3" % n: gross for n in range(1, 6)}, "Waldgeschichten": {"01.mp3": datei, "02.mp3": datei},
+                       "Lila und der Drache": {"01.mp3": datei, "02.mp3": datei}, "Das Haus am Fluss": {"01.mp3": datei, "02.mp3": datei}}
+    BAUM["_Musik"] = {"Kinderlieder": {"01.mp3": datei, "02.mp3": datei}}
+    grenze, medienscan.FOLGE_AB_BYTES = medienscan.FOLGE_AB_BYTES, 1000
+    attrappe, link = starte_attrappe()
+    try:
+        with Szene(browser, foto) as z:
+            z.name()
+            z.hub.einstellungen_aendern({"archiv": {"musik": {"ordner": link + "/_Musik", "freigaben": {"Kinderlieder": {}}}}})
+            z.hub.metadaten.daten["katalog"]["musik"] = {"eintraege": [{"pfad": "Kinderlieder", "name": "Kinderlieder", "typ": "album", "gruppe": "", "kuenstler": ""}],
+                                                         "kategorien": [], "zeit": z.hub.uhr().isoformat()}
+            apps = z.hub.eltern_daten()["apps"]
+            for a in apps:
+                if a["id"] == "gute-nacht":
+                    a.update(start=link + "/_Bücher", aktiv=True)
+            z.hub.katalog_aendern(apps)
+            z.hub.medienarchiv.hoerbuecher_scannen(warten=True)
+            z.hub.diamanten_geben(45, "Test", "meintag", "foto:h")
+            z.hub.hoerbuchshop.eltern_aktion({"was": "stufe", "pfade": ["Waldgeschichten", "Lila und der Drache"], "stufe": "gratis"})
+            z.hub.hoerbuchshop.eltern_aktion({"was": "stufe", "pfade": ["Das Haus am Fluss"], "stufe": "aus"})
+            z.hub.hoerbuchshop.einstellen({"hoerbuch_an": True})
+            z.hub.hoerbuchshop.kaufen("Die Mondbande/001-Nachtwache", 15)
+            s = z.tv()
+            s.evaluate("() => window.FernsehFranzi.zeige('archiv-musik')")
+            s.click(".kachel[data-id=archiv-musik]", timeout=6000)
+            s.click(".mu-reiter:has-text('Hörbücher')")
+            s.wait_for_selector(".mu-karte")
+            s.wait_for_timeout(700)
+            foto(s, "musik-hoerbuecher.png")
+            s = z.eltern()
+            geh(s, "musik/hoerbuecher/auswahl")
+            s.click(".eh-archiv-gruppe > summary")
+            s.wait_for_timeout(500)
+            s.evaluate("document.querySelector('.eh-tabs').scrollIntoView()")
+            foto(s, "eltern-hoerbuecher.png")
+            geh(s, "heute")
+            foto(s, "eltern-menue.png")
+            geh(s, "regeln/zeit/tag")
+            foto(s, "eltern-zeit.png")
+    finally:
+        attrappe.shutdown()
+        BAUM.pop("_Bücher", None)
+        BAUM.pop("_Musik", None)
+        medienscan.FOLGE_AB_BYTES = grenze
 
 
 def neue_app(browser, foto):
@@ -396,5 +469,5 @@ def alle(browser, foto):
         attrappe.server_close()
         BAUM.clear()
         BAUM.update(vorher)
-    for szene in (lernen, mein_tag, welt, franzi, diamanten, jugend, eltern_seite, neue_app):
+    for szene in (lernen, mein_tag, welt, franzi, diamanten, mein_konto, jugend, eltern_seite, musik_und_buecher, neue_app):
         szene(browser, foto)

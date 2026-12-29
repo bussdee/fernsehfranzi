@@ -159,6 +159,7 @@ from test_v3_server import *
 random.seed(9)
 uhr = Uhr(MITTWOCH)
 h = neuer_hub(sys.argv[2], uhr)
+h.programm_which = lambda name: "/usr/games/" + name                  # 9.1: ohne Programm keine Kachel
 aus = {"start": h.starte("spiel-malen")}
 for _ in range(60):
     uhr.weiter(5); h.tick()
@@ -209,6 +210,7 @@ class Rueckweg(Fall):
         self.assertIn("stand", nachher["status"].pop("diamanten"))             # 9.0.6: ebenso
         self.assertTrue(nachher["tag"].pop("belohnungen"))
         self.assertIsNotNone(vorher["tag"].pop("tausch"))                      # 9.0.6: Zeit gibt es nur noch von den Eltern
+        self.assertIn("Diamanten", kachel(nachher, "spiel-konto").pop("zusatz"))    # 9.1: Die Kachel sagt, wie es steht
         self.assertEqual(vorher, nachher)
         alt, neu = bild_von(self.ordner), bild_von(zwei)
         for d in (alt, neu):
@@ -217,6 +219,9 @@ class Rueckweg(Fall):
                     del d[n]
         self.assertEqual(sorted(alt), sorted(neu))
         merker = b'  "bereiche_902": true,\n'                                        # 9.0.2: einmaliger Schritt, 8.x übergeht den Eintrag
+        self.assertIn(merker, neu["einstellungen.json"])
+        neu["einstellungen.json"] = neu["einstellungen.json"].replace(merker, b"")
+        merker = b'  "bereiche_91": true,\n'                                         # 9.1: ebenso
         self.assertIn(merker, neu["einstellungen.json"])
         neu["einstellungen.json"] = neu["einstellungen.json"].replace(merker, b"")
         merker = b'  "migration_diamantenkarte": true,\n'                              # 9.0.6: ebenso

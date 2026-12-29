@@ -1,5 +1,6 @@
 #!/bin/bash
-# FernsehFranzi 3.0 - Systemteil einrichten. Läuft als root auf dem Gerät, wiederholbar (idempotent).
+# FernsehFranzi - Systemteil einrichten. Läuft als root auf dem Gerät, bei jedem Deploy und bei der ersten Installation.
+# Wiederholbar: Ein zweiter Lauf ändert nichts mehr.
 #
 #   install.sh <benutzer>     z. B. install.sh family   (Code liegt in ~<benutzer>/fernsehfranzi)
 #
@@ -8,13 +9,12 @@
 #
 # Schritte:
 #   1  Sicherung
-#   2  Daten aus 2.x übernehmen (Name, Adressen, Ton, Zeichnungen) - als Kiosk-Benutzer
-#   3  Units, Konsolen-Helfer, Richtlinien-Helfer, sudo-Regel
-#   4  Chromium-Richtlinie (Kiosk-Härtung)
-#   5  labwc: Kiosk statt Desktop/Taskleiste (Autostart), kiosk.py statt kiosk.sh
-#   6  EmulationStation: Fernbedienung als Tastatur · RetroArch: Netzwerkbefehle (Zeitwarnung, Speichern)
-#   7  Dienste umstellen: familyhub-* aus, fernsehfranzi-* an
-# Danach: Gerät einmal neu starten (labwc-Sitzung mit dem neuen Kiosk).
+#   2  Dienste, Helfer, sudo-Regel, Wächter
+#   3  Browser-Regeln (Chromium-Richtlinie)
+#   4  Kiosk: labwc startet kiosk.py statt Desktop und Taskleiste; Ton-Puffer; WLAN ohne Energiesparen
+#   5  Retro-Spiele: EmulationStation und RetroArch im Kiosk-Modus, N64 für den Pi 3
+#   6  Dienste einschalten
+# Alles gilt nach dem Neustart, den der Deploy selbst auslöst.
 set -euo pipefail
 
 [ "$(id -u)" = 0 ] || { echo "install.sh muss als root laufen." >&2; exit 1; }
@@ -24,15 +24,13 @@ HOME_B="$(getent passwd "$BENUTZER" | cut -d: -f6)"
 CODE="$HOME_B/fernsehfranzi"
 DATEN="$HOME_B/fernsehfranzi-daten"
 [ -f "$CODE/VERSION" ] || { echo "$CODE/VERSION fehlt - erst den Code übertragen." >&2; exit 2; }
-ALT="$HOME_B/familyhub"
 LABWC_SYS=/etc/xdg/labwc/autostart
 LABWC_BEN="$HOME_B/.config/labwc/autostart"
 ES_INPUT=/opt/retropie/configs/all/emulationstation/es_input.cfg
 ES_SETTINGS=/opt/retropie/configs/all/emulationstation/es_settings.cfg
 RA_CFG=/opt/retropie/configs/all/retroarch.cfg
 RICHTLINIEN=/etc/chromium/policies/managed
-MARKE="#FernsehFranzi3:"
-HWDB=/etc/udev/hwdb.d/90-fernsehfranzi-tastatur.hwdb
+MARKE="#FernsehFranzi3:"                          # steht so schon in den Dateien auf dem Gerät, nicht umbenennen
 NM_WLAN=/etc/NetworkManager/conf.d/90-fernsehfranzi-wlan.conf
 RA_KERN=/opt/retropie/configs/all/retroarch-core-options.cfg
 LABWC_RC="$HOME_B/.config/labwc/rc.xml"
@@ -53,18 +51,17 @@ ersetze() {  # Platzhalter in Vorlagen füllen
   sed -e "s|@BENUTZER@|$BENUTZER|g" -e "s|@HOME@|$HOME_B|g" "$1"
 }
 
-echo "1/7 Sicherung ..."
+echo "1/6 Sicherung ..."
 SICHERUNG="/var/backups/fernsehfranzi/v3-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$SICHERUNG"
-for datei in /etc/systemd/system/familyhub-server.service /etc/systemd/system/familyhub-cec.service \
-             /etc/systemd/system/fernsehfranzi-server.service /etc/systemd/system/fernsehfranzi-eingabe.service \
+for datei in /etc/systemd/system/fernsehfranzi-server.service /etc/systemd/system/fernsehfranzi-eingabe.service \
              /etc/systemd/system/fernsehfranzi-retropie.service /etc/sudoers.d/fernsehfranzi \
              /usr/local/lib/fernsehfranzi/vt.sh /usr/local/lib/fernsehfranzi/richtlinie \
              /etc/systemd/system/fernsehfranzi-spiel.service /usr/local/lib/fernsehfranzi/spiel-start \
              /usr/local/lib/fernsehfranzi/bt-helfer /etc/systemd/system/fernsehfranzi-scraper.service \
              "$LABWC_SYS" "$LABWC_BEN" "$ES_INPUT" "$ES_SETTINGS" "$RA_CFG" \
              "$RICHTLINIEN/fernsehfranzi.json" "$RICHTLINIEN/fernsehfranzi-whitelist.json" \
-             "$HWDB" "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE" "$WAECHTER" "$JOURNAL"; do
+             "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE" "$WAECHTER" "$JOURNAL"; do
   if [ -e "$datei" ]; then
     mkdir -p "$SICHERUNG$(dirname "$datei")"
     cp -a "$datei" "$SICHERUNG$datei"
@@ -72,27 +69,13 @@ for datei in /etc/systemd/system/familyhub-server.service /etc/systemd/system/fa
     echo "$datei" >> "$SICHERUNG/neu.txt"     # gab es vorher nicht -> rollback.sh entfernt sie wieder
   fi
 done
-for dienst in familyhub-server familyhub-cec fernsehfranzi-server fernsehfranzi-eingabe; do
+for dienst in fernsehfranzi-server fernsehfranzi-eingabe; do
   echo "$dienst $(systemctl is-enabled "$dienst" 2>/dev/null || echo fehlt)" >> "$SICHERUNG/dienste.txt"
 done
 echo "   $SICHERUNG"
 
-echo "2/7 Daten übernehmen ..."
+echo "2/6 Dienste, Helfer, sudo-Regel ..."
 install -d -m 0700 -o "$BENUTZER" -g "$BENUTZER" "$DATEN"
-if [ -d "$ALT" ]; then
-  runuser -u "$BENUTZER" -- env FERNSEHFRANZI_DATEN="$DATEN" PYTHONDONTWRITEBYTECODE=1 \
-    python3 -c "import sys; sys.path.insert(0, '$CODE/server'); from fernsehfranzi import uebernahme; print('\n'.join(uebernahme.uebernehme('$ALT')))" \
-    | sed 's/^/   /'
-  # Browser-Profil aus 2.x übernehmen (Anmeldungen bei Plex & Co. bleiben erhalten)
-  if [ -d "$ALT/.kiosk-profile" ] && [ ! -e "$DATEN/chromium-profil" ]; then
-    runuser -u "$BENUTZER" -- cp -a "$ALT/.kiosk-profile" "$DATEN/chromium-profil"
-    rm -f "$DATEN/chromium-profil/SingletonLock" "$DATEN/chromium-profil/SingletonSocket" \
-          "$DATEN/chromium-profil/SingletonCookie"
-    echo "   Browser-Profil übernommen (Anmeldungen bleiben)."
-  fi
-fi
-
-echo "3/7 Units, Helfer, sudo-Regel ..."
 install -d -m 0755 /usr/local/lib/fernsehfranzi
 install -m 0755 -o root -g root "$CODE/system/fernsehfranzi-vt.sh" /usr/local/lib/fernsehfranzi/vt.sh
 install -m 0755 -o root -g root "$CODE/system/spiel-start" /usr/local/lib/fernsehfranzi/spiel-start
@@ -100,7 +83,7 @@ install -m 0755 -o root -g root "$CODE/system/bt-helfer" /usr/local/lib/fernsehf
 ersetze "$CODE/system/richtlinie" > /usr/local/lib/fernsehfranzi/richtlinie
 chown root:root /usr/local/lib/fernsehfranzi/richtlinie
 chmod 0755 /usr/local/lib/fernsehfranzi/richtlinie
-# 8.0.251: Browser-Regeln aus der vorhandenen Wunschliste neu schreiben (neue feste Einträge wirken sofort)
+# Browser-Regeln aus der vorhandenen Wunschliste neu schreiben (neue feste Einträge wirken sofort)
 if [ -f "$HOME_B/fernsehfranzi-daten/whitelist-richtlinie.json" ]; then
   /usr/local/lib/fernsehfranzi/richtlinie || echo "  Hinweis: Browser-Regeln nicht neu geschrieben (wirkt bei der nächsten Änderung)"
 fi
@@ -108,11 +91,10 @@ for unit in fernsehfranzi-server fernsehfranzi-eingabe fernsehfranzi-retropie fe
   ersetze "$CODE/system/$unit.service" > "/etc/systemd/system/$unit.service"
   chmod 0644 "/etc/systemd/system/$unit.service"
 done
-# 9.0.12: Neustart nach einem Stillstand (Wächter-Baustein) und ein Systemprotokoll, das ihn übersteht; wirkt nach dem Neustart
+# Neustart nach einem Stillstand (Wächter-Baustein) und ein Systemprotokoll, das ihn übersteht; wirkt nach dem Neustart
 install -d -m 0755 "$(dirname "$WAECHTER")" "$(dirname "$JOURNAL")"
 install -m 0644 -o root -g root "$CODE/system/systemd/50-fernsehfranzi-waechter.conf" "$WAECHTER"
 install -m 0644 -o root -g root "$CODE/system/systemd/50-fernsehfranzi-journal.conf" "$JOURNAL"
-echo "   Wächter: Neustart, wenn das Gerät stehen bleibt"
 REGEL="$(mktemp)"
 ersetze "$CODE/system/sudoers.d/fernsehfranzi" > "$REGEL"
 visudo -c -f "$REGEL" > /dev/null
@@ -124,11 +106,11 @@ for unit in fernsehfranzi-server fernsehfranzi-eingabe fernsehfranzi-retropie fe
   systemd-analyze verify "/etc/systemd/system/$unit.service" || echo "   Warnung: verify meldet etwas für $unit" >&2
 done
 
-echo "4/7 Chromium-Richtlinie ..."
+echo "3/6 Browser-Regeln ..."
 install -d -m 0755 "$RICHTLINIEN"
 install -m 0644 -o root -g root "$CODE/system/chromium/fernsehfranzi.json" "$RICHTLINIEN/fernsehfranzi.json"
 
-echo "5/7 labwc: Kiosk statt Desktop ..."
+echo "4/6 Kiosk, Ton und WLAN ..."
 if [ -f "$LABWC_SYS" ]; then
   # Desktop und Taskleiste nicht mehr automatisch (der Elternbereich startet sie für den Linux-Desktop)
   sed -i -E "/^$MARKE/! s~^(/usr/bin/lwrespawn /usr/bin/(pcmanfm --desktop|wf-panel-pi).*)$~$MARKE \1~" "$LABWC_SYS"
@@ -137,30 +119,25 @@ install -d -m 0755 -o "$BENUTZER" -g "$BENUTZER" "$(dirname "$LABWC_BEN")"
 touch "$LABWC_BEN"
 ohne_nullbytes "$LABWC_BEN"
 [ -z "$(tail -c 1 "$LABWC_BEN")" ] || echo >> "$LABWC_BEN"   # letzte Zeile abschließen
-# alte Kiosk-Zeile (kiosk.sh) auskommentieren, kiosk.py einmalig eintragen
-sed -i -E "/^$MARKE/! s~^([^#].*familyhub/kiosk\.sh.*)$~$MARKE \1~" "$LABWC_BEN"
+# kiosk.py einmalig eintragen
 if ! grep -q "fernsehfranzi/kiosk/kiosk.py" "$LABWC_BEN"; then
-  printf '\n# FernsehFranzi 3.0 - Kiosk\nFERNSEHFRANZI_DATEN=%s /usr/bin/python3 %s/kiosk/kiosk.py &\n' "$DATEN" "$CODE" >> "$LABWC_BEN"
+  printf '\n# FernsehFranzi - Kiosk\nFERNSEHFRANZI_DATEN=%s /usr/bin/python3 %s/kiosk/kiosk.py &\n' "$DATEN" "$CODE" >> "$LABWC_BEN"
 fi
 chown "$BENUTZER:$BENUTZER" "$LABWC_BEN"
-# 4.1: keine Tastenkürzel der Arbeitsfläche (sonst Terminal mit Strg+Alt+T / Super+Enter), leere Menüs
+# keine Tastenkürzel der Arbeitsfläche (sonst Terminal mit Strg+Alt+T / Super+Enter), leere Menüs
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/labwc/rc.xml" "$LABWC_RC"
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/labwc/menu.xml" "$LABWC_MENU"
-echo "   labwc: Kiosk-Tastenkürzel (keine), leere Menüs"
-# 8.0.80: PipeWire mit größeren Mindest-Puffern (Ton stotterte über Bluetooth und bei Karaoke); wirkt nach dem Neustart
+# PipeWire mit größeren Mindest-Puffern (Ton stotterte über Bluetooth und bei Karaoke); wirkt nach dem Neustart
 install -d -m 0755 -o "$BENUTZER" -g "$BENUTZER" "$HOME_B/.config/pipewire" "$(dirname "$PW_CONF")" "$(dirname "$PW_PULSE")"
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehfranzi.conf" "$PW_CONF"
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehfranzi-pulse.conf" "$PW_PULSE"
-echo "   PipeWire: Mindest-Puffer 512 (Pulse 1024)"
-# 8.0.311: keine feste Umlegung der Tastatur mehr (4.1 hatte Zurück/Home/Suche/Menü per hwdb umgelegt). Das macht
-# eingabe.py jetzt nur, solange Franzis Startseite vorn ist; in Spielen und Apps ist die Tastatur eine normale Tastatur.
-if [ -e "$HWDB" ]; then
-  rm -f "$HWDB"
-  systemd-hwdb update && udevadm trigger --subsystem-match=input --action=change || echo "   Warnung: hwdb-Aktualisierung meldet etwas" >&2
-  echo "   Tastatur: feste Umlegung der Sondertasten entfernt"
+# WLAN-Energiesparen aus (wirkt nach dem Neustart; NetworkManager wird hier NICHT neu gestartet - SSH bliebe sonst hängen)
+if [ -d /etc/NetworkManager/conf.d ]; then
+  install -m 0644 -o root -g root "$CODE/system/networkmanager/90-fernsehfranzi-wlan.conf" "$NM_WLAN"
 fi
 
-echo "6/7 EmulationStation und RetroArch ..."
+echo "5/6 Retro-Spiele ..."
+[ -f "$ES_SETTINGS" ] || [ -f "$RA_CFG" ] || echo "   RetroPie ist nicht installiert - übersprungen."
 if [ -f "$ES_INPUT" ]; then
   runuser -u "$BENUTZER" -- python3 "$CODE/install/es_tastatur.py" "$ES_INPUT" | sed 's/^/   /'
 fi
@@ -173,14 +150,12 @@ if [ -f "$RA_CFG" ]; then
   else
     echo 'network_cmd_enable = "true"' >> "$RA_CFG"
   fi
-  echo "   RetroArch: network_cmd_enable = true"
   # Kiosk-Modus: im Spielmenü nur Weiterspielen/Speichern/Laden/Beenden - keine Einstellungen verstellbar
   if grep -q '^kiosk_mode_enable' "$RA_CFG"; then
     sed -i 's/^kiosk_mode_enable.*/kiosk_mode_enable = "true"/' "$RA_CFG"
   else
     echo 'kiosk_mode_enable = "true"' >> "$RA_CFG"
   fi
-  echo "   RetroArch: Kiosk-Modus an"
 fi
 if [ -f "$ES_SETTINGS" ]; then
   ohne_nullbytes "$ES_SETTINGS"
@@ -202,10 +177,9 @@ if [ -f "$ES_SETTINGS" ]; then
     echo "   EmulationStation-Entsperrcode (Steuerkreuz u/d/l/r + A/B, gut aufheben): $CODE_ES"
   fi
   chown "$BENUTZER:$BENUTZER" "$ES_SETTINGS"
-  echo "   EmulationStation: Kiosk-Modus an"
 fi
 
-# 4.1: N64 für den Pi 3 (nur wenn gerade kein Spiel läuft - RetroArch schreibt die Datei beim Beenden zurück)
+# N64 für den Pi 3 (nur wenn gerade kein Spiel läuft - RetroArch schreibt die Datei beim Beenden zurück)
 if [ -f "$RA_KERN" ]; then
   if pgrep -x retroarch > /dev/null; then
     echo "   Warnung: Ein Retro-Spiel läuft - N64-Einstellungen diesmal übersprungen (beim nächsten Deploy)." >&2
@@ -220,33 +194,13 @@ if [ -f "$RA_KERN" ]; then
         echo "$zeile" >> "$RA_KERN"
       fi
     done
-    # 8.0.311: keine eigene Tastenbelegung in Spielen - die zwei ScummVM-Zeilen von 8.0.310 (A/B = Klicks) entfernen
-    for zeile in 'scummvm_mapper_a = "RETROKE_LEFT_BUTTON"' 'scummvm_mapper_b = "RETROKE_RIGHT_BUTTON"'; do
-      if grep -qxF "$zeile" "$RA_KERN"; then
-        grep -vxF "$zeile" "$RA_KERN" > "$RA_KERN.ff-neu" || true
-        cat "$RA_KERN.ff-neu" > "$RA_KERN" && rm -f "$RA_KERN.ff-neu"
-        echo "   RetroArch: ScummVM-Tastenbelegung von 8.0.310 entfernt (${zeile%% =*})"
-      fi
-    done
     chown "$BENUTZER:$BENUTZER" "$RA_KERN"
-    echo "   RetroArch: N64-Einstellungen für den Pi 3"
   fi
 fi
 
-# 4.1: WLAN-Energiesparen aus (wirkt nach dem Neustart; NetworkManager wird hier NICHT neu gestartet - SSH bliebe sonst hängen)
-if [ -d /etc/NetworkManager/conf.d ]; then
-  install -m 0644 -o root -g root "$CODE/system/networkmanager/90-fernsehfranzi-wlan.conf" "$NM_WLAN"
-  echo "   WLAN: Energiesparen aus (nach dem Neustart)"
-fi
-
-echo "7/7 Dienste umstellen ..."
-for dienst in familyhub-server familyhub-cec; do
-  if systemctl list-unit-files "$dienst.service" > /dev/null 2>&1; then
-    systemctl disable --now "$dienst.service" 2>/dev/null || true
-  fi
-done
+echo "6/6 Dienste einschalten ..."
 systemctl enable --now fernsehfranzi-server.service fernsehfranzi-eingabe.service
 sync   # alles sicher auf die SD-Karte (Strom aus direkt danach verlor am 21.11. Daten)
 echo ""
 echo "Fertig. Sicherung: $SICHERUNG"
-echo "Bitte das Gerät einmal neu starten – sauber mit: sudo systemctl reboot (nicht Strom ziehen)."
+echo "Die neue Version läuft nach dem Neustart."

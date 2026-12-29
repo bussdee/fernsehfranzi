@@ -108,10 +108,10 @@ class Menue(unittest.TestCase):
         erwartet = {"youtube": "youtube", "spiel-musikstudio": "kreativ", "spiel-lernen": "lernquiz", "spiel-konto": "belohnungen",
                     "spiel-handys": "handyspiele",
                     "spiel-wetter": "extras", "spiel-schule": "schule", "spiel-kinderwelten": "kinderwelten", "spiel-radar": "extras",
-                    "spiel-news": "extras", "spiel-fotoalbum": "fotoalbum", "spiel-malen": "malen", "gute-nacht": "gutenacht",
+                    "spiel-news": "extras", "spiel-fotoalbum": "fotoalbum", "spiel-malen": "malen", "gute-nacht": "hoerbuecher",
                     "spiel-wecker": "wecker", "spiel-hilfe": "telegram", "spiel-bassabenteuer": "bass_fortschritt", "spiel-lieder": "lieder",
                     "spiel-meintag": "meintag", "spiel-franzi": "franzi", "spiel-nachrichten": "post", "spiel-gestalten": "design",
-                    "archiv-video": "videothek", "archiv-musik": "filme_musik", "spiel-huepfen": "huepfen_level"}
+                    "archiv-video": "videothek", "archiv-musik": "musik", "spiel-huepfen": "huepfen_level"}
         geprueft = 0
         for app, bereich in erwartet.items():
             s.evaluate("id => { location.hash = '#apps/' + id; }", app)

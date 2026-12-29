@@ -59,6 +59,18 @@ Zwei Achsen machen das Üben fein abgestuft:
 
 ---
 
+### Takt sehen (ab 9.1)
+
+* **Zupf-Tor:** Je Saite ein Knopf. Er bekommt einen Ring, wenn sein Ton gleich kommt, und leuchtet genau auf dem Schlag.
+  Beim Greifen steht der Bund darin.
+* **Taktstriche und Zähllampen** („1 und 2 und …“) laufen mit, auch beim Vorzählen und wenn der Klick Pause macht.
+* **Sofort-Rückmeldung** nach jedem Zupfen: „Genau“, „zu früh“, „zu spät“ (`mitzaehler` in `bass-rhythmus.js`).
+* `tonUhr` in `noten-bahn.js` richtet die Anzeige nach dem **gehörten** Ton: glatt mit `performance.now()`, abzüglich
+  der Verzögerung der Tonausgabe.
+* Übungen in Kurzschrift: `_uebung(…, "E . E3 A2", band=True, leise=[2], takt=3)` in `bass_lernen.py`.
+
+---
+
 ## 3 · Datenformate
 
 ### 3.1 Linie (`bass_linien.pruefe`)

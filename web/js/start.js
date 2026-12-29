@@ -337,7 +337,7 @@ async function oeffneMusikSeite(app, ziel = null) {
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
   const { oeffneMusik } = await lade("./musik.js");                 /* 8.0.73: erst jetzt laden */
-  zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole }, app, ziel), id: app.id };
+  zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole, hoerbuecher: (zustand.alle || []).some((a) => a.id === GUTE_NACHT && a.eingerichtet !== false), guteNacht: (buch) => guteNachtOeffnen(false, buch) }, app, ziel), id: app.id };
   ton("ok");
 }
 
@@ -375,12 +375,12 @@ async function oeffneVideoBereich(app) {
   ton("ok");
 }
 
-async function guteNachtOeffnen(automatisch) {
+async function guteNachtOeffnen(automatisch, buch = "") {
   let apps = [];
   try { apps = (await hole("/api/apps")).apps; } catch (_) { /* unten */ }
   const app = apps.find((a) => a.id === GUTE_NACHT);
   if (!app || app.eingerichtet === false) { hinweis("Gute Nacht ist noch nicht eingerichtet. Bitte Mama oder Papa fragen."); return; }
-  oeffneHoerbuecher(app, { weiter: true, automatisch });
+  oeffneHoerbuecher(app, { weiter: !buch, automatisch, buch });
 }
 
 /* 3.4: Beginn der Nachtruhe ohne automatische Gute Nacht - 15 s Countdown mit drei Knöpfen */

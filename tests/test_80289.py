@@ -221,6 +221,7 @@ class ElternKarte(unittest.TestCase):
         with sync_playwright() as pw:
             b = pw.chromium.launch()
             s = b.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+            s.clock.set_fixed_time(JETZT)                              # die Karte blendet Vergangenes nach der Uhr des Handys aus
             fehler = []
             s.on("pageerror", lambda e: fehler.append(str(e)))
             s.goto(url)

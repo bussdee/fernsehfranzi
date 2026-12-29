@@ -106,8 +106,8 @@ def vorbereiten(seite, k):
     anleitung_pdf.register_marken(seite)
 
 
-# Inhalt, Vorwort (Marke k01) und die Teile I–III und Anhang; die übrigen Kapitel folgen einfach auf neuer Seite
-RECHTS_JS = """(sel) => [document.querySelector('section.kapitel:has(.toc)'),
+# „Darum geht es“, Inhalt, Vorwort (Marke k01) und die Teile I–III und Anhang; die übrigen Kapitel folgen einfach auf neuer Seite
+RECHTS_JS = """(sel) => [document.querySelector('section.darum'), document.querySelector('section.kapitel:has(.toc)'),
     [...document.querySelectorAll('section.kapitel')].find(s => s.textContent.includes('@@k01@@')),
     ...document.querySelectorAll('section.teil')].filter(Boolean)"""
 

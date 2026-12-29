@@ -157,7 +157,7 @@ class AmFernseher(unittest.TestCase):
             seite.click("[data-id=spiel-meintag]")
             seite.wait_for_selector(".mt-schritt")
             self.assertIn("Noch 10 Minuten bis 07:30 Uhr", seite.inner_text(".mt-oben"))
-            self.assertEqual(seite.locator(".seite-reiter-knopf").count(), 3, "Morgen, Abend, 6.4: Franzi")
+            self.assertIn("Morgen", seite.inner_text(".mt-ort"), "9.1: läuft eine Liste, steht man gleich darin")
             seite.keyboard.press("Enter")                       # Anziehen abhaken
             seite.wait_for_selector(".mt-schritt.erledigt")
             self.assertEqual(self.hub.meintag_heute()["routinen"][0]["erledigt"], 1)
@@ -183,7 +183,10 @@ class AmFernseher(unittest.TestCase):
                 seite.wait_for_timeout(100)
             self.assertEqual(self.hub.meintag_heute()["routinen"][0]["geschafft"], "07:20", "früher fertig zählt")
             seite.keyboard.press("ArrowRight")                  # zur Abend-Liste
-            seite.wait_for_selector(".seite-reiter-knopf.an:has-text('Abend')")
+            seite.wait_for_selector(".mt-ort:has-text('Abend')")
+            seite.keyboard.press("Escape")                      # 9.1: erst die Übersicht, dann zu
+            self.assertEqual(seite.locator(".ue-karte").count(), 2, "je Liste eine Karte")
+            self.assertIn("Abend", seite.inner_text(".ue-karte.gewaehlt"))
             seite.keyboard.press("Escape")
             seite.wait_for_selector(".overlay", state="detached")
             self.assertEqual(fehler, [])

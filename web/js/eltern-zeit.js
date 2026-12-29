@@ -7,7 +7,7 @@
  * Die Seite bekommt ihre Daten wie die anderen Teile über setzeDaten(d); eltern-handy.js bindet nur karten() ein. */
 import { karteVereinbarung } from "./eltern-vereinbarung.js";
 import { sende, el } from "./gemeinsam.js";
-import { zeige, speichere, knopf, karte, hilfe, zeile, eingabe, zahl, uhr, schalter, segment, auswahl, tageWahl } from "./eltern-helfer.js";
+import { unterseiten, zeige, speichere, knopf, karte, hilfe, zeile, eingabe, zahl, uhr, schalter, segment, auswahl, tageWahl } from "./eltern-helfer.js";
 
 const TOPF_WAHL = [["alle", "⏱️ für alles"], ["bildschirm", "📺 Bildschirmzeit"], ["gaming", "🎮 Spiele"], ["internet", "🌐 Internet"], ["multimedia", "🎬 Filme"]];
 const ART_NAME = { schultag: "Schultag", frei: "Wochenende & Ferien" };
@@ -150,7 +150,10 @@ export function zeitSeite({ laden, familie, karteErstDann, karteFerien, zeichne 
 
   return {
     setzeDaten(neu) { d = neu; },
-    karten() { return [karteHeute(), karteWochenkonto(), karteVereinbarung(d.vereinbarung), karteTageszeiten(), karteSperrzeiten(), karteErstDann(), karteFerien()].filter(Boolean); },
+    karten() {
+      return unterseiten("zeit", [["tag", "⏳ Zeit am Tag", [karteHeute(), karteTageszeiten(), karteErstDann()]], ["sperren", "🌙 Sperrzeiten", karteSperrzeiten()],
+        ["konto", "🗓️ Wochenkonto", [karteWochenkonto(), karteVereinbarung(d.vereinbarung)]], ["ferien", "🏖️ Ferien", karteFerien()]]);
+    },
     zeichne,
   };
 }

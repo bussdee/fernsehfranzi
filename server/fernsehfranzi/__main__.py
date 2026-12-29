@@ -29,6 +29,10 @@ def main():
     hub = kern.Hub(ordner, system.System(), version=lies_version())
     web_ordner = os.path.join(CODE, "web")
     zeichnungen = os.path.join(ordner, "zeichnungen")
+    try:
+        hub.druckstelle.tux_uebernehmen(zeichnungen)
+    except Exception:  # noqa: BLE001 - alte Bilder dürfen den Start nie verhindern
+        logging.getLogger("fernsehfranzi").exception("Tux-Paint-Bilder übernehmen")
     kiosk = web.baue_server(web.KioskHandler, hub, web_ordner, zeichnungen, ("127.0.0.1", 8765))
     log.info("FernsehFranzi %s - Startseite auf http://127.0.0.1:8765/", hub.version)
 
