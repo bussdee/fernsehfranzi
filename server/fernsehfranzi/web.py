@@ -43,6 +43,7 @@ from . import bildersatz as bildersatz_mod                              # v9 P13
 from . import datenseite as datenseite_mod                              # v9 P15
 from . import drucken as drucken_mod                                    # 9.0.4
 from . import schulpost                                                 # 9.0.5
+from . import schatzkiste as schatzkiste_mod                              # 9.3
 from . import huepfen_level as huepfen_mod   # 8.0.104
 from . import huepfen_sets as hsets_mod   # 8.0.125
 from . import huepfen_figuren as hfig_mod   # 8.0.127
@@ -59,7 +60,7 @@ KIOSK_URSPRUNG = "http://127.0.0.1:8765"
 STILLE_ROUTEN = frozenset(("/api/fernbedienung", "/api/status", "/api/status/strom", "/api/raum/neigung", "/api/raum/neigung/strom", "/api/apps", "/api/kiosk/auftraege", "/api/kiosk/ort", "/api/eingabe",
                            "/api/kiosk/domains", "/api/franzi/sichtbar", "/api/franzi", "/api/startseite", "/api/retro", "/api/retro/bereich",
                            "/api/wetter", "/api/meintag", "/api/meintag/tag"))
-STILLE_PRAEFIXE = ("/bilder/", "/icons/", "/js/", "/css/", "/fonts/", "/hintergrund/", "/api/retro/bild")
+STILLE_PRAEFIXE = ("/bilder/", "/icons/", "/js/", "/css/", "/fonts/", "/hintergrund/", "/api/retro/bild", "/api/retro/abzeichen-bild")
 
 
 # 8.0.76: Seiten im Heimnetz (Eltern-Seite, Handy-Spiele) antworten nur unter den eigenen Namen und IPs des Geräts.
@@ -249,14 +250,16 @@ class Basis(BaseHTTPRequestHandler):
     # nicht ausgeführte Änderungen antworten mit dem unveränderten Stand (die Apps lesen ihn aus der Antwort)
     PROBE_STAND = (("/api/franzi/", "/api/franzi"), ("/api/meintag/", "/api/meintag"), ("/api/wecker", "/api/wecker"),
                    ("/api/bass-abenteuer/", "/api/bass-abenteuer"), ("/api/ueben", "/api/ueben"), ("/api/einmessung", "/api/einmessung"),
-                   ("/api/tablett", "/api/tablett"))
-    PROBE_FEST = {"/api/hilfe": {"ok": True, "gesendet": ["Probelauf"], "schon": False, "probe": True},
+                   ("/api/tablett", "/api/tablett"), ("/api/atelier/", "/api/atelier"), ("/api/tournee/", "/api/tournee"), ("/api/schatzkiste/", "/api/schatzkiste"), ("/api/fit/", "/api/fit"))
+    PROBE_FEST = {"/api/abenteuer/geschafft": {"ok": True, "neu": [], "probe": True},
+                  "/api/hilfe": {"ok": True, "gesendet": ["Probelauf"], "schon": False, "probe": True},
                   "/api/postfach/entwurf": {"ok": True, "entwurf": postfach_beispiel.ENTWURF, "probe": True},
                   "/api/postfach/senden": {"ok": True, "meldung": "Probelauf: Es geht nichts raus.", "probe": True}}
 
     # 9.0.8: Fernseher-Ansicht - hier erwartet die Seite echte Antworten; statt „ok“ kommt ein ehrlicher Satz
     PROBE_NEIN = {"/api/videothek/": "Nur zum Ansehen: Hier wird nichts ausgeliehen und kein Film gestartet.",
-                  "/api/musikshop/": "Nur zum Ansehen: Hier wird nichts gekauft.",
+                  "/api/musikshop/": "Nur zum Ansehen: Hier wird nichts gekauft.", "/api/retroshop/": "Nur zum Ansehen: Hier wird nichts gekauft.", "/api/zeittausch": "Nur zum Ansehen: Hier wird nichts getauscht.",
+                  "/api/kurzzeit": "Nur zum Ansehen: Der Timer läuft nur am Fernseher.",
                   "/api/hoerbuch/favorit": "Nur zum Ansehen: Hier wird nichts gemerkt.",
                   "/api/retro/start": "Nur zum Ansehen: Retro-Spiele starten nur am Fernseher.",
                   "/api/youtube/extern": "Nur zum Ansehen: Videos laufen nur am Fernseher."}
@@ -341,6 +344,8 @@ class Basis(BaseHTTPRequestHandler):
             inhalt = f.read()
         if ersetze_token:
             inhalt = inhalt.replace(b"__FF_TOKEN__", self.hub.token.encode())
+        if pfad.endswith(os.sep + "index.html") and not ansicht and self.hub.startbild_zeigen():      # 9.3.2: nur beim ersten Laden nach dem Hochfahren
+            inhalt = inhalt.replace(b"<html ", b'<html data-startbild="1" ', 1)
         if ansicht:                                                      # 9.0.8: Startseite im Elternbereich, ohne Schlüssel des Fernsehers
             inhalt = inhalt.replace(b"__FF_TOKEN__", b"").replace(b"<html ", b'<html data-ansicht="1" ', 1)
         typ = mimetypes.guess_type(pfad)[0] or "application/octet-stream"
@@ -449,7 +454,7 @@ class Basis(BaseHTTPRequestHandler):
                 self.hub.profile.zu_spaet()     # v9: während des Starts gewechselt (/api/start prüft Hub.starte selbst)
             if methode == "POST":
                 self.hub.angestossen()          # 8.0.147: Änderung - der Status-Strom des Fernsehers rechnet sofort neu
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ssl.SSLError):
             return              # Gegenstelle schon weg (z. B. Chromium beim Herunterfahren) - kein Fehler
         except Antwort as antwort:
             self.json(antwort.daten, antwort.code)
@@ -575,6 +580,12 @@ class Basis(BaseHTTPRequestHandler):
             ("GET", "/api/eltern/sicherung"): lambda s, q: s._sicherung(q.get("bilder", ["1"])[0] != "0"),
             ("GET", "/api/eltern/scraper"): lambda s, q: (s.eltern_pflicht(), s.json(h.scraper_status())),
             ("GET", "/api/eltern/retro"): lambda s, q: (s.eltern_pflicht(), s.json(h.retro_welt.eltern())),           # 8.1
+            ("POST", "/api/eltern/retro/neu"): lambda s, q: s._eltern_ergebnis(lambda d: h.retro_welt.neu_suchen(eltern=True)),        # 9.1.2
+            ("GET", "/api/eltern/schatzkiste"): lambda s, q: (s.eltern_pflicht(), s.json(h.schatzkiste.eltern())),                 # 9.3
+            ("POST", "/api/eltern/schatzkiste"): lambda s, q: s._eltern_ergebnis(h.schatzkiste.eltern_aendern),
+            ("GET", "/api/eltern/andenken"): lambda s, q: (s.eltern_pflicht(), s.json(dict(h.abenteuer.sammlung(alles=True), abzeichen=h.retro_welt.abzeichen.letzte()))),      # 9.3
+            ("GET", "/api/eltern/retro/abzeichen"): lambda s, q: (s.eltern_pflicht(), s.json(h.retro_welt.abzeichen.eltern())),     # 9.1.2
+            ("POST", "/api/eltern/retro/abzeichen"): lambda s, q: s._eltern_ergebnis(h.retro_welt.abzeichen.aendern),
             ("POST", "/api/eltern/retro"): lambda s, q: s._eltern_ergebnis(lambda d: {"einstellungen": h.retro_welt.eltern_speichern(d)}),
             ("POST", "/api/eltern/scraper"): lambda s, q: s._eltern(lambda d: h.scraper_starten()),
             ("GET", "/api/eltern/bluetooth"): lambda s, q: s._bluetooth_liste(),
@@ -609,6 +620,8 @@ class Basis(BaseHTTPRequestHandler):
             ("POST", "/api/eltern/band-song"): lambda s, q: s._roh_hochladen(h.band_songs_ordner(), band_songs_mod.MAX_BYTES,
                 lambda pfad: (lambda neu: {"song": neu[0], "songs": neu})(
                     h.band_songs_anlegen({k: q.get(k, [""])[0] for k in ("titel", "linie", "tempo", "start", "einsaetze", "spass")}, pfad))),
+            ("GET", "/api/eltern/news"): lambda s, q: (s.eltern_pflicht(), s.json(h.news.stand())),                # v10
+            ("POST", "/api/eltern/news-pruefen"): lambda s, q: s._eltern_ergebnis(lambda d: {"ergebnis": h.news.pruefe_quelle(d.get("adresse"))}),
             ("GET", "/api/eltern/band-songs"): lambda s, q: (s.eltern_pflicht(), s.json(h.band_songs_eltern())),
             ("GET", "/api/eltern/sprache"): lambda s, q: (s.eltern_pflicht(), s.json(h.hoeren_stand())),          # 8.0.286
             ("GET", "/api/eltern/stimme-probe"): lambda s, q: (s.eltern_pflicht(), s._stimme(stimme_mod.PROBE)),   # 8.0.303
@@ -657,6 +670,7 @@ class Basis(BaseHTTPRequestHandler):
                 str(d.get("id")), str(d.get("name") or "") or None)}),
             ("POST", "/api/eltern/post-loeschen"): lambda s, q: s._eltern(lambda d: post_mod.nachricht_loeschen(h.ordner, str(d.get("id"))) or True),
             ("POST", "/api/eltern/band-song-aendern"): lambda s, q: s._eltern_ergebnis(lambda d: {"song": h.band_song_aendern(d.get("id"), d)}),
+            ("POST", "/api/eltern/band-songs-schalten"): lambda s, q: s._eltern_ergebnis(h.band_songs_schalten),                       # 9.3
             ("POST", "/api/eltern/band-song-loeschen"): lambda s, q: s._eltern(lambda d: h.band_song_loeschen(d.get("id")) or True),
             ("POST", "/api/eltern/sticker-bild"): lambda s, q: s._sticker_bild_hochladen(),
             ("POST", "/api/eltern/sticker-bild-loeschen"): lambda s, q: s._eltern(lambda d: h.familie.sticker_bild_loeschen(d.get("id")) or True),
@@ -772,6 +786,8 @@ class Basis(BaseHTTPRequestHandler):
             ("POST", "/api/eltern/metadaten-waehlen"): lambda s, q: s._eltern_ergebnis(lambda d: h.metadaten_waehlen(str(d.get("pfad") or ""), d.get("id"), str(d.get("art") or ""))),
             # v9: Videothek
             ("GET", "/api/eltern/musikshop"): lambda s, q: (s.eltern_pflicht(), s.json(h.shop_art(q.get("art", [""])[0]).fuer_eltern())),          # 9.1
+            ("GET", "/api/eltern/retroshop"): lambda s, q: (s.eltern_pflicht(), s.json(h.retroshop.fuer_eltern())),          # 9.2
+            ("POST", "/api/eltern/retroshop"): lambda s, q: s._eltern_ergebnis(h.retroshop.eltern_aktion),
             ("GET", "/api/eltern/musikshop-ordner"): lambda s, q: (s.eltern_pflicht(), s.json(h.shop_art(q.get("art", [""])[0]).ordner_liste())),
             ("POST", "/api/eltern/musikshop"): lambda s, q: s._eltern_ergebnis(lambda d: h.shop_art(d.pop("art", "")).einstellen(d)),
             ("POST", "/api/eltern/musikshop-aktion"): lambda s, q: s._eltern_ergebnis(lambda d: h.shop_art(d.get("art")).eltern_aktion(d)),
@@ -1453,6 +1469,7 @@ class KioskHandler(Basis):
                                                 s.json({"ok": True})),
             ("POST", "/api/eingabe"): lambda s, q: s._eingabe(),
             ("POST", "/api/geraet/cec-test"): lambda s, q: s._cec_test(),
+            ("POST", "/api/geraet/fernseher"): lambda s, q: s._fernseher_gemeldet(),     # 9.2
             ("POST", "/api/kiosk/leistung"): lambda s, q: s.json(h.leistung_melden(s.lies_json())),            # 8.0.74
             ("POST", "/api/audio"): lambda s, q: s._ton(),
             ("POST", "/api/lautstaerke"): lambda s, q: s._lautstaerke(),
@@ -1493,7 +1510,9 @@ class KioskHandler(Basis):
                 *h.bass_bibliothek(str(s.lies_json().get("art", "")))),
             ("GET", "/api/sticker"): lambda s, q: s.json({"sticker": h.familie.album()}),
             ("POST", "/api/erfolg"): lambda s, q: s._erfolg(),
+            ("GET", "/api/andenken"): lambda s, q: s.json(h.abenteuer.sammlung()),                            # 9.3
             ("GET", "/api/aufgaben"): lambda s, q: s.json(h.motivation_fuer_tv()),                           # 8.0.65
+            ("GET", "/api/heute"): lambda s, q: s.json(h.heute_fuer_dich()),                                         # v10
             ("GET", "/api/lernstand"): lambda s, q: s.json({"sterne": h.lernstand.sterne_alle()}),            # 8.0.54
             ("GET", "/api/lernen"): lambda s, q: s.json(h.lernort.uebersicht()),                               # v9: Lernort
             ("GET", "/api/lernen/karte"): lambda s, q: s.json(h.lernort.karte(q.get("fach", [""])[0], int(q.get("klasse", ["0"])[0] or 0))),
@@ -1554,6 +1573,9 @@ class KioskHandler(Basis):
             ("GET", "/api/retro/bereich"): lambda s, q: s.json(h.retro_welt.bereich()),                        # 8.1: Retro-Bereich
             ("GET", "/api/retro/system"): lambda s, q: s.json(h.retro_welt.system_liste(q.get("id", [""])[0])),
             ("GET", "/api/retro/bild"): lambda s, q: s._retro_bild(q.get("id", [""])[0]),
+            ("POST", "/api/retro/neu"): lambda s, q: (s.lies_json(), s.json(h.retro_welt.neu_suchen())),            # 9.1.2
+            ("GET", "/api/retro/abzeichen"): lambda s, q: s.json(h.retro_welt.abzeichen.fuer_tv()),               # 9.1.2
+            ("GET", "/api/retro/abzeichen-bild"): lambda s, q: s._retro_bild("", h.retro_welt.abzeichen.bild(q.get("id", [""])[0])),
             ("POST", "/api/gutschein"): lambda s, q: s._ergebnis(*h.gutschein_einloesen(str(s.lies_json().get("code", "")))),
             ("POST", "/api/nacht"): lambda s, q: (h.nacht_wahl(str(s.lies_json().get("wahl", ""))),
                                                s.json({"ok": True})),
@@ -1568,6 +1590,15 @@ class KioskHandler(Basis):
             ("GET", "/api/karaoke/musik"): lambda s, q: s._karaoke_musik(q),
             # 3.3 Hörbücher: Liste und Dateien kommen über den Server (Chromium spricht nur mit 127.0.0.1)
             ("GET", "/api/musikshop"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).uebersicht()),                       # 9.1
+            ("GET", "/api/laden"): lambda s, q: s.json(h.laden.uebersicht()),                       # 9.2: der gemeinsame Shop
+            ("GET", "/api/laden/meine"): lambda s, q: s.json(h.laden.meine()),
+            ("GET", "/api/laden/videothek"): lambda s, q: s.json(h.laden.videothek(q.get("art", [""])[0], q.get("kat", [""])[0], q.get("meine", [""])[0] == "1")),    # 9.3.1
+            ("POST", "/api/zeittausch"): lambda s, q: (lambda d: s.json({"ok": True, "karten": h.zeittausch.tauschen(d.get("art"), d.get("preis"), d.get("anfrage"))}))(s.lies_json()),   # 9.3
+            ("GET", "/api/retroshop"): lambda s, q: s.json(h.retroshop.uebersicht()),                       # 9.2
+            ("GET", "/api/retroshop/spiele"): lambda s, q: s.json(h.retroshop.stoebern(q.get("system", [""])[0])),
+            ("GET", "/api/retroshop/spiel"): lambda s, q: s.json(h.retroshop.spiel(q.get("id", [""])[0])),
+            ("POST", "/api/retroshop/kaufen"): lambda s, q: (lambda d: s.json({"ok": True, "spiel": h.retroshop.kaufen(d.get("id"), d.get("preis"), d.get("anfrage"))}))(s.lies_json()),
+            ("POST", "/api/retroshop/wunsch"): lambda s, q: (lambda d: s.json(dict(h.retroshop.wuenschen(d.get("id"), d.get("an") is True), ok=True)))(s.lies_json()),
             ("GET", "/api/musikshop/kuenstler"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).von_kuenstler(q.get("name", [""])[0])),
             ("GET", "/api/musikshop/alben"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).stoebern(q.get("kat", [""])[0], q.get("b", [""])[0])),   # 9.1.1
             ("GET", "/api/musikshop/album"): lambda s, q: s.json(h.shop_art(q.get("art", [""])[0]).album(q.get("pfad", [""])[0])),
@@ -1631,6 +1662,7 @@ class KioskHandler(Basis):
             ("GET", "/api/kinderwelten/bild"): lambda s, q: s._durchreichen(kinderwelten_mod.bild_adresse(q.get("u", [""])[0]),
                                                                             q.get("u", [""])[0], {"User-Agent": "FernsehFranzi"}),
             ("GET", "/api/news"): lambda s, q: s.json(h.news.liste()),
+            ("GET", "/api/news/bild"): lambda s, q: (lambda b: s.sende(200, b[1], b[0], {"Cache-Control": "max-age=86400"}))(h.news.bild(q.get("n", [""])[0])),
             ("POST", "/api/startseite"): lambda s, q: s._startseite(),
             ("GET", "/api/telegram"): lambda s, q: s.json(h.telegram.fuer_tv()),
             ("GET", "/api/einblick"): lambda s, q: s.json(einblick_mod.uebersicht(h)),             # v9 P11: Was sehen meine Eltern?
@@ -1695,6 +1727,30 @@ class KioskHandler(Basis):
             ("GET", "/api/meintag/tag"): lambda s, q: s.json(meintag_blick_mod.tag(h)),         # v9
             ("GET", "/api/meintag/plan"): lambda s, q: s.json(h.mein_plan.fuer_tv()),           # v9: Jugend
             ("POST", "/api/meintag/plan"): lambda s, q: s.json(h.mein_plan.aendern(s.lies_json())),
+            # 9.2: die vier großen Franzi-Spiele (abenteuer.py)
+            ("POST", "/api/kurzzeit"): lambda s, q: s.json(h.kurzzeit.aendern(s.lies_json())),                    # 9.3: Timer
+            ("GET", "/api/tournee"): lambda s, q: s.json(h.tournee.stand()),                                    # 9.3
+            ("POST", "/api/tournee/konzert"): lambda s, q: s.json(h.tournee.konzert(s.lies_json())),
+            # 9.3: Meine Schatzkiste (schatzkiste.py, jahrbuch.py) und Fit mit Franzi (fit.py)
+            ("GET", "/api/schatzkiste"): lambda s, q: s.json(h.schatzkiste.stand()),
+            ("POST", "/api/schatzkiste/oeffnen"): lambda s, q: s.json(h.schatzkiste.oeffnen(s.lies_json().get("id"))),
+            ("POST", "/api/schatzkiste/kapsel"): lambda s, q: s.json(h.schatzkiste.kapsel_neu(s.lies_json(schatzkiste_mod.KAPSEL_BYTES))),
+            ("POST", "/api/schatzkiste/kapsel-aendern"): lambda s, q: s.json(h.schatzkiste.kapsel_aendern(s.lies_json())),
+            ("GET", "/api/schatzkiste/bild"): lambda s, q: s._bild_senden(h.schatzkiste.kapsel_datei(q.get("id", [""])[0], q.get("nr", [""])[0])),
+            ("GET", "/api/schatzkiste/ton"): lambda s, q: s._wav_senden(h.schatzkiste.kapsel_datei(q.get("id", [""])[0], "ton")),
+            ("GET", "/api/jahrbuch"): lambda s, q: s.json(h.jahrbuch.buch(int(q["jahr"][0]) if q.get("jahr", [""])[0].isdigit() else None, s.zeichnungen)),
+            ("GET", "/api/fit"): lambda s, q: s.json(h.fit.stand()),
+            ("POST", "/api/fit/geschafft"): lambda s, q: s.json(h.fit.geschafft(s.lies_json().get("kurs"))),
+            ("POST", "/api/fit/teller"): lambda s, q: s.json(h.fit.essen(s.lies_json().get("speise"))),
+            ("GET", "/api/abenteuer"): lambda s, q: s.json(h.abenteuer.stand(q.get("spiel", [""])[0])),
+            ("POST", "/api/abenteuer/stand"): lambda s, q: (lambda d: s.json(h.abenteuer.speichern(d.get("spiel"), d.get("stand"))))(s.lies_json()),
+            ("POST", "/api/abenteuer/geschafft"): lambda s, q: (lambda d: s.json(h.abenteuer.geschafft(d.get("spiel"), d.get("was"))))(s.lies_json()),
+            ("GET", "/api/atelier"): lambda s, q: s.json(h.abenteuer.atelier()),
+            ("GET", "/api/atelier/bild"): lambda s, q: s._bild_senden(h.abenteuer.bild(q.get("id", [""])[0])),
+            ("POST", "/api/atelier/werk"): lambda s, q: s.json(h.abenteuer.werk_speichern(s.lies_json(BILD_MAX))),
+            ("POST", "/api/atelier/loeschen"): lambda s, q: s.json(h.abenteuer.werk_loeschen(str(s.lies_json().get("id") or ""))),
+            ("POST", "/api/atelier/tragen"): lambda s, q: (lambda d: s.json(h.abenteuer.tragen(d.get("art"), d.get("id") or "")))(s.lies_json()),
+            ("GET", "/api/nachtzimmer"): lambda s, q: s.json(h.nachtzimmer()),                                 # v10
             ("GET", "/api/franzi/sichtbar"): lambda s, q: s.json({"sichtbar": h.franzi_sichtbar()}),    # 8.0.39
             ("GET", "/api/franzi"): lambda s, q: s.json(h.franzi_stand(besuch=q.get("besuch", [""])[0] == "1")),   # 6.9
             # 8.0.129: Lied-Bastler am Fernseher
@@ -1739,7 +1795,7 @@ class KioskHandler(Basis):
             ("POST", "/api/labyrinth/tipp"): lambda s, q: s.json(dict(h.labyrinth_tipp(), ok=True)),
             ("POST", "/api/frage"): lambda s, q: s.json(dict(h.frage_stellen(), ok=True)),            # 6.8.6
             ("GET", "/api/fernbedienung"): lambda s, q: s.json(h.fernbedienung_anzeige()),            # 8.0.312
-            ("GET", "/api/sparziel"): lambda s, q: s.json(dict(sparziel.fuer_tv(h), naechstes=h.verdienen_naechstes())),                       # 9.0.6
+            ("GET", "/api/sparziel"): lambda s, q: s.json(sparziel.fuer_tv(h)),                       # 9.0.6
             ("POST", "/api/sparziel"): lambda s, q: s.json(sparziel.setzen(h, str(s.lies_json().get("id") or ""))),
             ("GET", "/api/drucken"): lambda s, q: s.json(h.druckstelle.fuer_kind()),
             ("POST", "/api/drucken"): lambda s, q: s._druck_bitte(),
@@ -1846,7 +1902,7 @@ class KioskHandler(Basis):
         d = self.lies_json()
         self.json({"ok": True, "stand": self.hub.hoerbuch_stand(
             str(d.get("app", "")), str(d.get("ordner", "")), str(d.get("titel", "")), int(d.get("sekunde") or 0),
-            d.get("spielt") is True, d.get("dunkel") is True, int(d.get("dauer") or 0), d.get("fertig") is True)})
+            d.get("spielt") is True, d.get("dunkel") is True, int(d.get("dauer") or 0), d.get("fertig") is True, str(d.get("was") or "")[:80])})
 
     def _hoerbuch_datei(self, q):
         """Audiodatei durchreichen - mit Range (Spulen, Weiterhören an der gemerkten Stelle)."""
@@ -1901,6 +1957,13 @@ class KioskHandler(Basis):
         d = self.lies_json()
         self.json(dict(self.hub.cec_test_ergebnis(d.get("aus") is True, d.get("an") is True), ok=True))
 
+    def _fernseher_gemeldet(self):
+        """9.2: eingabe.py nach „an“: Ist der Fernseher wirklich an? (nur mit dem Kiosk-Token)"""
+        if self.headers.get("X-FF-Token") != self.hub.token:
+            raise Antwort(403, {"ok": False})
+        self.hub.franzi_welt.tv_gemeldet(self.lies_json().get("an") is True)
+        self.json({"ok": True})
+
     def _domains(self):
         if self.headers.get("X-FF-Token") != self.hub.token:
             raise Antwort(403, {"ok": False})
@@ -1915,16 +1978,19 @@ class KioskHandler(Basis):
 
     def _erfolg(self):
         daten = self.lies_json()
-        neu = self.hub.familie.erfolg(str(daten.get("art", "")), daten.get("wert"))
-        self.json({"ok": True, "neu": neu})
+        art = str(daten.get("art", ""))
+        if art in ("bilder", "detektiv", "abzeichen", "tournee"):                # die zählt der Server selbst
+            raise Antwort(400, {"ok": False, "fehler": "Unbekannter Erfolg."})
+        neu = self.hub.familie.erfolg(art, daten.get("wert"))
+        self.json({"ok": True, "neu": neu, "andenken": self.hub.abenteuer.aus_erfolg(art)})             # 9.3
 
     def _retro(self):
         daten = self.lies_json()
         self._ergebnis(*self.hub.retro_starten(str(daten.get("system", "")), str(daten.get("rom", "")), daten.get("weiter") is True))
 
-    def _retro_bild(self, spiel_id):
+    def _retro_bild(self, spiel_id, bild=None):
         """8.1: Cover eines Retro-Spiels (nur Bilder aus der Spieleliste, einen Tag zwischengespeichert)."""
-        bild = self.hub.retro_welt.bild(spiel_id)
+        bild = bild or self.hub.retro_welt.bild(spiel_id)
         if not bild:
             raise Antwort(404, {"ok": False, "fehler": "Kein Bild."})
         with open(bild[0], "rb") as f:
@@ -2005,7 +2071,7 @@ class KioskHandler(Basis):
             f.write(png)
         log.info("Zeichnung gespeichert: %s", name)
         self.hub.familie.zeichnung_gespeichert(len(self._zeichnungen()))
-        self.json({"ok": True, "datei": name})
+        self.json({"ok": True, "datei": name, "andenken": self.hub.abenteuer.aus_erfolg("bilder")})
 
 
 class LanHandler(Basis):
@@ -2059,7 +2125,7 @@ class LanHandler(Basis):
             return self.datei(pfad.lstrip("/"))
         if pfad.startswith("/bilder/privat/") and not self.eltern_oder_probe():   # 8.0.23: private Bilder (Familie, Lizenz) nur für den
             raise Antwort(404, {"ok": False, "fehler": "Nicht gefunden."})            # Fernseher; 8.0.168: und angemeldete Eltern (Ausprobieren)
-        if pfad.startswith(("/css/", "/js/eltern", "/js/gemeinsam", "/js/jugend.js", "/js/franzi-gross.js", "/js/spiele/", "/js/musik.js", "/js/musik-shop.js", "/js/bausteine.js", "/js/sprache.js", "/js/anfrage.js", "/js/schreibtastatur.js", "/js/postfach-", "/fonts/", "/icons/", "/klang/")):   # 8.0.243: /klang/ (Vorsprechen)   # 8.0.117: Icons/Sticker + Spiel-Code (Level-Test)
+        if pfad.startswith(("/css/", "/js/LIZENZ-segmentcrew.txt", "/js/eltern", "/js/gemeinsam", "/js/jugend.js", "/js/franzi-gross.js", "/js/spiele/", "/js/musik.js", "/js/musik-shop.js", "/js/bausteine.js", "/js/sprache.js", "/js/anfrage.js", "/js/schreibtastatur.js", "/js/postfach-", "/fonts/", "/icons/", "/klang/")):   # 8.0.243: /klang/ (Vorsprechen)   # 8.0.117: Icons/Sticker + Spiel-Code (Level-Test)
             return self.datei(pfad.lstrip("/"))
         if pfad.startswith("/bilder/"):                     # 6.9.52: Vorschau der Bild-Plätze im Elternbereich
             if self.eigenes_bild(pfad):
@@ -2093,9 +2159,29 @@ class RaumHandler(Basis):
             ("GET", "/api/musik/abholen"): lambda s, q: s._musik_abholen(q.get("code", [""])[0]),        # v9
             ("GET", "/api/raum/zustand"): lambda s, q: s.json(h.raum_zustand(geheim(s))),
             ("POST", "/api/raum/aktion"): lambda s, q: s.json(h.raum_aktion(geheim(s), s.lies_json(grenze=200_000))),
-            ("POST", "/api/raum/neigung"): lambda s, q: (lambda d: (h.raum_neigen(geheim(s), d.get("x"), d.get("y")),   # 8.0.148
-                                                                    s.json({"ok": True})))(s.lies_json(grenze=200)),
+            ("POST", "/api/raum/neigung"): lambda s, q: s._neigung(geheim(s)),                                       # 8.0.148
+            ("POST", "/api/raum/sensor"): lambda s, q: (h.spielraum.raum_sensor(geheim(s), s.lies_json(grenze=1000)), s.json({"ok": True})),   # 9.1.2
         }
+
+    # 9.1.2: Die Verbindung bleibt offen (HTTP/1.1). Vorher baute das Handy für jeden Lenkwert eine neue verschlüsselte
+    # Verbindung auf; im WLAN kostet das mehrere Hin- und Rückwege. Nach Fehlern und nach 30 s Ruhe schließt der Server sie.
+    protocol_version, timeout, disable_nagle_algorithm = "HTTP/1.1", 30, True
+    path = ""                                             # Verbindungen ohne Anfrage (Chrome öffnet sie auf Vorrat)
+
+    def log_error(self, fmt, *args):
+        if not (args and isinstance(args[0], TimeoutError)):       # Ruhe auf der offenen Leitung ist kein Fehler
+            super().log_error(fmt, *args)
+
+    def sende(self, code, inhalt, typ, kopf=None):
+        if code >= 400:                                   # ein nicht gelesener Rest der Anfrage darf nie als nächste Anfrage gelten
+            self.close_connection = True
+            kopf = dict(kopf or {}, Connection="close")
+        super().sende(code, inhalt, typ, kopf)
+
+    def _neigung(self, geheim):
+        d = self.lies_json(grenze=200)
+        signal = self.hub.raum_neigen(geheim, d.get("x"), d.get("y"))
+        self.json({"ok": True, "signal": signal} if signal else {"ok": True})
 
     def _beitreten(self):
         d = self.lies_json()

@@ -2,7 +2,7 @@
  * Aufgaben, Auswertung und Belohnung kommen vom Server (lernen.py, lernen_anschluss.py), hier wird nur gezeigt und gewählt.
  * Aussehen: css/lernen.css auf den Bausteinen der Startseite. Jugendliche und Erwachsene bekommen dieselben Seiten ruhiger
  * (Klasse „ruhig“): ohne Konfetti und ohne Franzi, solange sie nicht eingeschaltet ist. */
-import { el, bild, franzi, protokoll } from "../gemeinsam.js";
+import { el, bild, franzi, protokoll, bereichVon } from "../gemeinsam.js";
 import { waehlbar, knopf, hilfe, seitenFokus } from "../bausteine.js";
 import { ton } from "./kern.js";
 import { druckFrage, druckStand } from "./druckblatt.js";      /* 9.0.4 */
@@ -21,7 +21,9 @@ export default {
   symbol: "🎓",
   oeffne(box, api) {
     box.classList.add("b-wurzel", "lernort");
-    let seite = null, zu = false, u = null, lauf = 0, heim = false, merkFach = "";
+    let ziel = api.start || "", seite = null, zu = false, u = null, lauf = 0, heim = false, merkFach = "";
+    /* 9.3.2: Klassenkiste und Kinderwelten liegen in der Online-Welt - ohne weitere Lern-Kachel führte der Knopf ins Leere */
+    const mehrDa = () => api.oeffneOrdner && (window.FernsehFranzi?.zustand?.alle || []).some((a) => a.id !== "spiel-lernen" && !a.im_studio && bereichVon(a) === "lernen");
     const zeige = (neu) => { seite?.schliesse?.(); seite = neu; };
     /** Seite mit Pfeil-Fokus: teile = Knoten, zurueck = STOP, beiWahl = Rückruf für Infozeilen */
     function blatt(teile, { klasse = "", start = null, zurueck = null, beiWahl = null, taste = null, frei = false } = {}) {
@@ -68,6 +70,11 @@ export default {
       u = d;
       box.classList.toggle("ruhig", u.aelter);
       if (u.klasse_waehlen) return klassenWahl();
+      const hin = ziel; ziel = "";                                 /* v10: aus „Heute für dich“ gleich an die richtige Stelle, STOP führt zur Übersicht */
+      if (hin === "tag") return u.tagesrunde.offen ? starte("weiter", {}) : starte("start", { art: "tag" });
+      if (hin === "wackel" && u.faellig) return starte("start", { art: "wackel" });
+      if (hin === "kann") return statistik();
+      if (hin.startsWith("fach:") && u.faecher.some((f) => f.id === hin.slice(5))) return karte(hin.slice(5));
       const t = u.tagesrunde, w = u.woche, offen = t.offen;
       const titel = offen ? "Weitermachen" : t.fertig ? "Für heute geschafft!" : u.aelter ? "Tagesrunde" : "Deine Tagesrunde";
       const text = offen ? `Aufgabe ${offen.pos + 1} von ${offen.gesamt} wartet auf dich.` : t.fertig ? "Magst du noch eine Runde?" : `${t.aufgaben} Aufgaben, etwa ${t.minuten} Minuten`;
@@ -85,8 +92,8 @@ export default {
       const abz = knopf(u.abzeichen ? `Abzeichen (${u.abzeichen})` : "Abzeichen", abzeichen);
       if (u.abzeichen) druckStand(api).then((x) => { if (x.aktiv) abz.textContent = `🖨️ Urkunden (${u.abzeichen})`; });      /* 9.1 */
       const unten = el("div", { class: "lo-unten" }, u.faellig ? knopf(`Wiederholen (${u.faellig})`, () => starte("start", { art: "wackel" })) : null, knopf("Was kann ich?", statistik), abz,
-        api.oeffneOrdner ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null);
-      if (!u.faecher.length) return void blatt([kopf("Lernen", ""), el("div", { class: "b-leer lo-leer" }, el("span", { text: "Hier ist gerade kein Fach eingeschaltet." }), el("span", { class: "leise", text: "Eure Eltern können Fächer auf der Eltern-Seite auswählen." }), api.oeffneOrdner ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null)]);
+        mehrDa() ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null);
+      if (!u.faecher.length) return void blatt([kopf("Lernen", ""), el("div", { class: "b-leer lo-leer" }, el("span", { text: "Hier ist gerade kein Fach eingeschaltet." }), el("span", { class: "leise", text: "Eure Eltern können Fächer auf der Eltern-Seite auswählen." }), mehrDa() ? knopf("Mehr zum Lernen", () => api.oeffneOrdner("lernen")) : null)]);
       blatt([kopf("Lernen", u.aelter ? "" : `Klasse ${u.klasse}`, u.aelter ? null : marke("⭐", String(u.sterne), `${u.sterne} Sterne gesammelt`), u.diamanten.grenze ? marke("💎", `${u.diamanten.heute} von ${u.diamanten.grenze} heute`, "Diamanten heute") : null),
         el("div", { class: "lo-oben" }, held, woche), el("h2", { class: "lo-titel", text: "Meine Fächer" }), faecher, unten,
         u.fehler.length ? el("p", { class: "lo-fehler", text: "Ein Aufgaben-Paket ist beschädigt und fehlt hier. Bitte den Eltern Bescheid sagen." }) : null,

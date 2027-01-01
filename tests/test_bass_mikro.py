@@ -111,8 +111,8 @@ class BassMikro(unittest.TestCase):
         seite = self.seite()
         seite.goto(URL + "/#spiel-bassabenteuer")
         seite.wait_for_selector(".ba-start .ba-karte")
-        for _ in range(2):
-            seite.keyboard.press("ArrowRight")                          # Weiterlernen · Meine Missionen · Freies Spielen
+        for _ in range(3):
+            seite.keyboard.press("ArrowRight")                          # Weiterlernen · Meine Missionen · Jam-Keller · Freies Spielen
         seite.keyboard.press("Enter")
         seite.wait_for_function("() => document.body.innerText.includes('Ich höre A')", timeout=15000)
 

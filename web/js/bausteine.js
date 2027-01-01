@@ -15,6 +15,7 @@ const ZEICHEN = {
   familie: strich('<path d="M6 8h23a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H16l-7 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path d="M38 17h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-2v6l-7-6H22"/>'),
   ruhe: strich('<path d="M9 8a4 4 0 0 1 4-4h26v32H13a4 4 0 0 0-4 4zM9 40a4 4 0 0 0 4 4h26v-8"/><path d="M29.500 22.500A8 8 0 1 1 21 12a6.500 6.500 0 0 0 8.500 10.500z" stroke-width="2.800"/>'),        /* 9.1: Buch mit Mond */
   welt: strich('<rect x="7" y="15" width="34" height="26" rx="6"/><path d="M18 15L13 6M30 15l5-9"/><circle cx="18.5" cy="25.5" r="1.9" fill="currentColor"/><circle cx="29.5" cy="25.5" r="1.9" fill="currentColor"/><path d="M18 32.5c3.5 3 8.5 3 12 0"/>'),
+  netzwerk: strich('<circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(-24 24 24)"/><circle cx="41" cy="13.5" r="3"/>'),
   internet: strich('<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c6 5 8 11 8 18s-2 13-8 18c-6-5-8-11-8-18s2-13 8-18z"/>'),
   post: strich('<rect x="4" y="10" width="40" height="28" rx="4"/><path d="M5 13l19 14 19-14"/>'),
   profil: strich('<circle cx="24" cy="16" r="9"/><path d="M7 42c1-9 8-14 17-14s16 5 17 14"/>'),
@@ -22,6 +23,7 @@ const ZEICHEN = {
   glocke: strich('<path d="M24 5v3M10 35c3-3 3.5-7 3.5-13a10.5 10.5 0 0 1 21 0c0 6 .5 10 3.5 13z"/><path d="M19.5 40.5a4.8 4.8 0 0 0 9 0"/>'),
   alle: strich('<path d="M5 27l6-17h26l6 17v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 27h11c0 4 3 7 8 7s8-3 8-7h11"/>'),
   telegram: strich('<path d="M43 7L4 22l12 5 5 14 7-9 10 7z"/><path d="M43 7L16 27"/>'),
+  heute: strich('<rect x="8" y="8" width="32" height="34" rx="4"/><path d="M17 5h14v6H17zM15 22l3 3 5-6M15 33l3 3 5-6M28 23h6M28 34h6"/>'),
   umfrage: strich('<path d="M6 41h36"/><rect x="9" y="24" width="7" height="12" rx="1.5"/><rect x="20.5" y="9" width="7" height="27" rx="1.5"/><rect x="32" y="17" width="7" height="19" rx="1.5"/>'),
   gesendet: strich('<path d="M24 40V9M11 21L24 8l13 13"/>'),
   entwurf: strich('<path d="M8 40l2.5-10L32 8.5a4 4 0 0 1 6 0l1.5 1.5a4 4 0 0 1 0 6L18 37.5z"/><path d="M28 13l7 7"/>'),
@@ -35,6 +37,17 @@ const ZEICHEN = {
   wecker: strich('<circle cx="24" cy="27" r="15"/><path d="M24 18v9l6 4M5 14l8-7M43 14l-8-7"/>'),
   system: strich('<rect x="5" y="8" width="38" height="26" rx="4"/><path d="M16 42h16M24 15v7M24 27.5v.2"/>'),
   belohnung: strich('<path d="M24 5l5.8 11.8 13 1.9-9.4 9.2 2.2 13L24 34.8l-11.6 6.1 2.2-13-9.4-9.2 13-1.9z"/>'),
+  /* 9.2: Tasten des Musik-Players */
+  play: strich('<path d="M15 9v30l24-15z" fill="currentColor"/>'),
+  pause: strich('<path d="M17 11v26M31 11v26" stroke-width="7"/>'),
+  davor: strich('<path d="M38 11v26L18 24z" fill="currentColor"/><path d="M11 11v26" stroke-width="5"/>'),
+  danach: strich('<path d="M10 11v26l20-13z" fill="currentColor"/><path d="M37 11v26" stroke-width="5"/>'),
+  mischen: strich('<path d="M5 14h7c9 0 13 20 22 20h8M5 34h7c4 0 7-4 9.500-8.500M26.500 18.500C29 15.500 31 14 34 14h8M37 8l6 6-6 6M37 28l6 6-6 6"/>'),
+  nochmal: strich('<path d="M8 23v-3a8 8 0 0 1 8-8h24M34 6l6 6-6 6M40 25v3a8 8 0 0 1-8 8H8M14 42l-6-6 6-6"/>'),
+  nochmal1: strich('<path d="M8 23v-3a8 8 0 0 1 8-8h24M34 6l6 6-6 6M40 25v3a8 8 0 0 1-8 8H8M14 42l-6-6 6-6M21.500 21.500l3-2v10"/>'),
+  sternvoll: strich('<path fill="currentColor" d="M24 5l5.8 11.8 13 1.9-9.4 9.2 2.2 13L24 34.8l-11.6 6.1 2.200-13-9.400-9.200 13-1.900z"/>'),
+  listeplus: strich('<path d="M6 12h26M6 23h26M6 34h14M34 28v14M27 35h14"/>'),
+  zurueck: strich('<path d="M17 8L6 19l11 11"/><path d="M7 19h22a12 12 0 0 1 0 24H16"/>'),
   weg: strich('<path d="M8 13h32M19 13V7h10v6M12 13l2 28h20l2-28M20.5 21v12M27.5 21v12"/>'),
 };
 export function zeichen(name) {
@@ -62,7 +75,8 @@ export function nachbar(von, liste, taste, frei = false) {
   for (const k of liste) {
     if (k === von || !sichtbar(k)) continue;
     const b = k.getBoundingClientRect(), [bx, by] = mitte(b), weg = (waag ? bx - ax : by - ay) * vor;
-    if (weg <= 2) continue;
+    /* 9.2.1: Gewählte Karten sind angehoben oder größer. Ihre Nachbarn liegen deshalb ein paar Pixel tiefer, aber nicht in der nächsten Reihe. */
+    if (weg <= (waag ? 2 : Math.max(2, Math.min(a.height, b.height) * 0.2))) continue;
     const luecke = waag ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
     if (waag && !frei && luecke > 0) continue;
     const kante = Math.max(0, waag ? (vor > 0 ? b.left - a.right : a.left - b.right) : (vor > 0 ? b.top - a.bottom : a.top - b.bottom));

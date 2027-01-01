@@ -99,7 +99,7 @@ class Menue(unittest.TestCase):
             s.wait_for_selector(".eh-abschnitt.offen .eh-abschnitt-inhalt")
             self.assertEqual(s.inner_text(".eh-seitenkopf h2"), titel)
             text = s.inner_text("main")
-            self.assertIsNone(re.search(r"\b(null|undefined|NaN)\b", text), href)
+            self.assertIsNone(re.search(r"\b(null|undefined|NaN)\b|\[object", text), href)
         self.assertEqual(self.fehler, [])
 
     def test_jede_app_mit_inhalten_hat_einen_menueeintrag(self):
@@ -107,11 +107,11 @@ class Menue(unittest.TestCase):
         s = self.anmelden()
         erwartet = {"youtube": "youtube", "spiel-musikstudio": "kreativ", "spiel-lernen": "lernquiz", "spiel-konto": "belohnungen",
                     "spiel-handys": "handyspiele",
-                    "spiel-wetter": "extras", "spiel-schule": "schule", "spiel-kinderwelten": "kinderwelten", "spiel-radar": "extras",
-                    "spiel-news": "extras", "spiel-fotoalbum": "fotoalbum", "spiel-malen": "malen", "gute-nacht": "hoerbuecher",
+                    "spiel-wetter": "wetter", "spiel-schule": "schule", "spiel-kinderwelten": "kinderwelten", "spiel-radar": "radar",
+                    "spiel-news": "news", "spiel-fotoalbum": "fotoalbum", "spiel-malen": "malen", "gute-nacht": "hoerbuecher",
                     "spiel-wecker": "wecker", "spiel-hilfe": "telegram", "spiel-bassabenteuer": "bass_fortschritt", "spiel-lieder": "lieder",
                     "spiel-meintag": "meintag", "spiel-franzi": "franzi", "spiel-nachrichten": "post", "spiel-gestalten": "design",
-                    "archiv-video": "videothek", "archiv-musik": "musik", "spiel-huepfen": "huepfen_level"}
+                    "archiv-video": "videothek", "archiv-musik": "musik", "spiel-huepfen": "huepfen_level", "spiel-insel": "grosse_spiele", "spiel-fit": "grosse_spiele", "spiel-schatzkiste": "schatzkiste"}
         geprueft = 0
         for app, bereich in erwartet.items():
             s.evaluate("id => { location.hash = '#apps/' + id; }", app)
@@ -168,7 +168,7 @@ class Menue(unittest.TestCase):
     def test_alte_adressen_fuehren_weiter(self):
         s = self.anmelden()
         for alt, bereich in (("#regeln/abend", "wecker"), ("#familie/bilder", "fotoalbum"), ("#huepfen", "huepfen_level"),
-                             ("#youtube", "youtube"), ("#regeln/internet", "internet")):
+                             ("#youtube", "youtube"), ("#lernen/retro", "retro"), ("#franzi/belohnungen/andenken", "andenken"), ("#franzi/belohnungen/schatzkiste", "schatzkiste"), ("#regeln/internet", "internet"), ("#mehr/extras/news", "news"), ("#lernen/schule", "schule"), ("#lernen/witze", "witze")):
             s.evaluate("h => { location.hash = h; }", alt)
             s.wait_for_selector(".eh-abschnitt.offen[data-bereich=%s]" % bereich)
 

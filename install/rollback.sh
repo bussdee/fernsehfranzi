@@ -24,7 +24,8 @@ eigene() {   # Dateien, die nur install.sh anlegt: zurückholen, oder entfernen,
 }
 geaenderte() {   # Dateien anderer Programme, die install.sh nur ändert: zurückholen, nie entfernen
   case "$1" in
-    /etc/xdg/labwc/autostart|*/.config/labwc/autostart|*/es_input.cfg|*/es_settings.cfg|*/retroarch.cfg|*/retroarch-core-options.cfg) return 0 ;;
+    /etc/xdg/labwc/autostart|*/.config/labwc/autostart|*/es_input.cfg|*/es_settings.cfg|*/retroarch.cfg|*/retroarch-core-options.cfg|\
+    /etc/plymouth/plymouthd.conf) return 0 ;;
   esac
   return 1
 }

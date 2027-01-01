@@ -175,9 +175,54 @@ class Tagesrunde(Basis):
         inhalte = {"quiz": [{"frage": "Wie heißt der Hund?", "richtig": "Bello", "falsch": ["Rex", "Waldi", "Max"]}],
                    "englisch": [{"en": w, "de": d} for w, d in (("tree", "Baum"), ("river", "Fluss"), ("hill", "Hügel"), ("lake", "See"))]}
         q = self.quelle(eigene=eigen, inhalte=inhalte)
-        for sid in ("eigen-deutsch/e1", "eigen-quiz/fragen", "eigen-schule/woerter"):
+        for sid in ("eigen-deutsch/e1", "eigen-schule/woerter"):
             ende, _, _, _ = self.spiele(MONTAG, "station", sid, q=q)
             self.assertEqual(ende["richtig"], ende["gesamt"])
+        self.assertEqual(self.l.d["stationen"]["eigen-deutsch/e1"]["tage"], [], "drei Aufgaben lassen sich üben, zählen aber nicht als Station")
+
+    def test_quizfragen_der_eltern_nur_einzeln_im_fach(self):
+        """9.3.2: Zwei Fragen waren eine eigene Station - 18-mal am Tag gestellt, mit Diamanten."""
+        inhalte = {"quiz": [{"frage": f, "richtig": "Bello", "falsch": ["Rex", "Waldi", "Max"], **x} for f, x in (("Wie heißt der Hund?", {}), ("Wie heißt der andere Hund?", {"fach": "sachkunde"}), ("Nur Handys?", {"fach": "aus"}))]}
+        q = self.quelle(inhalte=inhalte)
+        ohne = self.quelle()
+        self.assertEqual([s["sid"] for f in q.faecher() for s in q.stationen(f)], [s["sid"] for f in ohne.faecher() for s in ohne.stationen(f)], "keine eigene Station")
+        self.assertFalse(any("Hund" in s["name"] or "Quiz" in s["name"] for s in self.l.karte(q, "wissen")))
+        with self.assertRaises(ValueError):
+            self.l.beginne(q, MONTAG, "station", "eigen-quiz-wissen/fragen")
+        wissen, sach = [next(s["sid"] for s in q.stationen(f)) for f in ("wissen", "sachkunde")]
+        fragen = lambda: [t for t, w in self.l.d["offen"]["plan"] if t.startswith(lernen.FRAGEN)]
+
+        def runde(tag, sid, richtig=True):
+            st = self.l.beginne(q, tag, "station", sid)
+            dabei, ereignisse, n = fragen(), [], st["gesamt"]
+            while st["aufgabe"]:
+                a = q.aufgabe(st["aufgabe"]["id"], self.l._form(st["aufgabe"]["id"]))
+                eigen = a["id"].startswith(lernen.FRAGEN)
+                erg, e = self.l.antworte(q, tag, st["runde"], st["pos"], lernen.loesung(a) if richtig or not eigen else None, 5)
+                if eigen:
+                    self.assertEqual(e, [], "keine Belohnung für eigene Fragen")
+                st = erg["weiter"]
+            ende, _, spiegel = self.l.schliesse_ab(q, tag, st["runde"])
+            self.assertFalse(any("eigen-quiz" in s[0] or "Frage" in s[1] for s in spiegel))
+            return dabei
+        self.assertEqual(len(runde(MONTAG, wissen)), 1)
+        for _ in range(3):
+            self.assertEqual(runde(MONTAG, wissen), [], "am selben Tag nicht noch einmal")
+        self.assertEqual(len(runde(MONTAG, sach, richtig=False)), 1, "jede Frage in ihrem Fach")
+        self.assertEqual(runde(MONTAG + timedelta(days=1), wissen), [])
+        self.assertEqual(len(runde(MONTAG + timedelta(days=1), sach)), 1, "falsch beantwortet: morgen noch einmal")
+        self.assertEqual(len(runde(MONTAG + timedelta(days=7), wissen)), 1)
+        self.assertEqual(runde(MONTAG + timedelta(days=14), wissen), [], "wird immer seltener")
+        self.assertFalse([k for wo in ("stationen", "karten", "abzeichen") for k in self.l.d[wo] if k.startswith("eigen-quiz")])
+        self.l.beginne(q, MONTAG + timedelta(days=30), "tag")
+        self.assertEqual(len(fragen()), 1, "höchstens eine in der Tagesrunde")
+
+    def test_alte_quiz_station_wird_aufgeraeumt(self):
+        self.l.d["stationen"]["eigen-quiz/fragen"] = {"n": 18, "r": 16, "tage": ["2026-12-29"], "zuletzt": "2026-12-29", "merke": []}
+        self.l.d["karten"]["eigen-quiz/fragen/q2"] = {"f": 0, "am": "2026-12-30", "n": 1}
+        self.l.speichern()
+        neu = lernen.Lernen(self.pfad).d
+        self.assertFalse([k for wo in ("stationen", "karten") for k in neu[wo] if k.startswith("eigen-quiz")])
 
 
 class SerieUndWoche(Basis):

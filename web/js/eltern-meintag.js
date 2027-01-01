@@ -151,11 +151,11 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
       zeile("Ranzen-Check einschalten", schalter(r.aktiv, (an) => { r.aktiv = an; speichernM({ sofort: true }); })),
       el("div", { class: "eh-feld eh-ranzen-tage" }, el("span", { text: "Packen an diesen Tagen" }),            /* 8.0.13 */
         tageWahl(r.tage || [0, 1, 2, 3, 4, 5, 6], (tage) => { r.tage = tage; speichernM({ sofort: true }); })),
-      hilfe("Aus dem Stundenplan der Klassenkiste (Lernen & Spielen → Schule muss an sein) entsteht für den nächsten Schultag eine Packliste: " +
+      hilfe("Aus dem Stundenplan der Klassenkiste (Online-Angebote → Klassenkiste, Kachel „Schule“ muss an sein) entsteht für den nächsten Schultag eine Packliste: " +
             "was immer mit muss, dazu die Sachen der Fächer, die dran sind. Fällt eine Stunde aus, fehlt auch ihr Fach. Am Fernseher steht sie " +
             "in „Mein Tag“ unter „🎒 Ranzen“ und gilt bis zum Schultag. An Tagen ohne Haken (z. B. Samstag) erscheint kein Ranzen-Check."),
       el("div", { class: "eh-feld" }, el("span", { text: "Immer dabei" }),
-        eingabe(kommaListe(r.immer), (v, i) => { r.immer = ausKomma(v); speichernM({ feld: i }); }, { type: "text", maxlength: 300, placeholder: "Federmäppchen, Hausaufgabenheft, Brotdose", class: "eh-breit" })),
+        eingabe(kommaListe(r.immer), (v, i) => { r.immer = ausKomma(v); speichernM({ feld: i }); }, { type: "text", maxlength: 300, placeholder: "z. B. Federmäppchen, Brotdose", class: "eh-breit" })),
       el("h4", { text: "Fach → Sachen" }), box,
       el("datalist", { id: "eh-faecher" }, ...faecher.map((f) => el("option", { value: f }))),
       faecher.length ? hilfe("Fächer im Stundenplan: " + faecher.join(", ")) : hilfe("Fächer werden vorgeschlagen, sobald die Schule-Seite den Stundenplan geholt hat."),
@@ -232,13 +232,13 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
   function karteSterne() {
     const h = d.meintag_heute || {};
     return karte("💎 Diamanten & Franzi",
-      h.aktiv ? el("div", { class: "eh-gross", text: `💎 ${h.sterne} · Level ${h.level}` }) : null,
+      h.aktiv ? el("div", { class: "eh-gross", text: `💎 ${h.sterne} · Level ${h.level}` }) : el("p", { class: "eh-app-stand", text: "Den Kontostand und jede Buchung seht ihr oben unter „Konto“." }),
       hilfe("Wie viele Diamanten es wofür gibt, stellt ihr unter „Wofür gibt es wie viele Diamanten?“ ein. Listen zählen nur, wenn sie bis „fertig um“ geschafft sind. " +
             "Alle 10 verdienten Diamanten steigt Franzi ein Level. Level 2 bis 7 bringen je einen neuen Raum. " +
             "Dafür braucht es außerdem genug Diamanten-Tage (Tage mit mindestens einem Diamanten: 4 für den ersten neuen Raum, 30 für den letzten). " +
-            "Mit Level 10 wird Franzi golden, mit Level 25 bekommt sie Arme und Beine. Alles andere gibt es im Diamanten-Shop. Ist Franzi als Haustier aus, " +
+            "Mit Level 10 wird Franzi golden, mit Level 25 bekommt sie Arme und Beine. Alles andere gibt es im Shop. Ist Franzi als Haustier aus, " +
             "zieht euer Kind die Sachen unter „Mein Tag → 🌟 Franzi“ an. Sonntags zeigt der Fernseher einen Wochenrückblick."),
-      hilfe("Zeit gibt es für Diamanten nicht. Extra-Zeit schenkt ihr selbst: unter „Zeit & Regeln“, per Telegram oder mit einem Gutschein."));
+      hilfe("Diamanten gegen Zeit tauschen geht nur, wenn ihr es unter „Shop & Preise“ erlaubt. Extra-Zeit schenken könnt ihr immer: unter „Zeit & Regeln“, per Telegram oder mit einem Gutschein."));
   }
   /* 6.9: Franzi als Haustier + Sterne-Shop */
   function karteFranzi() {
@@ -450,7 +450,7 @@ export function meinTagKarten({ klangWahl, laden, liedWahl, zeichne }) {
         if (k.start) { preise.append(eintrag(k, "von Anfang an da")); continue; }
         const hat = (d.franzi_besitz || []).includes(k.id);
         /* 6.9.37: Level-Belohnungen haben keinen Preis (verschenken geht trotzdem) */
-        if (k.level) { preise.append(eintrag(k, `Belohnung für Level ${k.level}` + (k.tage ? ` + ${k.tage} Diamanten-Tage` : ""),
+        if (k.level || k.spiel) { preise.append(eintrag(k, k.spiel ? `Mitbringsel aus dem Spiel „${k.spiel}“` : `Belohnung für Level ${k.level}` + (k.tage ? ` + ${k.tage} Diamanten-Tage` : ""),
           hat ? el("small", { text: "✔ hat sie" }) : knopf("🎁", () => sende("/api/eltern/franzi-geschenk", { item: k.id }).then((a) => {
             d.franzi_besitz = a.besitz; zeige(`${a.name} ist bei Franzi – sie sagt es beim nächsten Besuch.`); return a; }), "leise rund"))); continue; }
         /* 8.0.16: je Ding „im Shop“ an/aus; ohne eigenen Preis gilt der Grundpreis × „Alle Preise“ */

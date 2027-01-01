@@ -104,7 +104,8 @@ class UeberHttp(unittest.TestCase):
         with open(os.path.join(REPO, "web", "js", "mitspielen.js"), encoding="utf-8") as f:
             m = f.read()
         self.assertIn('anfrage("/api/raum/neigung"', m)
-        self.assertIn("DeviceOrientationEvent.requestPermission", m)
+        self.assertIn("window.DeviceOrientationEvent", m)
+        self.assertIn("K.requestPermission()", m)
         with open(os.path.join(REPO, "web", "js", "spiele", "neigung.js"), encoding="utf-8") as f:
             self.assertIn('new EventSource("/api/raum/neigung/strom")', f.read())
 

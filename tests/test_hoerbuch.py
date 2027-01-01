@@ -331,19 +331,16 @@ class PlayerImBrowser(unittest.TestCase):
         seite.wait_for_selector(".kachel[data-id=gute-nacht]")
         seite.wait_for_function("window.FernsehFranzi && FernsehFranzi.zeige('gute-nacht')")
         seite.click(".kachel[data-id=gute-nacht]")
-        seite.wait_for_selector(".hb-eintrag")
-        seite.wait_for_selector(".hb-eintrag img.hb-cover")                     # Bibi hat ein Cover, die drei ??? nicht
-        self.assertEqual(seite.locator(".hb-eintrag .hb-name").all_inner_texts(), ["Bibi Blocksberg", "Die drei ??? Kids"])
-        self.assertEqual(seite.locator(".hb-eintrag .hb-symbol-klein").count(), 1)
-        self.assertEqual(seite.locator(".hb-eintrag").all_inner_texts()[2], "🎵 Einzeln")
+        seite.wait_for_selector(".gn .rg-karte")
+        seite.wait_for_selector(".gn .rg-karte .rg-bild.da")                    # Bibi hat ein Cover, die drei ??? nicht
+        self.assertEqual(seite.evaluate("[...document.querySelectorAll('.gn .rg-karte')].map((k) => k.dataset.name)"), ["Bibi Blocksberg", "Die drei ??? Kids", "Einzeln"])
+        self.assertEqual(seite.locator(".gn .rg-bild.da").count(), 1)
         seite.keyboard.press("Enter")                                   # Ordner öffnen
-        seite.wait_for_selector("text=🎵 Folge 1")
-        self.assertEqual(seite.locator(".hb-eintrag").all_inner_texts(),
-                         ["⬆ Zurück", "🎵 Folge 1", "🎵 Folge 2", "🎵 Folge 10"])
-        seite.keyboard.press("ArrowDown")
+        seite.wait_for_selector(".gn-folge")
+        self.assertEqual(seite.locator(".gn-folge > span").all_inner_texts(), ["Folge 1", "Folge 2", "Folge 10"])
         medientaste(seite, "MediaPlay")                               # PLAY -> erst die Sleep-Zeit
         seite.wait_for_selector(".hb-wahl:not([hidden])")
-        self.assertIn("5 min", seite.inner_text(".hb-wahl"))
+        self.assertIn("5 min", seite.inner_text(".hb-wahl").replace("\n", " "))
         seite.keyboard.press("ArrowLeft")
         seite.keyboard.press("ArrowLeft")
         seite.keyboard.press("ArrowLeft")                               # 30 -> 20 -> 15 -> 10 min ...

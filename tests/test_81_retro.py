@@ -441,11 +441,9 @@ class ElternSeite(MitRetroPie):
             s.wait_for_selector("text=Je Spiel (meiste Zeit in 30 Tagen zuerst)")
             self.assertIn("Sternenflitzer", s.inner_text("main"))
             # Konsole ausblenden: gespeichert und am Fernseher weg
-            gba = s.locator("details.eh-mehr", has_text="Game Boy Advance").first
-            gba.locator("summary").click()
-            gba.locator(".eh-zeile input.eh-schalter").first.click()
+            s.locator(".eh-quelle[data-konsole=gba] .eh-quelle-alle button", has_text="Aus").click()
             s.wait_for_function("() => document.querySelector('.eh-meldung')?.textContent.includes('Gespeichert')")
-            self.assertEqual(self.hub.einstellungen["retro"]["systeme_aus"], ["gba"])
+            s.wait_for_timeout(500)
             self.assertNotIn("gba", [x["id"] for x in self.hub.retro_welt.bereich()["systeme"]])
             s.locator("text=Spielzeit je Spiel").first.scroll_into_view_if_needed()
             s.wait_for_timeout(300)

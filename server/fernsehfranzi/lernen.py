@@ -7,6 +7,7 @@ Reine Lernlogik ohne Hub und ohne Belohnungskonto: ``antworte`` und ``schliesse_
 - Eine falsche Aufgabe kommt in die Lernkartei und nach 1, 3, 7 und 16 Tagen wieder; nach vier Mal richtig ist sie gelernt.
 - Die richtige Lösung verlässt den Server erst mit der Antwort des Kindes.
 """
+import hashlib
 import random
 from collections import OrderedDict
 from datetime import date, timedelta
@@ -20,6 +21,9 @@ KARTEN_MAX, TAGE_MAX, MERKE_MAX = 300, 200, 40
 JOKER_MONAT = 2
 SPEICHERE_ALLE = 5                    # Antworten: schont die SD-Karte, bei Stromausfall fehlen höchstens so viele
 NOCHMAL_MAX = 5
+FRAGEN = "eigen-quiz-"                # Pakete mit den einzelnen Fragen der Eltern, je Fach (keine Station auf der Karte)
+FRAGE_AB, FRAGE_PAUSE, FRAGEN_MAX = 4, (1, 7, 14, 30), 400      # ab so vielen Aufgaben je Runde; Tage Pause: falsch, 1x, 2x, öfter richtig
+STATION_AB = 4                        # eigene Stationen mit weniger Aufgaben können nicht „sitzen“
 TAKT_VORGABE = 28                     # Sekunden je Aufgabe, bis die Person eigene Werte hat
 FRUEHER = "frueher"                   # Vorwissen aus 8.x zählt als ein Tag
 
@@ -96,10 +100,16 @@ def eigene_pakete(einst, inhalte):
             je.setdefault(s["fach"], []).append({"id": s["id"], "name": s["name"], "symbol": "✏️", "ziel": "Aufgaben von Mama und Papa", "aufgaben": s["aufgaben"]})
     for fach, st in je.items():
         dazu("eigen-" + fach, "Eigene Aufgaben", fach, st)
-    quiz = [{"id": "q%d" % n, "art": "wahl", "frage": q["frage"], "richtig": q["richtig"], "falsch": list(q["falsch"])}
-            for n, q in enumerate(inhalte.get("quiz") or [], 1) if q["richtig"] not in q["falsch"] and len(set(q["falsch"])) == 3]
-    dazu("eigen-quiz", "Unser Familien-Quiz", "wissen", [{"id": "fragen", "name": "Unser Familien-Quiz", "symbol": "🏠", "ziel": "Fragen von Mama und Papa",
-                                                         "alt": ["wissen:eigene"], "aufgaben": quiz}] if quiz else [])
+    # 9.3.2: Fragen der Eltern sind keine eigene Station mehr, sie kommen einzeln in die Runden ihres Fachs (Lernen._familienfrage)
+    je = {}
+    for q in inhalte.get("quiz") or []:
+        fach = q.get("fach", "wissen")
+        if fach in lernpaket.FAECHER and q["richtig"] not in q["falsch"] and len(set(q["falsch"])) == 3:
+            kennung = "q" + hashlib.md5(q["frage"].strip().encode("utf-8")).hexdigest()[:10]
+            je.setdefault(fach, OrderedDict())[kennung] = {"id": kennung, "art": "wahl", "frage": q["frage"], "richtig": q["richtig"], "falsch": list(q["falsch"])}
+    for fach, fragen in je.items():
+        dazu(FRAGEN + fach, "Fragen von zu Hause", fach, [{"id": "fragen", "name": "Frage von zu Hause", "symbol": "🏠", "ziel": "Fragen von zu Hause",
+                                                          "aufgaben": list(fragen.values())}])
     woerter, en, de = [], set(), set()
     for w in inhalte.get("englisch") or []:
         if w["en"] not in en and w["de"] not in de:
@@ -124,7 +134,12 @@ class Quelle:
         return self._kurz.get(pid) or self.bib.pakete().get(pid)
 
     def alle(self):
-        return list(self.bib.pakete().values()) + list(self._kurz.values())
+        return list(self.bib.pakete().values()) + [p for pid, p in self._kurz.items() if not pid.startswith(FRAGEN)]
+
+    def familienfragen(self, fach):
+        """Kennungen der einzelnen Fragen der Eltern zu einem Fach."""
+        p = self.eigene.get(FRAGEN + fach)
+        return ["%s/fragen/%s" % (p["id"], a["id"]) for a in p["stationen"][0]["aufgaben"]] if p else []
 
     def paket(self, pid):
         return self.eigene.get(pid) or self.bib.paket(pid)
@@ -299,7 +314,7 @@ def stimmt(a, antwort):
 # ---------------------------------------------------------------- Stand einer Person
 def _leer():
     return {"schema": 1, "karten": {}, "gelernt": 0, "stationen": {}, "tage": {}, "offen": None, "sterne": 0, "abzeichen": {}, "truhen": {},
-            "klasse": 0, "importiert": False, "serie_best": 0}
+            "klasse": 0, "importiert": False, "serie_best": 0, "fragen": {}}
 
 
 class Lernen:
@@ -309,6 +324,9 @@ class Lernen:
         self.d = _leer()
         if isinstance(d, dict):
             self.d.update({k: v for k, v in d.items() if k in self.d and (v is None or isinstance(v, type(self.d[k])) or k == "offen")})
+        for wo in ("stationen", "karten", "abzeichen"):          # 9.3.2: Reste der früheren Station „Unser Familien-Quiz“
+            for k in [k for k in self.d[wo] if k.startswith("eigen-quiz/")]:
+                del self.d[wo][k]
 
     def speichern(self):
         daten.schreibe_json(self.pfad, self.d)
@@ -522,19 +540,31 @@ class Lernen:
             vorher = (fach, e[-1][1])
         return aus
 
+    def _familienfrage(self, quelle, jetzt, plan, faecher):
+        """Höchstens eine Frage der Eltern unter die normalen Aufgaben mischen: nur zum passenden Fach und nur, wenn sie wieder dran ist."""
+        heute = jetzt.date().isoformat()
+        frei = [t for f in faecher for t in quelle.familienfragen(f) if self.d["fragen"].get(t, {}).get("am", "") <= heute]
+        if len(plan) >= FRAGE_AB and frei:
+            zuletzt = lambda t: self.d["fragen"].get(t, {}).get("am", "")
+            tid = min(frei, key=lambda t: (zuletzt(t), self.z.random()))
+            text = [((quelle.aufgabe(t) or {}).get("text") or {}).get("id") for t, _ in plan] + [None]
+            plan.insert(self.z.choice([i for i in range(3, len(plan) + 1) if not text[i] or text[i] != text[i - 1]]), (tid, "familie"))      # nie mitten in einen Lesetext
+        return plan
+
     def beginne(self, quelle, jetzt, art="tag", sid=None):
         """Neue Runde. art: tag (Tagesrunde) · station (eine Station üben) · wackel (nur Fehler wiederholen)."""
         if art == "tag":
-            plan = self._tagesplan(quelle, jetzt)
+            plan = self._familienfrage(quelle, jetzt, self._tagesplan(quelle, jetzt), quelle.faecher())
         elif art == "station":
             s = quelle.station_kurz(sid)
-            if not s:
+            if not s or sid.startswith(FRAGEN):
                 raise ValueError("Diese Station gibt es nicht mehr.")
             karten = [t for t in self.faellig(quelle, jetzt) if t.startswith(sid + "/")][:3]
             plan = [(t, "karte") for t in karten]
             plan += [(tid, "wied") for e in self._einheiten(quelle, sid, 8 - len(plan)) for tid, _ in e if tid not in karten]
             if s["knobel"]:
                 plan += [(tid, "knobel") for e in self._einheiten(quelle, sid, 1, knobel=True) for tid, _ in e]
+            plan = self._familienfrage(quelle, jetzt, plan, [s["fach"]])
         elif art == "wackel":
             tids = self.faellig(quelle, jetzt)[:12]
             tids += [t for t in self.faellig(quelle, jetzt, nur_heute=False) if t not in tids][:max(0, 8 - len(tids))]
@@ -619,13 +649,21 @@ class Lernen:
     def _zaehle(self, quelle, jetzt, a, tid, wofuer, ok, tag):
         heute, o = jetzt.date().isoformat(), self.d["offen"]
         s = quelle.station_kurz(a["station"])
-        st = self._station(a["station"])
-        for z in (st, tag):
-            z["n"] += 1
-            z["r"] += ok
+        tag["n"] += 1
+        tag["r"] += ok
         f = tag["f"].setdefault(s["fach"], [0, 0])
         f[0] += 1
         f[1] += ok
+        if tid.startswith(FRAGEN):                               # zählt als Aufgabe des Tages, aber nie als Station: kein „sitzt“, keine Diamanten
+            alt = self.d["fragen"].get(tid, {}).get("n", 0)
+            n = alt + 1 if ok else 0
+            self.d["fragen"][tid] = {"n": n, "am": (jetzt.date() + timedelta(days=FRAGE_PAUSE[min(n, len(FRAGE_PAUSE) - 1)])).isoformat()}
+            for t in sorted(self.d["fragen"], key=lambda t: self.d["fragen"][t]["am"])[:-FRAGEN_MAX]:
+                del self.d["fragen"][t]
+            return []
+        st = self._station(a["station"])
+        st["n"] += 1
+        st["r"] += ok
         if st.get("heute", [""])[0] != heute:
             st["heute"] = [heute, 0, 0]
         st["heute"][1] += 1
@@ -637,7 +675,8 @@ class Lernen:
         self._karte(tid, ok, jetzt)
         _, n, r = st["heute"]
         aus = []
-        if n >= min(SITZT_AB, max(2, s["anzahl"]) if not s["muster"] else SITZT_AB) and r / n >= SITZT_ANTEIL:
+        zu_klein = a["station"].startswith("eigen-") and s["anzahl"] < STATION_AB      # wenige eigene Aufgaben: üben ja, belohnen nein
+        if not zu_klein and n >= min(SITZT_AB, max(2, s["anzahl"]) if not s["muster"] else SITZT_AB) and r / n >= SITZT_ANTEIL:
             if st.get("wackelt"):
                 st["wackelt"] = False
                 aus.append({"art": "wieder", "sid": a["station"], "name": s["name"], "symbol": s["symbol"]})
@@ -689,7 +728,7 @@ class Lernen:
             if tag["runde"] == 1:
                 ereignisse.append({"art": "tag", "gut": r / n >= .5})
         fortschritt = bool(o["neu"]) or tag["runde"] == 1 and o["art"] == "tag" or sum(1 for _, w, _ in erste if w == "karte") >= SITZT_AB
-        for sid in {"/".join(t.split("/", 2)[:2]) for t, _, _ in erste}:      # ernsthaft geübt: sitzt heute noch nicht und ist nicht gekonnt
+        for sid in {"/".join(t.split("/", 2)[:2]) for t, _, _ in erste if not t.startswith(FRAGEN)}:      # ernsthaft geübt: sitzt heute noch nicht und ist nicht gekonnt
             x = self.d["stationen"].get(sid) or {}
             fortschritt = fortschritt or not x.get("gekonnt") and jetzt.date().isoformat() not in x.get("tage", [])
         self.d["offen"] = None
@@ -703,6 +742,8 @@ class Lernen:
         """Ergebnis je Station in der Sprache von 8.x: (Schlüssel, Name, richtig, gesamt, zählt als Runde)."""
         je = OrderedDict()
         for tid, _, e in erste:
+            if tid.startswith(FRAGEN):
+                continue
             sid = "/".join(tid.split("/", 2)[:2])
             x = je.setdefault(sid, [0, 0])
             x[0] += e

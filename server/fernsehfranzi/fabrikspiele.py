@@ -571,6 +571,9 @@ class Fabrikspiele:
             if len(json.dumps(s)) > MAX_STAND:
                 raise ValueError("Der Spielstand ist zu groß geworden.")
             daten.schreibe_json(self.hub._pfad(DATEI), s)
+        if "ergebnis" in d and art == "detektiv":                             # 9.3: Andenken
+            self.hub.familie.erfolg("detektiv", sum(1 for f in s["detektiv"].values() if f.get("geloest")))
+            antwort["andenken"] = self.hub.abenteuer.aus_erfolg("detektiv")
         return antwort
 
     def _abschliessen(self, spiele, art, spiel, x, s, e):

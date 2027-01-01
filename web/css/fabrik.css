@@ -225,7 +225,7 @@ body:is([data-ansicht="klar"][data-licht="tag"], [data-ansicht="franzis-welt"]) 
 .fa-endliste > div { display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 1.8rem; border-radius: 1.4rem; background: var(--flaeche-2); }
 .fa-endliste .fa-symbol { font-size: 5.4rem; }
 .fa-endliste b { font-size: 2.6rem; line-height: 1.2; }
-.fa-endliste .fehlt { opacity: .6; }
+.fa-endliste .fehlt { opacity: .8; }
 
 /* Abenteuer */
 .fa-abenteuer { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 3rem; }

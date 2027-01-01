@@ -103,15 +103,37 @@ h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
   box-shadow: inset 0 0 0 3px #33406a; }
 .mk-balken i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(#ffd34d, #ff6b3d); transition: height .05s linear; }
 
-/* 8.0.148: Lenkfeld (Neigen oder Finger) */
-.ng-box { margin: 14px auto 0; max-width: 420px; text-align: center; }
-.ng-feld { position: relative; margin: 0 auto; width: min(78vw, 42vh, 360px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#26345e, #141c33);
-  box-shadow: inset 0 0 0 3px #33406a; touch-action: none; overflow: hidden; }
-.ng-kreuz::before, .ng-kreuz::after { content: ""; position: absolute; background: #33406a; }
-.ng-kreuz::before { left: 50%; top: 10%; bottom: 10%; width: 2px; }
-.ng-kreuz::after { top: 50%; left: 10%; right: 10%; height: 2px; }
-.ng-punkt { position: absolute; left: 41%; top: 41%; width: 18%; height: 18%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #ffd34d 40%, #e08a1e);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, .5); transition: transform .06s linear; }
+/* v10: Lenkfeld - der Stick entsteht, wo der Daumen aufsetzt */
+.ng-box { margin: 14px auto 0; width: 100%; max-width: 520px; text-align: center; }
+.ng-feld { position: relative; width: 100%; height: clamp(230px, 46vh, 420px); border-radius: 28px; background: radial-gradient(circle at 50% 50%, #26345e, #141c33 75%);
+  box-shadow: inset 0 0 0 3px #33406a; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
+.ng-feld.greift { box-shadow: inset 0 0 0 3px var(--akzent); }
+.ng-stick { position: absolute; left: 50%; top: 50%; width: 196px; height: 196px; margin: -98px 0 0 -98px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, transparent 0 21px, rgba(255, 255, 255, .16) 22px 23px, transparent 24px), rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .28); }
+.ng-punkt { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d8, #ffd34d 45%, #e08a1e);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .5); will-change: transform; }
 .ng-info { margin: 10px 0; }
 .ng-knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .ng-knoepfe .knopf { width: auto; padding: 10px 18px; }
+.ng-mehr { margin: 10px 0 0; } .ng-mehr summary { padding: 10px; color: inherit; opacity: .85; cursor: pointer; }
+.lw-reihe { display: flex; gap: 6px; margin: 6px 0; }
+.lw-knopf { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 8px 6px; border: 2px solid #33406a; border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: 16px; font-weight: 700; }
+.lw-knopf.an { border-color: var(--akzent2, #ffd34d); background: rgba(255, 255, 255, .14); }
+
+/* 9.1.2: Bewegungssensor, Schüttelfeld, Farbblitz */
+body[data-spiel="murmel"], body[data-spiel="floss"] { --akzent: #1fa3d8; --akzent2: #7fe3c4; }
+body[data-spiel="rennen"], body[data-spiel="ball"] { --akzent: #2fb46c; --akzent2: #ffd34d; }
+body[data-spiel="abwehr"], body[data-spiel="guckt"] { --akzent: #7c5cff; --akzent2: #ff9a3c; }
+[hidden] { display: none !important; }
+.sensor-karte { background: var(--karte); border: 2px solid var(--akzent); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; margin: 0; }
+.sensor-karte.gut { border-color: #3bd16f; text-align: center; }
+.sensor-karte ol { margin: 8px 0 0; padding-left: 22px; line-height: 1.45; } .sensor-karte summary { padding: 8px 0; font-weight: 700; }
+.sch-feld { position: relative; display: grid; place-items: center; margin: 0 auto; padding: 0; border: 0; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
+  width: min(78vw, 42vh, 360px); aspect-ratio: 1; border-radius: 50%; background: #1b2440; box-shadow: inset 0 0 0 4px #3bd16f; }
+.sch-kraft { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(#3bd16f, #1d7a45); transform: scale(.35); transition: transform .08s linear; }
+.sch-bild { position: relative; font-size: 84px; } .sch-bild::before { content: "🏃"; }
+[data-blick="steh"] .sch-feld { box-shadow: inset 0 0 0 10px #ff5a4e; } [data-blick="steh"] .sch-kraft { background: radial-gradient(#ff8a7f, #b8261c); }
+[data-blick="steh"] .sch-bild::before { content: "✋"; }
+#blitz { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 5; box-shadow: inset 0 0 90px 30px var(--blitz, #fff); }
+#blitz.an { animation: blitz .5s ease-out; }
+@keyframes blitz { 0% { opacity: .95; } 100% { opacity: 0; } }

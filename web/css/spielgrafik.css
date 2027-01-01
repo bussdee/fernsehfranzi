@@ -5,7 +5,7 @@
 @font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-tiere.ttf") format("truetype"); font-display: block;
   unicode-range: U+26F8, U+E001, U+E002, U+E003, U+E004, U+1F381, U+1F384, U+1F385, U+1F388, U+1F389, U+1F3BF, U+1F3F0, U+1F404, U+1F409, U+1F40B, U+1F40C, U+1F40D, U+1F414, U+1F419, U+1F41A, U+1F41C, U+1F41E, U+1F41F, U+1F420, U+1F421, U+1F422, U+1F423, U+1F427, U+1F42C, U+1F42D, U+1F430, U+1F431, U+1F432, U+1F433, U+1F435, U+1F436, U+1F437, U+1F438, U+1F43B, U+1F43C, U+1F451, U+1F47B, U+1F47D, U+1F47E, U+1F514, U+1F56F, U+1F916, U+1F980, U+1F981, U+1F984, U+1F987, U+1F988, U+1F989, U+1F98A, U+1F98B, U+1F98C, U+1F991, U+1F995, U+1F996, U+1F997, U+1F99C, U+1F99D, U+1F99E, U+1F9AD, U+1F9B8, U+1F9D9, U+1F9DA, U+1F9DE, U+1F9E3, U+1F9E4, U+1F9E6, U+1FAB8, U+1FABC, U+1FAE7, U+FE0F; }
 @font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-natur.ttf") format("truetype"); font-display: block;
-  unicode-range: U+2600, U+2601, U+2614, U+26A1, U+26C4, U+26F2, U+2744, U+1F308, U+1F30A, U+1F31E, U+1F327, U+1F330, U+1F331, U+1F332, U+1F333, U+1F334, U+1F335, U+1F336, U+1F337, U+1F338, U+1F33B, U+1F33C, U+1F33D, U+1F33E, U+1F33F, U+1F340, U+1F341, U+1F342, U+1F344, U+1F345, U+1F347, U+1F349, U+1F34B, U+1F34C, U+1F34E, U+1F34F, U+1F350, U+1F352, U+1F353, U+1F355, U+1F366, U+1F369, U+1F36A, U+1F36C, U+1F36D, U+1F373, U+1F375, U+1F382, U+1F383, U+1F3E0, U+1F3E1, U+1F41D, U+1F426, U+1F4A7, U+1F525, U+1F6D2, U+1F7EB, U+1F955, U+1F966, U+1F968, U+1F96C, U+1F994, U+1F9C1, U+1F9C5, U+1F9FA, U+1FAD6, U+FE0F; }
+  unicode-range: U+2600, U+2601, U+2614, U+26A1, U+26C4, U+26F2, U+2744, U+E010, U+E011, U+E012, U+E013, U+E014, U+E015, U+E017, U+1F308, U+1F30A, U+1F31E, U+1F327, U+1F330, U+1F331, U+1F332, U+1F333, U+1F334, U+1F335, U+1F336, U+1F337, U+1F338, U+1F33B, U+1F33C, U+1F33D, U+1F33E, U+1F33F, U+1F340, U+1F341, U+1F342, U+1F344, U+1F345, U+1F346, U+1F347, U+1F349, U+1F34A, U+1F34B, U+1F34C, U+1F34E, U+1F34F, U+1F350, U+1F351, U+1F352, U+1F353, U+1F355, U+1F366, U+1F369, U+1F36A, U+1F36C, U+1F36D, U+1F373, U+1F375, U+1F382, U+1F383, U+1F3E0, U+1F3E1, U+1F41D, U+1F426, U+1F4A7, U+1F525, U+1F6D2, U+1F7EB, U+1F952, U+1F954, U+1F955, U+1F95D, U+1F966, U+1F968, U+1F96C, U+1F994, U+1F9C1, U+1F9C4, U+1F9C5, U+1F9FA, U+1FAD0, U+1FAD6, U+1FADB, U+FE0F; }
 @font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-dinge.ttf") format("truetype"); font-display: block;
   unicode-range: U+26F5, U+2728, U+2B50, U+1F30D, U+1F319, U+1F31F, U+1F321, U+1F390, U+1F39A, U+1F3A4, U+1F3A7, U+1F3AA, U+1F3AE, U+1F3B2, U+1F3B5, U+1F3B6, U+1F3B7, U+1F3B8, U+1F3B9, U+1F3BA, U+1F3BB, U+1F441, U+1F442, U+1F44F, U+1F483, U+1F4A4, U+1F634, U+1F642, U+1F680, U+1F681, U+1F682, U+1F68C, U+1F692, U+1F697, U+1F69C, U+1F6B2, U+1F6BF, U+1F6C1, U+1F6CF, U+1F6F4, U+1F6F6, U+1F6F8, U+1F927, U+1F92B, U+1F932, U+1F941, U+1F9B6, U+1F9B7, U+1F9D2, U+1F9E0, U+1F9E9, U+1F9F8, U+1F9FD, U+1FA7A, U+1FA80, U+1FA81, U+1FA87, U+1FA90, U+1FA95, U+1FAA5, U+1FAA7, U+1FAB5, U+FE0F; }
 @font-face { font-family: "FF Spiel"; src: url("/fonts/spiel-zeichen.ttf") format("truetype"); font-display: block;
@@ -14,17 +14,19 @@
 
 /* ---------------------------------------------------------------- Für alle: Kontur #4a1808, Licht von links oben, Papier und Gold */
 .gemalt, .gemalt .knopf { font-family: "FF Spiel", "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
-.overlay.gemalt, .gemalt-pflege { --kontur: #4a1808; --papier: linear-gradient(160deg, #fffaf0, #f7e2b8); --gold: linear-gradient(180deg, #ffe58a, #ffb52e); --leise: #f3dfc0; }
+:is(.overlay, .fz-spiel).gemalt, .gemalt-pflege { --kontur: #4a1808; --papier: linear-gradient(160deg, #fffaf0, #f7e2b8); --gold: linear-gradient(180deg, #ffe58a, #ffb52e); --leise: #f3dfc0; }
+.franzi-haus.fz-spielt:has(.fz-spiel.gemalt), .franzi-haus.fz-spielt:has(.fz-spiel.gemalt) > .overlay-inhalt { padding: 0; }      /* 9.3.2: Spiel in Franzis Haus füllt den Bildschirm */
+.fz-spiel.gemalt { width: 100%; padding: 3vh 4vw; box-sizing: border-box; align-self: stretch; }
 .gemalt .overlay-kopf { margin-bottom: 1.4vh; padding-bottom: 1vh; }
-.overlay.gemalt .overlay-kopf { border-bottom-color: rgba(255, 236, 200, .22); }
+:is(.overlay, .fz-spiel).gemalt .overlay-kopf { border-bottom-color: rgba(255, 236, 200, .22); }
 .gemalt .overlay-kopf h2 { text-shadow: none; color: #fff6e2; background: rgba(40, 16, 6, .72); border-radius: 999px; padding: .5vh 1.4vw .6vh 1vw; }     /* 9.0.1: auf hellem Himmel und Holz lesbar */
 .gemalt .overlay-kopf .punkte { flex: 0 1 auto; margin: 0 auto; white-space: nowrap; font-size: clamp(18px, 2.1vw, 40px); font-weight: 800; color: #4a1808; background: var(--papier);
   border: 3px solid var(--kontur); border-radius: 999px; padding: .5vh 1.4vw; box-shadow: 0 .5vh 0 rgba(40, 14, 4, .5); }
 .gemalt .overlay-kopf .punkte:empty { visibility: hidden; }
 .gemalt .overlay-kopf .hilfe { font-size: clamp(15px, 1.25vw, 24px); background: rgba(40, 16, 6, .76); color: #ffeccb; border-color: rgba(255, 236, 200, .2); }
-.overlay.gemalt .knopfreihe.gross .knopf, .gemalt .knopfreihe .knopf { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); font-weight: 800;
+:is(.overlay, .fz-spiel).gemalt .knopfreihe.gross .knopf, .gemalt .knopfreihe .knopf { background: var(--papier); color: #4a1808; border: 3px solid var(--kontur); font-weight: 800;
   box-shadow: 0 .6vh 0 rgba(40, 14, 4, .6), inset 0 .25vh 0 rgba(255, 255, 255, .85); }
-.overlay.gemalt .knopfreihe.gross .knopf.gewaehlt, .gemalt .knopfreihe .knopf.gewaehlt { background: var(--gold); border-color: var(--kontur);
+:is(.overlay, .fz-spiel).gemalt .knopfreihe.gross .knopf.gewaehlt, .gemalt .knopfreihe .knopf.gewaehlt { background: var(--gold); border-color: var(--kontur);
   box-shadow: 0 0 0 .5vh #fff6d8, 0 1vh 2.4vh rgba(20, 6, 0, .55), inset 0 .25vh 0 rgba(255, 255, 255, .8); }
 .gemalt .knopf.sp-zu, .gemalt .knopf.vp-zu { opacity: 1; filter: saturate(.35) brightness(.8); }
 .gemalt .overlay-inhalt p.punkte { color: #fff6e2; text-shadow: 0 .3vh 0 rgba(40, 14, 4, .8), 0 0 1.6vh rgba(20, 6, 0, .6); }
@@ -33,7 +35,7 @@
 .gemalt .sp-banner { border: 3px solid var(--kontur); }
 
 /* ---------------------------------------------------------------- Brett- und Denkspiele: auf Franzis Holztisch */
-.overlay.spiel-seite.gemalt-brett { background: radial-gradient(ellipse 75% 70% at 38% 34%, rgba(255, 214, 150, .16), rgba(24, 8, 2, .62)),
+:is(.overlay.spiel-seite, .fz-spiel).gemalt-brett { background: radial-gradient(ellipse 75% 70% at 38% 34%, rgba(255, 214, 150, .16), rgba(24, 8, 2, .62)),
   #2a1a10 url("/bilder/spiele/memory/hintergrund.jpg") center / cover no-repeat; }
 
 /* Vier in einer Reihe */
@@ -81,7 +83,7 @@ html[data-franzi="aus"] .gemalt .mp-franzi-bild::before { content: "📺"; }
 .gemalt .pp-uhr, .gemalt .puzzle-tipp { color: #fff3dc; text-shadow: 0 .2vh .6vh rgba(20, 6, 0, .9); }
 
 /* ---------------------------------------------------------------- Franzi und Garten: gemalte Wiese */
-.overlay.spiel-seite.gemalt-natur { background: linear-gradient(180deg, rgba(40, 60, 20, .5) 0, transparent 13vh, transparent 62%, rgba(20, 40, 10, .35)),
+:is(.overlay.spiel-seite, .fz-spiel).gemalt-natur { background: linear-gradient(180deg, rgba(40, 60, 20, .5) 0, transparent 13vh, transparent 62%, rgba(20, 40, 10, .35)),
   #8cd068 var(--wiese, url("/bilder/spiele/gemalt/natur-sommer.jpg")) center / cover no-repeat; }
 .gemalt-natur canvas.spielfeld { border: .6vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur), 0 1.6vh 2.4vh rgba(20, 30, 0, .5); }
 .gemalt-natur[data-saison="fruehling"] { --wiese: url("/bilder/spiele/gemalt/natur-fruehling.jpg"); }
@@ -160,7 +162,7 @@ html[data-franzi="aus"] .gemalt .mp-franzi-bild::before { content: "📺"; }
 .gemalt-pflege .sl-franzi, .gemalt-pflege .zp-franzi { filter: drop-shadow(0 1.2vh .8vh rgba(20, 6, 0, .4)); }
 
 /* ---------------------------------------------------------------- Musik und Bühne: Vorhang, Scheinwerfer, Dielen */
-.overlay.spiel-seite.gemalt-buehne { background: linear-gradient(180deg, rgba(30, 6, 20, .55), rgba(30, 6, 20, .1) 16vh, rgba(30, 6, 20, .3)), #3a1430 url("/bilder/spiele/gemalt/buehne.jpg") center / cover no-repeat; }
+:is(.overlay.spiel-seite, .fz-spiel).gemalt-buehne { background: linear-gradient(180deg, rgba(30, 6, 20, .55), rgba(30, 6, 20, .1) 16vh, rgba(30, 6, 20, .3)), #3a1430 url("/bilder/spiele/gemalt/buehne.jpg") center / cover no-repeat; }
 .gemalt .sp-karte { background: var(--papier); color: #4a1808; border: .4vh solid var(--kontur); box-shadow: 0 .8vh 0 rgba(40, 14, 4, .6), inset 0 .3vh 0 #fff; }
 .gemalt .sp-karte small { color: #7a4a2c; }
 .gemalt .sp-karte.gewaehlt { background: var(--gold); border-color: var(--kontur); box-shadow: 0 0 0 .5vh #fff6d8, 0 1.2vh 2.4vh rgba(20, 6, 0, .6); }
@@ -168,10 +170,10 @@ html[data-franzi="aus"] .gemalt .mp-franzi-bild::before { content: "📺"; }
 .gemalt .sp-pegel { border: 3px solid var(--kontur); background: #fff3dc; }
 
 /* ---------------------------------------------------------------- Hüpfen und Action: Himmel und Hügel, Spielfeld im Holzrahmen */
-.overlay.spiel-seite.gemalt-action { background: linear-gradient(180deg, rgba(30, 50, 90, .5) 0, transparent 14vh), #58b4f4 url("/bilder/spiele/gemalt/action.jpg") center / cover no-repeat; }
+:is(.overlay.spiel-seite, .fz-spiel).gemalt-action { background: linear-gradient(180deg, rgba(30, 50, 90, .5) 0, transparent 14vh), #58b4f4 url("/bilder/spiele/gemalt/action.jpg") center / cover no-repeat; }
 .gemalt-action canvas.spielfeld { border: .6vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur), 0 1.6vh 2.4vh rgba(20, 30, 0, .5); }
 .gemalt .knopfreihe .menue-gruppe { flex-basis: 100%; display: flex; justify-content: center; color: #ffeccb; text-shadow: none; margin: 1.4vh 0 -.2vh; }
-.overlay.gemalt-action .overlay-inhalt p.punkte.punkte, .overlay.gemalt-action .overlay-inhalt p.sp-leise.sp-leise { background: var(--papier); color: #4a1808; text-shadow: none; border: 3px solid var(--kontur); border-radius: 2vh; padding: .8vh 1.8vw; width: fit-content; max-width: 70vw; margin-left: auto; margin-right: auto; box-shadow: 0 .6vh 0 rgba(40, 14, 4, .5); }
+:is(.overlay, .fz-spiel).gemalt-action .overlay-inhalt p.punkte.punkte, :is(.overlay, .fz-spiel).gemalt-action .overlay-inhalt p.sp-leise.sp-leise { background: var(--papier); color: #4a1808; text-shadow: none; border: 3px solid var(--kontur); border-radius: 2vh; padding: .8vh 1.8vw; width: fit-content; max-width: 70vw; margin-left: auto; margin-right: auto; box-shadow: 0 .6vh 0 rgba(40, 14, 4, .5); }
 .gemalt .hf-gruppe-titel { width: fit-content; margin-left: auto; margin-right: auto; background: rgba(40, 16, 6, .66); color: #ffeccb; border-radius: 999px; padding: .2vh 1.2vw; }
 
 /* Level bauen: dieselben Teile wie im Spiel, Bausteine und Knöpfe auf Papier */
@@ -185,7 +187,7 @@ html[data-franzi="aus"] .gemalt .mp-franzi-bild::before { content: "📺"; }
 .gemalt .lb2-wahl { background: #fff; border-color: #4a1808; }
 
 /* ---------------------------------------------------------------- 3D-Labyrinth: in der Burg */
-.overlay.spiel-seite.gemalt-burg { background: linear-gradient(180deg, rgba(40, 18, 30, .7), rgba(40, 18, 30, .5) 40%, rgba(40, 18, 30, .78)), #5a4450 url("/bilder/spiele/labyrinth/wand.jpg") 0 0 / 22vh 22vh repeat; }
+:is(.overlay.spiel-seite, .fz-spiel).gemalt-burg { background: linear-gradient(180deg, rgba(40, 18, 30, .7), rgba(40, 18, 30, .5) 40%, rgba(40, 18, 30, .78)), #5a4450 url("/bilder/spiele/labyrinth/wand.jpg") 0 0 / 22vh 22vh repeat; }
 .gemalt-burg .labyrinth-bild { image-rendering: auto; border: .6vh solid var(--kontur); border-radius: 1.8vh; box-shadow: 0 0 0 .5vh #d99a55, 0 0 0 .9vh var(--kontur), 0 1.6vh 2.4vh rgba(20, 6, 10, .6); }
 .gemalt-burg .labyrinth-karte { background: rgba(255, 243, 214, .3); border: .35vh solid var(--kontur); border-radius: 1vh; }
 .gemalt-burg .menue-gruppe { flex-basis: 100%; color: #ffeccb; }
@@ -256,9 +258,9 @@ html[data-franzi="aus"] .gemalt .mp-franzi-bild::before { content: "📺"; }
 .gemalt-bass :is(.ba-maus, .ba-katze, .ba-rakete, .ba-stern) { filter: drop-shadow(0 .6vh .3vh rgba(40, 14, 4, .45)); }
 
 /* 9.0.1: Fragen und Hinweise, die frei auf Himmel oder Holz stehen, bekommen immer eine Unterlage */
-.overlay.gemalt.gemalt-brett .overlay-inhalt :is(p.punkte.punkte, .vp-wahl p.punkte), .overlay.gemalt .hs-ansicht > .witz { background: rgba(40, 16, 6, .74); color: #fff6e2; text-shadow: none; border-radius: 2vh;
+:is(.overlay, .fz-spiel).gemalt.gemalt-brett .overlay-inhalt :is(p.punkte.punkte, .vp-wahl p.punkte), :is(.overlay, .fz-spiel).gemalt .hs-ansicht > .witz { background: rgba(40, 16, 6, .74); color: #fff6e2; text-shadow: none; border-radius: 2vh;
   padding: .8vh 1.8vw; width: fit-content; max-width: 70vw; margin-left: auto; margin-right: auto; }
-.overlay.gemalt .hs-ansicht > .witz:only-child { margin: auto; padding: 2.4vh 3vw; font-size: clamp(22px, 2.4vw, 40px); }
+:is(.overlay, .fz-spiel).gemalt .hs-ansicht > .witz:only-child { margin: auto; padding: 2.4vh 3vw; font-size: clamp(22px, 2.4vw, 40px); }
 .gemalt .overlay-kopf .hilfe:empty { display: none; }
 .gemalt .ga-menue .knopfreihe.gross .knopf, .gemalt .knopfreihe.gross.mp-raster .knopf { font-size: clamp(16px, 1.35vw, 28px); }
 /* 9.0.1: Mit Handys spielen - Namen, Zahlen und Marken auf eigener Unterlage; das Feld unten bleibt ganz im Bild */

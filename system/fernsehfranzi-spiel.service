@@ -28,6 +28,8 @@ Environment=TERM=linux
 UnsetEnvironment=DISPLAY WAYLAND_DISPLAY SDL_VIDEODRIVER
 ExecStartPre=+/usr/local/lib/fernsehfranzi/vt.sh hin 8
 Environment=FERNSEHFRANZI_DATEN=@HOME@/fernsehfranzi-daten
+# Startdateien für ScummVM-Ordner, Abzeichen in RetroArch (9.1.2)
+ExecStartPre=-/usr/local/lib/fernsehfranzi/retro-vorher
 ExecStart=/usr/local/lib/fernsehfranzi/spiel-start
 ExecStopPost=+/usr/local/lib/fernsehfranzi/vt.sh zurueck
 TimeoutStopSec=15

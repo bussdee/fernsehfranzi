@@ -88,21 +88,40 @@ class Bitte(Basis):
     def test_franzi_bittet_und_fernseher_geht_wieder_aus(self):
         self.hub.schlafen = True
         self.laute_minuten()
-        self.assertEqual((self.cec, self.auftraege), (["an"], [("anker", "#nachtbitte")]))
+        self.assertEqual((self.cec, self.auftraege, self.hub.schlafen), (["an"], [], True), "9.2: erst der Fernseher, das Bild bleibt dunkel")
+        self.hub.franzi_welt.nachtbitte_takt()
+        self.assertEqual(self.auftraege, [])
+        self.hub.franzi_welt.tv_gemeldet(True)
+        self.hub.franzi_welt.tv_gemeldet(True)
+        self.assertEqual((self.cec, self.auftraege, self.hub.schlafen), (["an"], [("anker", "#nachtbitte")], False), "dann Franzi, einmal")
         self.assertEqual(self.post, [], "Telegram ist ab Werk aus")
         self.hub.franzi_welt.nachtbitte_ende()
         self.assertEqual((self.cec[-1], self.hub.schlafen), ("standby", True))
         self.hub.franzi_welt.nachtbitte_ende()
         self.assertEqual(len(self.cec), 2, "nur einmal")
 
+    def test_fernseher_antwortet_nicht(self):
+        self.laute_minuten()
+        self.hub.franzi_welt._bitte["wartet"] = self.hub.monoton() - 1
+        self.hub.franzi_welt.nachtbitte_takt()
+        self.assertEqual(self.auftraege, [("anker", "#nachtbitte")], "nach der Wartezeit kommt sie trotzdem")
+
+    def test_inzwischen_laeuft_etwas(self):
+        self.laute_minuten()
+        self.hub.hoerbuch_laeuft = lambda: True
+        self.hub.franzi_welt.tv_gemeldet(True)
+        self.assertEqual((self.auftraege, self.hub.franzi_welt._bitte), ([], None))
+
     def test_seite_meldet_sich_nicht(self):
         self.laute_minuten()
+        self.hub.franzi_welt.tv_gemeldet(True)
         self.hub.franzi_welt._bitte["bis"] = self.hub.monoton() - 1
         self.hub.franzi_welt.nachtbitte_takt()
         self.assertEqual(self.cec, ["an", "standby"])
 
     def test_taste_laesst_ihn_an(self):
         self.laute_minuten()
+        self.hub.franzi_welt.tv_gemeldet(True)
         self.hub.franzi_welt.nachtbitte_ende(wach=True)
         self.assertEqual(self.cec, ["an"])
 
@@ -110,6 +129,7 @@ class Bitte(Basis):
         self.hub.einstellungen_aendern({"franzi": dict(self.hub.franzi(), laerm_telegram=True)})
         for _ in range(5):
             self.laute_minuten()
+            self.hub.franzi_welt.tv_gemeldet(True)
             self.hub.franzi_welt.nachtbitte_ende()
             self.hub.uhr.jetzt += timedelta(minutes=15)
         self.assertEqual(self.cec.count("an"), 3)

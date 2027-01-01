@@ -84,7 +84,7 @@ def _verdienen(hub):
     if hub.motivation_einst()["aktiv"]:
         offen = [a for a in (hub.motivation_fuer_tv().get("aufgaben") or []) if not a.get("erledigt")]
         if offen and b["tagesaufgabe"]:
-            teile.append("Franzis Aufgaben (noch %d)" % len(offen))
+            teile.append("Aufgaben des Tages (noch %d)" % len(offen))
     if hub.bass_an():
         q = hub.bass_quest()
         if q and not q["geschafft"] and q.get("diamanten"):

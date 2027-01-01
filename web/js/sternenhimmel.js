@@ -191,5 +191,6 @@ export function starte(canvas) {
   const bps = BILDER_PRO_S_STUFE[STUFE()] ?? BILDER_PRO_S;
   if (bps) timer = setInterval(() => { if (!document.hidden && !document.documentElement.dataset.app) zeichne(performance.now()); }, 1000 / bps);   /* 8.0.19 */
   zeichne(performance.now());
-  return () => { laeuft = false; clearInterval(timer); window.removeEventListener("resize", neu); };
+  return () => { laeuft = false; clearInterval(timer); window.removeEventListener("resize", neu);
+    for (const c of [canvas, hintergrund, sichel]) if (c) c.width = c.height = 0; };   /* 9.3: sonst liegt der Himmel im Grafikspeicher, bis der Browser irgendwann aufräumt */
 }

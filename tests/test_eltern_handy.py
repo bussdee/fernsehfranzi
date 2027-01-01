@@ -3,6 +3,7 @@
 Echter Chromium in Handy-Größe gegen den LAN-Server (wie im Heimnetz). Bildschirmfotos: .local/bildschirm/eltern-*.png
 """
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -65,11 +66,11 @@ class ElternAmHandy(unittest.TestCase):
     # 8.0.271: jede App/Funktion mit Inhalten hat einen eigenen Menüeintrag (Kategorie → Bereich)
     REITER = {"zeit": "Zeit & Regeln", "wecker": "Zeit & Regeln", "erinnerungen": "Zeit & Regeln", "internet": "Zeit & Regeln",
               "meintag": "Mein Tag", "belohnungen": "Franzi & Belohnungen", "gutscheine_sticker": "Franzi & Belohnungen", "franzi": "Franzi & Belohnungen", "shop": "Franzi & Belohnungen",
-              "design": "Gerät & Aussehen", "bildplaetze": "Gerät & Aussehen", "klaenge": "Gerät & Aussehen", "extras": "Gerät & Aussehen", "geraet": "Gerät & Aussehen", "hilfe": "Gerät & Aussehen",
+              "design": "Gerät & Aussehen", "bildplaetze": "Gerät & Aussehen", "klaenge": "Gerät & Aussehen", "wetter": "Mein Tag", "news": "Lernen", "geraet": "Gerät & Aussehen", "hilfe": "Gerät & Aussehen",
               "telegram": "Familie", "fotoalbum": "Familie", "bass_fortschritt": "Musik & Hörbücher", "musik": "Musik & Hörbücher", "hoerbuecher": "Musik & Hörbücher",
-              "lernquiz": "Lernen", "malen": "Lernen", "videothek": "Filme & Videos", "youtube": "Filme & Videos"}   # 9.1.1
+              "lernquiz": "Lernen", "malen": "Spiele", "videothek": "Filme & Videos", "youtube": "Filme & Videos"}   # 9.1.1
     REITER_ID = {"Heute": "heute", "Zeit & Regeln": "regeln", "Apps": "apps", "Mein Tag": "meintag",
-                 "Franzi & Belohnungen": "franzi", "Familie": "familie", "Statistik": "statistik", "Lernen": "lernen",
+                 "Franzi & Belohnungen": "franzi", "Familie": "familie", "Statistik": "statistik", "Lernen": "lernen", "Spiele": "spiele",
                  "Musik & Hörbücher": "musik", "Filme & Videos": "medien", "Gerät & Aussehen": "mehr"}
 
     def reiter(self, seite, name):
@@ -135,13 +136,13 @@ class ElternAmHandy(unittest.TestCase):
         # 8.0.21: Handy-Menü - alle Kategorien, einklappbar
         seite.click(".eh-leiste >> text=Menü")
         seite.wait_for_selector(".eh-menue-gruppe")
-        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 11)   # 9.1.1: elf Kategorien
-        seite.locator(".eh-menue-gruppe summary", has_text="Familie").click()
+        self.assertEqual(seite.locator(".eh-menue-gruppe").count(), 13)   # 9.3.1: Lernen und Spiele getrennt, 9.3.2: Online-Angebote
+        seite.locator(".eh-menue-gruppe summary", has_text=re.compile(r"Familie(?!n)")).click()
         seite.wait_for_selector(".eh-menue-punkt:visible >> text=Telegram")
         self.assertLessEqual(seite.evaluate("document.documentElement.scrollWidth"), 390, "Menü")
         seite.screenshot(path=os.path.join(FOTOS, "eltern-menue.png"), full_page=True)
         # 6.0: jeder Bereich jedes Reiters klappt ohne Fehler auf; die Zurück-Taste klappt wieder zu
-        self.assertEqual(len(self.REITER), 24)
+        self.assertEqual(len(self.REITER), 25)
         for b in self.REITER:
             self.bereich(seite, b)
             self.assertGreaterEqual(seite.locator(".eh-abschnitt.offen .eh-karte").count(), 1, b)

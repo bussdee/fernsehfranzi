@@ -9,7 +9,7 @@
  */
 import { el, stufe } from "../gemeinsam.js";
 import { ton, hafter, canvasScharf } from "./kern.js";
-import { lenkwerte } from "./neigung.js";
+import { lenkwerte, rueckmeldung } from "./neigung.js";
 import { zeichen } from "./spielgrafik.js";   /* v9 P19 */
 import { baueStrecke, startplaetze, fahrSchritt, kontrollpunkt, AUTO_R as R, FELD_B, FELD_H, BREITE } from "./rennen-strecke.js";
 
@@ -45,6 +45,7 @@ export function rennTafel(box, melde) {
   const haft = hafter();
   const lenk = lenkwerte();
   haft.weg(() => lenk.stopp());
+  const fuehl = rueckmeldung(melde);                       /* 9.1.2: Handy vibriert bei Stoß, Runde, Ziel */
   const bilder = bilderLaden();
   const leinwand = el("canvas", { class: "mm-leinwand" });
   const kopf = el("div", { class: "mm-kopf" });
@@ -85,11 +86,11 @@ export function rennTafel(box, melde) {
   function fahre(a, dt, laeuft) {
     const darf = laeuft && !a.imZiel && (a.sid !== "tv" || z.tv.tv_mit || tvMitGemeldet);
     const { dreh, stoss } = fahrSchritt(a, darf ? lenk.wert(a.sid) : null, z.tv.stufe, strecke, dt);
-    if (stoss && darf) ton("anschlag", { laut: 0.08 });
+    if (stoss && darf) { ton("anschlag", { laut: 0.08 }); fuehl(a.sid, "stoss"); }
     if (!laeuft || a.imZiel) return;
     const ereignis = kontrollpunkt(a, strecke, z.tv.runden);
-    if (ereignis === "ziel") { a.imZiel = true; ton("sieg"); melde({ art: "ziel", sid: a.sid }); }
-    else if (ereignis === "runde") { ton("punkt"); melde({ art: "runde", sid: a.sid, n: a.runde }); }
+    if (ereignis === "ziel") { a.imZiel = true; ton("sieg"); melde({ art: "ziel", sid: a.sid }); fuehl(a.sid, "sieg"); }
+    else if (ereignis === "runde") { ton("punkt"); melde({ art: "runde", sid: a.sid, n: a.runde }); fuehl(a.sid, "gut"); }
     if (stufe() === "hoch" && a.v > 1.2) {
       if (a.wiese && Math.random() < 0.5) staub.push({ x: a.x - Math.cos(a.w) * 0.3, y: a.y - Math.sin(a.w) * 0.3, alt: 0 });
       if (Math.abs(dreh) > 0.07 && spuren) bremsspur(a);

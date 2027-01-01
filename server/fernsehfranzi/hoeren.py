@@ -64,7 +64,7 @@ WEISS_NICHT = ("weiß nicht", "ich weiß nicht", "keine ahnung", "vielleicht")
 OEFFNEN = ("öffne", "starte", "spiel", "zeig", "zeig mir", "ich will")       # „öffne Musik“, „ich will Bass“
 
 HILFE = ("Sag zum Beispiel: „Musik“, „Musik Studio“, „singen“, „öffne Malen“, „hoch“, „runter“, „okay“, „zurück“, „Startseite“, „lauter“, "
-         "„spiel“ und deine Lieblingsband, „nächstes Lied“, „was läuft“, „wie wird das Wetter“, „was steht heute an“, „wie viele Diamanten habe ich“, „wie spät ist es“ oder „wie viel Zeit habe ich noch“.")
+         "„spiel“ und deine Lieblingsband, „nächstes Lied“, „was läuft“, „wie wird das Wetter“, „was steht heute an“, „wie viele Diamanten habe ich“, „Timer zehn Minuten“, „wie spät ist es“ oder „wie viel Zeit habe ich noch“.")
 
 
 def normal(text):
@@ -88,6 +88,18 @@ ERSATZ = {
     "kinderwelten": ("kinder welten",),
     "geschichten rätsel": ("geschichten", "rätsel"),
     "3d labyrinth": ("labyrinth", "irrgarten"),
+    # 9.2.1: Diese Namen kennt das Modell nicht (inselreise, tierrettung, modeatelier, zauberstift); die Ersatzwörter kennt es.
+    "der zauberstift": ("zauber stift", "zaubern"),
+    "franzis inselreise": ("insel reise", "insel", "schatzinsel", "segeln"),
+    "franzis tierrettung": ("tier rettung", "tiere", "tierarzt"),
+    "franzis modeatelier": ("mode atelier", "atelier", "mode", "schneiderei"),
+    "meine schatzkiste": ("schatzkiste", "schatz kiste", "schatz", "päckchen", "zeitkapsel", "zeit kapsel", "jahrbuch"),            # 9.3
+    "fit mit franzi": ("fit", "sport", "turnen", "training"),
+    "shop": ("laden", "einkaufen"),
+    "heute für dich": ("aufgaben", "meine aufgaben"),                    # 10.0
+    "gute nacht": ("hörbuch", "hörbücher", "hörspiel"),
+    "fotoalbum": ("fotos",),
+    "games": ("retro", "retro spiele"),
 }
 
 

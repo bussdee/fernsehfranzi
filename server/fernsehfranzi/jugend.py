@@ -5,7 +5,8 @@ und die Oberfläche spricht nüchtern (web/js/jugend.js). Alles Verdiente bleibt
 frühere Stufe zurückkommt. Für „klein“ und „kind“ ändert sich nichts.
 """
 STUFEN = ("jugend", "erwachsen")
-NAMEN = {"spiel-huepfen": "Jump and Run", "spiel-garten": "Garten", "spiel-kinderwelten": "Geschichten & Rätsel"}
+NAMEN = {"spiel-huepfen": "Jump and Run", "spiel-garten": "Garten", "spiel-kinderwelten": "Geschichten & Rätsel",
+         "spiel-insel": "Inselreise", "spiel-tierrettung": "Tierrettung", "spiel-atelier": "Modeatelier", "spiel-fit": "Fit"}
 NUR_KINDER = frozenset(("spiel-aufgaben",))
 
 

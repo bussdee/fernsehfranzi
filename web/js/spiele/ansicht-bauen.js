@@ -7,7 +7,7 @@ import { ton } from "./kern.js";
 
 export const EIGEN_FARBEN = { gold: "#ffc95a", pink: "#ff7ac0", tuerkis: "#3fd6c8", gruen: "#7ddc6f", blau: "#6fb0ff", lila: "#b993ff", rot: "#ff7a6b" };
 export const EIGEN_VORGABE = { spalte: "links", groesse: "mittel", form: "rund", farbe: "gold", szene: "mittel",
-                               infos: ["diamanten", "bass", "kalender", "post", "meintag", "vorfreude", "retro"] };
+                               infos: ["plan", "diamanten", "bass", "kalender", "post", "meintag", "vorfreude", "retro"] };
 const WAHL = [
   ["spalte", "📋 Seitenspalte", [["links", "links"], ["rechts", "rechts"], ["aus", "aus"]]],
   ["groesse", "🧱 Kacheln", [["klein", "klein"], ["mittel", "mittel"], ["gross", "groß"]]],
@@ -15,7 +15,7 @@ const WAHL = [
   ["farbe", "🎨 Farbe", [["gold", "Gold"], ["pink", "Pink"], ["tuerkis", "Türkis"], ["gruen", "Grün"], ["blau", "Blau"], ["lila", "Lila"], ["rot", "Rot"]]],
   ["szene", "🌙 Hintergrund", [["hell", "hell"], ["mittel", "mittel"], ["dunkel", "dunkel"]]],
 ];
-const INFOS = [["diamanten", "💎 Meine Diamanten"], ["bass", "🎸 Mein Bass"], ["kalender", "📅 Heute & morgen"], ["post", "💬 Post für dich"], ["meintag", "📋 Mein Tag"],
+const INFOS = [["plan", "📋 Heute für dich"], ["diamanten", "💎 Meine Diamanten"], ["bass", "🎸 Mein Bass"], ["kalender", "📅 Heute & morgen"], ["post", "💬 Post für dich"], ["meintag", "📋 Mein Tag"],
                ["vorfreude", "🎁 Vorfreude"], ["retro", "🎮 Zuletzt gespielt"]];
 const SICHTBAR = 8, SPEICHERN_MS = 500;
 

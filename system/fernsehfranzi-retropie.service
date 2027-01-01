@@ -30,6 +30,9 @@ ExecStartPre=+/usr/local/lib/fernsehfranzi/vt.sh hin 8
 # Seit 3.2.2: bei jedem Start wieder Kiosk-Modus. Mit dem Entsperr-Code freigeschaltet (z. B. für den
 # Scraper) bleibt EmulationStation also nur bis zum Beenden offen. "-": fehlt die Datei, startet ES trotzdem.
 ExecStartPre=-/usr/bin/sed -i -e 's|<string name="UIMode" value="[^"]*" />|<string name="UIMode" value="Kiosk" />|' /opt/retropie/configs/all/emulationstation/es_settings.cfg
+# Startdateien für ScummVM-Ordner, Abzeichen in RetroArch (9.1.2)
+Environment=FERNSEHFRANZI_DATEN=@HOME@/fernsehfranzi-daten
+ExecStartPre=-/usr/local/lib/fernsehfranzi/retro-vorher
 ExecStart=/usr/bin/emulationstation
 ExecStopPost=+/usr/local/lib/fernsehfranzi/vt.sh zurueck
 TimeoutStopSec=15

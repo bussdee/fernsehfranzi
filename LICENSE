@@ -12,6 +12,7 @@ Nicht erlaubt sind ohne schriftliche Zustimmung des Rechteinhabers:
 
 Bestandteile Dritter stehen unter ihren eigenen Lizenzen:
 - Fluent Emoji (web/icons): MIT-Lizenz, siehe web/icons/LIZENZ-fluentui-emoji.txt
+- SegmentCrew (Ablauf in web/js/bautrupp-plan.js): MIT-Lizenz, siehe web/js/LIZENZ-segmentcrew.txt
 - Noto Color Emoji (web/fonts/emoji.ttf): SIL Open Font License 1.1, siehe web/fonts/LIZENZ-Noto-Color-Emoji.txt
 - Noto Sans (web/fonts/noto-sans-*.woff2): SIL Open Font License 1.1, siehe web/fonts/LIZENZ-Noto-Sans.txt
 - Englische Stimme (web/klang/englisch): Sprachdaten „Hi-Fi Multi-Speaker English TTS Dataset“ (NVIDIA), CC BY 4.0

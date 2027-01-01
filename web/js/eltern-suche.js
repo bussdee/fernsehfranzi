@@ -14,14 +14,19 @@ const STICHWORTE = [
   ["bluetooth kopfhörer joypad controller lautsprecher verbinden koppeln", "Bluetooth", "geraet", "Bluetooth"],
   ["auflösung animation grafik ruckelt langsam full hd 720p 1080p", "Bild & Auflösung", "geraet", "Bild & Auflösung"],
   ["e-mail mail imap smtp postfach server", "E-Mail-Konto", "post", ""],
-  ["whatsapp messenger bot freunde chat eltern-bot webhook", "Telegram & Kontakte", "telegram", "Telegram"],
+  ["whatsapp messenger bot freunde chat eltern-bot webhook", "Statt WhatsApp: Telegram & Kontakte", "telegram", "Telegram"],
   ["telegram befehle bot kommandos liste schule krank zeit", "Telegram: alle Befehle", "telegram", "Befehle"],                          /* 9.0.5 */
   ["krankmelden krankmeldung lehrkraft elternbrief elternsprechtag schulpost umfrage mitteilung", "Schulpost der Klassenkiste", "schule", "Schulpost"],
+  ["klassenkiste registrieren konto anlegen anmelden premium karaoke kosten schule stundenplan hausaufgaben", "Klassenkiste: Konto und Kosten", "schule", "Was ist die Klassenkiste?"],   /* 9.3.2 */
+  ["online internet projekte familienfabrik netzwerk geschichten rätsel detektiv", "Kinderwelten", "kinderwelten", ""],
+  ["ausflug ausflüge regentag ziele karte stadtteil", "Familienradar: Ausflugstipps", "radar", ""],
+  ["spende spenden paypal unterstützen weitersagen teilen empfehlen link qr fehler melden idee github bussdee entwickler", "Unterstützen & Weitersagen", "danke", ""],
   ["mitlesen privatsphäre vereinbarung lesen", "Wer liest mit?", "post", ""],
   ["profil person geschwister kind anlegen erwachsene jugend schutzstufe altersstufe name", "Wer schaut fern?", "profile", ""],
   ["lernen fächer 🔢 mathe 📝 deutsch 🔬 sachkunde 💬 englisch 🧠 wissen klasse stand je fach", "Lernen: Fächer & Klasse", "lernquiz", ""],
   ["lernen dauer wiederholung neues knobelei vorlesen lerntage tagesrunde", "Lernen: Tagesrunde", "lernquiz", "Dauer"],
   ["lernen belohnung diamanten am tag, höchstens wochenziel eure belohnung in der schatztruhe", "Lernen: Belohnung", "lernquiz", "Belohnung"],
+  ["quizfragen eigene fragen familie fragen von zu hause", "Lernen: Eigene Quizfragen", "lernquiz", "Quizfragen"],
   ["lernen bericht statistik das läuft gut hier hilft üben stand je fach", "Lernen: Bericht", "lernquiz", ""],
   ["bastler erweitert experte profi", "Erweiterter Modus", "geraet", "Erweiterter Modus"],
   ["eigene grafik bilder bildersatz textur ausmalen vorlage", "Eigene Grafiken (erweiterter Modus)", "bildplaetze", ""],
@@ -33,9 +38,15 @@ const STICHWORTE = [
   ["zeichentablett grafiktablett stift huion wacom taste drehen linkshänder das tablett liegt andersherum", "Zeichentablett", "geraet", "Zeichentablett"],
   ["gutschein drucken", "Gutscheine", "gutscheine_sticker", "Gutscheine"],
   ["konsole rom emulator retropie nintendo sega", "Retro-Spiele", "retro", ""],
+  ["spiele-shop retro shop diamanten kaufen spiele preis gratis freischalten wunschzettel", "Spiele-Shop einschalten", "retro", "Spiele-Shop einschalten"],   /* 9.2 */
+  ["abzeichen retroachievements achievements benutzername passwort web-api-schlüssel", "Abzeichen in Retro-Spielen", "retro", ""],   /* 9.1.2 */
   ["hintergrundbild tapete wallpaper", "Eigene Hintergründe", "design", "Hintergr"],
   ["leise laut lautstärke ton", "Lautstärke", "klaenge", "Lautstärke"],
   ["plex film serie freigeben fsk", "Filme freigeben", "videothek", "Film-Ordner"],
+  ["diamanten tauschen gegen zeit spielzeit bildschirmzeit minuten kaufen shop", "Diamanten gegen Zeit tauschen", "shop", "Diamanten gegen Zeit"],   /* 9.3 */
+  ["andenken mitbringsel ziele meilensteine abzeichen retroachievements erfolge spiele", "Andenken aus den Spielen", "andenken", "Andenken"],
+  ["brief schreiben überraschung überraschungspost päckchen zeitkapsel schatzkiste jahrbuch", "Einen Brief von euch schicken", "schatzkiste", "Ein Brief von euch"],
+  ["zeitkapsel kapsel löschen vergraben", "Zeitkapseln", "schatzkiste", "Zeitkapseln"],
   ["musik shop musikshop diamanten kaufen alben lieder preis gratis kinderlieder", "Musik-Shop einschalten", "musik", "Musik-Shop einschalten"],
   ["hörbuch hörbücher hörspiel shop kaufen preis gratis reihe diamanten", "Hörbuch-Shop einschalten", "hoerbuecher", "Hörbuch-Shop einschalten"],
   ["band künstler album freigeben gratis im shop kinderlieder", "Welche Musik darf euer Kind hören?", "musik", "Welche Musik"],
@@ -64,6 +75,7 @@ const NACHGELADEN = {
   serien: ["📺 Serien", "Alle Serien zusammen, Minuten am Tag", "📁 Serien-Ordner", "Neuer Serien-Ordner", "Name am Fernseher", "🎬 Serien im Film-Ordner", "Bilder und Texte von TMDB", "Einzelne Folgen ausleihen", "Ganze Serie kaufen", "Folgen am Tag, höchstens", "Minuten am Tag, höchstens"],
   profile: ["Name", "Schutzstufe", "Oberfläche am Fernseher", "Franzi: Begleiterin, im Hintergrund oder aus", "am Fernseher selbst umstellen darf", "Schaut noch jemand fern?", "Person hinzufügen"],
   daten: ["Was das Haus verlässt", "Was gespeichert ist", "Mikrofon und Kamera", "Danke und Quellen", "Mitgelieferte Teile", "Dienste und Programme, die nicht mitgeliefert werden", "Hinweis"],
+  retro: ["🕹️ Welche Retro-Spiele darf euer Kind spielen?", "🛍️ Spiele-Shop", "Spiele-Shop einschalten", "Preis je Spiel 💎"],      /* 9.2 */
   musik: ["Welche Musik darf euer Kind hören?", "Musik-Shop einschalten", "Preis je Album 💎", "Preis je Lied 💎", "💝 Wunschzettel"],
   hoerbuecher: ["Welche Hörbücher darf euer Kind hören?", "Hörbuch-Shop einschalten", "Preis je Hörbuch 💎"],
   bildplaetze: ["Bildersatz", "Eigenen Bildersatz hinzufügen", "Name des Bildersatzes"],
@@ -101,7 +113,7 @@ export function seiteDurchsehen(knoten) {
       const kopf = sauber(karte.querySelector("h3")?.textContent);
       const hilfe = klein([...karte.querySelectorAll(".eh-hilfe")].map((x) => x.textContent).join(" "));
       for (const m of karte.querySelectorAll(MARKEN)) {
-        if (m.localName !== "h3" && m.closest(".ed-box")) continue;     /* v9 P15: „Eure Daten“ und Lizenzen sind Auskunft, keine Einstellungen */
+        if (m.localName !== "h3" && m.closest(".ed-box, [data-auskunft]")) continue;     /* v9 P15: „Eure Daten“ und Lizenzen sind Auskunft, keine Einstellungen */
         const titel = beschriftung(m);
         if (!titel || gesehen.has(titel)) continue;
         gesehen.add(titel);

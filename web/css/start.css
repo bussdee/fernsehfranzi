@@ -38,7 +38,7 @@ html, body { width: 100%; height: 100%; margin: 0; }
 body {
   background: radial-gradient(ellipse at 15% 0%, #16233d 0, transparent 45%), var(--bg);
   color: var(--text);
-  font-family: "FF Emoji", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  font-family: "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
   overflow: hidden;
   user-select: none;
 }
@@ -224,47 +224,13 @@ canvas.spielfeld { background: #0e1522; border-radius: 16px; max-width: 100%; ma
 details summary { cursor: pointer; font-weight: 700; color: var(--akzent); }
 
 /* ------------------------------------------------------------ Hörbücher (3.3) */
-.hoerbuch .hb-ort { color: var(--leise); font-size: clamp(13px, 1.3vw, 18px); margin-top: 4px; }
-.hb-flaeche { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3vw; min-height: 0; }
-.hb-liste { overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 4px; }
-.hb-eintrag { padding: 14px 20px; border-radius: 14px; background: var(--flaeche); border: 3px solid transparent;
-  font-size: clamp(16px, 1.7vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; cursor: pointer; }
-.hb-eintrag.gewaehlt { border-color: var(--fokus); background: var(--flaeche-2); }
-.hb-eintrag.laeuft { color: var(--gut); }
-.hb-eintrag.weiter { background: linear-gradient(90deg, rgba(245,197,66,.22), var(--flaeche)); font-weight: 800; }   /* 8.1 */
 /* v9: „Weiter, wo du warst“ - in der Liste und groß über der Frage nach der Zeit */
-.hb-eintrag.weiter .hb-name { min-width: 0; font-weight: 500; }
-.hb-eintrag.weiter .hb-name b { display: block; color: var(--warn); font-size: 1.12em; }
-.hb-eintrag.weiter .hb-name > div { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.hb-eintrag.weiter small { color: var(--leise); font-size: .82em; }
-.hb-weiter-klein { flex: none; width: 5.2vw; height: 5.2vw; border-radius: 10px; object-fit: cover; display: grid; place-items: center; font-size: 3vw; }
-.hb-weiter-karte { display: flex; align-items: center; gap: 2.2vw; text-align: left; margin-bottom: 3.4vh; padding-bottom: 3.4vh; border-bottom: 2px solid rgba(255, 255, 255, .1); }
-.hb-weiter-cover { flex: none; width: 13vw; height: 13vw; border-radius: 16px; object-fit: cover; display: grid; place-items: center; font-size: 7vw; background: rgba(255, 255, 255, .06); }
-.hb-weiter-text { min-width: 0; flex: 1; }
-.hb-weiter-kopf { color: var(--warn); font-weight: 700; font-size: 1.7vw; }
-.hb-weiter-buch { font-size: 2.6vw; font-weight: 800; line-height: 1.2; margin-top: .4vh; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.hb-weiter-titel { color: var(--leise); font-size: 1.7vw; margin-top: .4vh; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.hb-weiter-stelle { display: flex; align-items: center; gap: 1.4vw; margin-top: 1.6vh; font-size: 1.5vw; }
-.hb-weiter-stelle .hb-balken { flex: 1; max-width: 26vw; margin: 0; }
-.hb-laenger { color: var(--warn); font-size: 1.5vw; margin: 2.4vh 0 0; }
-.hb-spieler { align-self: center; text-align: center; background: var(--flaeche); border-radius: 24px; padding: 4vh 2vw; }
-.hb-symbol { font-size: clamp(48px, 6vw, 96px); }
-.hb-titel { font-size: clamp(20px, 2.3vw, 36px); font-weight: 700; margin-top: 2vh; }
-.hb-ordner { color: var(--leise); font-size: clamp(14px, 1.4vw, 20px); margin-top: 6px; min-height: 1.2em; }
 .hb-balken { height: 10px; background: var(--flaeche-2); border-radius: 5px; margin: 3vh 0 1vh; overflow: hidden; }
 .hb-balken span { display: block; height: 100%; width: 0; background: var(--akzent); }
-.hb-zeit, .hb-schlaf { color: var(--leise); font-size: clamp(14px, 1.4vw, 20px); min-height: 1.3em; }
-.hb-schlaf { color: var(--warn); margin-top: 1vh; }
-.hb-wahl { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .7); display: flex; align-items: center; justify-content: center; }
 .hb-wahl[hidden], .hb-schwarz[hidden] { display: none; }
-.hb-wahl-karte { background: #151c28; border-radius: 24px; padding: 4vh 3vw; text-align: center; max-width: 80vw; }
-.hb-wahl-karte h3 { font-size: clamp(22px, 2.6vw, 38px); margin: 0 0 3vh; }
-.hb-wahl .knopfreihe { flex-wrap: wrap; justify-content: center; }
-.hb-wahl-karte > :is(p, small, .leise, .hilfe):last-child { font-size: max(16px, 1.28vw); margin: 2.2vh auto 0; max-width: 66vw; }   /* v9: vom Sofa lesbar */
 .hb-schwarz { position: fixed; inset: 0; z-index: 50; background: #000; cursor: none; }
 
 /* ------------------------------------------------------------ 3.4: Nachtruhe, Meldungen, Einschlafbild */
-.hb-himmel { display: block; width: 100%; height: 100%; }
 .nacht-frage { align-items: center; justify-content: center; gap: 3vh; text-align: center; background: #05070f; }
 .nacht-frage h2 { font-size: clamp(28px, 3.4vw, 52px); margin: 0; }
 .nacht-mond { font-size: clamp(60px, 8vw, 120px); }
@@ -406,9 +372,6 @@ details summary { cursor: pointer; font-weight: 700; color: var(--akzent); }
 .fb-meldung.fehler { border-left: 6px solid #e0564b; }
 
 /* 4.0: Cover im Hörbuch-Player */
-.hb-eintrag { display: flex; align-items: center; gap: 14px; }
-.hb-cover { width: clamp(40px, 4vw, 64px); height: clamp(40px, 4vw, 64px); object-fit: cover; border-radius: 8px; flex: none; background: #000; }
-.hb-cover-gross { width: clamp(180px, 22vw, 340px); aspect-ratio: 1; object-fit: cover; border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
 .schreibmarke { animation: schreibmarke 1s steps(1) infinite; color: var(--fokus); }
 @keyframes schreibmarke { 50% { opacity: 0; } }
 
@@ -577,8 +540,8 @@ audio.medium-gross { width: 50vw; }
 .lesen { width: min(1150px, 90vw); height: 100%; display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; }
 .lesen-fenster { flex: 1; overflow: hidden; background: #fbf7ee; color: #2a2116; border-radius: 22px; padding: 3vh 4vw; }
 .lesen-text { font-size: clamp(22px, 2.5vw, 38px); line-height: 1.6; font-family: "FF Emoji", "Noto Serif", "DejaVu Serif", Georgia, serif; }
-.lesen-titel { margin: 0 0 2vh; font-size: 1.3em; line-height: 1.2; font-family: "FF Emoji", "Noto Sans", "DejaVu Sans", sans-serif; }
-.lesen-h { margin: 2.4vh 0 1vh; font-size: 1.05em; font-family: "FF Emoji", "Noto Sans", "DejaVu Sans", sans-serif; }
+.lesen-titel { margin: 0 0 2vh; font-size: 1.3em; line-height: 1.2; font-family: "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", sans-serif; }
+.lesen-h { margin: 2.4vh 0 1vh; font-size: 1.05em; font-family: "FF Emoji", "FF Text", "Noto Sans", "DejaVu Sans", sans-serif; }
 .lesen-p, .lesen-li, .lesen-zitat { margin: 0 0 1.4vh; }
 .lesen-zitat { font-style: italic; padding-left: 1em; border-left: 4px solid #d8c9a6; }
 .lesen-bild { float: right; width: min(30%, 320px); border-radius: 16px; margin: 0 0 2vh 2vw; }
@@ -718,6 +681,10 @@ body[data-thema], .farb-vorschau { background: var(--motiv) center bottom / cove
 /* 6.0: Maskottchen „Franzi“ und Bewegung - nur transform/opacity (läuft auf dem Pi 3 über die Grafikkarte) */
 
 .franzi { display: inline-block; line-height: 0; }
+/* 9.3: Franzis Zeichnung fängt keine Klicks ab. Glanzstreifen, Umhänge und Flügel reichen unsichtbar weit über das Bild hinaus und lagen im Atelier über „Poster“. */
+.franzi svg { pointer-events: none; }
+/* 9.3: Rutscht der Stift beim Antippen etwas, zöge der Browser sonst das Bild mit, statt zu klicken */
+img { -webkit-user-drag: none; }
 .franzi svg { width: 100%; height: auto; overflow: visible; }
    /* 6.9.43: Arme ragen seitlich heraus */
 /* 6.9.43: Franzi aus Bildern (512er-Schablone) - Drehpunkte in Schablonen-Koordinaten: Füße, Schulter, Augen */
@@ -854,6 +821,7 @@ body[data-thema], .farb-vorschau { background: var(--motiv) center bottom / cove
 /* 6.1: Nachthimmel (nachts statt Diashow, und wenn der Fernseher wegen des Weckers nicht ausgeht) */
 #schoner.nacht, #nacht-schwarz { cursor: none; }
 .nacht-himmel { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nacht-fenster { position: absolute; display: block; }
 /* 6.6: Weckszenen Ostsee und Wald */
 
 /* 6.7: Welten - Farbe, Motiv und ruhige Bewegung (nur transform/opacity, wenige Teile - Pi 3) */
@@ -1020,15 +988,6 @@ html[data-animation="hoch"] .karte.offen { animation: karte-dreh .35s ease-out 1
 @keyframes karte-dreh { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
 
 /* 6.9.31: Hörbuch-Player - ruhige Nachtstimmung (statisch, kostet nichts), Glas-Karte, Balken mit Verlauf */
-.overlay.hoerbuch { background: radial-gradient(circle at 12% 18%, rgba(255,255,255,.5) 0 1px, transparent 2px),
-  radial-gradient(circle at 34% 9%, rgba(255,255,255,.35) 0 1px, transparent 2px), radial-gradient(circle at 63% 14%, rgba(255,255,255,.45) 0 1px, transparent 2px),
-  radial-gradient(circle at 88% 22%, rgba(255,255,255,.35) 0 1px, transparent 2px), radial-gradient(circle at 76% 6%, rgba(255,240,200,.5) 0 1.5px, transparent 2.5px),
-  linear-gradient(180deg, #0b1230 0%, #131b3e 60%, #1a1f45 100%); }
-.hb-eintrag { background: rgba(255,255,255,.05); transition: background .12s ease, border-color .12s ease; }
-.hb-eintrag.gewaehlt { background: rgba(127,168,255,.14); box-shadow: 0 0 18px color-mix(in srgb, var(--fokus) 30%, transparent); }
-.hb-spieler { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.08);
-  box-shadow: 0 16px 40px rgba(0,0,0,.35); backdrop-filter: none; }
-.hb-cover-gross { box-shadow: 0 18px 40px rgba(0,0,0,.5); }
 .hb-balken { background: rgba(255,255,255,.1); }
 .hb-balken span { background: linear-gradient(90deg, #9f8cff, #7fdcff); border-radius: 5px; }
 
@@ -1077,71 +1036,8 @@ html[data-animation="hoch"] .karte.offen { animation: karte-dreh .35s ease-out 1
 #schoner .fs-uhr small { font-size: clamp(18px, 2vw, 34px); color: #8e9bb8; opacity: 1; }
 /* 6.9.48: Musik-Seite im Stil einer Musik-App */
 .overlay.musik { display: flex; flex-direction: column; }
-.mu-flaeche { flex: 1; overflow: hidden auto; padding: 1vh 0 2vh; }
-.mu-oben { display: flex; flex-wrap: wrap; gap: 1vw; margin-bottom: 2.4vh; }
-.mu-knopf { padding: 1.2vh 1.6vw; border-radius: 999px; background: rgba(255,255,255,.08); color: #e8edf7; font-size: clamp(16px, 1.5vw, 24px);
-  font-weight: 700; cursor: pointer; border: 2px solid transparent; white-space: nowrap; }
-.mu-knopf.breit { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
-.mu-knopf.rund { padding: 0; width: clamp(40px, 3.6vw, 60px); height: clamp(40px, 3.6vw, 60px); display: grid; place-items: center; border-radius: 50%; }
-.mu-knopf.rund.gross { width: clamp(52px, 4.6vw, 76px); height: clamp(52px, 4.6vw, 76px); background: #1db954; color: #04130a; }
-.mu-knopf.an { color: #1db954; }
-.mu-knopf.gewaehlt, .mu-karte.gewaehlt, .mu-titel.gewaehlt { border-color: var(--fokus, #a9ccff); box-shadow: 0 0 0 4px rgba(169,204,255,.25); }
-.mu-raster { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2vw 1.6vw; }
-.mu-karte { border: 3px solid transparent; border-radius: 16px; padding: .8vh .6vw; cursor: pointer; }
-.mu-cover { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #2b3a5a, #151d33); display: grid; place-items: center;
-  font-size: clamp(36px, 4vw, 70px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
-.mu-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mu-cover.gross { width: min(30vh, 22vw); }
-.mu-cover.klein { width: clamp(48px, 5vw, 80px); font-size: 24px; flex: none; }
-.mu-name { margin-top: .8vh; font-weight: 700; font-size: clamp(15px, 1.3vw, 22px); color: #e8edf7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mu-album { display: flex; gap: 3vw; }
-.mu-album-links h3 { margin: 1.4vh 0 .4vh; font-size: clamp(20px, 2vw, 34px); }
-.mu-album-rechts { flex: 1; min-width: 0; }
-.mu-titel-reihe { display: flex; align-items: center; gap: 1vw; }
-.mu-wahl { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; background: rgba(16, 22, 40, .97); border: 2px solid rgba(255,255,255,.18);
-  border-radius: 22px; padding: 3vh 3vw; max-width: 80vw; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-.mu-wahl h3 { margin: 0 0 2vh; font-size: clamp(20px, 2vw, 34px); }
-.mu-titel { flex: 1; display: flex; gap: 1.2vw; align-items: center; padding: 1vh 1vw; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
-  font-size: clamp(16px, 1.45vw, 24px); color: #dfe6f3; min-width: 0; }
-.mu-titel.laeuft .mu-titel-name { color: #1db954; }
-.mu-nr { width: 2.2em; color: #8b97b2; text-align: right; flex: none; }
-.mu-titel-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mu-album-klein { color: #8b97b2; font-size: .8em; white-space: nowrap; max-width: 30%; overflow: hidden; text-overflow: ellipsis; }
-.mu-leiste { display: flex; align-items: center; gap: 1.6vw; padding: 1.4vh 1.6vw; border-radius: 18px; background: rgba(0,0,0,.45); }
-.mu-jetzt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .4vh; }
-.mu-jetzt b { font-size: clamp(16px, 1.5vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mu-jetzt small { color: #8b97b2; font-size: clamp(15px, 1.25vw, 24px); }
-.mu-balken { height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
-.mu-balken span { display: block; height: 100%; background: #1db954; width: 0; }
-.mu-zeit { color: #8b97b2; font-size: clamp(15px, 1.25vw, 24px); }
-.mu-steuer { display: flex; gap: .8vw; align-items: center; }
-.mu-leiste[hidden] { display: none; }
 /* 9.1: Musik-Shop */
-.mu-oben .ms-konto { margin-left: auto; }
-.ms-konto { padding: 1vh 1.4vw; border-radius: 999px; background: rgba(120,200,255,.16); color: #d8f1ff; font-weight: 800; font-size: clamp(18px, 1.8vw, 30px); width: max-content; }
-.mu-album-links .ms-konto { margin-top: 1.6vh; }
-.ms-titel { margin: 1.2vh 0 1.2vh; font-size: clamp(20px, 2vw, 34px); color: #fff; }
-.mu-raster + .ms-titel { margin-top: 3vh; }
-.ms-wer { color: #aab6d0; font-size: clamp(15px, 1.15vw, 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ms-preis { margin-top: .5vh; font-weight: 800; font-size: clamp(16px, 1.35vw, 24px); color: #9fdcff; }
-.ms-preis.meins { color: #4fd987; }
-.mu-knopf.ms-kaufen { background: #ffd35c; color: #2a1c00; font-weight: 800; }
-.ms-fehlt { margin-top: 1.2vh; max-width: 22vw; color: #ffd9a0; font-size: clamp(16px, 1.3vw, 22px); }
-.ms-abc { gap: .5vw; }
-.ms-abc { flex-wrap: wrap; }
-.mu-oben .ms-titel { margin: 0; align-self: center; }
-.ms-alle { margin-top: 2vh; }
-.ms-kats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vh 1.1vw; margin-bottom: 2.6vh; }
-.mu-knopf.ms-kat { display: flex; align-items: center; gap: .9vw; padding: 1.5vh 1vw; border-radius: 18px; text-align: left; max-width: none; white-space: normal; }
-.ms-kat-bild { font-size: clamp(30px, 3vw, 54px); line-height: 1; }
-.ms-kat b { display: block; font-size: clamp(17px, 1.4vw, 26px); line-height: 1.15; }
-.ms-kat small { color: #aab6d0; font-size: clamp(14px, 1.05vw, 19px); }
 /* 9.1.1: Reiter oben auf der Musik-Seite */
-.mu-reiterzeile { gap: .8vw; padding-bottom: 1.8vh; border-bottom: 2px solid rgba(255,255,255,.1); }
-.mu-knopf.mu-reiter { padding: 1.5vh 1.8vw; border-radius: 18px; font-weight: 800; font-size: clamp(18px, 1.75vw, 30px); }
-.mu-knopf.mu-reiter.an { background: #1db954; color: #04130a; }
-.mu-knopf.ms-buchstabe { padding: 1vh .9vw; }
-.mu-knopf.ms-buchstabe.an { background: #1db954; color: #04130a; }
 /* 6.9.49: Postkarten - Vorderseite, OK dreht zur Rückseite (in „sparsam“ ohne Drehung, nur Wechsel) */
 .pk-ansicht { position: absolute; inset: 0; z-index: 20; background: rgba(5,8,18,.82); display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 2vh; }
@@ -1329,7 +1225,6 @@ html[data-animation="aus"] .fz-kugellicht { display: none; }
 .franzi-ecke .fe-zeichen { right: auto; left: -.6em; }
 .fe-blase { background: #fff; color: #1e2a4a; font-weight: 700; font-size: clamp(15px, 1.25vw, 24px); padding: .55em .9em; border-radius: 1em;
   margin-bottom: 3.5vw; max-width: 22vw; box-shadow: 0 .3vw 1.2vw rgba(0,0,0,.3); }
-html:not([data-animation="aus"]) .musik:has(.mu-leiste:not([hidden])) .franzi-ecke.tanzt > .franzi { animation: fe-wippen .5s ease-in-out infinite alternate; }
 @keyframes fe-wippen { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-10%) rotate(4deg); } }
 .streaming:has(video) .franzi-ecke, .streaming.spielt .franzi-ecke { display: none; }
 .sperre-auszeit { position: relative; display: inline-block; }
@@ -1536,20 +1431,6 @@ html[data-franzi="aus"] .kopf-blase { display: none !important; }
 .ls-fackel.an { filter: none; transform: scale(1.15); } .ls-fackel.gewaehlt { border-color: #ffd34d; }
 /* 8.0.65: Franzis Aufgaben - Heute, Schatztruhe, Lern-Sticker (ruhig, ohne Animation) */
 .aufgaben .overlay-inhalt { align-items: flex-start; }
-.af-wurzel { width: min(1400px, 92vw); max-height: 76vh; overflow: hidden auto; display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.6vw; }
-.af-karte { background: #1b2540; border-radius: 22px; padding: 2.6vh 1.8vw; display: flex; flex-direction: column; gap: 1.4vh; }
-.af-karte h3 { margin: 0; font-size: clamp(22px, 2.1vw, 36px); }
-.af-kopf { display: flex; align-items: center; gap: 1.4vw; } .af-franzi { width: clamp(80px, 8vw, 140px); flex: none; }
-.af-aufgabe { display: flex; align-items: center; gap: 1.2vw; padding: 1.8vh 1.2vw; border-radius: 16px; background: #26335a; font-size: clamp(20px, 2vw, 34px); }
-.af-aufgabe.fertig { background: #1f5a3b; } .af-aufgabe b { flex: 1; } .af-symbol { font-size: 1.3em; }
-.af-haken { font-size: .75em; color: #b8f5cf; white-space: nowrap; }
-.af-balken { height: 3.2vh; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
-.af-balken i { display: block; height: 100%; background: linear-gradient(90deg, #ffd34d, #ff9f43); }
-.af-truhe p { margin: 0; font-size: clamp(18px, 1.7vw, 28px); } .af-truhe.bereit { border: 4px solid #ffd34d; } .af-truhe.offen { border: 4px solid #5fd38a; }
-.af-sticker { grid-column: 1 / -1; }
-.af-sticker-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1vw; }
-.af-st { background: #26335a; border-radius: 16px; padding: 1.4vh .8vw; text-align: center; display: flex; flex-direction: column; gap: .4vh; }
-.af-st.zu { opacity: .45; } .af-st-symbol { font-size: clamp(34px, 3.4vw, 60px); } .af-st small { color: #9aa6b8; font-size: clamp(15px, 1.25vw, 24px); }
 
 /* 8.0.78: Franzi-Kachel auf „Zuhause“ - ruhiges Bild statt Symbol */
 
@@ -1572,7 +1453,6 @@ html[data-franzi="aus"] .kopf-blase { display: none !important; }
 .eltern-qr { grid-column: 2; grid-row: 1 / span 3; width: clamp(110px, 10vw, 170px); background: #fff; padding: 8px; border-radius: 10px; image-rendering: pixelated; }
 
 /* 8.0.84: Inhalt der Schatztruhe */
-.af-inhalt { font-weight: 700; color: #ffd76a; }
 
 
 /* 8.0.108: Franzi zeigt Bedürfnisse und schläft sichtbar - kurze Animationen (2-3 Durchläufe), danach still (Pi 3) */
@@ -1666,7 +1546,7 @@ html[data-animation="aus"] .fz-herzen span { opacity: 1; }
 
 /* 8.0.111: Ziele über Wochen - Freundschaft, Bitte der Woche, Sammelalbum, Festschmuck */
 .fz-ziel { display: flex; justify-content: space-between; gap: .6em; font-size: 2.1vh; padding: .35em .6em; margin-top: .4em; border-radius: 10px; background: rgba(255,255,255,.07); }
-.fz-ziel .leise { opacity: .7; white-space: nowrap; }
+.fz-ziel .leise { color: #c9d3e4; white-space: nowrap; }
 .fz-ziel.fertig { background: rgba(95, 211, 138, .18); }
 .sa-ansicht { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10, 14, 30, .72); }
 .sa-blatt { width: min(1100px, 86vw); max-height: 82vh; overflow: hidden; padding: 3vh 3vw; border-radius: 22px; background: #fff8e8; color: #3a2410;
@@ -1896,6 +1776,14 @@ html[data-animation="aus"] .fr-rakete { animation: none !important; transition: 
   text-shadow: 0 .6vh 2vh rgba(0, 0, 0, .7); pointer-events: none; }
 .mm-gross[hidden] { display: none; }
 .mm-tafel[data-tv-wartet="ja"] .mm-kopf::after { content: "📺 Fernbedienung: Pfeil drücken zum Mitspielen"; flex-basis: 100%; font-size: 2.2vh; opacity: .8; }
+/* 9.1.2: Franzi guckt! */
+.hs-ansicht:has(.mm-tafel) { width: 100%; }             /* sonst richtet sich die Breite nach der Kopfzeile */
+.mm-tafel[data-tv-wartet="ja"] .mm-kopf[data-tv-text]::after { content: "📺 " attr(data-tv-text); }
+.gk-schild { position: absolute; top: 2vh; left: 38%; transform: translateX(-50%); padding: 1.2vh 2.4vw; border-radius: 99px; font-size: 4.6vh; font-weight: 900; color: #fff;
+  background: #1d7a45; border: .5vh solid #fff3d6; white-space: nowrap; }
+.gk-schild[hidden] { display: none; }
+.gk-schild[data-blick="warnt"] { background: #ffd34d; color: #4a1808; }
+.gk-schild[data-blick="auf"] { background: #c4281b; }
 
 /* 8.0.150: Bilder zum Nachmalen (Franzi hüpft → 🖍️) */
 .nm { display: flex; flex-direction: column; gap: 1.2vh; width: 94vw; height: 74vh; }
@@ -1977,11 +1865,12 @@ img.pixel { image-rendering: pixelated; width: 100%; height: 100%; }
 .ba-saite.an::before { background: #4ccf8f; box-shadow: 0 0 1.4vh #4ccf8f; }
 .ba-saite.an span { color: #4ccf8f; }
 .ba-pegel { margin-top: 2vh; height: 1.4vh; background: #233; border-radius: 1vh; overflow: hidden; }
-.ba-pegel span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4ccf8f, #ffc95a); transition: width .08s linear; }
+.ba-pegel span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #4ccf8f, #ffc95a); transform: scaleX(0); transform-origin: left; will-change: transform; }   /* 9.3: nur schieben, nie neu anordnen */
 /* 8.0.174: Bass-Abenteuer - Missionen und Erfolge */
 .ba-text { font-size: clamp(20px, 2vw, 34px); margin: 1vh auto; max-width: 70vw; }
 .ba-gross { font-size: clamp(70px, 11vh, 150px); font-weight: 900; line-height: 1; color: #ffc95a; }
 .ba-gehoert { font-size: clamp(22px, 2.4vw, 40px); font-weight: 700; color: #9aa6b8; margin-top: .6vh; }
+.ba-fortschritt span { transform: none; will-change: auto; }
 .ba-fortschritt { max-width: 60vw; margin: 2vh auto 0; }
 .ba-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8vh 3vw; max-width: 64vw; margin: 2vh auto; text-align: left; }
 .ba-zeile { font-size: clamp(18px, 1.8vw, 30px); display: flex; gap: .8vw; }
@@ -2019,11 +1908,11 @@ img.pixel { image-rendering: pixelated; width: 100%; height: 100%; }
 /* 8.0.181: Bass-Abenteuer - Karten statt Knopfliste (Hauptmenü, Missionskarte, Missionen), Erfolge nach Bereichen */
 .knopfreihe.ba-karten { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh 1.4vw; max-width: 80vw; margin: 0 auto; }
 /* 8.0.208: Hauptmenü mit 8 Karten in zwei Reihen zu je 4 - passt auch bei 1600×900 ganz ins Bild */
-.knopfreihe.ba-karten.ba-vier { max-width: 92vw; gap: 1.4vh 1.2vw; }
-.ba-karten.ba-vier .ba-karte { flex: 1 0 calc((100% - 3.6vw) / 4 - 2.2vw); min-height: 10vh; padding: 1.4vh 1.1vw; box-sizing: border-box; }
+.knopfreihe.ba-karten.ba-vier { max-width: 92vw; gap: 1.2vh 1.2vw; }
+.ba-karten.ba-vier .ba-karte { flex: 1 0 calc((100% - 3.6vw) / 4 - 2.2vw); min-height: 9vh; padding: .8vh 1vw; box-sizing: border-box; }
 .ba-karten.ba-vier .ba-karte .ba-k-titel { font-size: clamp(18px, 1.6vw, 30px); }
 .ba-karten.ba-vier .ba-gross-karte { flex-basis: 100%; min-height: 11vh; }
-.ba-seite.ba-start .ba-sagt { margin-bottom: 2vh; }
+.ba-seite.ba-start .ba-sagt { margin-bottom: 1vh; } .ba-seite.ba-start .ba-sagt > .franzi { width: clamp(60px, 5.6vw, 108px); }
 .ba-karten .ba-karte { display: flex; align-items: center; gap: 1.2vw; text-align: left; padding: 1.8vh 1.4vw; min-height: 11vh; margin: 0;
   flex: 0 0 calc((100% - 2.8vw) / 3); min-width: 0; }              /* drei je Reihe, eine halbe Reihe steht mittig */
 .ba-karten .ba-gross-karte { flex-basis: 100%; min-height: 13vh; }
@@ -2174,19 +2063,17 @@ html[data-franzi="aus"] .bs-figur::before { content: "🎸"; font-size: 57.6px; 
 .bs-leg.an b { animation: bs-druck 0.3s; }
 @keyframes bs-druck { 50% { transform: scale(1.18); } }
 
-/* 8.0.191: Noten-Bahn - kommende Saiten früh zeigen, ruhig (nur ein transform je Bild) */
+/* 8.0.191: Noten-Bahn - kommende Saiten früh zeigen, ruhig (der Streifen läuft als eine Animation) */
 .nb-ganz { width: min(1500px, 90vw); margin: 6px auto; }
 .nb-feld { position: relative; height: 300px; border-radius: 16px; overflow: hidden; background: #141c2e; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08); }
 .nb-bahn { position: absolute; left: 0; right: 0; top: calc(var(--i) * 25%); height: 25%; }
 .nb-bahn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(2px + var(--i) * 1px); background: #c9b98f; opacity: 0.45; }
 .nb-streifen { position: absolute; left: 0; top: 0; bottom: 0; width: 0; will-change: transform; }
 /* 9.1: Taktstriche - dünn je Schlag, kräftig auf der Eins */
-.nb-raster { position: absolute; top: 0; bottom: 0; background-image: linear-gradient(90deg, rgba(255,255,255,.6) 4px, transparent 4px), linear-gradient(90deg, rgba(255,255,255,.2) 2px, transparent 2px);
-  background-size: var(--t) 100%, var(--s) 100%; }
+.nb-strich { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, .2); } .nb-strich.eins { width: 4px; background: rgba(255, 255, 255, .6); }
 .nb-linie { position: absolute; left: 16%; top: 0; bottom: 0; width: 10px; margin-left: -5px; background: #f6c453; opacity: .55; }
 .nb-linie.schlag { opacity: 1; }
-.nb-linie.puls { animation: nb-puls .3s ease-out; }
-@keyframes nb-puls { from { box-shadow: 0 0 0 26px rgba(255, 214, 110, .55); } to { box-shadow: 0 0 0 0 rgba(255, 214, 110, 0); } }
+.nb-puls { position: absolute; inset: 0 -26px; border-radius: 26px; background: rgba(255, 214, 110, .75); opacity: 0; }
 .nb-platte { position: absolute; left: 16%; top: calc(var(--i) * 25% + 12.5%); width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; z-index: 3; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #fff; background: #0b0f17; border: 5px solid var(--sf); }
 .nb-platte.gleich { box-shadow: 0 0 0 5px #fff; }
@@ -2359,6 +2246,11 @@ html[data-franzi="aus"] .ga-franzi::before { content: "🌻"; display: block; te
 .ba-seite.ba-buehne { background: radial-gradient(ellipse at 30% -10%, rgba(255, 214, 102, 0.18), transparent 55%),
   radial-gradient(ellipse at 75% -10%, rgba(120, 170, 255, 0.16), transparent 55%); border-radius: 2vh; }
 .ba-sterne { font-size: 7vh; line-height: 1.1; margin: 0.5vh 0; letter-spacing: 0.4vh; }
+/* 9.3: Ergebnis langer Songs - je Stelle ein Balken */
+.ba-stellen { display: flex; justify-content: center; gap: 1vw; margin: 1vh 0; }
+.ba-stelle { display: flex; flex-direction: column; align-items: center; gap: .6vh; font-size: 2.2vh; }
+.ba-stelle i { display: block; width: 4.4vh; height: 11vh; border-radius: 1vh; overflow: hidden; background: #2a3550; }
+.ba-stelle span { display: block; height: 100%; background: #49c98a; transform-origin: bottom; }
 /* 8.0.309: Bass-Bühne als Setlist - eine Zeile je Song, Stufen und Spaß-Fassungen als Knöpfe, unten die Info-Zeile.
    Statisch (Pi 3): nur Rahmen, Hintergrund und transform beim gewählten Knopf. */
 .bb-seite { display: flex; flex-direction: column; height: calc(100vh - 15vh); max-width: 92vw; padding: 0 1vw; box-sizing: border-box; }
@@ -2566,3 +2458,6 @@ html[data-franzi="aus"] .ga-franzi::before { content: "🌻"; display: block; te
 .dr-kachel img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dr-kachel.gewaehlt { border-color: #ffd23f; box-shadow: 0 0 0 4px rgba(255, 210, 63, .3); }
 .dr-leer { display: flex; flex-direction: column; align-items: center; gap: 2vh; font-size: 22px; padding-top: 6vh; }
+
+/* v10: Franzis Bautrupp - etwas größer als der Schirm, damit beim Verrücken kein Rand entsteht */
+#schoner.bautrupp { overflow: hidden; cursor: none; } #schoner .bt-bild { display: block; flex: none; width: 103vw; height: 103vh; object-fit: cover; transition: transform 2s ease; }

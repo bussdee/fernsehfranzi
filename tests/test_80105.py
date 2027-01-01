@@ -31,8 +31,8 @@ class TokenBeiUploads(unittest.TestCase):
 class LevelKarte(unittest.TestCase):
     def test_unter_aussehen_nicht_bei_bildern(self):
         s = eltern_seite()
-        self.assertIn('lernen: { titel: "Lernen & Spielen", bereiche: ["lernquiz", "schule", "kinderwelten", "retro", "huepfen_level"', s)   # 8.0.275: Level im Menü „Spiele“ (8.1: nach Retro)
-        self.assertIn('huepfen: "lernen/huepfen_level"', s)                        # alte Lesezeichen führen dorthin
+        self.assertIn('spiele: { titel: "Spiele & Malen", bereiche: ["grosse_spiele", "retro", "huepfen_level"', s)   # 8.0.275: Level im Menü „Spiele“ (8.1: nach Retro)
+        self.assertIn('huepfen: "spiele/huepfen_level"', s)                        # alte Lesezeichen führen dorthin
         self.assertNotIn("karteAusmalbilder(), karteHuepfenLevel()", s)
         self.assertIn("levelTesten(l)", s)
 

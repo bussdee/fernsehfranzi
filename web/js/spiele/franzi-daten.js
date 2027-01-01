@@ -53,6 +53,23 @@ export const DING = {
   "moebel-aquarium": ["gross", 18], "moebel-pflanze": ["fenster", 13], "moebel-bild": ["wand", 15], "spielzeug-drachen": ["wand", 17],
   "spielzeug-ball": ["klein", 11], "spielzeug-teddy": ["klein", 13], "spielzeug-rakete": ["klein", 14], "spielzeug-ballon": ["klein", 15],
   "spielzeug-puzzle": ["klein", 9], "moebel-regal": ["gross", 30], "moebel-badeente": ["klein", 9],
+  /* 9.2: zu jedem Teil von Franzis Welt, dazu Mitbringsel aus den großen Spielen */
+  "moebel-arztkoffer": ["klein", 13], "moebel-zahnputzbecher": ["klein", 10], "moebel-schreibtisch": ["gross", 24], "moebel-staffelei": ["gross", 32], "spielzeug-giesskanne": ["klein", 11],
+  "moebel-keksdose": ["klein", 13], "moebel-wecker": ["klein", 13], "moebel-wetterhaus": ["wand", 17], "moebel-briefkasten": ["gross", 28], "spielzeug-spielautomat": ["gross", 38],
+  "moebel-popcorn": ["gross", 34], "moebel-naehmaschine": ["klein", 14], "spielzeug-zaubertafel": ["gross", 30], "moebel-globus": ["klein", 18], "moebel-tierkorb": ["klein", 13],
+  "moebel-poster": ["wand", 24], "moebel-kleiderstange": ["gross", 34], "moebel-modepokal": ["klein", 15], "moebel-zauberpokal": ["klein", 15], "moebel-kristall": ["klein", 15],
+  "moebel-buddelschiff": ["klein", 11], "moebel-leuchtturm": ["gross", 30], "moebel-papagei": ["gross", 30], "moebel-schatztruhe": ["klein", 16], "spielzeug-fuchs": ["klein", 15],
+  "moebel-tierbild": ["wand", 19],
+  /* 9.3: Andenken aus allen Spielen */
+  "moebel-eule": ["klein", 14], "moebel-kartenhaus": ["klein", 15], "moebel-viererspiel": ["klein", 16], "moebel-drachenei": ["klein", 14], "moebel-zauberwuerfel": ["klein", 11], "spielzeug-roboter": ["klein", 15],
+  "moebel-sonnenblume": ["klein", 16], "moebel-schubkarre": ["klein", 20], "moebel-lebkuchenhaus": ["klein", 18], "moebel-bonbonmaschine": ["gross", 26], "moebel-ritter": ["gross", 34], "spielzeug-drache": ["klein", 18],
+  "moebel-sternenglas": ["klein", 12], "moebel-regenbogen": ["wand", 24], "moebel-lupe": ["klein", 14], "moebel-detektivkoffer": ["klein", 16], "moebel-goldmikro": ["klein", 13], "moebel-megafon": ["klein", 15],
+  "moebel-medaillen": ["wand", 20], "moebel-pinselglas": ["klein", 11], "moebel-konsole": ["klein", 18], "moebel-pixelpokal": ["klein", 14], "moebel-pixelherz": ["klein", 14], "moebel-tourkoffer": ["klein", 17],
+  "moebel-bandposter": ["wand", 20], "moebel-goldplatte": ["wand", 18], "moebel-tourbus": ["klein", 22],
+  "moebel-zeitkapsel": ["klein", 17], "moebel-schneekugel": ["klein", 13], "moebel-geschenkturm": ["gross", 20], "spielzeug-huepfball": ["gross", 15], "moebel-trampolin": ["gross", 30],
+  "moebel-fitpokal": ["klein", 12], "moebel-regenbogenkorb": ["klein", 17],
+  "moebel-zauberhut": ["klein", 17], "moebel-werkzeugkasten": ["klein", 18], "moebel-siegerboot": ["klein", 19], "spielzeug-panda": ["klein", 17],
+  "moebel-kuschelkorb": ["klein", 20], "spielzeug-einhorn": ["klein", 18], "moebel-zauberbuch": ["klein", 18], "moebel-wolkenlampe": ["klein", 19], "moebel-schneiderpuppe": ["gross", 32], "moebel-modekrone": ["klein", 16], "moebel-schatzvitrine": ["gross", 32], "moebel-wal": ["klein", 20],
 };
 export const BESCHREIBUNG = {
   "spielzeug-liederbox": "Lieder für Zähneputzen, Aufräumen, Essen & Co. – je öfter du hörst, desto mehr Lieder schaltet sie frei! 🎵",
@@ -76,6 +93,33 @@ export const BESCHREIBUNG = {
   "spielzeug-zelt": "Ein kleines Zelt zum Verstecken und Kuscheln.", "spielzeug-rutsche": "Eine kleine Rutsche – wieeeh!",
   "moebel-discokugel": "Glitzert an der Decke – passt super zur Musikbox.", "spielzeug-planschbecken": "Zum Planschen an warmen Tagen.",
   "moebel-stehlampe": "Macht es gemütlich hell.", "moebel-teppich": "Weich unter den Füßen – kommt auf den Boden.",
+  /* 9.2 */
+  "moebel-arztkoffer": "Mit Hörrohr und Pflaster. Anfassen, und du untersuchst Franzi.", "moebel-zahnputzbecher": "Anfassen, und Franzi putzt die Zähne.",
+  "moebel-schreibtisch": "Mit Lampe und Stiften. Anfassen, und ihr lernt zusammen.", "moebel-staffelei": "Anfassen, und du darfst malen.",
+  "spielzeug-giesskanne": "Anfassen, und ihr geht in den Garten.", "moebel-keksdose": "Anfassen, und die Keksjagd beginnt.", "moebel-wecker": "Rrrring! Anfassen, und du stellst den Wecker.",
+  "moebel-wetterhaus": "Sonne oder Regen? Anfassen, und du siehst das Wetter.", "moebel-briefkasten": "Anfassen, und du schaust nach neuer Post.",
+  "spielzeug-spielautomat": "Ein echter Automat! Anfassen, und du kommst zu den alten Spielen.", "moebel-popcorn": "Frisches Popcorn! Anfassen, und das Kino fängt an.",
+  "moebel-naehmaschine": "Anfassen, und du kommst in Franzis Modeatelier.", "spielzeug-zaubertafel": "Anfassen, und deine Linien werden echt.",
+  "moebel-globus": "Anfassen, und ihr segelt auf Inselreise.", "moebel-tierkorb": "Anfassen, und ihr rettet Tiere im Wald.",
+  "moebel-poster": "Hier hängt dein eigenes Poster aus dem Modeatelier.", "moebel-kleiderstange": "Für alle deine selbst genähten Sachen.", "moebel-modepokal": "Der große Preis der Modenschau.",
+  "moebel-zauberpokal": "Für echte Zauberstift-Profis.", "moebel-kristall": "Er leuchtet geheimnisvoll.", "moebel-buddelschiff": "Ein kleines Schiff, das in eine Flasche passt.",
+  "moebel-leuchtturm": "Er zeigt allen Booten den Weg nach Hause.", "moebel-papagei": "Pepe redet gern mit.", "moebel-schatztruhe": "Voll mit Gold von sechs Schätzen.",
+  "spielzeug-fuchs": "Zum Kuscheln, so weich wie der echte.", "moebel-tierbild": "Alle deine Freunde aus dem Wald.",
+  /* 9.3: Andenken aus allen Spielen */
+  "moebel-eule": "Sie merkt sich einfach alles.", "moebel-kartenhaus": "Bitte nicht pusten!", "moebel-viererspiel": "Vier in einer Reihe, sogar gegen den Fuchs.",
+  "moebel-drachenei": "Es knackt schon in der Schale.", "moebel-zauberwuerfel": "Drehen, drehen, noch einmal drehen.", "spielzeug-roboter": "Er hilft beim Knobeln.",
+  "moebel-sonnenblume": "Sie lacht den ganzen Tag.", "moebel-schubkarre": "Alles selbst geerntet.", "moebel-lebkuchenhaus": "Knusper, knusper, knäuschen.",
+  "moebel-bonbonmaschine": "Drehen, und ein Bonbon kullert heraus.", "moebel-ritter": "Er bewacht das ganze Zimmer.", "spielzeug-drache": "Er sieht wild aus und ist ganz lieb.",
+  "moebel-sternenglas": "Alle Sterne, die ihr gefunden habt.", "moebel-regenbogen": "Er scheint auch, wenn es draußen regnet.", "moebel-lupe": "Damit entgeht dir keine Spur.",
+  "moebel-detektivkoffer": "Voll mit Beweisen aus drei Fällen.", "moebel-goldmikro": "Für echte Gesangsstars.", "moebel-megafon": "Damit hört dich wirklich jeder.",
+  "moebel-medaillen": "Zusammen gewonnen.", "moebel-pinselglas": "Von zehn Bildern ist das Wasser lila.", "moebel-konsole": "Ein echtes Sammlerstück.",
+  "moebel-pixelpokal": "Für zehn Abzeichen.", "moebel-pixelherz": "Ein Leben extra, für 25 Abzeichen.", "moebel-tourkoffer": "Mit Aufklebern von unterwegs.",
+  "moebel-bandposter": "Das Plakat von eurer Tournee.", "moebel-goldplatte": "Die bekommen nur die ganz Großen.", "moebel-tourbus": "Damit seid ihr bis ins Stadion gefahren.",
+  "moebel-zeitkapsel": "Drinnen wartet etwas von dir auf dich.", "moebel-schneekugel": "Einmal schütteln, und es schneit.", "moebel-geschenkturm": "Ein ganzes Jahr voller Überraschungen.",
+  "spielzeug-huepfball": "Boing! Festhalten nicht vergessen.", "moebel-trampolin": "Höher! Noch höher!", "moebel-fitpokal": "Für 25 Tage Bewegung.", "moebel-regenbogenkorb": "Alles, was du schon probiert hast.",
+  "moebel-zauberhut": "Für 120 Sterne beim Zauberstift.", "moebel-werkzeugkasten": "Für echte Rätselbauer.", "moebel-siegerboot": "Das schnellste Boot der Regatta.", "spielzeug-panda": "Für das volle Tierbuch mit 30 Tieren.",
+  "moebel-kuschelkorb": "Da passen gleich zwei Freunde hinein.", "spielzeug-einhorn": "Für das volle Tierbuch.", "moebel-zauberbuch": "Hier stehen alle Rätsel des Tages drin.", "moebel-wolkenlampe": "Direkt aus dem Wolkenschloss.",
+  "moebel-schneiderpuppe": "Für echte Modeprofis.", "moebel-modekrone": "Für 15 Modenschauen.", "moebel-schatzvitrine": "Darin steht alles, was du aus dem Meer geholt hast.", "moebel-wal": "Er kennt das Ferne Meer wie kein anderer.",
 };
 /* 6.9.59/6.9.60: Gegenstände im Zimmer starten passende Spiele und Seiten (zusätzlich zu den Kacheln) */
 export const DING_AKTIONEN = [
@@ -86,5 +130,41 @@ export const DING_AKTIONEN = [
   { ding: "spielzeug-puzzle", spiel: "spiel-memory", symbol: "🧩", titel: "Bilder-Memory" },
   { ding: "moebel-rahmen", spiel: "spiel-fotoalbum", symbol: "🖼️", titel: "Fotos ansehen" },
 ];
+/* 9.2: Diese Sachen öffnen beim Anfassen ihre App (nur dort, damit die Liste im Zimmer kurz bleibt). Ist die App ausgeblendet, sagt Franzi nur einen Satz. */
+export const DING_APP = { "moebel-schreibtisch": "spiel-lernen", "moebel-staffelei": "spiel-malen", "spielzeug-giesskanne": "spiel-garten", "moebel-keksdose": "spiel-keks", "moebel-wecker": "spiel-wecker",
+  "moebel-wetterhaus": "spiel-wetter", "moebel-briefkasten": "spiel-nachrichten", "spielzeug-spielautomat": "retro", "moebel-popcorn": "archiv-video", "moebel-naehmaschine": "spiel-atelier", "moebel-poster": "spiel-atelier",
+  "moebel-kleiderstange": "spiel-atelier", "spielzeug-zaubertafel": "spiel-zauberstift", "moebel-globus": "spiel-insel", "moebel-leuchtturm": "spiel-insel", "moebel-tierkorb": "spiel-tierrettung", "moebel-tierbild": "spiel-tierrettung",
+  /* 9.3: Andenken aus allen Spielen */
+  "moebel-eule": "spiel-memory", "moebel-kartenhaus": "spiel-memory", "moebel-viererspiel": "spiel-vier", "moebel-drachenei": "spiel-vier", "moebel-zauberwuerfel": "spiel-puzzle",
+  "spielzeug-roboter": "spiel-puzzle", "moebel-sonnenblume": "spiel-garten", "moebel-schubkarre": "spiel-garten", "moebel-lebkuchenhaus": "spiel-keks", "moebel-bonbonmaschine": "spiel-keks",
+  "moebel-ritter": "spiel-labyrinth", "spielzeug-drache": "spiel-labyrinth", "moebel-sternenglas": "spiel-huepfen", "moebel-regenbogen": "spiel-huepfen", "moebel-lupe": "spiel-detektiv",
+  "moebel-detektivkoffer": "spiel-detektiv", "moebel-goldmikro": "spiel-karaoke", "moebel-megafon": "spiel-stimme", "moebel-medaillen": "spiel-handys", "moebel-pinselglas": "spiel-malen",
+  "moebel-konsole": "retro", "moebel-pixelpokal": "retro", "moebel-pixelherz": "retro", "moebel-tourkoffer": "spiel-bassabenteuer", "moebel-bandposter": "spiel-bassabenteuer",
+  "moebel-goldplatte": "spiel-bassabenteuer", "moebel-tourbus": "spiel-bassabenteuer",
+  "moebel-zeitkapsel": "spiel-schatzkiste", "moebel-schneekugel": "spiel-schatzkiste", "moebel-geschenkturm": "spiel-schatzkiste", "spielzeug-huepfball": "spiel-fit", "moebel-trampolin": "spiel-fit", "moebel-fitpokal": "spiel-fit", "moebel-regenbogenkorb": "spiel-fit",
+  "moebel-zauberhut": "spiel-zauberstift", "moebel-werkzeugkasten": "spiel-zauberstift", "moebel-siegerboot": "spiel-insel", "spielzeug-panda": "spiel-tierrettung",
+  "moebel-kuschelkorb": "spiel-tierrettung", "spielzeug-einhorn": "spiel-tierrettung", "moebel-zauberbuch": "spiel-zauberstift", "moebel-wolkenlampe": "spiel-zauberstift", "moebel-schneiderpuppe": "spiel-atelier", "moebel-modekrone": "spiel-atelier", "moebel-schatzvitrine": "spiel-insel", "moebel-wal": "spiel-insel" };
+/* 9.2: … und was Franzi zu den Mitbringseln und neuen Sachen sagt */
+export const DING_SATZ_NEU = { "moebel-schreibtisch": "Hier mache ich meine Hausaufgaben!", "moebel-staffelei": "Malst du mich?", "spielzeug-giesskanne": "Plitsch, platsch! Haben die Blumen Durst?", "moebel-keksdose": "Nur ein Keks. Oder zwei. Oder drei!",
+  "moebel-wecker": "Rrrrring! Aufstehen!", "moebel-wetterhaus": "Kommt heute die Sonne raus?", "moebel-briefkasten": "Ist Post für mich da?", "spielzeug-spielautomat": "Piu, piu, piu! Highscore!", "moebel-popcorn": "Plopp, plopp, plopp! Mmmh!",
+  "moebel-naehmaschine": "Ratter, ratter, ratter!", "spielzeug-zaubertafel": "Simsalabim!", "moebel-globus": "Wohin reisen wir?", "moebel-tierkorb": "Hier darf sich ein Tier ausruhen.", "moebel-arztkoffer": "Mir geht es gut! Willst du mal mein Herz hören? Bumm, bumm!",
+  "moebel-poster": "Das hast du gemalt! Ich liebe es!", "moebel-kleiderstange": "Was ziehe ich heute an?", "moebel-modepokal": "Den haben wir zusammen gewonnen!", "moebel-zauberpokal": "Wir sind das beste Zauberteam der Welt!",
+  "moebel-kristall": "Uiii, der leuchtet ja!", "moebel-buddelschiff": "Wie ist das Schiff da reingekommen?", "moebel-leuchtturm": "Blink, blink! Hier geht's nach Hause!", "moebel-papagei": "Pepe sagt: Franzi ist die Beste! Krah!",
+  "moebel-schatztruhe": "Wir sind reich! Alles voller Gold!", "moebel-tierbild": "Schau, da sind alle unsere Waldfreunde!",
+  /* 9.3: Andenken aus allen Spielen */
+  "moebel-eule": "Schuhu! Die Eule weiß, wo jede Karte liegt.", "moebel-kartenhaus": "Psst! Nicht wackeln, sonst fällt es um!", "moebel-viererspiel": "Rot oder Gelb? Ich nehme Rot!",
+  "moebel-drachenei": "Knack! Hallo, kleiner Drache!", "moebel-zauberwuerfel": "Wie herum gehört das nur?", "spielzeug-roboter": "Piep, piep! Robbi sagt: Hallo, Mensch!",
+  "moebel-sonnenblume": "Susi, du strahlst ja wieder!", "moebel-schubkarre": "So viel Gemüse! Das haben wir geschafft!", "moebel-lebkuchenhaus": "Darf ich ein Stück vom Dach?",
+  "moebel-bonbonmaschine": "Klick, klack, kuller! Ein rotes!", "moebel-ritter": "Rudi passt auf uns auf!", "spielzeug-drache": "Dodo kann Feuer spucken. Aber nur ganz kleines!",
+  "moebel-sternenglas": "Schau, sie leuchten sogar im Dunkeln!", "moebel-regenbogen": "Ein Regenbogen im Zimmer! Nur für uns!", "moebel-lupe": "Huch! Bin ich da drin aber groß!",
+  "moebel-detektivkoffer": "Pssst! Streng geheim!", "moebel-goldmikro": "La, la, laaa! Test, eins, zwei!", "moebel-megafon": "HALLO! Oh. Das war laut.",
+  "moebel-medaillen": "Gold, Silber und Bronze! Alles unseres!", "moebel-pinselglas": "Lila Wasser! Nicht trinken!", "moebel-konsole": "Pusten, einstecken, los!",
+  "moebel-pixelpokal": "Der ist ja ganz eckig!", "moebel-pixelherz": "Plus ein Leben!", "moebel-tourkoffer": "Alles eingepackt? Dann ab auf Tour!",
+  "moebel-bandposter": "Das bin ja ich! Mit Gitarre!", "moebel-goldplatte": "Gold! Für unseren Bass!", "moebel-tourbus": "Tuut, tuut! Alle einsteigen!",
+  "moebel-zeitkapsel": "Nicht reingucken! Erst wenn der Tag da ist!", "moebel-schneekugel": "Schau, es schneit! Mitten im Zimmer!", "moebel-geschenkturm": "So viele Päckchen haben wir aufgemacht!",
+  "spielzeug-huepfball": "Boing, boing, boing!", "moebel-trampolin": "Ich springe bis an die Decke!", "moebel-fitpokal": "Fühl mal, meine Muskeln!", "moebel-regenbogenkorb": "Mmh, ein ganzer Regenbogen!",
+  "moebel-zauberhut": "Simsalabim! Ist da etwa ein Hase drin?", "moebel-werkzeugkasten": "Hammer, Säge, Schraubenzieher. Was bauen wir?", "moebel-siegerboot": "Volle Fahrt voraus!", "spielzeug-panda": "Pao mampft schon wieder Bambus.",
+  "moebel-kuschelkorb": "Psst! Die beiden schlafen gerade ein.", "spielzeug-einhorn": "Emmi sagt: Glitzer hilft fast immer!", "moebel-zauberbuch": "Hokuspokus! Was steht wohl auf der nächsten Seite?", "moebel-wolkenlampe": "Sie macht ganz weiches Licht. Gähn!",
+  "moebel-schneiderpuppe": "Halt still, ich nähe noch schnell den Saum!", "moebel-modekrone": "Verneigt euch! Hier kommt Königin Franzi!", "moebel-schatzvitrine": "Bitte nicht anfassen, das ist mein Museum! Na gut, einmal.", "moebel-wal": "Pffffft! Jetzt sind wir alle nass!" };
 export const OHNE_FREUDE = new Set(["spiel-fotoalbum"]);          /* Seiten, keine Spiele: Franzi zählt sie nicht als gespielt */
 export const ART_NAME = { spiel: "Spiel", raum: "Raum", kleidung: "Kleidung", spielzeug: "Spielzeug", moebel: "Möbel" };

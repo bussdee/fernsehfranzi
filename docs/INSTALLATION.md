@@ -45,7 +45,8 @@ Raspberry Pi OS): *Basic install*, danach die gewünschten Emulatoren. FernsehFr
 einer eigenen Konsole – der Autostart von RetroPie wird **nicht** eingeschaltet.
 
 C64 und Amiga lassen sich später vom PC aus nachinstallieren (`make retro-plan`, `make retro-erweitern`,
-`make retro-einrichten`), ScummVM-Abenteuer mit `make scummvm-plan` und `make scummvm-einrichten`. ROMs, Kickstart- und BIOS-Dateien gehören nicht zu FernsehFranzi.
+`make retro-einrichten`), ScummVM einmalig mit `make scummvm-plan` und `make scummvm-einrichten`.
+Danach genügt es, einen Spielordner nach `~/RetroPie/roms/scummvm/` zu kopieren. ROMs, Kickstart- und BIOS-Dateien gehören nicht zu FernsehFranzi.
 
 ## 4 · Am PC: FernsehFranzi holen und das Gerät eintragen
 

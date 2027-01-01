@@ -1,0 +1,13 @@
+/* FernsehFranzi 9.3.2 - Startbildschirm nach dem Hochfahren. Bilder und Maße: werkzeuge/startbild.py (1920 x 1080 = 192 x 108 rem) */
+#startbild { display: none; }
+[data-startbild] #startbild { display: block; position: fixed; inset: 0; z-index: 300; background: #0a0d24 url(/bilder/startbild/hintergrund.png) center / cover no-repeat;
+  transition: opacity .6s; animation: sb-notfall 1s 60s forwards; }
+[data-startbild] #startbild.weg { opacity: 0; }
+#startbild i { position: absolute; }
+#startbild .sb-franzi { left: calc(50% - 33.5rem); top: calc(50% - 44.4rem); width: 67.1rem; height: 50.5rem; background-image: url(/bilder/startbild/franzi-2.png); background-size: contain;
+  animation: sb-winken 2.56s step-end infinite; }
+#startbild .sb-punkte { left: calc(50% - 15.6rem); top: calc(50% + 31.2rem); width: 31.2rem; height: 4rem; background: radial-gradient(circle at 2rem 2rem, #ffd76a 1.55rem, #ffd76a00 1.65rem) 0 0 / 6.8rem 4rem repeat-x; animation: sb-atmen 1.6s ease-in-out infinite alternate; }
+@keyframes sb-winken { 0%, 25% { background-image: url(/bilder/startbild/franzi-1.png); } 6.25%, 31.25% { background-image: url(/bilder/startbild/franzi-2.png); }
+  12.5%, 37.5% { background-image: url(/bilder/startbild/franzi-3.png); } 18.75%, 43.75%, 75% { background-image: url(/bilder/startbild/franzi-2.png); } 68.75% { background-image: url(/bilder/startbild/franzi-zu.png); } }
+@keyframes sb-atmen { from { opacity: .35; } to { opacity: 1; } }
+@keyframes sb-notfall { to { visibility: hidden; } }

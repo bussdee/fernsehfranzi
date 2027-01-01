@@ -1,0 +1,78 @@
+/* FernsehFranzi 9.2 - Gute Nacht: Franzis Zimmer bei Nacht (hoerbuch.js). Ruhig und dunkel, große Schrift. Maße in rem.
+ * Die Bilder rechnet werkzeuge/nachtzimmer.py: Lampe aus liegt unten, Lampe an blendet darüber ein und aus. */
+body .overlay.b-wurzel.gn { --flaeche: rgba(150, 165, 235, .15); --flaeche-2: rgba(150, 165, 235, .26); --schrift: #eef0ff; --leise: #bcc3e6; --akzent: #ffcf87; --linie: transparent; --fokus: #ffcf87; --fokus-schrift: #1d1510; --mahnung: #ffcf87;
+  padding: 0; overflow: hidden; background: #0c1024; color: var(--schrift); }
+.gn-zimmer, .gn-lampe { position: absolute; inset: 0; background: url(/bilder/nacht/zimmer-aus.jpg) left bottom / cover; }
+.gn-lampe { background-image: url(/bilder/nacht/zimmer-an.jpg); transition: opacity 1.6s ease; }
+.gn.lampe-aus .gn-lampe { opacity: 0; }
+html[data-animation="aus"] .gn-lampe { transition: none; }
+.gn-tafel { position: absolute; inset: 4rem 4rem 4rem 89rem; display: flex; flex-direction: column; padding: 3.2rem 4rem 2rem; border-radius: 3.2rem; background: rgba(13, 17, 44, .9); overflow: hidden; }
+.gn-tafel[hidden] { display: none; }
+.hoerbuch.gn .hb-wahl { position: absolute; z-index: auto; align-items: stretch; justify-content: flex-start; background: rgba(13, 17, 44, .9); }
+.b-wurzel.gn h1 { font-size: 4.6rem; font-weight: 800; line-height: 1.15; flex: none; }
+.gn-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 1.6rem; }
+.gn-hilfe { margin-top: auto; padding-top: 1rem; }
+.gn .hb-schlaf { flex: none; min-height: 3.4rem; margin: 0; text-align: center; font-size: 2.5rem; color: var(--akzent); }
+
+/* 1. Aussuchen */
+.gn-regale { flex: 1; min-height: 0; overflow: hidden; margin: 0 -4rem; padding: 0 4rem; }
+.b-wurzel .gn-weiter { display: flex; align-items: center; gap: 2.4rem; width: 100%; padding: 1.4rem; margin: .8rem 0 2.2rem; border-radius: 2.2rem; --ecke: 2.2rem; background: var(--flaeche-2); text-align: left; }
+.gn-weiter > span, .hb-weiter-text { min-width: 0; flex: 1; }
+.gn-weiter :is(small, b, em), .hb-weiter-text > :is(small, b, em) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+.gn-weiter small, .hb-weiter-text > small { font-size: 2.4rem; font-weight: 600; color: var(--akzent); }
+.gn-weiter b, .hb-weiter-text > b { font-size: 3.4rem; line-height: 1.25; }
+.gn-weiter em, .hb-weiter-text > em { font-size: 2.5rem; color: var(--leise); }
+.b-wurzel.gn :is(.gn-weiter, .gn-folge, .gn-rund, .gn-zeit).gewaehlt { background: var(--fokus); color: var(--fokus-schrift); }
+.gn .gewaehlt :is(small, em, b) { color: inherit; }
+.gn-weiter-bild { flex: none; width: 13rem; height: 13rem; }
+.gn-weiter-bild .rg-bild { width: 100%; height: 100%; border-radius: 1.4rem; }
+.gn-weiter-bild .rg-ohne { inset: .8rem; }
+.gn-weiter-bild .rg-ohne b { display: none; }
+.gn .rg-regal { margin-bottom: 1rem; }
+.gn .rg-kopf { margin-bottom: .2rem; }
+.b-wurzel.gn .rg-kopf h2 { font-size: 3rem; }
+.b-wurzel.gn .rg-kopf > span { color: var(--leise); }
+.gn .rg-brett { gap: 2rem; overflow: hidden; margin: 0 -4rem; padding: 1.4rem 4.6rem 1.8rem; min-height: 0; }
+.gn .rg-brett::after { display: none; }
+.b-wurzel.gn .rg-karte { width: 16.5rem; }
+.b-wurzel.gn .rg-karte .rg-bild { height: 16.5rem; }
+.gn .rg-karte .rg-ohne { inset: 1rem; }
+.gn-raster { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2.2rem 2rem; padding: 1.4rem .8rem; }
+.b-wurzel.gn .gn-raster .rg-karte { width: 21rem; }
+.b-wurzel.gn .gn-raster .rg-karte .rg-bild { height: 21rem; }
+.gn-folgen { flex: 1; min-height: 0; overflow: hidden; margin: 0 -1.4rem; padding: 1.2rem 1.4rem; }
+.b-wurzel .gn-folge { display: flex; align-items: center; gap: 1.8rem; width: 100%; height: 6.6rem; margin-bottom: 1.1rem; padding: 0 2rem; border-radius: 1.6rem; --ecke: 1.6rem; background: var(--flaeche); font-size: 2.8rem; font-weight: 600; text-align: left; }
+.gn-folge > b { width: 3.8rem; text-align: right; opacity: .8; }
+.gn-folge > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gn-folge > em { font-style: normal; font-size: 2.4rem; color: var(--akzent); white-space: nowrap; }
+
+/* 2. Zeit */
+.gn .hb-weiter-karte { display: flex; align-items: center; gap: 2.4rem; text-align: left; margin: 2.4rem 0 0; padding: 0; border: 0; }
+.gn-stelle { display: flex; align-items: center; gap: 1.6rem; margin-top: .8rem; font-size: 2.4rem; color: var(--leise); }
+.gn-stelle .hb-balken { flex: 1; margin: 0; }
+.gn-zeiten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem 1.8rem; margin: 3.4rem 0 2rem; }
+.b-wurzel .gn-zeit { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; --ecke: 50%; background: var(--flaeche-2); padding: 0; line-height: 1.1; }
+.b-wurzel .gn-zeit[data-f]::after { border-radius: 50%; }
+.gn-zeit b { font-size: 4.6rem; font-weight: 800; }
+.gn-zeit small { font-size: 2.4rem; }
+.b-wurzel.gn :is(.hb-laenger, .gn-dann) { font-size: 2.6rem; margin: 1rem 0 0; }
+.b-wurzel.gn .hb-laenger { color: var(--akzent); font-weight: 600; }
+.b-wurzel.gn .gn-dann { color: var(--leise); }
+
+/* 3. Hören */
+.gn-hoeren { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.gn-cover { width: 32rem; height: 32rem; flex: none; }
+.gn-cover .rg-bild { width: 100%; height: 100%; border-radius: 2.4rem; box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
+.gn-cover .rg-ohne { inset: 2.4rem; }
+.gn-cover .rg-ohne > :is(img, .als-text) { width: 11rem; height: 11rem; font-size: 9rem; line-height: 11rem; }
+.gn .hb-titel { font-size: 3.8rem; font-weight: 800; line-height: 1.2; margin-top: 2rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gn .hb-ordner { font-size: 2.7rem; min-height: 0; margin: .3rem 0 0; color: var(--leise); }
+.gn .hb-balken { width: 100%; height: 1rem; border-radius: 1rem; margin: 2rem 0 .8rem; background: var(--flaeche-2); overflow: hidden; }
+.gn .hb-balken span { display: block; height: 100%; border-radius: 1rem; background: var(--akzent); }
+.gn .hb-zeit { font-size: 2.4rem; min-height: 3.2rem; color: var(--leise); font-variant-numeric: tabular-nums; }
+.gn-tasten { display: flex; align-items: center; gap: 2.4rem; margin-top: 1.6rem; }
+.b-wurzel .gn-rund { width: 7rem; height: 7rem; border-radius: 50%; --ecke: 50%; display: grid; place-items: center; background: var(--flaeche-2); padding: 0; }
+.b-wurzel .gn-rund[data-f]::after { border-radius: 50%; }
+.b-wurzel .gn-rund.gross { width: 9rem; height: 9rem; }
+.gn-rund > svg { width: 3.8rem; height: 3.8rem; }
+.gn-rund.gross > svg { width: 5rem; height: 5rem; }

@@ -16,7 +16,7 @@ import { schreckWache, SCHRECK, SCHRECK_SAETZE, SCHRECK_SAETZE_SCHLAF, BERUHIGT 
 import { reiter, liste, hinweisZeile } from "./seite.js";
 import { raumSzene } from "./franzi-raum.js";
 import { essenFangen, schrubben } from "./franzi-pflege.js";   /* 8.0.107 */
-import { REITER, AKTIONEN, WERTE, GESICHT, PFLEGE_GESICHT, reaktion, RAUM_NAME, RAUM_DEKO, ZEICHNUNG, RAUM_TIPP, DING, BESCHREIBUNG, DING_AKTIONEN, OHNE_FREUDE, ART_NAME } from "./franzi-daten.js";   /* 8.0.107 */
+import { REITER, AKTIONEN, WERTE, GESICHT, PFLEGE_GESICHT, reaktion, RAUM_NAME, RAUM_DEKO, ZEICHNUNG, RAUM_TIPP, DING, BESCHREIBUNG, DING_AKTIONEN, DING_APP, DING_SATZ_NEU, OHNE_FREUDE, ART_NAME } from "./franzi-daten.js";   /* 8.0.107 */
 import { musikQuelle, musikSpieler } from "../musik.js";
 import { taktFolgen } from "./tanzen.js";
 import { gespraechPlan, reaktion as gespraechReaktion, erinnerung } from "./franzi-gespraech.js";   /* 8.0.287 */
@@ -28,11 +28,12 @@ import huepfen from "./huepfen.js";
 
 /* 6.9.55: gezeichnete Gegenstände - PNG aus web/bilder/dinge (wenn vorhanden), sonst SVG aus dinge.js, sonst 3D-Symbol */
 dingBilderLaden();
-let dingNacht = false, dingWachstum = {};
+let dingNacht = false, dingWachstum = {}, dingPoster = "";
 function dingBild(k) {
   /* 6.9.60: Nachttisch-Lampe leuchtet nur nachts */
   const stufe = dingWachstum[k.id];                                  /* 8.0.4: Hochbeet wächst Tag für Tag */
   const datei = k.id === "moebel-nachttisch" && !dingNacht ? "moebel-nachttisch-aus" : stufe ? `${k.id}-${stufe}` : k.id;
+  if (k.id === "moebel-poster" && dingPoster) return el("img", { class: "fz-ding-png", src: dingPoster, alt: "" });        /* 9.2: das eigene Poster aus dem Modeatelier */
   if (hatDingBild(k.id)) return el("img", { class: "fz-ding-png", src: `/bilder/dinge/${datei}.png`, alt: "" });
   if (!DING_SVG[k.id]) return bild(k.symbol);
   const b = el("span", { class: "fz-ding-svg" });
@@ -128,7 +129,7 @@ export default {
                                     rechts: `${a.preis} 💎` + (a.noch === 0 ? " · diese Woche schon" : "") })),
         /* 8.0.4: was noch nicht aufgestellt werden kann (kein passender Raum), ist gesperrt - und steht weiter unten */
         /* 8.0.16: Angebot der Woche steht ganz oben, halber Preis */
-        ...d.katalog.filter((k) => !k.hat && !k.level).sort((a, b) => (b.id === d.wunsch?.id) - (a.id === d.wunsch?.id) || Boolean(b.angebot) - Boolean(a.angebot) || Boolean(a.raum_fehlt) - Boolean(b.raum_fehlt))
+        ...d.katalog.filter((k) => !k.hat && !k.level && !k.spiel).sort((a, b) => (b.id === d.wunsch?.id) - (a.id === d.wunsch?.id) || Boolean(b.angebot) - Boolean(a.angebot) || Boolean(a.raum_fehlt) - Boolean(b.raum_fehlt))
           .map((k) => ({ item: k.id, symbol: k.symbol, titel: (d.wunsch?.id === k.id ? "💭 " : "") + (k.angebot ? `🏷️ ${k.name}` : k.name), preis: k.preis, gesperrt: k.raum_fehlt || "",
                          zeile: (d.wunsch?.id === k.id ? "Franzis Wunsch! · " : "") + (k.angebot ? `Angebot der Woche – statt ${k.statt} 💎 · ` : "") + ART_NAME[k.art] + (k.info ? ` · ${k.info}` : (k.nur_in || []).length ? ` · für ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}` : ""),   /* 8.0.44: was es kann */
                          rechts: k.raum_fehlt ? `🔒 ${k.preis} 💎` : `${k.preis} 💎` })),
@@ -136,7 +137,9 @@ export default {
         ...d.katalog.filter((k) => !k.hat && k.level).sort((a, b) => a.level - b.level)
           .map((k) => ({ stufe: k.level, vorschauId: k.id, symbol: k.symbol, titel: k.name, zeile: `${ART_NAME[k.art]} · Belohnung`,
                          tage: Math.max(0, (k.tage || 0) - (d.sammeltage || 0)),
-                         rechts: `🔒 Level ${k.level}` + ((k.tage || 0) > (d.sammeltage || 0) ? ` · noch ${(k.tage || 0) - (d.sammeltage || 0)} Tage` : "") }))];
+                         rechts: `🔒 Level ${k.level}` + ((k.tage || 0) > (d.sammeltage || 0) ? ` · noch ${(k.tage || 0) - (d.sammeltage || 0)} Tage` : "") })),
+        /* 9.2: Mitbringsel gibt es nur in den großen Spielen - hier steht, wo */
+        ...d.katalog.filter((k) => !k.hat && k.spiel).map((k) => ({ fund: k.spiel, vorschauId: k.id, symbol: k.symbol, titel: k.name, zeile: `${ART_NAME[k.art]} · Mitbringsel`, rechts: `🎁 ${k.spiel}` }))];
       if (art() === "schrank") {
         const hat = (a) => d.katalog.filter((k) => k.art === a && k.hat);
         const steht = (id) => Array.isArray((d.zimmer || {})[id]);
@@ -257,7 +260,7 @@ export default {
       const extra = BESCHREIBUNG[k.id] || { raum: "Ein neuer Raum zum Einrichten.", kleidung: "Franzi kann es anziehen.",
         spiel: "Ein Minispiel, das du mit Franzi spielen kannst.", moebel: "Kannst du im Zimmer aufstellen.", spielzeug: "Kannst du im Zimmer aufstellen." }[k.art] || "";
       const wo = (k.nur_in || []).length ? ` Passt in: ${k.nur_in.map((r) => RAUM_NAME[r] || r).join(" und ")}.` : "";
-      const preis = k.level ? `Belohnung für Level ${k.level}` : `${k.preis} 💎`;
+      const preis = k.spiel ? `Mitbringsel aus dem Spiel „${k.spiel}“` : k.level ? `Belohnung für Level ${k.level}` : `${k.preis} 💎`;
       return `👀 ${k.name} – ${extra}${wo} (${preis})`;
     }
     function zimmerBild(d) {
@@ -281,7 +284,7 @@ export default {
       if (d.fest?.deko) raum.append(el("div", { class: "fz-fest", title: d.fest.name }, ...d.fest.deko.map((s_, i) => el("span", { class: "f" + i }, gezeichnet(s_)))));
       /* 6.9.54: Gegenstände frei im Raum - [x, y, Reihenfolge]; zuletzt gestellt liegt vorne (Teddy aufs Bett).
          Alles steht hinter Franzi (8.0.1). Beim Einrichten folgt eins den Pfeilen. */
-      dingNacht = Boolean(d.nacht); dingWachstum = d.wachstum || {};
+      dingNacht = Boolean(d.nacht); dingWachstum = d.wachstum || {}; dingPoster = d.poster || "";
       const lagen = vorschau?.art === "raum" ? [] : Object.entries(d.zimmer || {}).filter(([, v]) => Array.isArray(v));
       if (vorschau && (vorschau.art === "moebel" || vorschau.art === "spielzeug") && !lagen.some(([id]) => id === vorschau.id)) {
         const [art_] = DING[vorschau.id] || ["klein"];
@@ -438,9 +441,9 @@ export default {
 
     /* ---------------------------------------------------------------- 6.9.63: Zimmer zum Anfassen */
     /* Was ein Gegenstand beim Anfassen tut: Spiel/Seite, Pflege, Musik - oder eine kleine Überraschung */
-    const DING_PFLEGE = { "moebel-napf": "fuettern", "moebel-bett": "schlafen", "moebel-kissen": "schlafen", "moebel-obstkorb": "fuettern", "moebel-esstisch": "fuettern",
+    const DING_PFLEGE = { "moebel-napf": "fuettern", "moebel-bett": "schlafen", "moebel-kissen": "schlafen", "moebel-obstkorb": "fuettern", "moebel-regenbogenkorb": "fuettern", "moebel-esstisch": "fuettern",
                           "spielzeug-kuchen": "fuettern", "moebel-badeente": "waschen", "spielzeug-ball": "ball", "spielzeug-teddy": "streicheln",
-                          "spielzeug-hase": "streicheln" };
+                          "spielzeug-hase": "streicheln", "spielzeug-fuchs": "streicheln" };
     const DING_MUSIK = new Set(["spielzeug-musikbox", "moebel-verstaerker", "moebel-discokugel"]);
     const DING_SATZ = { "moebel-aquarium": "Schau mal, wie die Fische flitzen! 🐠", "moebel-spielkiste": "Oh, so viele Spielsachen!",
                         "moebel-pflanze": "Ich gieße sie – plitsch!", "moebel-blumenbeet": "Hmm, die duften!", "moebel-hochbeet": "Bald gibt's Karotten! 🥕",
@@ -450,7 +453,7 @@ export default {
                         "spielzeug-ballon": "Nicht loslassen!", "moebel-girlande": "Party-Stimmung! 🎉", "spielzeug-planschbecken": "Platsch!",
                         "spielzeug-sandkasten": "Wir bauen eine Sandburg!", "spielzeug-schaukelpferd": "Hü-hott!", "spielzeug-zelt": "Hier ist mein Versteck!",
                         "spielzeug-rutsche": "Wiiiieh!", "spielzeug-schaukel": "Höher, höher!",
-                        "spielzeug-geschenk": "Oh, eine Überraschung – das ist ja … Liebe! 💛", "moebel-tvbild": "Das bin ja ich! 📺" };
+                        "spielzeug-geschenk": "Oh, eine Überraschung – das ist ja … Liebe! 💛", "moebel-tvbild": "Das bin ja ich! 📺", ...DING_SATZ_NEU };
     function zimmerDinge() {
       const d = z.d;
       if (!d || art() !== "zimmer") return [];
@@ -474,6 +477,7 @@ export default {
       if (spiel) { z.anfassen = null; starteSpiel(spiel.spiel); return; }
       if (DING_MUSIK.has(id) && z.d.musikbox) { z.anfassen = null; tanzAktion({ id: "musik" }); return; }
       if (id === "spielzeug-liederbox" && z.d.liederbox) { z.anfassen = null; tanzAktion({ tanz: "liederbox" }); return; }   /* 8.0.119 */
+      if (id === "moebel-zahnputzbecher" || (id === "moebel-arztkoffer" && z.d.krank)) { z.anfassen = null; starteMini(id === "moebel-arztkoffer" ? "doktor" : "zaehne"); return; }      /* 9.2 */
       const pflege = DING_PFLEGE[id];
       if (pflege === "waschen") { z.anfassen = null; starteWaschen(); return; }   /* 8.0.15: Badeente startet das Waschen-Spiel */
       if (pflege) { pflegen(pflege); return; }
@@ -481,6 +485,9 @@ export default {
       z.satz = DING_SATZ[id] || "Das mag ich! 💛";
       z.jubelGesicht = "jubel"; z.jubel = Date.now() + 2500;
       ereignis("franzi", "ok"); zeige();
+      const app = DING_APP[id];                                   /* 9.2: erst freut sie sich kurz, dann geht die passende App auf */
+      const tv = window.FernsehFranzi?.zustand, auf = app === "retro" ? tv?.retro?.anzahl > 0 && (() => api.oeffneOrdner?.("retro")) : app && (tv?.alle || []).some((x) => x.id === app) && (() => api.oeffneApp?.(app));
+      if (auf) setTimeout(() => { if (z.effekt?.id === id && box.isConnected && !z.spiel) auf(); }, 1100);
       setTimeout(() => { if (z.effekt?.id === id && Date.now() >= z.effekt.bis) { z.effekt = null; zeige(); } }, 4100);
     }
 
@@ -674,6 +681,7 @@ export default {
       } else if (art() === "shop") {
         if (x.stufe) { z.satz = `${x.titel} bekommen wir mit Level ${x.stufe}` + (x.tage ? ` – und nach ${x.tage} weiteren Diamanten-Tagen` : "") +
                        ". Sammle Diamanten in „Mein Tag“!"; ton("bewegen"); zeige(); return; }
+        if (x.fund) { ton("bewegen"); api.hinweis(`${x.titel} kann man nicht kaufen. Das finden wir im Spiel „${x.fund}“!`); return; }
         if (x.gesperrt) { z.satz = `Dafür brauchst du zuerst ${x.gesperrt}. Spare lieber auf etwas anderes!`; ton("fehler"); zeige(); return; }
         if (d.sterne < x.preis) { z.satz = `Dafür brauchst du ${x.preis} Diamanten – sammle sie in „Mein Tag“!`; ton("fehler"); zeige(); return; }
         if (z.kaufen !== z.wahl) { z.kaufen = z.wahl; ton("bewegen"); zeige(); return; }

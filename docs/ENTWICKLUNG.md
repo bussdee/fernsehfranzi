@@ -1,6 +1,6 @@
 # FernsehFranzi – Entwickler-Dokumentation
 
-Stand: Version 9.0.0 (Dezember 2026). Diese Datei beschreibt, wie FernsehFranzi aufgebaut ist, nach welchen Grundsätzen
+Stand: Version 10.0.0 (Januar 2027). Diese Datei beschreibt, wie FernsehFranzi aufgebaut ist, nach welchen Grundsätzen
 es gebaut wurde und wie man es weiterentwickelt, testet und ausliefert. Die Bedienung für Eltern und Kinder steht in den
 Anleitungen (`docs/anleitung/`, als PDF in `web/`), die Änderungen je Version im [CHANGELOG](../CHANGELOG.md).
 
@@ -283,7 +283,7 @@ Kiosk-Server auf `127.0.0.1:8765`, bei Bedarf den LAN-Server für die Eltern-Sei
 | `sicherung.py` | Sicherung als ZIP erstellen, prüfen, einspielen (ohne PIN und ohne Telegram-Token) |
 | `scraper.py` | Spielbilder aus den freien libretro-thumbnails für EmulationStation (läuft als eigener Dienst) |
 | `whitelist.py` | Domainliste aus dem Katalog, Export für Fritzbox und Pi-hole |
-| `raum.py` | 4.3: Spielraum für Handy-Spiele – Raum, Spieler, die Spiele (`SPIELE`/`KLASSEN`: Buzzer, Quizrennen, Malen & Raten, Raumschiff-Rettung, Mikro-Spiele, Lenkspiele Murmel, Rennen, 8.1: Ball-Duell und Sternen-Abwehr); Handys bekommen fertige Ansichten, der Fernseher je Spiel eine eigene |
+| `raum.py` | 4.3: Spielraum für Handy-Spiele – Raum, Spieler, die Spiele (`SPIELE`/`KLASSEN`: Buzzer, Quizrennen, Malen & Raten, Raumschiff-Rettung, Mikro-Spiele, Lenkspiele Murmel, Rennen, 8.1: Ball-Duell und Sternen-Abwehr, 9.1.2: Franzi guckt! und Wackel-Floß), Rückmeldungen ans Handy (`signal`), Sensor-Stand; Handys bekommen fertige Ansichten, der Fernseher je Spiel eine eigene |
 | `qr.py` | 4.3: QR-Codes (Byte-Modus, Fehlerkorrektur M, Versionen 1–10) als SVG, nur Standardbibliothek |
 | `kern.py` (6.8.5/6.8.6) | dazu: Hilfe-Knopf (`hilfe_rufen`, Telegram an Eltern, höchstens alle 2 min) und „Mama/Papa fragen“ (`seite_gesperrt`, `frage_stellen`, `frage_beantworten` → `domains_erlauben`); Status-Feld `fragen_host` für eingabe.py |
 | `kern.py` (4.4) | dazu: Speicherplatz des Kindes, Album, Fotoalbum (Auswahl, 6.8.7: Diashow nur von Hand), Bilder teilen, Karaoke (Anmeldung der Klassenkiste über kiosk.py, nur GET auf `/api/playlists/karaoke` und den Musik-Stream) |
@@ -433,10 +433,11 @@ Filme einzeln), Logs mit Wechsel (`RotatingFileHandler`). Siehe CHANGELOG.
   Eltern-Seite fürs Handy. 6.0: fünf Reiter (`LEISTE`, `REITER`: Heute · Zeit · Inhalte · Familie · Gerät); jeder
   Reiter zeigt seine Bereiche aus `bereiche()` (Symbol, Titel, Status-Chip, Karten) als aufklappbare Zeilen. Adresse
   `#reiter/bereich` mit `history.pushState`, damit die Zurück-Taste des Handys zuklappt; ein einzelner Bereichsname und
-  `ALTE_SEITEN` führen alte Lesezeichen weiter. `hilfe()` klappt lange Erklärungen hinter „ℹ️“ ein. Neue Einstellungen
+  `ALTE_SEITEN` und `UMGEZOGEN` führen alte Lesezeichen weiter. `hilfe()` klappt lange Erklärungen hinter „ℹ️“ ein. Neue Einstellungen
   als Karte in den passenden Bereich hängen, nicht als neue Seite.
-  Seit 9.1.1: elf Kategorien (`LEISTE`/`REITER`: Heute · Zeit & Regeln · Mein Tag · Franzi & Belohnungen · Apps · Filme & Videos ·
-  Musik & Hörbücher · Lernen & Spielen · Familie & Post · Statistik · Gerät & Aussehen). Ein Thema = eine Seite; lange Seiten haben oben
+  Seit 9.3.2: dreizehn Kategorien, dazu „Online-Angebote“ (`online`, `eltern-online.js`); ausgezogen aus „Extras“ sind Wetter (`meintag`) und Kinder-News (`lernen`), `PASST` verlinkt verwandte Seiten, `danke` = Unterstützen & Weitersagen.
+  Seit 9.3.1: zwölf Kategorien (`LEISTE`/`REITER`: Heute · Zeit & Regeln · Mein Tag · Franzi & Belohnungen · Apps · Filme & Videos ·
+  Musik & Hörbücher · Lernen · Spiele & Malen · Familie & Post · Statistik · Gerät & Aussehen). Ein Thema = eine Seite; lange Seiten haben oben
   Reiter (`unterseiten(seite, [[Kürzel, Text, Karten], …])` in `eltern-helfer.js`, Adresse `#kategorie/seite/reiter`). Alle Reiter werden gebaut
   und nur versteckt, damit die Suche jede Einstellung findet; `hinspringen` öffnet den richtigen (Ereignis `eh-tab`). `aufloesen()` übersetzt
   Adressen und alte Namen (`ALTE_SEITEN`). Ordner trägt man dort ein, wo sie gebraucht werden: `ordnerFeld(id, titel)`.
@@ -706,13 +707,39 @@ Sticker an war; `Hub.zuletzt()` bildet alte IDs ab. `franzi.ERSTATTEN` + `Hub._s
 Shop-Spiele als Diamanten zurück (nur Kontostand, nicht „verdient“; Nachricht ans Kind; beide Dateien sofort geschrieben).
 SPIELZIMMER-Einträge mit `nur_franzi` (Stimm-Spiele) zählen wie Kacheln (Zeitkonto, Statistik), erscheinen aber nie auf der
 Startseite. „Mein Konto“ (`web/js/spiele/konto.js`) und „Mein Tag“ beginnen seit 9.1 mit einer Übersicht aus Karten
-(`web/js/spiele/uebersicht.js`, STOP = eine Ebene zurück; Text auf den Kacheln: `Hub._kachel_stand`). Musik-Shop: `musikshop.py`, `web/js/musik-shop.js`. 9.1.1: Hörbuch-Shop = Unterklasse `Hoerbuchshop` (App `gute-nacht`, eigene Sammlung `hoerbuchshop.json`, Einstellungen `hoerbuch_an`, `hoerbuch`, `hoerbuecher` in `musikshop`); Katalog aus `medienscan.hoerbuecher_scannen` (große Dateien = je eine Folge), höchstens einmal am Tag. Alle Routen `/api/musikshop…` und `/api/eltern/musikshop…` nehmen `art=hoerbuch`. Solange nichts eingelesen ist, bleibt alles frei. Eltern-Seite: `eltern-musikshop.js`. Stöbern: `GET /api/musikshop/alben?kat=&b=`; Kategorien rechnet `musikstile.py` aus `stile` je Album (MusicBrainz-Genres, `medienarchiv.musik_stile_ergaenzen` holt sie im Hintergrund nach). Die Kachel Gute Nacht trägt `in_musik`, solange die Musik-Kachel frei ist; `GET /api/mein-konto`
+(`web/js/spiele/uebersicht.js`, STOP = eine Ebene zurück; Text auf den Kacheln: `Hub._kachel_stand`). Musik-Shop: `musikshop.py` (Oberfläche seit 9.2 im gemeinsamen Shop). 9.1.1: Hörbuch-Shop = Unterklasse `Hoerbuchshop` (App `gute-nacht`, eigene Sammlung `hoerbuchshop.json`, Einstellungen `hoerbuch_an`, `hoerbuch`, `hoerbuecher` in `musikshop`); Katalog aus `medienscan.hoerbuecher_scannen` (große Dateien = je eine Folge), höchstens einmal am Tag. Alle Routen `/api/musikshop…` und `/api/eltern/musikshop…` nehmen `art=hoerbuch`. Solange nichts eingelesen ist, bleibt alles frei. Eltern-Seite: `eltern-musikshop.js`. Stöbern: `GET /api/musikshop/alben?kat=&b=`; Kategorien rechnet `musikstile.py` aus `stile` je Album (MusicBrainz-Genres, `medienarchiv.musik_stile_ergaenzen` holt sie im Hintergrund nach). Die Kachel Gute Nacht trägt `in_musik`, solange die Musik-Kachel frei ist; `GET /api/mein-konto`
 liefert dazu `diamanten` (`_konto_diamanten`: Stand, Level-Fortschritt, Verlauf aus dem Sterne-Protokoll, Tausch), `sticker`,
 `motivation` und je Tag `diamanten`/`lernen`. Witze: `witze.py` (eingebaute + `inhalte.witze` der Eltern), `GET /api/witze`,
 Franzis Zimmer `witzWeiter()`. Handy-Spiele: `raum.BallDuell` (Gewinner bleibt, Stufe 1 mit Fernseher, 2 nur Handys) und
 `raum.SternenAbwehr` (Wellen aus der Saat), Tafeln in `web/js/spiele/handy-duelle.js` (wie die Murmel-Tafel: rechnet am
 Fernseher, meldet `tor`/`treffer`/`welle`/`gelandet`). Gewinnt „tv“ ein Handy-Spiel allein, gibt `Spielraum._sieg_melden` den
 Erfolg `duell`. Sticker-IDs entfernter Spiele bleiben (gesammelte behalten ihr Datum) und hängen an anderen `ERFOLGE`.
+9.1.2: `raum.FranziGuckt` (auf Murmel aufgebaut, `steuerung` „schuetteln“: x = Kraft 0..1) und `raum.WackelFloss` (alle zusammen),
+Tafeln in `web/js/spiele/handy-bewegung.js`. Der Bewegungssensor steckt in `mitspielen.js` (`sensorAn`): Es zählt, ob Werte ankommen, nie
+nur die Antwort des Browsers; das Ergebnis geht an `POST /api/raum/sensor` (Lobby und Protokoll). Rückmeldung ans Handy:
+Tafel → `tv_aktion {"art": "signal"}` → `Raum.signal` → Antwort auf den nächsten Lenkwert → `spuere()`. `RaumHandler` spricht HTTP/1.1
+(offene Verbindung), nach Fehlern schließt er sie.
+
+### Shop und große Spiele (9.2)
+
+`laden.py` sammelt die Regale für `web/js/spiele/shop.js` (Kachel `spiel-shop`) und „Meine Sachen“; Preise, Besitz und Bezahlen bleiben bei `videothek.py`, `musikshop.py`
+und `retroshop.py`. Ist der Spiele-Shop an, sperrt der Server den Start des RetroPie-Menüs und jedes Spiels, das dem Kind nicht gehört – verstecken allein genügt nicht.
+Gemeinsame Regal-Bausteine: `web/js/regal.js`.
+
+Zauberstift, Modeatelier, Inselreise und Tierrettung teilen sich `abenteuer.py` (Spielstand je Person in `abenteuer.json`, Meilensteine zählen genau einmal, gemalte Mode als PNG in
+`atelier/`) und `web/js/spiele/abenteuer.js` (Spielstand, Feier, Malfläche für Stift, Maus und Pfeile). Regeln ohne Bildschirm liegen in `*-welt.js` und werden mit Node geprüft:
+`probe()` beweist, dass jedes Zauberstift-Rätsel lösbar ist. Mitbringsel stehen in `franzi.NUR_SPIEL` und sind nie zu kaufen. `DING_APP` in `franzi-daten.js` sagt, welche App ein Gegenstand
+beim Anfassen öffnet. Zeichnungen: `werkzeuge/spielgrafik.py bilder` und `werkzeuge/dinge_zeichnen.py`.
+
+### Schatzkiste, Fit, Tournee, Timer (9.3)
+
+- `schatzkiste.py` (Post, Zeitkapseln, Eltern-Briefe), `ueberraschungen.py` (52 Wochen- und zehn Festbriefe), `jahrbuch.py` (sammelt aus den vorhandenen Ständen, sichert das Jahr am Ende);
+  Browser: `schatzkiste.js`, `zeitkapsel.js`, `jahrbuch.js`. Eltern sehen von einer Kapsel nur Name und Datum.
+- `fit.py`, `fit.js`, `fit-daten.js` (Übungen als Gelenkwinkel), `fit-figur.js` (Franzi mit Kleidung auf einer Leinwand). Regel: keine Kalorien, kein Gewicht, keine Verbote.
+- `tournee.py` zählt Fans je zu Ende gespieltem Song. `kurzzeit.py` und `web/js/kurzzeit.js` sind der Timer; er gehört dem Gerät. `zeittausch.py` ist Diamanten gegen Zeit.
+- Ziele aller Spiele stehen in `abenteuer.MEILENSTEINE` und `AUS_ERFOLG`; `tagesmass.js` begrenzt Neues je Tag.
+- Leinwände gibt `flaechen()` in `abenteuer.js` beim Schließen sofort frei. Ohne das füllt sich der Grafikspeicher des Pi, und Bilder fehlen.
+
 `fangen.js` hat keine Kachel mehr, nur `korbRunde()` für Franzis Füttern; das Bild-Set „korb“ ist weg (Funkeln/Zusammenstoß
 jetzt im Set „fuettern“).
 
@@ -731,6 +758,11 @@ Bass-Abenteuer (Karte „📖 Songbuch“); Seiten öffnet `Hub._songbuch_oeffne
 über `songbuch_anker()` nach `#spiel-musikstudio/songbuch` bzw. `#spiel-bassabenteuer/songbuch` (beide in `kiosk.ANKER_ZURUECK`).
 Daten unverändert in `einstellungen.bass` und `familie.bass_bibliotheken`. Die Musik-Akademie (`spiel-bass`, `bass.js`,
 `spiele/musik.js`) ist entfernt; `Hub._musikstudio_migrieren` und `franzi.ALTE_SPIELE` ziehen Altlasten um (idempotent).
+
+**Vor jedem Retro-Start (9.1.2):** `system/retro-vorher` (ExecStartPre der beiden Dienste, Kiosk-Benutzer) legt fehlende ScummVM-Startdateien
+an und trägt die Abzeichen-Wahl in `retroarch.cfg` ein. `abzeichen.py`: Anmeldung bei RetroAchievements (Passwort nur durchgereicht, Token in
+`retro-abzeichen.json`, nicht in der Sicherung), Liste und Bilder für „Meine Abzeichen“ höchstens alle 10 Minuten. Hardcore bleibt aus,
+sonst gäbe es keine Spielstände.
 
 **Retro-Bereich (8.1):** `retro.py` (reine Bausteine) + `retro_welt.py` (am Hub, `hub.retro_welt`).
 - **Katalog:** `Katalog.lies()` liest `es_systems.cfg` (Name, Endungen), die Spielelisten beider Wurzeln (`realpath`, doppelt
@@ -784,6 +816,31 @@ Stufe 0 des vorigen Songs), Spaß-Fassungen über `familie(b)` (= `gruppe`); Lin
 ↑↓ wechselt die Reihe, ←→ den Knopf, die Info-Zeile zeigt `info` des gewählten Knopfs (auch als `data-info` am Knopf,
 die Tests lesen es dort). `gewaehlt` ist die Kennung des zuletzt gespielten Knopfs (`band-<id>` bzw. Linien-Kennung),
 ohne sie der erste offene Band-Song ohne ⭐⭐. Die Freischalt-Regeln (`bandVorher`, `spassFrei`) sind unverändert.
+
+### Startbild, Silvester, Online-Welt (9.3.2)
+
+- **Startbild in drei Stufen**, alle aus `werkzeuge/startbild.py` gezeichnet (Bilder in `web/bilder/startbild/`): Plymouth beim Hochfahren (`system/plymouth/`), dann ein
+  GTK-Fenster des Kiosks bis Chromium da ist (`kiosk/startbild.py`), dann dieselbe Ansicht in der Seite (`web/css/startbild.css`), bis `start.js` fertig ist.
+  `install.sh` baut das Plymouth-Thema in das Startabbild ein, prüft den Inhalt und stellt bei jedem Fehler das gesicherte Abbild zurück; `rollback.sh` macht es rückgängig.
+- **Silvester** (`web/js/silvester.js`): reine Anzeige aus der Uhrzeit des Browsers, `silvesterStand(jetzt)` ist ohne DOM testbar.
+- **Eigene Preise**: `einstellungen["retro"]["shop"]["preise"]` und je Ordner in `musikshop.py`; im Elternbereich überall `preisFeld()` aus `eltern-helfer.js` (leer = gemeinsamer Preis).
+- **Geliehene Film-Pakete** bleiben in `laden.py` in der Liste, Feld `geliehen`.
+- **Eigene Quizfragen** (`lernen.py`): verstecktes Paket je Fach, höchstens eine fällige Frage je Runde, Pausen 1/7/14/30 Tage; keine Station, keine Karte, keine Diamanten.
+- **Online-Welt**: `NETZWERK_IDS` in `gemeinsam.js` liegen immer im Bereich `netzwerk`, ein gespeicherter anderer Bereich gilt für sie nicht. Steckbriefe und Kosten stehen in
+  `eltern-online.js` (`ONLINE`), gut sichtbar und nie hinter ⓘ. Ändert ein Projekt seine Preise, muss der Text dort nachgezogen werden.
+- **Sauberkeits-Prüfung** `tests/test_932_eltern_sauber.py`: öffnet jede Eltern-Seite mit allen Reitern (Handy, PC, dunkel) und meldet abgeschnittene Texte, zu breite Seiten und schwache Kontraste.
+
+### Version 10 (10.0.0)
+
+- **Heute für dich** (`verdienen.py` → `/api/heute`, `web/js/spiele/aufgaben.js`): eine Liste aus allen Quellen, jede Aufgabe genau einmal; doppelte Belohnungen werden zusammengezählt. Die Startseite zeigt daraus
+  Marke und Karte. Neue Angebote gehören hier hinein, sonst findet das Kind sie nicht.
+- **Franzis Player** (`web/js/hintergrundmusik.js`): genau ein `<audio>` für den ganzen Fernseher. `LEISE` nennt die Seiten, auf denen er weiterläuft; alles andere hat Vorrang. Neue Spiele stehen also zuerst nicht darin.
+- **Bautrupp** (`bautrupp-plan.js` rechnet ohne DOM, `bautrupp.js` zeichnet nur, was sich bewegt): Der Test baut alle 1440 Minuten um und vergleicht das Ergebnis mit einem frischen Bild.
+- **Nachtzimmer** (`nachtzimmer.js`, `/api/nachtzimmer`): steht das Zimmer, wird nur das Fenster neu gezeichnet. Mittlere Helligkeit unter 16 von 255, der Test misst sie.
+- **Kinder-News** (`news.py`): `/api/eltern/news-pruefen` sucht den Feed auf der Seite und liest RSS, Atom und RDF. Filter und Bilder stehen je Quelle in `einstellungen["news"]["optionen"]`.
+- **Handyspiele**: Der Daumen-Stick sendet Werte von -1 bis 1, Mitte gedämpft. Bewegungssensoren werden erst nach Zustimmung auf dem Handy gelesen und nur, wenn die Eltern sie erlauben.
+- **Große Spiele**: Strecken der Regatta in `insel-regatta.js`, eigene Rätsel der Werkstatt im Spielstand `zauberstift`. Neue Rätsel, Strecken und Tiere sind reine Daten, Tests prüfen Lösbarkeit und Erreichbarkeit.
+- **Rundgang**: `web/js`-Seiten in allen fünf Ansichten öffnen und auf Fehler und Überlauf prüfen, bevor etwas ausgeliefert wird.
 
 ## 10 · Datenablage
 

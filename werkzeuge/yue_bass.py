@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Band-Songs mit drei Bass-Stufen aus YuE2-Ausgaben bauen (für die Bass-Bühne und Karaoke).
 
-    python3 werkzeuge/yue_bass.py "<Ordner mit Songs>" [--haupt Ordnername] [--ziel ZIP] [--proben ORDNER]
+    python3 werkzeuge/yue_bass.py "<Ordner mit Songs>" [--einzeln] [--haupt Ordnername] [--ziel ZIP] [--proben ORDNER]
 
 Erwartet je Song einen Ordner (Name = Titel), darin je Fassung einen YuE2-Ausgabe-Ordner mit audio.flac, score.abc,
 request.json (Liedtext, Stil). Beispiel: „Du bist gut genug/20261221-180314-Dbgg/…“.
+9.3.2: Bei nur einer Fassung dürfen die Dateien auch direkt im Song-Ordner liegen. --einzeln schreibt je Song ein ZIP
+(.local/band-songs/einzeln/). 4/4 und 2/4 gehen; andere Taktarten nicht.
 
 Ablauf je Fassung:
   1. score.abc lesen: Takt, Tempo, Tonart, Liedteile (% intro/verse/chorus …) mit ihrer Länge in Takten, Gesangsmelodie.
@@ -92,8 +94,9 @@ def lies_abc(text):
     kopf = {}
     for k, v in re.findall(r"^([MLQ]):(.*)$", text, re.M):
         kopf.setdefault(k, v.strip())
-    if kopf.get("M", "4/4") != "4/4":
-        raise ValueError("Nur 4/4-Takt (Partitur hat %s)." % kopf.get("M"))
+    halbe = kopf.get("M", "4/4") == "2/4"
+    if not halbe and kopf.get("M", "4/4") not in ("4/4", "C"):
+        raise ValueError("Nur 4/4- und 2/4-Takt (Partitur hat %s)." % kopf.get("M"))
     einheit = int(kopf.get("L", "1/8").split("/")[1])
     tempo = int(re.search(r"=(\d+)", kopf.get("Q", "1/4=120")).group(1))
     k0 = re.search(r"^K:(.*)$", text, re.M)
@@ -154,6 +157,8 @@ def lies_abc(text):
                 pos += dauer
             takte[stimme].append(takt)
             zaehler[stimme] += 1
+    if halbe:
+        takte, teile = zwei_zu_vier(takte, teile, einheit)
     n = len(takte["Vocal"])
     leer = {"noten": [], "akkorde": [], "grund": start_tonart[0], "moll": start_tonart[1]}
     aus = []
@@ -165,6 +170,29 @@ def lies_abc(text):
     namen = [[nm, ab] for nm, ab in teile if nm]
     t = [(nm, ab, (namen[i + 1][1] if i + 1 < len(namen) else n) - ab) for i, (nm, ab) in enumerate(namen)]
     return {"tempo": tempo, "grund": start_tonart[0], "moll": start_tonart[1], "teile": [x for x in t if x[2] > 0], "takte": aus, "einheit": einheit}
+
+
+def zwei_zu_vier(takte, teile, einheit):
+    """9.3.2: 2/4-Partitur -> je zwei Takte ergeben einen 4/4-Takt (die Bass-Bühne rechnet in 4/4). Beginnen die meisten
+    Liedteile auf einem ungeraden Takt, fällt der erste Takt weg, damit Strophe und Refrain auf einem Taktanfang liegen."""
+    anfaenge = [ab for _, ab in teile if ab]
+    weg = 1 if sum(ab % 2 for ab in anfaenge) * 2 > len(anfaenge) else 0
+    halb = einheit / 2
+
+    def paar(a, b):
+        voll = sum(d for _, _, d in a["noten"])
+        noten = a["noten"] + ([(None, None, halb - voll)] if voll < halb else []) + b["noten"]
+        aus = dict(a, noten=noten if any(pc is not None for pc, _, _ in noten) else [],
+                   akkorde=a["akkorde"] + [(pos + halb, pc) for pos, pc in b["akkorde"]])
+        namen = a.get("namen", []) + b.get("namen", [])
+        return dict(aus, namen=namen) if namen else aus
+    neu = {}
+    for stimme, liste in takte.items():
+        rest = liste[weg:]
+        if len(rest) % 2:
+            rest = rest + [dict(rest[-1], noten=[], akkorde=[], namen=[])]
+        neu[stimme] = [paar(rest[i], rest[i + 1]) for i in range(0, len(rest), 2)]
+    return neu, [[nm, max(0, ab - weg) // 2] for nm, ab in teile]
 
 
 def akkord_basstoene(p):
@@ -243,8 +271,8 @@ _SPEKTRUM = {}
 
 def harmonisch(sr, x):
     """Spektrogramm ohne Schlagzeug (harmonisch/perkussiv getrennt über Medianfilter), fein genug für Bass-Töne."""
-    schluessel = (id(x), sr)
-    if schluessel not in _SPEKTRUM:
+    # Die Aufnahme selbst merken, nicht id(x): Python vergibt die Adresse beim nächsten Song neu, dann gälte das Klangbild des vorigen.
+    if _SPEKTRUM.get("x") is not x or _SPEKTRUM.get("sr") != sr:
         from scipy.ndimage import median_filter
         import scipy.signal as sg
         n, hop = 8192, 1024
@@ -254,8 +282,8 @@ def harmonisch(sr, x):
         H = median_filter(S, size=(1, 17))
         P = median_filter(S, size=(9, 1))
         _SPEKTRUM.clear()
-        _SPEKTRUM[schluessel] = (f[m], t, S * (H ** 2 / (H ** 2 + P ** 2 + 1e-12)))
-    return _SPEKTRUM[schluessel]
+        _SPEKTRUM.update(x=x, sr=sr, bild=(f[m], t, S * (H ** 2 / (H ** 2 + P ** 2 + 1e-12))))
+    return _SPEKTRUM["bild"]
 
 
 def bass_salienz(sr, x, bpm, start, schlaege):
@@ -561,6 +589,8 @@ def song(ordner_song, haupt=None, proben=None, arbeit=None):
     am sichersten vermessene; die anderen werden Spaß-Fassungen mit der Groove-Linie."""
     titel = os.path.basename(ordner_song.rstrip("/"))[:40]
     fassungen = sorted(d for d in glob.glob(os.path.join(ordner_song, "*")) if os.path.isfile(os.path.join(d, "score.abc")))
+    if os.path.isfile(os.path.join(ordner_song, "score.abc")):           # 9.3.2: der YuE2-Ordner selbst, nur in den Titel umbenannt
+        fassungen.insert(0, ordner_song)
     gemessen = []
     for d in fassungen:
         f = fassung(d, arbeit)
@@ -601,13 +631,75 @@ def main():
     a.add_argument("ordner", help="Ordner mit je einem Unterordner pro Song")
     a.add_argument("--haupt", action="append", default=[], help="Hauptfassung festlegen: Ordnername der Fassung")
     a.add_argument("--ziel", default=os.path.join(REPO, ".local", "band-songs", "FernsehFranzi-Bandsongs-YuE.zip"))
+    a.add_argument("--einzeln", action="store_true", help="je Song ein eigenes ZIP (--ziel ist dann ein Ordner)")
+    a.add_argument("--fertig", action="store_true", help="wie --einzeln, alles landet im Unterordner „Fertig“ des Song-Ordners; "
+                                                         "schon gepackte Songs werden übersprungen (für songs_packen.sh)")
     a.add_argument("--proben", default=os.path.join(REPO, ".local", "band-songs", "proben"))
     arg = a.parse_args()
+    if arg.fertig:
+        return alles_fertig(arg)
     songs = sorted(d for d in glob.glob(os.path.join(arg.ordner, "*")) if os.path.isdir(d)
-                   and glob.glob(os.path.join(d, "*", "score.abc")))
-    os.makedirs(os.path.dirname(arg.ziel), exist_ok=True)
+                   and (os.path.isfile(os.path.join(d, "score.abc")) or glob.glob(os.path.join(d, "*", "score.abc"))))
+    if not songs:
+        raise SystemExit("Kein Song gefunden: Erwartet wird je Song ein Ordner mit audio.flac, score.abc und request.json.")
+    if arg.einzeln:                                                      # 9.3.2: je Song ein eigenes ZIP
+        ziel = os.path.join(REPO, ".local", "band-songs", "einzeln") if arg.ziel == a.get_default("ziel") else arg.ziel
+        schlecht = []
+        for s in songs:
+            try:
+                packen([s], arg, os.path.join(ziel, os.path.basename(s) + ".zip"))
+            except (ValueError, KeyError, OSError, IndexError) as e:
+                schlecht.append("%s: %s" % (os.path.basename(s), e))
+        if schlecht:
+            raise SystemExit("\n✗ Nicht gepackt:\n  " + "\n  ".join(schlecht))
+        return
+    packen(songs, arg, arg.ziel)
+
+
+DATEIEN = ("audio.flac", "score.abc", "request.json")
+
+
+def alles_fertig(arg):
+    """9.3.2: ein Klick - jeder Ordner neben „Fertig“ wird ein ZIP in „Fertig“, dazu die Hörprobe; am Ende eine kurze Liste."""
+    ziel = os.path.join(arg.ordner, "Fertig")
+    arg.proben = os.path.join(ziel, "Hörproben")
+    neu, alt, schlecht = [], [], []
+    for s in sorted(d for d in glob.glob(os.path.join(arg.ordner, "*")) if os.path.isdir(d) and os.path.basename(d) != "Fertig"):
+        name = os.path.basename(s)
+        fassungen = [s] if any(os.path.isfile(os.path.join(s, d)) for d in DATEIEN) else \
+            [f for f in glob.glob(os.path.join(s, "*")) if os.path.isdir(f)]
+        fehlt = [d for d in DATEIEN if not fassungen or any(not os.path.isfile(os.path.join(f, d)) for f in fassungen)]
+        if fehlt:
+            schlecht.append("%s: Es fehlt %s." % (name, ", ".join(fehlt)))
+            continue
+        paket = os.path.join(ziel, name + ".zip")
+        if os.path.isfile(paket) and os.path.getmtime(paket) > max(os.path.getctime(os.path.join(f, d)) for f in fassungen for d in DATEIEN):
+            alt.append(name)
+            continue
+        print("\n▶ %s wird gepackt …" % name, flush=True)
+        try:
+            packen([s], arg, paket)
+            os.remove(os.path.splitext(paket)[0] + "-bericht.json")
+            neu.append(name)
+        except (ValueError, KeyError, OSError, IndexError, subprocess.CalledProcessError) as e:
+            if os.path.isfile(paket + ".neu"):
+                os.remove(paket + ".neu")
+            schlecht.append("%s: %s" % (name, e))
+    print("\n" + "=" * 60)
+    for titel, liste in (("✓ Neu gepackt", neu), ("– War schon fertig", alt), ("✗ Nicht gepackt", schlecht)):
+        if liste:
+            print("%s:" % titel)
+            print("".join("    %s\n" % x for x in liste), end="")
+    if not (neu or alt or schlecht):
+        print("Hier liegt noch kein Song. Lege je Song einen Ordner neben die Start-Datei.")
+    if schlecht:
+        raise SystemExit(1)
+
+
+def packen(songs, arg, zieldatei):
+    os.makedirs(os.path.dirname(os.path.abspath(zieldatei)), exist_ok=True)
     alle_berichte = {}
-    with tempfile.TemporaryDirectory() as arbeit, zipfile.ZipFile(arg.ziel + ".neu", "w") as z:
+    with tempfile.TemporaryDirectory() as arbeit, zipfile.ZipFile(zieldatei + ".neu", "w") as z:
         for s in songs:
             haupt = next((h for h in arg.haupt if os.path.isdir(os.path.join(s, h))), None)
             teile, bericht = song(s, haupt, arg.proben, arbeit)
@@ -619,8 +711,8 @@ def main():
                 z.writestr(ordner + "/song.json", json.dumps(daten, ensure_ascii=False, indent=1))
                 z.write(ogg, ordner + "/aufnahme.ogg")
                 print("  ✓ %-44s %s" % (daten["titel"], "3 Stufen" if not daten["spass"] else "Spaß-Fassung"))
-    os.replace(arg.ziel + ".neu", arg.ziel)
-    with open(os.path.splitext(arg.ziel)[0] + "-bericht.json", "w", encoding="utf-8") as f:
+    os.replace(zieldatei + ".neu", zieldatei)
+    with open(os.path.splitext(zieldatei)[0] + "-bericht.json", "w", encoding="utf-8") as f:
         json.dump(alle_berichte, f, ensure_ascii=False, indent=1)
     for s, bericht in alle_berichte.items():
         print("\n%s" % s)
@@ -628,7 +720,7 @@ def main():
             print("  %s %-34s %-4s %6.2f bpm, Takt 0 bei %5.2f s, %d Takte ab %s, Wiederholungen gleich %.0f %%, Bass-Anteil %.0f %% (%s), Takt 0 %.2f%s\n      Grundtöne: %s"
                   % ("★" if b["haupt"] else " ", b["fassung"], b["tonart"], b["tempo"], b["start"], b["takte"], b["einsaetze"],
                      100 * b["treffer"], 100 * b["passung"], b["quelle"], b["sicher"], ", Profi = Riff" if b["riff"] else "", b["grundtoene"]))
-    print("\n✅ %s (%d MB)" % (arg.ziel, os.path.getsize(arg.ziel) // 1_000_000))
+    print("\n✅ %s (%d MB)" % (zieldatei, os.path.getsize(zieldatei) // 1_000_000))
 
 
 if __name__ == "__main__":

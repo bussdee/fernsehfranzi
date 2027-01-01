@@ -108,7 +108,7 @@ export default {
     function zeige() {
       if (!raster) baueRaster();
       const gewaehlt = new Set(z.fa.auswahl);
-      punkte.textContent = `⭐ ${gewaehlt.size} für die Diashow` + (z.speicher ? ` · Speicher ${z.speicher.belegt_mb} von ${z.speicher.limit_mb} MB${z.speicher.voll ? " – voll!" : ""}` : "");
+      punkte.textContent = `⭐ ${gewaehlt.size} für die Diashow` + (z.speicher ? (z.speicher.voll ? " · Speicher voll!" : z.speicher.belegt_mb > z.speicher.limit_mb * 0.7 ? ` · noch ${Math.max(0, Math.round(z.speicher.limit_mb - z.speicher.belegt_mb))} MB frei` : "") : "");
       const kk = kopfKnoepfe();
       const leiste = el("div", { class: "knopfreihe fa-leiste" }, ...kk.map((k, i) => el("span", {
         class: "knopf" + (z.wahl < 0 && i === z.kopfWahl ? " gewaehlt" : "") + (k.quelle && k.quelle === z.quelle ? " an" : ""), text: k.text })));

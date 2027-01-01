@@ -10,10 +10,13 @@
 <link rel="stylesheet" href="/css/tv-final.css">
 <link rel="stylesheet" href="/css/bausteine.css">
 <link rel="stylesheet" href="/css/startseite.css">
+<link rel="stylesheet" href="/css/startbild.css">
 <script type="module" src="/js/start.js"></script>
 <script type="module" src="/js/zeiger.js"></script>
 </head>
 <body>
+<!-- 9.3.2: Startbildschirm nach dem Hochfahren (dasselbe Bild wie davor), bis die Kacheln da sind; web.py setzt data-startbild -->
+<div id="startbild" aria-hidden="true"><i class="sb-franzi"></i><i class="sb-punkte"></i></div>
 <main class="b-wurzel">
   <header>
     <div class="kopf-links"><div id="franzi-kopf"></div><div class="kopf-text">
@@ -23,6 +26,8 @@
     </div></div>
     <button id="restzeit" class="b-marke" type="button" tabindex="-1" hidden></button>
     <button id="dia-marke" class="b-marke" type="button" tabindex="-1" hidden></button>
+    <button id="heute-marke" class="b-marke" type="button" tabindex="-1" hidden></button>
+    <button id="musik-marke" class="b-marke" type="button" tabindex="-1" hidden></button>
     <button id="post-marke" class="b-marke" type="button" tabindex="-1"></button>
     <button id="glocke" class="b-marke" type="button" tabindex="-1"></button>
     <button id="profil" class="b-marke" type="button" tabindex="-1" hidden></button>

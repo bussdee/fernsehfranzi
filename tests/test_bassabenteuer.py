@@ -355,7 +355,7 @@ class Rhythmus(unittest.TestCase):
         e = self.e["gemischt"]
         self.assertEqual([x["stufe"] for x in e["schlaege"]], ["sehr-gut", "sehr-gut", "fast", "verpasst"])
         self.assertEqual(e["treffer"], 2)
-        self.assertEqual(self.e["weit"]["treffer"], 0)
+        self.assertEqual((self.e["weit"]["treffer"], self.e["weit"]["versatz"] > 300), (4, True))      # 9.3: alles gleich viel später = Funk-Kopfhörer, nicht daneben
 
     def test_pause_gezupft(self):
         e = self.e["pause"]
@@ -445,7 +445,7 @@ class MitMikro(unittest.TestCase):
         self.assertTrue(next(m for m in self.hub.bass_abenteuer()["missionen"] if m["id"] == "willkommen")["geschafft"])
         self.hub.bass_abenteuer_ergebnis({"mission": "saite-e", "treffer": 3, "versuche": 3, "je_ziel": {"E": [3, 3]}})
         seite.keyboard.press("Escape")                                   # zurück ins Hauptmenü
-        self.warte_text(seite, "Was machen wir heute?")
+        self.warte_text(seite, "Was spielen wir heute auf dem Bass?")
         self.hub.bass_abenteuer()                                        # (Stand wird beim Öffnen der Missionen neu geladen)
         self.menue(seite, "Meine Missionen")
         self.warte_text(seite, "Wohin geht die Reise?")
@@ -504,7 +504,7 @@ class MitMikro(unittest.TestCase):
           const box = document.createElement('div'); document.body.append(box);
           const g = ba.default.oeffne(box, { hinweis() {}, sende: async () => ({}), hole: async () => ({}), schliessen() {} });
           const vorher = kern.systemgeraeuscheSindStill();
-          g.taste('ArrowDown'); g.taste('ArrowLeft');              // 8.0.219: ↓ landet räumlich auf der Mitte (Bass stimmen), links daneben
+          for (let i = 0; i < 3; i++) g.taste('ArrowRight');        // Weiterlernen · Meine Missionen · Jam-Keller · Freies Spielen
           g.taste('Enter');                                        // Freies Spielen
           const t0 = Date.now();
           while (!(await import('/js/spiele/bass-audio.js')).mikroOffen() && Date.now() - t0 < 5000) await new Promise((ok) => setTimeout(ok, 50));
@@ -746,8 +746,8 @@ class MitMikro(unittest.TestCase):
         self.warte_text(seite, "Jetzt du", 10000)
         # 8.0.191: Noten-Bahn - die Noten sind schon beim Vorzählen da und wandern nach links
         seite.wait_for_selector(".nb-feld .nb-note")
-        x0 = seite.evaluate("document.querySelector('.nb-streifen').style.transform")
-        seite.wait_for_function("t => document.querySelector('.nb-streifen')?.style.transform !== t", arg=x0, timeout=3000)
+        x0 = seite.evaluate("getComputedStyle(document.querySelector('.nb-streifen')).transform")   # 9.3: eine Animation statt vieler Sprünge
+        seite.wait_for_function("t => getComputedStyle(document.querySelector('.nb-streifen')).transform !== t", arg=x0, timeout=3000)
         try:
             seite.wait_for_function("/geschafft|im Takt|die Pausen/.test(document.querySelector('.ba-blase')?.innerText || '') || /geschafft/.test(document.querySelector('.overlay-inhalt').innerText)", timeout=20000)
         except Exception:

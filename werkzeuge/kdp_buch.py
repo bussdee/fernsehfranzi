@@ -50,6 +50,7 @@ KDP_CSS = """
 @page :left  { margin-left: %(a)smm; margin-right: %(i)smm; }
 @page :right { margin-left: %(i)smm; margin-right: %(a)smm; }
 @page ohne { @bottom-center { content: none; } }
+.reg li { margin-bottom: .75mm; } .reg li.b { margin-top: 2.4mm; }      /* 9.2.1: Stichwortverzeichnis auf zwei Seiten */
 .kdp-titel, .titelei, .teil, .kdp-vakat, .kdp-leer { page: ohne; }
 .titelei { height: 238mm; break-before: page; }
 .nur-pdf { display: none; }   /* Link zum gedruckten Buch: nur in web/handbuch.pdf, nicht im Buch selbst */

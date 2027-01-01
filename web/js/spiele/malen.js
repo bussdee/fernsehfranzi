@@ -12,6 +12,7 @@
 import { el, protokoll, persoenlich, franziEbenen, FRANZI_MUND_MITTE_Y } from "../gemeinsam.js";
 import { kopf, ton, menue } from "./kern.js";
 import { EMOJI, emojiBereit, STEMPEL, FORMEN, HINTERGRUENDE, formBild, formZeichnen, tupfer, abstand, entwurf } from "./malen-dinge.js";
+import { andenkenKarte } from "./spielstand.js";
 import { druckBreite } from "./zeichentablett.js";
 import { druckAuswahl, druckFrage, druckStand } from "./druckblatt.js";      /* 9.0.4 */
 
@@ -135,7 +136,7 @@ export default {
         el("b", { text: e.titel })));
       const raster = el("div", { class: "ml-auswahl" }, ...kacheln);
       inhalt.replaceChildren(el("div", { class: "ml-auswahl-rahmen" }, raster,
-        bilder.length ? null : el("p", { class: "leise ml-tipp", text: "Ausmalbilder können Mama oder Papa auf der Eltern-Seite hochladen (Lernen & Spielen → Malen & Ausmalbilder)." })));
+        bilder.length ? null : el("p", { class: "leise ml-tipp", text: "Ausmalbilder können Mama oder Papa auf der Eltern-Seite hochladen (Spiele & Malen → Malen & Ausmalbilder)." })));
       s.auswahl = { i: Math.min(s.auswahl.i, kacheln.length - 1), kacheln, eintraege, raster };
       markiereAuswahl();
     }
@@ -503,7 +504,8 @@ export default {
     }
     async function speichern(danach) {
       try {
-        await api.sende("/api/zeichnung", { bild: fertigesBild() });
+        const a = await api.sende("/api/zeichnung", { bild: fertigesBild() });
+        andenkenKarte(a?.andenken);
         await erledigt();
         api.hinweis("Bild gespeichert – es ist jetzt in „Meine Bilder“.");
         ton("sieg");

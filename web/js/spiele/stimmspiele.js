@@ -16,6 +16,7 @@ import { pstSpiel } from "./franzi-mini.js";                 /* 8.0.122 */
 import { mikroOeffnen, einmessen } from "./mikro.js";
 import { echoHoehle, franziRakete } from "./mikrospiele.js";   /* 8.0.124, 8.0.132; 8.0.213 aussortiert */
 
+import { erfolg } from "./spielstand.js";
 import { gemalt, ZEICHEN, szene, balken } from "./spielgrafik.js";   /* v9 P19 */
 
 const RUNDE_S = 60;
@@ -266,7 +267,7 @@ export default {
       pegelBalken.hidden = !mik;
       spiel = art(box, inhalt, punkte, hilfe, mitPegel(mik), (text, wert) => {
         spiel?.stopp(); spiel = null; pegelAus(); box.classList.remove("stimm-laeuft");
-        if (wert) { ton("sieg"); konfetti(box); }
+        if (wert) { ton("sieg"); konfetti(box); erfolg(api, "stimme", 1); }      /* 9.3: Andenken */
         setTimeout(() => menueZeigen(text + " Nochmal?"), 400);
       });
     }

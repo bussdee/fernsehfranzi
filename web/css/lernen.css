@@ -1,7 +1,7 @@
 /* FernsehFranzi 9 - Lernort. Baut auf css/bausteine.css (rem = 1/192 der Bildbreite, Werte je Oberfläche), geladen erst beim Öffnen.
  * Bewegung nur als Antwort auf eine Taste. .ruhig = Jugendliche und Erwachsene. */
 .overlay.lernort { padding: 0; background: var(--schleier), #12131f; color: var(--schrift);
-  --gut: #2f9e63; --gut-schrift: #fff; --ueben: #c8741a; --ueben-schrift: #fff; --gold: #f5c04a; }
+  --gut: #237d4d; --gut-schrift: #fff; --ueben: #c8741a; --ueben-schrift: #fff; --gold: #f5c04a; }
 .lernort .lo-seite { position: absolute; inset: 0; padding: 4.2rem 9.6rem 2.6rem; display: flex; flex-direction: column; gap: 2.2rem; min-height: 0; }
 .lernort .lo-seite > .b-hilfe { margin-top: auto; }
 .lernort .icon.als-text { font-family: "FF Emoji", "FF Text", sans-serif; }
@@ -161,7 +161,7 @@ html:not([data-animation="aus"]) .lr-rueck { animation: b-rein .2s ease-out 1; }
 .lernort .l:is(.la-teil, .la-stein, .platz) { border: .4rem solid var(--gut); background: var(--flaeche); }
 .lernort .falsch:is(.la-antwort, .la-wort) { background: var(--flaeche); border: .4rem solid var(--ueben); }
 .lernort .blass { opacity: .4; }
-.la-tipp { font-size: 2.6rem; color: var(--leise); }
+.la-tipp { font-size: 2.6rem; color: var(--leise); } .szene .la-tipp { color: var(--schrift); }
 .la-spalte { display: flex; flex-direction: column; align-items: center; gap: 2rem; width: 100%; }
 .la-knoepfe { display: flex; gap: 2.4rem; justify-content: center; }
 .lernort .la-fertig { min-width: 26rem; background: var(--akzent); color: var(--akzent-schrift, var(--flaeche)); }
@@ -300,7 +300,7 @@ html:not([data-animation="aus"]) .le-sterne .an { animation: le-stern .32s cubic
 /* ------------------------------------------------ Lernszene (nur Kinder): Klassenzimmer von P19, die Aufgabe steht auf der Tafel.
  * Die Tafel ist aus derselben Szene geschnitten und wächst mit dem Inhalt (Ecken bleiben scharf). Farben nach dem Steckbrief „Lernen“. */
 .lernort .szene { --kontur: #4a1808; --schrift: #fffaf0; --leise: #d8ebe0; --flaeche: #fff4d8; --flaeche-2: rgba(255, 250, 240, .22); --linie: #4a1808; --akzent: #ffd35c; --akzent-schrift: #3a1408;
-  --fokus: #ffc93c; --fokus-schrift: #3a1408; --fokus-leise: #6b3a12; --gut: #1f8a4f; --ueben: #b85c0f;
+  --fokus: #ffc93c; --fokus-schrift: #3a1408; --fokus-leise: #6b3a12; --gut: #1b7c46; --ueben: #b85c0f;
   background: #f6dfae url("../bilder/lernen/zimmer.jpg") center / cover; gap: 1rem !important; }
 .szene .lr-kopf { --schrift: #3a1408; --leise: #6b3a12; --flaeche-2: #dcb878; color: var(--schrift); }
 .szene :is(.lr-mitte, .lr-lesen) { justify-self: center; align-self: center; width: fit-content; min-width: 122rem; max-width: 100%; padding: 6rem 7rem 7.4rem; border-image: url("../bilder/lernen/tafel.webp") 44 44 72 44 fill / 6.6rem 6.6rem 10.8rem 6.6rem; }

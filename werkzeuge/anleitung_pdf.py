@@ -4,7 +4,7 @@
     docs/anleitung/anleitung.html     -> web/anleitung.pdf          Anleitung für die Familie (kompakt)
     docs/anleitung/kinder.html        -> web/kinder-anleitung.pdf   Anleitung für das Kind
     docs/anleitung/handbuch*.html     -> web/handbuch.pdf           4.2.1: das große Handbuch (Umschlag, Inhalt mit Seitenzahlen)
-    docs/anleitung/kurzanleitung.html -> web/kurzanleitung.pdf      4.2.1: eine DIN-A4-Seite für neben den Fernseher
+    docs/anleitung/kurzanleitung.html -> web/kurzanleitung.pdf      zwei DIN-A4-Seiten: Tasten und Sprachbefehle (9.2.1)
 
 Das Handbuch entsteht in zwei Durchläufen: Erst wird der Innenteil gedruckt und mit pdftotext nachgesehen, auf welcher
 Seite jede Kapitel-Marke (@@kNN@@) steht; diese Seitenzahlen kommen ins Inhaltsverzeichnis, dann wird neu gedruckt.
@@ -155,8 +155,8 @@ def main():
             seite.goto("file://" + KURZ_QUELLE)
             seite.emulate_media(media="print")
             seite.set_viewport_size({"width": 794, "height": 1123})          # A4 bei 96 dpi
-            if seite.evaluate("(() => { const b = document.querySelector('.blatt'); return b.scrollHeight > b.clientHeight + 1; })()"):
-                raise SystemExit("Die Kurzanleitung passt nicht auf eine Seite (docs/anleitung/kurzanleitung.html kürzen).")
+            if seite.evaluate("[...document.querySelectorAll('.blatt')].some((b) => b.scrollHeight > b.clientHeight + 1)"):
+                raise SystemExit("Die Kurzanleitung passt nicht auf zwei Seiten (docs/anleitung/kurzanleitung.html kürzen).")
             seite.pdf(path=KURZ_ZIEL, format="A4", print_background=True, prefer_css_page_size=True)
             seite.close()
             browser.close()

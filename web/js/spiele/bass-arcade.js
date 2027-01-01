@@ -9,7 +9,7 @@
  *   Alle: { beiTon(name), taste(t), stopp(), zustand() }; ende({ art, punkte, … }). Motive aus „FF Spiel“ (v9),
  *   DOM mit transform, Takt 20 je Sekunde - sparsam für den Pi 3. Pfeile ← ↓ ↑ → = E A D G, OK = gewählte Spalte.
  */
-import { el } from "../gemeinsam.js";
+import { el, schreibe } from "../gemeinsam.js";
 
 const SAITEN = ["E", "A", "D", "G"];
 const TAKT_MS = 50;
@@ -48,7 +48,7 @@ export function sternenFaenger(flaeche, { ende = () => {}, zufall = Math.random,
     return s;
   });
   const z = { dinge: [], punkte: 0, verpasst: 0, zeit: 0, naechster: 0.6, laeuft: true };
-  const zeige = () => { anzeige.textContent = `🌟 ${z.punkte}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`; };
+  const zeige = () => { schreibe(anzeige, `🌟 ${z.punkte}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`); };
   function neu() {
     const sp = Math.floor(zufall() * 4);
     const k = el("div", { class: "ba-stern", text: zufall() < 0.15 ? "🌟" : "⭐" });
@@ -118,7 +118,7 @@ export function maeuseFlucht(flaeche, { ende = () => {}, zufall = Math.random, i
   const katze = el("div", { class: "ba-katze", text: "🐱", hidden: true });
   feld.append(maus, katze);
   const z = { zeit: 0, punkte: 0, herzen: HERZEN, loch: -1, weg: 0, dauer: 4.5, pause: 1.2, laeuft: true };
-  const zeige = () => { anzeige.textContent = `🐭 ${z.punkte}   ${herzen(z.herzen)}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`; };
+  const zeige = () => { schreibe(anzeige, `🐭 ${z.punkte}   ${herzen(z.herzen)}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`); };
   const setzeKatze = () => {
     const l = LOCH[z.loch], t = Math.min(1, z.weg / z.dauer);
     /* die Katze kommt von außen (hinter dem Loch) auf die Mitte zu */
@@ -187,7 +187,7 @@ export function raketenBadewanne(flaeche, { ende = () => {}, zufall = Math.rando
   const wanne = el("div", { class: "ba-wanne" }, rakete, el("div", { class: "ba-wasser", text: "🛁" }));
   feld.append(folgeBox, wanne, tank);
   const z = { zeit: 0, punkte: 0, folge: [], pos: 0, laenge: 3, startet: false, laeuft: true };
-  const zeige = () => { anzeige.textContent = `🚀 ${z.punkte}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`; };
+  const zeige = () => { schreibe(anzeige, `🚀 ${z.punkte}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`); };
   const zeichneFolge = () => {
     folgeBox.replaceChildren(...z.folge.map((n, i) => el("b", { class: `ba-tropfen s-${klein(n)}${i < z.pos ? " voll" : i === z.pos ? " jetzt" : ""}`, text: L(n) })));
     tank.firstChild.style.transform = `scaleY(${z.folge.length ? z.pos / z.folge.length : 0})`;

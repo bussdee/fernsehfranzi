@@ -19,7 +19,7 @@ const dienst = (x) => el("details", { class: "ed-eintrag" + (x.an ? " an" : "") 
   punkt("Wohin", x.wohin), punkt("Was", x.was), punkt("Wann", x.wann), punkt("Für", x.fuer),
   el("a", { class: "ed-link", href: "#" + x.seite, text: "Zur Einstellung ›" }));
 
-export function kartenDaten(sicherung) {
+export function kartenDaten() {
   const box = el("div", { class: "ed-box" });
   spaeter(box, () => hole("/api/eltern/datenseite"), (d) => {
     const an = d.dienste.filter((x) => x.an), aus = d.dienste.filter((x) => !x.an);
@@ -43,8 +43,8 @@ export function kartenDaten(sicherung) {
     karte("Alles mitnehmen",
       satz("Die Sicherung ist eine ZIP-Datei mit Einstellungen, Zeitkonto, Nachrichten, E-Mails, Lernstand, Zeichnungen und Fotoalbum."),
       satz("Nicht dabei sind Tonaufnahmen, Musik-Projekte, hochgeladene Grafiken und Band-Songs, außerdem PIN, Mail-Passwort und der Schlüssel des Familien-Bots."),
-      satz("Darin stehen aber der TMDB-Schlüssel, die Adressen eurer Ordner und, falls eingerichtet, der Schlüssel des Eltern-Bots. Bewahrt die Datei sicher auf und gebt sie nicht weiter.")),
-    sicherung];
+      satz("Darin stehen aber der TMDB-Schlüssel, die Adressen eurer Ordner und, falls eingerichtet, der Schlüssel des Eltern-Bots. Bewahrt die Datei sicher auf und gebt sie nicht weiter."),
+      el("div", { class: "eh-reihe" }, el("a", { class: "eh-knopf leise", href: "#mehr/geraet/sicher", text: "💾 Sicherung laden oder einspielen ›" })))];
 }
 
 const GRUPPEN = ["Bilder", "Schriften", "Klänge", "Musik", "Texte", "Sprache", "Programme", "Dienste"];
@@ -73,6 +73,7 @@ export function kartenUeber(version) {
   });
   return [karte("FernsehFranzi " + (version || ""),
     satz("© 2026 Sebastian Blunk. Ihr dürft FernsehFranzi privat im eigenen Haushalt nutzen und dafür anpassen. Weitergabe, Verkauf und gewerbliche Nutzung sind ohne Zustimmung nicht erlaubt."),
+    satz("Ein Projekt von familienfabrik.at. Entwickelt von BussDee."), el("div", { class: "ed-links" }, extern("https://familienfabrik.at/", "familienfabrik.at"), el("a", { href: "#mehr/danke", text: "Unterstützen & Weitersagen" })),
     satz("Fassungen bis einschließlich 8.0.0 stehen unter der MIT-Lizenz, für sie gilt diese weiter. Fremde Bestandteile haben ihre eigenen Lizenzen."),
     satz("Plex, RetroPie, Raspberry Pi, Telegram, YouTube und TMDB sind Marken ihrer Inhaber. FernsehFranzi gehört zu keinem von ihnen.", "leise")), box];
 }

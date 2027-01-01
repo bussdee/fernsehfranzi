@@ -78,7 +78,7 @@ class InstallSh(unittest.TestCase):
         pfade = [re.sub(r"\$(\w+)", lambda m: werte[m.group(1)], p) for p in liste]
         self.assertGreater(len(pfade), 20)
         self.assertFalse([p for p in pfade if "$" in p])
-        geaendert = ("autostart", "es_input.cfg", "es_settings.cfg", "retroarch.cfg", "retroarch-core-options.cfg")
+        geaendert = ("autostart", "plymouthd.conf", "es_input.cfg", "es_settings.cfg", "retroarch.cfg", "retroarch-core-options.cfg")
         for vorher_da in (True, False):
             with self.subTest(vorher_da=vorher_da):
                 shutil.rmtree(ziel, True)

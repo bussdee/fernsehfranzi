@@ -47,7 +47,7 @@ function stilLaden() {
 
 export function oeffneVideothek(box, api) {
   const z = { d: null, seite: "start", bereich: "start", kopf: 0, zeile: 0, spalten: {}, reihen: [], zu: false, spieler: null, dialog: null, titel: null, laedt: 0,
-              suche: { text: "", art: "", wo: "", ab: 0 }, treffer: [], zurueckZu: "start" };
+              suche: { text: "", art: "", wo: "", ab: 0 }, treffer: [], zurueckZu: "start", ziel: api.ziel || null };
   box.className = "overlay b-wurzel b-seite vt b-rein";
   const inhalt = el("div", { class: "vt-inhalt" }, el("p", { class: "b-warten", text: "Einen Moment …" }));
   const fuss = el("div", { class: "b-hilfe vt-hilfe" });
@@ -94,6 +94,11 @@ export function oeffneVideothek(box, api) {
     if (nr !== z.laedt || z.zu) return;
     z.d = d;
     z.nach = new Map(d.titel.map((t) => [t.pfad, t]));
+    if (z.ziel && !z.warDort) {                                       /* 9.2: aus dem Shop gleich zum Titel oder in den Bereich */
+      z.warDort = true;
+      if (z.ziel.bereich && bereiche().some(([b]) => b === z.ziel.bereich)) z.bereich = z.ziel.bereich;
+      if (z.ziel.pfad) { titelOeffnen(z.ziel.pfad); return; }
+    }
     if (z.seite === "start" && !z.bucht) startZeigen();
     if (d.scan && !d.titel.length) setTimeout(() => { if (!z.zu && z.seite === "start" && !z.spieler) laden(true); }, 4000);
   }
@@ -566,6 +571,8 @@ export function oeffneVideothek(box, api) {
   function zurueck() {
     ton("bewegen");
     z.weg_nr = (z.weg_nr || 0) + 1;
+    if (z.seite === "titel" && z.ziel?.pfad && z.titel?.pfad === z.ziel.pfad) { api.ziel.zurueck(); return; }                                          /* 9.2: aus dem Shop gekommen */
+    if (z.seite === "paket" && z.ziel?.pfad) { api.ziel.zurueck(); return; }
     const nach = z.seite === "titel" ? z.zurueckZu : "start", film = z.titel?.pfad;
     z.titel = null;
     if (nach === "paket" && (z.d.aktionen || []).some((a) => a.id === z.paket)) { paketOeffnen(z.paket, film); return; }
@@ -586,6 +593,7 @@ export function oeffneVideothek(box, api) {
       if (z.bucht || (Date.now() < (z.ruheBis || 0) && t === "Enter")) return true;       /* zweiter Druck auf „Ausleihen“ oder „Zurückgeben“ */
       if (z.dialog) { z.dialog(t); return true; }
       if (z.spieler) return z.spieler.taste(t);
+      if ((t === "Escape" || t === "Backspace") && z.seite === "start" && z.ziel) { z.ziel.zurueck(); return true; }      /* 9.2 */
       if ((t === "Escape" || t === "Backspace") && z.seite === "start" && z.bereich !== "start") { ton("bewegen"); z.bereich = "start"; z.zeile = 0; z.kopf = 0; startZeigen(); return true; }
       if ((t === "Escape" || t === "Backspace") && z.seite !== "start" && !(z.seite === "suche" && t === "Backspace" && z.suche.text)) { zurueck(); return true; }
       if (z.seite === "start") return startTaste(t);

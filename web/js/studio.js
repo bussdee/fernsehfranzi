@@ -9,6 +9,7 @@
  * nicht alles in die Höhe, werden erst Zeilen und dann Karten weggelassen (KARTEN_RANG). Aussehen in bausteine.css. */
 import { el, hole } from "./gemeinsam.js";
 import { waehlbar, zeile } from "./bausteine.js";
+import { heuteStand } from "./heute-stand.js";
 import { diamantenKarte, diamantenStand } from "./diamanten.js";
 
 const TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
@@ -16,15 +17,15 @@ const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "A
 let takt = 0, uhrTakt = 0;
 
 /* Karte -> Name und Apps, die OK öffnet (die erste, die es auf diesem Fernseher gibt) */
-const ZIEL = { "st-diamanten": ["Meine Diamanten", "verdienen"], "st-bass": ["Mein Bass", "spiel-bassabenteuer", "spiel-musikstudio"], "st-heute": ["Heute und morgen", "spiel-kalender"], "st-post": ["Post für dich", "spiel-nachrichten"],
+const ZIEL = { "st-plan": ["Heute für dich", "spiel-aufgaben"], "st-diamanten": ["Meine Diamanten", "diamanten"], "st-bass": ["Mein Bass", "spiel-bassabenteuer", "spiel-musikstudio"], "st-heute": ["Heute und morgen", "spiel-kalender"], "st-post": ["Post für dich", "spiel-nachrichten"],
                "st-meintag": ["Mein Tag", "spiel-meintag"], "st-vorfreude": ["Vorfreude", "spiel-kalender"], "st-retro": ["Zuletzt gespielt", "ordner-retro"] };
-const KARTEN_RANG = ["st-retro", "st-vorfreude", "st-meintag", "st-bass", "st-post", "st-heute", "st-diamanten"];      /* wird es eng, geht die erste zuerst */
+const KARTEN_RANG = ["st-retro", "st-vorfreude", "st-meintag", "st-bass", "st-post", "st-heute", "st-diamanten", "st-plan"];      /* wird es eng, geht die erste zuerst */
 let oeffnen = () => {};
 function cockpit() {
   let a = document.getElementById("studio");
   if (!a) {
     a = el("aside", { id: "studio", "aria-label": "Überblick" }, el("div", { class: "st-uhr" }, el("div", { id: "st-zeit" }), el("div", { id: "st-datum" })),
-      ...["st-diamanten", "st-bass", "st-heute", "st-post", "st-meintag", "st-vorfreude", "st-retro"].map((id) =>
+      ...["st-plan", "st-diamanten", "st-bass", "st-heute", "st-post", "st-meintag", "st-vorfreude", "st-retro"].map((id) =>
         waehlbar(el("section", { class: "b-karte", id, hidden: true }), () => oeffnen(ZIEL[id].slice(1)), { name: ZIEL[id][0], info: "OK öffnet es" })));
     document.querySelector("main").append(a);
     a.querySelector(".st-uhr").after(document.getElementById("wetter-kopf"));
@@ -44,8 +45,12 @@ function einpassen() {
   const karten = KARTEN_RANG.map((id) => document.getElementById(id)).filter((k) => k && !k.dataset.leer);
   karten.forEach((k) => { k.hidden = false; k.replaceChildren(...(k.__zeilen || [])); });
   const passt = () => a.scrollHeight <= a.clientHeight + 1;
-  for (const k of karten) while (!passt() && k.children.length > 2) k.lastElementChild.remove();
-  for (const k of karten) if (!passt()) k.hidden = true;
+  /* v10: erst die Zugaben kürzen und weglassen, zuletzt „Heute für dich“ und die Diamanten mit dem Sparziel */
+  const wichtig = (k) => k.id === "st-plan" || k.id === "st-diamanten";
+  for (const teil of [karten.filter((k) => !wichtig(k)), karten.filter(wichtig)]) {
+    for (const k of teil) while (!passt() && k.children.length > 2) k.lastElementChild.remove();
+    for (const k of teil) if (!passt()) k.hidden = true;
+  }
 }
 function fuellen(id, ...inhalt) {
   const k = document.getElementById(id);
@@ -62,7 +67,7 @@ function uhr() {
   setze(datum, `${TAGE[d.getDay()]}, ${d.getDate()}. ${MONATE[d.getMonth()]}`);
 }
 /* 8.0.317: Wird diese Karte gezeigt? Eine abgewählte verschwindet sofort und wird gar nicht erst geladen (Pi 3) */
-const KARTEN = { diamanten: ["st-diamanten"], bass: ["st-bass"], kalender: ["st-heute"], vorfreude: ["st-vorfreude"], post: ["st-post"], retro: ["st-retro"], meintag: ["st-meintag"] };
+const KARTEN = { plan: ["st-plan"], diamanten: ["st-diamanten"], bass: ["st-bass"], kalender: ["st-heute"], vorfreude: ["st-vorfreude"], post: ["st-post"], retro: ["st-retro"], meintag: ["st-meintag"] };
 function gewuenscht(info) {
   const infos = document.body.dataset.infos;
   const ja = infos === undefined || infos.split(" ").includes(info);
@@ -71,20 +76,25 @@ function gewuenscht(info) {
 }
 const BASS_ZIEL_MIN = 5;                                    /* wie motivation.BASS_MIN */
 
-/* 9.0.6: Stand und Sparziel kommen mit dem Status, dazu die zwei nächsten Gelegenheiten */
+/* v10: die nächsten Aufgaben von heute; die ganze Liste steht hinter OK */
+async function planFuellen() {
+  const d = await heuteStand();
+  if (!d?.gesamt) return fuellen("st-plan");
+  return fuellen("st-plan", el("h3", { text: "Heute für dich" }), zeile("⭐", "Geschafft", `${d.geschafft} von ${d.gesamt}`, d.geschafft ? "bald" : ""),
+    ...(d.naechstes.length ? d.naechstes.slice(0, 3).map((x) => zeile(x.symbol, x.text, x.dia ? `+${x.dia} 💎` : "")) : [zeile("🎉", "Alles geschafft!")]));
+}
+/* 9.0.6: Stand und Sparziel kommen mit dem Status */
 async function diamantenFuellen() {
-  const d = diamantenStand();
-  let naechstes = [];
-  if (d) try { naechstes = (await hole("/api/sparziel")).naechstes || []; } catch (_) { /* die Karte geht auch ohne Vorschläge */ }
-  fuellen("st-diamanten", ...diamantenKarte(d, naechstes));
+  fuellen("st-diamanten", ...diamantenKarte(diamantenStand()));
 }
 
 async function auffrischen() {
   if (!document.body.dataset.spalte) return;
   cockpit();
   uhr();
-  const [mitDia, mitBass, mitKalender, mitVorfreude, mitPost, mitRetro, mitTag] =
-    ["diamanten", "bass", "kalender", "vorfreude", "post", "retro", "meintag"].map(gewuenscht);
+  const [mitPlan, mitDia, mitBass, mitKalender, mitVorfreude, mitPost, mitRetro, mitTag] =
+    ["plan", "diamanten", "bass", "kalender", "vorfreude", "post", "retro", "meintag"].map(gewuenscht);
+  if (mitPlan) await planFuellen();
   if (mitDia) await diamantenFuellen();
   if (mitBass) try {                                        /* 8.0.317: Bass - heute geübt? Serie? */
     const b = await hole("/api/bass");
@@ -142,7 +152,7 @@ export function studioStart(oeffneZiel) {
   };
   window.addEventListener("ff-post", () => { if (document.body.dataset.spalte) auffrischen(); });
   window.addEventListener("ff-diamanten", () => {            /* 9.0.6: nur diese Karte - der Rest hat sich nicht geändert */
-    if (document.body.dataset.spalte && document.getElementById("studio") && gewuenscht("diamanten")) diamantenFuellen().then(einpassen);
+    if (document.body.dataset.spalte && document.getElementById("studio") && gewuenscht("diamanten")) Promise.all([diamantenFuellen(), gewuenscht("plan") && planFuellen()]).then(einpassen);
   });
   new MutationObserver(pruefen).observe(document.body, { attributes: true, attributeFilter: ["data-spalte", "data-infos"] });
   pruefen();

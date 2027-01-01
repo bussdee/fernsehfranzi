@@ -2,11 +2,11 @@
    Jedes Glied dreht genau an Sebastians roten Kreuzen (franzi-schablone-V2_cuts): Schulter, Ellbogen, Handgelenk, Hüfte, Knie, Knöchel.
    HALTUNG gibt je Stimmung die Winkel vor (Grad, + im Uhrzeigersinn). Innen liegt je Gelenk eine Gruppe .f2-…, an der die Bewegungen
    aus start.css drehen; sie addieren sich zur Haltung. */
-const TEIL = { "oberarm-links": [69, 220, 56, 139], "unterarm-links": [46, 331, 54, 142], "hand-links": [24, 450, 91, 116],
+export const TEIL = { "oberarm-links": [69, 220, 56, 139], "unterarm-links": [46, 331, 54, 142], "hand-links": [24, 450, 91, 116],
   "oberarm-rechts": [386, 220, 55, 139], "unterarm-rechts": [410, 331, 55, 142], "hand-rechts": [396, 450, 91, 116],
   "oberschenkel-links": [160, 387, 61, 178], "unterschenkel-links": [164, 540, 56, 166], "fuss-links": [107, 689, 117, 69],
   "oberschenkel-rechts": [289, 387, 61, 178], "unterschenkel-rechts": [291, 539, 55, 166], "fuss-rechts": [286, 689, 117, 68] };
-const PUNKT = { "oberarm-links": [108, 275], "oberarm-rechts": [400, 275], "unterarm-links": [84, 340], "unterarm-rechts": [425, 340],
+export const PUNKT = { "oberarm-links": [108, 275], "oberarm-rechts": [400, 275], "unterarm-links": [84, 340], "unterarm-rechts": [425, 340],
   "hand-links": [65, 456], "hand-rechts": [446, 455], "oberschenkel-links": [193, 438], "oberschenkel-rechts": [318, 438],
   "unterschenkel-links": [183, 551], "unterschenkel-rechts": [327, 551], "fuss-links": [201, 695], "fuss-rechts": [314, 695] };
 

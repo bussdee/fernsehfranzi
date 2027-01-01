@@ -96,6 +96,18 @@ class Shop(Basis):
         self.shop.kaufen("Pudding/Pudding - 1 Schatz.mp3", 15)
         self.assertEqual([x["name"] for x in self.hub.hoerbuch_liste(GN, "Pudding")["titel"]], ["Pudding - 1 Schatz.mp3"])
 
+    def test_eigener_preis_je_reihe(self):
+        """9.3.2"""
+        self.an()
+        reihe = FOLGE.split("/")[0]
+        self.shop.eltern_aktion({"was": "preis", "pfad": reihe, "preis": 9})
+        self.assertEqual(self.shop.album(FOLGE)["preis"], 9)
+        self.assertEqual(self.hub.musikshop.e()["preise"], {}, "Musik und Hörbücher haben getrennte Preise")
+        with self.assertRaises(ValueError):
+            self.shop.kaufen(FOLGE, 15, "anfrage-0003")
+        self.shop.kaufen(FOLGE, 9, "anfrage-0003")
+        self.assertEqual(self.hub.diamanten.stand, 91)
+
     def test_aus_gilt_auch_ohne_shop(self):
         self.shop.eltern_aktion({"was": "stufe", "pfade": ["Pudding"], "stufe": "aus"})
         self.assertEqual(self.oben(), ["Mondbande", "Wald"])

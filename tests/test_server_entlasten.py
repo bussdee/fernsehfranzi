@@ -67,6 +67,7 @@ class RoutenEinmal(Basis):
         raum = self.klasse(web.RaumHandler).routen_tabelle()
         self.assertEqual({p for _, p in raum}, {"/api/raum/beitreten", "/api/raum/zustand", "/api/raum/aktion",
                                                "/api/raum/neigung",         # 8.0.148: Lenkwerte der Handys
+                                               "/api/raum/sensor",          # 9.1.2: kann das Handy neigen?
                                                "/api/musik/abholen"})      # v9: Musik mit Code vom Fernseher aufs Handy holen
 
     def test_doppelte_route_faellt_auf(self):

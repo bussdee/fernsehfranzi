@@ -1,0 +1,264 @@
+/* FernsehFranzi 9.2 - die vier großen Franzi-Spiele: Zauberstift, Modeatelier, Inselreise, Tierrettung. Papier und Tusche wie in Franzis Welt.
+ * Maße in rem (1rem = 1/192 Bildbreite). Bewegung nur auf Tastendruck oder im Spiel selbst; im Leerlauf steht alles still. */
+/* Werte in jeder Oberfläche gleich: Die Regel muss stärker sein als body[data-ansicht=…][…] .b-wurzel */
+body .overlay .b-wurzel.ab.ab { --flaeche: #fff6e6; --flaeche-2: #f3dcb6; --linie: #4a1808; --schrift: #2b1a14; --leise: #6d4f3e; --akzent: #a83a18; --fokus: #ffd046; --fokus-schrift: #2b1a14;
+  --fokus-leise: #6b4a10; --mahnung: #8f3a14; --ecke: 2.2rem; --rahmen: .4rem; --gewicht: 800; --mischung: 20%; --misch-grund: #fff6e6; --tusche: #4a1808; }
+.b-wurzel.ab :is(h1, h2, h3, button), .b-wurzel.sh :is(h1, h2, h3) { text-transform: none !important; letter-spacing: 0 !important; }      /* auch in „Bühne“ */
+.b-wurzel.ab { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #f8dcb4; color: var(--schrift); text-align: left; }
+.ab button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.ab h1, .ab h2, .ab p { margin: 0; }
+.ab :is(h1, h2) { color: var(--schrift); }
+.ab canvas { display: block; }
+.ab [hidden] { display: none !important; }
+.ab-laedt { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.6rem; font-weight: 800; }
+.ab-seite { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 3.6rem 6rem 2.4rem; gap: 2.4rem; }
+.ab-kopf { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4rem; }
+.ab-kopf h1 { font-size: 5.6rem; font-weight: 800; line-height: 1.1; }
+.ab-kopf p { font-size: 3rem; color: var(--leise); }
+.ab-marke { flex: none; padding: 1rem 2.6rem; border-radius: 5rem; border: .4rem solid var(--tusche); background: #fffaf0; font-weight: 800; font-size: 3.2rem; }
+.ab .b-hilfe { flex: none; color: var(--schrift); }
+
+/* Karte „Geschafft“ */
+.ab-schleier { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(43, 20, 12, .62); }
+.ab-karte { display: flex; align-items: center; gap: 7rem; max-width: 150rem; padding: 5rem 6rem; border-radius: 4rem; border: .7rem solid var(--tusche); background: linear-gradient(#fffaf0, #ffedcc); box-shadow: 0 2rem 6rem rgba(30, 10, 5, .5); }
+.ab-karte-bild { flex: none; width: 38rem; }
+.ab-karte-bild :is(.franzi, svg, img, canvas) { display: block; width: 100%; height: auto; }
+.ab-schleier > .franzi-konfetti { display: none; }                                  /* in der Karte jubelt sie schon */
+.ab-karte-text { min-width: 56rem; }
+.ab-karte h2 { font-size: 6.4rem; font-weight: 800; line-height: 1.1; }
+.ab-karte p { margin-top: 1rem; font-size: 3.2rem; max-width: 76rem; }
+.ab-sterne { display: flex; gap: 1rem; margin-bottom: 1.4rem; font: 8.4rem/1 "FF Spiel", "FF Emoji", sans-serif; }
+.ab-sterne span { filter: grayscale(1) brightness(1.3); opacity: .35; }
+.ab-sterne .da { filter: none; opacity: 1; animation: ab-hops .5s cubic-bezier(.3, 1.7, .5, 1) backwards; }
+.ab-sterne .da:nth-child(2) { animation-delay: .18s; } .ab-sterne .da:nth-child(3) { animation-delay: .36s; }
+@keyframes ab-hops { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+html[data-animation="aus"] .ab-sterne .da { animation: none; }
+.ab-gewinn { display: flex; align-items: center; gap: 2rem; margin-top: 1.8rem; padding: 1.2rem 2.4rem 1.2rem 1.4rem; border-radius: 2rem; background: #ffe2a0; border: .3rem solid var(--tusche); }
+.ab-gewinn .ab-ding { flex: none; width: 8.6rem; height: 8.6rem; display: grid; place-items: center; font: 6.4rem/1 "FF Spiel", "FF Emoji", sans-serif; }
+.ab-ding :is(img, svg) { width: 8.6rem; height: 8.6rem; object-fit: contain; }
+.ab-gewinn :is(b, div > span) { display: block; } .ab-gewinn b { font-size: 3rem; } .ab-gewinn div > span { font-size: 2.6rem; }
+.ab-knoepfe { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 3rem; }
+.b-wurzel.ab .b-knopf { padding: 1.4rem 3rem; border-radius: var(--ecke); border: .4rem solid var(--tusche); background: var(--flaeche); color: var(--schrift); font-size: 3rem; font-weight: 800; }
+
+/* ------------------------------------------------ Der Zauberstift: Übersicht */
+.zs { background: #efe2ff; }
+.zs-wege { flex: 1; min-height: 0; display: grid; grid-template: repeat(4, 1fr) / 1fr 1fr; gap: 1.2rem 2.4rem; } .ab-seite.zs-karte { gap: 1.4rem; }
+.b-wurzel .zs-tages { flex: none; display: flex; align-items: center; gap: 2.4rem; height: 10.4rem; padding: 0 3.6rem 0 2.4rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: linear-gradient(90deg, #ffe48a, #ffc0dc); text-align: left; } .zs-tages i { font: normal 7rem/1 "FF Spiel", "FF Emoji", sans-serif; } .zs-tages span { flex: 1; } .zs-tages b { display: block; font-size: 3.8rem; font-weight: 800; line-height: 1.15; } .zs-tages small { font-size: 2.7rem; font-weight: 600; } .zs-tages em { font-style: normal; font-size: 3rem; font-weight: 800; }
+.zs-tages.fertig { background: #dff3cf; } .b-wurzel .zs-tages.gewaehlt { background: var(--fokus); }
+.zs-weg { position: relative; display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding: 0 2.6rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: linear-gradient(rgba(255, 250, 240, .95) 4.6rem, rgba(255, 250, 240, .25) 8rem), var(--bild) center 70% / cover; }
+.zs-weg h2 { flex: none; font-size: 3.2rem; font-weight: 800; line-height: 1.1; }
+.zs-punkte { display: flex; gap: 1.8rem; }
+.b-wurzel .zs-punkt { width: 11rem; height: 11rem; border-radius: 2.6rem; --ecke: 2.6rem; border: .5rem solid var(--tusche); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.zs-punkt b { font-size: 4.6rem; line-height: 1.05; }
+.zs-punkt.fertig { background: #ffe48a; }
+.zs-punkt.zu { background: #cfc3d6; } .zs-punkt.zu b { font-size: 4.4rem; }
+.zs-mini { font: 2.2rem/1.2 "FF Spiel", "FF Emoji", sans-serif; min-height: 1.2em; }
+.b-wurzel .zs-punkt.gewaehlt { background: var(--fokus); }
+
+/* ------------------------------------------------ Der Zauberstift: Rätsel (Bild 160 × 90 rem) */
+.zs-spiel { position: absolute; inset: 0; background: linear-gradient(rgba(239, 226, 255, .86), rgba(239, 226, 255, .86)), var(--bild) center / cover; }
+.zs-kopf { position: absolute; left: 9.6rem; right: 2rem; top: 1.6rem; height: 12rem; display: flex; align-items: center; gap: 3.6rem; }
+.zs-kopf > div:first-child { flex: none; min-width: 26rem; }
+.zs-kopf small { display: block; font-size: 2.5rem; font-weight: 600; color: var(--leise); }
+.zs-kopf h1 { font-size: 4.4rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.zs-satz { flex: 1; min-width: 0; padding: 1.4rem 2.6rem; border-radius: 2.4rem; border: .35rem solid var(--tusche); background: #fff; font-size: 3rem; font-weight: 600; }
+.zs-tinte { flex: none; display: flex; align-items: center; gap: 1.2rem; font-size: 2.8rem; font-weight: 800; }
+.zs-tinte > span:first-child { font-size: 4rem; } .zs-tinte > span:last-child { width: 9rem; white-space: nowrap; text-align: right; }
+.zs-rohr { width: 30rem; height: 3.6rem; padding: .4rem; border-radius: 2rem; background: #4a1808; overflow: hidden; }
+.zs-rohr i { display: block; height: 100%; border-radius: 1.4rem; background: linear-gradient(#c79bff, #7a4fc2); transform-origin: left; }
+.zs-rohr i.knapp { background: linear-gradient(#ff9b7a, #d4402a); }
+.zs-leiste { position: absolute; left: 2.6rem; top: 15.4rem; bottom: 2.6rem; width: 24rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.zs-luft { flex: 1; }
+.b-wurzel .zs-taste { flex: none; display: flex; align-items: center; gap: 1.2rem; min-height: 9rem; padding: .8rem 1.4rem; border-radius: var(--ecke); border: .4rem solid var(--tusche); background: #fff; font-size: 2.8rem; font-weight: 800; }
+.zs-taste svg { flex: none; width: 5rem; height: 5rem; } .zs-taste em { font: normal 4.6rem/1 "FF Emoji"; }
+.b-wurzel .zs-stift { flex-direction: column; justify-content: center; gap: .2rem; min-height: 11.4rem; }
+.zs-probe { width: 15rem; height: 5.6rem; }
+.zs-stift.an { background: #e2ccff; box-shadow: inset 0 0 0 .5rem #7a4fc2; }
+.b-wurzel .zs-taste.gewaehlt { background: var(--fokus); }
+.b-wurzel .zs-los { min-height: 13rem; justify-content: center; font-size: 4.4rem; background: #74c95a; }
+.zs-los svg { width: 6.4rem; height: 6.4rem; }
+.zs-leiste.ruht .gewaehlt::after { opacity: 0; }
+.zs-feld { position: absolute; left: 29.4rem; top: 15.4rem; width: 160rem; height: 90rem; border-radius: 3rem; outline: .6rem solid var(--tusche); overflow: hidden; touch-action: none; cursor: crosshair; }
+.zs-feld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ------------------------------------------------ Modeatelier */
+.b-wurzel.at { background: linear-gradient(#ffe6ee, #ffd3dc 62%, #e2b184 62.2%, #c98f5e); }
+.at em { font-style: normal; }
+.at-laden { flex: 1; min-height: 0; display: grid; grid-template-columns: 60rem minmax(0, 1fr); gap: 6rem; align-items: center; }
+.at-podest { position: relative; display: grid; place-items: center; padding-bottom: 2.6rem; }
+.at-podest::before { content: ""; position: absolute; left: 50%; bottom: 0; width: 46rem; height: 12rem; transform: translateX(-50%); border-radius: 50%; border: .6rem solid var(--tusche); background: linear-gradient(#fffaf0, #f0c9d6); box-shadow: 0 1.6rem 0 -.2rem var(--tusche); }
+.at-podest > :is(.franzi, img, canvas) { position: relative; width: 44rem; height: auto; }
+.at-podest .franzi svg { width: 100%; height: auto; overflow: visible; }
+.at-podest > .at-poster { width: 38rem; }
+.at-tueren { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.4rem; }
+.b-wurzel .at-tuer { display: grid; grid-template-columns: 11rem 1fr; align-items: center; column-gap: 1.8rem; min-height: 19rem; padding: 2rem 2.4rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: left; }
+.at-tuer i { grid-row: span 2; font: normal 9rem/1 "FF Spiel", "FF Emoji"; text-align: center; }
+.at-tuer b { align-self: end; font-size: 3.8rem; font-weight: 800; } .at-tuer span { align-self: start; font-size: 2.6rem; color: var(--leise); }
+.at-tuer.zu { background: #e6d3d4; }
+.b-wurzel .at-tuer.gewaehlt { background: var(--fokus); }
+.b-wurzel.at-malen { display: grid; grid-template-columns: 30rem 86rem minmax(0, 1fr); gap: 2.4rem; padding: 2.4rem 3rem; }
+.at-werkzeuge { display: flex; flex-direction: column; gap: 1.3rem; }
+.overlay .at-werkzeuge > h1 { padding-left: 6.8rem; font-size: 3.6rem; white-space: nowrap; }      /* Platz für den runden Zurück-Knopf (Maus, Stift) */
+.at-werkzeuge h1 { font-size: 4rem; font-weight: 800; white-space: nowrap; margin: 0 0 .6rem; padding-left: .2rem; }
+.b-wurzel .at-werkzeug { display: flex; align-items: center; gap: 1.6rem; height: 12.4rem; padding: 0 1.8rem; border-radius: var(--ecke); border: .4rem solid var(--tusche); background: #fffaf0; font-size: 2.8rem; font-weight: 800; }
+.at-werkzeug em { width: 6.4rem; font: 5.6rem/1 "FF Spiel", "FF Emoji"; text-align: center; } .at-werkzeug svg { width: 6rem; height: 6rem; }
+.at-dick { width: 6.4rem; height: 6.4rem; display: grid; place-items: center; } .at-dick::before { content: ""; width: var(--d); height: var(--d); border-radius: 50%; background: var(--f); border: .3rem solid var(--tusche); }
+.at-werkzeug.an { background: #ffc9da; box-shadow: inset 0 0 0 .5rem #d0407a; }
+.b-wurzel .at-werkzeug.gewaehlt { background: var(--fokus); }
+.at-mitte { display: flex; flex-direction: column; gap: 2.4rem; align-items: center; }
+.b-wurzel .at-feld { position: relative; width: 82rem; height: 82rem; flex: none; border-radius: 2rem; --ecke: 2rem; outline: .6rem solid var(--tusche); background: #fff; touch-action: none; cursor: crosshair; }
+.at-feld canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 2rem; }
+.at-feld.malt { outline-color: #d0407a; outline-width: 1rem; }
+.at-palette { display: grid; grid-template-columns: repeat(8, 8.8rem); grid-auto-rows: 8rem; gap: 1rem 1.6rem; }
+.at-palette.stempel { grid-template-columns: repeat(12, 6.3rem); grid-auto-rows: 5.4rem; gap: .9rem .8rem; } .b-wurzel .at-palette.stempel .at-farbe.motiv { font-size: 4rem; border-radius: 1.6rem; --ecke: 1.6rem; }
+.b-wurzel .at-farbe { border-radius: 2.4rem; --ecke: 2.4rem; border: .4rem solid var(--tusche); background: var(--f); box-shadow: inset .5rem .5rem 0 rgba(255, 255, 255, .38), inset -.5rem -.5rem 0 rgba(60, 14, 30, .16); }
+.b-wurzel .at-farbe.motiv { background: #fffaf0; box-shadow: none; font: 5.6rem/1 "FF Spiel", "FF Emoji"; } .at-farbe.zu { opacity: .5; }
+.at-farbe.an { outline: .7rem solid #2b1a14; outline-offset: -.2rem; }
+.at-rechts { display: flex; flex-direction: column; justify-content: center; gap: 2.6rem; min-width: 0; }
+.at-probe { display: grid; place-items: center; height: 60rem; } .at-probe .franzi { width: 46rem; } .at-probe .franzi svg { width: 100%; overflow: visible; }
+.at-teile { display: flex; gap: 1.4rem; justify-content: center; }
+.b-wurzel .at-teil { padding: 1.2rem 1.8rem; border-radius: 2rem; --ecke: 2rem; border: .35rem solid var(--tusche); background: #fffaf0; font-size: 2.5rem; font-weight: 700; white-space: nowrap; }
+.at-teil.an { background: #ffc9da; } .b-wurzel .at-teil.gewaehlt { background: var(--fokus); }
+.b-wurzel.ab .at-fertig, .b-wurzel.ab .at-los { align-self: center; background: #74c95a; font-size: 4rem; padding: 2rem 5rem; } .b-wurzel.ab :is(.at-fertig, .at-los).gewaehlt { background: var(--fokus); }
+.at-tisch { flex: 1; min-height: 0; display: grid; grid-template-columns: 42rem 62rem minmax(0, 1fr); gap: 4rem; align-items: center; }
+.at-regal { align-self: stretch; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2.4rem; padding: 1.6rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: repeating-linear-gradient(#b97a45 0 17.6rem, #7e4a26 17.6rem 18.4rem, #a0683a 18.4rem 20rem); }
+.b-wurzel .at-stoff { border-radius: 2rem; --ecke: 2rem; background: rgba(255, 250, 240, .82); border: .3rem solid var(--tusche); } .at-stoff canvas { width: 100%; height: auto; }
+.at-stoff.an { background: #ffc9da; } .b-wurzel .at-stoff.gewaehlt { background: var(--fokus); }
+.at-naehen-mitte { display: flex; flex-direction: column; gap: 3rem; } .at-schnitte { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; } .b-wurzel .at-schnitte .at-schnitt { padding: .8rem .2rem; font-size: 1.85rem; }
+.b-wurzel .at-schnitt { padding: 1rem; border-radius: 2.4rem; --ecke: 2.4rem; border: .4rem solid var(--tusche); background: #fffaf0; font-size: 2.4rem; font-weight: 700; text-align: center; } .at-schnitt canvas { width: 100%; height: auto; }
+.at-schnitt.an { background: #ffc9da; } .b-wurzel .at-schnitt.gewaehlt { background: var(--fokus); }
+.at-stange { align-self: stretch; overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 2.4rem; padding: 2rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: linear-gradient(90deg, #a0683a, #c98f5e 6%, #c98f5e 94%, #a0683a); }
+.b-wurzel .at-stueck { padding: 1.4rem; border-radius: 2.4rem; --ecke: 2.4rem; border: .4rem solid var(--tusche); background: #fffaf0; font-size: 2.5rem; font-weight: 700; text-align: center; overflow: hidden; }
+.at-stueck img { display: block; width: 100%; height: 19rem; object-fit: contain; } .at-stueck.hut img { object-fit: cover; object-position: top; height: 19rem; } .at-stueck.an { background: #ffc9da; } .b-wurzel .at-stueck.gewaehlt { background: var(--fokus); }
+.at-leer { text-align: center; } .at-leer p { font-size: 4rem; font-weight: 700; margin-bottom: 3rem; }
+.at-tresen { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4rem; align-items: center; }
+.b-wurzel .at-kunde { display: flex; flex-direction: column; align-items: center; height: 68rem; padding: 3rem; border-radius: 4rem; --ecke: 4rem; border: .6rem solid var(--tusche); background: #fffaf0; text-align: center; }
+.at-kunde i, .at-tier { font: normal 24rem/1.15 "FF Spiel", "FF Emoji"; } .at-kunde b { font-size: 4rem; } .at-kunde p { flex: 1; margin-top: 1rem; font-size: 3rem; } .b-wurzel .at-kunde.gewaehlt { background: var(--fokus); }
+.at-tier { font-size: 30rem; text-align: center; } .at-tier.gross { font-size: 44rem; }
+.at-wunsch { display: flex; align-items: center; justify-content: center; gap: 1.4rem; font-size: 2.8rem; font-weight: 800; } .at-wunsch em { width: 5.4rem; height: 5.4rem; border-radius: 50%; border: .4rem solid var(--tusche); background: var(--f); } .at-wunsch strong { font: 5.6rem/1 "FF Spiel", "FF Emoji"; }
+.at-verkauf canvas { display: block; width: 100%; height: auto; }
+.at-buehne { position: relative; flex: 1; min-height: 0; border-radius: 4rem; border: .6rem solid var(--tusche); background: url(/bilder/spiele/gemalt/buehne.jpg) center / cover; overflow: hidden; }
+.at-laeufer { position: absolute; left: 22rem; bottom: 6rem; width: 36rem; } .at-laeufer .franzi svg { width: 100%; overflow: visible; }
+.at-buehne.laeuft .at-laeufer { left: 50%; margin-left: -20rem; width: 40rem; animation: at-laufen 4.2s linear; }
+@keyframes at-laufen { 0% { transform: translate(-70rem, -4rem) scale(.6); } 12% { transform: translate(-52rem, -7rem) scale(.68) rotate(-3deg); } 24% { transform: translate(-36rem, -3rem) scale(.76) rotate(3deg); } 36% { transform: translate(-20rem, -6rem) scale(.84) rotate(-3deg); }
+  48% { transform: translate(-6rem, -2rem) scale(.92) rotate(3deg); } 60% { transform: translate(0, 0) scale(1); } 72% { transform: translate(0, -3rem) scale(1.02) rotate(-6deg); } 84% { transform: translate(0, 0) scale(1) rotate(6deg); } 100% { transform: none; } }
+html[data-animation="aus"] .at-laeufer { animation: none !important; }
+.at-zettel { position: absolute; right: 10rem; top: 9rem; width: 68rem; padding: 4rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; display: flex; flex-direction: column; gap: 2.6rem; font-size: 3rem; } .at-zettel b { font-size: 3.6rem; } .at-zettel .at-wunsch { justify-content: flex-start; flex-wrap: wrap; }
+.at-jury { position: absolute; inset: 3rem 3rem auto; display: flex; justify-content: space-between; gap: 3rem; } .at-richter { flex: 1; display: grid; grid-template-columns: 10rem 1fr; align-items: center; padding: 1.4rem 2rem; border-radius: 2.6rem; border: .4rem solid var(--tusche); background: #fffaf0; animation: ab-hops .4s; }
+.at-richter i { grid-row: span 2; font: normal 8.6rem/1 "FF Spiel", "FF Emoji"; } .at-richter b { font: 3.8rem/1.2 "FF Spiel", "FF Emoji"; } .at-richter span { font-size: 2.6rem; font-weight: 600; }
+.overlay .b-wurzel.at-malen > * { grid-column: auto; grid-row: 1; width: auto; min-width: 0; }
+.at .franzi :is(.f-koerper, .f-winken) { animation: none; }                       /* beim Anprobieren nicht jedes Mal neu hereinwinken */
+
+/* ------------------------------------------------ Inselreise */
+.b-wurzel.in { background: #2f9fd6; }
+.in i, .in em, .in u { font-style: normal; text-decoration: none; }
+.in :is(i, u, .in-herzen span, .in-freund, .in-gross) { font-family: "FF Spiel", "FF Emoji", sans-serif; }
+.in-meer { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.in-oben { position: absolute; left: 9.6rem; top: 2.4rem; display: flex; align-items: center; gap: 2.4rem; padding: 1rem 2.6rem; border-radius: 5rem; border: .4rem solid var(--tusche); background: #fffaf0; pointer-events: none; }
+.in-herzen { display: flex; gap: .6rem; font-size: 4.4rem; line-height: 1; } .in-geld { display: flex; align-items: center; gap: 1rem; font-size: 3.6rem; } .in-geld i { font-size: 4.4rem; line-height: 1; }
+.in-zettel { position: absolute; right: 2.4rem; top: 2.4rem; display: flex; flex-direction: column; gap: 1.2rem; align-items: flex-end; pointer-events: none; }
+.in-auftrag { display: flex; align-items: center; gap: 1.2rem; padding: .7rem 1.8rem; border-radius: 2rem; border: .35rem solid var(--tusche); background: #fffaf0; font-size: 2.6rem; font-weight: 700; } .in-auftrag i { font-size: 4rem; line-height: 1; } .in-auftrag.hat { background: #d6f5b4; }
+.in-rat { position: absolute; left: 50%; bottom: 3.6rem; transform: translateX(-50%); max-width: 130rem; padding: 1.6rem 4rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; font-size: 3.4rem; font-weight: 800; text-align: center; pointer-events: none; }
+.in-seite { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: 2.4rem; padding: 3.6rem 6rem 2.4rem; background: linear-gradient(#bfe8f8, #7cc8e8); } .in-seite h1 { font-size: 5.6rem; font-weight: 800; }
+.in-seite .b-hilfe { flex: none; color: #12293a; }
+.in-seite.in-insel { display: grid; grid-template: minmax(0, 1fr) auto / 74rem minmax(0, 1fr); column-gap: 5rem; background: linear-gradient(#cdeefc, #8ed2ee 52%, #2f9fd6 52.2%, #2a8cc4); }
+.in-insel-bild { align-self: center; text-align: center; } .in-insel-bild img { width: 100%; } .in-insel-bild h1 { display: inline-block; margin-top: 1rem; padding: .6rem 4rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; } .in-freund { height: 6rem; font-size: 4.6rem; line-height: 1.4; }
+.in-rede { align-self: center; display: flex; flex-direction: column; } .in-wer { font-size: 21rem; line-height: 1; margin: 0 0 -3.4rem 4rem; position: relative; z-index: 1; }
+.in-blase { padding: 5rem 4.4rem 4rem; border-radius: 4rem; border: .6rem solid var(--tusche); background: #fffaf0; } .in-blase b { font-size: 3rem; color: var(--akzent); } .in-blase p { margin-top: 1rem; font-size: 3.6rem; font-weight: 600; line-height: 1.35; }
+.in-seite ul { list-style: none; margin: 2.4rem 0 0; padding: 0; display: grid; gap: 1.2rem; } .in-seite li { display: flex; align-items: center; gap: 1.6rem; padding: 1rem 2rem; border-radius: 2rem; background: #ffe9b8; font-size: 2.9rem; font-weight: 700; } .in-seite li i { font-size: 4.4rem; line-height: 1.1; } .in-seite li.hat { background: #d6f5b4; }
+.in-werft { background: linear-gradient(#ffe9c4, #f3cf98); } .in-werft-mitte { flex: 1; min-height: 0; display: grid; grid-template-columns: 40rem minmax(0, 1fr); gap: 5rem; align-items: center; } .in-bootbild { width: 40rem; }
+.in-teile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+.b-wurzel .in-teil { display: flex; flex-direction: column; align-items: center; gap: 1rem; height: 50rem; padding: 2.4rem 1.6rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; } .in-teil i { font-size: 11rem; line-height: 1.1; } .in-teil b { font-size: 3.6rem; } .in-teil p { flex: 1; font-size: 2.6rem; line-height: 1.3; } .in-teil strong { display: flex; align-items: center; gap: 1rem; font-size: 4rem; }
+.in-teil.teuer { background: #eadfd0; } .b-wurzel .in-teil.gewaehlt { background: var(--fokus); }
+.in-stufen { display: flex; gap: 1rem; } .in-stufen em { width: 3.6rem; height: 2.2rem; border-radius: 1rem; border: .35rem solid var(--tusche); background: #fff; } .in-stufen em.da { background: #6cc24a; }
+.in .ab-marke { display: flex; align-items: center; gap: 1rem; }
+.in-farben { flex: none; display: flex; align-items: center; gap: 2rem; font-size: 3rem; } .b-wurzel .in-farbe { width: 9rem; height: 7rem; border-radius: 2rem; --ecke: 2rem; border: .4rem solid var(--tusche); background: var(--f); font-size: 2.8rem; font-weight: 800; text-align: center; } .in-farbe.an { box-shadow: inset 0 0 0 .7rem #2b1a14; }
+.in-seite.in-karte { display: grid; grid-template: minmax(0, 1fr) auto / 126rem minmax(0, 1fr); gap: 1.6rem 3.6rem; padding: 3rem 4rem 2rem; background: linear-gradient(#c98f5e, #a0683a); } .in-karte .b-hilfe { color: #fff3dc; }
+.in-papier { align-self: center; padding: 1.8rem; border-radius: 2rem; border: .6rem solid var(--tusche); background: #f6e2b4; } .in-papier canvas { width: 100%; height: auto; border-radius: 1rem; }
+.in-karte aside { align-self: center; padding: 3rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; } .in-karte aside p { font-size: 2.6rem; color: var(--leise); } .in-karte li { font-size: 2.6rem; font-weight: 600; } .in-karte aside > .b-knopf { margin-top: 3rem; width: 100%; }
+.in-reise { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; margin: 0; background: linear-gradient(#ffd9a0, #f0a8c0 52%, #4a6ac0 52.2%, #2a4a9c); color: #fff; text-shadow: 0 .3rem 0 var(--tusche); }
+.in-museum { background: linear-gradient(#24507c, #16385e); color: #fff; } .overlay .in-museum h1 { color: #fff; } .in-museum .ab-kopf p, .in-museum .b-hilfe, .in-museum .b-hilfe b { color: #dcecff; }
+.in-funde { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-auto-rows: 1fr; gap: 2rem; }
+.b-wurzel .in-fund { display: grid; place-items: center; border-radius: 2.4rem; --ecke: 2.4rem; border: .5rem solid #c98f5e; background: #fffaf0; } .in-fund i { font-size: 11rem; line-height: 1; } .in-fund.fehlt { background: #3f6e9c; } .in-fund.fehlt i { filter: brightness(0); opacity: .28; }
+.in-funde-text { flex: none; padding: 1.6rem 3rem; border-radius: 2.4rem; border: .5rem solid var(--tusche); background: #fffaf0; color: var(--tusche); font-size: 3.4rem; font-weight: 700; text-align: center; }
+.in-gross { font-size: 34rem; line-height: 1.1; text-align: center; }
+.overlay .b-wurzel .in-insel > *, .overlay .b-wurzel .in-karte > * { grid-column: auto; } .overlay .b-wurzel :is(.in-insel, .in-karte) > .b-hilfe { grid-column: 1 / -1; }
+.in-karte .b-hilfe b { color: #fff; }
+.ab-karte-bild > canvas { border-radius: 2rem; }
+
+/* ------------------------------------------------ Tierrettung */
+.b-wurzel.tt { background: #f3d9a8; }
+.tt i { font-style: normal; } .tt :is(i, .tt-herzen) { font-family: "FF Spiel", "FF Emoji", sans-serif; }
+.tt-tier { display: block; object-fit: contain; }
+.tt-spur { font-size: 4.4rem; line-height: 1; } .tt-wo { font-size: 3.6rem; }
+.tt-station, .tt-pflege, .tt-buch, .tt-frei { position: absolute; inset: 0; }
+.tt-station { display: grid; grid-template: auto minmax(0, 1fr) auto / 70rem minmax(0, 1fr); padding: 3rem 5rem 2.4rem 4rem; column-gap: 4rem; background: url(/bilder/spiele/tierrettung/praxis.jpg) center / 100% 100%; }
+.tt-station > .ab-kopf { grid-column: 1 / -1; margin-left: 50rem; padding: 1.4rem 3rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; } .tt-station .ab-marke { display: grid; text-align: right; border: 0; background: none; } .tt-station .ab-marke span { font-size: 2.4rem; font-weight: 600; }
+.tt-platz { position: absolute; left: 34rem; bottom: 13rem; width: 56rem; height: 66rem; display: grid; align-items: end; justify-items: center; } .tt-platz .tt-tier { height: 62rem; } .tt-leer { margin-bottom: 1rem; padding: .8rem 2rem; border-radius: 2rem; background: rgba(255, 250, 240, .85); font-size: 2.8rem; font-weight: 700; }
+.tt-rechts { grid-column: 2; align-self: center; display: flex; flex-direction: column; gap: 3rem; margin-left: 8rem; } .tt-waelder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
+.b-wurzel .tt-wald { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 25rem; padding: 1.4rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #86c25a; overflow: hidden; } .b-wurzel .tt-wald.herbst { background: #dba24e; } .b-wurzel .tt-wald.schnee { background: #cfe6f6; } .b-wurzel .tt-wald.nacht { background: #34407c; } .b-wurzel .tt-wald.zu { background: #cdbfa8; }
+.tt-wald b { padding: .2rem 2rem; border-radius: 2rem; background: #fffaf0; font-size: 3.2rem; } .tt-wer { display: flex; justify-content: center; gap: 1rem; } .tt-wer img { height: 15rem; } .tt-wer .schatten, .tt-bild.fehlt .tt-tier { filter: brightness(0) opacity(.35); } .tt-wald.nacht .schatten { filter: brightness(0) invert(1) opacity(.45); }
+.tt-zu { display: grid; justify-items: center; gap: .6rem; font-size: 2.6rem; font-weight: 700; } .tt-zu i { font-size: 7rem; line-height: 1.1; } .tt-zahl { align-self: center; padding: .6rem 1.8rem; border-radius: 2rem; background: rgba(255, 250, 240, .9); font-size: 2.6rem; font-weight: 700; }
+.tt-station > .b-hilfe, .tt-pflege > .b-hilfe { grid-column: 1 / -1; }
+.tt-buch { display: flex; flex-direction: column; gap: 1.8rem; padding: 3rem 5rem 2rem; background: linear-gradient(#cfeab0, #9ccb78); } .tt-buch > .ab-kopf { margin-left: 5rem; } .tt-buch .ab-kopf p { color: #2f4a1c; }
+.tt-seiten { flex: 1; min-height: 0; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(8, 1fr); gap: 1.4rem; }
+.b-wurzel .tt-bild { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; padding: 1.2rem; border-radius: 2.4rem; --ecke: 2.4rem; border: .5rem solid var(--tusche); background: #fffaf0; } .tt-bild .tt-tier { flex: 1; min-height: 0; max-width: 100%; } .tt-bild b { font-size: 2.8rem; line-height: 1.3; } .tt-herzen { height: 3.4rem; font-size: 2.8rem; line-height: 1.2; } .b-wurzel .tt-bild.fehlt { background: #dfe8c8; }
+.tt-wissen { flex: none; min-height: 7rem; padding: 1.2rem 3rem; border-radius: 2.4rem; border: .4rem solid var(--tusche); background: #fffaf0; font-size: 3rem; font-weight: 600; text-align: center; } .tt-buch .b-hilfe { flex: none; color: #2f4a1c; }
+.tt-pflege { display: grid; grid-template: minmax(0, 1fr) auto / 31rem 76rem minmax(0, 1fr); gap: 1rem 3rem; padding: 2.4rem 5rem 2rem 3rem; background: linear-gradient(transparent 79%, #e9b878 79%), repeating-linear-gradient(90deg, #ffe6bd 0 16rem, #f8d9a6 16rem 32rem); }
+.tt-plan { list-style: none; margin: 11rem 0 0; padding: 0; display: grid; gap: 1.6rem; align-content: start; } .tt-plan li { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.2rem; border-radius: 2rem; border: .35rem solid transparent; font-size: 2.5rem; font-weight: 700; line-height: 1.1; color: #6b4a34; } .tt-plan i { flex: none; width: 5rem; font-size: 4.2rem; line-height: 1.1; text-align: center; } .tt-plan .jetzt { border-color: var(--tusche); background: #ffd95a; color: var(--tusche); } .tt-plan .da { opacity: .75; }
+.tt-feld { position: relative; align-self: end; width: 76rem; height: 88.7rem; touch-action: none; cursor: none; } .tt-feld::before { content: ""; position: absolute; left: 4rem; right: 4rem; bottom: -3rem; height: 14rem; border-radius: 50%; border: .6rem solid var(--tusche); background: radial-gradient(ellipse at 50% 40%, #ffd6e0 60%, #d86a86 61%); } .tt-feld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tt-feld.froh { animation: tt-freut .5s ease-in-out 2; } .tt-feld.nein { animation: tt-nein .4s; } @keyframes tt-freut { 50% { transform: translateY(-3rem); } } @keyframes tt-nein { 25% { transform: translateX(-2rem); } 75% { transform: translateX(2rem); } }
+.stufe-aus .tt-feld { animation: none; }
+.tt-seite { align-self: center; display: flex; flex-direction: column; gap: 3rem; } .tt-sagt { padding: 2.6rem 3.4rem; border-radius: 3.4rem; border: .6rem solid var(--tusche); background: #fffaf0; } .tt-sagt h1 { font-size: 5rem; font-weight: 800; } .tt-sagt p { margin-top: .8rem; font-size: 3.1rem; line-height: 1.35; font-weight: 600; } .tt-tun { display: flex; flex-direction: column; gap: 2.4rem; }
+.tt-balken { height: 5rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; overflow: hidden; } .tt-balken i { display: block; width: 0; height: 100%; border-radius: 0 2rem 2rem 0; background: linear-gradient(#8ad85a, #4fa83a); }
+.tt-musterreihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; } .b-wurzel .tt-muster { padding: 0; height: 9rem; border-radius: 2rem; --ecke: 2rem; border: .45rem solid var(--tusche); overflow: hidden; } .tt-muster canvas { display: block; width: 100%; height: 100%; } .tt-muster.an { box-shadow: 0 0 0 .7rem #6cc24a; }
+.tt-liebe { display: grid; grid-template-columns: repeat(6, 1fr); padding: 2rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; font-size: 7rem; line-height: 1.1; text-align: center; }
+.tt-kueche { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; } .tt-zettel, .tt-schuessel { display: flex; align-items: center; justify-content: center; gap: 1rem; height: 14rem; font-size: 7.6rem; line-height: 1.1; border: .5rem solid var(--tusche); } .tt-zettel { border-radius: 1rem; background: #fff6b8; transition: transform .3s; } .tt-zettel.zu i { visibility: hidden; } .tt-zettel.zu { background: #e8d88a; } .tt-zettel.zu::after { content: "?"; position: absolute; font-weight: 800; } .tt-schuessel { border-radius: 2rem 2rem 7rem 7rem; background: linear-gradient(#a8dcf6, #5aa8dc); }
+.tt-regal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; } .b-wurzel .tt-futter { height: 16rem; border-radius: 2.6rem; --ecke: 2.6rem; border: .5rem solid var(--tusche); background: #fffaf0; font-size: 10rem; line-height: 1.1; text-align: center; } .tt-futter.weg { opacity: .3; } .tt-klein { font-size: 2.6rem; font-weight: 600; }
+.tt-frei { background: url(/bilder/spiele/tierrettung/wiese.jpg) 0 0 / 48rem; overflow: hidden; } .tt-frei.herbst { background-image: url(/bilder/spiele/tierrettung/herbst.jpg); } .tt-frei.schnee { background-image: url(/bilder/spiele/tierrettung/schnee.jpg); } .tt-frei.nacht { box-shadow: inset 0 0 0 200rem rgba(16, 20, 64, .55); }
+.tt-huepft { position: absolute; left: 14rem; bottom: 22rem; animation: tt-weg 3.4s linear both; } .tt-huepft .tt-tier { height: 56rem; animation: tt-hopp .56s ease-in-out infinite alternate; transform-origin: 50% 100%; } @keyframes tt-weg { 25% { transform: none; } to { transform: translate(140rem, -26rem) scale(.55); } } @keyframes tt-hopp { to { transform: translateY(-9rem) rotate(4deg); } }
+.ab-karte-bild > .tt-tier { width: 100%; max-height: 44rem; }
+.overlay .b-wurzel :is(.tt-station, .tt-pflege) > * { grid-column: auto; } .overlay .b-wurzel .tt-station > .ab-kopf, .overlay .b-wurzel :is(.tt-station, .tt-pflege) > .b-hilfe { grid-column: 1 / -1; } .overlay .b-wurzel .tt-station > .tt-rechts { grid-column: 2; }
+/* Hilfezeile neben dem Kissen, nicht darüber */
+.overlay .b-wurzel .tt-pflege > .b-hilfe { grid-column: 3; } .tt-pflege > .tt-feld { grid-row: 1 / 3; margin-bottom: 3rem; }
+.overlay .b-wurzel .tt-pflege > .tt-seite { grid-column: 3; grid-row: 1; } .tt-pflege > .b-hilfe { grid-row: 2; }
+.overlay .b-wurzel .tt-pflege > .tt-plan { grid-column: 1; grid-row: 1; } .overlay .b-wurzel .tt-pflege > .tt-feld { grid-column: 2; }
+.tt-station > .ab-kopf { height: auto; } .tt-station .tt-rechts { gap: 2.4rem; }
+
+/* 9.3: mehr Wälder, Körbchen für die Nacht, goldene Seiten, Hörrohr und Medizin */
+.b-wurzel .tt-wald { height: 21rem; padding: 1rem .6rem; border-radius: 2.4rem; --ecke: 2.4rem; } .tt-wald b { padding: .1rem 1.2rem; font-size: 2.4rem; white-space: nowrap; } .tt-wer { gap: .2rem; } .tt-wer img { height: 9.4rem; } .tt-zu { font-size: 1.9rem; line-height: 1.2; } .tt-zu i { font-size: 5rem; }
+.b-wurzel .tt-wald.strand { background: #f0d698; } .b-wurzel .tt-wald.hof { background: #a4d06a; } .b-wurzel .tt-wald.dschungel { background: #4f9a4a; } .b-wurzel .tt-wald.zauber { background: #a49ce2; } .b-wurzel .tt-wald.zu { background: #cfc3d6; }
+.tt-koerbe { display: flex; align-items: center; gap: 1.6rem; padding: 1.2rem 2rem; border-radius: 2.6rem; border: .5rem solid var(--tusche); background: #fffaf0; } .tt-koerbe > b { font-size: 2.6rem; width: 12rem; line-height: 1.15; }
+.b-wurzel .tt-korb { position: relative; display: grid; justify-items: center; align-content: end; width: 21rem; height: 17rem; padding: .6rem; border-radius: 2.2rem; --ecke: 2.2rem; border: .4rem solid var(--tusche); background: #ffe8a8; } .tt-korb .tt-tier { height: 11.4rem; } .tt-korb i { position: absolute; right: 1rem; top: .4rem; font-size: 4.2rem; } .tt-korb span { font-size: 2rem; font-weight: 700; }
+.b-wurzel .tt-korb.schlaeft { background: #c8cff0; } .tt-korb.schlaeft .tt-tier { filter: brightness(.8) saturate(.8); }
+.b-wurzel .tt-bild.gold { background: linear-gradient(160deg, #fff3b0, #ffd046 60%, #f2a92e); } .tt-bild { font-size: 2rem; } .b-wurzel .tt-bild { padding: .7rem; } .b-wurzel .tt-bild b { font-size: 2.2rem; line-height: 1.1; } .b-wurzel .tt-bild .tt-herzen { font-size: 1.8rem; line-height: 1.1; }
+.b-wurzel :is(.tt-wald, .tt-korb, .tt-bild).gewaehlt { background: var(--fokus); }
+.tt-liebe.drei { grid-template-columns: repeat(3, 1fr); } .tt-liebe .leer { opacity: .22; }
+.tt-frei.strand { background-image: url(/bilder/spiele/tierrettung/strand.jpg); } .tt-frei.dschungel { background-image: url(/bilder/spiele/tierrettung/dschungel.jpg); } .tt-frei.zauber { background-image: url(/bilder/spiele/tierrettung/zauber.jpg); }
+body:has(.b-wurzel.ab) #zeiger-zurueck { left: .4rem; width: 5rem; height: 5rem; }      /* 9.3: Knopf der Maus nicht auf der Überschrift */
+/* 10.0: Zauberstift mit acht Welten und Werkstatt */
+.zs-oben { flex: none; display: flex; gap: 2.4rem; } .b-wurzel .zs-oben .zs-tages { flex: 1 1 0; min-width: 0; height: 9.6rem; } .b-wurzel .zs-bauen { background: linear-gradient(90deg, #c8ecff, #d8f6b8); } .b-wurzel .zs-bauen.gewaehlt { background: var(--fokus); }
+.zs-wege .zs-weg { gap: .3rem; padding: .3rem 2.6rem .6rem; } .zs-wege .zs-weg h2 { font-size: 2.8rem; } .b-wurzel .zs-wege .zs-punkt { width: 10.4rem; height: 9.4rem; } .zs-wege .zs-punkt b { font-size: 4.2rem; }
+.zw-karten { flex: 1; min-height: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(5, 1fr); gap: 1.8rem; }
+.b-wurzel .zw-karte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .8rem; border-radius: 2.6rem; --ecke: 2.6rem; border: .45rem solid var(--tusche); background: #fff; min-width: 0; } .zw-karte canvas { width: 27rem; height: 15.2rem; border-radius: 1.6rem; border: .3rem solid var(--tusche); } .zw-karte b { font-size: 2.9rem; line-height: 1.15; } .zw-karte span { font-size: 2.4rem; font-weight: 600; color: #6a4a8a; }
+.b-wurzel .zw-karte.neu { background: #d8f6b8; } .zw-karte.neu i { font: normal 9rem/1.1 "FF Emoji"; } .b-wurzel .zw-karte.gewaehlt { background: var(--fokus); }
+.zs-leiste.zw-leiste { justify-content: space-between; gap: 1rem; } .zw-teile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; } .b-wurzel .zw-teile .zs-taste { flex-direction: column; justify-content: center; gap: 0; min-height: 0; height: 10rem; padding: .2rem; border-radius: 1.6rem; --ecke: 1.6rem; font-size: 1.95rem; } .zw-teil-bild { width: 6.8rem; height: 6.8rem; } .zw-teile .zs-taste svg { width: 4.6rem; height: 4.6rem; }
+.zw-art, .zw-ende { display: flex; flex-direction: column; gap: .7rem; } .b-wurzel .zw-art .zs-taste { min-height: 0; height: 6.6rem; padding: 0 1rem; border-radius: 1.6rem; --ecke: 1.6rem; font-size: 2.3rem; white-space: nowrap; } .zw-art .zs-taste em { font-size: 3.4rem; }
+.b-wurzel .zw-ende .zs-taste { min-height: 0; height: 8.6rem; justify-content: center; font-size: 2.7rem; padding: 0 .8rem; gap: .8rem; } .zw-ende .zs-taste svg { width: 4.4rem; height: 4.4rem; } .b-wurzel .zw-fertig { background: #ffe48a; }
+.b-wurzel .zw-leiste .zs-taste.gewaehlt { background: var(--fokus); }
+/* 10.0: Regatta und zwei neue Landschaften in der Tierrettung */
+.in-rennen { position: absolute; right: 2.4rem; top: 2.4rem; display: flex; flex-direction: column; align-items: flex-end; padding: 1rem 2.8rem 1.2rem; border-radius: 2.8rem; border: .4rem solid var(--tusche); background: #fffaf0; pointer-events: none; } .in-rennen[hidden], .in-zettel[hidden] { display: none; }
+.in-rennen b { font-size: 6rem; line-height: 1; font-variant-numeric: tabular-nums; } .in-rennen span { font-size: 3rem; font-weight: 700; } .in-rennen small { font-size: 2.5rem; font-weight: 600; color: #6a4a8a; }
+.in-regatta { background: linear-gradient(#bfe9fb, #7cc4e6); } .in-strecken { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, 1fr) / repeat(3, 1fr); gap: 2.2rem; }
+.b-wurzel .in-strecke { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; min-width: 0; padding: 1rem 1.4rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; } .b-wurzel .in-strecke.gewaehlt { background: var(--fokus); }
+.in-strecke canvas { width: 35rem; border-radius: 2rem; border: .35rem solid var(--tusche); background: linear-gradient(#8fd4ec, #5fb4d8); } .in-strecke b { font-size: 3.3rem; line-height: 1.1; } .in-strecke span { font-size: 2.5rem; font-weight: 600; line-height: 1.25; } .in-strecke em { font: 700 2.6rem/1.2 "FF Text", "FF Emoji", sans-serif; } .in-strecke.zu { background: #dfe6ea; } .in-strecke.zu canvas { opacity: .5; }
+.b-wurzel .tt-wald.savanne:not(.zu) { background: #dcb45a; } .b-wurzel .tt-wald.bambus:not(.zu) { background: #8fb85a; }
+
+.tt-waelder { grid-template-columns: repeat(5, 1fr); gap: 1.3rem; } .tt-rechts { margin-left: -16rem; } .b-wurzel .tt-wald { height: 23rem; padding: 1.2rem .4rem; } .tt-wer { gap: .2rem; } .tt-wer img { height: 8.8rem; } .tt-zu { text-align: center; font-size: 2.4rem; }
+.tt-seiten { grid-template-columns: repeat(10, 1fr); gap: 1.1rem; }
+.tt-rechts .ab-knoepfe { justify-content: flex-end; }
+/* Werkstatt: die Teile zeigen nur ihr Bild, der Name erscheint groß daneben */
+.zw-leiste { position: relative; z-index: 3; } .b-wurzel .zw-teile .zs-taste { position: relative; overflow: visible; } .zw-teile .zs-taste > :last-child:not(:first-child) { position: absolute; left: calc(100% + 1rem); top: 50%; translate: 0 -50%; z-index: 5; display: none; padding: .5rem 1.8rem; border-radius: 1.8rem; border: .35rem solid var(--tusche); background: #fffaf0; color: var(--tusche); font-size: 3rem; font-weight: 800; white-space: nowrap; pointer-events: none; } .zw-teile .zs-taste.gewaehlt > :last-child, .zw-teile .zs-taste:hover > :last-child { display: block; }
+.b-wurzel .zw-ende .zs-taste { font-size: 2.5rem; padding: 0 .5rem; gap: .5rem; } .zw-ende .zs-taste svg { width: 3.6rem; height: 3.6rem; }
+.zw-teile .zs-taste:nth-child(3n + 1) > :last-child:not(:first-child) { left: calc(300% + 3.4rem); } .zw-teile .zs-taste:nth-child(3n + 2) > :last-child:not(:first-child) { left: calc(200% + 2.7rem); } .zw-teile .zs-taste:nth-child(3n) > :last-child:not(:first-child) { left: calc(100% + 2rem); }
+.b-wurzel .zw-art .zs-taste { padding: 0 .7rem; gap: .7rem; font-size: 2.25rem; } .zw-art .zs-taste em { font-size: 3rem; }

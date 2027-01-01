@@ -82,7 +82,7 @@ class AmFernseher(unittest.TestCase):
         text = s.inner_text(".hb-weiter-karte")
         for teil in ("Weiter, wo du warst", "Bibi Blocksberg", "Folge 2", "0:05 von 0:20"):
             self.assertIn(teil, text)
-        s.wait_for_selector("img.hb-weiter-cover")
+        s.wait_for_selector(".hb-weiter-karte .rg-bild.da > img")
         self.assertNotIn("Morgen ist frei", s.inner_text(".hb-wahl"))
         self.foto(s, "gutenacht-weiter")
         s.keyboard.press("Enter")                                              # ein OK genügt: 30 min, an der alten Stelle
@@ -102,12 +102,13 @@ class AmFernseher(unittest.TestCase):
         s = self.seite()
         s.keyboard.press("Escape")
         s.wait_for_selector(".hb-wahl", state="hidden")
-        self.assertIn("Weiter, wo du warst", s.inner_text(".hb-eintrag.gewaehlt"))
-        self.assertIn("0:05 von 0:20", s.inner_text(".hb-eintrag.gewaehlt"))
+        self.assertIn("Weiter, wo du warst", s.inner_text(".gn-weiter.gewaehlt"))
+        self.assertIn("0:05 von 0:20", s.inner_text(".gn-weiter.gewaehlt"))
         self.foto(s, "gutenacht-liste")
         s.keyboard.press("ArrowDown")
         s.keyboard.press("Enter")
-        s.wait_for_selector("text=🎵 Folge 10")
+        s.wait_for_selector(".gn-folge >> text=Folge 10")
+        self.assertIn("hier warst du", s.inner_text(".gn-folge.gewaehlt"), "die letzte Folge ist schon gewählt")
         self.assertEqual(self.fehler, [])
 
     def test_stand_aus_8_ohne_laenge(self):
@@ -157,14 +158,14 @@ class AmFernseher(unittest.TestCase):
         self.einstellen(schlaf_max_min=30, schlaf_max_min_frei=180)
         self.stand("Bibi Blocksberg/Folge 2.wav", 5)
         s = self.seite()
-        zeiten = s.locator(".hb-wahl .knopf").all_inner_texts()
+        zeiten = [x.replace("\n", " ") for x in s.locator(".hb-wahl .gn-zeit").all_inner_texts()]
         self.assertEqual(zeiten[-1], "30 min")
         s.close()
         self.uhr.jetzt = FREITAG
         s = self.seite()
-        zeiten = s.locator(".hb-wahl .knopf").all_inner_texts()
+        zeiten = [x.replace("\n", " ") for x in s.locator(".hb-wahl .gn-zeit").all_inner_texts()]
         self.assertEqual(zeiten[-2:], ["2 h", "3 h"])
-        self.assertEqual(s.inner_text(".hb-wahl .knopf.gewaehlt"), "30 min", "die Vorauswahl bleibt wie gewohnt")
+        self.assertEqual(s.inner_text(".hb-wahl .gn-zeit.gewaehlt").replace("\n", " "), "30 min", "die Vorauswahl bleibt wie gewohnt")
         self.assertIn("Morgen ist frei", s.inner_text(".hb-wahl"))
         self.foto(s, "gutenacht-frei")
 

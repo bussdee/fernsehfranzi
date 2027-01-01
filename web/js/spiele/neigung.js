@@ -8,9 +8,21 @@ import { hafter, beimLoslassen } from "./kern.js";
 
 const PFEIL = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
+/** 9.1.2: Rückmeldung an ein Handy (Vibration, Ton, Farbblitz). fuehl(sid, art) mit sid = Spieler oder „alle“, art = start, gut,
+ *  schlecht, stoss, steh, lauf, sieg. Je Handy und Art höchstens alle 350 ms; das Kind am Fernseher („tv“) hat kein Handy. */
+export function rueckmeldung(melde) {
+  const zuletzt = new Map();
+  return (sid, art) => {
+    const s = `${sid}|${art}`, jetzt = performance.now();
+    if (sid === "tv" || jetzt - (zuletzt.get(s) ?? -1e9) < 350) return;
+    zuletzt.set(s, jetzt);
+    melde({ art: "signal", sid, signal: art });
+  };
+}
+
 export function lenkwerte() {
   const haft = hafter();
-  const werte = new Map();
+  const werte = new Map(), sanft = new Map();                 /* v10: Ziel vom Handy und weich nachgeführter Wert */
   const gedrueckt = new Set();
   const tv = [0, 0];
   let quelle = null;
@@ -28,7 +40,7 @@ export function lenkwerte() {
   haft.an(window, "blur", () => gedrueckt.clear());
 
   return {
-    wert(sid) { return sid === "tv" ? tv : (werte.get(sid) || [0, 0]); },
+    wert(sid) { return sid === "tv" ? tv : (sanft.get(sid) || [0, 0]); },
     /** Pfeil gedrückt (vom Spiel weitergereicht) - true, wenn es eine Lenktaste war */
     taste(t) { if (!PFEIL[t]) return false; gedrueckt.add(t); return true; },
     takt(dt) {
@@ -37,7 +49,13 @@ export function lenkwerte() {
       const k = Math.min(1, dt * 7);
       tv[0] += (Math.max(-1, Math.min(1, zx)) - tv[0]) * k;
       tv[1] += (Math.max(-1, Math.min(1, zy)) - tv[1]) * k;
+      const h = Math.min(1, dt * 22);                          /* überbrückt die Lücken zwischen zwei Funkpaketen, ohne spürbar nachzuhängen */
+      for (const [sid, ziel] of werte) {
+        const w = sanft.get(sid) || [0, 0];
+        sanft.set(sid, [w[0] + (ziel[0] - w[0]) * h, w[1] + (ziel[1] - w[1]) * h]);
+      }
+      for (const sid of sanft.keys()) if (!werte.has(sid)) sanft.delete(sid);
     },
-    stopp() { haft.alles(); werte.clear(); gedrueckt.clear(); },
+    stopp() { haft.alles(); werte.clear(); sanft.clear(); gedrueckt.clear(); },
   };
 }

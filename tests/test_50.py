@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -34,7 +35,7 @@ class Designs(unittest.TestCase):
                                                                      "hintergruende": {"rosa": "hg-0123456789ab.jpg"}}}
         self.assertTrue(design.migriere(einst))
         self.assertEqual(einst, {"startseite": {"thema": "huegel"}, "migration_8031": True, "migration_80290": True,   # 8.0.290
-                                 "migration_ansichten_kino": True, "migration_diamantenkarte": True,                                      # Kino und Bühne
+                                 "migration_ansichten_kino": True, "migration_diamantenkarte": True, "migration_plankarte": True,                                      # Kino und Bühne
                                  "design": {"erlaubt": ["huegel", "wald", "ostsee", "rockband", "cyber", "werkstatt"], "hintergruende": {}}})
         self.assertFalse(design.migriere(einst), "nur einmal")
 
@@ -396,6 +397,79 @@ class KinderNews(unittest.TestCase):
         self.assertEqual(l["eintraege"][0]["titel"], "Neue & gute Nachricht")
         self.assertEqual(l["eintraege"][0]["text"], "Text mit Link", "ohne HTML und ohne Links")
         self.assertEqual(l["eintraege"][0]["datum"], "22.11.")
+
+    def quelle(self, seiten, **einst):
+        """News mit gespielten Seiten: {Adresse: Inhalt oder Fehler}"""
+        ordner = tempfile.mkdtemp(prefix="ff-50n-")
+        self.addCleanup(shutil.rmtree, ordner, True)
+        hub = neuer_hub(ordner, Uhr(MITTWOCH))
+
+        def holer(url):
+            s = seiten.get(url, urllib.error.HTTPError(url, 404, "weg", {}, None))
+            if isinstance(s, Exception):
+                raise s
+            return s
+        hub.news = news.News(hub, holer=holer, bildholer=einst.pop("bildholer", None))
+        if einst:
+            hub.einstellungen_aendern({"news": einst})
+        return hub.news
+
+    def test_atom_rdf_und_schlampige_feeds(self):
+        atom = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Atom</title><entry><title>Eins</title><summary>Kurz</summary>
+<updated>2027-01-01T08:00:00Z</updated></entry></feed>"""
+        rdf = b"""<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel><title>Rdf</title></channel><item><title>Zwei</title><dc:date>2027-01-01</dc:date></item></rdf:RDF>"""
+        krumm = b"""\n <rss><channel><title>Krumm</title><item><title>Kaffee&nbsp;&amp; Kuchen & mehr\x0b</title></item></channel></rss>"""
+        lies = lambda roh: news.lies_feed(roh, {"name": "x"})  # noqa: E731
+        self.assertEqual([(e["titel"], e["text"], e["datum"], e["quelle"]) for e in lies(atom)], [("Eins", "Kurz", "01.01.", "Atom")])
+        self.assertEqual([(e["titel"], e["datum"], e["quelle"]) for e in lies(rdf)], [("Zwei", "01.01.", "Rdf")])
+        self.assertEqual(lies(krumm)[0]["titel"], "Kaffee & Kuchen & mehr")
+        for schlecht in (b"<html><head></head></html>", b'<!DOCTYPE r [<!ENTITY a "b">]><rss><channel/></rss>'):
+            with self.assertRaises(ValueError):
+                lies(schlecht)
+
+    def test_eintragen_sucht_den_feed_selbst(self):
+        seite = b'<html><head><link rel="alternate" type="application/rss+xml" title="Alles" href="/alles.xml">' \
+                b'<link rel="alternate" type="application/rss+xml" title="Kommentare" href="/kommentare.xml"></head></html>'
+        n = self.quelle({"https://a.de": seite, "https://a.de/": seite, "https://a.de/alles.xml": RSS, "https://leer.de": b"<html></html>",
+                         "https://aus.de": OSError("zu"), "https://b.de": seite.replace(b"Kommentare", b"Sport").replace(b"kommentare", b"sport"),
+                         "https://b.de/alles.xml": RSS, "https://b.de/sport.xml": RSS.replace(b"Aeltere", b"Tor")})
+        e = n.pruefe_quelle("a.de")
+        self.assertEqual((e["ok"], e["url"], e["name"], e["vorschau"]), (True, "https://a.de/alles.xml", "T", ["Neue & gute Nachricht", "Aeltere"]))
+        self.assertEqual(n.pruefe_quelle("https://a.de/gibt/es/nicht")["url"], "https://a.de/alles.xml", "falsche Unterseite: die Startseite hilft")
+        self.assertIn("keinen News-Feed", n.pruefe_quelle("leer.de")["grund"])
+        self.assertIn("nicht erreichbar", n.pruefe_quelle("aus.de")["grund"])
+        self.assertIn("keine Internetadresse", n.pruefe_quelle("quatsch")["grund"])
+        self.assertEqual([a["url"] for a in n.pruefe_quelle("b.de")["auswahl"]], ["https://b.de/alles.xml", "https://b.de/sport.xml"])
+
+    def test_stand_filter_und_ausgeschaltet(self):
+        gut, kaputt = "https://a.de/f", "https://b.de/f"
+        n = self.quelle({gut: RSS, kaputt: b"<html></html>"}, feeds=[gut, kaputt], optionen={gut: {"filter": "aeltere, Bass"}, "https://fremd.de/f": {"aus": True}})
+        self.assertEqual(n.fuer_eltern()["optionen"], {gut: {"filter": "aeltere, Bass"}}, "nur zu eingetragenen Adressen")
+        a, b = n.stand()["quellen"]
+        self.assertEqual((a["ok"], a["anzahl"], a["vorschau"]), (True, 1, ["Aeltere"]))
+        self.assertEqual((b["ok"], b["name"]), (False, "b.de"))
+        self.assertIn("normale Internetseite", b["grund"])
+        l = n.liste()
+        self.assertEqual(([e["titel"] for e in l["eintraege"]], l["fehlen"]), (["Aeltere"], ["b.de"]))
+        n.hub.einstellungen_aendern({"news": {"feeds": [gut], "optionen": {gut: {"aus": True}}}})
+        self.assertFalse(n.aktiv(), "alle aus: keine Kachel")
+
+    def test_bilder_nur_wenn_erlaubt(self):
+        mit = RSS.replace(b"</description>", b'&lt;img src="/b.png"&gt;</description>', 1)
+        url = "https://a.de/f"
+        geholt = []
+        n = self.quelle({url: mit}, feeds=[url], bildholer=lambda u: geholt.append(u) or b"kein Bild")
+        self.assertEqual({e["bild"] for e in n.liste()["eintraege"]}, {""}, "ab Werk ohne Bilder")
+        n.hub.einstellungen_aendern({"news": {"feeds": [url], "optionen": {url: {"bilder": True}}}})
+        bild = n.liste()["eintraege"][0]["bild"]
+        self.assertRegex(bild, r"^/api/news/bild\?n=[0-9a-f]{20}$", "nie die fremde Adresse")
+        for nr in (bild.split("=")[1], bild.split("=")[1], "erfunden"):
+            with self.assertRaises(ValueError):
+                n.bild(nr)
+        self.assertEqual(geholt, ["https://a.de/b.png"], "kaputtes Bild wird nicht immer wieder geholt")
+        for host in ("127.0.0.1", "169.254.1.1", "localhost"):
+            self.assertFalse(news._oeffentlich(host))
 
 
 if __name__ == "__main__":

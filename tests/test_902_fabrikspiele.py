@@ -232,7 +232,8 @@ class AmServer(unittest.TestCase):
         self.assertEqual((lauf["hinweise"], lauf["aktionen"], lauf["sekunden"], lauf["minus"]), (["h1"], ["t1"], 0, 0))
         self.assertNotIn("fremd", lauf)
         self.assertTrue(self.f.uebersicht("detektiv")[0]["angefangen"])
-        self.assertEqual(self.f.speichern({"art": "detektiv", "id": "probe1", "ergebnis": {"wie": "geloest", "punkte": 1500}}), {"ok": True, "neu": True, "rekord": 1500, "frei": ["Der zweite Fall"]})
+        self.assertEqual(self.f.speichern({"art": "detektiv", "id": "probe1", "ergebnis": {"wie": "geloest", "punkte": 1500}}), {"ok": True, "neu": True, "rekord": 1500, "frei": ["Der zweite Fall"],
+                         "andenken": [{"id": "fall-1", "text": "Den ersten Fall gelöst", "diamanten": 2, "ding": None}]})
         self.assertFalse(self.f.speichern({"art": "detektiv", "id": "probe1", "ergebnis": {"wie": "teils", "punkte": 700}})["neu"])
         self.assertIsNone(self.f.uebersicht("detektiv")[1]["zu"])
         self.assertTrue(self.f.speichern({"art": "abenteuer", "id": "insel", "ergebnis": {"ende": "gut"}})["neu"])

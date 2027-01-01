@@ -322,7 +322,7 @@ class AmFernseher(unittest.TestCase):
         s.wait_for_selector(".tn-plan")
         self.assertEqual(s.locator(".tn-schritt").count(), 4)
         namen = s.locator(".tn-tuerliste .name").all_text_contents()
-        self.assertEqual(namen, ["Bass-Abenteuer", "Bass-Bühne", "Stimmgerät", "Metronom", "Tempo-Trainer", "Songbuch", "Fortschritt"])
+        self.assertEqual(namen, ["Bass-Abenteuer", "Bass-Bühne", "Jam-Keller", "Stimmgerät", "Metronom", "Tempo-Trainer", "Songbuch", "Fortschritt"])
         s.keyboard.press("Escape")
         s.wait_for_selector(".tn-raum.gewaehlt")
         self.assertIn("Üben", self.gewaehlt(s))

@@ -448,6 +448,8 @@ class Medienarchiv:
             return False
         if art == "musik" and not self.hub.musikshop.sichtbar(pfad):           # 9.1: Musik-Shop - nur, was dem Kind gehört
             return False
+        if art == "musik" and self.hub.aktuell == "gute-nacht":                # 9.2: Musik zum Einschlafen - es gelten die Zeiten von Gute Nacht
+            return True
         ok, _, _ = self.hub.konto.darf_starten(self.hub._archiv_eintrag_app(app, pfad), jetzt, uhr_sicher=bool(self.hub.uhr_sicher()))
         return ok
 
@@ -619,7 +621,7 @@ class Medienarchiv:
             self.hub.shop_pruefen(app_id, pfad)
         return hoerbuch.datei_adresse(app["start"], pfad, hoerbuch.VIDEO if app["typ"] == "video" else hoerbuch.AUDIO)
 
-    def hoerbuch_stand(self, app_id, ordner, titel, sekunde, spielt=False, dunkel=False, dauer=0, fertig=False):
+    def hoerbuch_stand(self, app_id, ordner, titel, sekunde, spielt=False, dunkel=False, dauer=0, fertig=False, was=""):
         """Wo das Kind aufgehört hat (je App): beim nächsten Öffnen „Weiterhören“.
         6.9.51: dazu der Fortschritt je Titel (Filme/Folgen: Balken, „gesehen“ ✅, Reihe „Weiterschauen“)."""
         self.hub._hoerbuch_app(app_id)
@@ -629,7 +631,7 @@ class Medienarchiv:
             self.hub.videothek.laeuft(hoerbuch.sauberer_pfad(titel))
         self.hub._hoerbuch_spielt_bis = self.hub.monoton() + 60 if spielt else 0
         if spielt and app_id == "gute-nacht" and self.hub.aktuell != archiv_mod.ARTEN["musik"]["app"]:                   # 8.1: Einschlaf-Protokoll - wann ging es los, was lief
-            self.schlaf_merken("start", titel or "")
+            self.schlaf_merken("start", titel or was)
         self.hub._dunkel_bis = self.hub.monoton() + 60 if dunkel else 0
         if not titel:
             return None

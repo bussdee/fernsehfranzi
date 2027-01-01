@@ -1,4 +1,4 @@
-/* FernsehFranzi 9.0.6 - Diamanten auf der Startseite: Marke oben („💎 12“, OK zeigt „Verdienen“), eine kleine Feier, wenn neue
+/* FernsehFranzi 9.0.6 - Diamanten auf der Startseite: Marke oben („💎 12“, OK zeigt das Sparziel), eine kleine Feier, wenn neue
  * dazukommen (auch mitten im Spiel, ohne Tasten wegzunehmen), und die Karte „Meine Diamanten“ in der Seitenspalte.
  * Der Stand kommt mit dem Status (alle 2 s). Gebucht wird nur auf dem Server. */
 import { el } from "./gemeinsam.js";
@@ -41,12 +41,11 @@ export function feier(n, d) {
 const anteil = (z) => Math.min(100, Math.round((z.hat / Math.max(1, z.preis)) * 100));
 
 /** Zeilen der Karte: Stand, Sparziel mit Balken und was als Nächstes etwas bringt (Lernen und Bass zuerst). */
-export function diamantenKarte(d, naechstes = []) {
+export function diamantenKarte(d) {
   if (!d) return [];
   const z = d.ziel;
   return [el("h3", { text: "Meine Diamanten" }),
     zeile("💎", d.heute ? `Gesammelt · heute +${d.heute}` : "Gesammelt", String(d.stand), d.heute ? "bald" : ""),
     z ? el("div", { class: "dk-ziel" }, zeile(z.symbol, z.name, z.fehlt > 0 ? `noch ${z.fehlt}` : "geschafft!", z.fehlt > 0 ? "" : "bald"),
-      el("div", { class: "dk-balken" }, el("i", { style: `width:${anteil(z)}%` }))) : null,
-    ...naechstes.map((x) => zeile(x.symbol, x.text, `+${x.dia}`))];
+      el("div", { class: "dk-balken" }, el("i", { style: `width:${anteil(z)}%` }))) : null];
 }

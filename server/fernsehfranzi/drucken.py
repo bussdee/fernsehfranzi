@@ -30,7 +30,7 @@ from . import daten
 log = logging.getLogger("fernsehfranzi")
 
 VORGABE = {"aktiv": False, "adresse": "", "name": "", "farbe": True}
-ARTEN = {"malen": "gemaltes Bild", "ausmalbild": "Ausmalbild", "foto": "Foto", "urkunde": "Urkunde", "tuxpaint": "Bild aus Tux Paint"}
+ARTEN = {"malen": "gemaltes Bild", "ausmalbild": "Ausmalbild", "foto": "Foto", "urkunde": "Urkunde", "tuxpaint": "Bild aus Tux Paint", "jahrbuch": "Seite aus dem Jahrbuch"}
 BLATT_MAX = 8 * 1024 * 1024
 OFFEN_MAX = 20                         # so viele Bitten dürfen gleichzeitig warten (kein Tageslimit, so gewünscht)
 VERLAUF_MAX = 20

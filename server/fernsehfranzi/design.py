@@ -42,7 +42,7 @@ AKTIV = ("konsole", "studio", "kino", "buehne", "eigen")
 EIGEN = {"spalte": ("links", "rechts", "aus"), "groesse": ("mittel", "klein", "gross"), "form": ("rund", "eckig"),
          "farbe": ("gold", "pink", "tuerkis", "gruen", "blau", "lila", "rot"), "szene": ("mittel", "hell", "dunkel"),
          "licht": ("auto", "hell", "dunkel")}                     # v9: „Klar“ nach Tageszeit oder fest (8.x liest es nicht)
-INFOS = ("diamanten", "bass", "kalender", "post", "meintag", "vorfreude", "retro")      # Karten der Seitenspalte (web/js/studio.js)
+INFOS = ("plan", "diamanten", "bass", "kalender", "post", "meintag", "vorfreude", "retro")      # Karten der Seitenspalte (web/js/studio.js)
 ANSICHT_IDS = tuple(k for k, _ in ANSICHTEN)
 HELL = frozenset(k for k, _, h, _ in DESIGNS if h)
 DUNKEL = tuple(k for k, _, h, _ in DESIGNS if not h)
@@ -131,6 +131,13 @@ def migriere(einst):
         if isinstance(eigen, dict) and isinstance(eigen.get("infos"), list) and "diamanten" not in eigen["infos"]:
             eigen["infos"] = ["diamanten"] + eigen["infos"]
         einst["migration_diamantenkarte"] = True
+        geaendert = True
+    # v10: ebenso „Heute für dich“
+    if not einst.get("migration_plankarte"):
+        eigen = st.get("eigen") if isinstance(st, dict) else None
+        if isinstance(eigen, dict) and isinstance(eigen.get("infos"), list) and "plan" not in eigen["infos"]:
+            eigen["infos"] = ["plan"] + eigen["infos"]
+        einst["migration_plankarte"] = True
         geaendert = True
     if not einst.get("migration_8031"):              # nur einmal (danach entscheiden die Eltern)
         einst["migration_8031"] = True

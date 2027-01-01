@@ -470,6 +470,15 @@ class Ausgabe:
         self.strom_neu.wait(6)
         return self.strom
 
+    def _strom_abwarten(self):
+        """9.2: nach „an“ alle 3 s fragen, höchstens CEC_WARTEN_S lang - so ist früh bekannt, wann der Fernseher wirklich an ist"""
+        ende = time.monotonic() + CEC_WARTEN_S
+        while True:
+            time.sleep(min(3, CEC_WARTEN_S))
+            stand = self._strom_fragen()
+            if stand == "on" or time.monotonic() >= ende:
+                return stand
+
     def _an(self):
         self._cec("on 0", "as")                       # einschalten und auf unseren HDMI-Eingang schalten
 
@@ -479,20 +488,19 @@ class Ausgabe:
             return self._an()
         self.cec_pruefung = True
         try:
-            vorher = self._strom_fragen()
+            vorher = nachher = self._strom_fragen()
             self._an()
             if vorher and "standby" in vorher:
-                time.sleep(CEC_WARTEN_S)
-                nachher = self._strom_fragen()
+                nachher = self._strom_abwarten()
                 # 8.0.6: Manche Fernseher überhören das erste „an“ im Tiefschlaf - bis zu dreimal nachfassen
                 for versuch in range(3):
                     if nachher == "on":
                         break
                     log.info("CEC: Fernseher noch nicht an (%s) - Versuch %d.", nachher, versuch + 2)
                     self._an()
-                    time.sleep(CEC_WARTEN_S)
-                    nachher = self._strom_fragen()
+                    nachher = self._strom_abwarten()
                 self.server("/api/geraet/cec-test", {"aus": True, "an": nachher == "on"})
+            self.server("/api/geraet/fernseher", {"an": nachher == "on"})      # 9.2: Franzis Nachtbitte wartet darauf
         finally:
             self.cec_pruefung = False
 

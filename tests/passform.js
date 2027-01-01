@@ -1,7 +1,7 @@
 /* 9.0.8: Sucht Texte, die nicht in ihren Knopf, ihr Feld oder ihre Karte passen. Liefert eine Liste von Sätzen. */
 (wo) => {
   const aus = new Map(), wurzel = document.querySelector(wo || "body") || document.body, breite = innerWidth;
-  const sichtbar = (e) => { const s = getComputedStyle(e); return s.visibility !== "hidden" && +s.opacity > 0.05 && e.getClientRects().length > 0; };
+  const sichtbar = (e) => { const s = getComputedStyle(e); return s.visibility !== "hidden" && (!e.checkVisibility || e.checkVisibility()) && +s.opacity > 0.05 && e.getClientRects().length > 0; };
   const nenne = (e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + [...e.classList].filter((k) => !/^(gewaehlt|an)$/.test(k)).slice(0, 3).map((k) => "." + k).join("");
   const kasten = (e) => {                                                   /* der nächste sichtbare Kasten um den Text */
     for (let k = e; k && k !== document.body; k = k.parentElement) {

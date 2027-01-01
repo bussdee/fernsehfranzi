@@ -154,7 +154,7 @@ class Sticker(unittest.TestCase):
         quellen = ""
         for wurzel, _, dateien in os.walk(os.path.join(REPO, "web", "js")):
             quellen += "".join(lies(os.path.join(wurzel, d)) for d in dateien if d.endswith(".js"))
-        quellen += lies("server/fernsehfranzi/spielraum.py") + lies("server/fernsehfranzi/lernen_anschluss.py") + 'self.erfolg("pause", 1)' * ('self.erfolg("pause", 1)' in lies("server/fernsehfranzi/familie.py"))
+        quellen += lies("server/fernsehfranzi/spielraum.py") + lies("server/fernsehfranzi/fit.py") + lies("server/fernsehfranzi/lernen_anschluss.py") + 'self.erfolg("pause", 1)' * ('self.erfolg("pause", 1)' in lies("server/fernsehfranzi/familie.py"))
         for art in familie.ERFOLGE:
             self.assertTrue('"%s"' % art in quellen, "kein Spiel meldet den Erfolg „%s“" % art)
 

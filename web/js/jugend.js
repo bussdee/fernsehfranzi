@@ -11,7 +11,7 @@ const PAAR = "Mama (?:oder|und) Papa";
 const DATIV = new RegExp(`\\b([Vv]on|[Mm]it|[Bb]ei|[Zz]u|[Ss]ag|[Ss]agt) ${PAAR}\\b`, "g");
 const BESCHEID = new RegExp(`\\b${PAAR}(?= Bescheid)`, "g"), SONST = new RegExp(`\\b${PAAR}\\b`, "g");
 /* Spielnamen und der Computergegner. Wo Franzi wirklich mitspielt (Figur im Garten, beim Hüpfen), bleibt ihr Name stehen. */
-const OHNE_FRANZI = [["Franzi hüpft", "Jump and Run"], ["Franzis Garten", "Garten"], ["Franzis Burg", "Die Burg"], ["Franzis Kekse", "die Kekse"],
+const OHNE_FRANZI = [["Franzi hüpft", "Jump and Run"], ["Franzis Garten", "Garten"], ["Franzis Burg", "Die Burg"], ["Franzis Inselreise", "Inselreise"], ["Franzis Tierrettung", "Tierrettung"], ["Franzis Modeatelier", "Modeatelier"], ["Fit mit Franzi", "Fit"], ["Franzis Kekse", "die Kekse"],
   ["Gegen Franzi", "Gegen den Computer"], ["gegen Franzi", "gegen den Computer"], ["Franzi ist dran", "Computer ist dran"], ["Franzi gewinnt", "Der Computer gewinnt"],
   ["📺 Franzi", "📺 Computer"]];
 /** „Mama oder Papa“ wird zu „deine Eltern“, im richtigen Fall und am Satzanfang groß */

@@ -86,6 +86,20 @@ class Shop(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.shop.kaufen(ZWEI, 30, "anfrage-0002")
 
+    def test_eigener_preis_je_ordner(self):
+        """9.3.2: Der Preis eines Ordners gilt für seine Alben, leer gilt wieder der gemeinsame."""
+        self.shop.eltern_aktion({"was": "preis", "pfad": "Bandname", "preis": 12})
+        self.assertEqual([self.shop.album(p)["preis"] for p in (EINS, ZWEI, "Andere/Platte [E]")], [12, 12, 30])
+        self.shop.einstellen({"album": 40})
+        self.assertEqual([self.shop.album(p)["preis"] for p in (EINS, "Andere/Platte [E]")], [12, 40], "der gemeinsame Preis ändert den eigenen nicht")
+        self.shop.kaufen(ZWEI, 12, "anfrage-0002")
+        self.assertEqual(self.hub.diamanten.stand, 88)
+        self.shop.eltern_aktion({"was": "preis", "pfad": "Bandname", "preis": None})
+        self.assertEqual(self.shop.album(EINS)["preis"], 40)
+        for falsch in ({"pfad": EINS, "preis": 5}, {"pfad": "../x", "preis": 5}, {"pfad": "Bandname", "preis": -1}, {"pfad": "Bandname", "preis": "5"}):
+            with self.assertRaises(ValueError):
+                self.shop.eltern_aktion(dict(falsch, was="preis"))
+
     def test_lied_kaufen_und_anrechnen(self):
         self.shop.kaufen(EINS + "/01 Los.mp3", 5)
         l = self.hub.hoerbuch_liste("archiv-musik", EINS)
@@ -174,27 +188,23 @@ class Shop(unittest.TestCase):
                 s.on("pageerror", lambda f: fehler.append(str(f)))
                 s.evaluate("() => window.FernsehFranzi.zeige('archiv-musik')")
                 s.click(".kachel[data-id=archiv-musik]")
-                s.wait_for_selector("text=Gratis-Musik")
-                s.keyboard.press("ArrowRight")                  # 9.1.1: Reiter Musik · (Hörbücher) · Shop · …
-                if "Shop" not in s.inner_text(".mu-reiter.gewaehlt"):
+                s.click('.mb-weg[data-id="shop"]')                 # 9.2: der gemeinsame Shop, gleich in der Abteilung Musik
+                s.wait_for_selector('.sh-abteilung.an[data-id="abt-musik"]')
+                s.locator(".shop .rg-karte, .b-wurzel .rg-karte").first.click()
+                s.wait_for_selector("text=Ganzes Album kaufen")
+                s.keyboard.press("Enter")
+                s.wait_for_selector(".b-dialog")
+                s.keyboard.press("Enter")                          # „Lieber nicht“ ist vorgewählt
+                s.wait_for_selector(".b-dialog", state="detached")
+                self.assertEqual(z.hub.diamanten.stand, 100)
+                s.keyboard.press("Enter")
+                s.wait_for_selector(".b-dialog")
+                s.keyboard.press("ArrowLeft")
+                if "nicht" in s.inner_text(".b-dialog .gewaehlt"):
                     s.keyboard.press("ArrowRight")
                 s.keyboard.press("Enter")
-                s.wait_for_selector("text=Schaufenster dieser Woche")
-                s.keyboard.press("Enter")
-                s.wait_for_selector("text=Album kaufen")
-                s.keyboard.press("Enter")
-                s.wait_for_selector(".mu-wahl")
-                s.keyboard.press("Enter")
-                s.wait_for_selector(".mu-wahl", state="detached")
-                self.assertEqual(z.hub.diamanten.stand, 100)
-                for t in ("Enter", "ArrowLeft", "Enter"):
-                    s.keyboard.press(t)
-                s.wait_for_selector("text=Jetzt anhören")
+                s.wait_for_selector("text=Anhören")
                 self.assertEqual(z.hub.diamanten.stand, 70)
-                for _ in range(2):
-                    s.keyboard.press("Escape")
-                    s.wait_for_timeout(500)
-                s.wait_for_selector("text=Meine Sammlung")
                 self.assertEqual(fehler, [])
             b.close()
 

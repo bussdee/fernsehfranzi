@@ -28,7 +28,7 @@ class Erweitert(unittest.TestCase):
         self.assertIn('"bildplaetze"', erweitert)                        # v9 P13: eigene Grafiken nur für Bastler
         for bereich in ("testen", "franzitest"):                         # 8.0.168/8.0.212: für alle sichtbar
             self.assertNotIn('"%s"' % bereich, erweitert)
-        self.assertIn("nurErweitert(x.scraper)", js)
+        self.assertIn("karteScraper()] }", js)                           # 9.3.2: nur noch bei den Retro-Spielen, nicht doppelt beim Gerät
         self.assertIn("klaengeEigen: karteEigeneKlaenge()", js)          # 8.0.60: Klang-Ordner wieder für alle sichtbar
         self.assertIn("karteErweitert()", js)
         self.assertNotIn("REITER[r].bereiche.map(", js)

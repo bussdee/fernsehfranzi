@@ -1113,11 +1113,11 @@ class Videothek:
                 raise ValueError("Das Gerät kann gerade nichts speichern.") from None
         return self.fuer_eltern()
 
-    def _aktionen_tv(self, jetzt, e):
-        """Film-Pakete, die heute angeboten werden. Schon Ausgeliehenes steht unter „Weiterschauen“."""
+    def _aktionen_tv(self, jetzt, e, geliehen=False):
+        """Film-Pakete, die heute angeboten werden. Schon Ausgeliehenes steht unter „Weiterschauen“, im Shop mit einem Schild (geliehen=True)."""
         heute, aus = regeln.videotag(jetzt).isoformat(), []
         for a in self.d["aktionen"]:
-            if a["von"] <= heute <= a["bis"] and self._uhr_ok() and not self._aktion_leihen(a["id"]):
+            if a["von"] <= heute <= a["bis"] and self._uhr_ok() and bool(self._aktion_leihen(a["id"])) == geliehen:
                 titel = self.aktion_titel(a, e)
                 if len(titel) >= 2:
                     aus.append({"id": a["id"], "name": a["name"], "symbol": a["symbol"], "titel": titel, "preis": a["preis"] if e["diamanten"] else 0,
@@ -1616,7 +1616,7 @@ class Videothek:
         zahl = self.woche_zahl(e, jetzt)
         aus = {"stufe": self.stufe(), "archiv": e["archiv"], "leihen_an": regeln.hat_paket(e), "film_archiv": bool(e["film_archiv"]["an"]), "diamanten": self.kasse.stand() if e["diamanten"] else None,
                 "titel": sorted((self._titel_tv(t, e, set(paket), stand) for t in alle), key=lambda t: t["name"].lower()),
-                "aktionen": self._aktionen_tv(jetzt, e), "kategorien": kat, "paket": paket, "wechsel": regeln.naechste_woche(e, jetzt).isoformat(), "jetzt": jetzt.isoformat(timespec="seconds"),
+                "aktionen": self._aktionen_tv(jetzt, e), "aktionen_geliehen": self._aktionen_tv(jetzt, e, True), "kategorien": kat, "paket": paket, "wechsel": regeln.naechste_woche(e, jetzt).isoformat(), "jetzt": jetzt.isoformat(timespec="seconds"),
                 "wartet": regeln.hat_paket(e) and not paket, "woche_max": e["woche_max"], "woche_zahl": zahl, "woche_frei": max(0, e["woche_max"] - zahl),
                 "leihen": [self._leihe_tv(x, jetzt) for x in self.aktive()], "weiter": weiter[:12], "liste": list(dict.fromkeys(self.titel_von(p)["pfad"] for p in fav)),
                 "premium": {"an": e["premium"]["an"], "bis": pj.isoformat() if pj else None, "ab": pn.isoformat() if pn else None},

@@ -7,10 +7,10 @@
  * Grafik: „sparsam“ flach, „hoch“ mit Ball-Spur, Funkeln und Explosionen. v9 P19: Bilder aus web/bilder/spiele/duelle/, je Größe einmal vorgezeichnet. */
 import { el, stufe } from "../gemeinsam.js";
 import { ton, hafter, canvasScharf } from "./kern.js";
-import { lenkwerte } from "./neigung.js";
+import { lenkwerte, rueckmeldung } from "./neigung.js";
 import { gefaerbt, sparGrund, zeichen } from "./spielgrafik.js";   /* v9 P19 */
 
-const spielerVon = (z, sid) => z.spieler.find((p) => p.id === sid) || { id: sid, symbol: "❔", farbe: "#ccc", name: "?" };
+export const spielerVon = (z, sid) => z.spieler.find((p) => p.id === sid) || { id: sid, symbol: "❔", farbe: "#ccc", name: "?" };
 
 /* v9 P19: Bilder einmal laden; stempel() liefert sie fertig verkleinert (und in Spielerfarbe) - je Bild nur noch kopieren */
 const BILDER = {};
@@ -25,7 +25,7 @@ function stempel(pfad, b, h, farbe = "") {
 }
 
 /** Gemeinsames Gerüst: Kopfzeile, Feld mit Leinwand, großer Text (Countdown), Größe folgt dem Feld. */
-function geruest(box, haft, beiGroesse) {
+export function geruest(box, haft, beiGroesse) {
   const leinwand = el("canvas", { class: "mm-leinwand" });
   const kopf = el("div", { class: "mm-kopf" });
   const gross = el("div", { class: "mm-gross" });
@@ -56,6 +56,7 @@ export function ballTafel(box, melde) {
   const haft = hafter();
   const lenk = lenkwerte();
   haft.weg(() => lenk.stopp());
+  const fuehl = rueckmeldung(melde);
   const g = geruest(box, haft);
   let z = null, phase = "", match = 0, ball = null, wartenBis = 0, spur = [];
   const schlaeger = { links: FH / 2, rechts: FH / 2 };
@@ -88,6 +89,7 @@ export function ballTafel(box, melde) {
       ball.vx = Math.cos(winkel) * tempo * richtung; ball.vy = Math.sin(winkel) * tempo;
       ball.x = x + richtung * (BALL_R + 0.16);
       ton("punkt", { laut: 0.08 });
+      fuehl(seite === "links" ? a : b, "gut");
     };
     if (ball.vx < 0) prall("links", SCHLAEGER_X, 1); else prall("rechts", FB - SCHLAEGER_X, -1);
     if (stufe() === "hoch") { spur.push([ball.x, ball.y]); if (spur.length > 10) spur.shift(); }
@@ -95,6 +97,7 @@ export function ballTafel(box, melde) {
       const torschuetze = ball.x < 0 ? b : a;
       ton("sieg");
       melde({ art: "tor", sid: torschuetze });
+      fuehl(torschuetze, "sieg"); fuehl(torschuetze === a ? b : a, "schlecht");
       anstoss(ball.x < 0 ? -1 : 1);                       /* wer das Tor bekommen hat, bekommt den Ball */
     }
   }
@@ -186,6 +189,7 @@ export function abwehrTafel(box, melde) {
   const haft = hafter();
   const lenk = lenkwerte();
   haft.weg(() => lenk.stopp());
+  const fuehl = rueckmeldung(melde);
   const g = geruest(box, haft);
   let z = null, welle = 0, phase = "", gemeldet = false, tvMit = false, herzen = HERZEN, wackeln = 0, rnd = Math.random;
   let schiffe = new Map(), feinde = [], schuesse = [], bomben = [], funken = [], richtung = 1, tempo = 0.08;
@@ -249,15 +253,15 @@ export function abwehrTafel(box, melde) {
     for (const b of bomben) {
       for (const sch of schiffe.values()) {
         if (!b.weg && aktiv(sch) && Math.abs(b.x - sch.x) < 0.03 && b.y > 0.86 && b.y < 0.96) {
-          b.weg = true; herzen--; wackeln = 0.4; ton("fehler");
+          b.weg = true; herzen--; wackeln = 0.4; ton("fehler"); fuehl(sch.sid, "stoss");
         }
       }
     }
     feinde = feinde.filter((f) => !f.weg);
     schuesse = schuesse.filter((s) => !s.weg && s.y > 0);
     bomben = bomben.filter((b) => !b.weg && b.y < 1);
-    if (!feinde.length) { gemeldet = true; ton("sieg"); melde({ art: "welle", welle: z.tv.welle }); }
-    else if (herzen <= 0 || feinde.some((f) => f.y > 0.8)) { gemeldet = true; ton("verloren"); melde({ art: "gelandet" }); }
+    if (!feinde.length) { gemeldet = true; ton("sieg"); melde({ art: "welle", welle: z.tv.welle }); fuehl("alle", "sieg"); }
+    else if (herzen <= 0 || feinde.some((f) => f.y > 0.8)) { gemeldet = true; ton("verloren"); melde({ art: "gelandet" }); fuehl("alle", "schlecht"); }
   }
 
   function zeichne() {

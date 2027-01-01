@@ -2,8 +2,8 @@
  * 9.1: vorn eine Übersicht mit großen Karten, die schon das Wichtigste sagen (vorher sechs Reiter nebeneinander):
  *   ⏳ Meine Zeit        Zeit heute (je Zeit-Art), Sperrzeit, Bonus mit Herkunft, „Um mehr Zeit bitten“ (8.0.35)
  *   💎 Meine Diamanten  Kontostand, Level mit Fortschritt, das Sparziel zum Aussuchen (9.0.6), die letzten Bewegungen
- *   ✨ Diamanten holen   wo es heute noch welche gibt, OK öffnet die App dazu (9.0.4, server: verdienen.py)
  *   📅 Meine Woche      Minuten am Fernseher, Diamanten und Lernaufgaben je Tag, Serie und Schatztruhe
+ *   🎁 Andenken         je Spiel die Ziele und was es dafür gibt (9.3, server: abenteuer.sammlung)
  *   🏅 Meine Sticker    das Sticker-Album · 🎟️ Gutschein: Code vom Zettel einlösen
  * Bedienung (Fernbedienung, Controller, Tastatur): Pfeile wählen eine Karte, OK öffnet sie, dort bewegen die Pfeile (Pfeile =
  * immer Navigation). STOP geht immer genau eine Ebene zurück. Ziffern springen von überall in den Gutschein. */
@@ -11,6 +11,7 @@ import { el, bild, protokoll, sichtbarMachen } from "../gemeinsam.js";
 import { kopf, konfetti, ton } from "./kern.js";
 import { vereinbarung } from "./vereinbarung.js";
 import { uebersicht, weiter } from "./uebersicht.js";
+import { dingBild } from "./dinge.js";
 
 const TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const min = (n) => (n == null ? "–" : n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, "0")} min` : `${n} min`);
@@ -35,7 +36,7 @@ export default {
     titel.append(pfad);
     const flaeche = el("div", { class: "kt-flaeche" });
     inhalt.replaceChildren(el("div", { class: "kt-wurzel" }, flaeche));
-    let k = null, seiten = [], nr = -1, karteNr = 0, wahl = 0, sticker = null, stickerFehler = "", einblick = null, einblickFehler = "";
+    let k = null, seiten = [], nr = -1, karteNr = 0, wahl = 0, sticker = null, stickerFehler = "", andenken = null, spielNr = 0, einblick = null, einblickFehler = "";
     let ziel = api.start || "";
     const vb = vereinbarung(api, () => { if (art() === "vereinbarung") zeige(); });
     const g = { code: "", pos: 0, sperre: false, meldung: "", gut: null };      /* Gutschein */
@@ -47,9 +48,8 @@ export default {
         const da = nr >= 0 && art();
         seiten = [["heute", "⏳", "Meine Zeit"], ...(k.wochenkonto ? [["konto", "🗓️", "Wochenkonto"]] : []),
                   ...(k.diamanten?.moeglich ? [["diamanten", "💎", "Meine Diamanten"]] : []),
-                  ...(k.verdienen?.length ? [["verdienen", "✨", k.diamanten?.moeglich ? "Diamanten holen" : "Heute möglich"]] : []),
                   ["woche", "📅", k.wochenkonto ? "Letzte 7 Tage" : "Meine Woche"],
-                  ...(k.sachlich ? [] : [["sticker", "🏅", "Meine Sticker"]]), ["gutschein", "🎟️", "Gutschein"],
+                  ...(k.sachlich ? [] : [["sticker", "🏅", "Meine Sticker"], ["andenken", "🎁", "Andenken"]]), ["gutschein", "🎟️", "Gutschein"],
                   ...(k.einblick ? [["vereinbarung", "🤝", "Vereinbarung"], ["einblick", "👁️", "Was Eltern sehen"]] : [])];
         if (da) nr = seiten.findIndex(([id]) => id === da);
         if (ziel) { nr = seiten.findIndex(([id]) => id === ziel); karteNr = Math.max(0, nr); ziel = ""; }        /* 9.0.6: von der Diamanten-Marke */
@@ -77,7 +77,6 @@ export default {
       if (art() === "sticker") return (sticker || []).length;
       if (art() === "gutschein") return TASTEN.length;
       if (art() === "vereinbarung") return vb.ziele();
-      if (art() === "verdienen") return k.verdienen.length;
       if (art() === "einblick") return (einblick || []).length;
       return 0;
     }
@@ -88,7 +87,7 @@ export default {
       const offen = nr >= 0;
       pfad.textContent = offen ? ` › ${seiten[nr][2]}` : "";
       flaeche.classList.toggle("ue", !offen);
-      const teil = { heute: zeigeHeute, verdienen: zeigeVerdienen, konto: zeigeWochenkonto, woche: zeigeWoche, diamanten: zeigeDiamanten, sticker: zeigeSticker, einblick: zeigeEinblick, vereinbarung: () => vb.zeige(true), gutschein: zeigeGutschein, uebersicht: zeigeUebersicht }[offen ? art() : "uebersicht"]();
+      const teil = { heute: zeigeHeute, konto: zeigeWochenkonto, woche: zeigeWoche, diamanten: zeigeDiamanten, sticker: zeigeSticker, andenken: zeigeAndenken, einblick: zeigeEinblick, vereinbarung: () => vb.zeige(true), gutschein: zeigeGutschein, uebersicht: zeigeUebersicht }[offen ? art() : "uebersicht"]();
       flaeche.replaceChildren(teil);
       flaeche.classList.add("drin");
       const d = k.diamanten || {};
@@ -96,6 +95,7 @@ export default {
       hilfe.textContent = !offen ? "Pfeile wählen · OK öffnen · STOP zurück"
         : art() === "vereinbarung" && vb.schreibt() ? "Pfeile wählen · OK schreibt · STOP fertig"
         : art() === "gutschein" ? "Ziffern tippen · Pfeile + OK · STOP zurück"
+        : art() === "andenken" ? "Pfeile blättern · OK spielen · STOP zurück"
         : art() === "sticker" || art() === "einblick" ? "Pfeile blättern · STOP zurück"
         : ziele() ? "Pfeile wählen · OK · STOP zurück" : "STOP zurück";
       const gewaehlt = flaeche.querySelector(".gewaehlt");
@@ -115,11 +115,8 @@ export default {
         const sz = d.sparziel?.ziel;
         return { ...x, wert: `${d.stand} 💎`, anteil: sz ? sz.hat / sz.preis : d.im_level / d.je_level, unter: sz ? `Sparziel ${sz.name}: ${sz.hat} von ${sz.preis}` : `Level ${d.level}` };
       }
-      if (id === "verdienen") {
-        const summe = k.verdienen.filter((e) => e.stand === "offen").reduce((n, e) => n + e.dia, 0), offen = k.verdienen.filter((e) => e.stand === "offen").length;
-        return { ...x, wert: summe ? `heute noch ${summe} 💎` : offen ? `${offen} offen` : "Alles geholt!", fertig: !offen, unter: offen ? d.moeglich ? "Schau, wofür es welche gibt" : "Schau, was noch geht" : "Morgen geht es weiter" };
-      }
       if (id === "woche") return { ...x, wert: min(k.woche.reduce((n, t) => n + t.min, 0)), unter: "am Fernseher in 7 Tagen" };
+      if (id === "andenken") return { ...x, wert: `${k.andenken.da} von ${k.andenken.gesamt}`, anteil: k.andenken.da / Math.max(1, k.andenken.gesamt), unter: "aus deinen Spielen" };
       if (id === "sticker") return { ...x, wert: `${k.sticker.gesammelt} von ${k.sticker.gesamt}`, anteil: k.sticker.gesammelt / Math.max(1, k.sticker.gesamt), unter: k.sticker.neu?.[0] ? `Neu: ${k.sticker.neu[0].name}` : "Dein Sticker-Album" };
       return { ...x, wert: { gutschein: "Code eintippen", vereinbarung: "Eure Regeln", einblick: "Alles offen gesagt" }[id], unter: { gutschein: "vom Gutschein-Zettel", vereinbarung: "gemeinsam ausgemacht", einblick: "was deine Eltern sehen" }[id] };
     }
@@ -170,25 +167,6 @@ export default {
       return el("div", { class: "kt-raster" }, ...[zeit, geschafft, bonus].filter(Boolean));
     }
 
-    /* ---------- ✨ Verdienen (9.0.4) */
-    const lohn = (e) => [e.dia ? `+${e.dia} 💎` : "", e.extra].filter(Boolean).join(" · ");
-    function zeigeVerdienen() {
-      const l = k.verdienen, zahl = { offen: 0, geschafft: 0 };
-      const zeile = (e, i) => el("div", { class: `kt-tausch kt-lohn ${e.stand}` + (i === wahl ? " gewaehlt" : ""), "data-id": e.id },
-        bild(e.stand === "geschafft" ? "✅" : e.symbol, "icon kt-lohn-bild"),
-        el("div", {}, el("span", { text: e.text }), e.hinweis ? el("small", { text: e.hinweis }) : null), el("b", { text: lohn(e) }));
-      const block = (titel, stand) => { const x = l.map((e, i) => [e, i]).filter(([e]) => stand.includes(e.stand)); zahl[stand[0]] = x.length; return x.length ? karte(titel, ...x.map(([e, i]) => zeile(e, i))) : null; };
-      const offen = block("⭐ Heute noch", ["offen", "wartet"]), immer = block("🔁 Geht immer wieder", ["immer"]), fertig = block("✅ Schon geholt", ["geschafft"]);
-      const summe = l.filter((e) => e.stand === "offen").reduce((s, e) => s + e.dia, 0);
-      return el("div", { class: "kt-verdienen" },
-        el("p", { class: "kt-lohn-kopf", text: summe ? `Heute kannst du noch ${summe} 💎 holen.` : zahl.offen ? "Heute wartet noch etwas auf dich." : "Für heute hast du alles geholt. Stark!" }),
-        el("div", { class: "kt-raster" }, ...[offen, el("div", { class: "kt-spalte" }, ...[immer, fertig].filter(Boolean))].filter(Boolean)));
-    }
-    function verdienenOeffnen(e) {
-      if (e?.ziel) { ton("ok"); api.oeffneApp?.(e.ziel); }
-      else api.hinweis(e?.id === "bewegung" ? "Franzi ruft dich, wenn die Bewegungspause beginnt." : "Das geht gerade nicht – schau später noch mal vorbei.");
-    }
-
     /* ---------- 🗓️ Wochenkonto (v9, ab „Jugend“): Montag bis Sonntag, selbst eingeteilt */
     function zeigeWochenkonto() {
       const w = k.wochenkonto, groesste = Math.max(30, ...w.tage.map((t) => Math.max(t.min, t.hoechstens)));
@@ -230,7 +208,7 @@ export default {
           el("div", {}, el("b", { text: String(w.filter((t) => t.lernen).length) }), el("small", { text: "Tage gelernt" }))));
       const truhe = m ? karte("🧰 Schatztruhe & Serie",
         el("div", { class: "kt-zeile", text: m.truhe.offen ? "Die Truhe ist schon offen – nächste Woche gibt es eine neue!" :
-          m.truhe.bereit ? "🎉 Die Truhe ist voll – öffne sie in „Franzis Aufgaben“!" : `Noch ${Math.max(0, m.truhe.ziel - m.truhe.punkte)} Punkte bis zur Truhe` }),
+          m.truhe.bereit ? "🎉 Die Truhe ist voll – schau in „Heute für dich“!" : `Noch ${Math.max(0, m.truhe.ziel - m.truhe.punkte)} Punkte bis zur Truhe` }),
         el("div", { class: "kt-balken kt-balken-gold" }, el("span", { style: `width:${Math.min(100, Math.round(m.truhe.punkte / Math.max(1, m.truhe.ziel) * 100))}%` })),
         el("div", { class: "kt-zeile", text: m.serie ? `🔥 ${m.serie} ${m.serie === 1 ? "Tag" : "Tage"} am Stück alle Aufgaben geschafft` : "🔥 Heute kannst du eine neue Serie starten!" }),
         m.serie_ziel ? el("div", { class: "kt-klein", text: `Bei ${m.serie_ziel} Tagen am Stück gibt es eine Belohnung.` + (m.joker ? " Einmal in der Woche darfst du aussetzen." : " Den freien Tag dieser Woche hast du schon genutzt.") }) : null) : null;
@@ -259,7 +237,7 @@ export default {
           el("b", { text: `${x.preis} 💎` })))) : null;
       const verlauf = karte("📜 Zuletzt", ...(d.verlauf.length ? d.verlauf.map((e) => el("div", { class: "kt-zeile kt-verlauf" + (e.anzahl < 0 ? " minus" : "") },
         el("b", { text: `${e.anzahl > 0 ? "+" : ""}${e.anzahl} 💎` }), el("span", { text: e.grund || (e.anzahl > 0 ? "verdient" : "ausgegeben") }), el("small", { text: datum(e.tag) })))
-        : [el("div", { class: "kt-klein", text: "Noch keine Diamanten. Es gibt sie für „Mein Tag“, Franzis Aufgaben und den Lesepass!" })]));
+        : [el("div", { class: "kt-klein", text: "Noch keine Diamanten. Es gibt sie für „Mein Tag“, „Heute für dich“ und den Lesepass!" })]));
       return el("div", { class: "kt-raster kt-raster-diamanten" }, ...[stand, ziel, wahlListe, el("div", { class: "kt-spalte" }, level, verlauf)].filter(Boolean));
     }
 
@@ -280,6 +258,37 @@ export default {
         el("div", { class: "kt-sticker-kopf" }, el("b", { text: `${gesammelt} von ${sticker.length} gesammelt` }),
           el("div", { class: "kt-balken kt-balken-gold" }, el("span", { style: `width:${Math.round(gesammelt / Math.max(1, sticker.length) * 100)}%` }))),
         raster, el("p", { class: "kt-sticker-info", text: info }));
+    }
+
+    /* ---------- 🎁 Andenken (9.3): je Spiel eine Reihe; Offenes steht als Schatten da und sagt, was zu tun ist */
+    function zeigeAndenken() {
+      if (!andenken) {
+        api.hole("/api/andenken").then((d) => { andenken = d.spiele; if (art() === "andenken") zeige(); }).catch((f) => { api.hinweis(f.message); });
+        return el("div", { class: "leise", text: "Einen Moment …" });
+      }
+      spielNr = Math.max(0, Math.min(andenken.length - 1, spielNr));
+      const s = andenken[spielNr];
+      if (!s) return el("div", { class: "leise", text: "Noch gibt es hier nichts zu sammeln." });
+      wahl = Math.max(0, Math.min(s.ziele.length - 1, wahl));
+      const z = s.ziele[wahl];
+      return el("div", { class: "kt-andenken" },
+        el("div", { class: "kt-an-spiele" }, ...andenken.map((x, i) => el("span", { class: i === spielNr ? "an" : "" }, bild(x.symbol), x.ziele.every((y) => y.da) ? el("i", { text: "✔" }) : null))),
+        el("div", { class: "kt-an-kopf" }, el("b", { text: s.name }), el("span", { text: `${s.ziele.filter((x) => x.da).length} von ${s.ziele.length} geschafft` })),
+        el("div", { class: "kt-an-reihe" }, ...s.ziele.map((x, i) => el("div", { class: "kt-an-karte" + (x.da ? " da" : "") + (i === wahl ? " gewaehlt" : "") },
+          el("span", { class: "kt-an-bild" }, x.ding ? dingBild(x.ding.id) : bild(x.da ? "🏅" : "💎")), el("b", { text: x.ding ? (x.da ? x.ding.name : "???") : `${x.diamanten} 💎` })))),
+        el("p", { class: "kt-sticker-info", text: z.da ? `✔ ${z.text}` : `So geht es: ${z.text}` + (z.diamanten ? ` · ${z.diamanten} 💎` : "") }));
+    }
+    function andenkenTaste(t) {
+      const s = andenken?.[spielNr];
+      if (!s) return false;
+      const n = s.ziele.length, dx = { ArrowLeft: -1, ArrowRight: 1 }[t], dy = { ArrowUp: -1, ArrowDown: 1 }[t];
+      if (dx) {                                              /* am Rand geht es beim nächsten Spiel weiter */
+        if (wahl + dx >= 0 && wahl + dx < n) wahl += dx;
+        else if (andenken[spielNr + dx]) { spielNr += dx; wahl = dx > 0 ? 0 : 99; }
+      } else if (dy) { if (andenken[spielNr + dy]) { spielNr += dy; wahl = 0; } }
+      else if (t === "Enter" || t === " ") { ton("ok"); if (s.kachel === "retro") api.oeffneOrdner?.("retro"); else api.oeffneApp?.(s.kachel); return true; }
+      else return false;
+      ton("bewegen"); zeige(); return true;
     }
 
     /* ---------- 👁️ Was sehen meine Eltern? (v9, Stufe „Jugend“; Inhalt aus den echten Einstellungen, server: einblick.py) */
@@ -347,6 +356,8 @@ export default {
         const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -STICKER_SPALTEN, ArrowDown: STICKER_SPALTEN }[t];
         if (d !== undefined && n) { wahl = Math.max(0, Math.min(n - 1, wahl + d)); ton("bewegen"); zeige(); return true; }
         if (t === "Enter" || t === " ") return true;
+      } else if (a === "andenken") {
+        if (andenkenTaste(t)) return true;
       } else if (a === "vereinbarung") {
         if (!vb.taste(t) && !t.startsWith("Arrow")) raus();
         return true;
@@ -354,11 +365,6 @@ export default {
         const n = (einblick || []).length;
         const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[t];
         if (d !== undefined && n) { wahl = Math.max(0, Math.min(n - 1, wahl + d)); ton("bewegen"); zeige(); return true; }
-      } else if (a === "verdienen") {
-        const n = k.verdienen.length;
-        const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[t];
-        if (d) { wahl = Math.max(0, Math.min(n - 1, wahl + d)); ton("bewegen"); zeige(); return true; }
-        if (t === "Enter" || t === " ") { verdienenOeffnen(k.verdienen[wahl]); return true; }
       } else if (a === "diamanten") {
         const n = sparWahl().length;
         if (t === "ArrowUp" || t === "ArrowLeft") { wahl = Math.max(0, wahl - 1); ton("bewegen"); zeige(); return true; }

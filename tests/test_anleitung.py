@@ -33,7 +33,7 @@ class Anleitung(unittest.TestCase):
         info = subprocess.run(["pdfinfo", anleitung_pdf.HANDBUCH_ZIEL], capture_output=True, text=True, check=True).stdout
         self.assertGreaterEqual(int(info.split("Pages:")[1].split()[0]), 25)
         info = subprocess.run(["pdfinfo", anleitung_pdf.KURZ_ZIEL], capture_output=True, text=True, check=True).stdout
-        self.assertEqual(int(info.split("Pages:")[1].split()[0]), 1)
+        self.assertEqual(int(info.split("Pages:")[1].split()[0]), 2, "vorn die Tasten, hinten die Sprachbefehle")
         text = subprocess.run(["pdftotext", "-f", "3", "-l", "10", anleitung_pdf.HANDBUCH_ZIEL, "-"],
                               capture_output=True, text=True, check=True).stdout
         self.assertTrue(text.startswith("Darum geht es"), "9.1.1: vorn steht, worum es geht (Leseprobe bei Amazon)")
@@ -43,6 +43,28 @@ class Anleitung(unittest.TestCase):
             kurz = f.read()
         for verboten in ("PIN", "Entsperr", "Einstellungen"):
             self.assertNotIn(verboten, kurz, "die Kurzanleitung hängt am Fernseher - nichts zum Verstellen")
+
+    def test_sprachbefehle_auf_dem_blatt_wirken(self):
+        """9.2.1: Jeder Satz auf der zweiten Seite tut wirklich das, was dort steht."""
+        import re
+        sys.path.insert(0, os.path.join(REPO, "server"))
+        from fernsehfranzi import hoeren, kurzzeit, musikstudio, sprachantwort, sprachmusik
+        with open(anleitung_pdf.KURZ_QUELLE, encoding="utf-8") as f:
+            text = f.read()
+        namen = {"spiel-malen": "Malen", "spiel-franzi": "Franzi", "archiv-video": "Videothek", "archiv-musik": "Musik", "gute-nacht": "Gute Nacht", "spiel-shop": "Shop",
+                 "spiel-meintag": "Mein Tag", "spiel-nachrichten": "Nachrichten", "spiel-lernen": "Lernort", "spiel-musikstudio": "Mein Musikstudio", "spiel-karaoke": "Karaoke",
+                 "spiel-fotoalbum": "Fotoalbum", "spiel-zauberstift": "Der Zauberstift", "spiel-insel": "Franzis Inselreise", "spiel-tierrettung": "Franzis Tierrettung", "spiel-atelier": "Franzis Modeatelier",
+                 "spiel-schatzkiste": "Meine Schatzkiste", "spiel-fit": "Fit mit Franzi", "spiel-aufgaben": "Heute für dich"}
+        kacheln = [{"id": k, "name": n, "sprachnamen": musikstudio.sprachnamen(k)} for k, n in namen.items()]
+        fragen = [hoeren.normal(s) for saetze, _ in sprachantwort.FRAGEN for s in saetze]
+        saetze = re.findall(r'data-(app|tut)="([^"]+)">([^<]+)<', text)
+        self.assertGreaterEqual(len(saetze), 40)
+        unbekannt = {"inselreise", "tierrettung", "modeatelier", "zauberstift", "lernort", "musikstudio", "franzis"}     # am Gerät geprüft: diese Wörter kennt das Modell nicht
+        for art, soll, satz in saetze:
+            t = hoeren.normal(satz)
+            self.assertFalse(unbekannt & set(t.split()), satz)
+            a = {"aktion": "timer"} if kurzzeit.deuten(t) else {"aktion": "sagen"} if t in fragen else sprachmusik.Sprachmusik.befehl(t) or hoeren.deuten(t, "befehl", kacheln)
+            self.assertEqual(a.get("app") if art == "app" else a["aktion"], soll, satz)
 
     def test_kinder_anleitung_ohne_verstellen(self):
         with open(anleitung_pdf.KINDER_QUELLE, encoding="utf-8") as f:

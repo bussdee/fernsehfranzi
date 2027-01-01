@@ -2,7 +2,7 @@
  * die Spiele einer Konsole und „Meine Rekorde“. start.js zeichnet die Reihen mit seinen Kacheln (gleiche Navigation:
  * Pfeile, OK, Ziffern, STOP); hier entstehen nur die Kachel-Daten und die Rekorde-Seite.
  * Daten: GET /api/retro/bereich (eine Anfrage), GET /api/retro/system?id=, Cover: GET /api/retro/bild?id=&v=. */
-import { el, bild, mitBild } from "./gemeinsam.js";
+import { el, bild, hole, mitBild } from "./gemeinsam.js";
 
 export const RETRO_FARBE = "#6b2fa8";
 const coverUrl = (s) => (s.bild ? `/api/retro/bild?id=${encodeURIComponent(s.id)}&v=${s.bild}` : "");
@@ -49,7 +49,13 @@ export function retroReihen(r, games) {
                 zusatz: rk.heute_s >= 60 ? `heute ${dauer(rk.heute_s)}` : `${rk.entdeckt} von ${rk.spiele_gesamt} entdeckt`,
                 info: "Deine Spielzeit, dein Lieblingsspiel und deine Rekorde" });
   }
-  if (alle) oben.push(alle);
+  if (r.abzeichen) oben.push({ id: "retro-abzeichen", typ: "retro-abzeichen", name: "Meine Abzeichen", ordnerSymbol: "🏅", farbe: "#2f7d5b", frei: true,   /* 9.1.2 */
+    zusatz: r.abzeichen.anzahl === 1 ? "1 Abzeichen" : `${r.abzeichen.anzahl} Abzeichen`, info: "Abzeichen, die du in Retro-Spielen gewonnen hast" });
+  /* 9.2: Mit dem Spiele-Shop gibt es kein RetroPie-Menü, dafür den Weg in den Shop */
+  if (r.shop) oben.push({ id: "retro-shop", regal: "spiele", typ: "spiel", name: "Spiele-Shop", ordnerSymbol: "🛍️", farbe: "#c2413a", frei: true, zusatz: r.shop.offen === 1 ? "1 neues Spiel" : `${r.shop.offen} neue Spiele`, info: "Such dir neue Spiele für deine Diamanten aus" });
+  else if (alle) oben.push(alle);
+  oben.push({ id: "retro-neu", typ: "retro-neu", name: "Neue Spiele suchen", ordnerSymbol: "🔄", farbe: "#3b5b8c", frei: true, zusatz: "nach dem Kopieren",   /* 9.1.2 */
+    info: "OK liest alle Spiele neu ein und holt fehlende Bilder" });
   reihen.push({ titel: r.weiter ? "Weiter spielen" : "Retro-Spiele", eintraege: oben, art: "retro-oben" });
   reihen.push({ titel: r.lieblinge_auto ? "Deine Meistgespielten" : "Lieblingsspiele",
                 eintraege: (r.lieblinge || []).map((s) => spielKachel(s, games)), art: "retro-cover" });
@@ -101,4 +107,26 @@ export function oeffneRekorde(box, r) {
   box.append(el("div", { class: "overlay-kopf" }, el("h2", {}, ...mitBild("🏆 Meine Retro-Rekorde", "icon kopf-icon"))),
     el("div", { class: "overlay-inhalt" }, inhalt), el("p", { class: "hilfe", text: "STOP: zurück zu den Retro-Spielen" }));
   return { taste: (t) => t.startsWith("Arrow") || t === "Enter" || t === " ", schliesse() {} };
+}
+
+/** 9.1.2: „Meine Abzeichen“ (RetroAchievements) als Seite über der Startseite. ↑ ↓ blättern. */
+export function oeffneAbzeichen(box) {
+  box.classList.add("retro-rekorde-seite", "retro-abzeichen-seite");
+  const inhalt = el("div", { class: "overlay-inhalt" }, el("p", { class: "leise", text: "Einen Moment …" }));
+  const leer = (a, b) => el("div", { class: "rr-leer" }, bild("🏅", "icon rr-leer-bild"), el("p", { text: a }), el("p", { class: "leise", text: b }));
+  box.append(el("div", { class: "overlay-kopf" }, el("h2", {}, ...mitBild("🏅 Meine Abzeichen", "icon kopf-icon"))),
+    inhalt, el("p", { class: "hilfe", text: "↑ ↓ blättern · STOP: zurück zu den Retro-Spielen" }));
+  hole("/api/retro/abzeichen").then((d) => {
+    if (!d.liste_da) { inhalt.replaceChildren(leer("Abzeichen sind an!", "Du siehst sie beim Spielen. Für die Sammlung hier fehlt noch ein Schlüssel – frag deine Eltern.")); return; }
+    if (!d.abzeichen.length) { inhalt.replaceChildren(leer("Noch keine Abzeichen.", "Spiel ein Retro-Spiel. Viele geben dir Abzeichen, wenn du etwas Besonderes schaffst!")); return; }
+    inhalt.replaceChildren(el("div", { class: "ra-spiele" }, ...d.spiele.slice(0, 6).map((s) => el("div", { class: "ra-spiel" }, el("b", { text: s.name }),
+      el("span", { class: "rr-balken" }, el("i", { style: `width:${Math.max(3, Math.round(s.hat / Math.max(1, s.von) * 100))}%` })), el("span", { text: `${s.hat} von ${s.von}` })))),
+      el("div", { class: "ra-raster" }, ...d.abzeichen.map((a) => el("div", { class: "ra-karte" },
+        a.bild ? el("img", { src: `/api/retro/abzeichen-bild?id=${a.bild}`, alt: "", loading: "lazy", decoding: "async" }) : el("span", { class: "ra-ohne" }, bild("🏅")),
+        el("div", {}, el("b", { text: a.titel }), el("p", { text: a.text }), el("small", { text: `${a.spiel} · ${a.datum.slice(8, 10)}.${a.datum.slice(5, 7)}.` }))))));
+  }).catch((f) => inhalt.replaceChildren(leer("Das hat nicht geklappt.", f.message)));
+  return { taste: (t) => {
+    if (t === "ArrowDown" || t === "ArrowUp") inhalt.scrollBy({ top: (t === "ArrowDown" ? 1 : -1) * inhalt.clientHeight * 0.6 });
+    return t.startsWith("Arrow") || t === "Enter" || t === " ";
+  }, schliesse() {} };
 }

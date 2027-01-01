@@ -4,7 +4,10 @@
  * DING in franzi.js. Kräftige Konturen und klare Farben (wirken aus 3 m Entfernung). Liegt eine gezeichnete PNG-Datei
  * in web/bilder/dinge/ (Liste in liste.json), hat sie Vorrang.
  */
+import { el } from "../gemeinsam.js";
+
 const K = 'stroke="#2b2f45" stroke-width="2.5" stroke-linejoin="round"';
+
 const svg = (inhalt) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${inhalt}</svg>`;
 
 export const DING_SVG = {
@@ -121,3 +124,9 @@ export async function dingBilderLaden() {
   return liste;
 }
 export const hatDingBild = (id) => Boolean(liste && liste.has(id));
+/** 9.2: ein Gegenstand als Knoten: gezeichnetes Bild, sonst die Zeichnung im Code */
+export function dingBild(id) {
+  if (!DING_SVG[id]) return el("img", { src: `/bilder/dinge/${id}.png`, alt: "" });
+  const k = el("span", {}); k.innerHTML = DING_SVG[id];       /* fester Inhalt aus diesem Modul */
+  return k;
+}

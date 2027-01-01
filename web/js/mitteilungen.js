@@ -6,6 +6,7 @@
 import { el, hole, sende, bild, protokoll } from "./gemeinsam.js";
 import { zeichen, hilfe, stoss } from "./bausteine.js";
 import { ton } from "./spiele/kern.js";
+import { timerZeilen, zaehlen } from "./kurzzeit.js";                /* 9.3 */
 
 const bereit = new Promise((fertig) => {
   if (document.querySelector('link[href="/css/mitteilungen.css"]')) return fertig();
@@ -20,7 +21,8 @@ function wann(iso) {
 }
 
 /** oeffneZiel(app-id), darfOeffnen(app-id) -> bool, nachDraussen() räumt den Platz in start.js, hinweis(text) */
-export function mitteilungen({ oeffneZiel, darfOeffnen, zu, hinweis }) {
+export function mitteilungen({ oeffneZiel, darfOeffnen, zu, hinweis, timer = [] }) {
+  const zeit = { liste: timer, wofuer: "timer", auf: false }, zaehler = setInterval(() => zaehlen(liste), 500);
   let d = null, wahl = 0, knopfNr = 0, weg = false, laeuft = false;
   const offen = new Set(), liste = el("div", { class: "mz-liste" }), stand = el("span", { class: "mz-stand" });
   const leiste = el("aside", { class: "mz-leiste", role: "dialog", "aria-label": "Benachrichtigungen" }, el("div", { class: "mz-kopf" }, zeichen("glocke"), el("h1", { text: "Benachrichtigungen" }), stand), liste,
@@ -63,6 +65,7 @@ export function mitteilungen({ oeffneZiel, darfOeffnen, zu, hinweis }) {
     punkte = [];
     const teile = [], neu = d.eintraege.filter((e) => e.neu);
     stand.textContent = neu.length ? `${neu.length} neu` : "";
+    teile.push(...timerZeilen({ punkt, knopf, hinweis, z: zeit, neu: (halte2 = "") => { if (weg) return; const nr = punkte[wahl]?.k.dataset.nr; bauen(halte2 || nr); } }));
     if (d.nachrichten && darfOeffnen("spiel-nachrichten")) teile.push(punkt(el("div", { class: "mz-post" }, zeichen("post"), el("b", { text: d.nachrichten === 1 ? "Eine neue Nachricht" : `${d.nachrichten} neue Nachrichten` }), el("span", { text: "Öffnen" })), [{ k: el("i"), ok: () => { ton("ok"); oeffneZiel("spiel-nachrichten"); } }]));
     if (neu.length > 1) { const b = knopf("Alle gelesen", tue(async () => { await setzen(neu.slice(0, 100).map((e) => e.nr), "gelesen"); ton("ok"); wahl = 0; bauen("-"); }), "haken"); teile.push(punkt(el("div", { class: "mz-alle" }, b.k), [b])); }
     for (const g of [...new Set(d.eintraege.map((e) => e.gruppe))]) {                         /* die Liste kommt schon mit dem Neuesten zuerst */
@@ -77,7 +80,7 @@ export function mitteilungen({ oeffneZiel, darfOeffnen, zu, hinweis }) {
     liste.scrollTop = roll;
     const i = punkte.findIndex((p) => p.k.dataset.nr && p.k.dataset.nr === alt);
     wahl = i >= 0 ? i : Math.max(0, Math.min(wahl, punkte.length - 1));
-    knopfNr = 0;
+    knopfNr = Math.max(0, punkte[wahl]?.knoepfe.findIndex((b) => b.start) ?? 0);
     markieren();
   }
   function markieren() {
@@ -104,7 +107,7 @@ export function mitteilungen({ oeffneZiel, darfOeffnen, zu, hinweis }) {
       if (t === "ArrowUp" || t === "ArrowDown" || /^Page/.test(t)) {
         const n = Math.max(0, Math.min(punkte.length - 1, wahl + ({ ArrowUp: -1, ArrowDown: 1, PageUp: -4, PageDown: 4 })[t]));
         if (n === wahl) { if (p) stoss(p.k, 0, t === "ArrowUp" || t === "PageUp" ? -1 : 1); return ton("anschlag"); }
-        wahl = n; knopfNr = 0; ton("bewegen"); markieren(); return;
+        wahl = n; knopfNr = Math.max(0, punkte[n].knoepfe.findIndex((b) => b.start)); ton("bewegen"); markieren(); return;
       }
       if (t === "ArrowLeft" || t === "ArrowRight") {
         const n = knopfNr + (t === "ArrowLeft" ? -1 : 1);
@@ -112,6 +115,7 @@ export function mitteilungen({ oeffneZiel, darfOeffnen, zu, hinweis }) {
         knopfNr = n; ton("bewegen"); markieren();
       }
     },
-    schliesse() { weg = true; wurzel.remove(); },
+    timer(neu) { if (JSON.stringify(neu) !== JSON.stringify(zeit.liste)) { zeit.liste = neu; if (d) bauen(); } },
+    schliesse() { weg = true; clearInterval(zaehler); wurzel.remove(); },
   };
 }

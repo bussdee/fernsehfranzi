@@ -138,6 +138,43 @@ class YueBass(unittest.TestCase):
         with zipfile.ZipFile(self.zip) as z:
             return {n.split("/")[1]: json.loads(z.read(n)) for n in sorted(z.namelist()) if n.endswith("song.json")}
 
+    def test_ein_klick(self):
+        """9.3.2: songs_packen.sh - ZIP und Hörprobe in „Fertig“, zweiter Lauf überspringt, fehlende Dateien werden genannt."""
+        ordner = os.path.join(self.ordner, "klick")
+        shutil.copytree(os.path.join(self.ordner, "songs", "Probe-Song", "20261222-120000-Probe"), os.path.join(ordner, "Mein Lied"))
+        os.makedirs(os.path.join(ordner, "Halb da"))
+        open(os.path.join(ordner, "Halb da", "score.abc"), "w").close()
+        lauf = lambda: subprocess.run(["bash", os.path.join(REPO, "werkzeuge", "songs_packen.sh"), ordner], stdin=subprocess.DEVNULL,  # noqa: E731
+                                      env={**os.environ, "OHNE_FENSTER": "1"}, capture_output=True, text=True, timeout=600)
+        eins, zwei = lauf(), lauf()
+        self.assertIn("Neu gepackt:\n    Mein Lied", eins.stdout, eins.stderr[-1500:])
+        self.assertIn("Halb da: Es fehlt audio.flac, request.json.", eins.stdout)
+        self.assertIn("War schon fertig:\n    Mein Lied", zwei.stdout)
+        self.assertEqual(sorted(os.listdir(os.path.join(ordner, "Fertig"))), ["Hörproben", "Mein Lied.zip"])
+
+    def test_zwei_viertel_und_einfacher_ordner(self):
+        """9.3.2: 2/4-Partitur, Dateien direkt im Song-Ordner, je Song ein ZIP - klingt wie die 4/4-Fassung."""
+        halb = []
+        for z in ABC.replace("M:4/4", "M:2/4").splitlines():
+            if z[:1] in "ABCDEFGabcdefg" and ":" not in z:              # „B4A4G8“ -> „B4A4|G8“
+                z = "|".join(x[:4] + "|" + x[4:] for x in z.split("|") if x) + "|"
+            halb.append("Z2|" if z == "Z|" else "Z4|" if z == "Z2|" else z)
+        quelle = os.path.join(self.ordner, "songs", "Probe-Song", "20261222-120000-Probe")
+        ziel = os.path.join(self.ordner, "flach", "Halbe Takte")
+        shutil.copytree(quelle, ziel)
+        with open(os.path.join(ziel, "score.abc"), "w") as f:
+            f.write("\n".join(halb) + "\n")
+        lauf = subprocess.run(["python3", os.path.join(REPO, "werkzeuge", "yue_bass.py"), os.path.dirname(ziel), "--einzeln",
+                               "--ziel", os.path.join(self.ordner, "einzeln"), "--proben", os.path.join(self.ordner, "proben2")],
+                              capture_output=True, text=True, timeout=600)
+        self.assertEqual(lauf.returncode, 0, lauf.stderr[-2000:])
+        with zipfile.ZipFile(os.path.join(self.ordner, "einzeln", "Halbe Takte.zip")) as z:
+            neu = json.loads(z.read(next(n for n in z.namelist() if n.endswith("song.json"))))
+        alt = next(x for x in self.songs().values() if len(x["stufen"]) == 3)
+        self.assertEqual(neu["titel"], "Halbe Takte")
+        for feld in ("tempo", "start", "einsaetze", "stufen"):
+            self.assertEqual(neu[feld], alt[feld], feld)
+
     def test_hauptfassung_drei_stufen(self):
         songs = self.songs()
         haupt = next(s for s in songs.values() if not s["spass"])

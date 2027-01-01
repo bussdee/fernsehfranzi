@@ -515,7 +515,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
           ...st.archiv.filter((k) => (k.kategorie || "Ohne Kategorie") === kat).map((k) => {
             const name = el("input", { type: "text", class: "eh-breit", value: k.name, maxlength: 40, "aria-label": "Name des Klangs" });
             const kat_ = el("input", { type: "text", value: k.kategorie, maxlength: 30, placeholder: "Kategorie", "aria-label": "Kategorie", style: "max-width:11em" });
-            const an = el("input", { type: "checkbox", checked: k.an !== false, title: "Am Fernseher zeigen" });
+            const an = el("input", { type: "checkbox", class: "eh-schalter", checked: k.an !== false, title: "Am Fernseher zeigen" });
             name.addEventListener("change", () => speichere("arc:" + k.id, () => sende("/api/eltern/klang-archiv-aendern", { id: k.id, name: name.value })));
             kat_.addEventListener("change", async () => { await sende("/api/eltern/klang-archiv-aendern", { id: k.id, kategorie: kat_.value }); zeige("Gespeichert ✔"); laden(); });
             an.addEventListener("change", () => speichere("arc-an:" + k.id, () => sende("/api/eltern/klang-archiv-aendern", { id: k.id, an: an.checked }), { sofort: true }));
@@ -1036,7 +1036,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
     const m = d.einstellungen.motivation = Object.assign({ aktiv: false, ziel: 20, belohnung_sterne: 5, belohnung_geschenk: false,
                                                            belohnung_text: "", serie_tage: 0, serie_sterne: 3 }, d.einstellungen.motivation || {});
     const speichernM = (opt) => einstellung("motivation", m, opt);
-    return karte("⭐ Franzis Aufgaben & Schatztruhe",
+    return karte("⭐ Aufgaben des Tages und Schatztruhe",
       zeile("Einschalten", schalter(m.aktiv, (an) => { m.aktiv = an; speichernM({ sofort: true }); })),
       zeile("Schatztruhe: Ziel der Woche", zahl(m.ziel, 5, 200, (v, i) => { m.ziel = v; speichernM({ feld: i }); }), el("small", { text: "Punkte" })),
       /* 8.0.84: was in der Truhe steckt - frei kombinierbar */
@@ -1057,7 +1057,7 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
             "alles geschafft verlängert die Serie 🔥. Einmal in der Woche darf ein Tag fehlen, ohne dass die Serie reißt. Den Ranzen bis 18 Uhr gepackt: Extra-Diamanten (Franzi erinnert um 17 Uhr, ans Lernen um 16 Uhr)."),
       hilfe("Schatztruhe der Woche: Lernrunde und Lesetext zählen je 2 Punkte, jede Aufgabe 1 Punkt. Ist das Ziel erreicht, geht die Truhe " +
             "am Sonntag (ab 9 Uhr) auf und bringt alles, was ihr oben „In der Truhe“ eingestellt habt. Lern-Sticker im Album zeigen, wie fleißig gelernt wurde (10, 50, 100 Runden, Tage am Stück …). " +
-            "Am Fernseher: Mein Zimmer → „⭐ Franzis Aufgaben“."));
+            "Am Fernseher stehen sie in „Heute für dich“."));
   }
 
   function karteDesign() {
@@ -1131,54 +1131,94 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
                                                          morgen_check: sc.morgen_check, morgen_check_um: sc.morgen_check_um,
                                                          klang: sc.klang, klang_morgen: sc.klang_morgen }, opt);
     const st = sc.stand || {};
-    return karte("🏫 Schule (Klassenkiste)",
-      hilfe("Der Fernseher zeigt aus der Klassenkiste: heutige Stunden mit Ausfall und Vertretung, Hausaufgaben, Termine und " +
-            "Klassennachrichten. Er hakt nichts ab und markiert nichts als gelesen."),
-      hilfe("Am einfachsten verbindet ihr euer Eltern-Konto. Ohne Eltern-Konto nimmt der Fernseher die Anmeldung eures Kindes; " +
-            "dafür muss es in der Kachel „Klassenkiste“ einmal angemeldet sein."),
-      sc.eingerichtet ? null : hilfe("⚠️ Zuerst unter „🧩 Apps“ die Kachel „Klassenkiste“ einrichten."),
-      klassenkisteKonto(),
-      el("h4", { text: "Am Fernseher" }),
-      zeile("Schul-Seite einschalten", schalter(sc.aktiv, (an) => { sc.aktiv = an; speichernS({ sofort: true }); })),
-      el("h4", { text: "Was ist neu? (alle 15 Minuten)" }),
-      zeile("Hinweis am Fernseher", schalter(sc.tv_hinweis, (an) => { sc.tv_hinweis = an; speichernS({ sofort: true }); })),
-      zeile("Klang", klangWahl(sc.klang, (k) => { sc.klang = k; speichernS({ sofort: true }); }, { art: "erinnerung" })),
-      zeile("Telegram an die Eltern", schalter(sc.telegram, (an) => { sc.telegram = an; speichernS({ sofort: true }); })),
-      hilfe("Gemeldet werden neue Hausaufgaben, neue Klassennachrichten und Stundenausfälle oder Vertretungen – jeweils einmal."),
-      el("h4", { text: "Morgen-Check am Abend" }),
-      zeile("Morgen-Check", schalter(sc.morgen_check, (an) => { sc.morgen_check = an; speichernS({ sofort: true }); })),
-      zeile("Uhrzeit", uhr(sc.morgen_check_um, (v, i) => { sc.morgen_check_um = v; speichernS({ feld: i }); })),
-      zeile("Klang", klangWahl(sc.klang_morgen, (k) => { sc.klang_morgen = k; speichernS({ sofort: true }); }, { art: "erinnerung" })),
-      hilfe("Nur am Abend vor einem Schultag: erste Stunde und Hausaufgaben bis morgen."),
-      st.stand ? hilfe(`Zuletzt ${st.zeit || ""}: ${st.stand.hausaufgaben.length} offene Hausaufgaben, ${st.stand.nachrichten.length} Nachrichten.` +
-                       (st.stand.morgen?.satz ? " " + st.stand.morgen.satz : "") + (st.hinweis ? " (" + st.hinweis + ")" : "")) : st.fehler ? hilfe("⚠️ " + st.fehler) : null,
-      sc.aktiv ? knopf("Jetzt abrufen", async () => { const r = await sende("/api/eltern/schule/abrufen", {});
-        zeige(`✔ ${r.hausaufgaben} Hausaufgaben, ${r.nachrichten} Nachrichten, ${r.stunden} Stunden heute`); }, "leise", "") : null);
+    const an = (feld) => schalter(sc[feld], (x) => { sc[feld] = x; speichernS({ sofort: true }); });
+    return [
+      karte("1. Konto verbinden",
+        hilfe("Am einfachsten verbindet ihr euer Eltern-Konto. Ohne Eltern-Konto nimmt der Fernseher die Anmeldung eures Kindes; " +
+              "dafür muss es in der Kachel „Klassenkiste“ einmal angemeldet sein."),
+        sc.eingerichtet ? null : hilfe("⚠️ Die Kachel „Klassenkiste“ hat keine Adresse. Tragt sie unter „🧩 Apps“ ein."),
+        klassenkisteKonto()),
+      karte("2. Schul-Seite am Fernseher",
+        el("p", { class: "eh-hilfe", text: sc.aktiv ? "Eingeschaltet." : "Ausgeschaltet. Der Schalter ist oben bei der Kachel „Schule“." }),
+        hilfe("Euer Kind sieht heutige Stunden mit Ausfall und Vertretung, Hausaufgaben, Termine und Klassennachrichten. Der Fernseher hakt nichts ab und markiert nichts als gelesen."),
+        st.stand ? hilfe(`Zuletzt ${st.zeit || ""}: ${st.stand.hausaufgaben.length} offene Hausaufgaben, ${st.stand.nachrichten.length} Nachrichten.` +
+                         (st.stand.morgen?.satz ? " " + st.stand.morgen.satz : "") + (st.hinweis ? " (" + st.hinweis + ")" : "")) : st.fehler ? hilfe("⚠️ " + st.fehler) : null,
+        sc.aktiv ? knopf("Jetzt abrufen", async () => { const r = await sende("/api/eltern/schule/abrufen", {});
+          zeige(`✔ ${r.hausaufgaben} Hausaufgaben, ${r.nachrichten} Nachrichten, ${r.stunden} Stunden heute`); }, "leise", "") : null),
+      karte("3. Meldungen bei Neuem",
+        hilfe("Alle 15 Minuten schaut der Fernseher nach. Gemeldet werden neue Hausaufgaben, neue Klassennachrichten und Stundenausfälle oder Vertretungen, jeweils einmal."),
+        zeile("Hinweis am Fernseher", an("tv_hinweis")),
+        zeile("Klang", klangWahl(sc.klang, (k) => { sc.klang = k; speichernS({ sofort: true }); }, { art: "erinnerung" })),
+        zeile("Telegram an die Eltern", an("telegram"))),
+      karte("4. Morgen-Check am Abend",
+        hilfe("Nur am Abend vor einem Schultag: erste Stunde und Hausaufgaben bis morgen."),
+        zeile("Morgen-Check", an("morgen_check")),
+        zeile("Uhrzeit", uhr(sc.morgen_check_um, (v, i) => { sc.morgen_check_um = v; speichernS({ feld: i }); })),
+        zeile("Klang", klangWahl(sc.klang_morgen, (k) => { sc.klang_morgen = k; speichernS({ sofort: true }); }, { art: "erinnerung" }))),
+    ];
   }
 
   function karteKinderwelten() {
     const kw = d.kinderwelten;
     const speichernK = () => einstellung("kinderwelten", { ...kw }, { sofort: true });
     const TEIL_NAMEN = [["geschichten", "📖 Geschichten"], ["buecher", "📚 Bücher (frei lesbare, kapitelweise)"], ["news", "📰 News der Familienfabrik"],
-                        ["draussen", "🌳 Spiele für draußen"], ["raetsel", "🧩 Rätsel des Tages"], ["spiele", "🎲 Abenteuer & Detektivfälle"]];   /* 8.0.52 */
-    return karte("📖 Kinderwelten (Familienfabrik)",
-      hilfe("Kachel „Geschichten & Rätsel“: Inhalte der Kinderwelten in großer Schrift zum Selberlesen – direkt von familienfabrik.at, " +
-            "ohne Anmeldung, nur lesen. Die Kachel „Kinderwelten“ (die ganze App im Browser) bleibt daneben bestehen."),
-      zeile("Geschichten & Rätsel einschalten", schalter(kw.aktiv, (an) => { kw.aktiv = an; speichernK(); })),
+                        ["draussen", "🌳 Spiele für draußen"], ["raetsel", "🧩 Rätsel des Tages"]];   /* 8.0.52; 9.3.2: Detektivfälle schaltet ihre eigene Kachel */
+    return karte("📖 Was steht in „Geschichten & Rätsel“?",
       ...TEIL_NAMEN.map(([id, name]) => zeile(name, schalter(kw[id], (an) => { kw[id] = an; speichernK(); }))));
   }
 
+  /* v10: Jede Quelle wird beim Hinzufügen geprüft und zeigt danach, ob sie geht und was gerade drinsteht */
   function karteNews() {
-    const feld = el("textarea", { rows: 4, class: "eh-breit", placeholder: "eine RSS-Adresse pro Zeile, z. B. https://…/feed" });
-    feld.value = (d.news.feeds || []).join("\n");
-    feld.addEventListener("change", () => {
-      d.news.feeds = feld.value.split(/\s+/).filter(Boolean);
-      einstellung("news", { feeds: d.news.feeds }, { feld, sofort: true });
-    });
-    return karte("📰 Kinder-News",
-      hilfe("Tragt hier die RSS-Adressen ein, die ihr selbst ausgesucht habt (höchstens 10). Ohne Adresse gibt es keine Kachel. " +
-            "Gezeigt werden Überschrift und kurzer Text, ohne Links und Bilder. Gespeichert wird, sobald ihr das Feld verlasst."),
-      feld);
+    const n = d.news = { feeds: [], ...d.news }, opt = (url) => (n.optionen?.[url] || {});
+    const liste = el("div", { class: "eh-news" }), ergebnis = el("div", { class: "eh-news-ergebnis", role: "status" });
+    let stand = null;
+    const sichern = async () => { await sende("/api/eltern/einstellungen", { einstellungen: { news: { feeds: n.feeds, optionen: n.optionen || {} } } }); };
+    const setze = (url, was) => { n.optionen = { ...n.optionen, [url]: { ...opt(url), ...was } }; return sichern().then(holen); };
+    const fehler = (e) => zeige(fehlerText(e), true);
+    const titel = (t) => el("ul", { class: "eh-news-titel" }, ...t.map((x) => el("li", { text: x })));
+    function zeichneListe() {
+      liste.replaceChildren(...(n.feeds.length ? n.feeds.map((url) => {
+        const s = stand?.find((x) => x.url === url), o = opt(url), host = new URL(url).hostname.replace(/^www\./, "");
+        const filter = eingabe(o.filter || "", () => {}, { type: "text", maxlength: 120, class: "eh-breit", placeholder: "alles zeigen, oder z. B. bass, gitarre" });
+        filter.addEventListener("change", () => setze(url, { filter: filter.value }).then(() => zeige("Gespeichert ✔")).catch(fehler));
+        return el("div", { class: "eh-eintrag spalte" + (o.aus ? " eh-band-aus" : "") },
+          el("div", { class: "eh-reihe" }, el("b", { class: "eh-breit", text: s?.name || host }), schalter(!o.aus, (an) => setze(url, { aus: !an }).catch(fehler)),
+            knopf("🗑️", async () => { if (!confirm(`„${s?.name || host}“ entfernen?`)) return; n.feeds = n.feeds.filter((x) => x !== url); delete n.optionen?.[url]; await sichern(); await holen(); }, "", "")),
+          el("p", { class: "eh-app-stand " + (!s ? "" : s.ok ? "gut" : "schlecht"), text: !s ? "⏳ Wird geprüft …" : !s.ok ? `⚠️ ${s.grund}` : s.anzahl ? `✅ ${s.anzahl} Meldungen` : "✅ Geht, aber kein Wort aus dem Filter kommt gerade vor." }),
+          s?.ok && !o.aus ? titel(s.vorschau) : null,
+          s?.ok ? zeile("Nur Meldungen mit diesen Wörtern", filter) : null,
+          s?.mit_bild ? zeile("Bilder zeigen", schalter(o.bilder, (an) => setze(url, { bilder: an }).catch(fehler))) : null,
+          el("p", { class: "eh-hilfe", text: url }));
+      }) : [el("p", { class: "eh-hilfe", text: "Noch keine Quelle. Solange hier nichts steht, gibt es am Fernseher keine Kachel „Kinder-News“." })]));
+    }
+    async function holen() { zeichneListe(); stand = n.feeds.length ? (await hole("/api/eltern/news")).quellen : []; zeichneListe(); }
+    const feld = el("input", { type: "text", class: "eh-breit", inputmode: "url", autocapitalize: "off", autocomplete: "off", spellcheck: "false", placeholder: "z. B. www.beispiel.de" });
+    async function dazu(adresse) {
+      if (!adresse.trim()) throw new Error("Bitte erst eine Internetadresse eintragen.");
+      ergebnis.replaceChildren(el("p", { class: "eh-app-stand", text: "⏳ Ich schaue nach, ob es dort News gibt …" }));
+      let e;
+      try { e = (await sende("/api/eltern/news-pruefen", { adresse })).ergebnis; } catch (f) { ergebnis.replaceChildren(); throw f; }
+      if (e.auswahl) {
+        ergebnis.replaceChildren(el("p", { class: "eh-app-stand", text: "Diese Seite hat mehrere News-Listen. Welche soll es sein?" }),
+          ...e.auswahl.map((a) => el("div", { class: "eh-eintrag" }, el("span", { class: "eh-breit" }, el("b", { text: a.name }), el("small", { text: ` Neueste Meldung: ${a.titel}` })), knopf("Diese", () => dazu(a.url), "", ""))));
+        return;
+      }
+      if (!e.ok) { ergebnis.replaceChildren(el("p", { class: "eh-app-stand schlecht", text: `⚠️ ${e.grund}` })); return; }
+      if (n.feeds.includes(e.url)) { ergebnis.replaceChildren(el("p", { class: "eh-app-stand", text: `„${e.name}“ steht schon in der Liste.` })); return; }
+      if (n.feeds.length >= 10) throw new Error("Mehr als 10 Quellen gehen nicht. Bitte erst eine entfernen.");
+      n.feeds = [...n.feeds, e.url];
+      try { await sichern(); } catch (f) { n.feeds = n.feeds.filter((x) => x !== e.url); ergebnis.replaceChildren(); throw f; }
+      feld.value = "";
+      ergebnis.replaceChildren(el("p", { class: "eh-app-stand gut", text: `✅ „${e.name}“ ist dabei.` + (e.gesucht ? " Die passende Adresse habe ich selbst gefunden." : "") }));
+      await holen();
+    }
+    const plus = knopf("Hinzufügen", () => dazu(feld.value), "haupt", "");
+    feld.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); plus.click(); } });
+    holen().catch(fehler);
+    return karte("📰 Quellen für Kinder-News",
+      hilfe("Am Fernseher stehen Überschrift und kurzer Text, ohne Links. Was in einer Quelle steht, sucht die Seite selbst aus. Schaut sie euch deshalb vorher an. Es gehen höchstens 10 Quellen. Bilder sind ab Werk aus."),
+      el("p", { class: "eo-text", text: "Die normale Adresse der Internetseite genügt. FernsehFranzi sucht dort selbst nach News und sagt sofort, ob es klappt." }),
+      el("div", { class: "eh-news-neu" }, feld, plus), ergebnis, liste);
   }
 
   /* 8.0.257: Alle Auflösungs- und Leistungs-Schalter an EINER Stelle (Wunsch Sebastian 17.12.): Geräte-Stufe als Vorlage,
@@ -1194,12 +1234,12 @@ export function inhalteKarten({ anmelden, erweitert, geheZu, klangWahl, laden, o
     const y = d.youtube = d.youtube || { kategorien: [] };
     /* dasselbe Objekt wie in „Bildschirmschoner & Standby“, damit keine Karte die andere überschreibt */
     const bs = d.einstellungen.bildschirm || {};
-    const b = d.einstellungen.bildschirm = Object.assign(bs, Object.assign({ schoner_min: 5, standby_min: 0, rand_prozent: 0 }, d.bildschirm || {}, { ...bs }));
+    const b = d.einstellungen.bildschirm = Object.assign(bs, Object.assign({ schoner_min: 5, schoner_art: "bautrupp", standby_min: 0, rand_prozent: 0 }, d.bildschirm || {}, { ...bs }));
     const geraet = d.leistung || "pc";
     const empfohlen = geraet === "pi3" ? "pi3" : geraet === "pi4" ? "pi4" : "pi5";
     const aktuell = () => Object.keys(STUFEN).find((k) => STUFEN[k].aufloesung === cr.aufloesung && STUFEN[k].animation === (ds.animation || "sparsam")) || "";
     const speichernC = () => einstellung("chromium", { ...cr }, { sofort: true });
-    const speichernB = () => einstellung("bildschirm", { schoner_min: b.schoner_min, standby_min: b.standby_min, rand_prozent: b.rand_prozent }, { sofort: true });
+    const speichernB = () => einstellung("bildschirm", { schoner_min: b.schoner_min, schoner_art: b.schoner_art, standby_min: b.standby_min, rand_prozent: b.rand_prozent }, { sofort: true });
     const speichernY = () => speichere("youtube", () => sende("/api/eltern/einstellungen", { einstellungen: { youtube: y } }), { sofort: true });
     const box = el("div", { class: "eh-spalte" });
     const zeichneBox = () => {

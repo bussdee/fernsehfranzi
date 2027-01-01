@@ -17,20 +17,20 @@ from test_v9_jugend import hub_fuer, oeffne_tv, sync_playwright  # noqa: E402
 ROUTEN = {"": """telegram-seite datenseite archiv musikshop-ordner band-songs bildersatz bildersatz-vorlage.zip bluetooth cec-test drucker-suche tablett fernbedienung hardware hintergrund-ordner huepfen-figuren
               huepfen-gegner huepfen-kacheln huepfen-sets huepfen-vorlagen.zip klaenge-eigen leistung medien medien-bild metadaten metadaten-filme
               programme qr radar scraper spiel-vorlagen.zip sprache stimme-probe wecker-toene wetter/orte bass-linien""",
-          "nutzung": "daten statistik profile retro", "bild": "bildschirm", "filme": "videothek videothek-woche", "internet": "whitelist",
-          "familie": "postfach postfach-faden vereinbarung", "mail": "post post-bild", "lernen": "lernen lernen/urkunde bass-abenteuer schule/konto",
-          "belohnung": "sterne franzi-jetzt franzi-laune musikshop", "meintag": "kalender", "nacht": "schlaf franzi-laerm", "geraet": "sicherung",
+          "nutzung": "daten statistik profile retro retro/abzeichen", "bild": "bildschirm", "filme": "videothek videothek-woche", "internet": "whitelist",
+          "familie": "postfach postfach-faden vereinbarung", "mail": "post post-bild", "lernen": "lernen news lernen/urkunde bass-abenteuer schule/konto",
+          "belohnung": "sterne franzi-jetzt franzi-laune musikshop retroshop andenken schatzkiste", "meintag": "kalender", "nacht": "schlaf franzi-laerm", "geraet": "sicherung",
           "kreativ": """auftritt-audio drucken druck-bild huepfen-level huepfen-level-bild huepfen-level-editor klang-archiv kreativ lied-aufnahme lieder meine-musik
                      musik-datei zeichnungen"""}
 FELDER = {"": """einrichtung_offen version englisch_ton telegram_unbekannt telegram_stoerung empfaenger ton_jetzt kopfhoerer telegram_meldungen
               einstellungen regeln apps spielzimmer bundeslaender ferien_bekannt_bis archiv bildschirm erst_dann kachel_reihenfolge playlisten
               metadaten_stand update klang_arten klang_ereignisse klang_pakete design wetter schule kinderwelten radar news franzi franzi_katalog
               meintag_faecher gesperrt sperr_ausnahmen familie band_songs zeit_pruefen youtube leistung sperrzeiten_jetzt speicher klaenge
-              hintergruende bildplaetze adressen tls programme sonder_bis""",
+              hintergruende bildplaetze adressen shop_regale tls programme sonder_bis""",
           "nutzung": "heute woche wochenkonto", "internet": "domains fragen", "geraet": "pin_fehler_heute",
           "familie": "telegram_fragen postfach_offen postfach telegram_verlauf nachrichten_stand meldungen vereinbarung",
           "meintag": "meintag meintag_heute meintag_verlauf wecker wecker_naechster", "lernen": "lernwoche bass_tagebuch lernen_heute_min lernstand",
-          "belohnung": "sticker gutscheine franzi_besitz belohnungen", "kreativ": "album zeichnungen_gesehen musik_bitten druck_bitten"}
+          "belohnung": "sticker gutscheine franzi_besitz belohnungen zeittausch", "kreativ": "album zeichnungen_gesehen musik_bitten druck_bitten"}
 CHATS = [{"id": 1, "name": "Mama", "symbol": "👩", "eltern": True, "meldungen": {"zeit": False}},
          {"id": 2, "name": "Lena", "symbol": "🦊", "eltern": False, "mitlesen": True, "darf_schreiben": True},
          {"id": 3, "name": "Tim", "symbol": "🐻", "eltern": False, "mitlesen": False, "darf_schreiben": True}]

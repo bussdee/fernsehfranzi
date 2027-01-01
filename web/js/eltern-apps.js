@@ -3,7 +3,7 @@
  * appsSeite(ctx) bekommt von der Seite, was sie teilt; die Daten vom Server reicht die Seite nach jedem Laden mit
  * setzeDaten(d) herein. Die Seite legt das Modul am Ende von elternHandy() an und leitet mit kleinen function-
  * Weiterleitungen dorthin weiter (so dürfen sich die Teile gegenseitig aufrufen). */
-import { hole, sende, el, BEREICHE, bereichVon } from "./gemeinsam.js";
+import { hole, sende, el, BEREICHE, NETZWERK_IDS, bereichVon } from "./gemeinsam.js";
 import { zeige, fehlerText, speichere, einstellung, knopf, karte, hilfe, zeile, eingabe, zahl, schalter, segment, auswahl, nachBuchstaben } from "./eltern-helfer.js";
 import { appAusprobieren, fernseherAnsehen, zumAnsehen, PROBE_APPS } from "./eltern-ausprobieren.js";   /* 8.0.168 */
 
@@ -36,48 +36,26 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
   const spielzimmer = (opt) => einstellung("spielzimmer", Object.fromEntries((d.spielzimmer || []).map((a) =>
     [a.id, Object.fromEntries(SPIELZIMMER_FELDER.filter((f) => a[f] !== undefined).map((f) => [f, a[f]]))])), opt);
   /* Handy-Spiele und Fotoalbum haben schon einen eigenen Schalter - die Kachel nutzt genau den */
+  const eingebaute = (id) => (d.spielzimmer || []).find((a) => a.id === id) || { id, aktiv: false };
+  const kachel = (id, an) => { const a = eingebaute(id); if ((a.aktiv !== false) !== an) { a.aktiv = an; spielzimmer({ sofort: true }); } };
+  const kinderwelten = (neu) => { d.kinderwelten = { ...(d.kinderwelten || {}), ...neu }; einstellung("kinderwelten", { ...d.kinderwelten }, { sofort: true }); };
+  const detektivAn = () => Boolean(d.kinderwelten?.aktiv) && appAn(eingebaute("spiel-detektiv"));
   const EIGENER_SCHALTER = {
     "spiel-handys": { lies: () => Boolean(d.einstellungen.handyspiele?.aktiv),
       setze: (an) => { d.einstellungen.handyspiele = { ...(d.einstellungen.handyspiele || {}), aktiv: an }; einstellung("handyspiele", d.einstellungen.handyspiele, { sofort: true }); } },
     "spiel-fotoalbum": { lies: () => Boolean(d.einstellungen.fotoalbum?.erlaubt),
       setze: (an) => { d.einstellungen.fotoalbum = { ...(d.einstellungen.fotoalbum || {}), erlaubt: an }; einstellung("fotoalbum", d.einstellungen.fotoalbum, { sofort: true }); } },
     /* 8.0.209: Netzwerk - die Seiten der Projekte haben ihren eigenen Schalter (Kachel zeigt sich nur, wenn er an ist) */
+    /* 9.3.2: die beiden Kacheln der Kinderwelten gehen einzeln an und aus, die Schule hat nur noch diesen einen Schalter */
     "spiel-kinderwelten": { lies: () => Boolean(d.kinderwelten?.aktiv),
-      setze: (an) => { d.kinderwelten = { ...(d.kinderwelten || {}), aktiv: an }; einstellung("kinderwelten", { ...d.kinderwelten }, { sofort: true }); } },
+      setze: (an) => { kachel("spiel-kinderwelten", an); kinderwelten({ aktiv: an || detektivAn() }); } },
+    "spiel-detektiv": { lies: () => Boolean(d.kinderwelten?.aktiv && d.kinderwelten.spiele !== false),
+      setze: (an) => { const lesen = appAn(eingebaute("spiel-kinderwelten")); kachel("spiel-kinderwelten", lesen); kachel("spiel-detektiv", an); kinderwelten({ aktiv: an || lesen, spiele: an }); } },
+    "spiel-schule": { lies: () => Boolean(d.schule?.aktiv),
+      setze: (an) => { d.schule.aktiv = an; einstellung("schule", Object.fromEntries(["aktiv", "tv_hinweis", "telegram", "morgen_check", "morgen_check_um", "klang", "klang_morgen"].map((f) => [f, d.schule[f]])), { sofort: true }); } },
     "spiel-radar": { lies: () => Boolean(d.radar?.aktiv),
       setze: (an) => { d.radar = { ...(d.radar || {}), aktiv: an }; einstellung("radar", { aktiv: an, stadtteil: d.radar.stadtteil || "" }, { sofort: true }); } },
   };
-  /* 8.0.209: Bereich „Netzwerk“ - Sebastians Projekte, je Projekt ein Hauptschalter für alle seine Kacheln */
-  const NETZWERK = [
-    { name: "Klassenkiste", symbol: "🎓", adresse: "klassenkiste.eu", ids: ["klassenkiste", "spiel-schule", "spiel-karaoke"],
-      text: "Lernplattform der Klasse: die Seite selbst, „Schule“ (Stundenplan, Hausaufgaben, Termine) und Karaoke mit den Liedern der Klasse." },
-    { name: "Kinderwelten", symbol: "📖", adresse: "app.familienfabrik.at", ids: ["kinderwelten", "spiel-kinderwelten", "spiel-detektiv"],
-      text: "Die Kinder-App der Familienfabrik: als ganze App, als „Geschichten & Rätsel“ in großer Schrift zum Selberlesen und als „Detektiv & Abenteuer“ zum Spielen." },
-    { name: "Familienradar", symbol: "🗺️", adresse: "radar.familienfabrik.at", ids: ["spiel-radar"],
-      text: "Ausflugstipps für Familien – am Fernseher mit Filter „Bei Regen“, „Kostenlos“ und „Überrasch mich“, QR-Code zur Ortsseite." },
-  ];
-  function netzwerkKarte(liste, neu) {
-    const projekte = NETZWERK.map((p) => {
-      const drin = liste.filter((x) => p.ids.includes(x.app.id));
-      const an = drin.filter((x) => appAn(x.app)).length;
-      const sch = schalter(an > 0, (ein) => {
-        for (const x of drin) {
-          if (EIGENER_SCHALTER[x.app.id]) EIGENER_SCHALTER[x.app.id].setze(ein);
-          x.app.aktiv = ein;
-        }
-        if (drin.some((x) => !x.eingebaut)) apps({ sofort: true });
-        if (drin.some((x) => x.eingebaut)) spielzimmer({ sofort: true });
-        neu?.();
-      });
-      sch.setAttribute("aria-label", `${p.name} einschalten`);
-      return el("div", { class: "eh-netzwerk-projekt" + (an ? "" : " eh-aus") },
-        el("div", { class: "eh-netzwerk-kopf" }, el("span", { class: "eh-netzwerk-symbol", text: p.symbol }),
-          el("div", {}, el("b", { text: p.name }), el("small", { text: `${p.adresse} · ${an} von ${drin.length} Kacheln an` })), sch),
-        el("p", { class: "eh-hilfe", text: p.text }));
-    });
-    return karte("🔗 Unser Netzwerk", hilfe("Eure eigenen Projekte. Jede Kachel liegt in ihrem passenden Bereich der Startseite. Der Schalter je Projekt " +
-      "schaltet alle seine Kacheln ein oder aus; darunter lässt sich jede Kachel einzeln einstellen."), ...projekte);
-  }
   const appAn = (app) => (EIGENER_SCHALTER[app.id] ? EIGENER_SCHALTER[app.id].lies() && app.aktiv !== false : app.aktiv !== false);
 
   /* ================================================================ 6.9.38: Apps - Übersicht und Detailseite */
@@ -89,10 +67,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
       .catch((f) => { stand.textContent = `⚠️ ${fehlerText(f)}`; });
     const feld = eingabe(rd.stadtteil || "", () => {}, { placeholder: "leer = alle Stadtteile", maxlength: "60" });
     feld.addEventListener("change", () => { rd.stadtteil = feld.value.trim(); einstellung("radar", { aktiv: rd.aktiv, stadtteil: rd.stadtteil }, { feld, sofort: true }); });
-    return karte("🗺️ Ausflugs-Radar (Familienradar)",
-      hilfe("Kachel „Ausflugs-Radar“: Ausflugstipps von radar.familienfabrik.at – nur lesen, ohne Anmeldung. Zu jedem Ort zeigt der " +
-            "Fernseher einen QR-Code; damit öffnet ihr die Ortsseite am Handy."),
-      zeile("Ausflugs-Radar einschalten", schalter(rd.aktiv, (an) => { rd.aktiv = an; einstellung("radar", { aktiv: an, stadtteil: rd.stadtteil || "" }, { sofort: true }); })),
+    return karte("🗺️ Einstellungen",
       zeile("Nur dieser Stadtteil", feld), stand);
   }
   const alleApps = () => [...d.apps.map((app) => ({ app, eingebaut: false })),
@@ -188,7 +163,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     const box = el("div");
     const zeige_ = () => {
       const drin = sortiert(b.id, liste.filter((x) => startBereich(x) === b.id));
-      box.replaceChildren(b.id === "familie" ? netzwerkKarte(liste, zeige_) : "", el("section", { class: "eh-karte eh-gruppe", "data-gruppe": b.id },
+      box.replaceChildren(el("section", { class: "eh-karte eh-gruppe", "data-gruppe": b.id },
         zeitFuerAlle(b, drin), ...drin.map((x, i) => appZeile(x, { bereich: b.id, oben: i === 0, unten: i === drin.length - 1, neu: zeige_ }))));
     };
     zeige_();
@@ -279,9 +254,9 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     zeigeLimit();
     const box = el("details", { class: "eh-alle" },
       el("summary", {}, el("span", { text: "⏱ Zeit für alle" }), el("small", { text: stand })),
-      hilfe(`Setzt alle ${drin.length} Apps in „${b.name}“ auf einmal. Einzelne Apps könnt ihr danach auf ihrer Seite anders einstellen.`),
+      hilfe(drin.length === 1 ? `Setzt die Zeit für die App in „${b.name}“.` : `Setzt alle ${drin.length} Apps in „${b.name}“ auf einmal. Einzelne Apps könnt ihr danach auf ihrer Seite anders einstellen.`),
       segment(ZEIT_WAHL, wahl, (w) => { wahl = w; zeigeLimit(); }), limitBox,
-      knopf(`Für alle ${drin.length} übernehmen`, async () => {
+      knopf(drin.length === 1 ? "Übernehmen" : `Für alle ${drin.length} übernehmen`, async () => {
         const zahl_ = (v) => (v === "" || v == null ? null : Math.max(1, Math.min(600, +v)));
         const neuLimit = Object.fromEntries(["schultag", "frei"].map((a) => [a, zahl_(lim[a])]).filter(([, v]) => v));
         for (const { app } of drin) {
@@ -318,7 +293,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
       const unter = el("small", { text: appText(e) });
       return el("div", { class: "eh-app-leiste-zeile" + (appAn(e.app) ? "" : " eh-aus") },
         el("div", { class: "eh-app-name" }, el("b", { text: `Kachel „${e.app.name}“` }), unter),
-        zeit, sichtbarSchalter(e, () => { unter.textContent = appText(e); }));
+        zeit, sichtbarSchalter(e, () => { unter.textContent = appText(e); if (NETZWERK_IDS.includes(e.app.id)) setTimeout(zeichne, 60); }));
     }));
   }
   /* Suche: App-Namen → ihr Menüeintrag (sonst ihre Zeile in der App-Liste) */
@@ -329,7 +304,6 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
                ziel: m ? [null, m.id] : ["apps", x.app.id] };
     });
   }
-  const karteNetzwerk = () => { const box = el("div"); const neu = () => box.replaceChildren(netzwerkKarte(alleApps(), neu)); neu(); return box; };
 
   /* 6.9.41: Archiv-Ordner (Filme, Musik) - Ordner eintragen, Inhalt laden, Einträge einzeln freigeben; Filme als Belohnung */
   /* 8.0.25: Cover, Beschreibungen und Titellisten per Knopf (MusicBrainz / TMDB mit eigenem Schlüssel) */
@@ -513,7 +487,7 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
       }
     }
     /* 8.0.184: jede App lässt sich verschieben, auch die eingebauten (v9: nur Bereiche, die der Server speichern kann; alte Namen gelten als „automatisch“) */
-    allgemein.push(zeile("Bereich auf der Startseite", auswahl([["", "automatisch"],
+    allgemein.push(NETZWERK_IDS.includes(app.id) ? zeile("Bereich auf der Startseite", el("b", { text: "🛰️ Online-Welt" })) : zeile("Bereich auf der Startseite", auswahl([["", "automatisch"],
       ...BEREICHE.filter((b) => b.speicherbar && b.id !== "retro").map((b) => [b.id, `${b.symbol} ${b.name}`])],
       app.bereich === "medien" ? "filme" : BEREICHE.some((b) => b.id === app.bereich && b.speicherbar) ? app.bereich : "",
       (v) => { if (v) app.bereich = v; else delete app.bereich; geaendert({ sofort: true }); })));
@@ -724,7 +698,6 @@ export function appsSeite({ apps, geheZu, laden, menueFuerApp, offenerBereich, z
     appTreffer,
     karteArchiv,
     karteMetadaten,
-    karteNetzwerk,
     kartePlaylisten,
     karteRadar,
     karteOrdner,

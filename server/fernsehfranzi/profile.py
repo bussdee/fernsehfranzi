@@ -51,11 +51,11 @@ PERSON_DATEIEN = frozenset((
     "eingang.json", "postfach.json", "postfach", "franzi-neues.json", "franzi-laerm.json", "lernstand.json", "lernen.json", "motivation.json", "bass_lernen.json",
     "hoerbuch.json", "schlaf.json", "retro.json", "zuletzt.json", "youtube-stand.json", "schule.json", "nachmalen.json", "liederbuch.json",
     "musik-bitten.json",
-    "auftritte", "lieder", "projekte", "uebung.json", "zeichnungen", "album", "programme"))
+    "auftritte", "lieder", "projekte", "uebung.json", "zeichnungen", "abenteuer.json", "tournee.json", "schatzkiste.json", "zeitkapsel", "jahrbuch.json", "fit.json", "atelier", "album", "programme"))
 # Gehört der Person: Felder aus einstellungen.json. Elternsperre, Auszeit, Wecker und Telegram gehören bewusst dem Gerät.
 PERSON_FELDER = frozenset((
     "name", "untertitel", "zeit", "zeit_pruefen", "schema_zeit", "gaming_46", "katalog_ergaenzt", "erst_dann", "familie",
-    "startseite", "design", "kachel_reihenfolge", "bonus_wahl", "belohnungen", "spielzimmer", "franzi", "meintag", "motivation", "schule",
+    "startseite", "design", "kachel_reihenfolge", "bonus_wahl", "belohnungen", "zeittausch", "spielzimmer", "franzi", "meintag", "motivation", "schule",
     "archiv", "serien_ordner", "videothek", "playlisten", "youtube", "bass", "fotoalbum", "retro", "nachrichten", "lernen", "wochenkonto", "vereinbarung"))
 MERKER_VORSATZ = "migration_"               # Merker einmaliger Umstellungen (design.py) gehören zu den Personen-Feldern
 # Zustand der Person im Hub: beim Wechsel beiseitegelegt und beim nächsten Mal weiterbenutzt (Erledigtes bleibt erledigt)
@@ -69,7 +69,7 @@ PERSON_DATEIEN |= {"videothek.json"}
 PERSON_ATTRIBUTE += ("videothek",)
 # Musik-Shop (musikshop.py)
 PERSON_FELDER |= {"musikshop"}
-PERSON_DATEIEN |= {"musikshop.json", "hoerbuchshop.json"}
+PERSON_DATEIEN |= {"musikshop.json", "hoerbuchshop.json", "retroshop.json"}
 # Mein Tag (meintag_blick.py, mein_plan.py)
 PERSON_FELDER |= {"meintag_blick"}
 PERSON_DATEIEN |= {"mein-plan.json"}

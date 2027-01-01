@@ -184,8 +184,8 @@ class AmFernseher(unittest.TestCase):
         self.sprich(seite, "welcher tag ist heute")
         seite.wait_for_function("() => /Mittwoch/.test(document.querySelector('#sprach-blase').textContent)", timeout=15000)
         self.sprich(seite, "spiel casper")
-        seite.wait_for_function("() => /Lied \\d/.test(document.querySelector('.mu-leiste')?.textContent || '')", timeout=15000)
-        self.assertIn("Casper", seite.inner_text(".mu-leiste"))
+        seite.wait_for_function("() => /Lied \\d/.test(document.querySelector('.mb-buehne')?.textContent || '')", timeout=15000)
+        self.assertIn("Casper", seite.inner_text(".mb-buehne"))
         self.sprich(seite, "spiel alle nichts moritz")
         seite.wait_for_selector(".sprach-wahl .b-knopf.gewaehlt", timeout=15000)
         seite.wait_for_timeout(300)
@@ -197,8 +197,8 @@ class AmFernseher(unittest.TestCase):
                 break
             seite.keyboard.press("ArrowDown")
         seite.keyboard.press("Enter")
-        seite.wait_for_function("() => /Lied \\d/.test(document.querySelector('.mu-leiste')?.textContent || '')", timeout=15000)
-        self.assertIn("Alanis", seite.inner_text(".mu-leiste"))
+        seite.wait_for_function("() => /Lied \\d/.test(document.querySelector('.mb-buehne')?.textContent || '')", timeout=15000)
+        self.assertIn("Alanis", seite.inner_text(".mb-buehne"))
         ende = time.monotonic() + 5
         while not self.hub.sprachmusik._gelernt() and time.monotonic() < ende:
             time.sleep(0.05)

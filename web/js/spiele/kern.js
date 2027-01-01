@@ -38,6 +38,7 @@ const TOENE = {
   rot: [[220, 0.45]], gruen: [[277.2, 0.45]], gelb: [[329.6, 0.45]], blau: [[440, 0.45]],
   /* 6.9.21: Nachtruhe - leise und weich */
   leise: [[392, 0.18]], glocke: [[784, 0.5], [1176, 0.4]],
+  knall: [[130, 0.22, 45]],                                              /* 9.3.2: Feuerwerk an Silvester, dumpf */
 };
 /* 6.8.3: Klänge je Welt - [Frequenz, Dauer, Zielfrequenz?]; ersetzen nur die Bedien-Töne, nicht die Spiel-Töne */
 const WELT_TOENE = {     /* 8.0.31: Themes statt Welten (Rockband rockig, Ostsee wässrig, Cyber elektronisch) */
@@ -110,14 +111,16 @@ export function liedSpielen(id, laut = 0.18) {
   const namen = Object.keys(LIEDER);
   const lied = LIEDER[id === "zufall" ? namen[Math.floor(Math.random() * namen.length)] : id] || LIEDER.zaehne;
   let takt = 0;
+  const melden = (an) => window.dispatchEvent(new CustomEvent("ff-lied", { detail: an }));            /* v10: der Player macht solange Pause */
   const spiele = () => {
     if (lied.takte) ton(lied.takte[takt % lied.takte.length], { laut });
     else melodie(lied.noten[takt % lied.noten.length], laut);
     takt++;
   };
+  melden(true);
   spiele();
   const uhr = setInterval(spiele, lied.tempo);
-  return () => clearInterval(uhr);
+  return () => { clearInterval(uhr); melden(false); };
 }
 function melodie(noten, laut) {
   try {
@@ -183,13 +186,17 @@ export function ereignis(id, ersatz) {
 
 /* 8.0.179: Solange ein Mikro-Spiel genau hinhört (Bass-Abenteuer), bleiben die Systemgeräusche still - das Mikro
    hörte sie sonst als eigenen Ton (falsche Fehlversuche, ein Fehler-Klang löste den nächsten aus). */
-let systemStill = false;
+let systemStill = false, effektAnteil = 1;
+/* v10: Läuft Musik im Hintergrund, sind die Spieltöne nur halb so laut */
+export function effekteLeiser(an) { effektAnteil = an ? .5 : 1; }
+export const musikDaneben = () => effektAnteil < 1;
 export function systemgeraeuscheStill(an) { systemStill = Boolean(an); }
 export const systemgeraeuscheSindStill = () => systemStill;
 
 export function ton(art, { dauer = null, laut = LAUT, faktor = 1 } = {}) {   /* 6.9.16: faktor = Tonhöhe (Combo) */
   if (art === "fehler" || art === "sieg" || art === "verloren") franziBlinken(BLINK[art]);
   if (systemStill) return;
+  laut *= effektAnteil;
   const bed = BEDIENUNG[art];
   if (bed) {
     const k = klangWahl.ereignisse[bed], anteil = klangWahl.bedienung_laut / 100;
@@ -315,9 +322,32 @@ export function pauseEingabe(taste) {
   return true;
 }
 
+/** v10: Entscheidet, ob jedes oder nur jedes zweite Bild gezeichnet wird. Kommt ein Gerät bei 60 Bildern dauernd zu spät, sind
+ *  30 gleichmäßige Bilder ruhiger fürs Auge als 40 bis 50 unregelmäßige. Nachgerechnet wird je 90 Bilder; läuft es mit 30 lange
+ *  leicht, gibt es einen neuen Versuch mit 60 (höchstens drei im selben Spiel, sonst pendelt es). */
+export function bildtakt() {
+  let jedes = 1, zaehler = 0, spaet = 0, warm = 45, ruhig = 0, versuche = 0, nr = 0;
+  return {
+    get jedes() { return jedes; },
+    /** delta: Abstand zum vorigen Bild, arbeit: Rechenzeit des letzten gezeichneten Bildes (ms). true: jetzt zeichnen */
+    dran(delta, arbeit) {
+      nr++;
+      if (warm > 0) { warm--; return true; }
+      if (delta < 200) { zaehler++; if (delta > 25) spaet++; }
+      if (zaehler >= 90) {
+        if (jedes === 1 && spaet > 22) { jedes = 2; ruhig = 0; }
+        else if (jedes === 2) { ruhig = spaet < 4 && arbeit < 7 ? ruhig + 1 : 0; if (ruhig >= 10 && versuche < 3) { jedes = 1; versuche++; warm = 20; } }
+        zaehler = spaet = 0;
+      }
+      return nr % jedes === 0;
+    },
+  };
+}
+
 /** Fester Logiktakt (schritt in ms) + zeichne(anteil 0..1). Pausiert bei verstecktem Fenster. */
 export function takt(schritt, logik, zeichne) {
-  let laeuft = true, rest = 0, zuletzt = performance.now(), id = 0;
+  let laeuft = true, rest = 0, zuletzt = performance.now(), id = 0, vorher = zuletzt, arbeit = 0, still = false;
+  const bilder = bildtakt();
   const steuerung = {
     schritt,
     pausiert: false,
@@ -328,14 +358,23 @@ export function takt(schritt, logik, zeichne) {
   TAKTE.add(steuerung);
   function rahmen(jetzt) {
     if (!laeuft) return;
-    const delta = Math.min(250, jetzt - zuletzt);
+    id = requestAnimationFrame(rahmen);
+    const abstand = jetzt - vorher; vorher = jetzt;
+    if (steuerung.pausiert) {                                                       /* v10: Pause - einmal zeichnen, dann Ruhe */
+      zuletzt = jetzt;
+      if (!still) { still = true; zeichne(0); }
+      return;
+    }
+    still = false;
+    if (!bilder.dran(abstand, arbeit)) return;
+    const delta = Math.min(250, jetzt - zuletzt), t0 = performance.now();
     zuletzt = jetzt;
-    if (!steuerung.pausiert && !document.hidden) {
+    if (!document.hidden) {
       rest += delta;
       while (rest >= steuerung.schritt) { rest -= steuerung.schritt; logik(); if (!laeuft) return; }
     }
-    zeichne(steuerung.pausiert ? 0 : rest / steuerung.schritt);
-    id = requestAnimationFrame(rahmen);
+    zeichne(rest / steuerung.schritt);
+    arbeit = performance.now() - t0;
   }
   id = requestAnimationFrame(rahmen);
   return steuerung;

@@ -1,0 +1,118 @@
+/* FernsehFranzi 9.3 - Meine Schatzkiste (Überraschungspost, Zeitkapsel, Jahrbuch). Papier und Tusche aus abenteuer.css; Maße in rem (1rem = 1/192 Bildbreite). */
+.b-wurzel.ab.sk { background: #f3d9b4; }
+.sk .b-knopf.blass { opacity: .5; }
+@keyframes sk-wackel { 0%, 86%, 100% { transform: none; } 89% { transform: rotate(-2.4deg); } 92% { transform: rotate(2.4deg); } 95% { transform: rotate(-1.6deg); } 98% { transform: rotate(1deg); } }
+html[data-animation="hoch"] .sk .wackelt { animation: sk-wackel 4.5s ease-in-out infinite; }
+
+/* Eingang: der Dachboden */
+.b-wurzel.ab.sk-eingang { background: #6a3e2a url("/bilder/spiele/schatzkiste/dachboden.jpg") center / cover; }
+.sk-eingang .ab-kopf > div:first-child { padding: 1.4rem 3rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; }
+.sk-eingang .b-hilfe { align-self: flex-start; padding: .8rem 2rem; border-radius: 2rem; background: rgba(255, 250, 240, .92); }
+.sk-boden { flex: 1; min-height: 0; display: grid; grid-template-columns: 78rem minmax(0, 1fr); align-items: end; gap: 4rem; }
+.sk-kiste { width: 66rem; justify-self: center; align-self: end; margin-bottom: 1rem; transform-origin: 50% 92%; }
+.sk-tueren { align-self: center; display: grid; gap: 2.4rem; }
+.b-wurzel .sk-tuer { position: relative; display: grid; grid-template-columns: 13rem 1fr; align-items: center; column-gap: 2.4rem; min-height: 20rem; padding: 2rem 3rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: left; }
+.sk-tuer i { grid-row: span 2; font: normal 10rem/1 "FF Spiel", "FF Emoji"; text-align: center; }
+.sk-tuer b { align-self: end; font-size: 4.4rem; font-weight: 800; line-height: 1.15; } .sk-tuer span { align-self: start; font-size: 2.9rem; color: var(--leise); }
+.sk-tuer em { position: absolute; right: 2rem; top: -2rem; min-width: 6.4rem; height: 6.4rem; padding: 0 1.4rem; display: grid; place-items: center; border-radius: 4rem; border: .5rem solid var(--tusche); background: #ff6a5a; color: #fff; font: normal 800 3.6rem/1 "FF Text", sans-serif; }
+.b-wurzel .sk-tuer.gewaehlt { background: var(--fokus); }
+
+/* Überraschungspost */
+.sk-oben { flex: none; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3rem; min-height: 35rem; }
+.sk-pakete { display: flex; gap: 2.4rem; }
+.b-wurzel .sk-paket { position: relative; flex: 1 1 0; max-width: 32rem; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 1.8rem 1.4rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; }
+.sk-paket i { font: normal 13rem/1.05 "FF Spiel", "FF Emoji"; transform-origin: 50% 90%; } .sk-paket u { position: absolute; right: 1.4rem; top: 1.2rem; font: 5.4rem/1 "FF Spiel", "FF Emoji"; text-decoration: none; }
+.sk-paket b { font-size: 3rem; font-weight: 800; line-height: 1.15; } .sk-paket span { font-size: 2.4rem; color: var(--leise); }
+.sk-paket.sk-fest { background: #ffe6f0; } .sk-paket.sk-brief { background: #e8f4ff; }
+.sk-paket.morgen { background: #eadfce; } .sk-paket.morgen i { filter: grayscale(.75); opacity: .6; }
+.b-wurzel .sk-paket.gewaehlt { background: var(--fokus); }
+.sk-paket.wackelt { animation: none !important; } html[data-animation="hoch"] .sk-paket.wackelt i { animation: sk-wackel 4.5s ease-in-out infinite; }
+@keyframes sk-auf { 30% { transform: scale(1.12) rotate(-5deg); } 55% { transform: scale(1.12) rotate(5deg); } 100% { transform: scale(1.7); opacity: 0; } }
+.sk-paket.auf i, html[data-animation="hoch"] .sk-paket.auf i { animation: sk-auf .7s ease-in forwards; } html[data-animation="aus"] .sk-paket.auf i { animation: none; }
+.sk-geheim { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.6rem; padding: 2rem 2.6rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fff3cf; }
+.sk-geheim h2 { font-size: 3.2rem; font-weight: 800; }
+.sk-satz { display: flex; flex-wrap: wrap; gap: 1rem 2rem; } .sk-satz span { display: flex; gap: .4rem; }
+.sk-satz i { width: 3.7rem; height: 4.6rem; display: grid; place-items: center; border-bottom: .4rem solid var(--tusche); font: normal 800 3.2rem/1 "FF Text", sans-serif; }
+.sk-satz i.da { border-radius: .8rem; border: .3rem solid var(--tusche); background: #ffd46b; }
+.b-wurzel.ab .sk-alt { padding: .8rem 2rem; font-size: 2.5rem; }
+.sk-funde { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(13, 1fr); grid-auto-rows: 1fr; gap: 1rem; padding: .8rem; }
+.b-wurzel .sk-fund { display: grid; place-items: center; min-width: 0; border-radius: 2rem; --ecke: 2rem; border: .4rem solid var(--tusche); background: #fffaf0; }
+.sk-fund i { font: normal 6.4rem/1 "FF Spiel", "FF Emoji"; }
+.sk-fund.leer { border: .3rem dashed rgba(74, 24, 8, .4); background: rgba(255, 250, 240, .35); color: rgba(74, 24, 8, .78); font-size: 2.6rem; font-weight: 700; }
+.b-wurzel .sk-fund.gewaehlt { background: var(--fokus); }
+.sk-leer { display: flex; align-items: center; gap: 2.4rem; padding: 2rem 3rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; font-size: 3.2rem; font-weight: 700; }
+.sk-leer > div { flex: none; width: 22rem; } .sk-leer :is(.franzi, svg, img) { display: block; width: 100%; height: auto; }
+.sk-leer.gross { flex: 1; min-height: 0; justify-content: center; } .sk-leer.gross > div { width: 34rem; } .sk-leer.gross p { max-width: 70rem; }
+.sk-briefe { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1.6rem; padding: .8rem; }
+.b-wurzel .sk-briefzeile { flex: none; display: grid; grid-template-columns: 9rem 1fr auto; align-items: center; column-gap: 2rem; padding: 1.4rem 2.4rem; border-radius: 2.4rem; --ecke: 2.4rem; border: .4rem solid var(--tusche); background: #fffaf0; text-align: left; }
+.sk-briefzeile i { grid-row: span 2; font: normal 7rem/1 "FF Spiel", "FF Emoji"; } .sk-briefzeile b { font-size: 3.2rem; } .sk-briefzeile span { font-size: 2.5rem; color: var(--leise); } .sk-briefzeile p { grid-column: 2 / -1; font-size: 2.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-wurzel .sk-briefzeile.gewaehlt { background: var(--fokus); }
+
+/* Der Brief */
+.sk-lesen .ab-kopf h1 { font-size: 5.8rem; }
+.sk-blatt { flex: 1; min-height: 0; display: grid; grid-template-columns: 46rem minmax(0, 1fr); gap: 5rem; padding: 4rem 5rem; border-radius: 4rem; border: .6rem solid var(--tusche); background: linear-gradient(#fffdf6, #fff1d6); }
+.sk-bild { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem; }
+.sk-bild > i { width: 40rem; height: 40rem; display: grid; place-items: center; border-radius: 50%; border: .6rem solid var(--tusche); background: #ffe2a0; font: normal 24rem/1 "FF Spiel", "FF Emoji"; }
+.sk-buchstabe { display: flex; align-items: center; gap: 1.6rem; font-size: 3rem; font-weight: 700; } .sk-buchstabe b { width: 7rem; height: 8rem; display: grid; place-items: center; border-radius: 1.4rem; border: .4rem solid var(--tusche); background: #ffd46b; font-size: 5.4rem; }
+.sk-dia { padding: .8rem 2.4rem; border-radius: 4rem; border: .4rem solid var(--tusche); background: #dff1ff; font-size: 3.2rem; font-weight: 800; }
+.sk-text { display: flex; flex-direction: column; justify-content: center; gap: 2rem; min-height: 0; }
+.sk-text .sk-brief { font-size: 3.7rem; line-height: 1.38; white-space: pre-line; } .sk-text .sk-von { font-size: 3.2rem; font-weight: 800; color: var(--akzent); }
+.sk-blatt.kurz .sk-brief { font-size: 5rem; line-height: 1.3; }
+.sk-text p { text-wrap: pretty; }
+.sk-blatt.lang .sk-brief { font-size: 3rem; line-height: 1.32; }
+.sk-text .sk-aufgabe { padding: 1.6rem 2.4rem; border-radius: 2rem; border: .4rem solid var(--tusche); background: #e6f6d8; font-size: 3.4rem; font-weight: 700; line-height: 1.3; }
+.sk-fakt { padding: 1.4rem 2.4rem; border-left: 1rem solid #ff9a5a; border-radius: 1rem; background: rgba(255, 154, 90, .16); } .sk-fakt b { font-size: 2.8rem; color: var(--akzent); } .sk-fakt p { font-size: 3rem; line-height: 1.3; }
+.sk-text .ab-knoepfe { margin-top: .6rem; } .sk-text .falsch { opacity: .4; text-decoration: line-through; }
+
+/* Zeitkapsel */
+.b-wurzel.ab.sk:is(.zk-garten, .zk-packen, .zk-fragen, .zk-bilder, .zk-ton, .zk-tage, .zk-schreiben, .zk-offen, .zk-gross) { background: linear-gradient(rgba(255, 246, 224, var(--dunst, .86)), rgba(255, 246, 224, var(--dunst, .86))), url("/bilder/spiele/schatzkiste/garten.jpg") center / cover; }
+.b-wurzel.ab.sk.zk-garten { --dunst: 0; } .zk-garten .ab-kopf > div:first-child { padding: 1rem 3rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; } .zk-garten .b-hilfe { align-self: flex-start; padding: .6rem 2rem; border-radius: 2rem; background: rgba(255, 250, 240, .92); }
+.zk-reihe { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2.4rem; }
+.b-wurzel .zk-kapsel { width: 43rem; height: 37rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: 1.6rem; min-width: 0; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; }
+.zk-kapsel img { height: 17rem; } .zk-kapsel > i { font: normal 13rem/1.2 "FF Spiel", "FF Emoji"; }
+.zk-kapsel b { max-width: 100%; font-size: 3.2rem; line-height: 1.15; overflow-wrap: anywhere; } .zk-kapsel span { font-size: 2.8rem; font-weight: 700; color: var(--akzent); } .zk-kapsel small { font-size: 2.3rem; color: var(--leise); }
+.zk-kapsel.neu { border-style: dashed; background: #fff3cf; } .zk-kapsel.reif { background: #ffe48a; } .zk-kapsel.offen { background: #eef7e2; }
+.b-wurzel .zk-kapsel.gewaehlt { background: var(--fokus); }
+.zk-werkbank { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 48rem; gap: 4rem; align-items: center; }
+.zk-liste { display: grid; gap: 1.6rem; }
+.b-wurzel .zk-zeile { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 6rem; align-items: center; column-gap: 2rem; height: 14rem; padding: 0 3rem 0 2rem; border-radius: 2.6rem; --ecke: 2.6rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: left; }
+.zk-zeile i { grid-row: span 2; font: normal 7rem/1 "FF Spiel", "FF Emoji"; text-align: center; } .zk-zeile b { align-self: end; font-size: 3.6rem; } .zk-zeile span { align-self: start; grid-column: 2; font-size: 2.8rem; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zk-zeile em { grid-column: 3; grid-row: 1 / span 2; font: normal 800 5rem/1 sans-serif; color: #3d8b3a; } .zk-zeile.da { background: #eef7e2; }
+.b-wurzel .zk-zeile.gewaehlt { background: var(--fokus); }
+.zk-rechts { display: grid; justify-items: center; gap: 4rem; } .zk-rechts img { width: 40rem; } .b-wurzel.ab .zk-zu { font-size: 4.2rem; padding: 2rem 5rem; background: #ffd46b; } .b-wurzel.ab .zk-zu.gewaehlt { background: var(--fokus); }
+.zk-antworten { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1rem; padding: .8rem; }
+.b-wurzel .zk-frage { flex: none; display: grid; grid-template-columns: 62rem minmax(0, 1fr); align-items: center; gap: 2.4rem; min-height: 8.2rem; padding: .8rem 2.6rem; border-radius: 2.2rem; border: .4rem solid var(--tusche); background: #fffaf0; text-align: left; }
+.zk-frage b { font-size: 3.1rem; line-height: 1.2; } .zk-frage span { font-size: 3rem; line-height: 1.25; color: var(--leise); overflow-wrap: anywhere; } .zk-frage.da { background: #eef7e2; } .zk-frage.da span { color: var(--schrift); }
+.b-wurzel .zk-frage.gewaehlt { background: var(--fokus); }
+.zk-schreiben .ab-seite { justify-content: space-between; } .zk-blatt { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: 2rem 4rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffdf6; }
+.zk-feld { font-size: 4.6rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-wrap; } .zk-marke { display: inline-block; width: .5rem; height: 5rem; margin: 0 .2rem; vertical-align: middle; background: var(--akzent); } .zk-blatt small { font-size: 2.4rem; color: var(--leise); }
+.zk-schreiben .pf-tasten { flex: none; margin-top: 0; border: .4rem solid var(--tusche); }
+.zk-fotos { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 21rem; gap: 1.8rem; padding: .8rem; align-content: start; }
+.b-wurzel .zk-foto { position: relative; min-width: 0; display: grid; place-items: center; padding: 1rem; border-radius: 2rem; --ecke: 2rem; border: .4rem solid var(--tusche); background: #fff; overflow: hidden; }
+.zk-foto img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; } .zk-foto em { position: absolute; right: 1rem; top: 1rem; width: 6rem; height: 6rem; display: none; place-items: center; border-radius: 50%; border: .4rem solid var(--tusche); background: #8fce5a; font: normal 800 3.4rem/1 sans-serif; } .zk-foto.da em { display: grid; }
+.zk-aufnahme { flex: 1; min-height: 0; display: grid; grid-template-columns: 44rem minmax(0, 1fr); align-items: center; gap: 9rem; padding: 0 4rem; } .zk-franzi :is(.franzi, svg, img) { display: block; width: 100%; height: auto; }
+.zk-satz { font-size: 4.4rem; font-weight: 700; line-height: 1.3; min-height: 11.4rem; } .zk-pegel { height: 4.4rem; margin-top: 2rem; border-radius: 3rem; border: .4rem solid var(--tusche); background: #fffaf0; overflow: hidden; } .zk-pegel i { display: block; height: 100%; background: #ff7a5a; transform: scaleX(0); transform-origin: 0 50%; }
+.b-wurzel.ab.zk-nimmt .ab-knoepfe .b-knopf:first-child { background: #ff7a5a; }
+.zk-tagwahl { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 22rem; align-content: center; gap: 2.4rem; }
+.b-wurzel .zk-tag { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; } .zk-tag b { font-size: 3.8rem; } .zk-tag span { font-size: 3rem; color: var(--leise); } .zk-tag.da { background: #eef7e2; }
+.b-wurzel :is(.zk-tag, .zk-foto).gewaehlt { background: var(--fokus); }
+.zk-inhalt { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 58rem; gap: 3rem; } .zk-inhalt.ohne { grid-template-columns: 90rem; justify-content: center; }
+.b-wurzel .zk-damals { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 2.4rem; padding: 1.4rem 2.4rem; border-radius: 2.2rem; border: .4rem solid var(--tusche); background: #fffaf0; text-align: left; }
+.zk-damals b { grid-column: 1 / -1; font-size: 2.9rem; } .zk-damals span { font-size: 3rem; line-height: 1.25; overflow-wrap: anywhere; } .zk-damals small { display: block; font-size: 2.2rem; font-weight: 800; color: var(--akzent); } .zk-damals .fehlt { color: var(--leise); }
+.b-wurzel .zk-damals.gewaehlt { background: var(--fokus); }
+.zk-seite { display: flex; flex-direction: column; justify-content: center; gap: 2.4rem; min-height: 0; } .zk-kleinbilder { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 17rem; gap: 1.4rem; } .zk-kleinbilder:has(:only-child) { grid-template-columns: 1fr; grid-auto-rows: 34rem; }
+.zk-zahlen { padding: 1.8rem 2.4rem; border-radius: 2.4rem; border: .4rem solid var(--tusche); background: #fff3cf; } .zk-zahlen h2 { font-size: 3rem; } .zk-zahlen ul { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: .8rem; } .zk-zahlen li { display: flex; align-items: center; gap: 1.4rem; font-size: 2.7rem; } .zk-zahlen i { width: 5rem; font: normal 3.8rem/1 "FF Spiel", "FF Emoji"; text-align: center; }
+.zk-gross .ab-seite { align-items: center; } .zk-gross .ab-kopf, .zk-gross .b-hilfe { align-self: stretch; } .zk-bild { flex: 1; min-height: 0; display: grid; place-items: center; } .zk-bild img { max-width: 150rem; max-height: 74rem; border: 1.4rem solid #fff; box-shadow: 0 1rem 3rem rgba(40, 20, 5, .35); }
+
+/* Jahrbuch */
+.b-wurzel.ab.jb { background: linear-gradient(#a8704a, #7a4a34); } .jb .ab-seite { padding: 2.4rem 6rem 1.6rem; gap: 1.6rem; } .overlay .jb.jb :is(h1, .ab-laedt) { color: #fff6e6; } .b-wurzel.jb .b-hilfe, .b-wurzel.jb .b-hilfe * { color: #ffe9c8; } .jb .ab-kopf h1 { font-size: 4.6rem; }
+.jb-buch { flex: 1; min-height: 0; display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 3rem; }
+.jb-aufschlag { display: flex; padding: 1.2rem; border-radius: 1.6rem; border: .5rem solid var(--tusche); background: #8f3a24; box-shadow: 0 1.6rem 4rem rgba(20, 8, 2, .5); }
+.b-wurzel .jb-seite { width: 58rem; aspect-ratio: 1000 / 1414; border-radius: .6rem; --ecke: .6rem; background: #fffaf0; overflow: hidden; } .jb-seite canvas { width: 100%; height: 100%; }
+.jb-seite.links { border-right: .2rem solid rgba(74, 24, 8, .35); }
+.b-wurzel.ab .jb-pfeil { padding: 3rem 2.4rem; font-size: 4rem; } .jb-jahre { display: flex; gap: 1.4rem; position: absolute; right: 46rem; top: 2.2rem; } .b-wurzel.ab .jb-jahre .b-knopf { padding: .8rem 2rem; font-size: 2.6rem; } .b-wurzel.ab .jb-jahre .an { background: #ffd46b; }
+@keyframes jb-rechts { from { transform: perspective(200rem) rotateY(-70deg); } } @keyframes jb-links { from { transform: perspective(200rem) rotateY(70deg); } }
+.jb-seite.rechts { transform-origin: 0 50%; } .jb-seite.links { transform-origin: 100% 50%; }
+.jb-seite.rechts.blaettert { animation: jb-rechts .35s ease-out; } .jb-seite.links.blaettert { animation: jb-links .35s ease-out; }
+.b-wurzel.ab:is(.fit, .sk) .ab-marke { font-family: "FF Text", "FF Spiel", "FF Emoji", sans-serif; }
+body:has(.b-wurzel.sk) .sp-andenken, body:has(.b-wurzel.fit) .sp-andenken { left: auto; right: 3rem; top: 2rem; bottom: auto; }      /* unten stehen die Antworten */

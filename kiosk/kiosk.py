@@ -43,6 +43,7 @@ ANKER_ZURUECK = ("#spiel-kinderwelten", "#spiel-musikstudio/songbuch", "#spiel-b
 ANKER_TEST = ("#sonne-1-huegel", "#sonne-1-ostsee", "#sonne-1-wald", "#nacht", "#gute-nacht", "#pause-60", "#schoner",
               "#spiel-franzi", "#bildrand", "#nachtbitte")                                        # 8.0.200: Prüfbild Bildrand
 LABWC_RC = os.path.expanduser("~/.config/labwc/rc.xml")
+STARTBILD_FERTIG = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "fernsehfranzi-startseite-da")      # 9.3.2: wie in startbild.py
 REGEL_ANFANG, REGEL_ENDE = "<!-- KIOSK-PROGRAMM ANFANG -->", "<!-- KIOSK-PROGRAMM ENDE -->"
 
 log = logging.getLogger("kiosk")
@@ -469,6 +470,15 @@ class Kiosk:
         if self.aufloesung_soll() == "720p":
             schalter.append("--force-device-scale-factor=0.6667")
         return schalter
+
+    @staticmethod
+    def startbild_beenden():
+        """9.3.2: Chromium ist da - kiosk/startbild.py darf gehen."""
+        try:
+            with open(STARTBILD_FERTIG, "w"):
+                pass
+        except OSError as fehler:
+            log.warning("Startbild: %s", fehler)
 
     def starte_chromium(self):
         zoom_zuruecksetzen(os.path.join(self.daten, "chromium-profil"))       # 8.0.159
@@ -1200,6 +1210,7 @@ class Kiosk:
             try:
                 self.bildschirm_einstellen()
                 self.starte_chromium()
+                self.startbild_beenden()
                 self.chromium.wait()
                 log.warning("Chromium beendet (Code %s).", self.chromium.returncode)
                 if self.yt is not None:          # v9: die Liste dahinter ist weg - mit der Startseite neu anfangen

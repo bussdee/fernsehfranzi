@@ -12,7 +12,8 @@ import { spielKachel } from "./retro.js";
 const ZU_ZWEIT = new Set(["spiel-memory", "spiel-vier", "spiel-handys"]);
 const KURZ = new Set(["spiel-memory", "spiel-vier", "spiel-puzzle", "spiel-huepfen"]);
 /* Spiele mit eigenem Titelbild unter bilder/start/spiele/ */
-const MIT_BILD = new Set(["spiel-memory", "spiel-vier", "spiel-puzzle", "spiel-garten", "spiel-keks", "spiel-labyrinth", "spiel-huepfen", "spiel-handys"]);
+const MIT_BILD = new Set(["spiel-memory", "spiel-vier", "spiel-puzzle", "spiel-garten", "spiel-keks", "spiel-labyrinth", "spiel-huepfen", "spiel-handys",
+  "spiel-zauberstift", "spiel-insel", "spiel-tierrettung", "spiel-atelier"]);
 
 const programm = (a) => a.typ === "desktop";
 /** Kachel eines eigenen Spiels oder Programms */
@@ -35,9 +36,9 @@ function zuletzt({ apps, retro, games, gestaltung, anzahl }) {
 /** {zuletzt, filter, eintraege, leer} - drin = Kacheln des Bereichs in der Reihenfolge der Eltern (samt Retro-Ordner) */
 export function bibliothek({ alle, drin, retro, games, gestaltung, wahl, anzahl }) {
   const apps = alle.filter((a) => !a.im_studio), lieb = new Set(gestaltung.lieblinge || []), mitRetro = games && retro?.da;
-  const eigene = drin.filter((a) => !a.ordner), retros = (liste) => (mitRetro ? (liste || []).map((s) => ({ ...spielKachel(s, games), bildkachel: true })) : []);
+  const eigene = drin.filter((a) => !a.ordner && !a.regal), retros = (liste) => (mitRetro ? (liste || []).map((s) => ({ ...spielKachel(s, games), bildkachel: true })) : []);
   const listen = {
-    alle: () => drin.map((a) => (a.ordner ? { ...a, bildkachel: true, motiv: "cyber" } : karte(a))),
+    alle: () => drin.map((a) => (a.ordner || a.regal ? { ...a, bildkachel: true, motiv: a.regal ? "werkstatt" : "cyber" } : karte(a))),
     lieblinge: () => [...eigene.filter((a) => lieb.has(a.id)).map((a) => karte(a)), ...(retro?.lieblinge_auto ? [] : retros(retro?.lieblinge))],
     zweit: () => [...eigene.filter((a) => ZU_ZWEIT.has(a.id)).map((a) => karte(a)), ...retros(retro?.zweit)],
     kurz: () => eigene.filter((a) => KURZ.has(a.id)).map((a) => karte(a)),

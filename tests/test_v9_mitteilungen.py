@@ -57,7 +57,8 @@ class Center(Basis):
         self.assertIn("Der Speicher ist fast voll.", text)
         self.assertNotIn("Essen ist fertig!", text, "Nachrichten von Menschen stehen im Postfach")
         self.assertIn("Eine neue Nachricht", text)
-        s.keyboard.press("ArrowDown")
+        for _ in range(2):                                                        # 9.3: ganz oben steht der Timer
+            s.keyboard.press("ArrowDown")
         s.wait_for_selector(".mz-knopf.gewaehlt:has-text('Alle gelesen')")
         s.keyboard.press("Enter")
         s.wait_for_function("() => !document.querySelector('.mz-eintrag.neu')")

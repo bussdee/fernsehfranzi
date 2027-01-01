@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=FernsehFranzi
+Description=Franzi winkt, solange das Gerät hochfährt
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/fernsehfranzi
+ScriptFile=/usr/share/plymouth/themes/fernsehfranzi/fernsehfranzi.script

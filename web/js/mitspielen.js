@@ -3,7 +3,10 @@
  * Das Handy scannt den QR-Code am Fernseher (…/mitspielen?r=<Schlüssel>) oder gibt den Raumcode ein, wählt Namen und
  * Tier und ist dabei. Danach fragt die Seite den Fernseh-Pi regelmäßig nach der eigenen Ansicht und zeigt sie an:
  *   warten · buzzer · wahl · malen · knoepfe · daumen · ergebnis · mikro (8.0.141, Lautstärke-Rakete über HTTPS)
- *   Lenkfeld (8.0.148, steuerung „neigen“): Neigen über HTTPS, sonst Finger aufs Feld
+ *   Lenkfeld (steuerung „neigen“): Daumen-Stick oder Neigen (nur über HTTPS)
+ *   Schüttelfeld (9.1.2, steuerung „schuetteln“): Handy schütteln, sonst schnell tippen
+ * v10: Gelenkt wird mit dem Daumen; wer will, stellt auf Bewegung um (Neigen, Schütteln). Dann schaltet das Antippen den Sensor ein. Geht es nicht, steht da, woran es
+ * liegt und was hilft. Der Fernseher schickt Rückmeldungen (Treffer, Stoß, Sieg): Das Handy vibriert, klingt und blitzt.
  * Nichts wird gespeichert außer dem eigenen Geheimnis im sessionStorage (zum Wiederverbinden nach WLAN-Abbruch).
  * Eigenständig (keine Module von der Startseite): dieser Server liefert nur diese Seite. */
 
@@ -14,7 +17,8 @@ const meldungBox = document.getElementById("meldung");
 const params = new URLSearchParams(location.search);
 let sitzung = lies() || {};
 let letzte = "", zustand = null, abfrage = null, malen = null, fehlschlaege = 0, wachHalter = null;
-const SPIEL_BILD = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎵", rakete: "🚀", klatsch: "👏", murmel: "🔵", rennen: "🏎️" };
+const SPIEL_BILD = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎵", rakete: "🚀", klatsch: "👏", murmel: "🔵", rennen: "🏎️",
+                     ball: "🏓", abwehr: "👾", guckt: "👀", floss: "🛟" };
 
 function el(tag, attr = {}, ...kinder) {
   const e = document.createElement(tag);
@@ -73,14 +77,19 @@ async function anfrage(pfad, daten) {
 }
 
 /* ---------------------------------------------------------------- Beitreten */
+function ichVonGestern() { try { return JSON.parse(localStorage.getItem("ff-mitspiel-ich") || "{}") || {}; } catch (_) { return {}; } }
+
 function beitretenSeite(hinweis = "") {
   stoppeAbfrage();
   ichBox.textContent = "";
-  let symbol = SYMBOLE[Math.floor(Math.random() * SYMBOLE.length)];
+  const vorher = ichVonGestern();                                  /* 9.1.2: Name und Tier vom letzten Mal */
+  let symbol = SYMBOLE.includes(vorher.symbol) ? vorher.symbol : SYMBOLE[Math.floor(Math.random() * SYMBOLE.length)];
   const schluessel = params.get("r") || sitzung.schluessel || "";
   const code = el("input", { class: "eingabe gross", maxlength: 6, placeholder: "Raumcode", autocapitalize: "characters", autocomplete: "off" });
   const name = el("input", { class: "eingabe", maxlength: 16, placeholder: "Dein Name", autocomplete: "nickname" });
+  name.value = String(vorher.name || "").slice(0, 16);
   const leicht = el("input", { type: "checkbox", id: "leicht" });
+  leicht.checked = vorher.leicht === true;
   const tiere = el("div", { class: "tiere" }, ...SYMBOLE.map((s) => el("button", {
     type: "button", class: "tier" + (s === symbol ? " an" : ""), text: s,
     onclick: (e) => { symbol = s; tiere.querySelectorAll(".tier").forEach((t) => t.classList.toggle("an", t === e.currentTarget)); },
@@ -97,17 +106,20 @@ function beitretenSeite(hinweis = "") {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     los.disabled = true;
+    const bereit = handyBereit();                                  /* direkt im Antippen - nur dann darf der Browser fragen */
     try {
       const d = await anfrage("/api/raum/beitreten", { schluessel: schluessel || code.value.trim().toUpperCase(), name: name.value,
                                                        symbol, leicht: leicht.checked });
       sitzung = { schluessel: schluessel || code.value.trim().toUpperCase(), geheim: d.geheim };
       merke(sitzung);
+      try { localStorage.setItem("ff-mitspiel-ich", JSON.stringify({ name: name.value.trim(), symbol, leicht: leicht.checked })); } catch (_) { /* privat */ }
+      bereit.then(sensorMelden);
       history.replaceState(null, "", "/mitspielen");
       starteAbfrage();
     } catch (f) { zeigeMeldung(f.message, true); los.disabled = false; }
   });
   buehne.replaceChildren(form);
-  setTimeout(() => name.focus(), 50);
+  if (!name.value) setTimeout(() => name.focus(), 50);
 }
 
 /* ---------------------------------------------------------------- Abfragen */
@@ -154,7 +166,7 @@ function zeige(d, sofort = false) {
   lenkfeld(d);                                                     /* 8.0.148: Neige-Steuerung */
   ichBox.textContent = `${d.ich.symbol} ${d.ich.name} · ${d.ich.punkte} ⭐`;
   document.body.dataset.spiel = d.spiel_id || (d.ansicht === "ergebnis" ? "ergebnis" : "warten");
-  const schluessel = JSON.stringify([d.version, d.ansicht, d.titel, d.text, d.optionen, d.wort, d.knoepfe, d.aktiv, d.gegeben, d.platz]);
+  const schluessel = JSON.stringify([d.version, d.ansicht, d.titel, d.text, d.optionen, d.wort, d.knoepfe, d.aktiv, d.gegeben, d.platz, d.spiel_id ? "" : [sensor.stand, wahl.art, d.bewegung]]);
   if (d.ansicht === "malen" && malen && malen.wort === d.wort) { malen.rest(d.rest); return; }       /* nicht neu aufbauen, solange gemalt wird */
   if (schluessel === letzte && !sofort) { const r = buehne.querySelector(".rest"); if (r && d.rest !== undefined) r.textContent = d.ansicht === "ergebnis" ? `Gleich geht's weiter … ${d.rest} s` : `⏳ ${d.rest} s`; return; }
   letzte = schluessel;
@@ -164,7 +176,8 @@ function zeige(d, sofort = false) {
   const rest = d.rest !== undefined ? el("div", { class: "rest", text: `⏳ ${d.rest} s` }) : null;
   const ansichten = {
     warten: () => [d.spiel_id ? null : el("div", { class: "warten-bild", text: d.ich.symbol }), titel, text,
-      d.gewaehlt ? el("p", { class: "antwort-box", text: `Deine Antwort: ${d.gewaehlt}` }) : null, el("div", { class: "warten-punkte" }, el("i"), el("i"), el("i"))],
+      d.gewaehlt ? el("p", { class: "antwort-box", text: `Deine Antwort: ${d.gewaehlt}` }) : null, el("div", { class: "warten-punkte" }, el("i"), el("i"), el("i")),
+      d.spiel_id ? null : sensorKarte()],
     buzzer: () => [titel, text, el("div", { class: "buzzer-box" }, el("button", { class: "buzzer", type: "button", text: "BUZZ!", onclick: () => aktion({ art: "buzz" }) }))],
     wahl: () => [titel, text, rest, el("div", { class: "optionen" }, ...(d.optionen || []).map((o, i) =>
       el("button", { class: "option o" + i, type: "button", text: o, onclick: () => aktion({ art: "wahl", index: i }) })))],
@@ -189,23 +202,172 @@ function zeige(d, sofort = false) {
   if (lenkung.an && lenkung.knoten) buehne.append(lenkung.knoten);     /* 8.0.148: Lenkfeld bleibt (Sensor, Ruhelage) */
 }
 
-/* ---------------------------------------------------------------- Neige-Steuerung (8.0.148)
-   Spiele mit steuerung „neigen“ (Murmel-Labyrinth, RC-Wettrennen): unten erscheint ein Lenkfeld. Über HTTPS lenkt man durch
-   Neigen des Handys (iPhones fragen einmal nach Erlaubnis), sonst - oder ohne Sensor - mit dem Finger auf dem Feld.
-   „Mitte setzen“ merkt sich die gerade gehaltene Lage als Ruhelage. Geschickt werden nur x/y (je -1..1), höchstens etwa
-   12-mal je Sekunde und nur bei Änderung (sonst einmal je Sekunde als Lebenszeichen). */
-const NEIGE_GRAD = 25, TOTZONE = 0.06, SENDE_MS = 80;
-const lenkung = { an: false, knoten: null, punkt: null, info: null, sensor: false, ruhe: null, roh: [0, 0], x: 0, y: 0,
-                  finger: false, gesendet: [9, 9], zuletzt: 0, unterwegs: false, uhr: 0, sensorZeit: 0 };
+/* ---------------------------------------------------------------- Bewegungssensor (9.1.2)
+   Ein Sensor für alle Spiele. Beim Antippen von „Mitspielen“ (oder „Bewegung einschalten“) fragt die Seite, wo der Browser das
+   verlangt (iPhone, neues Chrome). Entscheidend ist nicht die Antwort, sondern ob wirklich Werte ankommen. stand:
+     ok · finger (noch nicht eingeschaltet) · gesperrt (Browser verbietet es) · fehlt (keine Werte) · unsicher (kein HTTPS) */
+const sensor = { stand: "finger", grund: "", lage: 0, stoss: 0, gemeldet: "", hoert: false };
+const IST_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function sensorHoeren() {                                  /* erneut anmelden: iPhones liefern erst nach der Erlaubnis */
+  for (const [art, fn] of [["deviceorientation", beiLage], ["devicemotion", beiBewegung]]) {
+    window.removeEventListener(art, fn);
+    window.addEventListener(art, fn);
+  }
+}
+const warte = (ms) => new Promise((f) => setTimeout(f, ms));
+
+async function sensorErlaubnis() {
+  const aus = [];
+  for (const n of ["accelerometer", "gyroscope"]) {
+    try { aus.push((await navigator.permissions.query({ name: n })).state); } catch (_) { /* kennt der Browser nicht */ }
+  }
+  return aus;
+}
+
+/** Fragt (nur mit fragen = true, direkt im Antippen aufrufen) und wartet auf echte Werte. */
+async function sensorAn(fragen) {
+  sensorAn.laeuft = true;
+  try { await sensorPruefen(fragen); } finally { sensorAn.laeuft = false; }
+}
+async function sensorPruefen(fragen) {
+  if (!window.isSecureContext) return sensorStand("unsicher", "kein HTTPS");
+  if (typeof DeviceOrientationEvent === "undefined" && typeof DeviceMotionEvent === "undefined") return sensorStand("fehlt", "Browser kennt keinen Sensor");
+  const offen = !fragen ? [] : [window.DeviceMotionEvent, window.DeviceOrientationEvent].filter((K) => typeof K?.requestPermission === "function")
+    .map((K) => { try { return Promise.resolve(K.requestPermission()).catch((f) => f.name || "Fehler"); } catch (f) { return Promise.resolve(f.name || "Fehler"); } });
+  sensorHoeren();
+  const antworten = await Promise.all(offen);
+  sensorHoeren();
+  const seit = Date.now();
+  for (let i = 0; i < 15 && sensor.lage < seit && sensor.stoss < seit; i++) await warte(100);
+  const erlaubnis = await sensorErlaubnis(), grund = `Antwort: ${antworten.join("/") || "nicht gefragt"}, Einstellung: ${erlaubnis.join("/") || "unbekannt"}`;
+  if (sensor.lage >= seit || sensor.stoss >= seit) return sensorStand("ok", grund);
+  if (antworten.includes("denied") || erlaubnis.includes("denied")) return sensorStand("gesperrt", grund);
+  if (!fragen || antworten.some((a) => a !== "granted")) return sensorStand("finger", grund);
+  return sensorStand("fehlt", grund);
+}
+
+function sensorStand(stand, grund) {
+  sensor.stand = stand; sensor.grund = grund;
+  sensorMelden();
+  lenkTexte();
+  if (zustand && !zustand.spiel_id && zustand.ansicht === "warten") zeige(zustand);
+}
+
+function browserKurz() {                                   /* nur Name und Hauptversion, keine Geräte-Kennung */
+  const u = navigator.userAgent, m = u.match(/(SamsungBrowser|Firefox|FxiOS|CriOS|EdgA|OPR|Chrome)\/(\d+)/) || u.match(/(Version)\/(\d+)/);
+  return `${navigator.brave ? "Brave" : m ? (m[1] === "Version" ? "Safari" : m[1]) : "?"} ${m ? m[2] : ""} ${IST_IPHONE ? "iPhone" : /Android/.test(u) ? "Android" : "anderes Gerät"}`.replace(/\s+/g, " ");
+}
+async function sensorMelden() {
+  const text = `${sensor.stand}|${sensor.grund}`;
+  if (!sitzung.geheim || sensor.gemeldet === sitzung.geheim + text) return;
+  sensor.gemeldet = sitzung.geheim + text;
+  try { await anfrage("/api/raum/sensor", { stand: sensor.stand, grund: `${sensor.grund}, ${browserKurz()}` }); } catch (_) { sensor.gemeldet = ""; }
+}
+
+/** Alles auf einmal im ersten Antippen: Sensor fragen, Ton freischalten, danach Vollbild (sonst dreht Android beim Neigen das Bild). */
+async function handyBereit() {
+  tonFrei();
+  if (mitBewegung()) await sensorAn(true);
+  await vollbild();
+}
+/* v10: Lenken geht ab Werk mit dem Daumen. Wer Neigen und Schütteln mag, stellt um; das Handy merkt es sich. Die Eltern können Bewegung sperren. */
+function gemerkt(name, werte) { try { const w = localStorage.getItem(name); return werte.includes(w) ? w : werte[0]; } catch (_) { return werte[0]; } }
+const wahl = { art: gemerkt("ff-lenkart", ["finger", "bewegung"]), gefuehl: gemerkt("ff-lenkgefuehl", ["normal", "ruhig", "flink"]) };
+function waehle(feld, name, wert) { wahl[feld] = wert; try { localStorage.setItem(name, wert); } catch (_) { /* privat */ } }
+const bewegungErlaubt = () => zustand?.bewegung !== false;
+const mitBewegung = () => wahl.art === "bewegung" && bewegungErlaubt();
+async function lenkartSetzen(art) {
+  waehle("art", "ff-lenkart", art);
+  lenkung.ruhe = null; lenkung.x = 0; lenkung.y = 0;
+  if (art === "bewegung") { tonFrei(); await sensorAn(true); await vollbild(); } else sensorStand("finger", "lenkt mit dem Finger");
+  if (lenkung.an) { const an = lenkung.an; lenkungAus(); lenkungAn(an); }
+}
+function wahlReihe(titel, paare, jetzt, tun) {
+  return el("div", { class: "lw-reihe", role: "group", "aria-label": titel }, ...paare.map(([w, text]) =>
+    el("button", { class: "lw-knopf" + (w === jetzt ? " an" : ""), type: "button", "aria-pressed": String(w === jetzt), text, onclick: () => { if (w !== jetzt) tun(w); } })));
+}
+const lenkartReihe = () => (bewegungErlaubt() ? wahlReihe("Womit lenken?", [["finger", "👆 Finger"], ["bewegung", "📱 Bewegen"]], wahl.art, lenkartSetzen) : null);
+async function vollbild() {
+  if (IST_IPHONE || !document.documentElement.requestFullscreen) return;
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    await screen.orientation.lock("portrait");
+  } catch (_) { /* dann eben ohne */ }
+}
+
+function sensorHilfe() {
+  if (sensor.stand === "unsicher") return ["Der Fernseher muss dafür sichere Verbindungen (HTTPS) benutzen.", "Eltern-Seite → „HTTPS im Heimnetz“ einschalten, dann den QR-Code neu scannen."];
+  if (IST_IPHONE) return ["Schließe diesen Tab ganz und scanne den QR-Code noch einmal mit der Kamera.", "Tippe auf „Mitspielen“ und dann bei der Frage nach „Bewegung und Ausrichtung“ auf „Erlauben“."];
+  if (sensor.stand === "gesperrt") return ["Tippe im Browser rechts oben auf ⋮ und dann auf „Einstellungen“.", "„Website-Einstellungen“ → „Bewegungssensoren“ öffnen und einschalten.",
+    "Steht diese Adresse dort unter „Blockiert“? Antippen und erlauben.", "Hierher zurück und „Nochmal versuchen“ tippen."];
+  return ["Tippe auf „Nochmal versuchen“ und erlaube die Bewegungssensoren, wenn der Browser fragt.", "Du hast den Link in einer anderen App geöffnet? Öffne ihn in Chrome.",
+    "Kommt weiter nichts an, hat dieses Handy vielleicht keinen Sensor. Mit dem Finger geht alles auch."];
+}
+function sensorKarte() {
+  if (!bewegungErlaubt()) return null;
+  const rahmen = (art, ...rest) => el("div", { class: "sensor-karte" + art }, el("b", { text: "Womit willst du lenken?" }), lenkartReihe(), ...rest);
+  if (!mitBewegung()) return rahmen("", el("p", { class: "klein", text: "Mit dem Daumen lenkst du am genauesten." }));
+  if (sensor.stand === "ok") return rahmen(" gut", el("p", { class: "klein", text: "Dein Handy ist bereit: Neigen und Schütteln geht!" }));
+  const knopf = el("button", { class: "knopf haupt", type: "button", text: sensor.stand === "finger" ? "📱 Bewegung einschalten" : "🔄 Nochmal versuchen",
+    onclick: async (e) => { e.currentTarget.disabled = true; const k = e.currentTarget; await handyBereit(); k.disabled = false; } });
+  const titel = { finger: "Neigen und Schütteln ist noch aus.", gesperrt: "Dein Browser sperrt den Bewegungssensor.", fehlt: "Vom Bewegungssensor kommt nichts an.",
+                  unsicher: "Neigen geht nur über eine sichere Verbindung." }[sensor.stand];
+  return rahmen("", el("p", { text: titel }), sensor.stand === "unsicher" ? null : knopf,
+    sensor.stand === "finger" ? null : el("details", {}, el("summary", { text: "So klappt es" }), el("ol", {}, ...sensorHilfe().map((z) => el("li", { text: z })))),
+    el("p", { class: "klein", text: "Bis dahin lenkst du mit dem Finger." }));
+}
+
+/* ---------------------------------------------------------------- Rückmeldung (9.1.2): spüren, hören, sehen
+   iPhones können im Browser nicht vibrieren - dort bleiben Ton und Farbblitz. Bei „steh“ (Franzi guckt!) wird nie vibriert:
+   Das eigene Brummen würde sonst als Schütteln zählen; nach jedem Brummen zählt die Bewegung kurz nicht. */
+const SPUER = { start: [[60, 60, 60], [[523, 0], [784, 0.12]], "#3bd16f"], gut: [[35], [[880, 0]], "#ffd34d"], schlecht: [[200, 60, 200], [[220, 0], [165, 0.14]], "#ff5a4e"],
+                stoss: [[90], [[140, 0]], "#ff9a3c"], steh: [[], [[330, 0]], "#ff5a4e"], lauf: [[30], [[660, 0]], "#3bd16f"],
+                sieg: [[60, 50, 60, 50, 250], [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.32]], "#ffd34d"] };
+let klang = null, brummtBis = 0;
+const blitz = el("div", { id: "blitz" });
+document.body.append(blitz);
+function tonFrei() { try { klang = klang || new AudioContext(); klang.resume?.().catch(() => {}); } catch (_) { klang = null; } }
+function spuere(art) {
+  const s = SPUER[art];
+  if (!s) return;
+  if (s[0].length && navigator.vibrate) { navigator.vibrate(s[0]); brummtBis = Date.now() + s[0].reduce((a, b) => a + b, 0) + 150; }
+  if (klang?.state === "running") for (const [hz, wann] of s[1]) {
+    const o = klang.createOscillator(), g = klang.createGain(), t0 = klang.currentTime + wann;
+    o.type = "triangle"; o.frequency.value = hz;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+    o.connect(g).connect(klang.destination); o.start(t0); o.stop(t0 + 0.18);
+  }
+  blitz.style.setProperty("--blitz", s[2]);
+  blitz.classList.remove("an"); blitz.getBoundingClientRect(); blitz.classList.add("an");
+  if (art === "steh" || art === "lauf") lenkung.knoten?.setAttribute("data-blick", art);
+}
+
+/* ---------------------------------------------------------------- Lenken: Daumen-Stick oder neigen, tippen oder schütteln
+   „neigen“ schickt x/y (je -1..1), „schuetteln“ schickt x = Kraft (0..1). v10: Der Stick entsteht dort, wo der Daumen aufsetzt. Nah an seiner
+   Mitte lenkt er ganz fein, am Rand voll; zieht man weiter, kommt er mit, damit die Gegenrichtung sofort greift. Beim Neigen sorgt ein
+   gleitender Mittelwert für Ruhe. Gesendet wird nur bei Änderung, sonst alle 300 ms als Lebenszeichen - mit der Antwort kommt die letzte
+   Rückmeldung des Fernsehers zurück. */
+const GEFUEHL = { ruhig: { kurve: 1.9, voll: 0.75, grad: 34 }, normal: { kurve: 1.6, voll: 1, grad: 26 }, flink: { kurve: 1.15, voll: 1, grad: 18 } };
+const TOTZONE = 0.07, STICK_WEG = 74, GLATT = 0.35, SENDE_MS = 60, STILL_MS = 300;
+const lenkung = { an: "", knoten: null, punkt: null, info: null, ruhe: null, roh: [0, 0], glatt: null, x: 0, y: 0, kraft: 0, kraftZeit: 0,
+                  finger: null, mitte: [0, 0], gesendet: [9, 9], zuletzt: 0, unterwegs: false, uhr: 0, signal: null };
 
 function lenkfeld(d) {
-  const soll = d.steuerung === "neigen";
-  if (soll && !lenkung.an) lenkungAn();
-  else if (!soll && lenkung.an) lenkungAus();
+  const soll = ["neigen", "schuetteln"].includes(d.steuerung) ? d.steuerung : "";
+  if (lenkung.an && lenkung.an !== soll) lenkungAus();
+  if (lenkung.an && lenkung.erlaubt !== bewegungErlaubt()) lenkungAus();      /* die Eltern haben gerade umgestellt */
+  if (soll && !lenkung.an) lenkungAn(soll);
   if (soll && lenkung.knoten && !lenkung.knoten.isConnected) buehne.append(lenkung.knoten);
 }
 
-const kappe = (v) => Math.max(-1, Math.min(1, Math.abs(v) < TOTZONE ? 0 : v));
+/** Ausschlag (Länge 1 = ganz außen) -> Lenkwert: kleine Ruhezone, dann weich ansteigend. Die Richtung bleibt genau. */
+function lenkwert(dx, dy) {
+  const g = GEFUEHL[wahl.gefuehl], l = Math.hypot(dx, dy), m = Math.min(1, l);
+  if (m < TOTZONE) return [0, 0];
+  const k = (((m - TOTZONE) / (1 - TOTZONE)) ** g.kurve) * g.voll / l;
+  return [dx * k, dy * k];
+}
 
 function lageLesen(e) {                                   /* Bildschirm gedreht? Dann tauschen Vor/Zurück und Links/Rechts */
   const w = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
@@ -215,80 +377,140 @@ function lageLesen(e) {                                   /* Bildschirm gedreht?
   return [g, b];
 }
 
+function wiederDa() { if (["finger", "fehlt", "gesperrt"].includes(sensor.stand) && !sensorAn.laeuft) sensorStand("ok", "Werte kommen an"); }
+
 function beiLage(e) {
   if (e.beta === null && e.gamma === null) return;
-  lenkung.sensorZeit = Date.now();
+  sensor.lage = Date.now();
+  wiederDa();
   lenkung.roh = lageLesen(e);
-  if (!lenkung.ruhe) lenkung.ruhe = lenkung.roh.slice();
-  if (lenkung.finger) return;
-  lenkung.x = kappe((lenkung.roh[0] - lenkung.ruhe[0]) / NEIGE_GRAD);
-  lenkung.y = kappe((lenkung.roh[1] - lenkung.ruhe[1]) / NEIGE_GRAD);
-  punktZeigen();
+  if (lenkung.an !== "neigen" || !mitBewegung()) return;
+  lenkung.glatt = lenkung.glatt ? lenkung.glatt.map((v, n) => v + (lenkung.roh[n] - v) * GLATT) : lenkung.roh.slice();
+  if (!lenkung.ruhe) lenkung.ruhe = lenkung.glatt.slice();
+  if (lenkung.finger !== null) return;
+  const grad = GEFUEHL[wahl.gefuehl].grad;
+  [lenkung.x, lenkung.y] = lenkwert((lenkung.glatt[0] - lenkung.ruhe[0]) / grad, (lenkung.glatt[1] - lenkung.ruhe[1]) / grad);
+  punktZeigen((lenkung.glatt[0] - lenkung.ruhe[0]) / grad, (lenkung.glatt[1] - lenkung.ruhe[1]) / grad);
 }
 
-async function sensorAn() {
-  try {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      if (await DeviceOrientationEvent.requestPermission() !== "granted") throw new Error("nein");
-    }
-    window.addEventListener("deviceorientation", beiLage);
-    lenkung.sensor = true; lenkung.ruhe = null;
-    infoZeigen("Neige dein Handy zum Lenken 📱");
-    setTimeout(() => { if (lenkung.an && Date.now() - lenkung.sensorZeit > 1500) { infoZeigen("Kein Neige-Sensor gefunden – lenk mit dem Finger auf dem Feld 👆"); } }, 2000);
-  } catch (_) {
-    infoZeigen("Neigen ist nicht erlaubt – lenk mit dem Finger auf dem Feld 👆");
+let schwere = null;                                       /* langsamer Mittelwert, falls das Handy nur Werte mit Erdanziehung hat */
+function beiBewegung(e) {
+  let a = e.acceleration;
+  if (!a || a.x === null) {
+    const g = e.accelerationIncludingGravity;
+    if (!g || g.x === null) return;
+    schwere = schwere ? [0.9 * schwere[0] + 0.1 * g.x, 0.9 * schwere[1] + 0.1 * g.y, 0.9 * schwere[2] + 0.1 * g.z] : [g.x, g.y, g.z];
+    a = { x: g.x - schwere[0], y: g.y - schwere[1], z: g.z - schwere[2] };
   }
+  sensor.stoss = Date.now();
+  wiederDa();
+  if (lenkung.an !== "schuetteln" || !mitBewegung() || Date.now() < brummtBis) return;
+  kraftDazu(Math.max(0, Math.min(1, (Math.hypot(a.x, a.y, a.z) - 1.5) / 12)));
 }
+
+/** Kraft fällt in etwa einer Viertelsekunde ab - Schütteln ist eine Folge von Stößen, kein Dauerwert. */
+function kraftJetzt() { return lenkung.kraft * Math.exp(-(Date.now() - lenkung.kraftZeit) / 250); }
+function kraftDazu(k) { const jetzt = kraftJetzt(); lenkung.kraft = Math.max(jetzt, k); lenkung.kraftZeit = Date.now(); }
 
 function infoZeigen(text) { if (lenkung.info) lenkung.info.textContent = text; }
-
-function punktZeigen() {
-  if (lenkung.punkt) lenkung.punkt.style.transform = `translate(${lenkung.x * 42}%, ${lenkung.y * 42}%)`;
+const bewegt = () => mitBewegung() && sensor.stand === "ok";
+function lenkTexte() {
+  if (!lenkung.an) return;
+  infoZeigen(lenkung.an === "neigen" ? (bewegt() ? "Neige dein Handy zum Lenken 📱" : "Daumen auflegen und schieben 👆")
+    : bewegt() ? "Schütteln = rennen. Augen auf = ganz still halten!" : "Tipp ganz schnell auf den Knopf, um zu rennen 👆");
+  const an = lenkung.knoten?.querySelector(".ng-an"), mitte = lenkung.knoten?.querySelector(".ng-mitte");
+  if (an) an.hidden = !mitBewegung() || sensor.stand === "ok" || sensor.stand === "unsicher";
+  if (mitte) mitte.hidden = !bewegt();
 }
 
-function fingerWert(ev) {
-  const r = lenkung.feld.getBoundingClientRect();
-  lenkung.x = kappe(((ev.clientX - r.left) / r.width - 0.5) * 2.4);
-  lenkung.y = kappe(((ev.clientY - r.top) / r.height - 0.5) * 2.4);
-  punktZeigen();
+function punktZeigen(dx, dy) {                            /* Knauf im Stick, höchstens bis zum Rand */
+  if (!lenkung.punkt) return;
+  const l = Math.max(1, Math.hypot(dx, dy));
+  lenkung.punkt.style.transform = `translate(${(dx / l * STICK_WEG).toFixed(1)}px, ${(dy / l * STICK_WEG).toFixed(1)}px)`;
+}
+function stickHin(x, y) {
+  lenkung.mitte = [x, y];
+  lenkung.stick.style.transform = x === null ? "" : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+}
+function stickZieh(ev) {
+  const r = lenkung.feld.getBoundingClientRect(), px = ev.clientX - r.left - r.width / 2, py = ev.clientY - r.top - r.height / 2;
+  if (ev.type === "pointerdown") stickHin(px, py);
+  let dx = px - lenkung.mitte[0], dy = py - lenkung.mitte[1];
+  const weit = Math.hypot(dx, dy);
+  if (weit > STICK_WEG) {
+    const zu = (weit - STICK_WEG) / weit;
+    stickHin(lenkung.mitte[0] + dx * zu, lenkung.mitte[1] + dy * zu);
+    dx = px - lenkung.mitte[0]; dy = py - lenkung.mitte[1];
+  }
+  dx /= STICK_WEG; dy /= STICK_WEG;
+  [lenkung.x, lenkung.y] = lenkwert(dx, dy);
+  punktZeigen(dx, dy);
+}
+function stickLos() {
+  lenkung.finger = null; lenkung.x = 0; lenkung.y = 0;
+  lenkung.feld.classList.remove("greift");
+  stickHin(null, null); punktZeigen(0, 0);
+  neigungSenden();                                        /* Loslassen kommt sofort an */
 }
 
-function lenkungAn() {
-  lenkung.an = true;
-  const neigenGeht = window.isSecureContext && typeof DeviceOrientationEvent !== "undefined";
-  lenkung.punkt = el("i", { class: "ng-punkt" });
-  lenkung.feld = el("div", { class: "ng-feld" }, el("b", { class: "ng-kreuz" }), lenkung.punkt);
-  lenkung.info = el("p", { class: "klein mitte-text ng-info", text: neigenGeht ? "Tipp auf „Neigen an“ – oder lenk mit dem Finger 👆"
-    : "Lenk mit dem Finger auf dem Feld 👆 (Neigen geht nur, wenn die Eltern HTTPS eingeschaltet haben)" });
-  lenkung.feld.addEventListener("pointerdown", (ev) => { lenkung.finger = true; lenkung.feld.setPointerCapture(ev.pointerId); fingerWert(ev); });
-  lenkung.feld.addEventListener("pointermove", (ev) => { if (lenkung.finger) fingerWert(ev); });
-  const los = () => { lenkung.finger = false; if (!lenkung.sensor) { lenkung.x = 0; lenkung.y = 0; punktZeigen(); } };
-  lenkung.feld.addEventListener("pointerup", los);
-  lenkung.feld.addEventListener("pointercancel", los);
-  lenkung.knoten = el("div", { class: "ng-box" }, lenkung.feld, lenkung.info,
-    el("div", { class: "ng-knoepfe" },
-      neigenGeht ? el("button", { class: "knopf", type: "button", text: "📱 Neigen an", onclick: (ev) => { ev.currentTarget.hidden = true; sensorAn(); } }) : null,
-      el("button", { class: "knopf leise", type: "button", text: "🎯 Mitte setzen", onclick: () => { lenkung.ruhe = lenkung.roh.slice(); lenkung.x = 0; lenkung.y = 0; punktZeigen(); } })));
+function lenkungAn(art) {
+  lenkung.an = art; lenkung.erlaubt = bewegungErlaubt();
+  lenkung.info = el("p", { class: "klein mitte-text ng-info", "aria-live": "polite" });
+  const an = el("button", { class: "knopf ng-an", type: "button", text: "📱 Bewegung einschalten", onclick: () => handyBereit() });
+  const gefuehl = wahlReihe("Wie schnell lenken?", [["ruhig", "🐢 Ruhig"], ["normal", "🐕 Normal"], ["flink", "🐆 Flink"]], wahl.gefuehl,
+    (w) => { waehle("gefuehl", "ff-lenkgefuehl", w); lenkungAus(); lenkungAn("neigen"); });
+  if (art === "neigen") {
+    lenkung.punkt = el("i", { class: "ng-punkt" });
+    lenkung.stick = el("div", { class: "ng-stick" }, lenkung.punkt);
+    lenkung.feld = el("div", { class: "ng-feld" }, lenkung.stick);
+    lenkung.feld.addEventListener("pointerdown", (ev) => {
+      if (lenkung.finger !== null) return;                                     /* der zweite Finger stört den ersten nicht */
+      ev.preventDefault();
+      lenkung.finger = ev.pointerId; lenkung.feld.classList.add("greift");
+      try { lenkung.feld.setPointerCapture(ev.pointerId); } catch (_) { /* künstliches Ereignis */ }
+      stickZieh(ev);
+    });
+    lenkung.feld.addEventListener("pointermove", (ev) => { if (ev.pointerId === lenkung.finger) stickZieh(ev); });
+    for (const ende of ["pointerup", "pointercancel", "lostpointercapture"]) lenkung.feld.addEventListener(ende, (ev) => { if (ev.pointerId === lenkung.finger) stickLos(); });
+    lenkung.knoten = el("div", { class: "ng-box" }, lenkung.feld, lenkung.info, el("div", { class: "ng-knoepfe" }, an,
+      el("button", { class: "knopf leise ng-mitte", type: "button", text: "🎯 Mitte setzen", onclick: () => { lenkung.ruhe = lenkung.glatt?.slice() || null; lenkung.x = 0; lenkung.y = 0; punktZeigen(0, 0); } })),
+      el("details", { class: "ng-mehr" }, el("summary", { text: "⚙️ Lenkung einstellen" }), lenkartReihe(), gefuehl));
+  } else {
+    lenkung.feld = el("button", { class: "sch-feld", type: "button" }, el("i", { class: "sch-kraft" }), el("span", { class: "sch-bild" }));
+    lenkung.feld.addEventListener("pointerdown", (ev) => { ev.preventDefault(); if (!bewegt()) kraftDazu(Math.min(1, kraftJetzt() + 0.4)); });
+    lenkung.knoten = el("div", { class: "ng-box", "data-blick": "lauf" }, lenkung.feld, lenkung.info, el("div", { class: "ng-knoepfe" }, an),
+      bewegungErlaubt() ? el("details", { class: "ng-mehr" }, el("summary", { text: "⚙️ Steuerung einstellen" }), lenkartReihe()) : null);
+  }
   buehne.append(lenkung.knoten);
+  lenkTexte();
   lenkung.uhr = setInterval(neigungSenden, SENDE_MS);
 }
 
 function lenkungAus() {
   clearInterval(lenkung.uhr);
-  window.removeEventListener("deviceorientation", beiLage);
   lenkung.knoten?.remove();
-  Object.assign(lenkung, { an: false, knoten: null, punkt: null, feld: null, info: null, sensor: false, ruhe: null, x: 0, y: 0, finger: false, gesendet: [9, 9] });
+  Object.assign(lenkung, { an: "", knoten: null, punkt: null, feld: null, stick: null, info: null, ruhe: null, glatt: null, x: 0, y: 0, kraft: 0, finger: null, gesendet: [9, 9] });
 }
 
 async function neigungSenden() {
-  if (lenkung.unterwegs || document.visibilityState !== "visible") return;
+  if (lenkung.an === "schuetteln") {
+    lenkung.x = kraftJetzt(); lenkung.y = 0;
+    const balken = lenkung.knoten?.querySelector(".sch-kraft");
+    if (balken) balken.style.transform = `scale(${(0.35 + lenkung.x * 0.65).toFixed(2)})`;
+  }
+  if (!lenkung.an || lenkung.unterwegs || document.visibilityState !== "visible") return;
   const jetzt = Date.now();
   const anders = Math.abs(lenkung.x - lenkung.gesendet[0]) > 0.02 || Math.abs(lenkung.y - lenkung.gesendet[1]) > 0.02;
-  if (!anders && jetzt - lenkung.zuletzt < 1000) return;
+  if (!anders && jetzt - lenkung.zuletzt < STILL_MS) return;
   lenkung.unterwegs = true;
   const wert = [Math.round(lenkung.x * 1000) / 1000, Math.round(lenkung.y * 1000) / 1000];
-  try { await anfrage("/api/raum/neigung", { x: wert[0], y: wert[1] }); lenkung.gesendet = wert; lenkung.zuletzt = jetzt; }
-  catch (_) { /* nächster Versuch im nächsten Takt; die Abfrage zeigt Verbindungsprobleme an */ }
+  try {
+    const d = await anfrage("/api/raum/neigung", { x: wert[0], y: wert[1] });
+    lenkung.gesendet = wert; lenkung.zuletzt = jetzt;
+    const nr = d.signal ? d.signal[0] : 0;
+    if (lenkung.signal !== null && nr > lenkung.signal) spuere(d.signal[1]);
+    lenkung.signal = nr;
+  } catch (_) { /* nächster Versuch im nächsten Takt; die Abfrage zeigt Verbindungsprobleme an */ }
   lenkung.unterwegs = false;
 }
 
@@ -393,6 +615,5 @@ function malFlaeche(d) {
 }
 
 /* ---------------------------------------------------------------- Los */
-if (sitzung.geheim && !params.get("r")) starteAbfrage();
-else if (sitzung.geheim && params.get("r") === sitzung.schluessel) starteAbfrage();
+if (sitzung.geheim && (!params.get("r") || params.get("r") === sitzung.schluessel)) { starteAbfrage(); if (wahl.art === "bewegung") sensorAn(false); }   /* neu geladen: ohne Frage probieren */
 else beitretenSeite();

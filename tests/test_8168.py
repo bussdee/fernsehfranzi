@@ -124,8 +124,8 @@ class Oberflaeche(unittest.TestCase):
     def test_menue(self):
         h = lies("web", "js", "eltern-handy.js")
         # 8.0.212: Ausprobieren gehört zum Gerät. 8.1 (C1/C2): ein Bereich „Ausprobieren“ (nur Erweitert), Bilder unter Aussehen. v9 (P15): Eure Daten, Über und Lizenzen
-        self.assertIn('mehr: { titel: "Gerät & Aussehen", bereiche: ["geraet", "design", "klaenge", "sprache", "extras", "ausprobieren", "hilfe", "daten", "ordner", "bildplaetze"] }', h)
-        self.assertIn('franzi: { titel: "Franzi & Belohnungen", bereiche: ["belohnungen", "shop", "gutscheine_sticker", "franzi"] }', h)
+        self.assertIn('mehr: { titel: "Gerät & Aussehen", bereiche: ["geraet", "design", "klaenge", "sprache", "ausprobieren", "hilfe", "danke", "daten", "ordner", "bildplaetze"] }', h)
+        self.assertIn('franzi: { titel: "Franzi & Belohnungen", bereiche: ["belohnungen", "shop", "schatzkiste", "andenken", "gutscheine_sticker", "franzi", "witze"] }', h)
         self.assertIn('aussehen: "mehr"', h)                       # 9.1.1: Aussehen steht beim Gerät
         self.assertIn('probe_apps: "mehr/ausprobieren"', h)
         self.assertIn("▶ Hier ausprobieren", lies("web", "js", "eltern-apps.js"))

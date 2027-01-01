@@ -73,7 +73,7 @@ class Startseite(unittest.TestCase):
         self.assertIn("internet", zuordnung["bereiche"])
         z = zuordnung["z"]
         self.assertEqual(z.get("spiel-browser", "internet"), "internet")     # ohne Browser am Testrechner nicht in der Liste
-        self.assertEqual((z["klassenkiste"], z["kinderwelten"]), ("lernen", "ruhe"))   # v9: nach dem, was man vorhat, statt „Netzwerk“
+        self.assertEqual((z["klassenkiste"], z["kinderwelten"]), ("netzwerk", "netzwerk"))   # 9.3.2: andere Projekte klar getrennt
         self.assertNotEqual(z.get("plex", "filme"), "internet")
         self.assertEqual(fehler, [])
 

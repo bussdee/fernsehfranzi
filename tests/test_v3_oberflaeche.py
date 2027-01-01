@@ -69,7 +69,7 @@ class Startseite3(unittest.TestCase):
         seite = self.seite()
         # 6.0: „Zuhause“ zeigt die Bereiche, die Apps liegen in den Bereichen
         self.assertEqual(seite.locator(".zeile-kacheln.bereiche .kachel .name").all_text_contents(),
-                         ["Videothek", "Musik", "Kreativ", "Spiele", "Lernen", "Mein Tag", "Familie", "Geschichten"])   # v9: feste Orte; Internet nur mit Inhalt
+                         ["Videothek", "Musik", "Kreativ", "Spiele", "Lernen", "Mein Tag", "Familie", "Geschichten", "Online-Welt"])   # v9: feste Orte; Internet nur mit Inhalt
         namen = seite.evaluate("FernsehFranzi.zustand.alle.map(a => a.name)")
         for name in ("Plex", "Games", "Klassenkiste", "Kinderwelten", "Memory", "Keks-Wache", "Mein Musikstudio"):   # 8.1
             self.assertIn(name, namen)

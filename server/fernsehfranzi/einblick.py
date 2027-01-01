@@ -110,7 +110,9 @@ def uebersicht(hub):
         _meins(hub, pid),
         _karte("kreativ", "🎨", "Bilder und Musik", "sehen", "Gemalte Bilder, eigene Lieder, Aufnahmen und Level.", "Blätter, die du ausdrucken möchtest, und was daraus wurde.", "Fotos, die du aus Nachrichten ins Album übernommen hast."),
         _karte("belohnung", "🎟️", "Gutscheine" + (" und Diamanten" if diamanten else ""), "sehen", "Welche Gutscheine du wann eingelöst hast.",
-               diamanten and "Deine Diamanten: Stand und jede Buchung.", (hub.musikshop.an() or hub.hoerbuchshop.an()) and "Deine Sammlung und deinen Wunschzettel aus dem Musik-Shop, auch bei Hörbüchern.", f["aktiv"] and "Wie es Franzi geht und was du für sie gekauft hast."),
+               "Welche Ziele und Andenken du in den Spielen geschafft hast, auch die Abzeichen aus Retro-Spielen.",
+               "Von deinen Zeitkapseln nur den Namen und den Tag. Was darin liegt, bleibt dein Geheimnis.",
+               diamanten and "Deine Diamanten: Stand und jede Buchung.", (hub.musikshop.an() or hub.hoerbuchshop.an()) and "Deine Sammlung und deinen Wunschzettel aus dem Musik-Shop, auch bei Hörbüchern.", hub.retroshop.an() and "Welche Retro-Spiele dir gehören und was auf deinem Wunschzettel steht.", f["aktiv"] and "Wie es Franzi geht und was du für sie gekauft hast."),
         _karte("nacht", "🌙", "Nacht", "sehen",
                "Beim Einschlaf-Hörbuch: Titel und wann es aufgehört hat.",
                ("Das Mikrofon misst nachts die Lautstärke, %d Nächte lang. Es nimmt nichts auf." % laerm.NAECHTE_MAX) if lauscht

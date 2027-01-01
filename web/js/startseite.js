@@ -24,8 +24,8 @@ export const FARBEN = { "spiel-memory": "#8a3b8a", "spiel-vier": "#2456a6", "spi
   "spiel-fotoalbum": "#2f7a8d", "spiel-karaoke": "#a8326b", "spiel-wecker": "#d0782a", "spiel-kalender": "#2f8f7a", "spiel-nachrichten": "#c99a1e",
   "spiel-gestalten": "#8a4fc2", "spiel-wetter": "#2f86c9", "spiel-schule": "#3a7d44", "spiel-kinderwelten": "#e07b1a", "spiel-radar": "#1d4e89", "spiel-detektiv": "#7a5230",
   "spiel-news": "#6b4fb3", "spiel-meintag": "#e0a020", "spiel-labyrinth": "#6b5a2f", "spiel-huepfen": "#3f9a4f", "spiel-hilfe": "#c62f3e",
-  "spiel-franzi": "#ff7a59", "spiel-konto": "#2f7a5e", "spiel-browser": "#2f6db5", "spiel-aufgaben": "#e0a020", "spiel-lieder": "#c2477a",
-  "archiv-video": "#b23a3a", "archiv-musik": "#a8326b", "gute-nacht": "#2b2f6b", "retro": "#4a2b6b" };
+  "spiel-franzi": "#ff7a59", "spiel-konto": "#2f7a5e", "spiel-shop": "#c2413a", "spiel-browser": "#2f6db5", "spiel-aufgaben": "#e0a020", "spiel-lieder": "#c2477a",
+  "spiel-zauberstift": "#7a4fc2", "spiel-insel": "#1f7fa8", "spiel-tierrettung": "#4f8a3a", "spiel-atelier": "#c2477a", "spiel-schatzkiste": "#a8542f", "spiel-fit": "#2f8a5a", "archiv-video": "#b23a3a", "archiv-musik": "#a8326b", "gute-nacht": "#2b2f6b", "retro": "#4a2b6b" };
 const SPERR_SYMBOL = { laune: "🐾", lernen: "📚", zeit: "⏳", nacht: "🌙", schule: "🏫", sperrzeit: "🚫", eltern: "🔒", uhr: "🕐" };
 const SPERR_KURZ = { laune: "Franzi", lernen: "erst lernen", zeit: "Zeit um", nacht: "Nachtruhe", schule: "Schulzeit", sperrzeit: "Sperrzeit", eltern: "gesperrt", uhr: "gleich" };
 const DUNKEL = new Set(["🎵", "🎶", "🐾", "🎓"]);                       /* 9.0.1: fast schwarze Zeichen, siehe .symbol.dunkel */
@@ -36,18 +36,22 @@ const BESCHREIBUNG = { "gute-nacht": "Hörbuch zum Einschlafen", "spiel-wecker":
   "spiel-franzi": "Dein Haustier: pflegen, spielen, Shop", "archiv-video": "Filme und Serien ausleihen", "archiv-musik": "Deine Musik",
   "spiel-vier": "Vier Steine in eine Reihe bringen", "spiel-puzzle": "Eure Fotos wieder zusammenschieben", "spiel-garten": "Pflanzen, gießen, ernten",
   "spiel-keks": "Helfer aufstellen, Krabbler verscheuchen", "spiel-labyrinth": "Finde den Schatz in 3D", "spiel-huepfen": "Laufen, springen, Sterne sammeln",
-  "spiel-konto": "Deine Zeit, Diamanten und Sticker", "spiel-browser": "Seiten, die Mama und Papa erlauben", "spiel-aufgaben": "Heute für dich, Schatztruhe, Lern-Sticker",
+  "spiel-konto": "Deine Zeit, Diamanten und Sticker", "spiel-shop": "Filme, Musik, Hörbücher und Spiele", "spiel-browser": "Seiten, die Mama und Papa erlauben", "spiel-aufgaben": "Heute für dich, Schatztruhe, Lern-Sticker",
+  "spiel-zauberstift": "Mal eine Linie, und sie wird echt", "spiel-insel": "Mit dem Boot Inseln und Schätze finden",
+  "spiel-tierrettung": "Tiere finden, pflegen, freilassen", "spiel-atelier": "Stoffe malen, Kleider für Franzi nähen",
+  "spiel-schatzkiste": "Überraschungspost, Zeitkapsel und Jahrbuch", "spiel-fit": "Bewegen und bunt essen mit Franzi",
   "spiel-lieder": "Musik aus Klötzchen bauen", "spiel-hilfe": "Mama und Papa sofort Bescheid sagen",
   plex: "Filme und Serien", buecher: "Lesen und stöbern", "spiel-nachrichten": "E-Mail, Telegram, Familie und Umfragen", "spiel-malen": "Malen, stempeln und ausmalen",
   kinderwelten: "Geschichten, Rätsel, Draußen-Spiele", klassenkiste: "Üben für die Schule", "spiel-lernen": "Tagesrunde, Lernpfad und Abzeichen",
   "spiel-gestalten": "Lieblinge und Farben aussuchen", "spiel-fotoalbum": "Deine Bilder und die Diashow" };
-const BEREICH_INFO = { filme: "Filme, Serien und Videos", musik: "Hören, singen und selbst machen", spiele: "Alle Spiele", lernen: "Üben, Lesen, Schule", tag: "Listen, Kalender, Wecker und mehr",
-  familie: "Nachrichten, Ausflüge und Hilfe", kreativ: "Malen, Fotos und Gestalten", ruhe: "Hörbücher und Gute Nacht", internet: "Erlaubte Seiten", welt: "Franzi und ihre Wohnung" };
+const BEREICH_INFO = { filme: "Filme, Serien und Videos", musik: "Hören, singen und selbst machen", spiele: "Alle Spiele", lernen: "Üben und Lesen", tag: "Listen, Kalender, Wecker und mehr",
+  familie: "Nachrichten und Hilfe", kreativ: "Malen, Fotos und Gestalten", ruhe: "Hörbücher und Gute Nacht", internet: "Erlaubte Seiten", netzwerk: "Klassenkiste, Kinderwelten, Ausflüge", welt: "Franzi und ihre Wohnung" };
 /* Bild hinter „Weitermachen“, wenn eine App kein eigenes hat (web/bilder/start, aus unseren gezeichneten Themes) */
 const MOTIV = { filme: ["ostsee", "wald", "huegel"], musik: ["rockband", "cyber"], spiele: ["cyber", "huegel", "rockband"], retro: ["cyber", "rockband"], lernen: ["werkstatt", "wald"],
-                tag: ["huegel", "ostsee"], familie: ["huegel", "wald"], kreativ: ["werkstatt", "huegel"], ruhe: ["wald", "ostsee"], internet: ["werkstatt", "cyber"] };
+                tag: ["huegel", "ostsee"], familie: ["huegel", "wald"], kreativ: ["werkstatt", "huegel"], ruhe: ["wald", "ostsee"], internet: ["werkstatt", "cyber"], netzwerk: ["huegel", "ostsee"] };
 /* 9.1: Reihenfolge ab Werk - das Wichtigste vorn; die Eltern können sie je Bereich ändern */
-const VORN = { tag: ["spiel-meintag", "spiel-konto", "spiel-kalender", "spiel-franzi", "spiel-wecker"] };
+const REGAL = { filme: "filme", musik: "musik", ruhe: "hoerbuch", spiele: "spiele" };        /* 9.2: „Shop“ steht in jedem Bereich, zu dem es etwas gibt */
+const VORN = { tag: ["spiel-aufgaben", "spiel-meintag", "spiel-konto", "spiel-shop", "spiel-kalender", "spiel-franzi", "spiel-wecker"] };
 const LIEBLINGE_MAX = 6, ZULETZT_MAX = 3;
 const freiZuerst = (liste) => liste.filter((a) => a.frei !== false && a.eingerichtet !== false)
   .concat(liste.filter((a) => a.frei === false || a.eingerichtet === false));
@@ -131,6 +135,11 @@ export function startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz, 
     passeNamen(box);
     box.classList.remove("b-rein");
     if (neueSeite) { void box.offsetWidth; box.classList.add("b-rein"); }
+    if (neueSeite && document.documentElement.dataset.animation === "hoch") {                       /* v10: Kacheln kommen nacheinander */
+      const neu = [...box.querySelectorAll(".kachel")].slice(0, 40);
+      neu.forEach((k, i) => { k.style.setProperty("--nr", i); k.classList.add("neu-da"); });
+      setTimeout(() => neu.forEach((k) => k.classList.remove("neu-da")), 420 + neu.length * 28);
+    }
     /* Fokus: dieselbe Kachel wie vorher, sonst die erste. Steht er in Kopf oder Spalte, bleibt er beim Nachladen dort. */
     if (!neueSeite && zone && zone !== "reihen" && zustand.fokus?.isConnected && sichtbar(zustand.fokus)) return;
     let z = Math.max(0, zustand.reihen.findIndex((r) => r[0]?.daten.filter === undefined)), s = 0;      /* nie auf der Auswahlleiste beginnen */
@@ -193,9 +202,22 @@ export function startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz, 
       ...(meintag?.aktiv ? meintag.routinen || [] : []).filter((r) => !r.geschafft).map((r) => ({ zeit: r.zeit, titel: r.name, unter: "Mein Tag", ziel: "spiel-meintag" }))]
       .filter((t) => zahl(t.zeit) !== null && zahl(t.zeit) >= std).sort((a, b) => a.zeit.localeCompare(b.zeit));
     const ganztags = heute.filter((x) => zahl(x.zeit) === null).map((x) => x.titel);
-    const neben = el("span", { text: ganztags.length ? ganztags.join(", ") : termine.length ? "" : "Heute steht nichts mehr an." });
-    const abschnitt = el("section", { class: "zeile", "data-art": "heute" }, el("div", { class: "heute-kopf" }, el("h2", { class: "reihe-titel", text: "Heute" }), neben));
+    const neben = el("span", { text: ganztags.length ? ganztags.join(", ") : termine.length || zustand.tag?.plan?.length ? "" : "Heute steht nichts mehr an." });
+    const abschnitt = el("section", { class: "zeile", "data-art": "heute" }, el("div", { class: "heute-kopf" }, el("h2", { class: "reihe-titel", text: zustand.tag?.plan?.length ? "Heute für dich" : "Heute" }), neben));
     $("reihen").append(abschnitt);
+    /* v10: was sie heute noch machen kann - OK öffnet es gleich */
+    const plan = (zustand.tag?.plan || []).slice(0, 4);
+    if (plan.length) {
+      const reihe = Object.assign([], { abschnitt, gruppe: [] }), kasten = el("div", { class: "plan-reihe" });
+      for (const x of plan) {
+        const daten = { id: "plan-" + x.id, name: x.text, info: x.dia ? `Dafür gibt es ${x.dia} 💎` : "Heute für dich", verweis: x.ziel, stelle: x.start || " ", frei: true };
+        const k = waehlbar(el("button", { class: "plan", type: "button", tabindex: "-1", "data-id": daten.id }, bild(x.symbol), el("span", { text: x.text }), x.dia ? el("b", { text: `+${x.dia} 💎` }) : null), null);
+        k.addEventListener("click", () => oeffne(daten));
+        kasten.append(k); reihe.push({ daten, knoten: k, taste: "" });
+      }
+      abschnitt.append(kasten);
+      reihe.gruppe = reihe; zustand.reihen.push(reihe);
+    }
     if (!termine.length) return;
     const ende = Math.min(24, Math.max(22, Math.ceil(zahl(termine.at(-1).zeit) + 1), std + 3)), x = (h) => ((h - std) / (ende - std)) * 100;
     const linie = el("div", { class: "taglinie" }, el("div", { class: "strich" }), el("div", { class: "jetzt" }));
@@ -229,7 +251,7 @@ export function startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz, 
     /* 6.9.52: Reihenfolge der Eltern je Bereich (Elternbereich → Apps, ↑↓); nicht Genannte danach wie bisher */
     const reihe = (st.reihenfolge || {})[b.id] || [], vorn = VORN[b.id] || [];
     const rang = (a) => { const i = reihe.indexOf(a.id), v = vorn.indexOf(a.id); return i >= 0 ? i : v >= 0 ? 1e5 + v : 1e6; };
-    const alle = (zustand.alle || []).filter((a) => !a.im_studio && !a.in_mein_tag && !a.in_musik);
+    const alle = (zustand.alle || []).filter((a) => !a.im_studio && !a.in_musik);
     const drin = freiZuerst(alle.filter((a) => bereichVon(a) === b.id)
       .map((a, i) => [a, i]).sort((x, y) => rang(x[0]) - rang(y[0]) || x[1] - y[1]).map(([a]) => a));
     if (b.id === "spiele" && retroDa()) {
@@ -237,6 +259,8 @@ export function startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz, 
       drin.push({ id: "ordner-retro", ordner: "retro", name: r.name, ordnerSymbol: r.symbol, farbe: r.farbe, frei: true, info: "Alle Konsolen, Lieblinge und Rekorde",
                   zusatz: g.frei === false ? (SPERR_KURZ[g.sperre] || "geht gerade nicht") : n === 1 ? "1 Spiel" : `${n} Spiele` });
     }
+    const laden = REGAL[b.id] && drin.length && app("spiel-shop");
+    if (laden) drin.push({ ...laden, id: "shop-" + b.id, regal: REGAL[b.id], ordnerSymbol: "🛍️", zusatz: "Für deine Diamanten" });
     if (b.id === "spiele" && drin.length) return baueBibliothek(drin);
     /* Wenige Apps: große Kacheln mit einem Satz dazu, statt oben links ein paar kleine und darunter nichts */
     const gross = drin.length <= 8, spalten = !gross ? rasterSpalten() : drin.length <= 2 ? 2 : drin.length <= 6 ? 3 : 4;
@@ -283,12 +307,12 @@ export function startseite({ zustand, symbolVon, oeffne, hinweis, franziZusatz, 
   }
 
   /* ---------------------------------------------------------------- Franzis Welt und Wohnung: eine Szene statt Reihen */
-  const MARKEN = ["restzeit", "dia-marke", "post-marke", "glocke", "profil"];                               /* wandern aus dem Kopf in die Szene und zurück */
+  const MARKEN = ["restzeit", "dia-marke", "heute-marke", "musik-marke", "post-marke", "glocke", "profil"];                               /* wandern aus dem Kopf in die Szene und zurück */
   function szeneWeg() {
     const alt = $("welt");
     if (!alt) return;
     document.querySelector("main header").insertBefore($("glocke"), $("uhr"));
-    $("glocke").before($("restzeit"), $("dia-marke"), $("post-marke")); $("glocke").after($("profil"));
+    $("glocke").before($("restzeit"), $("dia-marke"), $("heute-marke"), $("musik-marke"), $("post-marke")); $("glocke").after($("profil"));
     alt.remove();
     delete document.querySelector("main").dataset.seite;
     szene = null;

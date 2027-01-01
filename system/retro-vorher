@@ -1,0 +1,109 @@
+#!/usr/bin/python3 -I
+"""FernsehFranzi 9.1.2 - läuft als Kiosk-Benutzer direkt vor jedem Start von EmulationStation oder einem Retro-Spiel.
+
+1. ScummVM: Jeder Spielordner unter ~/RetroPie/roms/scummvm bekommt seine Startdatei „<Name>.svm“, wenn noch keine da ist.
+   So reicht es, den Ordner auf den Fernseher zu kopieren. Der Name entsteht wie in server/fernsehfranzi/retro.py
+   (scummvm_name) - der Retro-Bereich zeigt das Spiel schon vorher an.
+2. Abzeichen (RetroAchievements): trägt die Auswahl der Eltern (retro-abzeichen.json im Datenordner, nur Anmelde-Schlüssel,
+   nie das Passwort) in retroarch.cfg ein. Ohne diese Datei bleibt retroarch.cfg unberührt.
+Fehler hier halten nie ein Spiel auf (die Dienste rufen das Skript mit „-“ auf).
+"""
+import json
+import os
+import re
+import sys
+import tempfile
+
+DATEN = os.environ.get("FERNSEHFRANZI_DATEN") or os.path.expanduser("~/fernsehfranzi-daten")
+SCUMMVM = os.environ.get("FF_SCUMMVM") or os.path.expanduser("~/RetroPie/roms/scummvm")
+RA_CFG = os.environ.get("FF_RA_CFG") or "/opt/retropie/configs/all/retroarch.cfg"
+KEINE_SPIELE = ("media", "images", "downloaded_images")
+INHALT = "FernsehFranzi: Startdatei fuer ScummVM - das Spiel wird aus diesem Ordner erkannt.\n"
+
+
+def scummvm_name(ordner):
+    name = re.sub(r"\s*\[[^\]]*\]|\s*\([^)]*\)", "", ordner).strip()
+    return name or ordner
+
+
+def scummvm(wurzel):
+    neu = []
+    if not os.path.isdir(wurzel):
+        return neu
+    for ordner in sorted(os.listdir(wurzel)):
+        pfad = os.path.join(wurzel, ordner)
+        if ordner.startswith(".") or ordner.lower() in KEINE_SPIELE or not os.path.isdir(pfad):
+            continue
+        dateien = [d for d in os.listdir(pfad) if not d.startswith(".")]
+        if not dateien or any(d.lower().endswith(".svm") for d in dateien):
+            continue
+        ziel = os.path.join(pfad, scummvm_name(ordner) + ".svm")
+        with open(ziel, "w", encoding="utf-8") as f:
+            f.write(INHALT)
+        neu.append(ziel)
+    return neu
+
+
+def abzeichen(cfg, wahl):
+    """Gibt True zurück, wenn retroarch.cfg geändert wurde. „Hardcore“ bleibt aus - sonst gäbe es kein „Weiter spielen“."""
+    name, schluessel = str(wahl.get("name") or ""), str(wahl.get("token") or "")
+    an = bool(wahl.get("aktiv")) and bool(re.fullmatch(r"[A-Za-z0-9_-]{2,40}", name)) and bool(re.fullmatch(r"[A-Za-z0-9]{8,64}", schluessel))
+    werte = {"cheevos_enable": "true" if an else "false", "cheevos_username": name if an else "", "cheevos_token": schluessel if an else "",
+             "cheevos_password": "", "cheevos_hardcore_mode_enable": "false", "cheevos_badges_enable": "true",
+             "cheevos_unlock_sound_enable": "false", "cheevos_verbose_enable": "false", "cheevos_start_active": "false"}
+    with open(cfg, encoding="utf-8", errors="surrogateescape") as f:
+        alt = f.read()
+    zeilen, offen = [], dict(werte)
+    for zeile in alt.split("\n"):
+        treffer = re.match(r"\s*(cheevos_\w+)\s*=", zeile)
+        if treffer and treffer.group(1) in werte:
+            if treffer.group(1) not in offen:
+                continue                                  # doppelte Zeile
+            zeile = '%s = "%s"' % (treffer.group(1), offen.pop(treffer.group(1)))
+        zeilen.append(zeile)
+    while zeilen and not zeilen[-1]:
+        zeilen.pop()
+    zeilen += ['%s = "%s"' % (k, v) for k, v in offen.items()]
+    neu = "\n".join(zeilen) + "\n"
+    if neu == alt:
+        return False
+    fd, tmp = tempfile.mkstemp(prefix=".retroarch-", dir=os.path.dirname(cfg))      # Rechte 0600
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as f:
+            f.write(neu)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, cfg)
+    except OSError:
+        os.unlink(tmp)
+        raise
+    return True
+
+
+def main():
+    fehler = 0
+    try:
+        for ziel in scummvm(SCUMMVM):
+            print("ScummVM: Startdatei angelegt: %s" % ziel)
+    except OSError as f:
+        print("ScummVM: %s" % f, file=sys.stderr)
+        fehler = 1
+    try:
+        with open(os.path.join(DATEN, "retro-abzeichen.json"), encoding="utf-8") as f:
+            wahl = json.load(f)
+    except FileNotFoundError:
+        return fehler
+    except (OSError, ValueError) as f:
+        print("Abzeichen: %s" % f, file=sys.stderr)
+        return 1
+    try:
+        if isinstance(wahl, dict) and abzeichen(RA_CFG, wahl):
+            print("Abzeichen: Einstellung in retroarch.cfg eingetragen.")
+    except OSError as f:
+        print("Abzeichen: %s" % f, file=sys.stderr)
+        fehler = 1
+    return fehler
+
+
+if __name__ == "__main__":
+    sys.exit(main())

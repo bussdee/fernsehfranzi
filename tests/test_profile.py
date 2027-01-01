@@ -208,9 +208,12 @@ class Rueckweg(Fall):
         self.assertEqual(kachel(nachher, "spiel-lernen").pop("name"), "Lernort")
         self.assertFalse(nachher["status"].pop("tablett")["da"])              # 9.0.4: neues Feld, 8.x kennt es nicht
         self.assertIn("stand", nachher["status"].pop("diamanten"))             # 9.0.6: ebenso
+        self.assertEqual(nachher["status"].pop("timer"), [])                   # 9.3: ebenso
         self.assertTrue(nachher["tag"].pop("belohnungen"))
         self.assertIsNotNone(vorher["tag"].pop("tausch"))                      # 9.0.6: Zeit gibt es nur noch von den Eltern
         self.assertIn("Diamanten", kachel(nachher, "spiel-konto").pop("zusatz"))    # 9.1: Die Kachel sagt, wie es steht
+        neue = {"spiel-zauberstift", "spiel-insel", "spiel-tierrettung", "spiel-atelier", "spiel-schatzkiste", "spiel-fit", "spiel-aufgaben"}      # 9.2, 9.3: neue Spiele, 8.x kennt sie nicht
+        nachher["kacheln"] = {i: k for i, k in nachher["kacheln"].items() if k["id"] not in neue} if isinstance(nachher["kacheln"], dict) else [k for k in nachher["kacheln"] if k["id"] not in neue]
         self.assertEqual(vorher, nachher)
         alt, neu = bild_von(self.ordner), bild_von(zwei)
         for d in (alt, neu):
@@ -225,6 +228,9 @@ class Rueckweg(Fall):
         self.assertIn(merker, neu["einstellungen.json"])
         neu["einstellungen.json"] = neu["einstellungen.json"].replace(merker, b"")
         merker = b'  "migration_diamantenkarte": true,\n'                              # 9.0.6: ebenso
+        self.assertIn(merker, neu["einstellungen.json"])
+        neu["einstellungen.json"] = neu["einstellungen.json"].replace(merker, b"")
+        merker = b'  "migration_plankarte": true,\n'                                   # v10: ebenso
         self.assertIn(merker, neu["einstellungen.json"])
         neu["einstellungen.json"] = neu["einstellungen.json"].replace(merker, b"")
         self.assertIn(b'  "lern_dia": 0,\n', neu["familie.json"])                      # 9.0.6: Diamanten fürs Lernen, ebenso

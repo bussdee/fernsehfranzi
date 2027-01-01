@@ -1,0 +1,39 @@
+/* FernsehFranzi 10.0 - Jam-Keller (js/spiele/bass-jam.js), wird erst beim Öffnen geladen */
+.jam { width: min(168rem, 88vw); margin: 0 auto; text-align: left; }
+.jam-oben { display: flex; align-items: center; gap: 4rem; margin-bottom: 2rem; }
+.jam-links { flex: none; width: 24rem; text-align: center; }
+.jam-jetzt { display: block; font-size: 9rem; line-height: 1; font-weight: 800; color: #ffd34d; }
+.jam-lampen { display: flex; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
+.jam-lampen i { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+.jam-lampen i.an { background: #ffd34d; } .jam-lampen i:first-child.an { background: #ff8a5c; }
+.jam-mitte { flex: 1; min-width: 0; }
+.jam-akkorde { display: flex; gap: .8rem; }
+.jam-akkorde span { flex: 1 1 0; min-width: 0; padding: .7rem 0; border-radius: 1.2rem; background: rgba(255, 255, 255, .1); text-align: center; font-size: 3rem; font-weight: 700; }
+.jam-akkorde span.an { background: #ffd34d; color: #2b1a14; }
+.jam-band { display: flex; gap: 1.6rem; margin-top: 1.6rem; }
+.jam-band span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .7rem 0; border-radius: 1.4rem; background: rgba(255, 255, 255, .06); }
+.jam-band i { font: 4.2rem/1 "FF Emoji", sans-serif; opacity: .25; filter: grayscale(1); } .jam-band small { font-size: 2.5rem; color: #aab4c8; }
+.jam-band .da { background: rgba(140, 220, 130, .2); } .jam-band .da i { opacity: 1; filter: none; } .jam-band .da small { color: #fff; }
+@keyframes jam-neu { 0% { transform: scale(.7); } 60% { transform: scale(1.14); } }
+.jam-band .neu { animation: jam-neu .5s ease-out 1; }
+/* Griffbrett: oben die dünne G-Saite, links die leere Saite */
+.jam-brett { position: relative; padding: .6rem 0 0; border-radius: 1.6rem; background: linear-gradient(90deg, #3b2a20 0 20%, #5a3b28 20%); }
+.jam-saite { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 7rem; align-items: center; }
+.jam-saite::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .4rem; background: #d9cfb8; }
+.jam-saite[data-saite="E"]::before { height: 1rem; } .jam-saite[data-saite="A"]::before { height: .8rem; } .jam-saite[data-saite="D"]::before { height: .6rem; }
+.jam-saite span { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; border-right: .4rem solid #b9b2a2; }
+.jam-saite span.leer { border-right: 1rem solid #efe6d0; }
+.jam-saite span:last-child { border-right: 0; }
+.jam-saite b { display: flex; align-items: center; justify-content: center; width: 7.4rem; height: 5.6rem; border-radius: 2.8rem; font-size: 3rem; font-weight: 800; color: #cdbfae; background: #4a3324; }
+.jam-saite [data-k="leiter"] b { background: #cfe3ff; color: #16304f; }
+.jam-saite [data-k="akkord"] b { background: #8fe08a; color: #10361a; }
+.jam-saite [data-k="grund"] b { background: #ffd34d; color: #3a2400; }
+.jam-saite .klingt b { outline: .7rem solid #fff; }
+.jam-buende { display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: .5rem 0 .8rem; } .jam-buende small { text-align: center; font-size: 2.4rem; color: #e7dccb; }
+.jam-legende { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 1.2rem 0 0; font-size: 2.5rem; }
+.jam-legende i { width: 2.6rem; height: 2.6rem; border-radius: 50%; margin-left: 2.4rem; } .jam-legende .grund { background: #ffd34d; } .jam-legende .akkord { background: #8fe08a; } .jam-legende .leiter { background: #cfe3ff; }
+.jam-wort { min-height: 4.8rem; margin: .8rem 0 0; text-align: center; font-size: 3.8rem; font-weight: 700; }
+.ba-seite:has(> .jam) .ba-sagt { margin-bottom: 1.4rem; } .ba-seite:has(> .jam) .ba-sagt > .franzi { width: 9rem; } .ba-seite:has(> .jam) .ba-blase { padding: 1rem 2.6rem; font-size: 3.4rem; }
+.knopfreihe.gross.jam-knoepfe { margin-top: 1.2rem; flex-wrap: nowrap; } .knopfreihe.gross.jam-knoepfe .knopf { min-width: 0; padding: 1.5rem 3rem; font-size: 3rem; }
+.jam-ende { display: flex; justify-content: center; gap: 2.4rem; margin: 3rem auto; }
+.jam-ende div { min-width: 27rem; padding: 2.6rem 2rem; border-radius: 2.4rem; background: rgba(255, 255, 255, .1); } .jam-ende b { display: block; font-size: 7rem; line-height: 1.1; color: #ffd34d; } .jam-ende span { font-size: 2.8rem; }

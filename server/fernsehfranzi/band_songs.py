@@ -22,6 +22,9 @@ am Fernseher eine eigene Karte (Stufe 2 frei ab ⭐⭐ in Stufe 1 usw.). ``grupp
 
 8.0.285: ``spass`` = Spaß-Fassung (z. B. eine Stil-Variante wie NDH oder Soul). Sie läuft auf der Bühne ohne Sterne und ohne
 Wertung, steht außerhalb der Freischalt-Reihe und ist frei, sobald das Kind den normalen Song mit derselben Linie kann (⭐⭐).
+
+9.3: ``aus`` = von den Eltern ausgeschaltet (bleibt gespeichert, am Fernseher nirgends zu sehen). ``leicht`` = leichter Song mit leeren Saiten:
+eigene Gruppe vorn auf der Bühne und eine eigene Freischalt-Reihe.
 """
 import json
 import os
@@ -35,7 +38,7 @@ from . import daten
 ORDNER = "band-songs"
 LISTE = "songs.json"
 MAX_BYTES = 40 * 1024 * 1024
-SONGS_MAX = 30                                          # 8.0.283: Extras-Paket (8) + eigene
+SONGS_MAX = 60                                          # 8.0.283: Extras-Paket (8) + eigene; 9.3: 60
 TEMPO = (40, 200)
 TEXT_MAX = 3000
 STUFEN_MAX = 3
@@ -99,8 +102,8 @@ def pruefe(angaben, linien_ids):
         raise ValueError("Einsätze bitte als Taktzahlen, z. B. „4, 20, 36“.") from None
     if not einsaetze or len(einsaetze) > 16 or einsaetze[0] < 0 or einsaetze[-1] > 400:
         raise ValueError("Bitte 1 bis 16 Einsätze (Takte 0 bis 400) angeben.")
-    spass = angaben.get("spass")
-    spass = spass.strip().lower() in ("1", "true", "ja", "an", "on") if isinstance(spass, str) else bool(spass)
+    ja = lambda w: w.strip().lower() in ("1", "true", "ja", "an", "on") if isinstance(w, str) else bool(w)  # noqa: E731
+    spass = ja(angaben.get("spass"))
     text = "\n".join(z.rstrip() for z in str(angaben.get("text") or "").replace("\r\n", "\n").split("\n")).strip()
     text = re.sub(r"\n{3,}", "\n\n", text)[:TEXT_MAX]
     aus = {"titel": titel, "linie": linie, "tempo": tempo, "start": start, "einsaetze": einsaetze, "spass": spass, "text": text}
@@ -108,6 +111,7 @@ def pruefe(angaben, linien_ids):
         aus["stufen"] = stufen
     if gruppe:
         aus["gruppe"] = gruppe
+    aus.update({k: True for k in ("aus", "leicht") if ja(angaben.get(k))})
     return aus
 
 
@@ -233,9 +237,28 @@ def aendern(wurzel, sid, angaben, linien_ids):
     song = next((s for s in songs if s.get("id") == sid), None)
     if not song:
         raise ValueError("Diesen Band-Song gibt es nicht mehr.")
-    song.update(pruefe({**song, **angaben}, linien_ids))
+    neu = pruefe({**song, **angaben}, linien_ids)
+    for k in ("aus", "leicht"):
+        song.pop(k, None)
+    song.update(neu)
     _schreibe(wurzel, songs)
     return song
+
+
+def schalten(wurzel, ids, an):
+    """9.3: Songs am Fernseher zeigen oder weglassen. Gibt die Zahl der betroffenen Songs zurück."""
+    if not isinstance(ids, list) or not isinstance(an, bool) or not all(isinstance(i, str) for i in ids):
+        raise ValueError("Welche Songs?")
+    songs = lade(wurzel)
+    treffer = [s for s in songs if s.get("id") in ids]
+    if not treffer:
+        raise ValueError("Diesen Band-Song gibt es nicht mehr.")
+    for s in treffer:
+        s.pop("aus", None)
+        if not an:
+            s["aus"] = True
+    _schreibe(wurzel, songs)
+    return len(treffer)
 
 
 def loeschen(wurzel, sid):
@@ -264,7 +287,7 @@ def datei(wurzel, sid):
 def fuer_tv(wurzel):
     """Je Song ein Eintrag; 8.1: Songs mit Stufen als ein Eintrag je Stufe (Stufe 0 behält die Kennung des Songs)."""
     aus = []
-    for s in lade(wurzel):
+    for s in sorted((x for x in lade(wurzel) if not x.get("aus")), key=lambda x: not x.get("leicht")):      # leichte zuerst
         url = "/api/band-song-audio?id=%s&v=%s" % (s["id"], s.get("groesse", 0))
         stufen = s.get("stufen") or []
         if not stufen:

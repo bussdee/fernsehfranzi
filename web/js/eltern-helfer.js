@@ -72,6 +72,11 @@ export function eingabe(wert, bei, attr = {}) {
 export function zahl(wert, min, max, bei) {
   return eingabe(wert, (v, i) => { if (v !== "") bei(+v, i); }, { type: "number", min, max, inputmode: "numeric", class: "eh-zahl" });
 }
+/** 9.3.2: eigener Preis, leer = der gemeinsame (steht blass im Feld). bei(Zahl oder null, Feld) */
+export function preisFeld(eigen, gemeinsam, name, bei) {
+  const i = eingabe(eigen, (v, f) => { if (v !== "" || !f.validity.badInput) bei(v === "" ? null : +v, f); }, { type: "number", min: 0, max: 1000, inputmode: "numeric", class: "eh-zahl", placeholder: String(gemeinsam), "aria-label": `Preis für ${name}`, title: "Leer = gemeinsamer Preis" });
+  return el("span", { class: "eh-preis" }, i, el("small", { text: "💎" }));
+}
 export function uhr(wert, bei) { return eingabe(wert, (v, i) => v && bei(v, i), { type: "time", class: "eh-uhr" }); }
 export function schalter(an, bei) {
   const c = el("input", { type: "checkbox", class: "eh-schalter", role: "switch" });

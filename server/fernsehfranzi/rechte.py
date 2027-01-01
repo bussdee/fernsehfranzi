@@ -153,43 +153,45 @@ def _routen(tabelle):
 
 
 ROUTEN = _routen({
-    "ansehen": {"GET": """status status/strom apps malen/sticker zeichnungen bass musikstudio meine-musik sticker aufgaben lernstand
+    "ansehen": {"GET": """status status/strom apps malen/sticker zeichnungen bass musikstudio meine-musik sticker aufgaben heute lernstand
         lernen lernen/karte lernen/statistik lernen/woerter lernen/raetsel lernen/kartei bass-abenteuer bass-linien band-songs hoeren stimme kalender auftritte auftritt-audio mikro retro
-        retro/bereich retro/system retro/bild karaoke karaoke/musik hoerbuch/liste hoerbuch/datei hoerbuch/cover
+        retro/bereich retro/system retro/bild retro/abzeichen retro/abzeichen-bild karaoke karaoke/musik hoerbuch/liste hoerbuch/datei hoerbuch/cover
         hoerbuch/favoriten metadaten katalog hoerbuch/playlisten youtube youtube/fenster startseite wetter schule kinderwelten
         kinderwelten/geschichten kinderwelten/geschichte kinderwelten/buecher kinderwelten/kapitel kinderwelten/news
         kinderwelten/draussen kinderwelten/beitrag kinderwelten/spiele kinderwelten/raetsel kinderwelten/bild
         kinderwelten/fabrik kinderwelten/fabrik/spiel kinderwelten/fabrik/bild radar radar/ort
-        radar/ueberraschung news mein-konto speicher album fotoalbum fotoalbum/liste fotoalbum/bild inhalte witze meldungen
-        meintag meintag/tag franzi/sichtbar franzi huepfen/kind-level huepfen/highscores nachmalen lieder lieder/archiv lieder/aufnahme
+        radar/ueberraschung news news/bild mein-konto speicher album fotoalbum fotoalbum/liste fotoalbum/bild inhalte witze meldungen
+        meintag meintag/tag nachtzimmer franzi/sichtbar franzi huepfen/kind-level huepfen/highscores nachmalen lieder lieder/archiv lieder/aufnahme
         franzi/laerm franzi/versteck fernbedienung tablett sparziel wecker wecker/ton klang englisch-ton-liste englisch-ton
         sticker-bild band-song-audio hintergrund ausmalbilder ausmalbild huepfen/level huepfen/sets huepfen/set-bild
         huepfen/figuren huepfen/figur-bild huepfen/kachel spielbilder videothek videothek/titel videothek/szene
         projekte projekte/projekt projekte/ton projekte/begleitung einmessung ueben
-        musikshop musikshop/kuenstler musikshop/alben musikshop/album musikshop/probe""",
+        musikshop musikshop/kuenstler musikshop/alben musikshop/album musikshop/probe andenken laden laden/meine laden/videothek retroshop retroshop/spiele retroshop/spiel abenteuer atelier atelier/bild tournee
+        schatzkiste schatzkiste/bild schatzkiste/ton jahrbuch fit""",
                 "POST": "stimme/vorab"},
-    "bedienen": {"POST": """ort zurueck eingabe audio lautstaerke nacht meldungen/gesehen wecker/aktion hoerbuch/schlaf-ende
+    "bedienen": {"POST": """ort zurueck eingabe kurzzeit audio lautstaerke nacht meldungen/gesehen wecker/aktion hoerbuch/schlaf-ende
         hoeren hoeren/wecken hoeren/musik mikro einmessung"""},
     "geraet_dienst": {"GET": "kiosk/auftraege",
-                      "POST": """geraet/cec-test kiosk/leistung kiosk/ort kiosk/domains kiosk/foto kiosk/kk-anmeldung kiosk/gesperrt
+                      "POST": """geraet/cec-test geraet/fernseher kiosk/leistung kiosk/ort kiosk/domains kiosk/foto kiosk/kk-anmeldung kiosk/gesperrt
         fernbedienung/gelernt tablett/gemeldet kiosk/youtube youtube/protokoll franzi/laerm franzi/nachtbitte"""},
     "bitten": {"POST": "hilfe zeitbitte umfrage meine-musik/bitte"},
-    "start_anfragen": {"POST": "start retro/start bass/oeffne bass/bibliothek kinderwelten/spiel"},
+    "start_anfragen": {"POST": "start retro/start retro/neu bass/oeffne bass/bibliothek kinderwelten/spiel"},
     "abspielen": {"POST": """youtube/extern youtube/fenster hoerbuch/stand hoerbuch/favorit hoerbuch/playlist
         videothek/start videothek/stand videothek/ende"""},
-    "ausleihen": {"POST": "videothek/leihen videothek/paket-leihen videothek/zurueck musikshop/kaufen musikshop/wunsch"},
+    "ausleihen": {"POST": "videothek/leihen videothek/paket-leihen videothek/zurueck musikshop/kaufen musikshop/wunsch retroshop/kaufen retroshop/wunsch zeittausch"},
     "lernen": {"POST": """lernen/start lernen/weiter lernen/antwort lernen/ende lernen/truhe lernen/klasse lernen/kartei lernen/runde
         bass-abenteuer/ergebnis bass-abenteuer/mikro meintag/lesen ueben ueben/bestwerte ueben/ziel"""},
-    "spielen": {"POST": "kinderwelten/fabrik/stand erfolg huepfen/highscore labyrinth/truhe labyrinth/tipp"},
+    "spielen": {"POST": "kinderwelten/fabrik/stand erfolg huepfen/highscore labyrinth/truhe labyrinth/tipp abenteuer/stand abenteuer/geschafft tournee/konzert schatzkiste/oeffnen fit/geschafft fit/teller"},
     "mein_tag": {"POST": "meintag/abhaken meintag/start meintag/ranzen meintag/aufgabe"},
     "mein_plan": {"GET": "meintag/plan", "POST": "meintag/plan"},
     "franzi": {"POST": "franzi/tun franzi/versteck franzi/kaufen franzi/angebot meintag/franzi"},
     "gestalten": {"POST": "startseite fotoalbum tablett sparziel"},
     "kreativ": {"POST": """zeichnung auftritt liederbuch huepfen/kind-level nachmalen/gemalt lieder/lied lieder/aufnahme
         lieder/aufnahme-aendern lieder/aufnahmen-ordnen lieder/song lieder/soundboard projekte/neu projekte/aendern projekte/spur
-        projekte/spur-aendern projekte/ton-loeschen projekte/zurueckholen projekte/mischung projekte/leer-loeschen"""},
+        projekte/spur-aendern projekte/ton-loeschen projekte/zurueckholen projekte/mischung projekte/leer-loeschen atelier/werk atelier/tragen
+        schatzkiste/kapsel schatzkiste/kapsel-aendern"""},
     "werke_loeschen": {"POST": """auftritt/loeschen liederbuch/loeschen kind/loeschen huepfen/kind-level-loeschen lieder/lied-loeschen
-        lieder/aufnahme-loeschen lieder/song-loeschen"""},
+        lieder/aufnahme-loeschen lieder/song-loeschen atelier/loeschen"""},
     "drucken": {"GET": "drucken drucken/tux drucken/tux-bild lernen/urkunde", "POST": "drucken"},
     "musik_teilen": {"POST": "musik/teilen"},
     "musik_abholen": {"GET": "musik/abholen"},
@@ -198,7 +200,7 @@ ROUTEN = _routen({
     "kalender_eintragen": {"POST": "kalender/eintrag kalender/loeschen"},
     "fernbedienung": {"POST": "fernbedienung/lernen fernbedienung/abbrechen fernbedienung/zuruecksetzen"},
     "handyspiele": {"GET": "raum/tv raum/neigung/strom", "POST": "raum/oeffnen raum/tv-aktion raum/schliessen"},
-    "handy_mitspielen": {"GET": "raum/zustand", "POST": "raum/beitreten raum/aktion raum/neigung"},
+    "handy_mitspielen": {"GET": "raum/zustand", "POST": "raum/beitreten raum/aktion raum/neigung raum/sensor"},
     "internet": {"GET": "browser", "POST": "browser/oeffne musik/suche"},
     "internet_fragen": {"POST": "browser/fragen frage"},
     "nachrichten_lesen": {"GET": "telegram telegram/gespraeche postfach postfach/faden postfach/bild",

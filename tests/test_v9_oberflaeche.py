@@ -212,7 +212,7 @@ class AmFernseher(unittest.TestCase):
 
     def test_bereich_mit_wenigen_apps_und_eingang(self):
         s = self.seite("studio")
-        s.click('[data-id="ordner-ruhe"]')                                        # „Lernen“ öffnet den Lernort
+        s.click('[data-id="ordner-netzwerk"]')                                        # „Lernen“ öffnet den Lernort
         s.wait_for_selector('.zeile[data-art="raster gross"] .kachel.gewaehlt .zusatz')
         breit = s.evaluate("() => document.querySelector('.kachel.gewaehlt').getBoundingClientRect().height")
         self.assertGreater(breit, 170, "wenige Apps stehen als große Kacheln da")

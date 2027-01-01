@@ -61,6 +61,7 @@ export async function raumUeben(st, ich) {
   s.inhalt.append(el("div", { class: "tn-zwei" }, plan, el("div", { class: "tn-tuerliste" },
     ...(bass ? [tuer("gitarre", "Bass-Abenteuer", "Missionen und Spiele", "abenteuer", () => mitBass({ was: "neues" }), zu),
       tuer("band", "Bass-Bühne", "Songs am Bass mitspielen", "buehne", () => mitBass({ start: "buehne" }), zu),
+      tuer("trommel", "Jam-Keller", "Frei mit der Band spielen", "jam", () => mitBass({ start: "jam", was: "frei" }), zu),
       tuer("stimmen", "Stimmgerät", "Saite für Saite", "stimmen", () => mitBass({ start: "stimmen", was: "stimmen" }), zu)] : []),
     tuer("metronom", "Metronom", "Der Klick zum Üben", "metronom", () => st.oeffne(seiten.metronom)),
     tuer("tempo", "Tempo-Trainer", "Jede Runde schneller", "tempo", () => st.oeffne(seiten.tempo)),

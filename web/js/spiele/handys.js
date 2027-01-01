@@ -9,16 +9,20 @@ import { gemalt } from "./spielgrafik.js";   /* v9 P19 */
 import { protokoll, el, bild } from "../gemeinsam.js";
 import { kopf, ton, konfetti } from "./kern.js";
 import { ctx } from "./bass-klang.js";
+import { erfolg } from "./spielstand.js";
 import { stimmSpur, centZu, pegel, stimmHz } from "./stimme.js";
 import { einsatzHoerer } from "./mikro.js";
 import { murmelTafel } from "./murmel.js";
 import { rennTafel } from "./rennen.js";
 import { ballTafel, abwehrTafel } from "./handy-duelle.js";          /* 8.1: aus „Zu zweit“ umgezogen */
+import { gucktTafel, flossTafel } from "./handy-bewegung.js";       /* 9.1.2: schütteln und gemeinsam neigen */
 
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
-const SPIEL_SYMBOL = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎤", rakete: "📣", klatsch: "👏", murmel: "🔵", rennen: "🏎️", ball: "🏓", abwehr: "👾" };
+const SPIEL_SYMBOL = { buzzer: "🔔", quiz: "🏁", malen: "🎨", raumschiff: "🚀", ton: "🎤", rakete: "📣", klatsch: "👏", murmel: "🔵", rennen: "🏎️", ball: "🏓", abwehr: "👾", guckt: "👀", floss: "🛟" };
 /* replaceChildren(null) schreibt „null“ hin - leere Teile weglassen */
 const setze = (knoten, ...kinder) => knoten.replaceChildren(...kinder.filter((k) => k !== null && k !== undefined && k !== false));
+/* 9.1.2: was das Handy über seinen Bewegungssensor meldet (raum.py SENSOR_STAND) */
+const SENSOR_TEXT = { ok: "📱 neigt mit", finger: "👆 Finger", gesperrt: "👆 Sensor gesperrt", fehlt: "👆 Finger", unsicher: "👆 Finger" };
 const FARBE_CSS = { rot: "#e4574b", blau: "#3f8de0", gelb: "#f2c230", "grün": "#3bb36b" };
 
 export default {
@@ -60,7 +64,7 @@ export default {
       const vorher = z;
       z = neu;
       if (z.spiel !== "malen" || (vorher && vorher.tv?.runde !== z.tv?.runde)) { strichAb = 0; }
-      if (z.ergebnis && !(vorher && vorher.ergebnis)) { ton("sieg"); konfetti(document.body); }
+      if (z.ergebnis && !(vorher && vorher.ergebnis)) { ton("sieg"); konfetti(document.body); if (vorher) erfolg(api, "raum", 1); }      /* 9.3: Andenken */
       zeichne();
     }
 
@@ -72,11 +76,13 @@ export default {
 
     /* 8.0.148/149: Lenkspiele (Murmel-Labyrinth, RC-Wettrennen; 8.1: Ball-Duell, Sternen-Abwehr) - die Tafel rechnet und zeichnet selbst */
     let lenkTafel = null, lenkSpiel = null;
-    const TAFELN = { murmel: murmelTafel, rennen: rennTafel, ball: ballTafel, abwehr: abwehrTafel };
-    const LENK_HILFE = { ball: "Handys: nach vorn/hinten neigen (oder Finger) · Fernbedienung: ↑ ↓ · STOP: zur Auswahl",
-                         abwehr: "Handys: nach links/rechts neigen (oder Finger) · Fernbedienung: ← → · STOP: zur Auswahl" };
+    const TAFELN = { murmel: murmelTafel, rennen: rennTafel, ball: ballTafel, abwehr: abwehrTafel, guckt: gucktTafel, floss: flossTafel };
+    const LENK_HILFE = { ball: "Handys: Daumen hoch und runter schieben (oder neigen) · Fernbedienung: ↑ ↓ · STOP: zur Auswahl",
+                         abwehr: "Handys: Daumen nach links und rechts schieben (oder neigen) · Fernbedienung: ← → · STOP: zur Auswahl",
+                         guckt: "Handys: schütteln zum Rennen, bei offenen Augen still halten · Fernbedienung: schnell OK drücken · STOP: zur Auswahl",
+                         floss: "Alle zusammen in dieselbe Richtung lenken · Fernbedienung: Pfeile · STOP: zur Auswahl" };
     function zeichneLenkspiel() {
-      hilfe.textContent = LENK_HILFE[z.spiel] || "Handys: neigen (oder Finger aufs Feld) · Fernbedienung: Pfeile · STOP: zur Auswahl";
+      hilfe.textContent = LENK_HILFE[z.spiel] || "Handys: mit dem Daumen lenken (oder neigen) · Fernbedienung: Pfeile · STOP: zur Auswahl";
       if (!lenkTafel || lenkSpiel !== z.spiel || !ansicht.querySelector(".mm-tafel")) {
         lenkTafel?.stopp();
         const box = el("div", { class: "hs-murmel" });
@@ -95,7 +101,7 @@ export default {
       if (!z.spiel) return zeichneLobby();
       ({ buzzer: zeichneBuzzer, quiz: zeichneQuiz, malen: zeichneMalen, raumschiff: zeichneRaumschiff, ton: zeichneTon,
          rakete: zeichneRakete, klatsch: zeichneKlatsch, murmel: zeichneLenkspiel, rennen: zeichneLenkspiel,
-         ball: zeichneLenkspiel, abwehr: zeichneLenkspiel })[z.spiel]();
+         ball: zeichneLenkspiel, abwehr: zeichneLenkspiel, guckt: zeichneLenkspiel, floss: zeichneLenkspiel })[z.spiel]();
     }
 
     function zeichneLobby() {
@@ -107,13 +113,14 @@ export default {
       const handys = z.spieler.filter((s) => s.id !== "tv").length;
       setze(ansicht, el("div", { class: "hs-lobby" },
         el("div", { class: "hs-qr-box" }, qr, el("div", { class: "hs-adresse" }, "Oder im Handy-Browser: ", el("b", { text: z.adresse }),
-          el("br"), "Code: ", el("b", { class: "hs-code", text: z.code }))),
+          el("br"), "Code: ", el("b", { class: "hs-code", text: z.code })),
+          z.spieler.some((s) => ["gesperrt", "fehlt"].includes(s.sensor)) ? el("p", { class: "hs-sensor-tipp", text: "Neigen geht nicht? Auf dem Handy steht, was hilft. Mit dem Finger geht es auch." }) : null),
         el("div", { class: "hs-rechts" },
           el("h3", { text: handys ? `${handys} ${handys === 1 ? "Handy ist" : "Handys sind"} dabei` : "Noch kein Handy dabei – scannt den Code!" }),
           el("div", { class: "hs-liste" }, ...z.spieler.map((s) => el("div", { class: "hs-zeile", style: `border-left-color:${s.farbe}` },
-            `${s.symbol} ${s.name}`, s.id === "tv" ? el("small", { text: " (Fernbedienung)" }) : null))),
+            `${s.symbol} ${s.name}`, s.id === "tv" ? el("small", { text: " (Fernbedienung)" }) : SENSOR_TEXT[s.sensor] ? el("small", { text: ` · ${SENSOR_TEXT[s.sensor]}` }) : null))),
           el("h3", { text: unter ? unter.titel : "Was spielen wir?" }),
-          el("div", { class: "hs-menue" + (unter ? "" : " zwei") }, ...spiele.map((s, i) => el("div", { class: "hs-eintrag" + (i === wahl ? " gewaehlt" : "") + (s.geht === false ? " geht-nicht" : ""), text: s.text }))))));
+          el("div", { class: "hs-menue" + (unter ? "" : " drei") }, ...spiele.map((s, i) => el("div", { class: "hs-eintrag" + (i === wahl ? " gewaehlt" : "") + (s.geht === false ? " geht-nicht" : ""), text: s.text }))))));
     }
 
     function zeichneErgebnis() {
@@ -512,11 +519,11 @@ export default {
     /* ------------------------------------------------ Tasten */
     function lobbyTaste(t) {
       const eintraege = unter ? unter.eintraege : z.spiele;
-      /* 8.1: die Spiele stehen in zwei Spalten - ← → nebeneinander, ↑ ↓ eine Reihe; Untermenüs bleiben eine Spalte */
-      const schritt = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: unter ? 1 : 2, ArrowUp: unter ? -1 : -2 }[t];
+      /* 8.1/9.1.2: die Spiele stehen in drei Spalten - ← → nebeneinander, ↑ ↓ eine Reihe; Untermenüs bleiben eine Spalte */
+      const schritt = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: unter ? 1 : 3, ArrowUp: unter ? -1 : -3 }[t];
       if (schritt) {
         const n = eintraege.length, neu = wahl + schritt;
-        wahl = unter ? (neu + n) % n : neu < 0 ? (n - 1 - ((n - 1 - wahl) % 2)) : neu >= n ? wahl % 2 : neu;
+        wahl = unter ? (neu + n) % n : neu < 0 ? (n - 1 - ((n - 1 - wahl) % 3)) : neu >= n ? wahl % 3 : neu;
         ton("bewegen"); zeichne(); return true;
       }
       if (t === "Enter" || t === " ") {
@@ -536,7 +543,7 @@ export default {
         }
         if (s.id === "rennen") {
           unter = { titel: "🏎️ RC-Wettrennen: wie fahren?", eintraege: [
-            { text: "🙂 Einfach (das Auto fährt, wohin du neigst)", start: { art: "start", spiel: "rennen", stufe: 1 } },
+            { text: "🙂 Einfach (das Auto fährt, wohin du lenkst)", start: { art: "start", spiel: "rennen", stufe: 1 } },
             { text: "🏁 Profi (lenken wie ein echtes RC-Auto)", start: { art: "start", spiel: "rennen", stufe: 2 } }] };
           wahl = 0; zeichne(); ton("ok"); return true;
         }
@@ -551,6 +558,18 @@ export default {
           unter = { titel: "👾 Sternen-Abwehr: wie schwer?", eintraege: [
             { text: "🙂 Leicht (3 Wellen)", start: { art: "start", spiel: "abwehr", stufe: 1 } },
             { text: "🤓 Schwer (5 schnelle Wellen)", start: { art: "start", spiel: "abwehr", stufe: 2 } }] };
+          wahl = 0; zeichne(); ton("ok"); return true;
+        }
+        if (s.id === "guckt") {
+          unter = { titel: "👀 Franzi guckt!: wie schwer?", eintraege: [
+            { text: "🙂 Leicht (erwischt: ein Stück zurück)", start: { art: "start", spiel: "guckt", stufe: 1 } },
+            { text: "🤓 Schwer (erwischt: zurück an den Start)", start: { art: "start", spiel: "guckt", stufe: 2 } }] };
+          wahl = 0; zeichne(); ton("ok"); return true;
+        }
+        if (s.id === "floss") {
+          unter = { titel: "🛟 Wackel-Floß: wie schwer?", eintraege: [
+            { text: "🙂 Leicht (ruhiges Wasser)", start: { art: "start", spiel: "floss", stufe: 1 } },
+            { text: "🤓 Schwer (mehr Felsen und Strömung)", start: { art: "start", spiel: "floss", stufe: 2 } }] };
           wahl = 0; zeichne(); ton("ok"); return true;
         }
         if (s.id === "raumschiff") {

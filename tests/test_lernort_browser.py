@@ -217,7 +217,7 @@ class AmFernseher(unittest.TestCase):
             self.taste("Escape")
             self.s.wait_for_selector(".lo-start")
         self.geh(".lo-unten .b-knopf:nth-child(3)")                              # Mehr zum Lernen
-        self.s.wait_for_selector(".kachel[data-id=klassenkiste]")
+        self.s.wait_for_selector(".kachel[data-id=buecher]")
         self.assertEqual(self.fehler, [])
 
     def test_jugend_ohne_franzi_und_tippen_mit_der_tastatur(self):

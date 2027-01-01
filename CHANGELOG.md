@@ -2,6 +2,101 @@
 
 Alle nennenswerten Änderungen an FernsehFranzi. Versionsquelle ist die Datei `VERSION`.
 
+## 10.0.0 – Heute für dich, Jam-Keller, Musik nebenbei (01.01.2027)
+
+- **Heute für dich**: Eine Seite zeigt alles, was heute geht, nach Bereichen (Mein Tag, Lernen, Bass und Musik, Franzi und Bewegung) mit Diamanten und dem eigenen Stand. Eine Marke oben auf jeder Startseite
+  und die Seitenspalte führen hin. „Alles entdecken“ zeigt jedes Angebot einmal, STOP führt immer dorthin zurück.
+- **Franzis Player läuft weiter**: auf der Startseite, beim Malen und in ruhigen Spielen. Bei Videos, Bass, Karaoke, Lernen, Mikrofon und in der Nacht macht er von selbst Pause.
+- **Bass-Abenteuer**: Konzerthalle mit berühmten Melodien, Solo-Dach mit Läufen und eigenen Soli (zusammen 80 Missionen) und der Jam-Keller zum freien Spielen mit Band in sechs Stilen.
+- **Zauberstift**: 44 Rätsel in acht Welten, neu sind Dschungel mit Schaltern und rutschige Eisberge. In der **Rätsel-Werkstatt** baut das Kind eigene Rätsel.
+- **Inselreise**: zwölf **Regatten** gegen die Uhr und das eigene Geisterboot. **Tierrettung**: Savanne, Bambuswald und sechs neue Tiere. Dazu neue Stempel und Andenken.
+- **Gute Nacht**: Zum Einschlafen ist Franzis eigenes Zimmer zu sehen, stark abgedunkelt, mit funkelnden Sternen im Fenster. Ist Franzi aus, bleibt der Nachthimmel.
+- **Bildschirmschoner „Franzis Bautrupp“**: Bunte Franzis tragen jede Minute die Balken einer Uhr um. Ablauf nach [SegmentCrew](https://github.com/pcupit/SegmentCrew) (MIT), neu geschrieben und gezeichnet.
+- **Handy-Spiele**: Gelenkt wird mit einem Daumen-Stick, der dort entsteht, wo der Daumen liegt, mit feiner Mitte und drei Geschwindigkeiten. Neigen und Schütteln nur auf Wunsch, Eltern können es abschalten.
+- **Behoben: Kinder-News blieben leer**, ohne dass der Elternbereich den Grund nannte. Jetzt wird jede Adresse beim Eintragen geprüft, der Feed auf der Seite gesucht, und die Überschriften stehen als Vorschau da.
+  Auch Atom und RDF. Je Quelle gibt es einen Wortfilter und einen Schalter für Bilder (ab Werk aus).
+- **Flüssiger**: gleichmäßiger Takt in allen Spielen, weniger Arbeit auf der Startseite und im Server. Stufe „Hoch“ (Raspberry Pi 5) mit lebendigem Hintergrund je Jahreszeit.
+- **Band-Songs packen** per Doppelklick: auch im 2/4-Takt, je Lied eine ZIP-Datei im Unterordner „Fertig“. Schritt für Schritt in [docs/BAND-SONGS.md](docs/BAND-SONGS.md) und im Handbuch.
+- **Rundgang durch alle Seiten**: Symbole, Abstände und leere Seiten geglättet.
+
+## 9.3.2 – Online-Welt, Silvester, Startbild, große Kontrolle (31.12.2026)
+
+- **Online-Angebote getrennt**: Klassenkiste, Kinderwelten und Familienradar sind andere Projekte und stehen jetzt in einem eigenen Bereich, auf der Eltern-Seite („Online-Angebote“) und
+  am Fernseher („Online-Welt“). Je Angebot steht dort, was es ist, was man braucht und was es kostet, mit „Kostenlos registrieren“ für die Klassenkiste.
+- **Eigene Quizfragen** kommen einzeln in den Lernrunden ihres Fachs dran statt als eigene Station, die mit zwei Fragen immer wieder Diamanten brachte.
+- **Eigene Preise** je Retro-Spiel, Konsole, Album, Hörbuch und Ordner.
+- **Silvester**: Am 31. Dezember zählt ab 12 Uhr ein Countdown bis Mitternacht, dann Feuerwerk.
+- **Startbild**: Beim Hochfahren zeigt Franzi ein bewegtes Bild, bis die Startseite da ist.
+- **Behoben: Ausgeliehene Film-Pakete verschwanden aus dem Shop.** Sie bleiben mit dem Vermerk „ausgeliehen“ stehen.
+- **Eltern-Seite aufgeräumt**: Wetter steht bei „Mein Tag“, Kinder-News bei „Lernen“, Witze bei Franzi. „Passt dazu“ führt von jeder Seite zu verwandten Einstellungen. Doppelte Schalter und Listen
+  sind weg (Sicherung, Ziele der großen Spiele, Schule, Geschichten & Rätsel, Infos aus dem Netz).
+- **Unterstützen & Weitersagen**: Spende, Link zum Teilen, Rückmeldung.
+- **Große Kontrolle**: Farben, Kontraste und abgeschnittene Texte auf allen Seiten, für Handy, PC und dunkles Design. Tests prüfen das ab jetzt bei jeder Version.
+
+## 9.3.1 – Shop aus einem Guss, Eltern-Menü aufgeräumt (31.12.2026)
+
+- **Behoben: „Alle Filme ansehen“ und „Alle Serien ansehen“** öffneten statt des Shops die Videothek. Jetzt stöbert man auch hier im Shop: von A bis Z und nach Fächern. Nach der
+  Seite eines Films geht es genau an dieselbe Stelle zurück. „Alle ansehen“ in „Meine Sachen“ zeigt nur noch, was wirklich da ist.
+- **Behoben: Film-Pakete fehlten im Shop.** Sie standen nur noch in der Videothek. Jetzt liegen sie ganz oben im Shop und bei den Filmen, mit eigener Seite und dem Ersparten.
+- **Eltern-Menü**: „Lernen“ und „Spiele & Malen“ sind getrennt. Eigene Einträge haben „Shop & Preise“ (alle Regale auf einen Blick, Diamanten gegen Zeit), „Briefe & Schatzkiste“,
+  „Andenken & Ziele“ und „Franzis große Spiele“. Unter jeder Gruppe steht, was darin liegt. Alte Lesezeichen führen weiter.
+
+## 9.3.0 – Schatzkiste, Fit mit Franzi, Band-Tournee, Timer (31.12.2026)
+
+- **Meine Schatzkiste**: jede Woche ein Päckchen von Franzi und besondere zu Festen, Zeitkapseln mit Fragen, Bildern und Stimme, dazu ein Jahrbuch zum Blättern und
+  Ausdrucken. Eltern können eigene Briefe für einen bestimmten Tag hineinlegen.
+- **Fit mit Franzi**: zehn Bewegungskurse zum Mitmachen, die nach und nach aufgehen, und der Regenbogen-Teller für buntes Essen (ohne Kalorien und Gewicht).
+- **Franzis Band-Tournee**: Jeder Song auf der Bass-Bühne bringt Fans, zwölf Orte vom Kinderzimmer bis ins Stadion.
+- **Timer für zwischendurch**: auf jeder Seite mit INFO oder per Stimme („Pizza zwölf Minuten“), klingelt auch in Filmen und Retro-Spielen.
+- **Andenken in allen Spielen**: Ziele mit Diamanten und Gegenständen für Franzis Zimmer, die Sammlung steht in „Mein Konto“. Abzeichen aus Retro-Spielen zählen mit.
+- **Die vier großen Spiele sind gewachsen**: Zauberstift mit zwei neuen Welten und Rätsel des Tages, Inselreise mit Fernem Meer und Museum, Tierrettung mit vier neuen
+  Gegenden und zwölf Tieren, Modeatelier mit neuen Schnitten, Stempeln und Mottos. Jeden Tag gibt es nur ein Stück Neues.
+- **Diamanten gegen Zeit** (ab Werk aus): eigenes Regal im Shop, Eltern bestimmen Preis, Minuten, Höchstmenge und Art.
+- **Bass**: Die Bühne läuft ruckelfrei, Songs gehen bis zum Ende, der Takt-Abgleich gleicht Funk-Kopfhörer aus, leichte Songs mit leeren Saiten sind gekennzeichnet. Eltern
+  können Band-Songs ausschalten.
+- **Neu gezeichnet**: Kunden im Modeatelier tragen ihre Sachen wirklich, Franzis Schal und Sonnenbrille passen zum Rest.
+- **Behoben**: Stift und Maus treffen wieder jeden Knopf (Franzis unsichtbarer Glanzstreifen fing Klicks ab). Fehlende Bilder im Zauberstift und beim Nachthimmel (Grafikspeicher war voll).
+  Urkunden werden im Elternbereich nicht mehr verzerrt gezeigt.
+
+## 9.2.1 – Steuerung im Shop, Blatt mit Sprachbefehlen (31.12.2026)
+
+- **Behoben: Im Shop ging es nicht nach unten.** Die gewählte Karte ist ein wenig angehoben. Die Steuerung hielt deshalb die Nachbarkarte für die nächste Reihe und
+  sprang nur hin und her. Betroffen waren auch „Meine Sachen“, die Musik-Kachel und Gute Nacht. In Shop-Listen geht jetzt auch das Mausrad.
+- **Sprachbefehle**: Die Kurzanleitung hat eine zweite Seite mit allen Sätzen. Neue Namen, die die Spracherkennung wirklich kennt: „Öffne Insel“, „Öffne Tiere“,
+  „Öffne Mode“, „Öffne Zaubern“, „Öffne Laden“.
+
+## 9.2.0 – Ein Shop für alles, vier große Franzi-Spiele (31.12.2026)
+
+- **Gemeinsamer Shop**: Filme, Serien, Musik, Hörbücher und Retro-Spiele stehen in einem Laden mit Regalen, Franzi an der Kasse. „Meine Sachen“ zeigt
+  alles, was dem Kind gehört oder was es ausgeliehen hat. Regeln und Preise bleiben je Bereich.
+- **Spiele-Shop** (ab Werk aus): je Konsole oder Spiel „Aus“, „Im Shop“ oder „Gratis“, dazu Wunschzettel, Schenken und Zurücknehmen. Solange er
+  an ist, bleibt die Spieleliste von RetroPie zu, auch auf dem Server.
+- **Musik-Kachel neu**: eine Bühne für das, was läuft, und zwei Regale statt vieler Knöpfe.
+- **Gute Nacht neu**: Franzis Zimmer bei Nacht, eine Geschichte oder Musik aussuchen, Zeit wählen, fertig. Für die Musik gelten dort die Zeiten von Gute Nacht.
+- **Der Zauberstift**: Gemalte Linien werden Brücke, Trampolin oder Seil. 20 Rätsel in vier Welten.
+- **Franzis Inselreise**: mit dem Boot zwölf Inseln entdecken, Aufträge ausliefern, sechs Schätze finden, das Boot ausbauen.
+- **Franzis Tierrettung**: Spuren folgen, zwölf Tiere pflegen und freilassen, das Tierbuch füllen.
+- **Franzis Modeatelier**: Stoffe malen, Kleidung und Poster nähen, Kunden und Modenschau. Franzi trägt die Sachen überall.
+- **26 neue Sachen für Franzis Zimmer**: 15 aus dem Diamanten-Shop, die beim Anfassen das passende Spiel oder die passende App öffnen, und 11 Mitbringsel, die es nur
+  in den vier Spielen gibt.
+- **Behoben: Franzi bittet nachts um Ruhe.** War der Fernseher aus, lief die Meldung ab, bevor ein Bild da war. Jetzt schaltet Franzi zuerst den Fernseher
+  ein, wartet auf die Bestätigung und zeigt dann die Meldung.
+
+## 9.1.2 – Handyspiele mit Bewegung, Retro-Abzeichen (30.12.2026)
+
+- **Neigen am Handy** funktioniert jetzt auch in Browsern, die auf die Frage nach dem Bewegungssensor nicht mit einem klaren Ja antworten.
+  Bisher stand dort immer „nicht erlaubt“. Einmal „Mitspielen“ antippen genügt für alle Spiele. Sperrt der Browser den Sensor wirklich,
+  zeigt das Handy den Weg durch die Einstellungen, und mit dem Finger geht jedes Spiel weiter. Der Fernseher zeigt, welches Handy neigen kann.
+- **Handys fühlen mit**: Bei Treffer, Stoß und Sieg vibriert das Handy, es klingt und leuchtet auf (iPhones können im Browser nicht vibrieren).
+  Lenken reagiert schneller, weil die Verbindung offen bleibt. Name und Tier merkt sich das Handy.
+- **Neu: „Franzi guckt!“** Handy schütteln, um zu rennen. Öffnet Franzi die Augen, muss es ganz still sein.
+- **Neu: „Wackel-Floß“** Alle steuern ein Floß gemeinsam: Es fährt dorthin, wohin die Handys zusammen neigen.
+- **ScummVM**: Es reicht, den Spielordner auf den Fernseher zu kopieren. Die Startdatei entsteht von selbst, das Spiel erscheint im Retro-Bereich.
+- **„Neue Spiele suchen“**: neuer Knopf im Retro-Bereich am Fernseher und auf der Eltern-Seite. Er liest alle Spielordner neu ein, nennt die neuen
+  Spiele und holt fehlende Bilder.
+- **Abzeichen in Retro-Spielen** (RetroAchievements, ab Werk aus): Mit einem eigenen Konto gibt es Abzeichen beim Spielen und die Seite
+  „Meine Abzeichen“. Das Passwort wird nicht gespeichert. „Weiter spielen“ geht wie bisher.
+
 ## 9.1.1 – Übersichtlicher Elternbereich, Hörbücher im Shop (30.12.2026)
 
 - **Elternbereich neu geordnet**: elf statt dreizehn Gruppen und ein Thema je Seite. Lange Seiten haben oben Reiter, die Suche springt gleich

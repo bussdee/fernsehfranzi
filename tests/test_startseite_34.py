@@ -125,9 +125,9 @@ class Startseite34(unittest.TestCase):
         seite.wait_for_function("() => document.querySelector('.hb-titel').textContent === 'Folge 2'")
         seite.wait_for_function("() => document.querySelector('audio, .hb-zeit') && "
                                 "document.querySelector('.hb-zeit').textContent.startsWith('0:0')", timeout=5000)
-        seite.wait_for_selector(".hb-schwarz:not([hidden]) canvas.hb-himmel", timeout=6000)
+        seite.wait_for_selector(".hb-schwarz:not([hidden]) canvas.nacht-himmel", timeout=6000)
         seite.wait_for_timeout(1500)
-        hell = seite.evaluate("""() => { const c = document.querySelector('canvas.hb-himmel');
+        hell = seite.evaluate("""() => { const c = document.querySelector('canvas.nacht-himmel');
             const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let max = 0, summe = 0;
             for (let i = 0; i < d.length; i += 4) { const v = Math.max(d[i], d[i+1], d[i+2]); max = Math.max(max, v); summe += v; }
             return { max, mittel: summe / (d.length / 4) }; }""")
@@ -178,7 +178,7 @@ class Startseite34(unittest.TestCase):
     def test_gute_nacht_automatisch_ohne_wahl(self):
         self.hub.hoerbuch_stand("gute-nacht", "", "", 0)
         seite = self.seite("#gute-nacht-auto")
-        seite.wait_for_selector(".hb-eintrag")
+        seite.wait_for_selector(".gn .rg-karte")
         # minuteMs = 3000: Alarme nach 15/45/75 s, nach 90 s Countdown (30 s), dann aus - hier nur der erste Alarm
         seite.wait_for_function("() => document.getElementById('hinweis').textContent.includes('wie lange')", timeout=20000)
         self.assertEqual(self.fehler, [])

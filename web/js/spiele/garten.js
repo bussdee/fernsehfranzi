@@ -7,7 +7,7 @@
    Zahl der Ernten (neue Samen werden nach und nach frei), Ereignisse beim Wiederkommen (Regen, Igel, Vogel-Geschenk,
    Markttag), Franzis Tageswunsch, Erntebuch, neue Deko (Bienenstock: +1 Taler je Ernte). handeln() bleibt unverändert -
    Boni rechnet bonus() dazu, damit die Regeln einfach prüfbar bleiben. */
-import { el, franzi, protokoll, persoenlich } from "../gemeinsam.js";
+import { el, franzi, persoenlich } from "../gemeinsam.js";
 import { kopf, ton, menue, hafter, konfetti } from "./kern.js";
 import { schweben, banner, erfolg } from "./spielstand.js";
 import { gemalt } from "./spielgrafik.js";
@@ -302,7 +302,7 @@ export default {
     }
 
     function geerntet(frucht, plus, jetzt) {
-      api.sende("/api/erfolg", { art: "garten", wert: st.ernte }).catch(protokoll("/api/erfolg"));
+      erfolg(api, "garten", st.ernte);
       schweben(box, `${PFLANZEN[frucht][1]} +${plus} 🪙`, raster.children[wahl], "gold");
       const neuInBuch = !st.buch[frucht];
       st.buch[frucht] = (st.buch[frucht] || 0) + 1;

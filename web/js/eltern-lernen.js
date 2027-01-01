@@ -5,7 +5,7 @@ import { TAGE, speichere, knopf, karte, hilfe, kurzliste, zeile, eingabe, zahl, 
 
 const FARBE = { mathe: "#4f8ff7", deutsch: "#e8734f", sachkunde: "#3fa863", englisch: "#9a6fe0", wissen: "#d99a1c", tippen: "#2fa3b3" };
 const KLASSEN = [1, 2, 3, 4].map((k) => [String(k), `${k}. Klasse`]);
-const ARTEN = [["wahl", "Auswahl (eine Antwort stimmt)"], ["zahl", "Zahl eintippen"], ["legen", "Wort aus Buchstaben legen"], ["ordnen", "Reihenfolge herstellen"]];
+const ARTEN = [["wahl", "Auswahl (1 ist richtig)"], ["zahl", "Zahl eintippen"], ["legen", "Wort aus Buchstaben legen"], ["ordnen", "Reihenfolge herstellen"]];
 const kennung = (vorsatz) => `${vorsatz}-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 const datum = (iso) => new Date(iso + "T12:00").toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
 const offen = new Set();                                           /* aufgeklappte Gruppen überleben das Neuzeichnen */
@@ -120,11 +120,11 @@ export function lernKarten() {
         reihe.value = (a.reihe || []).join("\n");
         reihe.addEventListener("input", () => { a.reihe = reihe.value.split("\n"); stand(a); sichern({ feld: reihe }); });
         felder.replaceChildren(text(a, "frage", "Frage oder Aufgabe"), ...(a.art === "ordnen" ? [reihe] : [text(a, "richtig", a.art === "zahl" ? "Richtige Zahl" : a.art === "legen" ? "Wort, 2 bis 14 Buchstaben" : "Richtige Antwort")]),
-          ...(a.art === "wahl" ? [0, 1, 2].map((i) => text(a, "falsch", i ? `Falsche Antwort ${i + 1} (kann leer bleiben)` : "Falsche Antwort", i)) : []), text(a, "erklaerung", "Erklärung bei Fehlern (kann leer bleiben)"));
+          ...(a.art === "wahl" ? [0, 1, 2].map((i) => text(a, "falsch", i ? `Falsche Antwort ${i + 1}` : "Falsche Antwort", i)) : []), text(a, "erklaerung", "Erklärung (freiwillig)"));
         stand(a);
       };
       bau();
-      return el("div", { class: "eh-eintrag spalte" }, el("div", { class: "eh-reihe eng" }, auswahl(ARTEN, a.art, (v) => { a.art = v; bau(); sichern(); }), knopf("×", () => { s.aufgaben.splice(n, 1); zeichneListe(); sichern(sofort); return Promise.resolve(); }, "rund", "")), felder, noch);
+      return el("div", { class: "eh-eintrag spalte" }, el("div", { class: "eh-reihe eng" }, Object.assign(auswahl(ARTEN, a.art, (v) => { a.art = v; bau(); sichern(); }), { className: "eh-weit" }), knopf("×", () => { s.aufgaben.splice(n, 1); zeichneListe(); sichern(sofort); return Promise.resolve(); }, "rund", "")), felder, noch);
     }
     function zeichneListe() {
       liste.replaceChildren(...eigene.map((s, n) => {
@@ -139,7 +139,7 @@ export function lernKarten() {
     }
     zeichneListe();
     return karte("Eigene Aufgaben",
-      hilfe("Eine Station ist eine kleine Sammlung, zum Beispiel die Lernwörter dieser Woche. Mit vier oder mehr Aufgaben kann sie wie jede andere Station gekonnt werden. Fragen aus „Witze & Quizfragen“ und eure Englisch-Vokabeln erscheinen von selbst als eigene Stationen."),
+      hilfe("Eine Station ist eine kleine Sammlung, zum Beispiel die Lernwörter dieser Woche. Mit vier oder mehr Aufgaben kann sie wie jede andere Station gekonnt werden. Mit weniger Aufgaben lässt sie sich üben, bringt aber keine Diamanten. Eure Englisch-Vokabeln erscheinen von selbst als eigene Station."),
       eigene.length ? null : el("p", { class: "eh-leer-text", text: "Noch keine eigene Station." }), liste,
       knopf("+ Station", () => { if (eigene.length >= 30) throw new Error("Höchstens 30 eigene Stationen."); const s = { id: kennung("s"), name: "", fach: "deutsch", aufgaben: [] }; eigene.push(s); offen.add("eigen-" + s.id); zeichneListe(); return Promise.resolve(); }, "leise", ""));
   }

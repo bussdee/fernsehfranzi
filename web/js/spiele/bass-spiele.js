@@ -16,7 +16,7 @@
  *   Alle: { beiTon(name), taste(t), stopp(), zustand() }; ende({ punkte, art, … }). Bilder: web/bilder/spiele/bass/ (Bild-Plätze
  *   „Bass-Spiele“ - die Eltern ersetzen sie), Vorgaben selbst gezeichnet (werkzeuge/bass_spiele_bilder.py).
  */
-import { el, franzi } from "../gemeinsam.js";
+import { el, franzi, schreibe } from "../gemeinsam.js";
 
 export const BASS_SAITEN = ["E", "A", "D", "G"];
 
@@ -87,7 +87,7 @@ export function flitzer(flaeche, { art = "saiten", tempo = 1, ende = () => {}, z
 
   const z = { bahn: 0, sterne: 0, herzen: HERZEN, dinge: [], zeit: 0, naechstes: 1.2, laeuft: true, getroffen: 0 };
   const zeigeAnzeige = () => {
-    anzeige.textContent = `⭐ ${z.sterne}   ${"❤️".repeat(z.herzen)}${"🤍".repeat(HERZEN - z.herzen)}   ⏱ ${Math.max(0, Math.ceil(DAUER_S - z.zeit))}`;
+    schreibe(anzeige, `⭐ ${z.sterne}   ${"❤️".repeat(z.herzen)}${"🤍".repeat(HERZEN - z.herzen)}   ⏱ ${Math.max(0, Math.ceil(DAUER_S - z.zeit))}`);
   };
   const setzeFigur = () => {
     figur.style.setProperty("--i", String(bahnen.length - 1 - z.bahn));
@@ -180,7 +180,7 @@ export function saitenEcho(flaeche, { ende = () => {}, spiele = () => {}, info =
   const z = { folge: [], pos: 0, phase: "pause", leben: 2, punkte: 0, laeuft: true };
   const timer = [];
   const spaeter = (ms, f) => timer.push(setTimeout(() => { if (z.laeuft) f(); }, ms));
-  const zeige = () => { anzeige.textContent = `🎧 ${z.punkte}   ${"❤️".repeat(z.leben)}${"🤍".repeat(2 - z.leben)}`; };
+  const zeige = () => { schreibe(anzeige, `🎧 ${z.punkte}   ${"❤️".repeat(z.leben)}${"🤍".repeat(2 - z.leben)}`); };
   const leuchte = (n, ms = abstand_ms * 0.6) => {
     const p = pads[BASS_SAITEN.indexOf(n)];
     p.classList.add("an");
@@ -239,7 +239,7 @@ export function ballons(flaeche, { ende = () => {}, zufall = Math.random, dauer_
   const feld = el("div", { class: "bs-feld bs-ballonfeld" }, ...spalten);
   flaeche.replaceChildren(anzeige, feld);
   const z = { dinge: [], punkte: 0, weg: 0, zeit: 0, naechstes: 0.5, wahl: 0, laeuft: true };
-  const zeige = () => { anzeige.textContent = `🎈 ${z.punkte}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`; };
+  const zeige = () => { schreibe(anzeige, `🎈 ${z.punkte}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`); };
   const markiere = () => spalten.forEach((s, i) => s.classList.toggle("wahl", i === z.wahl));
   function neu() {
     const i = Math.floor(zufall() * 4);
@@ -348,7 +348,7 @@ export function bassSteine(flaeche, { ende = () => {}, zufall = Math.random, inf
       g.globalAlpha = 1;
       for (const [x, y] of z.stein.felder) kachel(x + z.stein.x, y + z.stein.y, z.stein.s);
     }
-    anzeige.textContent = `${z.reihen} ${z.reihen === 1 ? "Reihe" : "Reihen"}`;
+    schreibe(anzeige, `${z.reihen} ${z.reihen === 1 ? "Reihe" : "Reihen"}`);
   }
   function festsetzen() {
     for (const [x, y] of z.stein.felder) {
@@ -429,7 +429,7 @@ export function entenAmpel(flaeche, { ende = () => {}, zufall = Math.random, inf
   flaeche.replaceChildren(anzeige, feld);
   const z = { enten: [], autos: [], gruenBis: [0, 0, 0, 0], letzteLos: [-9, -9, -9, -9], zeit: 0, punkte: 0, weg: 0,
               naechsteEnte: 0.8, naechstesAuto: 1, wahl: 0, laeuft: true, gruen: [false, false, false, false] };
-  const zeige = () => { anzeige.textContent = `${z.punkte} drüben   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`; };
+  const zeige = () => { schreibe(anzeige, `${z.punkte} drüben   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`); };
   const markiere = () => feld.querySelectorAll(".bs-ampel-name").forEach((k, i) => k.classList.toggle("wahl", i === z.wahl));
   const lege = (k, x, y) => { k.style.left = `${x}%`; k.style.top = `${y}%`; };
   const reihe = (i) => z.enten.filter((e) => e.i === i && (e.phase === "kommt" || e.phase === "wartet"));
@@ -547,7 +547,7 @@ export function bassZauberin(flaeche, { ende = () => {}, zufall = Math.random, i
   flaeche.replaceChildren(anzeige, feld);
   const z = { gegner: [], zauber: [], zeit: 0, punkte: 0, herzen: HERZEN, naechster: 1, wahl: 0, laeuft: true };
   const zeige = () => {
-    anzeige.textContent = `✨ ${z.punkte}   ${"❤️".repeat(z.herzen)}${"🤍".repeat(HERZEN - z.herzen)}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`;
+    schreibe(anzeige, `✨ ${z.punkte}   ${"❤️".repeat(z.herzen)}${"🤍".repeat(HERZEN - z.herzen)}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`);
   };
   const lege = (k, x, y) => { k.style.left = `${x}%`; k.style.top = `${y}%`; };
   const zeichneGegner = (g) => {
@@ -746,7 +746,7 @@ export function huehnerHof(flaeche, { ende = () => {}, zufall = Math.random, inf
   flaeche.replaceChildren(anzeige, feld);
   const z = { zeit: 0, punkte: 0, verpasst: 0, herzen: HERZEN, naechster: 1.5, mamaPause: 12, wahl: 0, laeuft: true };
   const zeige = () => {
-    anzeige.textContent = `🐣 ${z.punkte}   ${"❤️".repeat(z.herzen)}${"🤍".repeat(HERZEN - z.herzen)}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`;
+    schreibe(anzeige, `🐣 ${z.punkte}   ${"❤️".repeat(z.herzen)}${"🤍".repeat(HERZEN - z.herzen)}   ⏱ ${Math.max(0, Math.ceil(dauer_s - z.zeit))}`);
   };
   const setze = (nest, wer, dauer = 0) => {
     nest.wer = wer; nest.zeit = dauer;

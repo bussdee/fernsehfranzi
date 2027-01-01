@@ -20,7 +20,7 @@ from . import archiv as archiv_mod, daten, hoerbuch, musikstile
 log = logging.getLogger("fernsehfranzi.musikshop")
 
 APP, QUELLE, DATEI, SCHEMA = "archiv-musik", "musikshop", "musikshop.json", 1
-VORGABE = {"an": False, "album": 30, "lied": 5, "hoerbuch_an": False, "hoerbuch": 15, "hoerbuecher": {}}
+VORGABE = {"an": False, "album": 30, "lied": 5, "hoerbuch_an": False, "hoerbuch": 15, "hoerbuecher": {}, "preise": {}, "hoerbuch_preise": {}}
 PREIS_MAX, WUNSCH_MAX, FENSTER, TITEL_MAX, WAHL_MAX, OHNE_ABC = 1000, 30, 10, 400, 500, 30
 STUFEN = ("aus", "shop", "gratis")
 ENDUNG = re.compile(r"\.[A-Za-z0-9]{2,4}$")
@@ -42,6 +42,12 @@ def pruefe(e):
         w = e.get(k, VORGABE[k])
         if isinstance(w, bool) or not isinstance(w, int) or not 0 <= w <= PREIS_MAX:
             raise ValueError("Musik-Shop: Der Preis muss zwischen 0 und %d liegen." % PREIS_MAX)
+    for k in ("preise", "hoerbuch_preise"):                                  # 9.3.2: {oberster Ordner: Diamanten je Album oder Hörbuch}
+        w = e.get(k, {})
+        if not isinstance(w, dict) or len(w) > WAHL_MAX or any(not isinstance(p, str) or not p or archiv_mod.oberster(p) != p for p in w):
+            raise ValueError("Musik-Shop: ungültige Preise.")
+        if any(isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= PREIS_MAX for n in w.values()):
+            raise ValueError("Musik-Shop: Der Preis muss zwischen 0 und %d liegen." % PREIS_MAX)
     return e
 
 
@@ -56,6 +62,7 @@ def lied_name(pfad):
 
 class Musikshop:
     ART, APP, QUELLE, DATEI, WO, SYMBOL = "musik", APP, QUELLE, DATEI, "Musik-Shop", "🎵"
+    PREIS, PREISE = "album", "preise"
     OHNE_WAHL = "aus"                                                         # Musik muss man freigeben, Hörbücher sind schon da
 
     def __init__(self, hub):
@@ -167,7 +174,20 @@ class Musikshop:
         return [p for p in pfade if self.frei(p, alben)]
 
     # ------------------------------------------------------------ Anzeige
-    def _zeigen(self, x, frei=None, stand=None):
+    def grundpreis(self, pfad, e=None):
+        """9.3.2: Preis je Album oder Hörbuch - der des Ordners, sonst der für alle"""
+        e = e or self.e()
+        return (e[self.PREISE] or {}).get(archiv_mod.oberster(pfad), e[self.PREIS])
+
+    def _bezahlt(self, pfad, lieder=None):
+        """Schon bezahlte einzelne Lieder daraus werden angerechnet."""
+        lieder = self._einzelne() if lieder is None else lieder
+        return sum(n for p, n in lieder if p.startswith(pfad + "/"))
+
+    def _einzelne(self):
+        return [(p, int(k.get("preis") or 0)) for p, k in self.stand()["gekauft"].items() if k.get("art") == "lied" and k.get("preis")]
+
+    def _zeigen(self, x, frei=None, stand=None, e=None, lieder=None):
         """``frei`` und ``stand`` einmal vorher holen, wenn viele Alben gezeigt werden (sonst dauert das am Pi 3 Sekunden)."""
         frei, stand = self._freigaben() if frei is None else frei, stand or self.stand()
         oben = archiv_mod.oberster(x["pfad"])
@@ -188,11 +208,12 @@ class Musikshop:
         aus["meins"] = bool(k) or bool((frei.get(oben) or {}).get("gratis"))
         aus["geschenk"] = bool(k and k.get("geschenk"))
         aus["wunsch"] = x["pfad"] in stand["wunsch"]
+        aus["preis"] = max(0, self.grundpreis(x["pfad"], e) - self._bezahlt(x["pfad"], lieder))
         return aus
 
     def _alle(self):
-        frei, stand = self._freigaben(), self.stand()
-        return [self._zeigen(x, frei, stand) for x in self.alben().values()]
+        frei, stand, e, lieder = self._freigaben(), self.stand(), self.e(), self._einzelne()
+        return [self._zeigen(x, frei, stand, e, lieder) for x in self.alben().values()]
 
     def _nach_kategorie(self, alle):
         """{pfad: Kürzel} aus allen Alben, damit auch gehörte Alben eines Künstlers die Richtung vorgeben."""
@@ -237,12 +258,7 @@ class Musikshop:
 
     def preis(self, pfad, art):
         """Ein Album kostet weniger, wenn einzelne Lieder daraus schon bezahlt sind."""
-        e = self.e()
-        if art == "lied":
-            return e["lied"]
-        schon = sum(int(k.get("preis") or 0) for p, k in self.stand()["gekauft"].items()
-                    if k.get("art") == "lied" and p.startswith(pfad + "/"))
-        return max(0, e["album"] - schon)
+        return self.e()["lied"] if art == "lied" else max(0, self.grundpreis(pfad) - self._bezahlt(pfad))
 
     def _woche(self):
         j, w, _ = self.hub.uhr().isocalendar()
@@ -402,7 +418,7 @@ class Musikshop:
 
     def ordner_liste(self):
         """Für die Eltern: jeder oberste Ordner mit Quelle, Zahl der Alben und Stufe (aus, shop, gratis)."""
-        stufen, fehler = self.stufen(), ""
+        stufen, fehler, preise = self.stufen(), "", self.e()[self.PREISE] or {}
         try:
             oben = self._obere()
         except ValueError as f:                                              # Server weg: wenigstens, was schon freigegeben ist
@@ -412,7 +428,7 @@ class Musikshop:
             zahl[archiv_mod.oberster(x["pfad"])] = zahl.get(archiv_mod.oberster(x["pfad"]), 0) + 1
         nr = lambda p: int(p[1:p.index("/")]) if hoerbuch.QUELLE.match(p.split("/")[0]) and "/" in p else 1  # noqa: E731
         return {"quellen": [{"nr": n, "name": name} for n, name in enumerate(self.hub.medienarchiv.quellen_namen(self._link()), 1)], "fehler": fehler,
-                "ordner": [{"pfad": p, "name": _sauber(name), "quelle": nr(p), "alben": zahl.get(p, 0), "stufe": stufen.get(p, self.OHNE_WAHL)} for p, name in oben]}
+                "ordner": [{"pfad": p, "name": _sauber(name), "quelle": nr(p), "alben": zahl.get(p, 0), "stufe": stufen.get(p, self.OHNE_WAHL), "preis": preise.get(p)} for p, name in oben]}
 
     def _stufe_setzen(self, pfade, stufe):
         a = archiv_mod.einstellungen(self.hub.einstellungen.get("archiv"))
@@ -432,13 +448,13 @@ class Musikshop:
             eintraege.append({"pfad": p, "name": z["name"], "kuenstler": z["kuenstler"], "art": k.get("art"), "preis": k.get("preis"), "zeit": k.get("zeit"),
                               "geschenk": bool(k.get("geschenk"))})
         gratis = sum(1 for v in frei.values() if v.get("gratis"))
-        return {"einstellungen": {k: v for k, v in self.e().items() if k != "hoerbuecher"}, "aktiv": self.an(), "diamanten": bool(self.hub.diamanten and self.hub.diamanten.erlaubt()),
+        return {"einstellungen": {k: v for k, v in self.e().items() if k not in ("hoerbuecher", "preise", "hoerbuch_preise")}, "aktiv": self.an(), "diamanten": bool(self.hub.diamanten and self.hub.diamanten.erlaubt()),
                 "freigaben": len(frei), "gratis": gratis, "gekauft": eintraege, "leer": self.an() and not gratis and not d["gekauft"],
                 "wunsch": [self._zeigen(self.alben()[p]) for p in d["wunsch"] if p in self.alben() and not self.frei(p)],
                 "lieblinge": len(self._lieblinge()) if self.e()["an"] else 0}
 
     def einstellen(self, d):
-        neu = dict(self.e(), **{k: v for k, v in (d if isinstance(d, dict) else {}).items() if k != "hoerbuecher"})
+        neu = dict(self.e(), **{k: v for k, v in (d if isinstance(d, dict) else {}).items() if k not in ("hoerbuecher", "preise", "hoerbuch_preise")})
         self.hub.einstellungen_aendern({"musikshop": pruefe(neu)})
         return self.fuer_eltern()
 
@@ -455,6 +471,15 @@ class Musikshop:
                         not isinstance(p, str) or not p or hoerbuch.sauberer_pfad(p) != p or archiv_mod.oberster(p) != p for p in pfade):
                     raise ValueError("Diese Auswahl geht nicht.")
                 self._stufe_setzen(pfade, stufe)
+            elif was == "preis":                                             # 9.3.2: je Ordner, None = wieder der gemeinsame Preis
+                pfad = d.get("pfad")
+                if not isinstance(pfad, str) or not pfad or hoerbuch.sauberer_pfad(pfad) != pfad or archiv_mod.oberster(pfad) != pfad:
+                    raise ValueError("Diese Auswahl geht nicht.")
+                e = self.e()
+                preise = {p: n for p, n in (e[self.PREISE] or {}).items() if p != pfad}
+                if d.get("preis") is not None:
+                    preise[pfad] = d["preis"]
+                self.hub.einstellungen_aendern({"musikshop": pruefe(dict(e, **{self.PREISE: preise}))})
             elif was == "schenken":
                 pfad = self._angebot(d.get("pfad"))
                 if not self.frei(pfad):
@@ -480,6 +505,7 @@ class Musikshop:
 class Hoerbuchshop(Musikshop):
     """Dasselbe für Hörbücher und Hörspiele. Der Katalog kommt aus einem eigenen Einlesen (medienarchiv.hoerbuecher_scannen)."""
     ART, APP, QUELLE, DATEI, WO, SYMBOL = "hoerbuch", "gute-nacht", "hoerbuchshop", "hoerbuchshop.json", "Hörbuch-Shop", "🎧"
+    PREIS, PREISE = "hoerbuch", "hoerbuch_preise"
     OHNE_WAHL = "shop"
 
     def an(self):
@@ -516,9 +542,6 @@ class Hoerbuchshop(Musikshop):
         if pfad in self.alben():
             return "album"
         raise ValueError("Das gibt es gerade nicht im %s." % self.WO)        # einzelne Kapitel gibt es nicht
-
-    def preis(self, pfad, art):
-        return self.e()["hoerbuch"]
 
     def album(self, pfad):
         return dict(super().album(pfad), preis_lied=None)

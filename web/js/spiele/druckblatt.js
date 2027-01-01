@@ -70,7 +70,7 @@ function alsDaten(c) {
   return { quer: true, daten };
 }
 
-/** Vorschau mit „Soll ich fragen?“ über der Seite. was: {titel, art, url} oder {titel, art: "urkunde", urkunde}. fertig(gefragt) */
+/** Vorschau mit „Soll ich fragen?“ über der Seite. was: {titel, art, url}, {titel, art: "urkunde", urkunde} oder {titel, art, blatt: async () => A4-Leinwand}. fertig(gefragt) */
 export function druckFrage(wo, api, was, fertig) {
   let wahl = 0, blatt = null, laeuft = false, zu = false;
   const platz = el("div", { class: "dr-blatt" }, el("p", { text: "Einen Moment …" })), text = el("p", { class: "dr-text", text: "Dein Blatt wird vorbereitet." });
@@ -91,7 +91,7 @@ export function druckFrage(wo, api, was, fertig) {
     } catch (f) { laeuft = false; ton("fehler"); text.textContent = "⚠️ " + (f.message || "Das ging gerade nicht."); }
   }
   wo.append(box); zeige();
-  (was.urkunde ? urkundeBlatt(was.urkunde) : bildBlatt(was.url)).then((c) => {
+  (was.blatt ? was.blatt() : was.urkunde ? urkundeBlatt(was.urkunde) : bildBlatt(was.url)).then((c) => {
     if (zu) return;
     blatt = c; platz.replaceChildren(c); platz.classList.toggle("quer", c.width > c.height);
     text.textContent = "So sieht dein Blatt aus. Gedruckt wird, wenn Mama oder Papa ja sagen.";

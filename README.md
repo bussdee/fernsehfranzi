@@ -26,7 +26,7 @@ screen-time rules. The interface and the manuals are in German.*
 - 🎸 **Hört auf den echten Bass:** Das Mikrofon erkennt die gespielten Töne. Lieblingslieder kommen als Tab per Kopieren und Einfügen dazu.
 - 🎤 **Karaoke und Tonstudio:** mitsingen, Sterne sammeln, eigene Texte dichten, mehrere Spuren aufnehmen.
 - 🖍️ **Selbst gemalt:** Über 230 Grafiken lassen sich gegen eigene Bilder tauschen, dazu gibt es einen Level-Editor.
-- 💎 **Verdienen statt Dauerschauen:** Diamanten gibt es fürs Lernen und Üben, ausgegeben werden sie für Filme. Zeit kaufen geht damit nicht.
+- 💎 **Verdienen statt Dauerschauen:** Diamanten gibt es fürs Lernen und Üben, ausgegeben werden sie für Filme, Musik und Franzis Zimmer. Zeit dafür gibt es nur, wenn die Eltern es erlauben.
 - 🏠 **Bleibt zu Hause:** Einstellungen, Fotos und Aufnahmen liegen auf eurem Gerät, ohne Konto bei uns und ohne Werbung auf der Startseite.
 
 ## Euer Kind wird selbstständiger
@@ -111,11 +111,12 @@ und nicht im Spiel enthalten. Die mitgelieferten Bilder sind mit einem Tipp zur�
 - 🤘 **Mit echter Band spielen:** Ladet eine Aufnahme hoch, und das Kind spielt auf der Bass-Bühne seine Linie dazu. Mit Liedtext wird sie
   auch zum Karaoke-Lied.
 - 🎼 **Aus einer ABC-Partitur:** Wer Lieder mit YuE2 erzeugt, macht aus `score.abc` und der Aufnahme am PC ein fertiges Paket mit drei
-  Schwierigkeitsstufen: Grundton, Groove und Profi ([Werkzeug](werkzeuge/yue_bass.py), nur 4/4-Takt).
+  Schwierigkeitsstufen: Grundton, Groove und Profi ([Schritt für Schritt](docs/BAND-SONGS.md)).
 - 🎤 **Karaoke:** Mit USB-Mikrofon gibt es am Ende Sterne fürs Mitsingen. Auftritte lassen sich behalten, und zu den Melodien der Band-Songs
   schreibt das Kind eigene Texte.
 - 🎛️ **Tonstudio:** Spur für Spur aufnehmen, mischen und als Datei herunterladen.
-- 🎯 **Lernen mit Plan:** Missionen von der leeren Saite bis zur Basslinie, Stimmgerät, Metronom und Bass-Spiele, die nur auf echte Töne hören.
+- 🎷 **Jam-Keller:** frei mit der Band spielen, ohne Noten. Das Griffbrett zeigt, was gerade gut klingt.
+- 🎯 **Lernen mit Plan:** 80 Missionen von der leeren Saite bis zum eigenen Solo, Stimmgerät, Metronom und Bass-Spiele, die nur auf echte Töne hören.
 
 ## Für Jugendliche
 
@@ -130,6 +131,7 @@ Dazu eigene Aufgaben, Prüfungen mit Countdown und ein Lern-Timer, den die Elter
 | | |
 |---|---|
 | ![Videothek](docs/bilder/buch/videothek.png) **Videothek** mit euren Filmen und Serien aus dem Heimnetz (hier erfundene). | ![Lernort](docs/bilder/buch/lernen.png) **Lernort** für Klasse 1 bis 4: Mathe, Deutsch, Englisch, Sachkunde. |
+| ![Shop](docs/bilder/buch/shop.png) **Shop** für selbst verdiente Diamanten (erfundene Titel). | ![Franzis Inselreise](docs/bilder/buch/inselreise.png) **Franzis Inselreise:** Inseln entdecken, Schätze finden. |
 | ![Retro-Spiele](docs/bilder/buch/retro.png) **Retro-Spiele** mit RetroPie: C64, Amiga, N64 und mehr. ROMs sind nicht dabei. | ![Detektiv](docs/bilder/buch/detektiv.png) **Detektiv & Abenteuer:** Fälle lösen am Fernseher. |
 
 ## Für Eltern
@@ -163,6 +165,7 @@ was ihr freigebt, bleiben wichtig.
 
 **Alltag**
 
+- 🧭 **Heute für dich:** eine Liste mit allem, was heute geht, von der Lernrunde bis zum Bass, mit Diamanten und eigenem Stand.
 - 📋 **Mein Tag:** Listen, Ranzen, Aufgaben, Kalender, Wetter und Vorlesezeit.
 - 💎 **Diamanten:** für geschaffte Listen, Lernen und Üben. Das Kind spart auf ein Ziel, ihr bestimmt, wie viel es wofür gibt.
 - ⏰ **Zeitkonto:** Limits je App, Ferien des Bundeslandes, Gutschein-Codes zum Ausdrucken, Wecker und Bewegungspausen.
@@ -172,7 +175,7 @@ was ihr freigebt, bleiben wichtig.
 
 - 🎬 **Videothek, YouTube, Plex:** Weiterschauen, Merkliste, Altersgrenze je Profil. YouTube zeigt nur eure Auswahl.
 - 📚 **Bücher und Hörbücher:** Kavita für Bücher und Comics, „Gute Nacht“ mit Einschlaf-Timer, Geschichten und Rätsel.
-- 🎵 **Musik:** Alben und Playlisten aus euren Ordnern, auf Wunsch mit Shop für Musik und Hörbücher gegen Diamanten, Karaoke, Ton über Fernseher, Klinke oder Bluetooth-Kopfhörer.
+- 🎵 **Musik:** Alben und Playlisten aus euren Ordnern, auch nebenbei beim Malen und Spielen, Karaoke, Ton über Fernseher, Klinke oder Bluetooth-Kopfhörer.
 - 🗣️ **Sprachsteuerung:** „Spiel …“ und der Name der Band, „Wie wird das Wetter?“. Verarbeitet wird das nur im Gerät.
 
 **Lernen und machen**
@@ -185,15 +188,31 @@ was ihr freigebt, bleiben wichtig.
 
 - 🐾 **Franzi:** lebt in einer eigenen Wohnung, wächst mit den Leveln, schickt Postkarten und taucht überall wieder auf.
 - 🧱 **Franzi hüpft:** Jump'n'Run für den Controller mit Level-Editor für eigene Welten.
+- 🪄 **Vier große Franzi-Spiele:** Im Zauberstift werden gemalte Linien echt, und die Rätsel-Werkstatt baut neue. Dazu Inselreise mit Regatten, Tierrettung und ein Modeatelier. Jeden Tag kommt etwas Neues dazu.
+- 🗝️ **Meine Schatzkiste:** jede Woche ein Päckchen, Zeitkapseln mit Bildern und Stimme, ein Jahrbuch zum Ausdrucken.
+- 🏃 **Fit mit Franzi:** Bewegungskurse zum Mitmachen und der Regenbogen-Teller für buntes Essen.
 - 🎮 **Spielzimmer:** Memory, Vier in einer Reihe, Schiebe-Puzzle mit eigenen Fotos, Garten, 3D-Labyrinth, Detektivfälle, Stimm-Spiele.
-- 📱 **Mit Handys spielen:** QR-Code scannen und mitmachen, zum Beispiel bei Buzzer-Runde, Quizrennen oder Raumschiff-Rettung.
+- 📱 **Mit Handys spielen:** QR-Code scannen und mitmachen, zum Beispiel bei Buzzer-Runde, Quizrennen, Raumschiff-Rettung oder gemeinsam auf dem Wackel-Floß. Gelenkt wird mit dem Daumen.
 - 🕹️ **Retro:** RetroPie mit C64, Amiga, N64 und mehr. ROMs sind nicht dabei.
 
 ![Mit Handys spielen: QR-Code, Quizrennen, Raumschiff-Rettung und Ton-Treffer](docs/bilder/handyspiele.png)
 
 Vieles ist ab Werk aus. Ihr schaltet nur ein, was zu eurem Kind passt.
 
-## Neu in 9
+## Neu in 10
+
+| | |
+|---|---|
+| ![Heute für dich](docs/bilder/buch/heute.png) **Heute für dich:** alles, was heute geht, auf einen Blick. | ![Jam-Keller](docs/bilder/buch/jam-keller.png) **Jam-Keller:** frei mit der Band spielen. |
+| ![Rätsel-Werkstatt](docs/bilder/buch/werkstatt.png) **Rätsel-Werkstatt:** eigene Rätsel für den Zauberstift bauen. | ![Franzis Bautrupp](docs/bilder/buch/bautrupp.png) **Franzis Bautrupp:** Bildschirmschoner, der jede Minute die Uhr umbaut. |
+
+- 🎵 **Musik nebenbei:** Franzis Player läuft beim Malen und in ruhigen Spielen weiter und macht von selbst Platz, wenn etwas anderes Ton braucht.
+- 🌙 **Gute Nacht:** Zum Einschlafen ist Franzis eigenes Zimmer zu sehen, sehr dunkel, mit Sternen im Fenster.
+- 📱 **Handy-Spiele mit dem Daumen:** feines Lenken statt Neigen. Die Bewegungssteuerung gibt es auf Wunsch.
+- 📰 **Kinder-News:** Internetadresse eintippen genügt, der Feed wird gesucht und geprüft, mit Wortfilter je Quelle.
+- 🍓 **Raspberry Pi 3 und 5:** sparsam und gleichmäßig auf dem kleinen, mit lebendigem Hintergrund auf dem großen.
+
+## Aus Version 9
 
 - 👨‍👩‍👧 **Profile für alle Kinder im Haus**, mit Schutzstufen und einer sachlichen Oberfläche für Jugendliche.
 - 🎬 **Videothek mit vielen Reihen:** „Neu dazugekommen“, „Heute für dich“, Themen und eure Ordner. Ausgeliehen wird mit selbst verdienten
@@ -204,7 +223,9 @@ Vieles ist ab Werk aus. Ihr schaltet nur ein, was zu eurem Kind passt.
 - 🌙 **Ruhige Nächte:** Ist es nachts lange laut, bittet Franzi am Fernseher leise um Ruhe. Aufgenommen wird nichts.
 - 🛍️ **Shop für Musik und Hörbücher:** Je Band oder Reihe wählt ihr „Aus“, „Im Shop“ oder „Gratis“. Euer Kind stöbert nach Kategorien und
   Künstlern, hört hinein und baut sich seine eigene Sammlung auf.
-- 📱 **Neue Eltern-Seite:** elf Gruppen, ein Thema je Seite und eine Suche, die gleich an die richtige Stelle springt.
+- 🛒 **Ein Shop für alles:** Filme, Serien, Musik, Hörbücher und auf Wunsch auch Retro-Spiele stehen in einem Laden, mit „Meine Sachen“ für alles, was
+  dem Kind schon gehört.
+- 📱 **Neue Eltern-Seite:** dreizehn Gruppen, ein Thema je Seite und eine Suche, die gleich an die richtige Stelle springt.
 - 🛟 **Selbsthilfe:** Bleibt das Bild oder das ganze Gerät stehen, startet es sich von allein neu.
 
 Alle Schritte stehen in den [Änderungen](CHANGELOG.md).
@@ -216,7 +237,8 @@ Alle Schritte stehen in den [Änderungen](CHANGELOG.md).
 | [📕 Handbuch (PDF)](web/handbuch.pdf) | Alles von A bis Z: Einrichtung, Regeln für jedes Alter, Datenschutz, häufige Fragen |
 | [📖 Anleitung für Eltern (PDF)](web/anleitung.pdf) | Der schnelle Einstieg |
 | [🧒 Anleitung für Kinder (PDF)](web/kinder-anleitung.pdf) | Zum Selberlesen |
-| [🗒️ Kurzanleitung (PDF)](web/kurzanleitung.pdf) | Eine Seite zum Ausdrucken neben den Fernseher |
+| [🗒️ Kurzanleitung (PDF)](web/kurzanleitung.pdf) | Zwei Seiten zum Ausdrucken neben den Fernseher: vorn die Tasten, hinten die Sprachbefehle |
+| [🤘 Eigene Band-Songs](docs/BAND-SONGS.md) | Aus einem Lied ein Paket für die Bass-Bühne machen |
 | [🛒 Das Handbuch als Buch bei Amazon](https://link.amazon/B0b8f0np1) (Werbelink) | Zum Blättern |
 
 ## Bedienung
@@ -292,6 +314,7 @@ python3 werkzeuge/titelbild_github.py   # das Titelbild dieser Seite
 
 Nur private Nutzung im eigenen Haushalt ([LICENSE](LICENSE)); Versionen bis 8.0.0 erschienen unter MIT. Die Emoji-Schrift in `web/fonts/` ist ein Ausschnitt aus Noto Color Emoji (SIL Open Font License 1.1,
 siehe [Lizenztext](web/fonts/LIZENZ-Noto-Color-Emoji.txt)). Die 3D-Bilder in `web/icons/` stammen aus
-[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) von Microsoft (MIT, [Lizenztext](web/icons/LIZENZ-fluentui-emoji.txt)). Spielbilder lädt der Scraper zur Laufzeit aus den freien
+[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) von Microsoft (MIT, [Lizenztext](web/icons/LIZENZ-fluentui-emoji.txt)). Der Ablauf des Bildschirmschoners „Franzis Bautrupp“
+folgt [SegmentCrew](https://github.com/pcupit/SegmentCrew) (MIT, [Lizenztext](web/js/LIZENZ-segmentcrew.txt)). Spielbilder lädt der Scraper zur Laufzeit aus den freien
 [libretro-thumbnails](https://github.com/libretro-thumbnails); sie sind nicht Teil dieses Repositorys. ROMs,
 Kickstart-Dateien und Filme liegen nicht bei.

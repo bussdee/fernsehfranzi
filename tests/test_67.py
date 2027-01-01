@@ -57,7 +57,7 @@ class AmFernseher(unittest.TestCase):
             seite = browser.new_page(viewport={"width": 1600, "height": 900})
             fehler = []
             seite.on("pageerror", lambda e: fehler.append(str(e)))
-            for welt, teil, franzi in (("rockband", None, "#111"),):    # 8.0.31: Theme ohne Bewegung, Franzi mit Sonnenbrille
+            for welt, teil, franzi in (("rockband", None, "#1d2340"),):    # 8.0.31: Theme ohne Bewegung, Franzi mit Sonnenbrille
                 hub.startseite_setzen({"thema": welt}) if hasattr(hub, "startseite_setzen") else \
                     hub.einstellungen_aendern({"startseite": dict(hub.einstellungen.get("startseite") or {}, thema=welt)})
                 seite.goto(URL + "/")

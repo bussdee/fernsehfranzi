@@ -75,6 +75,8 @@ export function gefaerbt(bild, farbe, b, h) {
 
 /* Motive als fertige Bilder: die Farbschrift je Bild neu zu rastern kostet am Pi 3 deutlich mehr als Kopieren */
 const ZEICHEN_BILD = new Map();
+/** Vorgezeichnete Motive wegräumen (Spielende): Der Grafikspeicher am Pi ist knapp, und der Browser räumt Leinwände von selbst erst spät weg. */
+export function motiveFrei() { for (const c of ZEICHEN_BILD.values()) c.width = c.height = 0; ZEICHEN_BILD.clear(); }
 /** Canvas: Motiv mit der Mitte auf x/y, px groß; einmal je Größe vorgezeichnet. */
 export function zeichen(g, text, x, y, px) {
   const m = g.getTransform(), f = Math.hypot(m.a, m.b) || 1, s = `${text}|${Math.round(px * f)}`;
@@ -86,7 +88,7 @@ export function zeichen(g, text, x, y, px) {
     w.font = `${p}px ${ZEICHEN}`; w.textAlign = "center"; w.textBaseline = "middle"; w.fillStyle = "#000"; w.fillText(text, c.width / 2, c.height / 2);
     const css = document.querySelector('link[href="/css/spielgrafik.css"]');
     if (css?.sheet && document.fonts.check(`${p}px "FF Spiel"`, text)) {      /* erst merken, wenn die Motive wirklich geladen sind */
-      if (ZEICHEN_BILD.size > 150) ZEICHEN_BILD.clear();
+      if (ZEICHEN_BILD.size > 150) motiveFrei();
       ZEICHEN_BILD.set(s, c);
     }
   }

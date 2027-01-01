@@ -3,6 +3,21 @@
  "stand": "2026-12-23",
  "eintraege": [
   {
+   "id": "segmentcrew",
+   "titel": "SegmentCrew (Ablauf des Bildschirmschoners „Franzis Bautrupp“)",
+   "gruppe": "Programme",
+   "status": "belegt",
+   "mitgeliefert": true,
+   "quelle": "SegmentCrew contributors",
+   "url": "https://github.com/pcupit/SegmentCrew",
+   "lizenz": "MIT-Lizenz",
+   "lizenz_url": "https://github.com/pcupit/SegmentCrew/blob/main/LICENSE",
+   "lizenztext": "/js/LIZENZ-segmentcrew.txt",
+   "namensnennung": "© 2026 SegmentCrew contributors",
+   "pflichten": "Copyright-Vermerk und Lizenztext mitliefern.",
+   "beleg": "LICENSE im Projekt pcupit/SegmentCrew, gelesen am 01.01.2027"
+  },
+  {
    "id": "fluent-emoji",
    "titel": "Fluent Emoji (3D-Symbole)",
    "gruppe": "Bilder",

@@ -6,7 +6,7 @@ import subprocess
 import threading
 import time
 
-from . import daten, flugschreiber, kern, klaenge, nachtmikro, system, web
+from . import daten, flugschreiber, kern, klaenge, nachtmikro, system, web, zertifikate
 
 CODE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -26,6 +26,7 @@ def main():
                         handlers=[logging.handlers.RotatingFileHandler(os.path.join(ordner, "logs", "server.log"), maxBytes=5_000_000, backupCount=3, encoding="utf-8"),
                                   logging.StreamHandler()])
     log = logging.getLogger("fernsehfranzi")
+    zertifikate.einrichten()                    # 10.0: vor dem ersten Abruf
     hub = kern.Hub(ordner, system.System(), version=lies_version())
     web_ordner = os.path.join(CODE, "web")
     zeichnungen = os.path.join(ordner, "zeichnungen")

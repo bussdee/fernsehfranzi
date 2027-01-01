@@ -18,6 +18,7 @@ import { kopf, ton, konfetti } from "./kern.js";
 import { schreibtastatur } from "../schreibtastatur.js";          /* v9: Schreiben mit Fernbedienung und Joypad */
 import { sprachBereit } from "../sprache.js";
 import { ctx } from "./bass-klang.js";
+import { erfolg } from "./spielstand.js";
 import { stimmHz } from "./stimme.js";
 import { kopfhoererDa, kopfhoererBitte } from "./kopfhoerer.js";   /* 8.0.313; 8.0.314: nur mit Kopfhörern */
 
@@ -301,6 +302,7 @@ export default {
       const n = sternZahl();
       cancelAnimationFrame(z.takt);
       if (z.mikro && n) api.sende("/api/erfolg", { art: "gehoer", wert: 1 }).catch(protokoll("/api/erfolg"));   /* auch mit Aufnahme */
+      if (n >= 3) erfolg(api, "karaoke", 1);                              /* 9.3: Andenken */
       if (z.aufnahme) {                                                /* 8.0.295: Auftritt anhören oder behalten */
         aufnahmeBeenden(true).then((f) => {
           stoppeLied();

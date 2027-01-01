@@ -85,6 +85,12 @@ async function auswerten(antwort) {
   return daten;
 }
 
+/** v10: Text in einer Anzeige ändern, die sich oft ändert (Uhr, Tinte, Punkte). Tauscht nur die Buchstaben aus statt den
+ *  Textknoten - sonst prüft der Browser jedes Mal alle :has()-Regeln der Seite neu (am Pi 3 mehrere Millisekunden). */
+export function schreibe(knoten, text) {
+  const t = String(text), n = knoten.firstChild;
+  if (n && n === knoten.lastChild && n.nodeType === 3) { if (n.data !== t) n.data = t; } else knoten.textContent = t;
+}
 export function el(tag, eigenschaften = {}, ...kinder) {
   const knoten = document.createElement(tag);
   for (const [name, wert] of Object.entries(eigenschaften)) {
@@ -204,9 +210,14 @@ const FRANZI_HUT = {
   zylinder: '<rect x="40" y="-6" width="40" height="26" rx="3" fill="#222"/><rect x="40" y="10" width="40" height="5" fill="#e84a5f"/><rect x="28" y="18" width="64" height="6" rx="3" fill="#222"/>',
   krone: '<path d="M34 24L36 4L48 14L60 0L72 14L84 4L86 24Z" fill="#ffd54f" stroke="#c99a1e" stroke-width="2"/><circle cx="60" cy="15" r="3" fill="#e84a5f"/>',
 };
+const F512 = '<g transform="translate(-21.27 -29.52) scale(.31746)">';
 const FRANZI_BRILLE = {
-  sonne: '<rect x="33" y="47" width="24" height="16" rx="6" fill="#111" stroke="#e8e8f0" stroke-width="1.4"/><rect x="63" y="47" width="24" height="16" rx="6" fill="#111" stroke="#e8e8f0" stroke-width="1.4"/>' +
-         '<path d="M57 53H63" stroke="#e8e8f0" stroke-width="2.4"/><rect x="37" y="50" width="8" height="3" rx="1.5" fill="#fff" opacity=".35"/>',
+  /* 9.3: neu gezeichnet wie die übrige Kleidung - Maße in der 512er-Schablone, F512 rechnet zurück */
+  sonne: F512 + '<path d="M118 262L168 250M394 262L344 250" stroke="#2b140c" stroke-width="13" stroke-linecap="round"/>' +
+         '<path d="M240 254Q256 244 272 254" fill="none" stroke="#2b140c" stroke-width="22"/><path d="M240 254Q256 244 272 254" fill="none" stroke="#ff7a3c" stroke-width="10"/>' +
+         '<g stroke="#2b140c" stroke-width="6" stroke-linejoin="round"><path d="M154 238Q198 224 246 240Q252 300 206 308Q160 308 154 238Z" fill="#ff7a3c"/><path d="M358 238Q314 224 266 240Q260 300 306 308Q352 308 358 238Z" fill="#ff7a3c"/></g>' +
+         '<path d="M167 247Q200 237 234 249Q236 290 205 295Q174 293 167 247Z" fill="#1d2340"/><path d="M345 247Q312 237 278 249Q276 290 307 295Q338 293 345 247Z" fill="#1d2340"/>' +
+         '<path d="M176 272Q178 283 190 290L224 249L205 244ZM288 272Q288 283 296 291L334 249L316 244Z" fill="#6f86d6" opacity=".55"/><path d="M180 250Q194 245 204 246M294 247Q306 244 316 245" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85" fill="none"/></g>',
   rund: '<g fill="none" stroke="#ffd54f" stroke-width="3"><circle cx="45" cy="56" r="11"/><circle cx="75" cy="56" r="11"/><path d="M56 56H64"/></g>',
   taucher: '<rect x="28" y="42" width="64" height="28" rx="12" fill="rgba(150,230,255,.35)" stroke="#ffd54f" stroke-width="4"/>' +
            '<path d="M92 56 Q108 50 106 30" fill="none" stroke="#4fd8f0" stroke-width="6" stroke-linecap="round"/>',
@@ -222,8 +233,14 @@ const FRANZI_EXTRA = {
   blume: '<g transform="translate(92 24)"><circle r="5" cx="0" cy="-7" fill="#ff8fc0"/><circle r="5" cx="7" cy="0" fill="#ff8fc0"/><circle r="5" cx="0" cy="7" fill="#ff8fc0"/><circle r="5" cx="-7" cy="0" fill="#ff8fc0"/><circle r="4" fill="#ffd54f"/></g>',
   /* 6.9: Schal aus dem Sterne-Shop */
   /* 6.9.36: Schal vorn um den Körper, das Ende hängt links NEBEN den Beinen (verdeckte vorher das rechte Bein) */
-  schal: '<path d="M12 84Q60 100 108 84L108 95Q60 111 12 95Z" fill="#e84a5f"/><path d="M60 92Q60 100 60 100" stroke="#fff" stroke-width="0"/>' +
-         '<rect x="14" y="88" width="13" height="24" rx="4" fill="#c93a4e"/><rect x="14" y="106" width="13" height="5" fill="#fff" opacity=".5"/>',
+  /* 9.3: neu gezeichnet - Strickschal mit Streifen, Knoten und Fransen */
+  schal: F512 + '<path d="M130 468V490M144 472V494M158 470V491" stroke="#4a1020" stroke-width="12" stroke-linecap="round"/><path d="M130 468V490M144 472V494M158 470V491" stroke="#fff3e0" stroke-width="5" stroke-linecap="round"/>' +
+         '<path d="M128 392L116 470Q142 482 168 472L172 398Z" fill="#c9304a"/><path d="M122 430L170 432L169 450L119 448Z" fill="#fff3e0"/><path d="M128 392L116 470Q142 482 168 472L172 398Z" fill="none" stroke="#4a1020" stroke-width="6" stroke-linejoin="round"/>' +
+         '<path d="M108 354Q256 410 404 354Q414 372 404 396Q256 446 108 396Q98 372 108 354Z" fill="#ef4f66"/>' +
+         '<path d="M198 378L194 416L220 420L224 381ZM264 382L264 421L292 420L289 381ZM330 375L336 415L362 408L354 369Z" fill="#fff3e0"/>' +
+         '<path d="M118 388Q256 436 398 388" fill="none" stroke="#7a1028" stroke-width="12" stroke-linecap="round" opacity=".18"/><path d="M118 366Q256 416 396 366" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>' +
+         '<path d="M108 354Q256 410 404 354Q414 372 404 396Q256 446 108 396Q98 372 108 354Z" fill="none" stroke="#4a1020" stroke-width="6" stroke-linejoin="round"/>' +
+         '<path d="M102 350Q144 338 180 364Q192 388 176 412Q142 424 106 406Q90 380 102 350Z" fill="#f6627a" stroke="#4a1020" stroke-width="6" stroke-linejoin="round"/><path d="M116 372Q142 360 166 372M112 390Q144 380 174 392" fill="none" stroke="#a81f3a" stroke-width="4" stroke-linecap="round" opacity=".55"/></g>',
 };
 /* 6.9.59: gezeichnete Kleidung - Teil-Wahl → Bild in /bilder/franzi/ (Mütze und Krone verdecken die Antennen) */
 const FRANZI_KLEID_BILD = { "hut-muetze": "kleid-muetze", "hut-krone": "kleid-krone", "hut-zylinder": "kleid-zylinder",
@@ -239,7 +256,10 @@ export const FRANZI_KLEIDUNG = { "kleid-krone": ["hut", "krone"], "kleid-zauberh
                                  "franzi-wachsen-1": ["groesse", "1"] };
 export function kleidungZuSachen(liste) {
   const s = {};
-  for (const id of liste || []) { const k = FRANZI_KLEIDUNG[id]; if (k) s[k[0]] = k[1]; }
+  for (const id of liste || []) {
+    const eigen = /^eigen:(shirt|hut|umhang):(w\d+)$/.exec(id), k = FRANZI_KLEIDUNG[id];      /* 9.2: selbst gemacht im Modeatelier */
+    if (eigen) s["eigen_" + eigen[1]] = "/api/atelier/bild?id=" + eigen[2]; else if (k) s[k[0]] = k[1];
+  }
   return s;
 }
 let franziSachen = {};
@@ -297,6 +317,15 @@ export function franziEbenen(stimmung = "froh") {
           { src: `${FRANZI_PFAD}mund-${t.mund}.png`, umdrehen: Boolean(t.umdrehen) }];
 }
 export { MUND_MITTE_Y as FRANZI_MUND_MITTE_Y };
+/** 9.3: Franzis Kleidung als Bildadressen (512er-Ebenen) für Leinwände: {hinten, vorn}; huete ohne Antennen: ohneAntenne */
+export function franziKleidEbenen() {
+  const s = franziSachen, eigen = (t) => (/^(\/api\/atelier\/bild\?id=w\d+|data:image\/png;base64,[\w+/=]+)$/.test(s["eigen_" + t] || "") ? s["eigen_" + t] : "");
+  const gezeichnet = (t) => { const n = s[t] && FRANZI_KLEID_BILD[`${t}-${s[t]}`]; if (n) return `${FRANZI_PFAD}${n}.png`;
+    const alt = ({ brille: FRANZI_BRILLE, hut: FRANZI_HUT, extra: FRANZI_EXTRA })[t][s[t]];                  /* Schal und Sonnenbrille gibt es nur als Vektor */
+    return alt ? "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><g transform="${FRANZI_ALT_MASS}">${alt}</g></svg>`) : ""; };
+  return { hinten: [eigen("umhang")].filter(Boolean), vorn: [eigen("shirt"), gezeichnet("brille"), eigen("hut") || gezeichnet("hut"), gezeichnet("extra")].filter(Boolean),
+           farbe: FRANZI_FARBEN.includes(s.farbe) ? s.farbe : "grau", ohneAntenne: OHNE_ANTENNE.has(s.hut) || Boolean(eigen("hut")) };
+}
 
 export function franzi(stimmung = "froh", klasse = "", eigene = null) {
   if (ohneFigur(klasse)) return stimmung === "schlaf" ? el("span", {}, bild("🌙")) : el("span", { hidden: true });      /* v9: sachliche Fassung */
@@ -309,17 +338,18 @@ export function franzi(stimmung = "froh", klasse = "", eigene = null) {
   /* 6.9.53: Antennen blinken - grün = alles gut, rot = Franzi braucht etwas oder will Ruhe; im Schlaf aus */
   const licht = s === "schlaf" ? "" : ["genervt", "grummelig", "muede", "traurig"].includes(s) ? "rot" : "gruen";
   const bildTeil = (name, klasse_ = "") => `<image${klasse_ ? ` class="${klasse_}"` : ""} href="${FRANZI_PFAD}${name}.png" width="512" height="512"/>`;
+  const eigenes = (teil) => (/^(\/api\/atelier\/bild\?id=w\d+|data:image\/png;base64,[\w+/=]+)$/.test(sachen["eigen_" + teil] || "") ? `<image href="${sachen["eigen_" + teil]}" width="512" height="512"/>` : "");
   const blink = Date.now() < blinkBis ? ` f-blink-${blinkFarbe}` : "";
   const gross = (sachen.groesse === "1" || sachen.groesse === "2") && GROSS_PLATZ.some((k) => klasse.split(" ").includes(k));
   const knoten = el("span", { class: `franzi franzi-${s}${licht ? ` f-licht-${licht}` : ""}${blink}${gross ? ` f-gross${sachen.haltung ? ` h-${sachen.haltung}` : ""}` : ""} ${klasse}`.trim(), "aria-hidden": "true" });
   const v2 = gross ? franziGross(sachen.haltung || s, farbe) : null;                      /* 9.1: Haltung je Stimmung, Gelenke an den roten Kreuzen */
   knoten.innerHTML = `<svg viewBox="${v2 ? GROSS_FELD : "67 93 378 391"}" xmlns="http://www.w3.org/2000/svg">` +   /* fester Inhalt aus diesem Modul */
     (v2 ? `<g transform="translate(0 ${GROSS_SCHUB + v2.tief})">${v2.beine}<g transform="rotate(${v2.kopf} 256 425)">` : "") +
-    '<g class="f-koerper">' +
+    '<g class="f-koerper">' + eigenes("umhang") +
     (v2 ? (sachen.gitarre ? "" : v2.hinten) : (sachen.gitarre ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join("")) +
     (t.winken && !sachen.gitarre ? `<g class="f-winken">${bildTeil(`arm-${t.winken}-${farbe}`)}</g>` : "")) +
     bildTeil(`koerper-${farbe}`) +
-    (OHNE_ANTENNE.has(sachen.hut) ? "" : '<g class="f-antenne">' + ["gruen", "rot"].map((l) => bildTeil(`antenne-${l}-a-${farbe}`, `f-ant-a f-ant-${l}`) +
+    (OHNE_ANTENNE.has(sachen.hut) || sachen.eigen_hut ? "" : '<g class="f-antenne">' + ["gruen", "rot"].map((l) => bildTeil(`antenne-${l}-a-${farbe}`, `f-ant-a f-ant-${l}`) +
       bildTeil(`antenne-${l}-b-${farbe}`, `f-ant-b f-ant-${l}`)).join("") + "</g>") +
     (farbe === "gold" ? FRANZI_GLANZ_VERLAUF + franziGlanz(bildTeil(`koerper-${farbe}`) + (gross ? "" : t.arme.map((a) => bildTeil(`arm-${a}-${farbe}`)).join(""))) : "") +
     `<g class="f-augen">${bildTeil(`augen-${t.augen}`)}</g>` +
@@ -327,7 +357,8 @@ export function franzi(stimmung = "froh", klasse = "", eigene = null) {
     (s === "schlaf" ? '<g class="f-zzz" fill="#fff" stroke="#1e2a4a" stroke-width="3" paint-order="stroke" font-family="sans-serif" font-weight="800">' +
       '<text x="405" y="150" font-size="44">z</text><text x="440" y="112" font-size="30">z</text></g>' : "") +
     /* 6.9.59: gezeichnete Kleidung (512er-Ebenen wie Franzi); was noch nicht gezeichnet ist, bleibt die alte Zeichnung */
-    ["brille", "hut", "extra"].map((teil) => {
+    eigenes("shirt") + ["brille", "hut", "extra"].map((teil) => {
+      if (teil === "hut" && sachen.eigen_hut) return eigenes("hut");
       const name = sachen[teil] && FRANZI_KLEID_BILD[`${teil}-${sachen[teil]}`];
       if (name) return bildTeil(name);
       const alt = ({ brille: FRANZI_BRILLE, hut: FRANZI_HUT, extra: FRANZI_EXTRA })[teil][sachen[teil]];
@@ -363,7 +394,7 @@ if (typeof window !== "undefined" && !window.__ffFranziRegen) {
 }
 
 /* Bereiche der Startseite. v9: acht feste Orte, sortiert nach dem, was man vorhat. Eltern können eine App in einen anderen
-   Bereich legen (Feld "bereich"); geht das nicht oder steht dort ein alter Name (start, zimmer, netzwerk), gilt die Automatik.
+   Bereich legen (Feld "bereich"); geht das nicht oder steht dort ein alter Name (start, zimmer), gilt die Automatik.
    speicherbar = steht in der Auswahl der Eltern, katalog.py nimmt den Namen an (v9.0.2: auch Mein Tag, Familie und Ruhe). */
 export const BEREICHE = [
   { id: "filme", name: "Videothek", symbol: "🎬", farbe: "#b0442f", speicherbar: true },
@@ -375,16 +406,18 @@ export const BEREICHE = [
   { id: "familie", name: "Familie", symbol: "💌", farbe: "#8a4fc2", speicherbar: true },
   { id: "ruhe", name: "Geschichten", symbol: "📖", farbe: "#3b4ba8", speicherbar: true },
   { id: "internet", name: "Internet", symbol: "🌐", farbe: "#1f7f8f", speicherbar: true },        /* 8.0.184: Browser und gespeicherte Seiten */
+  { id: "netzwerk", name: "Online-Welt", symbol: "🛰️", farbe: "#355c9e" },                       /* 9.3.2: andere Projekte (Klassenkiste, Kinderwelten, Familienradar), fest getrennt vom Rest */
   { id: "retro", name: "Retro-Spiele", symbol: "🕹️", farbe: "#6b2fa8", speicherbar: true },      /* 8.1: eigene Seite, Kachel steht in Spiele */
   { id: "welt", name: "Franzis Welt", symbol: "🐾", farbe: "#1f7f8f" },                           /* Türen und Wohnung, keine App-Liste */
 ];
-const ORT = { tag: ["spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-schule", "spiel-wetter", "spiel-aufgaben", "spiel-konto", "spiel-franzi"],
-              kreativ: ["spiel-malen", "spiel-fotoalbum", "spiel-gestalten", "prog-tuxpaint", "prog-kolourpaint", "spiel-huepfen-bau"],
-              familie: ["spiel-nachrichten", "spiel-hilfe", "spiel-radar", "familie"],
-              ruhe: ["gute-nacht", "kinderwelten", "spiel-kinderwelten"], lernen: ["klassenkiste", "buecher", "spiel-news"],
+const ORT = { tag: ["spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-wetter", "spiel-aufgaben", "spiel-konto", "spiel-shop", "spiel-franzi", "spiel-schatzkiste", "spiel-fit"],
+              kreativ: ["spiel-malen", "spiel-atelier", "spiel-fotoalbum", "spiel-gestalten", "prog-tuxpaint", "prog-kolourpaint", "spiel-huepfen-bau"],
+              familie: ["spiel-nachrichten", "spiel-hilfe", "familie"],
+              ruhe: ["gute-nacht"], lernen: ["buecher", "spiel-news"],
               musik: ["archiv-musik", "spiel-musikstudio", "spiel-bassabenteuer", "spiel-karaoke", "spiel-lieder"], internet: ["spiel-browser"] };
-export const NETZWERK_IDS = ["klassenkiste", "kinderwelten", "spiel-schule", "spiel-kinderwelten", "spiel-detektiv", "spiel-radar"];   /* 8.0.209: Projekte der Familienfabrik */
+export const NETZWERK_IDS = ["klassenkiste", "kinderwelten", "spiel-schule", "spiel-kinderwelten", "spiel-detektiv", "spiel-radar"];   /* 8.0.209: eigene Projekte neben FernsehFranzi; liegen immer in der Online-Welt */
 export function bereichVon(app) {
+  if (NETZWERK_IDS.includes(app.id)) return "netzwerk";
   if (app.typ === "konsole" || app.typ === "retro") return "retro";
   const eigen = app.bereich === "medien" ? "filme" : app.bereich;
   if (eigen && eigen !== "retro" && BEREICHE.some((b) => b.id === eigen && b.speicherbar)) return eigen;

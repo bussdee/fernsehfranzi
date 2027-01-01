@@ -10,7 +10,7 @@ import ipaddress
 import os
 from urllib.parse import urlsplit
 
-from . import archiv, daten, design, kinderwelten, klaenge, metadaten, news, post, radar, schule, telegram, wetter
+from . import abzeichen, archiv, daten, design, kinderwelten, klaenge, metadaten, news, post, radar, schule, telegram, wetter
 
 # Dienst -> Adressen, die der Server oder die Seiten dafür ansprechen
 DIENST_ADRESSEN = {
@@ -21,6 +21,7 @@ DIENST_ADRESSEN = {
     "tmdb": ("api.themoviedb.org", "image.tmdb.org"),
     "musik": ("musicbrainz.org", "coverartarchive.org", "archive.org"),
     "retro": ("api.github.com", "raw.githubusercontent.com"),
+    "abzeichen": ("retroachievements.org", "media.retroachievements.org"),      # 9.1.2
     "familienfabrik": ("familienfabrik.at", "app.familienfabrik.at", "apps.familienfabrik.at", "radar.familienfabrik.at",
                        "fernsehfranzi.familienfabrik.at"),              # 9.0.6: Demo, nur wenn Eltern den Link antippen
     "klassenkiste": ("klassenkiste.eu",),
@@ -36,7 +37,7 @@ GESPEICHERT = (
      "Eltern. Schlüssel zeigt die Seite nach dem Eintragen nicht mehr an."),
     ("Zeit und Nutzung", "Zeitkonto, Wochenübersicht, genutzte Apps (62 Tage), Einschlafzeiten", ("zeitkonto.json", "woche.json", "nutzung.json", "schlaf.json", "zuletzt.json"), True,
      "Eltern in der Statistik, das Kind sein eigenes Konto."),
-    ("Mein Tag und Belohnungen", "Aufgaben, Diamanten, Gutscheine, Sticker, Franzi", ("meintag.json", "diamanten.json", "gutscheine.json", "motivation.json", "franzi.json", "familie.json"), True,
+    ("Mein Tag und Belohnungen", "Aufgaben, Diamanten, Gutscheine, Sticker, Franzi", ("meintag.json", "diamanten.json", "gutscheine.json", "motivation.json", "franzi.json", "abenteuer.json", "tournee.json", "fit.json", "familie.json"), True,
      "Eltern und die Person selbst."),
     ("Lernen und Üben", "Ergebnisse, Lernstand, Bass-Fortschritt", ("lernen.json", "lernstand.json", "bass_lernen.json", "uebung.json", "schule.json"), True,
      "Eltern und die Person selbst."),
@@ -46,12 +47,14 @@ GESPEICHERT = (
      ("klassenkiste-konto.json",), False, "Nur ihr auf der Eltern-Seite. Persönliche Nachrichten von dort werden nicht gespeichert und nie am Fernseher gezeigt. Öffnet ihr sie im Telegram-Chat, liegen sie auch bei Telegram."),
     ("E-Mails", "Kontakte, bis zu 400 Mails mit Bildern und das Passwort des Postfachs", ("post.json", "post", "post-konto.json"), False,
      "Eltern das ganze Postfach, das Kind nur Mails freigegebener Kontakte."),
-    ("Eigene Werke", "Zeichnungen, Fotoalbum, Lieder, Aufnahmen, Auftritte, Musik-Projekte", ("zeichnungen", "album", "lieder", "liederbuch.json", "auftritte", "projekte"), True,
+    ("Eigene Werke", "Zeichnungen, Fotoalbum, Lieder, Aufnahmen, Auftritte, Musik-Projekte", ("zeichnungen", "atelier", "album", "lieder", "liederbuch.json", "auftritte", "projekte"), True,
      "Die Person selbst und die Eltern."),
+    ("Schatzkiste", "Geöffnete Überraschungspost, eure Briefe, Zeitkapseln mit Antworten, Bildern und Sprachnachricht, Jahrbücher", ("schatzkiste.json", "zeitkapsel", "jahrbuch.json"), True,
+     "Die Person selbst. Eltern sehen von einer Zeitkapsel nur Name und Datum, nicht den Inhalt."),
     ("Blätter zum Drucken", "Bilder, die auf euer Ja warten. Ist das Blatt gedruckt oder abgelehnt, wird das Bild gelöscht; Titel und Datum der letzten 20 bleiben",
      ("drucken",), False, "Eltern. Das Kind sieht, was aus seinen Bitten geworden ist."),
-    ("Kalender", "Termine und Geburtstage", ("kalender.json",), False, "Alle am Fernseher."),
-    ("Filme, Musik und Spiele", "Weiterschauen, Ausleihen, Cover und Beschreibungen, Spielzeiten", ("videothek.json", "hoerbuch.json", "youtube-stand.json", "retro.json", "fabrikspiele-stand.json", "fabrikspiele", "metadaten", "metadaten.json"), True,
+    ("Kalender", "Termine und Geburtstage, laufende Timer", ("kalender.json", "kurzzeit.json"), False, "Alle am Fernseher."),
+    ("Filme, Musik und Spiele", "Weiterschauen, Ausleihen, Cover und Beschreibungen, Spielzeiten", ("videothek.json", "hoerbuch.json", "youtube-stand.json", "retro.json", "retro-bekannt.json", "retro-abzeichen.json", "retro-abzeichen-liste.json", "retro-abzeichen", "fabrikspiele-stand.json", "fabrikspiele", "metadaten", "metadaten.json"), True,
      "Alle am Fernseher, soweit freigegeben."),
     ("Eure Bilder und Klänge", "Hochgeladene Hintergründe, Grafiken, Ausmalbilder, Band-Songs", ("bilder", "band-songs", "sticker-bilder", "klang-cache", "begleitung-cache"), False,
      "Alle am Fernseher."),
@@ -137,6 +140,9 @@ def dienste(hub):
          "Namen von Künstlern und Alben", "nur wenn ihr „Infos holen“ drückt", "medien/filme_musik", fuer)
     dazu("retro", "Bilder für Retro-Spiele", os.path.exists(os.path.join(hub.ordner, "scraper.json")), "GitHub (libretro-thumbnails)",
          "Welche Konsolen ihr habt und zu welchen Spielen ein Bild fehlt", "nur wenn ihr den Bilder-Abruf startet", "mehr/geraet")
+    dazu("abzeichen", "Abzeichen in Retro-Spielen", abzeichen.Abzeichen(hub.ordner).wahl()["aktiv"], "RetroAchievements (retroachievements.org)",
+         "Euer Konto-Name dort, welches Retro-Spiel gerade läuft und welche Abzeichen es gab. Das Passwort nur einmal beim Anmelden, es wird "
+         "nicht gespeichert.", "während ein Retro-Spiel läuft und beim Öffnen von „Meine Abzeichen“", "lernen/retro")
     kw, ra = kinderwelten.einstellungen(geraet.get("kinderwelten")), radar.einstellungen(geraet.get("radar"))
     an, fuer = wer(app("kinderwelten"))
     dazu("familienfabrik", "Kinderwelten und Familienradar", kw["aktiv"] or ra["aktiv"] or an, "Familienfabrik (familienfabrik.at)",

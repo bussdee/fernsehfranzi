@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>FernsehFranzi – Kurzanleitung</title>
-<!-- Quelle für web/kurzanleitung.pdf (make anleitung): eine DIN-A4-Seite für neben den Fernseher.
+<!-- Quelle für web/kurzanleitung.pdf (make anleitung): zwei DIN-A4-Seiten für neben den Fernseher, vorn die Tasten, hinten die Sprachbefehle.
      Der Controller ist gezeichnet, weil die kleinen Tasten je Hersteller anders beschriftet sind. -->
 <style>
   @page { size: A4; margin: 0; }
@@ -33,6 +33,12 @@
   .klein { font-size: 10pt; line-height: 1.45; margin: 1mm 0 0; }
   .hilfe { background: #fdeaea; border-color: #eba3a3; }
   .pad svg { width: 94%; display: block; margin: 0 auto; }
+  .zwei-seite { break-before: page; gap: 1.9mm; padding-top: 5mm; } .zwei-seite .sag { gap: .85mm 1.2mm; } .zwei-seite .box { padding: 1.9mm 4mm; } .zwei-seite .klein { font-size: 9.6pt; line-height: 1.33; }
+  .schritte { margin: 0; padding-left: 6mm; font-size: 10.6pt; line-height: 1.5; }
+  .sag { list-style: none; margin: .6mm 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.2mm; }
+  .sag li, .s { background: #e8eefb; border-radius: 3mm; padding: .7mm 1.9mm; font-size: 9.9pt; font-weight: 700; white-space: nowrap; }
+  .sag li::before, .s::before { content: "„"; } .sag li::after, .s::after { content: "“"; }
+  .neu { background: #fff8e6; border-color: #f0b948; } .neu td { padding: 1.1mm 0; border-color: #f1d9a3; } .neu .s { background: #ffe3a1; }
   .fuss { margin-top: auto; text-align: center; font-size: 8.5pt; color: #6a7590; }
 </style>
 </head>
@@ -127,7 +133,91 @@
     </div>
   </div>
 
-  <div class="fuss">FernsehFranzi 9 · Mehr steht in der Kinder-Anleitung und im Handbuch auf der Eltern-Seite</div>
+  <div class="fuss">FernsehFranzi 10 · Mehr steht in der Kinder-Anleitung und im Handbuch auf der Eltern-Seite</div>
+</div>
+<div class="blatt zwei-seite">
+  <div class="kopf">
+    <div><h1>Sprich mit deinem Fernseher</h1><p>Das alles versteht er</p></div>
+    <svg viewBox="0 0 120 100" aria-hidden="true"><rect x="46" y="6" width="28" height="50" rx="14" fill="#f2c230"/><path d="M32 40a28 28 0 0 0 56 0M60 68v20M42 90h36" fill="none" stroke="#c4c9d6" stroke-width="6" stroke-linecap="round"/><path d="M18 26a30 30 0 0 0 0 28M102 26a30 30 0 0 1 0 28" fill="none" stroke="#7f93cf" stroke-width="5" stroke-linecap="round"/></svg>
+  </div>
+
+  <div class="box heim">
+    <h2>🎤 So geht’s</h2>
+    <ol class="schritte">
+      <li>Drück <span class="taste">0</span> (Fernbedienung), <span class="taste">F8</span> (Tastatur) oder die kleine Taste links (Controller).</li>
+      <li>Warte, bis „Ich höre zu …“ da steht. Dann sprich laut und deutlich.</li>
+      <li>Für jeden neuen Befehl drückst du die Taste noch einmal.</li>
+    </ol>
+  </div>
+
+  <div class="zwei">
+    <div class="box">
+      <h2>🚪 Etwas öffnen</h2>
+      <p class="klein" style="margin:0 0 1mm">Sag <b>„Öffne“</b> und den Namen der Kachel:</p>
+      <ul class="sag">
+        <li data-app="spiel-malen">Öffne Malen</li><li data-app="spiel-franzi">Öffne Franzi</li><li data-app="archiv-video">Öffne Videothek</li><li data-app="archiv-musik">Öffne Musik</li>
+        <li data-app="gute-nacht">Öffne Gute Nacht</li><li data-app="spiel-shop">Öffne Shop</li><li data-app="spiel-meintag">Öffne Mein Tag</li><li data-app="spiel-aufgaben">Öffne Aufgaben</li><li data-app="spiel-nachrichten">Öffne Nachrichten</li>
+        <li data-app="spiel-lernen">Öffne Lernen</li><li data-app="spiel-musikstudio">Öffne Musik Studio</li><li data-app="spiel-karaoke">Öffne Karaoke</li><li data-app="spiel-fotoalbum">Öffne Fotos</li>
+      </ul>
+    </div>
+    <div class="box neu">
+      <h2>⭐ Die neuen Spiele</h2>
+      <table>
+        <tr><td>Der Zauberstift</td><td class="t"><span class="s" data-app="spiel-zauberstift">Öffne Zaubern</span></td></tr>
+        <tr><td>Inselreise</td><td class="t"><span class="s" data-app="spiel-insel">Öffne Insel</span></td></tr>
+        <tr><td>Tierrettung</td><td class="t"><span class="s" data-app="spiel-tierrettung">Öffne Tiere</span></td></tr>
+        <tr><td>Modeatelier</td><td class="t"><span class="s" data-app="spiel-atelier">Öffne Mode</span></td></tr>
+        <tr><td>Schatzkiste</td><td class="t"><span class="s" data-app="spiel-schatzkiste">Öffne Schatzkiste</span></td></tr>
+        <tr><td>Fit mit Franzi</td><td class="t"><span class="s" data-app="spiel-fit">Öffne Sport</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="zwei">
+    <div class="box">
+      <h2>🎵 Musik</h2>
+      <p class="klein" style="margin:0 0 1mm">Sag <b>„Spiel“</b> und den Namen einer Band oder eines Albums. Oder:</p>
+      <ul class="sag">
+        <li data-tut="musik">Spiel Musik</li><li data-tut="musik">Spiel meine Lieblingslieder</li><li data-tut="musik">Musik weiter</li><li data-tut="musik_aus">Musik aus</li>
+        <li data-tut="taste">Nächstes Lied</li><li data-tut="taste">Lied davor</li><li data-tut="was_laeuft">Was läuft?</li>
+      </ul>
+      <h2 style="margin-top:2mm">⏰ Timer</h2>
+      <ul class="sag"><li data-tut="timer">Timer zehn Minuten</li><li data-tut="timer">Pizza zwölf Minuten</li></ul>
+    </div>
+    <div class="box">
+      <h2>❓ Fragen</h2>
+      <ul class="sag">
+        <li data-tut="sagen">Wie wird das Wetter?</li><li data-tut="sagen">Was soll ich anziehen?</li><li data-tut="sagen">Was steht heute an?</li><li data-tut="sagen">Habe ich Hausaufgaben?</li>
+        <li data-tut="sagen">Welcher Tag ist heute?</li><li data-tut="uhrzeit">Wie spät ist es?</li><li data-tut="restzeit">Wie lange darf ich noch?</li>
+        <li data-tut="sagen">Wie viele Diamanten habe ich?</li><li data-tut="sagen">Wie bekomme ich Diamanten?</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="zwei">
+    <div class="box">
+      <h2>🕹️ Steuern ohne Tasten</h2>
+      <ul class="sag">
+        <li data-tut="taste">Hoch</li><li data-tut="taste">Runter</li><li data-tut="taste">Links</li><li data-tut="taste">Rechts</li><li data-tut="taste">Okay</li><li data-tut="taste">Zurück</li><li data-tut="taste">Pause</li><li data-tut="taste">Weiter</li>
+        <li data-tut="lautstaerke">Lauter</li><li data-tut="lautstaerke">Leiser</li><li data-tut="startseite">Startseite</li><li data-tut="hallo">Hallo Franzi</li><li data-tut="hilfe">Hilfe</li>
+      </ul>
+    </div>
+    <div class="box hilfe">
+      <h2>🙉 Er versteht dich nicht?</h2>
+      <p class="klein">Geh näher ans Mikrofon und mach die Musik leiser.<br><b>Franzi fragt dich etwas?</b> Sag „Ja“ oder „Nein“.<br><b>„Meintest du …?“</b> Such das Richtige aus. Das merkt er sich.<br><b>Im Retro-Spiel</b> und in anderen Programmen hört er nicht zu.</p>
+    </div>
+  </div>
+
+  <div class="box neu">
+    <p class="klein" style="margin:0"><b>🪄 Der Zauberstift:</b> Deine Linie wird zur Brücke, zum Trampolin oder zum Seil. (Malstift)<br><b>⛵ Inselreise:</b> Bring Sachen von Insel zu Insel und such Schätze. (Controller)<br><b>🦊 Tierrettung:</b> Folge der Spur, pfleg das Tier und lass es wieder frei. (Controller)<br><b>🧵 Modeatelier:</b> Mal einen Stoff und näh etwas daraus. Franzi zieht es an! (Malstift)<br><b>🗝️ Schatzkiste:</b> Jede Woche ein Päckchen, dazu Zeitkapsel und Jahrbuch.<br><b>🏃 Fit mit Franzi:</b> Turn mit und sammle bunte Farben auf dem Teller.</p>
+  </div>
+
+  <div class="box">
+    <h2>💎 Der große Shop</h2>
+    <p class="klein" style="margin:0"><span class="taste">↓</span> geht durch die Regale, <span class="taste">OK</span> zeigt mehr. Bei Liedern kannst du <b>reinhören</b>. Vor dem Kaufen fragt er noch einmal. Was dir gehört, liegt bei <b>🎒 Meine Sachen</b>.</p>
+  </div>
+
+  <div class="fuss">FernsehFranzi 10 · Deine Stimme bleibt zu Hause: Der Fernseher speichert keine Aufnahme davon.</div>
 </div>
 </body>
 </html>

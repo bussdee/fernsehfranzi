@@ -11,7 +11,7 @@
 #   1  Sicherung
 #   2  Dienste, Helfer, sudo-Regel, Wächter
 #   3  Browser-Regeln (Chromium-Richtlinie)
-#   4  Kiosk: labwc startet kiosk.py statt Desktop und Taskleiste; Ton-Puffer; WLAN ohne Energiesparen
+#   4  Kiosk: labwc startet kiosk.py statt Desktop und Taskleiste; Startbildschirm; Ton-Puffer; WLAN ohne Energiesparen
 #   5  Retro-Spiele: EmulationStation und RetroArch im Kiosk-Modus, N64 für den Pi 3
 #   6  Dienste einschalten
 # Alles gilt nach dem Neustart, den der Deploy selbst auslöst.
@@ -39,6 +39,8 @@ PW_CONF="$HOME_B/.config/pipewire/pipewire.conf.d/50-fernsehfranzi.conf"
 PW_PULSE="$HOME_B/.config/pipewire/pipewire-pulse.conf.d/50-fernsehfranzi.conf"
 WAECHTER=/etc/systemd/system.conf.d/50-fernsehfranzi.conf
 JOURNAL=/etc/systemd/journald.conf.d/50-fernsehfranzi.conf
+PLY_CONF=/etc/plymouth/plymouthd.conf
+PLY_THEMA=/usr/share/plymouth/themes/fernsehfranzi
 
 ohne_nullbytes() {  # Reste eines Stromausfalls (Dateiende voller \0) entfernen
   if [ -f "$1" ] && [ "$(tr -cd '\000' < "$1" | wc -c)" != 0 ]; then
@@ -58,10 +60,11 @@ for datei in /etc/systemd/system/fernsehfranzi-server.service /etc/systemd/syste
              /etc/systemd/system/fernsehfranzi-retropie.service /etc/sudoers.d/fernsehfranzi \
              /usr/local/lib/fernsehfranzi/vt.sh /usr/local/lib/fernsehfranzi/richtlinie \
              /etc/systemd/system/fernsehfranzi-spiel.service /usr/local/lib/fernsehfranzi/spiel-start \
+             /usr/local/lib/fernsehfranzi/retro-vorher \
              /usr/local/lib/fernsehfranzi/bt-helfer /etc/systemd/system/fernsehfranzi-scraper.service \
              "$LABWC_SYS" "$LABWC_BEN" "$ES_INPUT" "$ES_SETTINGS" "$RA_CFG" \
              "$RICHTLINIEN/fernsehfranzi.json" "$RICHTLINIEN/fernsehfranzi-whitelist.json" \
-             "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE" "$WAECHTER" "$JOURNAL"; do
+             "$LABWC_RC" "$LABWC_MENU" "$NM_WLAN" "$RA_KERN" "$PW_CONF" "$PW_PULSE" "$PLY_CONF" "$WAECHTER" "$JOURNAL"; do
   if [ -e "$datei" ]; then
     mkdir -p "$SICHERUNG$(dirname "$datei")"
     cp -a "$datei" "$SICHERUNG$datei"
@@ -79,6 +82,7 @@ install -d -m 0700 -o "$BENUTZER" -g "$BENUTZER" "$DATEN"
 install -d -m 0755 /usr/local/lib/fernsehfranzi
 install -m 0755 -o root -g root "$CODE/system/fernsehfranzi-vt.sh" /usr/local/lib/fernsehfranzi/vt.sh
 install -m 0755 -o root -g root "$CODE/system/spiel-start" /usr/local/lib/fernsehfranzi/spiel-start
+install -m 0755 -o root -g root "$CODE/system/retro-vorher" /usr/local/lib/fernsehfranzi/retro-vorher
 install -m 0755 -o root -g root "$CODE/system/bt-helfer" /usr/local/lib/fernsehfranzi/bt-helfer
 ersetze "$CODE/system/richtlinie" > /usr/local/lib/fernsehfranzi/richtlinie
 chown root:root /usr/local/lib/fernsehfranzi/richtlinie
@@ -123,6 +127,10 @@ ohne_nullbytes "$LABWC_BEN"
 if ! grep -q "fernsehfranzi/kiosk/kiosk.py" "$LABWC_BEN"; then
   printf '\n# FernsehFranzi - Kiosk\nFERNSEHFRANZI_DATEN=%s /usr/bin/python3 %s/kiosk/kiosk.py &\n' "$DATEN" "$CODE" >> "$LABWC_BEN"
 fi
+# Startbildschirm als allererstes (kiosk/startbild.py, endet von selbst, sobald Chromium da ist)
+if ! grep -q "kiosk/startbild.py" "$LABWC_BEN"; then
+  sed -i "1i # FernsehFranzi - Startbildschirm\\n/usr/bin/python3 $CODE/kiosk/startbild.py \&" "$LABWC_BEN"
+fi
 chown "$BENUTZER:$BENUTZER" "$LABWC_BEN"
 # keine Tastenkürzel der Arbeitsfläche (sonst Terminal mit Strg+Alt+T / Super+Enter), leere Menüs
 install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/labwc/rc.xml" "$LABWC_RC"
@@ -135,6 +143,42 @@ install -m 0644 -o "$BENUTZER" -g "$BENUTZER" "$CODE/system/pipewire/50-fernsehf
 if [ -d /etc/NetworkManager/conf.d ]; then
   install -m 0644 -o root -g root "$CODE/system/networkmanager/90-fernsehfranzi-wlan.conf" "$NM_WLAN"
 fi
+
+# Startbildschirm beim Hochfahren (Plymouth). Er liegt im Startabbild (initramfs) des laufenden Kernels. Neu gebaut wird es nur,
+# wenn sich die Bilder geändert haben. Danach muss das neue Abbild lesbar sein, das Bild enthalten und Byte für Byte auch bei
+# der Firmware liegen - sonst kommt das alte sofort zurück. Ein Fehler hier hält den Deploy nie auf.
+startbild_einrichten() {
+  local kern abbild firmware="" x neu sich
+  kern="$(uname -r)"; abbild="/boot/initrd.img-$kern"
+  if [ ! -x /usr/sbin/plymouthd ] || ! command -v update-initramfs > /dev/null || [ ! -f "$PLY_CONF" ] || [ ! -f "$abbild" ]; then
+    echo "   Startbildschirm: Plymouth oder Startabbild fehlt - übersprungen."; return 0
+  fi
+  neu="$(mktemp -d)"
+  cp "$CODE"/system/plymouth/* "$CODE"/web/bilder/startbild/*.png "$neu/"
+  if diff -rq "$neu" "$PLY_THEMA" > /dev/null 2>&1 && grep -qx "Theme=fernsehfranzi" "$PLY_CONF"; then rm -rf "$neu"; return 0; fi
+  for x in /boot/firmware/initramfs*; do
+    if cmp -s "$abbild" "$x"; then firmware="$x"; break; fi
+  done
+  if [ -z "$firmware" ]; then echo "   Startbildschirm: Startabbild bei der Firmware nicht gefunden - übersprungen."; rm -rf "$neu"; return 0; fi
+  if [ "$(df -Pk "$(dirname "$firmware")" | awk 'NR==2 {print $4}')" -lt 60000 ] || [ "$(df -Pk /boot | awk 'NR==2 {print $4}')" -lt 60000 ]; then
+    echo "   Startbildschirm: zu wenig Platz auf der Startpartition - übersprungen."; rm -rf "$neu"; return 0
+  fi
+  echo "   Startbildschirm wird eingebaut (dauert am Pi 3 ein bis zwei Minuten, bitte warten) ..."
+  sich="$SICHERUNG/startabbild"; mkdir -p "$sich"
+  cp -p "$abbild" "$sich/initrd" && cp -p "$PLY_CONF" "$sich/plymouthd.conf" && cmp -s "$abbild" "$sich/initrd" || { echo "   Startbildschirm: Sicherung ging nicht - übersprungen."; rm -rf "$neu"; return 0; }
+  rm -rf "$PLY_THEMA"; install -d -m 0755 "$PLY_THEMA"; install -m 0644 "$neu"/* "$PLY_THEMA/"; rm -rf "$neu"
+  if grep -q '^Theme=' "$PLY_CONF"; then sed -i 's/^Theme=.*/Theme=fernsehfranzi/' "$PLY_CONF"; else printf '[Daemon]\nTheme=fernsehfranzi\n' >> "$PLY_CONF"; fi
+  if update-initramfs -u -k "$kern" > "$sich/protokoll.txt" 2>&1 && lsinitramfs "$abbild" > "$sich/inhalt.txt" 2>&1 \
+     && grep -q "themes/fernsehfranzi/hintergrund.png" "$sich/inhalt.txt" && grep -q "plymouth/script.so" "$sich/inhalt.txt" \
+     && sync && cmp -s "$abbild" "$firmware"; then
+    echo "   Startbildschirm ist eingebaut."
+  else
+    cp -p "$sich/plymouthd.conf" "$PLY_CONF" || true; cp -p "$sich/initrd" "$abbild" || true; cp "$sich/initrd" "$firmware" || true; sync
+    if cmp -s "$sich/initrd" "$firmware"; then echo "   Startbildschirm ging nicht (siehe $sich/protokoll.txt) - alles zurück wie vorher." >&2
+    else echo "   ACHTUNG: Startabbild nicht wiederhergestellt. Vor dem Neustart: cp $sich/initrd $firmware" >&2; return 1; fi
+  fi
+}
+startbild_einrichten
 
 echo "5/6 Retro-Spiele ..."
 [ -f "$ES_SETTINGS" ] || [ -f "$RA_CFG" ] || echo "   RetroPie ist nicht installiert - übersprungen."

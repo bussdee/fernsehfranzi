@@ -1,15 +1,14 @@
-/* FernsehFranzi 6.9.48 - Musik-Seite (Kachel „Musik“ aus dem Musik-Archiv der Eltern) im Stil einer Musik-App.
+/* FernsehFranzi 9.2 - Musik (Kachel „Musik“): eine Bühne und zwei Regale.
  *
- * Start: Weiterhören · Lieblingslieder · Alles zufällig, darunter die Alben als Cover-Raster.
- * Album: großes Cover, Abspielen/Zufällig, Titelliste (→ auf einem Titel: ⭐ merken).
- * Unten die Player-Leiste: ⏮ ⏯ ⏭ 🔀 🔁. Kein Schlaf-Timer, kein dunkles Bild - das gehört zu den Hörbüchern.
+ * Oben auf der Bühne steht groß, was läuft (oder wo es weitergeht), mit Franzi und den Farben des Covers. Darunter „Meine Musik“ und „Meine Hörbücher“.
+ * OK auf einem Cover öffnet Album oder Hörbuch mit allen Liedern, ⭐ merkt ein Lied. Shop und Gute Nacht stehen oben rechts.
  * Tasten: Pfeile wählen · OK · PLAY/PAUSE · ⏩/⏭ nächster Titel · ⏪/⏮ vorheriger · STOP zurück/schließen.
  * Der Server liefert nur Freigegebenes (archiv.py); gemerkt werden Stand (Weiterhören) und Lieblingslieder.
  */
-import { el, lesbar, franziEcke, sichtbarMachen, tastenHilfe } from "./gemeinsam.js";
+import { el, lesbar, bild, franzi, tastenHilfe } from "./gemeinsam.js";
 import { ton } from "./spiele/kern.js";
-import { fehlerZeile } from "./spiele/seite.js";
-import { musikShop } from "./musik-shop.js";
+import { knopf, waehlbar, zeichen, seitenFokus } from "./bausteine.js";
+import { stilLaden, regal, regalKarte, mehrKarte, titelbild, viele } from "./regal.js";
 
 const ohneEndung = (n) => String(n).replace(/\.[^.]+$/, "");
 const HOERBUCH = "gute-nacht";                 /* die Ordner der Hörbücher gehören zu dieser App */
@@ -21,7 +20,6 @@ const alsTitel = (p) => ({ pfad: p, name: ohneEndung(p.split("/").pop()), album:
 const zeit = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const ABSPIELEN = new Set(["MediaPlay", "MediaPlayPause", "p", "P"]);     /* p/P: Start-Knopf am Joypad */
 const ANHALTEN = new Set(["MediaPause"]);
-const SPALTEN = 5;
 const ZUFALL_ALBEN_MAX = 12;
 
 /** Musik-Quelle (auch für die Musikbox bei Franzi): Alben, Titel eines Albums, Cover-Adresse. */
@@ -72,7 +70,7 @@ export function musikSpieler(api, quelle, beiWechsel = () => {}) {
     if (!ab) ab = s.liste[nr].ab || 0;                                /* 9.1.1: Hörbuch-Kapitel gehen dort weiter, wo man war */
     delete s.liste[nr].ab;
     if (ab) audio.addEventListener("loadedmetadata", () => { audio.currentTime = Math.min(ab, (audio.duration || ab + 1) - 1); }, { once: true });
-    audio.play().catch((f) => api.hinweis("Abspielen geht gerade nicht: " + f.message));
+    audio.play().catch((f) => { if (f.name === "NotAllowedError") api.hinweis("Drück noch einmal auf PLAY, dann geht es los."); });      /* kaputte Dateien meldet „error“ unten */
     merke(true);
     beiWechsel();
   }
@@ -91,7 +89,7 @@ export function musikSpieler(api, quelle, beiWechsel = () => {}) {
     else { audio.pause(); merke(true); beiWechsel(); }
   };
   audio.addEventListener("ended", () => (s.wiederholen === "eins" ? spiele(s.nr) : weiter(1)));
-  audio.addEventListener("error", () => { if (audio.src) api.hinweis("Dieses Lied lässt sich nicht abspielen."); });
+  audio.addEventListener("error", () => { if (audio.src && aktuell()) api.hinweis("Dieses Lied lässt sich nicht abspielen."); });
   audio.addEventListener("pause", () => beiWechsel());
   audio.addEventListener("play", () => beiWechsel());
   const uhr = setInterval(() => { if (!audio.paused) merke(); }, 5000);
@@ -112,399 +110,347 @@ export function musikSpieler(api, quelle, beiWechsel = () => {}) {
       beiWechsel();
     },
     wiederholen() { s.wiederholen = { aus: "alle", alle: "eins", eins: "aus" }[s.wiederholen]; beiWechsel(); },
+    /** alles anhalten und vergessen; der Spieler selbst bleibt brauchbar (v10: hintergrundmusik.js) */
+    leeren() { merke(true); audio.pause(); s.liste = []; s.original = []; s.nr = -1; audio.removeAttribute("src"); audio.load(); beiWechsel(); },
     stopp() { clearInterval(uhr); merke(true); audio.pause(); audio.removeAttribute("src"); audio.load(); },
   };
 }
 
-/** ziel (9.0.6, Sprachsteuerung): {art: "zufall" | "lieblinge" | "weiter" | "ordner" | "playlist" | "lied", pfade, name} - spielt gleich los */
-export function oeffneMusik(box, api, app, ziel = null) {
-  const quellen = { musik: musikQuelle(api, app.id), hoerbuch: musikQuelle(api, HOERBUCH) };
-  let quelle = quellen.musik, bereich = "musik";                      /* 9.1.1: Musik oder Hörbücher */
-  const titelKopf = el("h2", { text: "🎵 " + (app.name || "Musik") });
-  const kopf = el("div", { class: "overlay-kopf" }, titelKopf,
-    tastenHilfe(el("div", { class: "hilfe", text: "Pfeile wählen · OK · PLAY/PAUSE · ⏪ ⏩ Titel · STOP zurück" })));
-  const flaeche = el("div", { class: "mu-flaeche" });
-  const leiste = el("div", { class: "mu-leiste", hidden: true });
-  box.classList.add("musik");
-  box.append(franziEcke("jubel", { tanzt: true }));                  /* 6.9.62: Franzi hört mit (tanzt, wenn Musik läuft) */
-  box.append(kopf, flaeche, leiste);
+/** Kräftige Farbe aus einem Cover (nur Farbton und Sättigung; die Helligkeit legt das Blatt fest, damit weiße Schrift immer lesbar ist) */
+export function coverFarbe(img) {
+  const n = 12, c = Object.assign(document.createElement("canvas"), { width: n, height: n }), g = c.getContext("2d", { willReadFrequently: true });
+  try {
+    g.drawImage(img, 0, 0, n, n);
+    const p = g.getImageData(0, 0, n, n).data, faecher = Array.from({ length: 12 }, () => ({ w: 0, x: 0, y: 0, s: 0 }));
+    for (let i = 0; i < p.length; i += 4) {
+      const [r, gr, b] = [p[i] / 255, p[i + 1] / 255, p[i + 2] / 255], max = Math.max(r, gr, b), min = Math.min(r, gr, b), d = max - min;
+      if (d < 0.08) continue;
+      const h = 60 * (max === r ? ((gr - b) / d + 6) % 6 : max === gr ? (b - r) / d + 2 : (r - gr) / d + 4), f = faecher[Math.floor(h / 30) % 12], w = d * max;
+      f.w += w; f.x += Math.cos(h * Math.PI / 180) * w; f.y += Math.sin(h * Math.PI / 180) * w; f.s += (d / max) * w;
+    }
+    const f = faecher.sort((a, b) => b.w - a.w)[0];
+    if (f.w < 1.5) return "";                                         /* schwarz-weißes Cover: es bleibt bei der Grundfarbe */
+    return `hsl(${Math.round((Math.atan2(f.y, f.x) * 180 / Math.PI + 360) % 360)} ${Math.round(Math.min(72, Math.max(42, f.s / f.w * 100)))}% 34%)`;
+  } catch (_) { return ""; }
+}
 
-  const z = { buecher: null, ansicht: "start", alben: [], einzeln: [], stand: null, favoriten: [], listen: [], album: null, titel: [], zeile: 0, spalte: 0, reihen: [], wahl: null };
-  let zu = false;
-  const spieler = musikSpieler(api, quelle, () => zeigeLeiste());
-  const sicht = "IntersectionObserver" in window ? new IntersectionObserver((alle) => alle.forEach((x) => {
-    if (x.isIntersecting) { sicht.unobserve(x.target); x.target.laden(); }
-  }), { rootMargin: "200px" }) : null;
+/** ziel: {art: "zufall" | "lieblinge" | "weiter" | "ordner" | "playlist" | "lied", pfade, name} spielt gleich los (Sprachsteuerung);
+ *  {art: "oeffnen", karte, zurueck} öffnet ein Album oder Hörbuch aus dem Shop oder „Meine Sachen“ und führt mit STOP dorthin zurück */
+export function oeffneMusik(box, api, app, ziel = null) {
+  const quellen = { musik: musikQuelle(api, app.id), hoerbuch: musikQuelle(api, HOERBUCH) }, quelle = quellen.musik, buchQuelle = quellen.hoerbuch;
+  box.className = "overlay b-wurzel b-seite musik b-rein";
+  const kopfText = el("h1", { text: app.name || "Musik" }), wege = el("div", { class: "mb-wege" });
+  const flaeche = el("div", { class: "mb-flaeche" }), leiste = el("div", { class: "mb-leiste", hidden: true }), fuss = el("div", { class: "b-hilfe mb-hilfe" });
+  const inhalt = el("div", { class: "mb-inhalt" }, el("div", { class: "mb-kopf" }, bild("🎵"), kopfText, wege), flaeche, leiste, fuss);
+  const fokus = seitenFokus(inhalt, { ton });
+  const z = { seite: "start", einzeln: [], alben: [], stand: null, favoriten: [], listen: [], meta: {}, weg: [], jetzt: null, dialog: null, shop: null, buchShop: null, farbeVon: "" };
+  let zu = false, buehne = null;
+  const gemeinsam = api.musik, spieler = gemeinsam ? gemeinsam.spieler : musikSpieler(api, quelle, () => zeigeStand());       /* v10: der eine Spieler, der nach dem Schließen weiterläuft */
+  const hilfe = (text) => fuss.replaceChildren(tastenHilfe(el("span", { text })));
+  const coverPfad = (t) => (t.quelle ? t.quelle.cover(t.pfad) : t.albumPfad ? quelle.cover(t.albumPfad) : "");
+  hilfe("STOP zurück");
+
+  /* ---------------------------------------------------------------- Farbe der Seite kommt vom Cover */
+  function faerbe(adresse) {
+    if (z.farbeVon === adresse) return;
+    z.farbeVon = adresse;
+    if (!adresse) { box.style.removeProperty("--ton"); return; }
+    const img = new Image();
+    img.onload = () => { const f = z.farbeVon === adresse && coverFarbe(img); if (f) box.style.setProperty("--ton", f); };
+    img.src = adresse;
+  }
 
   /* ---------------------------------------------------------------- Laden */
-  async function ladeStart() {
-    flaeche.replaceChildren(el("div", { class: "leise", text: "Einen Moment …" }));
-    try {
-      const [d, f, pl] = await Promise.all([quelle.liste(""), api.hole(`/api/hoerbuch/favoriten?app=${encodeURIComponent(app.id)}`).catch(() => ({ favoriten: [] })),
-                                            api.hole(`/api/hoerbuch/playlisten?app=${encodeURIComponent(app.id)}`).catch(() => ({ listen: [] }))]);
-      z.listen = pl.listen || [];
-      if (app.id === "archiv-musik") api.hole("/api/metadaten?art=musik").then((m) => { z.meta = m.eintraege || {}; }).catch(() => {});   /* 8.0.25 */
-      /* Kategorien: Name und Symbol, die Mama oder Papa im Elternbereich vergeben haben */
-      const kat = app.id === "archiv-musik" ? (await api.hole("/api/katalog?art=musik").catch(() => ({}))).kategorien || {} : {};
-      z.alben = d.ordner.map((o) => ({ pfad: o.pfad, name: kat[o.pfad] ? `${kat[o.pfad].symbol ? kat[o.pfad].symbol + " " : ""}${kat[o.pfad].name}` : o.name }));
-      z.einzeln = d.titel.map((t) => ({ pfad: t.pfad, name: ohneEndung(t.name), album: "Einzelne Lieder", albumPfad: "" }));
-      z.stand = d.stand; z.favoriten = f.favoriten || [];
-      /* 9.1: Mit dem Musik-Shop liegt die eigene Sammlung flach da - ein Cover je Album statt Künstler-Ordner */
-      z.shop = app.id === "archiv-musik" ? await api.hole("/api/musikshop").catch(() => null) : null;
-      z.buchShop = api.hoerbuecher ? await api.hole("/api/musikshop?art=hoerbuch").catch(() => null) : null;
-      if (z.shop?.an) {
-        const lied = z.shop.lieder.map(alsTitel);
-        z.alben = z.shop.meine; z.einzeln = [...z.einzeln, ...lied.filter((t) => !z.einzeln.some((x) => x.pfad === t.pfad))];
-      } else z.shop = null;
-      zeigeStart();
-      if (ziel) { const x = ziel; ziel = null; await spieleZiel(x); }
-    } catch (fehler) { flaeche.replaceChildren(fehlerZeile(fehler, "🎵")); }
+  async function laden() {
+    const still = (adresse, sonst) => api.hole(adresse).catch(() => sonst), a = encodeURIComponent(app.id);
+    const [d, f, pl, kat, meta, shop, buchShop, buecher] = await Promise.all([quelle.liste(""), still(`/api/hoerbuch/favoriten?app=${a}`, {}), still(`/api/hoerbuch/playlisten?app=${a}`, {}),
+      still("/api/katalog?art=musik", {}), still("/api/metadaten?art=musik", {}), still("/api/musikshop", null), api.hoerbuecher ? still("/api/musikshop?art=hoerbuch", null) : null, api.hoerbuecher ? buchQuelle.liste("").catch(() => null) : null]);
+    const name = (o) => { const k = (kat.kategorien || {})[o.pfad]; return k ? `${k.symbol ? k.symbol + " " : ""}${k.name}` : lesbar(o.name); };
+    z.listen = pl.listen || []; z.favoriten = f.favoriten || []; z.meta = meta.eintraege || {}; z.stand = d.stand; z.buecher = buecher;
+    z.shop = shop?.an ? shop : null; z.buchShop = buchShop?.an ? buchShop : null;
+    z.alben = z.shop ? z.shop.meine.map((x) => ({ pfad: x.pfad, name: x.name, unter: x.kuenstler })) : d.ordner.map((o) => ({ pfad: o.pfad, name: name(o), unter: "" }));
+    z.einzeln = d.titel.map((t) => ({ pfad: t.pfad, name: ohneEndung(t.name), album: "Einzelne Lieder", albumPfad: "" }));
+    if (z.shop) z.einzeln.push(...z.shop.lieder.map(alsTitel).filter((t) => !z.einzeln.some((x) => x.pfad === t.pfad)));
   }
 
-  /* ---------------------------------------------------------------- Ansichten */
-  const knopf = (text, tun, klasse = "") => { const k = el("div", { class: "mu-knopf " + klasse, text }); k.tun = tun; k.addEventListener("click", tun); return k; };
-
-  /* 9.1.1: oben immer dieselben Reiter - Musik, Hörbücher, Shop, Gute Nacht */
-  function reiter() {
-    const shopDa = z.shop?.an ? "musik" : z.buchShop?.an ? "hoerbuch" : "";
-    if (!api.hoerbuecher && !shopDa) return [];
-    const k = (text, tun, an = false) => knopf(text, tun, "mu-reiter" + (an ? " an" : ""));
-    return [k("🎵 Musik", () => { bereich = "musik"; z.zeile = 0; z.spalte = 0; zeigeStart(); ton("ok"); }, bereich === "musik"),
-      api.hoerbuecher ? k("🎧 Hörbücher", () => { ton("ok"); zeigeBuecher(); }, bereich === "hoerbuch") : null,
-      shopDa ? k(`🛍️ Shop${z.shop?.offen ? ` · ${z.shop.offen} Alben` : ""} · 💎 ${(z.shop?.an ? z.shop : z.buchShop).diamanten}`, () => { ton("ok"); shop.start(0, bereich === "hoerbuch" && z.buchShop?.an ? "hoerbuch" : shopDa); }) : null,
-      api.hoerbuecher ? k("🌙 Gute Nacht", () => api.guteNacht()) : null].filter(Boolean);
+  /* ---------------------------------------------------------------- Seiten wechseln */
+  function zeige(seite, knoten, zuerst, satz) {
+    z.seite = seite; box.dataset.seite = seite;
+    flaeche.replaceChildren(...knoten.filter(Boolean));
+    zeigeStand();
+    fokus.waehle((zuerst && inhalt.querySelector(`[data-id="${CSS.escape(zuerst)}"]`)) || flaeche.querySelector("[data-start]") || flaeche.querySelector("[data-f]") || wege.querySelector("[data-f]"));
+    begleiten(); hilfe(satz);
   }
-  /* Kopfzeile und Reihen einer Startansicht: Reiter, Knöpfe, Karten */
-  function zeigeAnsicht(oben, teile, raster, zeile) {
-    const r = reiter();
-    flaeche.replaceChildren(...(r.length ? [el("div", { class: "mu-oben mu-reiterzeile" }, ...r)] : []), ...(oben.length ? [el("div", { class: "mu-oben" }, ...oben)] : []), ...teile);
-    z.reihen = [r, oben, ...raster].filter((x) => x.length);
-    z.zeile = Math.min(Math.max(zeile, 0), z.reihen.length - 1);
-    if (z.reihen[z.zeile] !== r) z.spalte = 0;
-    flaeche.scrollTop = 0; markiere();
+  function weiter(seite) { const vorher = z.jetzt, id = fokus.jetzt()?.dataset.id || ""; z.weg.push(() => vorher(id)); z.jetzt = seite; return seite(""); }
+  function zurueck() {
+    const seite = z.weg.pop();
+    if (seite) { ton("bewegen"); seite(); return true; }
+    if (ziel?.zurueck) { ziel.zurueck(); return true; }
+    return false;
   }
-  const inReihen = (karten) => { const aus = []; for (let i = 0; i < karten.length; i += SPALTEN) aus.push(karten.slice(i, i + SPALTEN)); return aus; };
-
-  function zeigeStart() {
-    z.ansicht = "start"; bereich = "musik"; quelle = quellen.musik;
-    titelKopf.textContent = "🎵 " + (app.name || "Musik");
-    const oben = [];
-    if (z.stand?.titel) oben.push(knopf(`▶ Weiterhören: ${ohneEndung(z.stand.titel.split("/").pop())}`, weiterhoeren, "breit"));
-    oben.push(knopf(`⭐ Lieblingslieder (${z.favoriten.length})`, zeigeFavoriten));
-    oben.push(knopf("🔀 Alles zufällig", allesZufaellig));
-    for (const l of z.listen) oben.push(knopf(`${l.symbol || "📋"} ${l.name} (${l.titel.length})`, () => zeigePlaylist(l)));     /* 8.0.17 */
-    if (z.shop) return zeigeSammlung(oben);
-    const karten = z.alben.map((a) => albumKarte(a));
-    if (z.einzeln.length) karten.push(albumKarte({ pfad: "", name: "Einzelne Lieder", einzeln: true }));
-    zeigeAnsicht(oben, [karten.length ? el("div", { class: "mu-raster" }, ...karten) : el("div", { class: "leise", text: "Hier ist noch keine Musik freigegeben – Mama oder Papa können das im Elternbereich." })],
-      inReihen(karten), z.zeile);
+  const heim = (id = "") => { z.weg = []; z.jetzt = heim; start(id); };
+  /** gewähltes Cover: Name neben der Überschrift des Regals, waagerecht mitrollen */
+  function begleiten() {
+    const k = fokus.jetzt(), brett = k?.closest(".rg-brett");
+    for (const r of flaeche.querySelectorAll(".rg-regal")) { const s = r.querySelector(".rg-kopf > span"); if (s) s.textContent = r.contains(k) ? [k.dataset.name, k.dataset.info].filter(Boolean).join(" · ") : s.dataset.sonst || ""; }
+    if (!brett) return;
+    const a = k.getBoundingClientRect(), b = brett.getBoundingClientRect(), rand = a.width * 0.7;
+    if (a.left < b.left + rand) brett.scrollLeft -= b.left + rand - a.left; else if (a.right > b.right - rand) brett.scrollLeft += a.right - b.right + rand;
   }
 
-  /* 9.1: „Meine Musik“ mit Shop - zuerst die eigenen Schätze, darunter die Musik, die alle hören dürfen */
-  function zeigeSammlung(oben) {
-    const gratis = (a) => !z.shop.gekauft.includes(a.pfad);
-    const meine = z.alben.filter((a) => !gratis(a)).map((a) => albumKarte(a)), rest = z.alben.filter(gratis).map((a) => albumKarte(a));
-    if (z.einzeln.length) meine.push(albumKarte({ pfad: "", name: `Einzelne Lieder (${z.einzeln.length})`, einzeln: true }));
-    const teile = [], reihen = [];
-    for (const [titel, karten] of [["💎 Meine Sammlung", meine], ["🎁 Gratis-Musik", rest]]) {
-      if (!karten.length) continue;
-      teile.push(el("h3", { class: "ms-titel", text: titel }), el("div", { class: "mu-raster" }, ...karten));
-      reihen.push(...inReihen(karten));
-    }
-    if (z.shop.offen && z.shop.schaufenster.length) {                         /* 9.1.1: Das große Angebot steht gleich hier */
-      const alle = knopf(`🛍️ Alle ${z.shop.offen} Alben im Shop ansehen`, () => { ton("ok"); shop.start(); }, "ms-kaufen"), karten = shop.vorschau(z.shop);
-      teile.push(el("h3", { class: "ms-titel", text: "🛍️ Das gibt es im Shop" }), el("div", { class: "mu-raster" }, ...karten), el("div", { class: "mu-oben ms-alle" }, alle));
-      reihen.push(karten, [alle]);
-    }
-    zeigeAnsicht(oben, [...(meine.length ? [] : [el("p", { class: "leise", text: "Deine Sammlung ist noch leer. Such dir im Shop deine erste Musik aus!" })]), ...teile], reihen, z.zeile);
+  /* ---------------------------------------------------------------- Start: Bühne und Regale */
+  function wegeMalen() {
+    const da = z.shop || z.buchShop;
+    const k = (id, symbol, text, info, tun) => Object.assign(waehlbar(el("button", { class: "mb-weg", type: "button", tabindex: "-1", "data-id": id }, bild(symbol), el("span", { text })), tun, { info }));
+    wege.replaceChildren(...[api.hoerbuecher ? k("gute-nacht", "🌙", "Gute Nacht", "Zum Einschlafen", () => api.guteNacht()) : null,
+      da && api.shop ? k("shop", "🛍️", `Shop · 💎 ${da.diamanten}`, "Neue Musik und Hörbücher", () => api.shop(z.shop ? "musik" : "hoerbuch")) : null].filter(Boolean));
+  }
+  const brett = (symbol, name, karten, id, sonst = "") => { const r = regal(symbol, name, " ", karten, id), s = r.querySelector(".rg-kopf > span"); s.dataset.sonst = sonst; s.textContent = sonst; return r; };
+  const extra = (id, symbol, name, farbe, info, tun) => { const k = regalKarte({ art: "album", id, name, symbol, preis: null }, tun); k.dataset.info = info; k.querySelector(".rg-bild").style.setProperty("--grund", farbe); k.classList.add("mb-extra"); return k; };
+
+  function start(id = "") {
+    wegeMalen();
+    kopfText.textContent = app.name || "Musik";
+    const lieder = (n) => viele(n, "Lied", "Lieder"), musik = [];
+    if (z.alben.length || z.einzeln.length) musik.push(extra("zufall", "🔀", "Überrasch mich", "linear-gradient(140deg, #ff8a5c, #c2417a)", "alle Lieder gemischt", allesZufaellig));
+    if (z.favoriten.length) musik.push(extra("lieblinge", "⭐", "Lieblings\u00ADlieder", "linear-gradient(140deg, #f0b429, #b0641c)", lieder(z.favoriten.length), () => { ton("ok"); weiter((m) => liste({ name: "Lieblingslieder", symbol: "⭐", farbe: "linear-gradient(140deg, #f0b429, #b0641c)" }, z.favoriten.map(alsTitel), m)); }));
+    const listenKarte = (l) => musik.push(extra("pl-" + l.id, l.symbol || "📋", l.name, "linear-gradient(140deg, #4f8fd6, #4a3fa0)", lieder(l.titel.length), () => (l.titel.length ? (ton("ok"), weiter((m) => playlist(l.id, m))) : api.hinweis("Noch leer. Geh in ein Album, drück beim Lied ganz rechts und wähle diese Liste."))));
+    z.listen.filter((l) => l.titel.length).forEach(listenKarte);
+    musik.push(...z.alben.map((a) => regalKarte({ art: "album", id: a.pfad, name: a.name, unter: a.unter, bild: quelle.cover(a.pfad), preis: null }, () => { ton("ok"); albumOeffnen(a); })));
+    if (z.einzeln.length) musik.push(extra("einzeln", "🎶", "Einzelne Lieder", "linear-gradient(140deg, #46b39a, #246b7a)", lieder(z.einzeln.length), () => { ton("ok"); weiter((m) => liste({ name: "Einzelne Lieder", symbol: "🎶", farbe: "linear-gradient(140deg, #46b39a, #246b7a)" }, z.einzeln, m)); }));
+    z.listen.filter((l) => !l.titel.length).forEach(listenKarte);              /* leere Listen ganz hinten */
+    if (z.shop?.offen && api.shop) musik.push(mehrKarte("Mehr im Shop", viele(z.shop.offen, "Album", "Alben"), () => api.shop("musik")));
+    const buecher = z.buecher ? buchKarten(z.buecher, "") : [];
+    if (z.buchShop?.offen && api.shop) buecher.push(mehrKarte("Mehr im Shop", viele(z.buchShop.offen, "Hörbuch", "Hörbücher"), () => api.shop("hoerbuch")));
+    const leer = (text) => [el("p", { class: "mb-leer", text })];
+    const gibtMusik = z.alben.length || z.einzeln.length;
+    buehne = buehneBauen();
+    zeige("start", [buehne.knoten, el("div", { class: "mb-regale", "data-rollt": "" },
+      brett("🎵", "Meine Musik", musik.length ? musik : leer("Hier ist noch keine Musik. Mama oder Papa können sie im Elternbereich freigeben."), "musik", gibtMusik ? viele(z.alben.length, "Album", "Alben") : ""),
+      z.buecher ? brett("🎧", "Meine Hörbücher", buecher.length ? buecher : leer("Hier sind noch keine Hörbücher. Mama oder Papa können sie im Elternbereich freigeben."), "hoerbuch") : null)],
+    id || (spieler.aktuell() ? "spielen" : z.stand?.titel ? "weiter" : ""), "Pfeile wählen · OK öffnen · PLAY/PAUSE · STOP zurück");
   }
 
-  /* 9.1.1: Hörbücher - erst die Reihen als Karten, darin die Folgen. Mit Shop steht nur da, was dem Kind gehört. */
-  async function zeigeBuecher(pfad = "", zeile = null) {
-    bereich = "hoerbuch"; quelle = quellen.hoerbuch;
-    titelKopf.textContent = pfad ? "🎧 " + lesbar(pfad.split("/").pop()) : "🎧 Hörbücher";
-    let d;
-    try { d = await quelle.liste(pfad); } catch (f) { flaeche.replaceChildren(fehlerZeile(f, "🎧")); z.ansicht = "buecher"; z.zurueck = zeigeStart; z.reihen = [[]]; return; }
+  /** Bühne: oben groß, was läuft; ohne Musik das Letzte zum Weiterhören */
+  function buehneBauen() {
+    const cover = el("div", { class: "mb-cover" }), was = el("small"), name = el("h2"), album = el("p"), balken = el("i"), zeiten = el("span", { class: "mb-zeit" });
+    const strich = el("div", { class: "mb-fortschritt" }, el("div", { class: "mb-balken" }, balken), zeiten), tasten = el("div", { class: "mb-tasten" });
+    const knoten = el("section", { class: "mb-buehne" }, el("div", { class: "mb-licht", "aria-hidden": "true" }), cover, el("div", { class: "mb-text" }, was, name, album, strich, tasten), el("div", { class: "mb-franzi" }, franzi("jubel")));
+    return { knoten, cover, was, name, album, balken, zeiten, strich, tasten };
+  }
+  const rund = (id, symbol, info, tun, klasse = "") => { const k = waehlbar(el("button", { class: "mb-rund " + klasse, type: "button", tabindex: "-1", "data-id": id }, zeichen(symbol)), tun, { name: info, info: "" }); k.setAttribute("aria-label", info); return k; };
+  const setzeBild = (platz, t, adresse) => { if (platz.dataset.von === adresse + t.name) return; platz.dataset.von = adresse + t.name; const b = titelbild({ art: t.quelle ? "buch" : "lied", symbol: t.symbol, id: t.albumPfad || t.pfad, name: t.name, bild: adresse }, true); if (t.farbe) b.style.setProperty("--grund", t.farbe); platz.replaceChildren(b); };
+  function tastenSetzen(platz, liste) {                                /* nur neu zeichnen, wenn sich etwas ändert; der Fokus bleibt auf derselben Taste */
+    const stand = JSON.stringify(liste.map(([id, symbol, , , klasse]) => [id, symbol, klasse]));
+    if (platz.dataset.stand === stand) return;
+    const id = platz.contains(fokus.jetzt()) ? fokus.jetzt().dataset.id : null;
+    platz.dataset.stand = stand;
+    platz.replaceChildren(...liste.map((x) => (x.knopf ? x.knopf : rund(...x))));
+    if (id) fokus.waehle(platz.querySelector(`[data-id="${CSS.escape(id)}"]`) || platz.querySelector("[data-f]"));
+  }
+  const spielTasten = () => {
+    const t = spieler.aktuell(), s = spieler.zustand, an = (x) => (x ? "an" : "");
+    return [["davor", "davor", "Lied davor", () => spieler.weiter(-1)], ["spielen", spieler.audio.paused ? "play" : "pause", spieler.audio.paused ? "Abspielen" : "Anhalten", () => spieler.umschalten(), "gross"], ["danach", "danach", "nächstes Lied", () => spieler.weiter(1)],
+      ...(t.quelle ? [] : [["mischen", "mischen", "Gemischt", () => spieler.zufall(), an(s.zufall)], ["wiederholen", s.wiederholen === "eins" ? "nochmal1" : "nochmal", "Wiederholen", () => spieler.wiederholen(), an(s.wiederholen !== "aus")],
+        ["stern", z.favoriten.includes(t.pfad) ? "sternvoll" : "belohnung", "Lieblingslied", () => favorit(t), an(z.favoriten.includes(t.pfad))]])];
+  };
+
+  /** Bühne oder Leiste an das Lied anpassen, das gerade läuft */
+  function zeigeStand() {
     if (zu) return;
-    if (pfad && d.titel.length && !d.ordner.length) { zeigeBuch(d, pfad); return; }
-    z.ansicht = "buecher"; z.buecher = pfad;
-    z.zurueck = pfad ? () => zeigeBuecher(d.eltern || "", 1) : () => { z.zeile = 0; z.spalte = 1; zeigeStart(); };
-    const oben = [], st = d.stand;
-    if (pfad) oben.push(knopf("‹ Alle Hörbücher", () => { ton("bewegen"); zeigeBuecher("", 1); }));
-    else if (st?.titel) oben.push(knopf(`▶ Weiter: ${[lesbar(st.ordner.split("/").pop() || ""), buchName(st.titel)].filter(Boolean).join(" – ")}`, () => buchWeiter(st), "breit"));
-    const einzeln = d.titel.length > 0;                                      /* hier liegen ganze Folgen als Dateien */
-    const karten = [...d.ordner.map((o) => albumKarte({ pfad: o.pfad, name: lesbar(o.name) }, () => { ton("ok"); zeigeBuecher(o.pfad); }, "📖")),
-      ...(einzeln ? d.titel.map((t) => albumKarte({ pfad: t.pfad, name: lesbar(ohneEndung(t.name)) }, () => { ton("ok"); zeigeBuch(Object.assign({}, d, { titel: [t] }), pfad, t.pfad); }, "📖")) : [])];
-    zeigeAnsicht(oben, [karten.length ? el("div", { class: "mu-raster" }, ...karten)
-      : el("div", { class: "leise", text: z.buchShop?.an ? "Du hast noch kein Hörbuch. Such dir im Shop dein erstes aus!" : "Hier sind noch keine Hörbücher – Mama oder Papa können das im Elternbereich." })],
-      inReihen(karten), zeile ?? (pfad ? 1 : 0));
+    const t = spieler.aktuell(), laeuft = Boolean(t) && !spieler.audio.paused;
+    box.classList.toggle("laeuft", laeuft);
+    leiste.hidden = !t || z.seite === "start";
+    if (t) faerbe(coverPfad(t));
+    if (t && !leiste.hidden) {
+      if (!leiste.firstChild) leiste.append(el("div", { class: "mb-cover klein" }), el("div", { class: "mb-leiste-text" }, el("b"), el("small")), el("div", { class: "mb-tasten" }));
+      setzeBild(leiste.children[0], t, coverPfad(t));
+      const [name, album] = leiste.children[1].children;
+      name.textContent = t.name; album.textContent = t.album || "";
+      tastenSetzen(leiste.children[2], spielTasten());
+    }
+    if (z.seite === "start" && buehne) {
+      const st = z.stand?.titel ? z.stand : null, x = t || (st ? { ...alsTitel(st.titel), name: ohneEndung(st.titel.split("/").pop()), albumPfad: st.ordner } : null);
+      buehne.was.textContent = t ? (laeuft ? "Gerade läuft" : "Pause") : x ? "Hier geht es weiter" : "Willkommen auf deiner Bühne";
+      buehne.name.textContent = x ? x.name : "Was hören wir heute?";
+      buehne.album.textContent = x ? x.album || "" : "Such dir unten ein Album aus.";
+      buehne.strich.hidden = !t;
+      if (x) { setzeBild(buehne.cover, x, coverPfad(x)); faerbe(coverPfad(x)); } else if (!buehne.cover.dataset.von) setzeBild(buehne.cover, { name: "", pfad: "", symbol: "🎸", farbe: "linear-gradient(140deg, #ff8a5c, #c2417a)" }, "");
+      const los = (id, text, tun) => { const k = knopf(text, tun, "haupt"); k.dataset.id = id; return Object.assign([id, text], { knopf: k }); };
+      tastenSetzen(buehne.tasten, t ? spielTasten() : st ? [los("weiter", "▶ Weiterhören", weiterhoeren)] : z.alben.length || z.einzeln.length ? [los("weiter", "🔀 Überrasch mich", allesZufaellig)] : []);
+    }
+    flaeche.querySelectorAll(".mb-lied").forEach((zl) => zl.classList.toggle("laeuft", zl.dataset.pfad === t?.pfad));
+  }
+  const takt = setInterval(() => {
+    if (z.seite !== "start" || !buehne || !spieler.aktuell()) return;
+    const a = spieler.audio, d = a.duration || 0;
+    buehne.balken.style.width = d ? `${Math.min(100, a.currentTime / d * 100)}%` : "0";
+    buehne.zeiten.textContent = `${zeit(a.currentTime)} von ${zeit(d)}`;
+  }, 1000);
+
+  /* ---------------------------------------------------------------- Album, Lieblingslieder, Playlist */
+  async function albumOeffnen(a, dann = weiter) {
+    try {
+      const d = await quelle.liste(a.pfad);
+      if (!zu) await dann((m) => liste(a, quelle.alsTitel(d, a.pfad), m, d.ordner));
+    } catch (f) { api.hinweis(f.message); }
+  }
+  const seiteBauen = (k, name, unter, knoepfe, zeilen) => el("div", { class: "mb-album" }, el("div", { class: "mb-album-bild" }, k), el("div", { class: "mb-album-text" }, el("h2", { text: name }), unter ? el("p", { text: unter }) : null, el("div", { class: "mb-knoepfe" }, ...knoepfe)),
+    el("div", { class: "mb-lieder", "data-rollt": "" }, ...zeilen));
+  const mitId = (k, id) => { k.dataset.id = id; return k; };
+
+  function liste(a, titel, merke, unter = []) {
+    wege.replaceChildren(); kopfText.textContent = app.name || "Musik";
+    const m = z.meta[a.pfad] || {}, k = titelbild({ art: "album", id: a.pfad || a.name, name: a.name, symbol: a.symbol, bild: a.pfad ? quelle.cover(a.pfad) : "" }, true);
+    if (a.farbe) k.style.setProperty("--grund", a.farbe);
+    if (!spieler.aktuell()) faerbe(a.pfad ? quelle.cover(a.pfad) : "");
+    const knoepfe = [...(titel.length ? [mitId(knopf("▶ Abspielen", () => { spieler.starte(titel, 0, { zufall: false }); ton("ok"); }, "haupt"), "alles"),
+      mitId(knopf("🔀 Gemischt", () => { spieler.starte(titel, Math.floor(Math.random() * titel.length), { zufall: true }); ton("ok"); }), "gemischt")] : []),
+    ...unter.map((o) => mitId(knopf("💿 " + lesbar(o.name), () => { ton("ok"); albumOeffnen({ pfad: o.pfad, name: lesbar(o.name), unter: a.name }); }), "unter-" + o.pfad))];
+    zeige("album", [seiteBauen(k, a.name, [viele(titel.length, "Lied", "Lieder"), m.kuenstler || a.unter, m.jahr].filter(Boolean).join(" · "), knoepfe, titel.map((t, i) => liedZeile(t, i, titel, a)))], merke || "alles",
+      "Pfeile wählen · OK abspielen · → ⭐ merken · STOP zurück");
+  }
+  function liedZeile(t, i, alle, a) {
+    const lied = waehlbar(el("button", { class: "mb-lied", type: "button", tabindex: "-1", "data-id": "lied-" + i, "data-pfad": t.pfad }, el("b", { text: String(i + 1) }), el("span", { text: t.name }), !a.pfad && t.album ? el("em", { text: t.album }) : null),
+      () => { spieler.starte(alle, i, { zufall: false }); ton("ok"); });
+    const fav = z.favoriten.includes(t.pfad), stern = rund("stern-" + i, fav ? "sternvoll" : "belohnung", "Lieblingslied", () => favorit(t, stern), fav ? "an" : "");
+    const pl = z.listen.length ? rund("liste-" + i, "listeplus", "In eine Liste", () => listeWaehlen(t), z.listen.some((l) => l.titel.includes(t.pfad)) ? "an" : "") : null;
+    return el("div", { class: "mb-lied-reihe" }, lied, stern, pl);
+  }
+  function playlist(id, m) { const l = z.listen.find((x) => x.id === id); return liste({ name: l.name, symbol: l.symbol || "📋", farbe: "linear-gradient(140deg, #4f8fd6, #4a3fa0)", liste: id }, l.titel.map(alsTitel), m); }
+
+  async function favorit(t, stern = null) {
+    const an = !z.favoriten.includes(t.pfad);
+    try {
+      z.favoriten = (await api.sende("/api/hoerbuch/favorit", { app: app.id, pfad: t.pfad, an })).favoriten;
+      ton(an ? "ok" : "bewegen");
+      if (stern) { stern.replaceChildren(zeichen(an ? "sternvoll" : "belohnung")); stern.classList.toggle("an", an); }
+      zeigeStand();
+    } catch (f) { api.hinweis(f.message); }
+  }
+  /* 8.0.17: Lied in eine Playlist legen oder herausnehmen */
+  function listeWaehlen(t) {
+    const zurueckZu = fokus.jetzt(), schliessen = () => { z.dialog = null; schleier.remove(); };
+    const wahl = z.listen.map((l) => knopf(`${l.titel.includes(t.pfad) ? "✔ " : ""}${l.symbol || "📋"} ${l.name}`, async () => {
+      const an = !l.titel.includes(t.pfad);
+      try {
+        z.listen = (await api.sende("/api/hoerbuch/playlist", { app: app.id, liste: l.id, pfad: t.pfad, an })).listen;
+        zurueckZu.classList.toggle("an", z.listen.some((x) => x.titel.includes(t.pfad)));
+        ton(an ? "ok" : "bewegen"); api.hinweis(an ? `In „${l.name}“ ✔` : `Aus „${l.name}“ genommen`);
+      } catch (f) { api.hinweis(f.message); }
+      schliessen();
+    }));
+    const schleier = el("div", { class: "b-schleier" }, el("div", { class: "b-dialog mb-dialog" }, el("h2", { text: `„${t.name}“ in welche Liste?` }), el("div", { class: "mb-knoepfe" }, ...wahl)));
+    box.append(schleier);
+    const f = seitenFokus(schleier, { ton });
+    f.waehle(wahl[0]); ton("ok");
+    z.dialog = (taste) => { if (taste === "Escape" || taste === "Backspace") { ton("bewegen"); schliessen(); } else f.taste(taste); };
   }
 
-  /** Ein Hörbuch oder eine Folge: anhören oder zum Einschlafen mitnehmen. ziel: der Pfad für „Gute Nacht“ */
-  function zeigeBuch(d, pfad, ziel_ = pfad) {
-    z.ansicht = "buch"; quelle = quellen.hoerbuch; bereich = "hoerbuch";
-    const oben_ = ziel_ === pfad ? (d.eltern || "") : pfad, name = buchName(ziel_) || "Hörbuch";
-    z.zurueck = () => zeigeBuecher(oben_, 1);
-    titelKopf.textContent = "🎧 Hörbücher";
-    z.titel = quelle.alsTitel(d, pfad).map((t) => Object.assign(t, { quelle, ab: stelle(d, t.pfad) }));
-    const cover = el("div", { class: "mu-cover gross" }, el("span", { text: "📖" })), img = el("img", { alt: "", src: quelle.cover(ziel_) });
-    img.addEventListener("load", () => cover.replaceChildren(img));
-    const angefangen = Math.max(0, z.titel.findIndex((t) => t.pfad === d.stand?.titel));
-    const knoepfe = [knopf(z.titel[angefangen]?.ab || angefangen ? "▶ Weiterhören" : "▶ Anhören", () => { spieler.starte(z.titel, angefangen, { zufall: false }); ton("ok"); }, "ms-kaufen"),
-      knopf("🌙 Zum Einschlafen", () => api.guteNacht(ziel_)), knopf("‹ Zurück", () => { ton("bewegen"); z.zurueck(); })];
-    const zeilen = z.titel.length > 1 ? z.titel.map((t, i) => {
-      const r = el("div", { class: "mu-titel" + (spieler.aktuell()?.pfad === t.pfad ? " laeuft" : ""), "data-pfad": t.pfad }, el("span", { class: "mu-nr", text: String(i + 1) }), el("span", { class: "mu-titel-name", text: t.name }));
-      r.tun = () => { spieler.starte(z.titel, i, { zufall: false }); ton("ok"); };
-      r.addEventListener("click", r.tun);
-      return [r];
-    }) : [];
-    flaeche.replaceChildren(el("div", { class: "mu-album" },
-      el("div", { class: "mu-album-links" }, cover, el("h3", { text: name }), z.titel.length > 1 ? el("div", { class: "leise", text: `${z.titel.length} Kapitel` }) : ""),
-      el("div", { class: "mu-album-rechts" }, el("div", { class: "mu-oben" }, ...knoepfe), el("div", { class: "mu-liste" }, ...zeilen.map((t) => el("div", { class: "mu-titel-reihe" }, ...t))))));
-    z.reihen = [knoepfe, ...zeilen]; z.zeile = 0; z.spalte = 0; flaeche.scrollTop = 0; markiere();
+  /* ---------------------------------------------------------------- Hörbücher: Reihen, darin Folgen, darin Kapitel */
+  function buchKarten(d, pfad) {
+    const karte = (p, name, tun) => regalKarte({ art: "buch", id: p, name, unter: "", bild: buchQuelle.cover(p), preis: null }, () => { ton("ok"); tun(); });
+    return [...d.ordner.map((o) => karte(o.pfad, lesbar(o.name), () => buchOeffnen(o.pfad))),
+      ...d.titel.map((t) => karte(t.pfad, lesbar(ohneEndung(t.name)), () => weiter((m) => buch({ ...d, titel: [t] }, pfad, t.pfad, m))))];
+  }
+  async function buchOeffnen(pfad, dann = weiter) {
+    try {
+      const d = await buchQuelle.liste(pfad);
+      if (!zu) await dann(d.titel.length && !d.ordner.length ? (m) => buch(d, pfad, pfad, m) : (m) => reihe(d, pfad, m));
+    } catch (f) { api.hinweis(f.message); }
+  }
+  function reihe(d, pfad, m) {
+    wege.replaceChildren(); kopfText.textContent = lesbar(pfad.split("/").pop());
+    zeige("reihe", [el("div", { class: "mb-raster", "data-rollt": "" }, ...buchKarten(d, pfad))], m, "Pfeile wählen · OK öffnen · STOP zurück");
+  }
+  /** Ein Hörbuch oder eine Folge: anhören oder zum Einschlafen mitnehmen. nacht: der Pfad für „Gute Nacht“ */
+  function buch(d, pfad, nacht, m) {
+    wege.replaceChildren(); kopfText.textContent = "Hörbücher";
+    const titel = buchQuelle.alsTitel(d, pfad).map((t) => ({ ...t, quelle: buchQuelle, ab: stelle(d, t.pfad) })), name = buchName(nacht) || "Hörbuch";
+    const angefangen = Math.max(0, titel.findIndex((t) => t.pfad === d.stand?.titel));
+    const los = (i) => () => { spieler.starte(titel, i, { zufall: false }); ton("ok"); };
+    if (!spieler.aktuell()) faerbe(buchQuelle.cover(nacht));
+    zeige("buch", [seiteBauen(titelbild({ art: "buch", id: nacht, name, bild: buchQuelle.cover(nacht) }, true), name, titel.length > 1 ? `${titel.length} Kapitel` : "",
+      [mitId(knopf(titel[angefangen]?.ab || angefangen ? "▶ Weiterhören" : "▶ Anhören", los(angefangen), "haupt"), "alles"), mitId(knopf("🌙 Zum Einschlafen", () => api.guteNacht(nacht)), "nacht")],
+      titel.length < 2 ? [] : titel.map((t, i) => el("div", { class: "mb-lied-reihe" }, waehlbar(el("button", { class: "mb-lied", type: "button", tabindex: "-1", "data-id": "lied-" + i, "data-pfad": t.pfad }, el("b", { text: String(i + 1) }), el("span", { text: t.name })), los(i)))))],
+    m || "alles", "Pfeile wählen · OK anhören · STOP zurück");
   }
   /* Stelle in einem Kapitel - fertig gehörte beginnen von vorn */
   const stelle = (d, pfad) => { const f = d.fortschritt?.[pfad]; return f && !(f.dauer && f.sekunde >= f.dauer - 5) ? f.sekunde : 0; };
-  async function buchWeiter(st) {
-    try {
-      const d = await quelle.liste(st.ordner), liste = quelle.alsTitel(d, st.ordner).map((t) => Object.assign(t, { quelle, ab: stelle(d, t.pfad) }));
-      const nr = liste.findIndex((t) => t.pfad === st.titel);
-      if (nr < 0) { api.hinweis("Das Hörbuch gibt es nicht mehr."); return; }
-      spieler.starte(liste, nr, { zufall: false }); ton("ok");
-    } catch (f) { api.hinweis(f.message); }
-  }
 
-  function albumKarte(a, tun = null, symbol = "💿") {
-    const bild = el("div", { class: "mu-cover" }, el("span", { text: symbol })), von = a.quelle || quelle;
-    if (!a.einzeln) {
-      bild.laden = () => {
-        const img = el("img", { alt: "", decoding: "async", src: von.cover(a.pfad) });
-        img.addEventListener("load", () => bild.replaceChildren(img));
-      };
-      if (sicht) sicht.observe(bild); else bild.laden();          /* Pi 3: Cover erst laden, wenn es zu sehen ist */
-    }
-    const k = el("div", { class: "mu-karte" }, bild, el("div", { class: "mu-name", text: a.name }));
-    k.tun = tun || (() => oeffneAlbum(a));
-    k.addEventListener("click", () => k.tun());
-    return k;
-  }
-
-  async function oeffneAlbum(a) {
-    ton("ok"); quelle = quellen.musik; bereich = "musik";
-    try {
-      z.album = a;
-      z.titel = a.einzeln ? z.einzeln : await quelle.titel(a.pfad);
-      const unter = a.einzeln ? [] : (await quelle.liste(a.pfad)).ordner;       /* CD 1, CD 2 … */
-      zeigeAlbum(unter);
-    } catch (f) { api.hinweis(f.message); }
-  }
-
-  function titelZeile(t, i, liste) {
-    const fav = z.favoriten.includes(t.pfad);
-    const zeile = el("div", { class: "mu-titel" + (spieler.aktuell()?.pfad === t.pfad ? " laeuft" : ""), "data-pfad": t.pfad },
-      el("span", { class: "mu-nr", text: String(i + 1) }), el("span", { class: "mu-titel-name", text: t.name }),
-      el("span", { class: "mu-album-klein", text: t.album || "" }));
-    zeile.tun = () => { spieler.starte(liste, i, { zufall: false }); ton("ok"); };
-    zeile.addEventListener("click", zeile.tun);
-    const stern = knopf(fav ? "⭐" : "➕", () => favorit(t, stern), "rund" + (fav ? " an" : ""));
-    if (!z.listen.length) return [zeile, stern];
-    const drin = z.listen.some((l) => l.titel.includes(t.pfad));
-    const plKnopf = knopf("📋", () => listeWaehlen(t, plKnopf), "rund" + (drin ? " an" : ""));            /* 8.0.17: in eine Playlist */
-    return [zeile, stern, plKnopf];
-  }
-
-  function zeigeAlbum(unter = []) {
-    z.ansicht = "album";
-    const a = z.album;
-    const cover = el("div", { class: "mu-cover gross" }, el("span", { text: "💿" }));
-    if (!a.einzeln) { const img = el("img", { alt: "", src: quelle.cover(a.pfad) }); img.addEventListener("load", () => cover.replaceChildren(img)); }
-    const knoepfe = [knopf("▶ Abspielen", () => { spieler.starte(z.titel, 0, { zufall: false }); ton("ok"); }),
-                     knopf("🔀 Zufällig", () => { spieler.starte(z.titel, Math.floor(Math.random() * z.titel.length), { zufall: true }); ton("ok"); }),
-                     knopf("‹ Alle Alben", zurueck)];
-    const unterKnoepfe = unter.map((o) => knopf("📁 " + o.name, () => oeffneAlbum({ pfad: o.pfad, name: o.name })));
-    const zeilen = z.titel.map((t, i) => titelZeile(t, i, z.titel));
-    flaeche.replaceChildren(el("div", { class: "mu-album" },
-      el("div", { class: "mu-album-links" }, cover, el("h3", { text: a.name }), el("div", { class: "leise", text: `${z.titel.length} Lieder` + ((z.meta || {})[a.pfad]?.jahr ? ` · ${z.meta[a.pfad].jahr}` : "") +
-        ((z.meta || {})[a.pfad]?.kuenstler ? ` · ${z.meta[a.pfad].kuenstler}` : "") })),
-      el("div", { class: "mu-album-rechts" }, el("div", { class: "mu-oben" }, ...knoepfe, ...unterKnoepfe),
-        el("div", { class: "mu-liste" }, ...zeilen.map((teile) => el("div", { class: "mu-titel-reihe" }, ...teile))))));
-    z.reihen = [[...knoepfe, ...unterKnoepfe], ...zeilen];
-    z.zeile = zeilen.length ? 1 : 0; z.spalte = 0;
-    markiere();
-  }
-
-  function zeigeFavoriten() {
-    z.album = { name: "⭐ Lieblingslieder", einzeln: true };
-    z.titel = z.favoriten.map(alsTitel);
-    if (!z.titel.length) { api.hinweis("Noch keine Lieblingslieder – in einem Album → drücken und ⭐ wählen."); return; }
-    zeigeAlbum();
-  }
-
-  /* 8.0.17: Playlist abspielen (wie ein Album) und Lieder hinein-/herausnehmen */
-  function zeigePlaylist(l) {
-    z.album = { name: `${l.symbol || "📋"} ${l.name}`, einzeln: true, liste: l.id };
-    z.titel = l.titel.map(alsTitel);
-    if (!z.titel.length) { api.hinweis("Noch leer – in einem Album beim Lied 📋 drücken und diese Liste wählen."); return; }
-    zeigeAlbum();
-  }
-  function listeWaehlen(t, knopfListe) {
-    const zu = () => { z.wahl = null; wahlBox.remove(); z.spalte = z.spalteVorher ?? 0; markiere(); };
-    const reihe = z.listen.map((l) => {
-      const k = knopf(`${l.titel.includes(t.pfad) ? "✔ " : ""}${l.symbol || "📋"} ${l.name}`, async () => {
-        const an = !l.titel.includes(t.pfad);
-        try {
-          z.listen = (await api.sende("/api/hoerbuch/playlist", { app: app.id, liste: l.id, pfad: t.pfad, an })).listen;
-          knopfListe.classList.toggle("an", z.listen.some((x) => x.titel.includes(t.pfad)));
-          ton(an ? "ok" : "bewegen"); api.hinweis(an ? `In „${l.name}“ ✔` : `Aus „${l.name}“ genommen`);
-          if (z.album?.liste === l.id) { const neu = z.listen.find((x) => x.id === l.id); zu(); zeigePlaylist(neu); return; }
-        } catch (f) { api.hinweis(f.message); }
-        zu();
-      });
-      return k;
-    });
-    const wahlBox = el("div", { class: "mu-wahl" }, el("h3", { text: `„${t.name}“ in welche Liste?` }), el("div", { class: "mu-oben" }, ...reihe),
-      tastenHilfe(el("div", { class: "leise", text: "OK wählen · STOP abbrechen" })));
-    box.append(wahlBox);
-    z.wahl = { reihe, zu }; z.spalteVorher = z.spalte; z.spalte = 0; ton("ok"); markiere();
-  }
-
+  /* ---------------------------------------------------------------- Losspielen */
   async function weiterhoeren() {
     const st = z.stand;
     try {
-      const liste = st.ordner || !z.einzeln.length ? await quelle.titel(st.ordner || "") : z.einzeln;
-      const nr = liste.findIndex((t) => t.pfad === st.titel);
+      const alle = st.ordner || !z.einzeln.length ? await quelle.titel(st.ordner || "") : z.einzeln, nr = alle.findIndex((t) => t.pfad === st.titel);
       if (nr < 0) { api.hinweis("Das Lied gibt es nicht mehr."); return; }
-      spieler.starte(liste, nr, { zufall: false, ab: st.sekunde }); ton("ok");
+      spieler.starte(alle, nr, { zufall: false, ab: st.sekunde }); ton("ok");
     } catch (f) { api.hinweis(f.message); }
   }
-
   /* 9.0.6: „Spiel <Künstler>“ - alle Lieder daraus gemischt; ein Album mit mehreren CDs gehört dazu */
   async function spieleZiel(x) {
     const einzeln = (pfad) => { const teile = pfad.split("/"); return { pfad, name: ohneEndung(teile.pop()), album: teile[teile.length - 1] || "", albumPfad: teile.join("/") }; };
-    let liste = [], zufall = true;
+    let alle = [], zufall = true;
     if (x.art === "weiter" && z.stand?.titel) return weiterhoeren();
-    if (x.art === "lieblinge") liste = z.favoriten.map(einzeln);
-    else if (x.art === "playlist") liste = (z.listen.find((l) => l.id === x.pfade[0])?.titel || []).map(einzeln);
-    else if (x.art === "lied") { liste = x.pfade.map(einzeln); zufall = false; }
-    else if (x.art === "ordner") for (const p of x.pfade.slice(0, ZUFALL_ALBEN_MAX)) liste.push(...await quelle.titelTief(p, 200, 2));
+    if (x.art === "lieblinge") alle = z.favoriten.map(einzeln);
+    else if (x.art === "playlist") alle = (z.listen.find((l) => l.id === x.pfade[0])?.titel || []).map(einzeln);
+    else if (x.art === "lied") { alle = x.pfade.map(einzeln); zufall = false; }
+    else if (x.art === "ordner") for (const p of x.pfade.slice(0, ZUFALL_ALBEN_MAX)) alle.push(...await quelle.titelTief(p, 200, 2));
     else return allesZufaellig();
     if (zu) return undefined;
-    if (!liste.length) { api.hinweis(x.art === "lieblinge" ? "Du hast noch keine Lieblingslieder. Mit ➕ merkst du dir welche." : "Dort sind gerade keine Lieder."); return undefined; }
-    spieler.starte(liste, zufall ? Math.floor(Math.random() * liste.length) : 0, { zufall }); ton("ok");
+    if (!alle.length) { api.hinweis(x.art === "lieblinge" ? "Du hast noch keine Lieblingslieder. Mit dem Stern merkst du dir welche." : "Dort sind gerade keine Lieder."); return undefined; }
+    spieler.starte(alle, zufall ? Math.floor(Math.random() * alle.length) : 0, { zufall }); ton("ok");
     return undefined;
   }
-
   async function allesZufaellig() {
     try {
-      const alle = [...z.einzeln];
-      const auswahl = z.shop ? z.alben.slice().sort(() => Math.random() - .5) : z.alben;               /* 9.1: die ganze Sammlung kommt dran */
+      const alle = [...z.einzeln], auswahl = z.shop ? z.alben.slice().sort(() => Math.random() - .5) : z.alben;               /* 9.1: die ganze Sammlung kommt dran */
       for (const a of auswahl.slice(0, ZUFALL_ALBEN_MAX)) alle.push(...await (z.shop ? quelle.titelTief(a.pfad, 200, 1) : quelle.titel(a.pfad)));
-      if (!alle.length) return;
+      if (!alle.length || zu) return;
       spieler.starte(alle, Math.floor(Math.random() * alle.length), { zufall: true }); ton("ok");
     } catch (f) { api.hinweis(f.message); }
   }
 
-  async function favorit(t, stern) {
-    const an = !z.favoriten.includes(t.pfad);
-    try {
-      z.favoriten = (await api.sende("/api/hoerbuch/favorit", { app: app.id, pfad: t.pfad, an })).favoriten;
-      stern.textContent = an ? "⭐" : "➕"; stern.classList.toggle("an", an); ton(an ? "ok" : "bewegen");
-    } catch (f) { api.hinweis(f.message); }
-  }
-
-  function zurueck() { z.zeile = 1; zeigeStart(); ton("bewegen"); }
-
-  const shop = musikShop({ api, z, box, flaeche, knopf, spieler, markiere, beide: () => Boolean(z.shop?.an && z.buchShop?.an),
-    karte: (a, tun, art) => albumKarte(Object.assign({}, a, { quelle: quellen[art] }), tun, art === "hoerbuch" ? "📖" : "💿"),
-    cover(pfad, art) {
-      const c = el("div", { class: "mu-cover gross" }, el("span", { text: art === "hoerbuch" ? "📖" : "💿" })), img = el("img", { alt: "", src: quellen[art].cover(pfad) });
-      img.addEventListener("load", () => c.replaceChildren(img));
-      return c;
-    },
-    zeige(ansicht, reihen, zeile, zurueck_, spalte = 0) {
-      z.ansicht = ansicht; z.zurueck = zurueck_; z.reihen = reihen; z.zeile = Math.min(zeile, reihen.length - 1); z.spalte = spalte; z.inLeiste = false;
-      titelKopf.textContent = "🛍️ Shop"; flaeche.scrollTop = 0; markiere();
-    },
-    async heim(art) { shop.probeAus(); z.zeile = 1; z.spalte = 0; await ladeStart(); if (art === "hoerbuch") zeigeBuecher("", 1); },
-    async oeffne(a, art) {
-      shop.probeAus(); await ladeStart();
-      if (art !== "hoerbuch") { oeffneAlbum(a); return; }
-      quelle = quellen.hoerbuch;
-      if (!a.datei) { zeigeBuecher(a.pfad); return; }
-      const oben = a.pfad.split("/").slice(0, -1).join("/");
-      try { const d = await quelle.liste(oben); zeigeBuch(Object.assign({}, d, { titel: d.titel.filter((t) => t.pfad === a.pfad) }), oben, a.pfad); } catch (f) { api.hinweis(f.message); }
-    } });
-
-  /* ---------------------------------------------------------------- Player-Leiste */
-  function zeigeLeiste() {
-    const t = spieler.aktuell(), s = spieler.zustand;
-    if (!t) { leiste.replaceChildren(); leiste.hidden = true; z.leiste = []; return; }
-    leiste.hidden = false;
-    const cover = el("div", { class: "mu-cover klein" }, el("span", { text: "🎵" }));
-    if (t.albumPfad) { const img = el("img", { alt: "", src: (t.quelle || quellen.musik).cover(t.quelle ? t.pfad : t.albumPfad) }); img.addEventListener("load", () => cover.replaceChildren(img)); }
-    z.leiste = [knopf("⏮", () => spieler.weiter(-1), "rund"), knopf(spieler.audio.paused ? "▶" : "⏸", () => spieler.umschalten(), "rund gross"),
-                knopf("⏭", () => spieler.weiter(1), "rund"), knopf("🔀", () => spieler.zufall(), "rund" + (s.zufall ? " an" : "")),
-                knopf(s.wiederholen === "eins" ? "🔂" : "🔁", () => spieler.wiederholen(), "rund" + (s.wiederholen !== "aus" ? " an" : ""))];
-    z.zeit = el("div", { class: "mu-zeit" });
-    z.balken = el("div", { class: "mu-balken" }, el("span"));
-    leiste.replaceChildren(cover, el("div", { class: "mu-jetzt" }, el("b", { text: t.name }), el("small", { text: t.album || "" }), z.balken, z.zeit),
-      el("div", { class: "mu-steuer" }, ...z.leiste));
-    if (z.inLeiste) markiere();
-    flaeche.querySelectorAll(".mu-titel").forEach((zl) => zl.classList.toggle("laeuft", zl.dataset.pfad === t.pfad));
-  }
-  const takt = setInterval(() => {
-    if (!z.balken) return;
-    const a = spieler.audio, d = a.duration || 0;
-    z.balken.firstChild.style.width = d ? `${Math.min(100, a.currentTime / d * 100)}%` : "0";
-    z.zeit.textContent = `${zeit(a.currentTime)} / ${zeit(d)}`;
-  }, 1000);
-
-  /* ---------------------------------------------------------------- Auswahl */
-  function markiere() {
-    box.querySelectorAll(".gewaehlt").forEach((k) => k.classList.remove("gewaehlt"));
-    const reihe = z.wahl ? z.wahl.reihe : z.inLeiste ? z.leiste : z.reihen[z.zeile];
-    const k = reihe?.[Math.min(z.spalte, (reihe?.length || 1) - 1)];
-    if (k) { k.classList.add("gewaehlt"); sichtbarMachen(k);   /* 8.0.49 */ }
-  }
-  function bewege(dz, ds) {
-    if (z.wahl) { if (ds) z.spalte = Math.max(0, Math.min(z.wahl.reihe.length - 1, z.spalte + ds)); ton("bewegen"); markiere(); return; }
-    if (z.inLeiste) {
-      if (dz < 0) { z.inLeiste = false; z.zeile = z.reihen.length - 1; }
-      else if (ds) z.spalte = Math.max(0, Math.min(z.leiste.length - 1, z.spalte + ds));
-    } else if (dz) {
-      const ziel = z.zeile + dz;
-      if (ziel >= z.reihen.length && z.leiste?.length) { z.inLeiste = true; z.spalte = 1; }
-      else if (ziel >= 0 && ziel < z.reihen.length) z.zeile = ziel;
-    } else {
-      const reihe = z.reihen[z.zeile] || [];
-      z.spalte = Math.max(0, Math.min(reihe.length - 1, Math.min(z.spalte, reihe.length - 1) + ds));
+  /* ---------------------------------------------------------------- Los geht es */
+  async function oeffnen(x) {
+    const direkt = (seite) => { z.weg = []; z.jetzt = seite; return seite(""); };
+    const k = x.karte || {};
+    if (k.art === "album" && k.id) return albumOeffnen({ pfad: k.id, name: k.name, unter: k.unter }, direkt);
+    if (k.art === "buch" && k.id) {
+      if (!k.datei) return buchOeffnen(k.id, direkt);
+      const oben = k.id.split("/").slice(0, -1).join("/"), d = await buchQuelle.liste(oben);
+      return direkt((m) => buch({ ...d, titel: d.titel.filter((t) => t.pfad === k.id) }, oben, k.id, m));
     }
-    ton("bewegen"); markiere();
+    return k.art === "hoerbuch" ? buchOeffnen("", direkt) : heim();
   }
-
-  ladeStart();
+  gemeinsam?.seite(() => zeigeStand());
+  stilLaden("/css/shop.css").then(() => stilLaden("/css/musik.css")).then(async () => {
+    if (zu) return;
+    box.replaceChildren(inhalt);
+    flaeche.replaceChildren(el("p", { class: "b-warten", text: "Einen Moment …" }));
+    try {
+      await laden();
+      if (zu) return;
+      if (ziel?.art === "oeffnen") { try { await oeffnen(ziel); } catch (f) { api.hinweis(f.message); heim(); } if (z.seite === "start" && !z.jetzt) heim(); return; }
+      heim();
+      if (ziel) await spieleZiel(ziel);
+    } catch (f) { flaeche.replaceChildren(el("div", { class: "b-leer" }, franzi("traurig"), el("div", { text: f.message }), el("div", { class: "leise", text: "Bitte später noch einmal versuchen." }))); }
+  });
 
   return {
     taste(t) {
-      if (ABSPIELEN.has(t)) { if (spieler.aktuell()) spieler.umschalten(); else (z.reihen[z.zeile]?.[z.spalte])?.tun?.(); return true; }
+      if (z.dialog) { z.dialog(t); return true; }
+      if (ABSPIELEN.has(t)) { if (spieler.aktuell()) spieler.umschalten(); else fokus.jetzt()?.__ok?.(fokus.jetzt()); return true; }
       if (ANHALTEN.has(t)) { spieler.audio.pause(); return true; }
       if (t === "MediaFastForward" || t === "MediaTrackNext") { spieler.weiter(1); return true; }
       if (t === "MediaRewind" || t === "MediaTrackPrevious") { spieler.weiter(-1); return true; }
-      if (t === "ArrowUp") { bewege(-1, 0); return true; }
-      if (t === "ArrowDown") { bewege(1, 0); return true; }
-      if (t === "ArrowLeft") { bewege(0, -1); return true; }
-      if (t === "ArrowRight") { bewege(0, 1); return true; }
-      if (z.wahl && (t === "Escape" || t === "Backspace")) { z.wahl.zu(); return true; }
-      if (t === "Enter" || t === " ") {
-        const reihe = z.wahl ? z.wahl.reihe : z.inLeiste ? z.leiste : z.reihen[z.zeile];
-        reihe?.[Math.min(z.spalte, reihe.length - 1)]?.tun?.();
-        return true;
-      }
-      if ((t === "Escape" || t === "Backspace") && z.ansicht !== "start") { z.inLeiste = false; if (z.ansicht === "album") zurueck(); else { ton("bewegen"); z.zurueck(); } return true; }
-      return t !== "Escape" && t !== "Backspace";            /* STOP auf der Startansicht schließt */
+      if (t === "Escape" || t === "Backspace") return zurueck();            /* STOP auf der Bühne schließt */
+      fokus.taste(t);
+      if (/^Arrow/.test(t)) begleiten();
+      return true;
     },
     spiele: spieleZiel,
     laeuft() { const t = spieler.aktuell(); return t && !spieler.audio.paused ? t : null; },
-    schliesse() { zu = true; shop.probeAus(); clearInterval(takt); spieler.stopp(); },
+    schliesse() { zu = true; clearInterval(takt); if (gemeinsam) gemeinsam.seiteZu(); else spieler.stopp(); },
   };
 }

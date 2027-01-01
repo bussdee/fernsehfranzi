@@ -15,7 +15,7 @@ def waehlbar(hub):
            for a in einst["angebote"] if a.get("aktiv", True)]
     besitz = set(z.get("besitz") or [])
     for item, _art, name, symbol, _preis, start in franzi.KATALOG:
-        if start or item in besitz or item in franzi.NUR_LEVEL or item in einst.get("aus", []) or franzi.raum_fehlt({"besitz": besitz}, item):
+        if start or item in besitz or item in franzi.NICHT_KAUFBAR or item in einst.get("aus", []) or franzi.raum_fehlt({"besitz": besitz}, item):
             continue
         preis = franzi.grundpreis(einst, item)
         if preis:

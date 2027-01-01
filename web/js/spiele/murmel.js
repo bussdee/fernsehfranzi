@@ -9,7 +9,7 @@
  */
 import { el, stufe } from "../gemeinsam.js";
 import { ton, hafter, canvasScharf } from "./kern.js";
-import { lenkwerte } from "./neigung.js";
+import { lenkwerte, rueckmeldung } from "./neigung.js";
 import { zeichen } from "./spielgrafik.js";   /* v9 P19 */
 import { baueBrett } from "./murmel-brett.js";
 
@@ -57,6 +57,7 @@ export function murmelTafel(box, melde) {
   const haft = hafter();
   const lenk = lenkwerte();
   haft.weg(() => lenk.stopp());
+  const fuehl = rueckmeldung(melde);                       /* 9.1.2: Handy vibriert bei Stoß, Loch, Stern, Ziel */
   const bilder = bilderLaden();
   const leinwand = el("canvas", { class: "mm-leinwand" });
   const kopf = el("div", { class: "mm-kopf" });
@@ -117,19 +118,20 @@ export function murmelTafel(box, melde) {
         m.x += m.vx * dt / 2; m.y += m.vy * dt / 2;
         const stoss = wandStoss(m, brett.g);
         if (stoss > 2.5 && stufe() !== "aus") ton("anschlag", { laut: Math.min(0.12, stoss / 40) });
+        if (stoss > 3.5 && laeuft) fuehl(m.sid, "stoss");
       }
       if (stufe() === "hoch" && v > 1) spuren.push({ x: m.x, y: m.y, farbe: m.farbe, alt: 0 });
       if (!laeuft) continue;
       for (const l of brett.loecher) {
-        if (Math.hypot(m.x - l[0] - 0.5, m.y - l[1] - 0.5) < 0.36) { m.fall = 0.001; m.fx = l[0] + 0.5; m.fy = l[1] + 0.5; ton("fehler"); break; }
+        if (Math.hypot(m.x - l[0] - 0.5, m.y - l[1] - 0.5) < 0.36) { m.fall = 0.001; m.fx = l[0] + 0.5; m.fy = l[1] + 0.5; ton("fehler"); fuehl(m.sid, "schlecht"); break; }
       }
       brett.sterne.forEach((st, nr) => {
         if (!sterneWeg.has(nr) && Math.hypot(m.x - st[0] - 0.5, m.y - st[1] - 0.5) < 0.5) {
-          sterneWeg.add(nr); ton("punkt"); melde({ art: "stern", sid: m.sid, nr });
+          sterneWeg.add(nr); ton("punkt"); melde({ art: "stern", sid: m.sid, nr }); fuehl(m.sid, "gut");
         }
       });
       if (Math.hypot(m.x - brett.ziel[0] - 0.5, m.y - brett.ziel[1] - 0.5) < 0.45 && !gemeldet.has(m.sid)) {
-        gemeldet.add(m.sid); m.imZiel = true; ton("sieg"); melde({ art: "ziel", sid: m.sid });
+        gemeldet.add(m.sid); m.imZiel = true; ton("sieg"); melde({ art: "ziel", sid: m.sid }); fuehl(m.sid, "sieg");
       }
     }
     for (let i = 0; i < liste.length; i++) for (let j = i + 1; j < liste.length; j++) {

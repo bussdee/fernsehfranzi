@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fernsehfranzi import web
 from diamanten_hilfe import setze
@@ -254,7 +254,7 @@ def gute_nacht(browser, foto, attrappe_link):
         z.hub.katalog_aendern([hoerbuch_app(attrappe_link)])
         z.hub.hoerbuch_stand("gute-nacht", "Der Mondfuchs", "Der Mondfuchs/Folge 2.wav", 754, dauer=2280)
         s = z.tv("#gute-nacht")
-        s.wait_for_selector("img.hb-weiter-cover")
+        s.wait_for_selector(".hb-weiter-karte .rg-bild.da > img")
         s.wait_for_timeout(900)
         foto(s, "gute-nacht.png")
 
@@ -419,8 +419,7 @@ def musik_und_buecher(browser, foto):
             s = z.tv()
             s.evaluate("() => window.FernsehFranzi.zeige('archiv-musik')")
             s.click(".kachel[data-id=archiv-musik]", timeout=6000)
-            s.click(".mu-reiter:has-text('Hörbücher')")
-            s.wait_for_selector(".mu-karte")
+            s.wait_for_selector(".musik .rg-regal[data-regal=hoerbuch] .rg-karte")
             s.wait_for_timeout(700)
             foto(s, "musik-hoerbuecher.png")
             s = z.eltern()
@@ -458,16 +457,204 @@ def neue_app(browser, foto):
         foto(s, "eltern-app-regeln.png")
 
 
+def shop(browser, foto, link):
+    """Handbuch, Kapitel 4: der gemeinsame Shop mit Filmen, Serien, Musik und Hörbüchern (erfundene Titel)."""
+    from fernsehfranzi import medienscan
+    datei = b"\0" * 100
+    alben = (("Sternenlieder", FILME[8]), ("Kaktus-Disco", FILME[13]), ("Wolkenmusik", FILME[2]), ("Regenwald-Rock", FILME[3]), ("Mondscheinlieder", FILME[0]), ("Meeresrauschen", FILME[1]))
+    BAUM["_M"] = {n: {"01.mp3": datei, "02.mp3": datei, "cover.png": titelbild(browser, n, *f[1:])} for n, f in alben}
+    BAUM["_B"] = {n: {"01.mp3": datei, "02.mp3": datei, "cover.png": titelbild(browser, n, *f[1:])} for n, f in (("Die Mondbande", FILME[4]), ("Waldgeschichten", FILME[10]), ("Lila und der Drache", FILME[7]))}
+    grenze, medienscan.FOLGE_AB_BYTES = medienscan.FOLGE_AB_BYTES, 1000
+    try:
+        with Szene(browser, foto) as z:
+            videothek_stand(z, browser, link)
+            z.franzi()
+            archiv = copy.deepcopy(z.hub.einstellungen["archiv"])
+            archiv["musik"] = {"ordner": link + "/_M", "freigaben": {n: ({"gratis": True} if n == "Wolkenmusik" else {}) for n, _ in alben}}
+            z.hub.einstellungen_aendern({"archiv": archiv, "musikshop": {"an": True}})
+            z.hub.metadaten.daten["katalog"]["musik"] = {"eintraege": [{"pfad": n, "name": n, "typ": "album", "gruppe": "", "kuenstler": ""} for n, _ in alben], "kategorien": [], "zeit": z.hub.uhr().isoformat()}
+            apps = z.hub.eltern_daten()["apps"]
+            for a in apps:
+                if a["id"] == "gute-nacht":
+                    a.update(start=link + "/_B", aktiv=True)
+            z.hub.katalog_aendern(apps)
+            z.hub.medienarchiv.hoerbuecher_scannen(warten=True)
+            z.hub.hoerbuchshop.eltern_aktion({"was": "stufe", "pfade": ["Waldgeschichten"], "stufe": "gratis"})
+            z.hub.hoerbuchshop.einstellen({"hoerbuch_an": True})
+            z.hub.diamanten_geben(60, "Test", "meintag", "foto:shop")
+            s = z.tv("#spiel-shop")
+            s.wait_for_selector(".sh-flaeche .rg-karte")
+            s.wait_for_timeout(1500)
+            foto(s, "shop.png")
+            s.click(".sh-abteilung[data-id=abt-meine]")
+            s.wait_for_timeout(1500)
+            foto(s, "meine-sachen.png")
+    finally:
+        BAUM.pop("_M", None)
+        BAUM.pop("_B", None)
+        medienscan.FOLGE_AB_BYTES = grenze
+
+
+def grosse_spiele(browser, foto):
+    """Handbuch, Kapitel 6: Zauberstift, Modeatelier, Inselreise und Tierrettung, je mitten im Spiel."""
+    with Szene(browser, foto) as z:
+        z.name()
+        z.franzi()
+        a = z.hub.abenteuer
+        a.speichern("zauberstift", {"sterne": {"0": 3, "1": 2, "2": 1}})
+        a.speichern("insel", {"entdeckt": ["hafen", "affe", "hase", "krabbe", "eule", "biene", "fuchs", "frosch", "drache"], "flaschen": [1, 2, 3], "schaetze": [1], "ausbau": {"segel": 2, "rumpf": 2, "laterne": 3, "lager": 1},
+                              "muenzen": 57, "fertig": 9, "farbe": 5, "farben": [0, 5], "auftraege": [{"an": "hase", "von": "biene", "lohn": 14, "hat": True}, {"an": "frosch", "von": "drache", "lohn": 30, "hat": False}]})
+        a.speichern("tierrettung", {"gerettet": 6, "verband": 1, "buch": {"hase": 3, "frosch": 2, "igel": 1}, "patient": {"tier": "fuchs", "plan": ["kletten", "verband", "futter", "streicheln"], "fertig": 0, "saat": 12}})
+        pruefen = "FernsehFranzi.zustand.overlay.pruefen()"
+        s = z.tv("#spiel-zauberstift")
+        s.locator(".zs-punkt").first.click()
+        s.wait_for_selector(".zs-feld")
+        s.wait_for_timeout(700)
+        b = s.locator(".zs-feld").bounding_box()
+        s.mouse.move(b["x"] + 530 * b["width"] / 1600, b["y"] + 641 * b["height"] / 900)
+        s.mouse.down()
+        s.mouse.move(b["x"] + 930 * b["width"] / 1600, b["y"] + 641 * b["height"] / 900, steps=12)
+        s.mouse.up()
+        s.wait_for_timeout(300)
+        foto(s, "zauberstift.png")
+        s = z.tv("#spiel-insel")
+        s.wait_for_selector(".in-meer")
+        s.evaluate("() => { const p = %s; p.boot.x = 5300; p.boot.y = 3500; p.boot.vx = p.boot.vy = 0; p.boot.sicher = 5; p.sicht.x = 4500; p.sicht.y = 3010; }" % pruefen)
+        s.wait_for_timeout(700)
+        foto(s, "inselreise.png")
+        s = z.tv("#spiel-tierrettung")
+        s.wait_for_selector(".tt-station")
+        s.keyboard.press("Enter")
+        s.wait_for_function(pruefen + ".schritt === 'kletten'")
+        s.wait_for_timeout(700)
+        foto(s, "tierrettung.png")
+        s = z.tv("#spiel-atelier")
+        s.wait_for_selector(".at-tuer")
+        s.keyboard.press("Enter")
+        s.wait_for_selector(".at-feld.gewaehlt")
+        s.click(".at-werkzeug:has-text('Grundfarbe')")
+        s.locator(".at-farbe").nth(11).click()
+        s.click(".at-werkzeug:has-text('Stempel')")
+        b = s.locator(".at-feld").bounding_box()
+        for q, r in ((120, 150), (390, 150), (255, 300), (120, 430), (390, 430)):
+            s.mouse.click(b["x"] + q * b["width"] / 512, b["y"] + r * b["height"] / 512)
+        s.wait_for_timeout(700)
+        foto(s, "modeatelier.png")
+
+
+def neun_drei(browser, foto):
+    """Handbuch, Kapitel 6 und 9: Fit mit Franzi, Meine Schatzkiste, Jahrbuch und Band-Tournee."""
+    with Szene(browser, foto) as z:
+        z.name()
+        z.franzi()
+        h = z.hub
+        for tag in range(14):
+            for nr in range(3):
+                h.tournee.konzert({"song": "s%d" % nr, "treffer": 95, "anzahl": 100})
+            z.uhr.jetzt += timedelta(days=1)
+        z.uhr.jetzt = MITTWOCH
+        h.abenteuer.geschafft("insel", ["insel-2", "insel-5", "insel-9", "schatz-1"])
+        h.abenteuer.geschafft("tierrettung", ["tier-1", "tier-6"])
+        s = z.tv("#spiel-schatzkiste")
+        s.wait_for_selector(".sk-tuer")
+        s.wait_for_timeout(700)
+        foto(s, "schatzkiste.png")
+        s.click(".sk-tuer >> text=Jahrbuch")
+        s.wait_for_selector(".jb-seite canvas")
+        s.wait_for_timeout(900)
+        foto(s, "jahrbuch.png")
+        s = z.tv("#spiel-fit")
+        s.wait_for_selector(".fit-kurs")
+        s.keyboard.press("Enter")
+        s.wait_for_selector(".fit-ring")
+        s.wait_for_timeout(700)
+        s.evaluate("FernsehFranzi.zustand.overlay.pruefen().spring(4)")
+        s.wait_for_timeout(700)
+        foto(s, "fit.png")
+        s = z.tv("#spiel-bassabenteuer")
+        s.locator(".ba-karte", has_text="Band-Tournee").click()
+        s.wait_for_selector(".to-ort.da")
+        s.wait_for_function("[...document.querySelectorAll('.to-karte img')].every((b) => b.naturalWidth > 0)")
+        s.wait_for_timeout(500)
+        foto(s, "tournee.png")
+
+
+def zehn(browser, foto):
+    """Handbuch zu 10.0: Heute für dich, Zimmer bei Nacht, Bautrupp, Regatta, Werkstatt und Jam-Keller."""
+    with Szene(browser, foto) as z:
+        z.name(oberflaeche="studio", franzi="begleiterin")
+        z.franzi()
+        h = z.hub
+        h.einstellungen_aendern({"motivation": dict(h.motivation_einst(), aktiv=True)})
+        h.diamanten_geben(12, "Test", "test", "t")
+        h.familie.offene_meldungen = lambda: []
+        h.abenteuer.speichern("insel", {"entdeckt": ["hafen", "affe", "hase"], "muenzen": 57, "ausbau": {"segel": 2, "rumpf": 1, "laterne": 1, "lager": 0}, "farbe": 5, "farben": [0, 5],
+                              "regatta": {"nah-1": {"s": 2, "t": 11.4, "w": [3200, 2480, 3300, 2450, 3430, 2400, 3560, 2350, 3640, 2250, 3670, 2100, 3670, 1950]}}})
+        h.abenteuer.speichern("zauberstift", {"sterne": {str(i): 3 for i in range(9)}})
+        s = z.tv("#spiel-aufgaben")
+        s.wait_for_selector(".hf-kopf")
+        s.wait_for_timeout(900)
+        foto(s, "heute.png")
+        h.franzi_stand(besuch=True)
+        h.franzi_zustand["besitz"] += ["spielzeug-teddy", "moebel-regal", "spielzeug-gitarre", "moebel-mikrofon"]
+        for item, x, y in (("moebel-bett", 17, 20), ("spielzeug-teddy", 24, 26), ("moebel-regal", 84, 22), ("spielzeug-gitarre", 68, 8), ("moebel-mikrofon", 90, 5)):
+            h.franzi_tun("setzen", item=item, x=x, y=y)
+        s = z.tv()
+        s.evaluate("""async () => { const m = await import('/js/nachtzimmer.js'), x = document.createElement('div'); x.style = 'position:fixed;inset:0;z-index:999;background:#000'; document.body.append(x); m.nachtBild(x); }""")
+        s.wait_for_selector(".nacht-zimmer", timeout=8000)
+        s.add_style_tag(content=".nacht-zimmer { filter: brightness(2.6); }")          # gedruckt wäre das echte Bild fast schwarz
+        s.wait_for_timeout(900)
+        foto(s, "nachtzimmer.png")
+        s = z.tv()
+        s.evaluate("""async () => { const m = await import('/js/bautrupp.js'), x = document.createElement('div'); x.style = 'position:fixed;inset:0;z-index:999'; document.body.append(x);
+          x.append(Object.assign(document.createElement('style'), { textContent: '#bt canvas { width: 100% !important; height: 100% !important; }' })); x.id = 'bt'; let T = new Date(2027, 0, 1, 14, 59, 46).getTime(); const ende = T + 15500; const halt = m.bautrupp(x, { zeit: () => new Date(T < ende ? (T += 50) : T), saat: () => 4711 }); window.__T = () => T >= ende; }""")
+        s.wait_for_function("() => window.__T()", timeout=30000)
+        foto(s, "bautrupp.png")
+        pruefen = "FernsehFranzi.zustand.overlay.pruefen()"
+        s = z.tv("#spiel-insel")
+        s.wait_for_selector(".in-meer")
+        s.wait_for_function("() => !document.querySelector('.ab-laedt')")
+        s.evaluate("async () => { const R = await import('/js/spiele/insel-regatta.js'), p = %s; p.rennenStart(R.STRECKEN.nah[0]); p.rennen().los = 0; p.boot.ziel = [3650, 2330]; }" % pruefen)
+        s.wait_for_function(pruefen + ".rennen().t > 1.1")
+        foto(s, "regatta.png")
+        s = z.tv("#spiel-zauberstift")
+        s.wait_for_selector(".zs-punkt")
+        s.click("button:has-text('Rätsel-Werkstatt')")
+        s.click("button:has-text('Neues Rätsel')")
+        s.wait_for_selector(".zw-teile")
+        k = s.locator(".zs-feld").bounding_box()
+        for name, x, y in (("Boden", 7, 5), ("Boden", 8, 5), ("Stern", 7, 3), ("Stern", 10, 6), ("Stacheln", 7, 8), ("Stacheln", 8, 8), ("Schlüssel", 8, 4)):
+            s.click(".zw-teile .zs-taste:has-text('%s')" % name)
+            s.mouse.click(k["x"] + (x + .5) * k["width"] / 16, k["y"] + (y + .5) * k["height"] / 9)
+        s.wait_for_timeout(500)
+        foto(s, "werkstatt.png")
+        z.hub.ton = {"ziel": "klinke", "nr": 1}
+        mikro = browser.browser_type.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"])
+        alt, z.browser = z.browser, mikro
+        s = z.tv("#spiel-bassabenteuer")
+        s.locator(".ba-karte", has_text="Jam-Keller").click()
+        s.locator(".knopf", has_text="Reggae").first.click()
+        s.wait_for_selector(".jam-akkorde .an", timeout=15000)
+        s.wait_for_timeout(2500)
+        foto(s, "jam-keller.png")
+        z.browser = alt
+        for k in z.kontexte[-1:]:
+            k.close()
+            z.kontexte.remove(k)
+        mikro.close()
+
+
 def alle(browser, foto):
     vorher = dict(BAUM)
     attrappe, link = starte_attrappe()
     try:
         videothek(browser, foto, link)
+        shop(browser, foto, link)
         gute_nacht(browser, foto, link)
     finally:
         attrappe.shutdown()
         attrappe.server_close()
         BAUM.clear()
         BAUM.update(vorher)
-    for szene in (lernen, mein_tag, welt, franzi, diamanten, mein_konto, jugend, eltern_seite, musik_und_buecher, neue_app):
+    for szene in (lernen, mein_tag, welt, franzi, diamanten, mein_konto, jugend, eltern_seite, musik_und_buecher, neue_app, grosse_spiele, neun_drei, zehn):
         szene(browser, foto)

@@ -133,6 +133,7 @@ def einstellungen(kl):
     return {"ordner": str(kl.get("ordner") or ""),
             "ordner_arten": {a: str(arten.get(a) or "") for a in ART_IDS},
             "ereignisse": {e: (erg.get(e) or "") for e in EREIGNIS_IDS},
+            "weiter": kl.get("weiter") is not False,                       # v10: Franzis Player läuft beim Malen und Spielen weiter
             "bedienung_laut": kl.get("bedienung_laut", 100) if isinstance(kl.get("bedienung_laut"), int) else 100,
             "musik": {o: {"an": bool((musik.get(o) or {}).get("an")), "klang": str((musik.get(o) or {}).get("klang") or ""),
                           "laut": (musik.get(o) or {}).get("laut", 30) if isinstance((musik.get(o) or {}).get("laut"), int) else 30}
@@ -141,7 +142,7 @@ def einstellungen(kl):
 
 def pruefe_einstellungen(kl, freigabe_fehler):
     """6.9.40: Prüfung der Eltern-Eingabe. freigabe_fehler(link) -> Fehlertext oder "" (FileBrowser-Freigabe)."""
-    if not isinstance(kl, dict) or set(kl) - {"ordner", "ordner_arten", "ereignisse", "bedienung_laut", "musik"}:
+    if not isinstance(kl, dict) or set(kl) - {"ordner", "ordner_arten", "ereignisse", "bedienung_laut", "musik", "weiter"} or not isinstance(kl.get("weiter", True), bool):
         raise ValueError("Klänge: ungültige Angaben.")
     links = [("Klang-Ordner", kl.get("ordner", ""))]
     arten = kl.get("ordner_arten", {})
@@ -180,7 +181,7 @@ def fuer_tv(kl):
     """Was der Fernseher-Browser braucht: Klänge seiner Ereignisse, Lautstärke der Bedienung, Hintergrundmusik."""
     e = einstellungen(kl)
     return {"ereignisse": {k: v for k, v in e["ereignisse"].items() if k in TV_EREIGNISSE and v},
-            "bedienung_laut": e["bedienung_laut"], "musik": {o: m for o, m in e["musik"].items() if m["an"] and m["klang"]}}
+            "bedienung_laut": e["bedienung_laut"], "weiter": e["weiter"], "musik": {o: m for o, m in e["musik"].items() if m["an"] and m["klang"]}}
 
 
 def _probe(art, freq, t, dauer, ziel):

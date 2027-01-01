@@ -46,6 +46,7 @@ class Schoner(unittest.TestCase):
             p = b.new_page(viewport={"width": 1280, "height": 720})
             fehler = []
             p.on("pageerror", lambda e: fehler.append(str(e)))
+            p.clock.set_fixed_time(datetime(2026, 12, 5, 15))       # 9.3.2: am 31.12. zählt sonst der Silvester-Countdown mit
             p.goto(URL + "/#schoner")
             p.wait_for_selector("#schoner .funkeln i")
             p.wait_for_timeout(1500)

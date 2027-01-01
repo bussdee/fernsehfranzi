@@ -13,7 +13,6 @@
 import { protokoll, el, bild, franzi, persoenlich, tastenHilfe } from "../gemeinsam.js";
 import { ton, ereignis, konfetti, liedSpielen, liedFuerSchritt } from "./kern.js";
 import { uebersicht, weiter } from "./uebersicht.js";
-import aufgabenSeite from "./aufgaben.js";
 import { pegel } from "./stimme.js";
 import { zeichen } from "../bausteine.js";
 import { meinPlan } from "./mein-plan.js";
@@ -63,7 +62,7 @@ export default {
     const punkte = el("span", { class: "mt-punkte" }), marken = el("div", { class: "mt-marken" }), datum = el("span", { class: "mt-datum" }), ort = el("span", { class: "mt-ort" });
     const inhalt = el("div", { class: "mt-inhalt" }), hilfe = tastenHilfe(el("div", { class: "b-hilfe hilfe", text: HILFE }));
     box.append(el("header", { class: "mt-kopf" }, el("h1", { text: "Mein Tag" }), ort, datum, marken, punkte), inhalt, hilfe);
-    const z = { daten: null, tag: null, liste: 0, wahl: 0, timer: null, geladen: 0, tagGeladen: 0, folge: 0, sendet: false, bild: "", zu: false, blickUhr: 0, extra: null, gast: null, ort: null };
+    const z = { daten: null, tag: null, liste: 0, wahl: 0, timer: null, geladen: 0, tagGeladen: 0, folge: 0, sendet: false, bild: "", zu: false, blickUhr: 0, ort: null };
     const leer = (symbol, text, unter = "") => el("div", { class: "b-leer" }, mitFranzi() ? franzi("froh") : el("div", { class: "mt-leer-bild" }, bild(symbol)),
       el("div", { text }), unter ? el("div", { class: "leise", text: unter }) : null);
 
@@ -77,8 +76,8 @@ export default {
       const d = z.daten, eigen = z.tag?.eigenes && plan.da() ? [{ art: "eigen" }] : [];
       const alle = !d?.aktiv ? eigen
         : [z.tag?.blick ? { art: "blick" } : null, ...d.routinen.map((r) => ({ art: "routine", r })), d.ranzen ? { art: "ranzen" } : null,
-           d.aufgaben?.length ? { art: "aufgaben" } : null, ...eigen, d.lesen ? { art: "lesen" } : null, z.extra ? { art: "extra" } : null].filter(Boolean);
-      return alle.length > 1 || d?.woche || (alle.length === 1 && alle[0].art === "extra") ? [{ art: "heute" }, ...alle] : alle;
+           d.aufgaben?.length ? { art: "aufgaben" } : null, ...eigen, d.lesen ? { art: "lesen" } : null].filter(Boolean);
+      return alle.length > 1 || d?.woche ? [{ art: "heute" }, ...alle] : alle;
     };
     const seite = () => seiten()[z.liste];
     const platz = (ort) => seiten().findIndex((x) => x.art === ort.art && x.r?.nr === ort.nr);
@@ -87,7 +86,7 @@ export default {
     const AUFGABE_STAND = { wartet: "⏳ Mama oder Papa schauen nach", ja: "💎 bestätigt", nein: "Fast – nochmal schauen?" };
     function eintraege() {
       const s = seite(), d = z.daten;
-      if (!s || s.art === "blick" || s.art === "extra") return [];
+      if (!s || s.art === "blick" ) return [];
       if (s.art === "heute") return karten();
       if (s.art === "routine") return s.r.schritte;
       if (s.art === "eigen") return plan.zeilen();
@@ -128,11 +127,6 @@ export default {
         return { symbol: "📖", name, fertig: Boolean(l.stempel_heute), anteil: l.heute_min / Math.max(1, l.ziel_min),
                  wert: l.stempel_heute ? "Stempel geholt!" : `${Math.floor(l.heute_min)} von ${l.ziel_min} Minuten`, unter: "laut vorlesen" };
       }
-      if (x.art === "extra") {
-        const a = z.extra, e = a.aufgaben.filter((y) => y.erledigt).length, n = a.aufgaben.length;
-        return { symbol: "🧰", name, fertig: Boolean(n) && e === n, anteil: n ? e / n : undefined, wert: n ? `${vonAnzahl(e, n)} geschafft` : "Schatztruhe",
-                 unter: a.truhe.offen ? "Die Schatztruhe ist offen!" : a.truhe.bereit ? "Die Schatztruhe ist voll!" : `Schatztruhe: ${vonAnzahl(a.truhe.punkte, a.truhe.ziel)}` };
-      }
       const zeilen = plan.zeilen().filter((y) => y.erledigt !== undefined && !y.ruhig), e = zeilen.filter((y) => y.erledigt).length;
       return { symbol: "🎯", name, wert: zeilen.length ? `${vonAnzahl(e, zeilen.length)} erledigt` : "Eigene Listen", unter: "Ziele, Prüfungen, Lernen" };
     }
@@ -149,17 +143,9 @@ export default {
       const x = seiten()[z.wahl + 1];
       if (!x) return;
       ton("ok");
-      if (x.art === "extra") { gastAuf(); return; }
       z.liste = z.wahl + 1; plan.anfang(); z.wahl = ersterOffene();
       zeige();
     }
-    /** „Franzis Aufgaben“ liegt als eigene Seite über Mein Tag; STOP führt hierher zurück */
-    function gastAuf() {
-      const box2 = el("div", { class: "overlay mt-gast" });
-      box.append(box2);
-      z.gast = { box: box2, teil: aufgabenSeite.oeffne(box2, api) };
-    }
-    function gastZu() { z.gast?.teil.schliesse(); z.gast?.box.remove(); z.gast = null; }
     function zurUebersicht() {
       const war = z.liste;
       if (seiten()[0]?.art !== "heute" || war === 0) return false;
@@ -172,11 +158,8 @@ export default {
     const blickNeu = () => { try { return Boolean(z.tag?.blick) && localStorage.getItem(BLICK_GESEHEN) !== `${z.tag.datum} ${z.tag.blick.art}`; } catch (_) { return Boolean(z.tag?.blick); } };
     const blickMerken = () => { try { localStorage.setItem(BLICK_GESEHEN, `${z.tag.datum} ${z.tag.blick.art}`); } catch (_) { /* egal */ } };
     async function tagLaden() {                                /* Termine, Wetter, Blick: Zugabe - ohne sie laufen die Listen weiter */
-      const mitExtra = window.FernsehFranzi?.zustand?.alle?.some((a) => a.id === "spiel-aufgaben");
-      const [tag, extra] = await Promise.all([api.hole("/api/meintag/tag").catch(protokoll("/api/meintag/tag")),
-                                              mitExtra ? api.hole("/api/aufgaben").catch(protokoll("/api/aufgaben")) : null]);
+      const tag = await api.hole("/api/meintag/tag").catch(protokoll("/api/meintag/tag"));
       if (tag) { z.tag = tag; z.tagGeladen = Date.now(); }
-      if (extra) z.extra = extra.aktiv ? extra : null;
       const folge = z.folge;
       if (z.tag?.eigenes) await plan.laden(() => folge === z.folge && !z.sendet && !z.timer).catch(protokoll("/api/meintag/plan"));
     }
@@ -243,7 +226,7 @@ export default {
         w && w.temp !== undefined ? el("span", { class: "b-marke" }, bild(w.symbol), `${w.temp}°`) : null].filter(Boolean));
     }
     const seitenName = (x) => (x.art === "blick" ? (z.tag.blick.art === "morgen" ? "Morgen-Blick" : "Abend-Blick") : x.art === "routine" ? ohneFerien(x.r.name)
-      : { heute: "Heute", ranzen: "Ranzen", eigen: "Meins", lesen: "Lesen", aufgaben: "Aufgaben", extra: "Franzis Aufgaben" }[x.art]);
+      : { heute: "Heute", ranzen: "Ranzen", eigen: "Meins", lesen: "Lesen", aufgaben: "Aufgaben" }[x.art]);
 
     const gestartet = new Set();                       /* 8.0.8: Listen, deren Zeitmessung schon läuft */
     /** Zeichnet nur neu, wenn sich etwas geändert hat (Pi 3: im Leerlauf bleibt alles stehen). */
@@ -260,7 +243,7 @@ export default {
         blickMerken();
         if (z.daten.routinen.some((x) => x.laeuft && !x.geschafft)) z.blickUhr = setTimeout(blickWeiter, BLICK_WEITER_MS);
       }
-      const stand = JSON.stringify([z.daten.routinen?.map((x) => ({ ...x, rest_s: x.rest_s > 60 ? Math.ceil(x.rest_s / 60) * 60 : x.rest_s })), { ...z.daten, routinen: 0 }, z.tag, z.extra, z.liste, z.wahl, mitFranzi(), seite()?.art === "eigen" ? plan.stand() : 0]);
+      const stand = JSON.stringify([z.daten.routinen?.map((x) => ({ ...x, rest_s: x.rest_s > 60 ? Math.ceil(x.rest_s / 60) * 60 : x.rest_s })), { ...z.daten, routinen: 0 }, z.tag, z.liste, z.wahl, mitFranzi(), seite()?.art === "eigen" ? plan.stand() : 0]);
       if (stand === z.bild && inhalt.querySelector(".mt-seite")) return;
       z.bild = stand;
       kopfzeile();
@@ -402,7 +385,7 @@ export default {
       if (hier >= 0) z.liste = hier;      /* der neue Reiter schiebt sich davor */
       zeige();
       if (!blickNeu()) return;
-      z.blickUhr = setTimeout(() => { if (!z.timer && !z.zu && !z.gast) { z.liste = Math.max(0, seiten().findIndex((x) => x.art === "blick")); z.wahl = 0; zeige(); } }, BLICK_NACH_LISTE_MS);
+      z.blickUhr = setTimeout(() => { if (!z.timer && !z.zu) { z.liste = Math.max(0, seiten().findIndex((x) => x.art === "blick")); z.wahl = 0; zeige(); } }, BLICK_NACH_LISTE_MS);
     }
 
     /* ------------------------------------------------ OK */
@@ -586,7 +569,6 @@ export default {
     return {
       taste(t) {
         const zurueck = t === "Escape" || t === "Backspace", bestaetigt = t === "Enter" || t === " ";
-        if (z.gast) { if (!z.gast.teil.taste(t)) { gastZu(); lade(); } return true; }
         if (z.timer) {
           if (z.timer.taste) return z.timer.taste(t);                                        /* v9: Tastatur in „Meins“ */
           if (zurueck) z.timer.abbrechen();
@@ -604,8 +586,8 @@ export default {
           if (neu !== z.wahl) { z.wahl = neu; ton("bewegen"); zeige(); }
           return true;
         }
-        if (t === "ArrowLeft" || t === "ArrowRight") {             /* von Seite zu Seite blättern, die Übersicht und Franzis Aufgaben ausgelassen */
-          const ziele = seiten().map((x, i) => i).filter((i) => !["heute", "extra"].includes(seiten()[i].art)), hier = ziele.indexOf(z.liste);
+        if (t === "ArrowLeft" || t === "ArrowRight") {             /* von Seite zu Seite blättern, die Übersicht ausgelassen */
+          const ziele = seiten().map((x, i) => i).filter((i) => seiten()[i].art !== "heute"), hier = ziele.indexOf(z.liste);
           if (ziele.length > 1) { z.liste = ziele[(hier + (t === "ArrowLeft" ? ziele.length - 1 : 1)) % ziele.length]; plan.anfang(); z.wahl = ersterOffene(); ton("bewegen"); zeige(); }
           return true;
         }
@@ -618,7 +600,7 @@ export default {
         if (bestaetigt) ok();
         return true;
       },
-      schliesse() { z.zu = true; gastZu(); clearInterval(auffrischen); clearTimeout(z.blickUhr); z.timer?.stopp(); z.timer = null; },
+      schliesse() { z.zu = true; clearInterval(auffrischen); clearTimeout(z.blickUhr); z.timer?.stopp(); z.timer = null; },
     };
   },
 };

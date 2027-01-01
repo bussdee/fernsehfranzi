@@ -6,8 +6,9 @@ anderen ausgelagerten Teile (``franzi_welt`` …) bekommt es den Hub und ruft da
 import logging
 import os
 import threading
+import time
 
-from . import daten, retro as retro_mod
+from . import abzeichen as abzeichen_mod, daten, retro as retro_mod
 
 log = logging.getLogger("fernsehfranzi.retro")
 
@@ -21,6 +22,9 @@ class RetroWelt:
         self.hub = hub
         self.katalog_cache = retro_mod.Katalog()
         self.spielzeit = retro_mod.Spielzeit(hub._pfad("retro.json"))
+        self.abzeichen = abzeichen_mod.Abzeichen(hub.ordner)     # 9.1.2: ein Konto für das Gerät, wie retroarch.cfg
+        self.abzeichen.bei_neuen = hub.retro_abzeichen_neu                                   # 9.3
+        #     # 9.1.2: ein Konto für das Gerät, wie retroarch.cfg
 
     # -------------------------------------------------------------- Quellen
     @staticmethod
@@ -40,8 +44,12 @@ class RetroWelt:
     def einst(self):
         return retro_mod.einstellungen(self.hub.einstellungen)
 
-    def sichtbar(self):
+    def angebot(self):
+        """Alles, was nicht ganz aus ist - mit Spiele-Shop auch das, was dem Kind noch nicht gehört."""
         return retro_mod.sichtbar(self.katalog(), self.hub.einstellungen)
+
+    def sichtbar(self):
+        return retro_mod.sichtbar(self.katalog(), self.hub.einstellungen, self.hub.retroshop.eigene())
 
     # -------------------------------------------------------------- Takt (alle 5 s, aus Hub.tick)
     def takt(self, jetzt, laeuft, sekunden):
@@ -102,6 +110,7 @@ class RetroWelt:
         jetzt = self.hub.uhr()
         if not self.da():
             return {"da": False}
+        shop = self.hub.retroshop.uebersicht()
         k, stat, e = self.sichtbar(), self.spielzeit.schnappschuss(), self.einst()
         tv = {sid: self._tv(x, stat, jetzt) for sid, x in k["spiele"].items()}
         nach_zeit = sorted((x for x in tv.values() if x["zuletzt"]), key=lambda x: x["zuletzt"], reverse=True)
@@ -122,9 +131,10 @@ class RetroWelt:
         zweit = sorted((x for x in tv.values() if retro_mod.zu_zweit(x["spieler"])), key=lambda x: (-x["s"], x["name"].casefold()))
         return {"da": True, "anzahl": len(tv), "weiter": weiter, "zweit": zweit[:ZWEIT_MAX], "lieblinge": lieblinge[:12], "lieblinge_auto": auto,
                 "zuletzt": [x for x in nach_zeit if not weiter or x["id"] != weiter["id"]][:ZULETZT_MAX],
-                "systeme": systeme, "rekorde_an": e["rekorde"],
+                "systeme": systeme, "rekorde_an": e["rekorde"], "abzeichen": self.abzeichen.kurz(),
                 "rekorde": retro_mod.rekorde(stat, k, jetzt) if e["rekorde"] else None,
-                "laeuft": (stat.get("laufend") or {}).get("id")}
+                "laeuft": (stat.get("laufend") or {}).get("id"),
+                "shop": {"offen": shop["offen"], "diamanten": shop["diamanten"]} if shop["an"] else None}
 
     def system_liste(self, system):
         if not retro_mod.SYSTEM_ID.fullmatch(system or ""):
@@ -139,7 +149,7 @@ class RetroWelt:
 
     def bild(self, spiel_id, eltern=False):
         """(Pfad, Typ) des Covers - nur Bilder, die in der Spieleliste stehen (das Kind nennt nur die Spiel-ID)."""
-        k = self.katalog() if eltern else self.sichtbar()
+        k = self.katalog() if eltern else self.angebot()                     # 9.2: auch die Cover im Schaufenster
         e = k["spiele"].get(spiel_id or "")
         pfad = (e or {}).get("bild")
         if not pfad:
@@ -158,6 +168,8 @@ class RetroWelt:
         hub = self.hub
         spiel_id = "%s/%s" % (system, rom)
         if spiel_id not in self.sichtbar()["spiele"]:
+            if spiel_id in self.angebot()["spiele"]:
+                return False, "Dieses Spiel gehört dir noch nicht. Du findest es im Shop."
             if spiel_id in self.katalog()["spiele"]:
                 return False, "Dieses Spiel haben Mama oder Papa gerade ausgeblendet."
             return False, "Dieses Spiel gibt es nicht."
@@ -201,6 +213,29 @@ class RetroWelt:
         return bei
 
     # -------------------------------------------------------------- Eltern
+    def neu_suchen(self, eltern=False):
+        """9.1.2, Knopf „Neue Spiele suchen“: liest alle Spielordner neu ein und holt fehlende Bilder. Gemeldet wird, was seit dem
+        letzten Drücken dazukam (beim ersten Mal nur die Anzahl) - von selbst Erschienenes zählt also mit."""
+        if not self.da():
+            raise ValueError("RetroPie ist auf diesem Fernseher nicht eingerichtet.")
+        alle = self.katalog(zwingen=True)["spiele"]
+        pfad = os.path.join(self.hub.ordner, "retro-bekannt.json")
+        bekannt = daten.lies_json(pfad, None)
+        daten.schreibe_json(pfad, sorted(alle))
+        sicht = alle if eltern else self.angebot()["spiele"]
+        neu = sorted((e["name"] for i, e in sicht.items() if isinstance(bekannt, list) and i not in set(bekannt)), key=str.casefold)
+        bilder = False
+        if any(not e["bild"] for e in alle.values()) and (neu or time.time() - (self.hub.scraper_status().get("ende") or 0) > 600):
+            try:
+                self.hub.scraper_starten()
+                bilder = True
+            except (ValueError, OSError) as fehler:        # läuft schon oder kein Netz - die Spiele sind trotzdem da
+                log.info("Bilder-Abruf nicht gestartet: %s", fehler)
+        log.info("Neue Spiele gesucht: %d da, %d neu.", len(alle), len(neu))
+        text = ("%d neue Spiele: " % len(neu) if len(neu) > 1 else "Neu: ") + ", ".join(neu[:4]) + (" …" if len(neu) > 4 else "") if neu \
+            else "%s – %d Spiele sind da." % ("Nichts Neues" if isinstance(bekannt, list) else "Alles eingelesen", len(sicht))
+        return {"anzahl": len(sicht), "neu": neu[:50], "bilder": bilder, "meldung": text}
+
     def eltern(self):
         jetzt = self.hub.uhr()
         if not self.da():
@@ -216,6 +251,8 @@ class RetroWelt:
                 "statistik": retro_mod.eltern_statistik(stat, k, jetzt)}
 
     def eltern_speichern(self, neu):
+        if isinstance(neu, dict) and "shop" not in neu:                       # ältere Eltern-Seite im Browser: Shop bleibt, wie er ist
+            neu = dict(neu, shop=self.einst()["shop"])
         neu = retro_mod.pruefe(neu)
         hub = self.hub
         with hub.lock:

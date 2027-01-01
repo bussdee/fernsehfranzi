@@ -1,0 +1,42 @@
+/* FernsehFranzi 9.3 - Fit mit Franzi: Kurse, Mitturnen, Regenbogen-Teller. Papier und Tusche aus abenteuer.css; Maße in rem (1rem = 1/192 Bildbreite). */
+.b-wurzel.ab.fit { background: linear-gradient(#cdeeff, #e6f6d0 70%, #bfe39a); }
+.fit-kurse { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, 1fr) / repeat(5, 1fr); gap: 2.2rem; }
+.b-wurzel .fit-kurs { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; min-width: 0; padding: 1rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; }
+.fit-kurs i { font: normal 11rem/1.15 "FF Spiel", "FF Emoji"; } .fit-kurs b { font-size: 3.3rem; line-height: 1.15; } .fit-kurs span { font-size: 2.5rem; color: var(--leise); }
+.fit-kurs.zu { background: #dfe3dc; } .fit-kurs.zu i { font-size: 8rem; } .fit-kurs.heute { background: #dff3cf; }
+.b-wurzel :is(.fit-kurs, .fit-teller-tuer, .fit-speise).gewaehlt { background: var(--fokus); }
+.fit-unten { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.4rem; height: 16.5rem; }
+.fit-woche { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem; padding: 1.4rem 2rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; }
+.fit-woche div { display: flex; flex-direction: column; align-items: center; justify-content: space-between; } .fit-woche i { width: 8.4rem; height: 8.4rem; display: grid; place-items: center; border-radius: 50%; border: .35rem dashed rgba(74, 24, 8, .35); font: normal 5.4rem/1 "FF Spiel", "FF Emoji"; }
+.fit-woche .da i { border: .35rem solid var(--tusche); background: #ffe48a; } .fit-woche span { font-size: 2.4rem; font-weight: 700; } .fit-woche .heute span { padding: 0 1.4rem; border-radius: 2rem; background: var(--tusche); color: #fff6e6; }
+.b-wurzel .fit-teller-tuer { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 2rem; padding: 0 3rem 0 2rem; border-radius: 3rem; --ecke: 3rem; border: .5rem solid var(--tusche); background: #fff3cf; text-align: left; }
+.fit-teller-tuer > i { font: normal 9rem/1 "FF Spiel", "FF Emoji"; } .fit-teller-tuer b { display: block; font-size: 3.6rem; } .fit-teller-tuer span { font-size: 2.6rem; color: var(--leise); }
+.fit-farben { display: flex; gap: .8rem; } .fit-farben i { width: 3.6rem; height: 3.6rem; border-radius: 50%; border: .35rem solid var(--tusche); background: #fffaf0; } .fit-farben i.da { background: var(--f); }
+
+/* Mitturnen */
+.b-wurzel.ab.fit-turnen { background: url("/bilder/spiele/fit/platz.jpg") center / cover; }
+.fit-turnen .ab-kopf > div:first-child { padding: 1rem 3rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; } .fit-turnen .ab-kopf h1 { font-size: 4.4rem; }
+.fit-turnen .b-hilfe { position: absolute; left: 6rem; bottom: 2rem; padding: .6rem 2rem; border-radius: 2rem; background: rgba(255, 250, 240, .92); }
+.fit-buehne { position: absolute; left: 3rem; bottom: 3.4rem; width: 110rem; height: 90rem; cursor: pointer; } .fit-buehne canvas { width: 100%; height: 100%; }
+.fit-pause { position: absolute; left: 50%; top: 82%; transform: translate(-50%, -50%); padding: 1.6rem 6rem; border-radius: 4rem; border: .6rem solid var(--tusche); background: #fffaf0; text-align: center; } .fit-pause b { display: block; font-size: 7rem; } .fit-pause span { font-size: 3.2rem; }
+.fit-tafel { position: absolute; right: 6rem; top: 5rem; bottom: 5rem; width: 66rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem; padding: 3rem 4rem; border-radius: 4rem; border: .6rem solid var(--tusche); background: rgba(255, 250, 240, .95); text-align: center; }
+.fit-tafel h2 { font-size: 5.6rem; font-weight: 800; line-height: 1.1; } .fit-tafel p, .fit-satz { text-wrap: balance; } .fit-tafel p { font-size: 3.5rem; line-height: 1.3; min-height: 13.6rem; }
+.fit-punkte { display: flex; gap: 1.6rem; } .fit-punkte i { width: 3.4rem; height: 3.4rem; border-radius: 50%; border: .4rem solid var(--tusche); background: #fffaf0; } .fit-punkte i.da { background: #7cc24a; } .fit-punkte i.jetzt { background: var(--fokus); transform: scale(1.3); }
+.fit-ring { position: relative; width: 34rem; height: 34rem; display: grid; place-content: center; border-radius: 50%; border: .6rem solid var(--tusche); background: radial-gradient(circle, #fffaf0 63%, transparent 63.6%), conic-gradient(#efe3d2 calc(var(--t, 0) * 1turn), #7cc24a 0); }
+.bereit .fit-ring { background: radial-gradient(circle, #fffaf0 63%, transparent 63.6%), conic-gradient(#efe3d2 calc(var(--t, 0) * 1turn), var(--kurs) 0); }
+.fit-ring b { font-size: 11rem; line-height: 1; margin-bottom: .6rem; } .fit-ring span { max-width: 17rem; font-size: 2.6rem; line-height: 1.15; font-weight: 700; color: var(--leise); }
+
+/* Regenbogen-Teller */
+.fit-tisch { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 54rem; gap: 3rem; }
+.fit-regal { display: grid; grid-template-rows: repeat(5, 1fr); gap: 1.2rem; min-height: 0; }
+.fit-reihe { display: grid; grid-template-columns: 15rem repeat(6, 1fr); gap: 1.2rem; align-items: stretch; padding: .8rem 1rem .8rem 0; border-radius: 2.4rem; background: color-mix(in srgb, var(--f) 30%, #fffaf0); border: .4rem solid var(--tusche); min-height: 0; }
+.fit-reihe h3 { margin: 0; padding: 0 1rem 0 2rem; align-self: center; font-size: 2.7rem; line-height: 1.15; font-weight: 800; }
+.b-wurzel .fit-speise { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; border-radius: 1.8rem; --ecke: 1.8rem; border: .35rem solid rgba(74, 24, 8, .35); background: rgba(255, 250, 240, .85); }
+.fit-speise i { font: normal 6.8rem/1.1 "FF Spiel", "FF Emoji"; } .fit-speise span { max-width: 100%; font-size: 2.1rem; font-weight: 700; white-space: nowrap; }
+.fit-speise.auf { border-color: var(--tusche); background: #fff; box-shadow: inset 0 0 0 .5rem var(--f); } .fit-speise.kennt::after { content: "✔"; position: absolute; right: .7rem; top: .3rem; font: 800 2.2rem/1.3 sans-serif; color: #3d8b3a; }
+.fit-links { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.2rem; min-height: 0; padding: 2rem 2.4rem; border-radius: 3rem; border: .5rem solid var(--tusche); background: #fffaf0; text-align: center; }
+.fit-bogen { width: 40rem; } .fit-bogen svg { display: block; width: 100%; } .fit-zahl { font-size: 3.4rem; }
+.fit-teller { width: 32rem; height: 32rem; flex: none; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .4rem; padding: 4.4rem; border-radius: 50%; border: .5rem solid var(--tusche); background: radial-gradient(circle, #fff 62%, #e6eef6 63%, #fff 90%); }
+.fit-teller i { font: normal 6.6rem/1.1 "FF Spiel", "FF Emoji"; } .fit-teller span { font-size: 2.6rem; color: var(--leise); align-self: center; }
+.fit-satz { min-height: 14.6rem; font-size: 2.6rem; line-height: 1.35; }
+.b-wurzel.ab:is(.fit, .sk) .ab-marke { font-family: "FF Text", "FF Spiel", "FF Emoji", sans-serif; }

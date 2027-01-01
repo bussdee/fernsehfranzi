@@ -1,5 +1,6 @@
 """6.9.56: Shop-Vorschau - gewählter Gegenstand erscheint im Zimmer (Kleidung an Franzi, Möbel im Raum, Raum als Ansicht)."""
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -56,8 +57,8 @@ class Vorschau(unittest.TestCase):
             s.wait_for_timeout(600)
             s.keyboard.press("ArrowRight"); s.keyboard.press("ArrowRight")          # Shop
             def bis(text):
-                for _ in range(80):
-                    if s.locator(".gewaehlt .titel, .gewaehlt").filter(has_text=text).count():
+                for _ in range(400):                                               # 9.3: der Shop ist lang geworden; „Krone“ ist nicht „Krone der Mode“
+                    if s.locator(".gewaehlt .titel, .gewaehlt").filter(has_text=re.compile(text + "(?! der)")).count():
                         return
                     s.keyboard.press("ArrowDown")
                 self.fail("nicht gefunden: " + text)

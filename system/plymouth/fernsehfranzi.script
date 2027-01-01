@@ -1,0 +1,80 @@
+# FernsehFranzi 9.3.2 - Startbildschirm. Die Bilder und Maße (1920 x 1080) kommen aus werkzeuge/startbild.py.
+# Bewegt wird wenig und klein: Der Pi soll hochfahren, nicht zeichnen.
+
+breite = Window.GetWidth();
+hoehe = Window.GetHeight();
+mass = breite / 1920;
+if (hoehe / 1080 < mass) mass = hoehe / 1080;
+links = (breite - 1920 * mass) / 2;
+oben = (hoehe - 1080 * mass) / 2;
+
+fun lade (name, b, h) {
+  return Image(name).Scale(Math.Int(b * mass), Math.Int(h * mass));
+}
+fun setze (sprite, x, y, z) {
+  sprite.SetPosition(Math.Int(links + x * mass), Math.Int(oben + y * mass), z);
+}
+
+Window.SetBackgroundTopColor(0.04, 0.05, 0.14);
+Window.SetBackgroundBottomColor(0.04, 0.05, 0.14);
+hintergrund = Sprite(lade("hintergrund.png", 1920, 1080));
+setze(hintergrund, 0, 0, -10);
+
+figur[0] = lade("franzi-1.png", 671, 505);
+figur[1] = lade("franzi-2.png", 671, 505);
+figur[2] = lade("franzi-3.png", 671, 505);
+figur[3] = lade("franzi-zu.png", 671, 505);
+franzi = Sprite(figur[1]);
+setze(franzi, 625, 96, 5);
+
+punkt = lade("punkt.png", 40, 40);
+for (i = 0; i < 5; i++) {
+  punkte[i] = Sprite(punkt);
+  setze(punkte[i], 804 + 68 * i, 852, 5);
+  punkte[i].SetOpacity(0.25);
+}
+
+stern_x[0] = 150;  stern_y[0] = 130;
+stern_x[1] = 330;  stern_y[1] = 300;
+stern_x[2] = 540;  stern_y[2] = 90;
+stern_x[3] = 1330; stern_y[3] = 150;
+stern_x[4] = 1530; stern_y[4] = 330;
+stern_x[5] = 1740; stern_y[5] = 110;
+stern_x[6] = 1250; stern_y[6] = 380;
+stern_x[7] = 110;  stern_y[7] = 420;
+stern_x[8] = 1830; stern_y[8] = 470;
+stern_x[9] = 610;  stern_y[9] = 330;
+stern = lade("stern.png", 36, 36);
+for (i = 0; i < 10; i++) {
+  sterne[i] = Sprite(stern);
+  setze(sterne[i], stern_x[i], stern_y[i], 1);
+  sterne[i].SetOpacity(0.3);
+}
+
+# Winken: hin und her, dann Pause mit Blinzeln (50 Aufrufe je Sekunde, ein Schritt sind 8 davon)
+folge[0] = 0; folge[1] = 1; folge[2] = 2; folge[3] = 1; folge[4] = 0; folge[5] = 1; folge[6] = 2; folge[7] = 1;
+folge[8] = 1; folge[9] = 1; folge[10] = 1; folge[11] = 3; folge[12] = 1; folge[13] = 1; folge[14] = 1; folge[15] = 1;
+zaehler = 0;
+gezeigt = 1;
+
+fun bewegen () {
+  if (zaehler % 8 == 0) {
+    schritt = Math.Int(zaehler / 8);
+    neu = folge[schritt % 16];
+    if (neu != gezeigt) {
+      franzi.SetImage(figur[neu]);
+      gezeigt = neu;
+    }
+    for (i = 0; i < 5; i++) {
+      abstand = (schritt + 5 - i) % 5;
+      if (abstand == 0) punkte[i].SetOpacity(1);
+      else if (abstand == 1) punkte[i].SetOpacity(0.6);
+      else punkte[i].SetOpacity(0.25);
+    }
+    i = schritt % 10;
+    sterne[i].SetOpacity(1);
+    sterne[(i + 8) % 10].SetOpacity(0.3);
+  }
+  zaehler++;
+}
+Plymouth.SetRefreshFunction(bewegen);

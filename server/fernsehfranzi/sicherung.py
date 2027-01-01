@@ -39,8 +39,11 @@ DATEIEN = ("apps.json", "einstellungen.json", "familie.json", "gutscheine.json",
            "fabrikspiele-stand.json",                          # 9.0.2: Detektivfälle, Abenteuer, Quiz - Stand und Rekorde
            "retro.json",                                       # 8.1: Spielzeit je Retro-Spiel
            # 9: Diamanten-Konto mit Mein Tag (Spiegel für 8.x), Nachrichten-Eingang, Franzi, Lernstand, Tagesaufgaben - je Person
-           "diamanten.json", "eingang.json", "meintag.json", "franzi.json", "lernstand.json", "motivation.json")
+           "diamanten.json", "eingang.json", "meintag.json", "franzi.json", "abenteuer.json", "tournee.json", "schatzkiste.json", "jahrbuch.json", "fit.json",
+           "lernstand.json", "motivation.json")
 ZEICHNUNG = re.compile(r"zeichnungen/[A-Za-z0-9._-]+\.png\Z")
+ATELIER = re.compile(r"atelier/w[1-9][0-9]{0,5}\.png\Z")                     # 9.2: Mode aus dem Modeatelier
+KAPSEL = re.compile(r"zeitkapsel/k[1-9][0-9]{0,4}(-[123]\.(png|jpg)|\.wav)\Z")          # 9.3: Bilder und Ton der Zeitkapseln
 ALBUM = re.compile(r"album/a[0-9]{10}-[a-z0-9]{6}\.(jpg|png)\Z")         # 4.4: Fotos, die das Kind von Telegram übernommen hat
 PROFIL = re.compile(r"profile/(p[1-9][0-9]{0,2})/(.+)\Z", re.S)
 PROFIL_DATEIEN = tuple(n for n in DATEIEN if n in profile_mod.PERSON_DATEIEN) + ("einstellungen.json",)
@@ -68,7 +71,7 @@ def _dateien(ordner, bilder):
         for name in namen:
             if os.path.isfile(os.path.join(wo, name)):
                 yield vorn + name, os.path.join(wo, name)
-        for unter, muster in (("zeichnungen", ZEICHNUNG), ("album", ALBUM)) if bilder else ():
+        for unter, muster in (("zeichnungen", ZEICHNUNG), ("album", ALBUM), ("atelier", ATELIER), ("zeitkapsel", KAPSEL)) if bilder else ():
             if os.path.isdir(os.path.join(wo, unter)):
                 for name in sorted(os.listdir(os.path.join(wo, unter))):
                     pfad = os.path.join(wo, unter, name)
@@ -140,7 +143,7 @@ def _erlaubt(name):
     """(bekannter Name?, Name ohne Profil-Ordner)"""
     m = PROFIL.match(name)
     kurz, namen = (m.group(2), PROFIL_DATEIEN) if m else (name, DATEIEN + (INFO, profile_mod.DATEI))
-    return kurz in namen or bool(ZEICHNUNG.match(kurz) or ALBUM.match(kurz)), kurz
+    return kurz in namen or bool(ZEICHNUNG.match(kurz) or ALBUM.match(kurz) or ATELIER.match(kurz) or KAPSEL.match(kurz)), kurz
 
 
 def _profile_pruefen(inhalt):

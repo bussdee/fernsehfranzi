@@ -24,6 +24,7 @@ class Spielraum:
         with self.hub._raum_lock:
             sid = self.raum_spieler(geheim)
             self.hub.raum.neigen(sid, x, y)
+            signal = self.hub.raum.signal_fuer(sid)      # 9.1.2: Rückmeldung (Vibration) reist mit der Antwort zurück
         with self.neigung_neu:
             self.neigung_neu.notify_all()
         jetzt = self.hub.monoton()
@@ -31,6 +32,15 @@ class Spielraum:
             self._neigung_aktiv = jetzt
             with self.hub.lock:
                 self.hub.letzte_eingabe = jetzt
+        return signal
+
+    def raum_sensor(self, geheim, daten):
+        """9.1.2: Das Handy meldet, ob Neigen geht. Der Grund steht im Protokoll - so lässt sich ein gesperrter Sensor belegen."""
+        with self.hub._raum_lock:
+            sid = self.raum_spieler(geheim)
+            self.hub.raum.sensor(sid, daten.get("stand"))
+            grund = raum_mod._sauber(daten.get("grund"), 120)
+            log.info("Handy-Sensor von %s: %s%s", self.hub.raum.spieler[sid]["name"], daten.get("stand"), " (%s)" % grund if grund else "")
 
     def raum_neigungen(self):
         """(Stand, {sid: [x, y]}) oder (None, None), wenn kein Raum offen ist."""
@@ -126,13 +136,13 @@ class Spielraum:
         with self.hub._raum_lock:
             sid = self.raum_spieler(geheim)
             self.hub.raum.tick()
-            return self.hub.raum.zustand_fuer(sid)
+            return dict(self.hub.raum.zustand_fuer(sid), bewegung=self.hub.handyspiele()["bewegung"])
 
     def raum_aktion(self, geheim, daten):
         with self.hub._raum_lock:
             sid = self.raum_spieler(geheim)
             self.hub.raum.aktion(sid, daten if isinstance(daten, dict) else {})
-            zustand = self.hub.raum.zustand_fuer(sid)
+            zustand = dict(self.hub.raum.zustand_fuer(sid), bewegung=self.hub.handyspiele()["bewegung"])
         with self.hub.lock:
             self.hub.letzte_eingabe = self.hub.monoton()    # am Handy wird gespielt = aktiv (fürs Zeitkonto)
         return zustand

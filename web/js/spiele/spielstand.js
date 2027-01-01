@@ -6,6 +6,7 @@
      die Knoten verschwinden von selbst; keine Daueranimation.
    - Aussehen in /css/spiele-plus.css (einmal eingebunden, start.css bleibt unberührt). */
 import { el, protokoll, persoenlich } from "../gemeinsam.js";
+import { dingBild } from "./dinge.js";
 
 if (typeof document !== "undefined" && document.head && !document.querySelector('link[href="/css/spiele-plus.css"]')) {
   document.head.append(el("link", { rel: "stylesheet", href: "/css/spiele-plus.css" }));
@@ -85,5 +86,19 @@ export function banner(box, text, art = "rekord") {
 /** Sticker-Erfolg melden (Server: familie.ERFOLGE). */
 export function erfolg(api, art, wert) {
   if (!api?.sende) return;
-  api.sende("/api/erfolg", { art, wert }).catch(protokoll("/api/erfolg"));
+  api.sende("/api/erfolg", { art, wert }).then((a) => andenkenKarte(a?.andenken)).catch(protokoll("/api/erfolg"));
+}
+
+/** 9.3: gefundene Andenken als Karte unten links - sie fängt keine Tasten ab und geht von selbst wieder weg. */
+let andenkenReihe = Promise.resolve();
+export function andenkenKarte(neu) {
+  for (const m of neu || []) {
+    andenkenReihe = andenkenReihe.then(() => new Promise((fertig) => {
+      const k = el("div", { class: "sp-andenken", role: "status" }, el("span", { class: "sp-andenken-bild" }, m.ding ? dingBild(m.ding.id) : "🏅"),
+        el("div", {}, el("small", { text: m.ding ? "Andenken gefunden!" : "Geschafft!" }), el("b", { text: m.ding ? m.ding.name : m.text }),
+          el("span", { text: [m.ding ? "steht jetzt für Franzis Zimmer bereit" : "", m.diamanten ? `+${m.diamanten} 💎` : ""].filter(Boolean).join(" · ") })));
+      document.body.append(k);
+      setTimeout(() => { k.remove(); fertig(); }, 7000);
+    }));
+  }
 }

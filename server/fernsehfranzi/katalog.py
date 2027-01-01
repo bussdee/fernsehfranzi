@@ -21,7 +21,8 @@ EINGABE = ("tasten", "maus")
 BEREICHE = ("", "start", "spiele", "lernen", "internet", "netzwerk", "musik", "filme", "retro", "tag", "familie", "ruhe", "kreativ")   # 8.0.209: netzwerk   # 3.5: Startseite (leer = automatisch)
 # 9.0.2: Diese Apps haben seit Version 9 einen eigenen Ort (gemeinsam.js ORT), den man vorher nicht wählen konnte
 NEUER_ORT = ("gute-nacht", "kinderwelten", "familie", "spiel-meintag", "spiel-kalender", "spiel-wecker", "spiel-schule", "spiel-wetter", "spiel-aufgaben",
-             "spiel-konto", "spiel-gestalten", "spiel-franzi", "spiel-nachrichten", "spiel-fotoalbum", "spiel-hilfe", "spiel-radar", "spiel-kinderwelten")
+             "spiel-konto", "spiel-shop", "spiel-gestalten", "spiel-franzi", "spiel-nachrichten", "spiel-fotoalbum", "spiel-hilfe", "spiel-radar", "spiel-kinderwelten",
+             "spiel-schatzkiste", "spiel-fit")
 KENNUNG = re.compile(r"[a-z][a-z0-9-]{0,31}\Z")
 FARBE = re.compile(r"#[0-9a-fA-F]{6}\Z")
 DOMAIN = re.compile(r"(?=.{1,253}\Z)(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\Z")

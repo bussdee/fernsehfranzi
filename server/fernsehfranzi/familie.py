@@ -82,6 +82,8 @@ STICKER = [
     ("bass-leiter", "Leiter-Akrobatin", "🪜", "Die Rock-Leiter auf dem Bass gespielt"),
     ("bass-blues", "Blues-Schwester", "🎷", "Den zwölftaktigen Blues geschafft"),
     ("bass-weltreise", "Weltreisende", "🌍", "Das Finale der Musik-Weltreise gespielt"),
+    ("bass-klassik", "Gala-Star", "🎻", "Die große Gala in der Konzerthalle gespielt"),
+    ("bass-solo", "Solo-Star", "🎆", "Das große Solo auf dem Solo-Dach gespielt"),
     ("lernen-60", "Fleißig gelernt", "📚", "Eine Stunde gelernt"),
     ("pause", "Bewegungs-Held", "🤸", "Eine Bewegungspause mitgemacht"),
     ("duell", "Duell-Sieg", "🤝", "Zu zweit gewonnen – bei „Vier in einer Reihe“ oder mit Handys"),
@@ -138,7 +140,10 @@ ERFOLGE = {
     # 8.1 (A11): Wert = höchste Stufe / Anzahl (Server merkt sich das Beste)
     "memory-franzi": [(1, "memory-franzi")], "memory-sets": [(8, "memory-sets")], "garten-stufe": [(5, "garten-meister")],
     "labyrinth": [(5, "labyrinth-burg"), (10, "labyrinth-drache")], "huepfen": [(1, "huepfen-1"), (12, "huepfen-alle")],
+    # 9.3: nur für Andenken (abenteuer.AUS_ERFOLG), ohne Sticker
+    "karaoke": [], "stimme": [], "raum": [], "bilder": [], "detektiv": [], "abzeichen": [], "tournee": [], "post": [], "kapsel": [], "fit": [], "probiert": [], "regenbogen": [],
 }
+SUMMEN = ("griffbrett", "gehoer", "uhr", "englisch", "karaoke", "stimme", "raum")       # zählen über alle Tage zusammen
 
 
 def _uhr(text):
@@ -565,7 +570,7 @@ class Familie:
         if art not in ERFOLGE or not isinstance(wert, (int, float)) or isinstance(wert, bool):
             raise ValueError("Unbekannter Erfolg.")
         wert = max(0, min(int(wert), 100000))
-        if art in ("griffbrett", "gehoer", "uhr", "englisch"):        # Summen über alle Tage
+        if art in SUMMEN:
             wert = self.zustand["erfolge"].get(art, 0) + wert
         self.zustand["erfolge"][art] = max(self.zustand["erfolge"].get(art, 0), wert)
         neu = [sid for schwelle, sid in ERFOLGE[art] if self.zustand["erfolge"][art] >= schwelle and self.sticker(sid)]
@@ -577,6 +582,7 @@ class Familie:
             self.sticker("maler-1")
         if anzahl >= 10:
             self.sticker("maler-10")
+        self.erfolg("bilder", anzahl)
 
     def album(self):
         aus = []

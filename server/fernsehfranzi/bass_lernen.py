@@ -35,6 +35,8 @@ REGIONEN = [
     {"id": "basslinien", "name": "Die Basslinien-Arena", "symbol": "🏟️"},                    # 8.0.183
     {"id": "groove", "name": "Der Groove-Keller", "symbol": "🕺"},                             # 9.1: mit Schlagzeug
     {"id": "stile", "name": "Die Musik-Weltreise", "symbol": "🌍"},                            # 9.1: Rock, Reggae, Blues …
+    {"id": "klassik", "name": "Die Konzerthalle", "symbol": "🎻"},                             # 10.0: berühmte Melodien
+    {"id": "solo", "name": "Das Solo-Dach", "symbol": "🎆"},                                   # 10.0: Läufe, Füller, eigene Soli
 ]
 
 FAEHIGKEITEN = {
@@ -46,7 +48,7 @@ FAEHIGKEITEN = {
     "linie_lernen": "Basslinien lernen", "linie_takt": "Basslinien im Takt",                                      # 8.0.183
     "griff_d": "Greifen auf der D-Saite", "saiten_wechsel": "Saiten wechseln", "tempo": "Schneller spielen",    # 8.0.256
     "puls": "Den Puls halten", "achtel": "Achtelnoten", "groove": "Mit dem Schlagzeug spielen", "sprung": "Quinten und Oktaven",
-    "stile": "Musikstile spielen",                                                                               # 9.1
+    "stile": "Musikstile spielen", "melodie": "Berühmte Melodien", "solo": "Soli und Füller",                                                                               # 9.1
 }
 
 # typ: kennenlernen (irgendein Ton) · ton (Saiten der Reihe nach) · mix (zufällige Reihenfolge) · rhythmus (Muster zum Metronom)
@@ -248,6 +250,50 @@ MISSIONEN += [                                                                  
             "Und wieder herunter, Stufe für Stufe."),
     _uebung("leiter-3", "Die Rock-Leiter", "griffbrett", "leiter-1", "tonleiter saiten_wechsel", 60, "E E3 A A2 D D2 D A2 A E3 E . ",
             "Fünf Töne, die immer nach Rock klingen. Damit kannst du dir eigene Soli ausdenken.", punkte=30, sticker="bass-leiter"),
+]
+# 10.0: Konzerthalle - berühmte Melodien, alle gemeinfrei (Pachelbel, Bach, Mozart, Beethoven, Offenbach, Grieg, Volkslied)
+_BERGKOENIG = "E E2 E3 A A2 E3 A2 . A1 E2 A1 . A E1 A . E E2 E3 A A2 E3 A2 D2 D A2 E3 A2 D . . . "
+_BEETHOVEN = ". G G G D1 . . . . D3 D3 D3 D . . . "
+_NACHTMUSIK = "D . . A D . . A D A D D4 G2 . . . "
+MISSIONEN += [
+    _uebung("klassik-kanon", "Der Kanon mit acht Tönen", "klassik", "groove-8", "melodie griff_a", 84, "D . A . A2 . E2 . E3 . D . E3 . A . " * 2,
+            "Der Bass in Pachelbels Kanon spielt nur acht Töne, immer wieder im Kreis. Das ganze Orchester verlässt sich auf ihn!"),
+    _uebung("klassik-schicksal", "Da-da-da-daaa!", "klassik", "klassik-kanon", "melodie pausen", 60, _BEETHOVEN * 2,
+            "So klopft das Schicksal an die Tür, hat Beethoven gesagt. Erst Luft holen, dann drei schnelle Töne und ein langer.", teilung=2),
+    _uebung("klassik-nacht", "Eine kleine Nachtmusik", "klassik", "klassik-schicksal", "melodie saiten_wechsel", 60,
+            _NACHTMUSIK + "G . . D2 G . . D2 G D2 A4 D2 A . . . ", "Mozart schrieb das für ein Fest im Garten. Frage und Antwort: zuerst geht es hinauf, dann hinunter.", teilung=2),
+    _uebung("klassik-orgel", "Die Gruselorgel", "klassik", "klassik-schicksal", "melodie tonleiter", 52, "G2 G G2 . . . . . G D3 D2 D A4 . D . " * 2,
+            "Huuu! Bachs Orgelstück kennst du aus jedem Gruselschloss. Lass den langen Ton richtig stehen.", teilung=2, band=True),
+    _uebung("klassik-koenig", "Der Bergkönig schleicht", "klassik", "klassik-nacht", "melodie tonleiter griff_e", 52, _BERGKOENIG,
+            "Der König der Trolle schleicht durch seine Halle. Ganz leise und gleichmäßig, auf Zehenspitzen!", teilung=2),
+    _uebung("klassik-tanz", "Der Kosakentanz", "klassik", "klassik-koenig", "melodie griff_a", 60, "D2 . A2 A3 D . A3 A2 A . A A3 D2 . D A3 A2 . . A3 D . D2 . A3 . A . A . . . ",
+            "Ein altes russisches Lied über einen Händler mit vollem Korb. Viele kennen es aus einem Spiel mit Klötzchen.", teilung=2, band=True),
+    _uebung("klassik-cancan", "Can-Can", "klassik", "klassik-tanz", "melodie achtel tonleiter", 56,
+            "A . . . A2 D A4 A2 D2 . D2 . D2 D4 A4 D A2 . A2 . A2 D A4 A2 A G2 G1 D4 D2 D A4 A2 A . . . . . . . ",
+            "Beine hoch! In Paris tanzt dazu eine ganze Reihe Tänzerinnen. Fang gemütlich an.", teilung=2, band=True, punkte=30),
+    _uebung("klassik-rennt", "Der Bergkönig rennt", "klassik", "klassik-koenig", "melodie tempo", 70, _BERGKOENIG * 2,
+            "Erwischt! Jetzt rennen alle Trolle los. Dieselben Töne wie vorher, nur schneller und mit Schlagzeug.", teilung=2, band=True, punkte=30),
+    _uebung("klassik-gala", "Die große Gala", "klassik", "klassik-rennt", "melodie groove", 60,
+            _BEETHOVEN + _NACHTMUSIK + _BERGKOENIG, "Alle Stars auf einer Bühne: Beethoven, Mozart und der Bergkönig. Verbeugen nicht vergessen!", teilung=2, band=True, punkte=50, sticker="bass-klassik"),
+]
+MISSIONEN += [                                                                   # 10.0: Solo-Dach - eigene Muster
+    _uebung("solo-frage", "Frage und Antwort", "solo", "leiter-3", "solo pausen", 58, "E E3 A . . . . . A A2 E . . . . . " * 2,
+            "Ein Solo ist wie ein Gespräch: Erst fragst du, dann wartest du, dann kommt die Antwort.", teilung=2, band=True),
+    _uebung("solo-treppe", "Die Rock-Treppe", "solo", "solo-frage", "solo tonleiter", 52, "E E3 A A2 D D2 G G2 G D2 D A2 A E3 E . ",
+            "Die Rock-Leiter über alle vier Saiten, hinauf und wieder hinunter.", teilung=2, band=True),
+    _uebung("solo-blau", "Der blaue Ton", "solo", "solo-treppe", "solo stile", 54, "E E3 A A1 A E3 E . E E3 A A1 A2 . E . ",
+            "Zwischen zwei Tönen wohnt ein schräger: der blaue Ton. Er klingt falsch und gerade deshalb cool.", teilung=2, band=True),
+    _uebung("solo-schleicher", "Der Schleicher", "solo", "solo-blau", "solo griff_e griff_a", 50, "E E1 E2 E3 E4 . A . A A1 A2 A3 A4 . D . ",
+            "Bund für Bund, jeder Finger einmal: eins, zwei, drei, vier. So schleicht sich der Bass an.", teilung=2),
+    _uebung("solo-galopp", "Oktav-Galopp", "solo", "solo-treppe", "solo sprung achtel", 56, "E E D2 . E E D2 . A A G2 . A A G2 . " * 2,
+            "Da-da-dum, da-da-dum: Dein Bass galoppiert davon!", teilung=2, band=True),
+    _uebung("solo-fuell", "Der Füller", "solo", "solo-galopp", "solo groove", 60, "E . E . E . E . E . E . A2 A E3 . " * 2,
+            "Erst Groove, dann ein kurzer Lauf am Ende. Das nennt man Fill. Danach landest du wieder auf der Eins.", teilung=2, band=True),
+    _uebung("solo-rakete", "Die Raketen-Linie", "solo", "solo-fuell", "solo tempo achtel", 66, "E E E3 E A E E3 E A A D A D2 A D A " * 2,
+            "Tiefer Ton als Startrampe, darüber fliegen die anderen. Schön locker bleiben!", teilung=2, band=True, punkte=30),
+    _uebung("solo-finale", "Dein großes Solo", "solo", "solo-rakete", "solo groove sprung", 62,
+            "E E3 A . A2 A E3 E D2 . D A2 . A E3 . E E D2 . E E D2 . A A G2 . A2 A E3 . E E1 E2 E3 E4 A A1 A2 E . D2 . E . . . ",
+            "Scheinwerfer an! Alles, was du auf dem Dach gelernt hast, in einem Solo.", teilung=2, band=True, punkte=50, sticker="bass-solo"),
 ]
 for _m in MISSIONEN:
     if _m["typ"] == "rhythmus" and "toene" in _m:

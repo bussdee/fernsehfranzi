@@ -20,12 +20,12 @@ ALT_MINUTEN = {"belohnung_min": "belohnung_sterne", "serie_min": "serie_sterne"}
 SERIE_WAHL = (0, 3, 5, 7, 14)                # alle N Tage am Stück eine Serien-Belohnung (0 = aus)
 TEXT_MAX = 60
 AUFGABEN = {   # id: (Text am TV, Symbol, Bedingung im Kontext, Punkte für die Truhe)
-    "lernen": ("Eine Lernrunde spielen", "🎓", "lernrunden", 1),
-    "lernen2": ("Zwei Lernrunden spielen", "🎓", "lernrunden2", 1),
+    "lernen": ("Eine Lernrunde spielen", "📚", "lernrunden", 1),
+    "lernen2": ("Zwei Lernrunden spielen", "📚", "lernrunden2", 1),
     "lesen": ("Einen Text lesen (Lesen & verstehen)", "📖", "lesen", 1),
     "liste": ("Eine Liste in „Mein Tag“ schaffen", "📋", "liste", 1),
     "ranzen": ("Den Ranzen packen", "🎒", "ranzen", 1),
-    "franzi": ("Franzi füttern oder waschen", "🐾", "franzi", 1),
+    "franzi": ("Franzi füttern oder waschen", "🍎", "franzi", 1),
     "bass": ("%d Minuten Bass üben" % 5, "🎸", "bass", 2),          # 8.0.314: jeden Tag, solange das Bass-Abenteuer an ist
 }
 BASS_MIN = 5                 # so viele Minuten im Bass-Abenteuer (Übungs-Tagebuch) zählen als „Bass geübt“

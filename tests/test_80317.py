@@ -135,7 +135,7 @@ class AmFernseher(unittest.TestCase):
         for _ in range(3):
             s.keyboard.press("ArrowDown")
         s.keyboard.press("ArrowRight")                                              # Farbe: Gold -> Pink
-        for _ in range(4):                                                          # 9.0.6: davor „Meine Diamanten“
+        for _ in range(5):                                                          # v10: davor „Heute für dich“ und „Meine Diamanten“
             s.keyboard.press("ArrowDown")
         s.wait_for_selector(".gestalten-zeile.gewaehlt[data-id=info-kalender]")
         s.keyboard.press("Enter")                                                   # Karte „Heute & morgen“ aus

@@ -70,6 +70,19 @@ class FranziWelt:
                 return True
             return not (z.get("abenteuer") or self._in_der_schule(z, jetzt, ferien))
 
+    def nachtzimmer(self):
+        """v10: was das Nachtbild bei „Gute Nacht“ braucht - ihr Zimmer mit Möbeln; ohne Franzi bleibt der Sternenhimmel."""
+        if not self.hub.franzi()["aktiv"]:
+            return {"aktiv": False}
+        da = self.franzi_sichtbar()
+        with self.hub.lock:
+            z = self.hub.franzi_zustand if isinstance(self.hub.franzi_zustand, dict) else {}
+            raum = z.get("raum") if z.get("raum") in franzi_mod.NACHT_RAEUME else franzi_mod.NACHT_RAEUME[0]
+            symbole = {k[0]: k[3] for k in franzi_mod.KATALOG}
+            dinge = [[i, *v[:3], symbole.get(i, "")] for i, v in ((z.get("zimmer") or {}).get(raum) or {}).items() if isinstance(v, (list, tuple)) and len(v) >= 3]
+            gewachsen = franzi_mod.wachstum(z, self.hub.uhr()) if z else {}
+        return {"aktiv": True, "da": da, "raum": raum, "dinge": sorted(dinge, key=lambda d: d[3]), "wachstum": gewachsen, "poster": self.hub.abenteuer.poster()}
+
     def _bleibt_daheim(self, z, jetzt):
         """Krank geht Franzi nicht in die Schule - auch nicht mit der Laune „krank“ oder „traurig“ (9.0.10: sonst kann sie niemand trösten)."""
         return bool(franzi_mod.krank(z, jetzt)) or franzi_mod.laune(z, jetzt) in ("krank", "traurig")
@@ -152,6 +165,7 @@ class FranziWelt:
         aus = franzi_mod.fuer_tv(dict(self.hub.franzi(), _kind=str(self.hub.einstellungen.get("name") or "")), self.hub.franzi_zustand, jetzt, self.hub._franzi_sterne(jetzt), satz,
                                  wetter=wetter, warm=bool(temp and temp >= self.hub.FRANZI_WARM_C),
                                  sammeltage=self.hub.diamanten.sammeltage, reaktion=reaktion, musik=self.hub.archiv_bereit("musik"))
+        aus["angezogen"], aus["poster"] = aus["angezogen"] + self.hub.abenteuer.getragen(), self.hub.abenteuer.poster()      # 9.2: aus dem Modeatelier
         aus["liederbox"] = (franzi_mod.liederbox_info(self.hub.franzi_zustand, len(self.hub.band_songs()["songs"]))   # 8.0.119/285
                             if "spielzeug-liederbox" in self.hub.franzi_zustand.get("besitz", []) and self.hub.klaenge_ordner("timer") else None)
         aus["lieder_da"] = bool(self.hub.klaenge_ordner("timer"))
@@ -270,6 +284,8 @@ class FranziWelt:
                 z = franzi_mod.gespielt(z, jetzt, werte.get("spiel"), werte.get("punkte") or 0)
             elif aktion == "anziehen":
                 z = franzi_mod.anziehen(z, jetzt, werte.get("item"), werte.get("an", True) is not False)
+                if franzi_mod.KLEIDUNG_TEIL.get(werte.get("item")) == "hut" and werte.get("an", True) is not False:
+                    self.hub.abenteuer.anderer_hut()
             elif aktion == "raum":
                 z = franzi_mod.raum_wechseln(z, jetzt, str(werte.get("raum") or ""))
             elif aktion == "gefuettert":                      # 8.0.7: Füttern-Minispiel
@@ -356,7 +372,7 @@ class FranziWelt:
         return {"an": True, "stoerung": neu}
 
     # 9.0.11: Lange laut mitten in der Nacht - Franzi bittet am Fernseher um Ruhe, die Eltern bekommen auf Wunsch eine Nachricht
-    BITTEN_MAX, BITTE_HOECHSTENS_S, BITTE_LAUT = 3, 150, 40
+    BITTEN_MAX, BITTE_HOECHSTENS_S, BITTE_LAUT, TV_WARTEN_S = 3, 150, 40, 90
 
     def _tv_beschaeftigt(self):
         """Läuft etwas (App, Video, Hörbuch, Wecker, Liste, RetroPie)? Dann stört Franzi nicht."""
@@ -373,19 +389,37 @@ class FranziWelt:
                 " Franzi bittet gerade am Fernseher, wieder ins Bett zu gehen." if gebeten else ""))
 
     def nachtbitte(self, grund):
-        """Fernseher an, eine verschlafene Franzi bittet leise um Ruhe. Danach geht er wieder aus (nachtbitte_ende)."""
+        """Fernseher an, eine verschlafene Franzi bittet leise um Ruhe. Danach geht er wieder aus (nachtbitte_ende).
+        9.2: Erst wenn der Fernseher sich als eingeschaltet meldet (tv_gemeldet), kommt Franzi. Bis dahin bleibt das Bild dunkel."""
         h = self.hub
         if self._bitte or self._tv_beschaeftigt():
             return False
         log.info("Franzi bittet um Nachtruhe (%s).", grund)
-        h.schlafen = False
+        self._bitte = {"wartet": h.monoton() + self.TV_WARTEN_S, "laut": None}
         h.cec_befehl("an")
+        return True
+
+    def tv_gemeldet(self, an):
+        """Eingabe-Dienst: Antwort des Fernsehers nach „an“"""
+        if self._bitte and self._bitte.get("wartet"):
+            log.info("Franzis Nachtbitte: Fernseher %s.", "ist an" if an else "meldet sich nicht als eingeschaltet")
+            self._nachtbitte_zeigen()
+
+    def _nachtbitte_zeigen(self):
+        h = self.hub
+        with h.lock:
+            if not self._bitte or not self._bitte.get("wartet"):
+                return
+            self._bitte["wartet"] = 0
+        if self._tv_beschaeftigt():                                     # inzwischen ist jemand wach und macht etwas an
+            self._bitte = None
+            return
+        h.schlafen = False
         laut = h.system.lautstaerke_setzen(self.BITTE_LAUT)
         self._bitte = {"bis": h.monoton() + self.BITTE_HOECHSTENS_S, "laut": laut}
         if laut is not None and laut < self.BITTE_LAUT:                 # war schon leiser eingestellt: so lassen
             h.system.lautstaerke_setzen(laut)
         h.auftrag("anker", anker="#nachtbitte")
-        return True
 
     def nachtbitte_ende(self, wach=False):
         """Die Seite ist fertig (oder meldet sich nicht mehr). wach: jemand hat eine Taste gedrückt, der Fernseher bleibt an."""
@@ -399,7 +433,11 @@ class FranziWelt:
             self.hub.nachts_aus("Nach Franzis Bitte um Nachtruhe")
 
     def nachtbitte_takt(self):
-        if self._bitte and self.hub.monoton() > self._bitte["bis"]:
+        if self._bitte and self._bitte.get("wartet"):
+            if self.hub.monoton() > self._bitte["wartet"]:
+                log.warning("Franzis Nachtbitte: keine Antwort vom Fernseher, sie kommt trotzdem.")
+                self._nachtbitte_zeigen()
+        elif self._bitte and self.hub.monoton() > self._bitte["bis"]:
             self.nachtbitte_ende()
 
     def franzi_laerm_liste(self):

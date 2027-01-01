@@ -137,6 +137,8 @@ Takt 0, wo die Melodie wirklich einsetzt, Stimmung in Cent) und packt `song.json
 
 ### 4.3 Fertige YuE2-Songs → drei Stufen (`yue_bass.py`, neu in 8.1)
 
+Anleitung zum Nachmachen: [BAND-SONGS.md](BAND-SONGS.md). `songs_packen.sh` ruft dieses Werkzeug mit `--fertig` auf (je Lied ein ZIP in `Fertig/`), 2/4-Takt geht seit 10.0.
+
 Der Weg für Lieblingssongs: YuE2 hat aus Liedtext + Stil + Notenplan einen Song erzeugt. Je Fassung liegt ein Ordner mit
 `audio.flac`, `score.abc` und `request.json` vor.
 

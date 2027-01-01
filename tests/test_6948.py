@@ -83,26 +83,27 @@ class Seite(unittest.TestCase):
             s.wait_for_timeout(500)
             s.evaluate("FernsehFranzi.zeige('archiv-musik')")
             s.keyboard.press("Enter")
-            s.wait_for_selector(".overlay.musik .mu-karte")
+            s.wait_for_selector(".overlay.musik .rg-karte[data-id=einzeln]")
+            s.wait_for_timeout(500)                                         # die Seite gleitet kurz herein
             # 8.0.211: die Seite steht im Bild (nicht unter dem Bildschirmrand, wie mit .overlay:has(> .franzi-ecke))
             self.assertEqual(s.evaluate("document.querySelector('.overlay.musik').getBoundingClientRect().top"), 0)
-            self.assertEqual(s.locator(".mu-karte").count(), 2)            # Album + Einzelne Lieder
+            self.assertEqual(s.locator('.musik .rg-karte[data-id="Bibi Blocksberg"]').count(), 1)
+            s.click('.musik .rg-karte[data-id="Bibi Blocksberg"]')
+            s.wait_for_selector(".mb-lied")
             s.keyboard.press("ArrowDown")
-            s.keyboard.press("Enter")
-            s.wait_for_selector(".mu-titel")
-            self.assertEqual(s.locator(".mu-titel").count(), 3)
+            self.assertEqual(s.locator(".mb-lied").count(), 3)
             s.keyboard.press("Enter")                                       # ersten Titel abspielen
-            s.wait_for_selector(".mu-leiste:not([hidden]) .mu-jetzt b")
+            s.wait_for_selector(".mb-leiste:not([hidden]) .mb-leiste-text b")
             self.assertEqual(s.locator(".hb-wahl, .hb-schwarz").count(), 0, "kein Schlaf-Timer, kein dunkles Bild")
-            self.assertIn("Folge 1", s.inner_text(".mu-jetzt b"))
+            self.assertIn("Folge 1", s.inner_text(".mb-leiste-text b"))
             s.keyboard.press("ArrowRight")                                  # ⭐ neben dem Titel
             s.keyboard.press("Enter")
-            s.wait_for_selector(".mu-titel-reihe .mu-knopf.an")
+            s.wait_for_selector(".mb-lied-reihe .mb-rund.an")
             self.assertEqual(hub.favoriten("archiv-musik"), ["Bibi Blocksberg/Folge 1.wav"])
             s.keyboard.press("MediaTrackNext")
-            s.wait_for_selector(".mu-jetzt b:has-text('Folge 2')")
+            s.wait_for_selector(".mb-leiste-text b:has-text('Folge 2')")
             s.keyboard.press("Escape")                                      # zurück zu den Alben
-            s.wait_for_selector(".mu-raster")
+            s.wait_for_selector(".mb-buehne")
             self.assertEqual(fehler, [])
             b.close()
 

@@ -3,7 +3,7 @@
  * Gedacht für PC/Tablet im Querformat (das Raster scrollt waagerecht). Gespeichert nur auf dem Fernseher (bass_linien.json).
  */
 import { hole, sende, el, anfrageKopf } from "./gemeinsam.js";
-import { karte, hilfe, knopf, zeige, fehlerText } from "./eltern-helfer.js";
+import { karte, hilfe, knopf, schalter, zeige, fehlerText } from "./eltern-helfer.js";
 import { tabLesen, TAB_SAITEN } from "./spiele/bass-tab.js";
 
 export function karteBassFortschritt() {
@@ -184,37 +184,46 @@ export function karteBandSongs() {
   }));
   const zeileF = (text, feld) => el("label", { class: "eh-zeile eh-band-feld" }, el("span", { text }), feld);
   /* 8.0.285: Spaß-Fassung - ohne Sterne, außerhalb der Freischalt-Reihe */
-  const spassFeld = (an) => { const c = el("input", { type: "checkbox", class: "eh-band-spass" }); c.checked = Boolean(an); return c; };
+  const spassFeld = (an) => { const c = el("input", { type: "checkbox", class: "eh-schalter eh-band-spass" }); c.checked = Boolean(an); return c; };
   const spassZeile = (feld) => el("label", { class: "eh-zeile eh-band-feld" }, el("span", { text: "🎉 Nur zum Spaß (ohne Sterne)" }), feld);
+  /* 9.3: Ausschalten und Löschen stehen sichtbar auf der Karte; der Schalter an der Überschrift gilt für alle Fassungen des Songs */
+  const schalten = (ids, an) => sende("/api/eltern/band-songs-schalten", { ids, an }).then(laden).catch((e) => zeige(fehlerText(e), true));
+  const anSchalter = (songs, name) => {
+    const c = schalter(songs.some((x) => !x.aus), (an) => schalten(songs.map((x) => x.id), an));
+    c.setAttribute("aria-label", `„${name}“ am Fernseher zeigen`);
+    return el("label", { class: "eh-band-an" }, el("small", { text: songs.some((x) => !x.aus) ? "an" : "aus" }), c);
+  };
   function songKarte(s) {
     const titel = el("input", { type: "text", maxlength: 40, value: s.titel, class: "eh-breit" });
     const linie = linienWahl(s.linie);
     const tempo = zahl(s.tempo, { min: 40, max: 200, step: "0.01" });
     const start = zahl(s.start, { min: 0, max: 60, step: "0.001" });
     const einsaetze = el("input", { type: "text", value: s.einsaetze.join(", "), class: "eh-breit" });
-    const spass = spassFeld(s.spass);
+    const spass = spassFeld(s.spass), leicht = spassFeld(s.leicht);
     const text = el("textarea", { class: "eh-breit eh-band-text", rows: 4, maxlength: 3000,
                                   placeholder: "Liedtext für Karaoke – je Einsatz eine Strophe, Strophen durch eine Leerzeile trennen" });
     text.value = s.text || "";                                                     /* 8.0.291 */
     /* 8.0.309: eingeklappt - Titel, was gespielt wird, Abspielen; die Einstellungen erst beim Aufklappen (18+ Songs bleiben übersichtlich) */
     const was = s.stufen?.length ? s.stufen.join(" · ") : `Linie: ${linien.find((l) => l.id === s.linie)?.titel || s.linie || "–"}`;
-    return el("div", { class: "eh-eintrag spalte eh-band-song" + (s.spass ? " eh-band-spass" : "") },
+    return el("div", { class: "eh-eintrag spalte eh-band-song" + (s.spass ? " eh-band-spass" : "") + (s.aus ? " eh-band-aus" : "") },
       el("div", { class: "eh-band-kopf" },
         el("span", { class: "eh-band-marke", text: s.spass ? "🎉" : "🤘" }),
         el("span", { class: "eh-band-name" }, el("b", { text: s.titel }),
-          el("small", { text: `${was} · ${Math.round(s.tempo)}/min${s.text ? " · 🎤 Text" : ""}${s.spass ? " · zum Spaß" : ""}` }))),
+          el("small", { text: `${was} · ${Math.round(s.tempo)}/min${s.text ? " · 🎤 Text" : ""}${s.spass ? " · zum Spaß" : ""}${s.leicht ? " · 🌱 leicht" : ""}` })),
+        el("span", { class: "eh-band-tun" }, anSchalter([s], s.titel),
+          knopf("🗑️", () => (confirm(`„${s.titel}“ mit Aufnahme löschen? Das lässt sich nicht rückgängig machen.`) ? sende("/api/eltern/band-song-loeschen", { id: s.id }).then(laden) : Promise.resolve()),
+            "leise gefahr eh-band-weg", ""))),
       el("audio", { controls: true, preload: "none", src: s.url }),
       el("details", { class: "eh-mehr eh-band-einst" }, el("summary", { text: "✏️ Einstellungen" }),
         zeileF("Titel", titel),
         s.stufen?.length ? zeileF("Bass-Linien (aus dem Paket)", el("span", { text: s.stufen.join(" · ") })) : zeileF("Bass-Linie", linie),   /* 8.1 */
         zeileF("Tempo (Schläge/min)", tempo),
         zeileF("Takt 0 beginnt bei (Sekunden)", start), zeileF("Linie setzt ein in Takt", einsaetze), spassZeile(spass),
+        el("label", { class: "eh-zeile eh-band-feld" }, el("span", { text: "🌱 Leichter Song (steht vorn, eigene Freischalt-Reihe)" }), leicht),
         el("details", { class: "eh-mehr", open: false }, el("summary", { text: s.text ? "🎤 Liedtext (Karaoke)" : "🎤 Liedtext für Karaoke hinzufügen" }), text),
         el("div", { class: "eh-reihe eng" },
           knopf("Speichern", () => sende("/api/eltern/band-song-aendern", { id: s.id, titel: titel.value, linie: s.stufen?.length ? "" : linie.value, tempo: tempo.value,
-            start: start.value, einsaetze: einsaetze.value, spass: spass.checked, text: text.value }).then(laden), "haupt", "Gespeichert ✔"),
-          knopf("Löschen", () => (confirm(`„${s.titel}“ mit Aufnahme löschen?`) ? sende("/api/eltern/band-song-loeschen", { id: s.id }).then(laden) : Promise.resolve()),
-            "leise gefahr", "Gelöscht ✔"))));
+            start: start.value, einsaetze: einsaetze.value, spass: spass.checked, leicht: leicht.checked, text: text.value }).then(laden), "haupt", "Gespeichert ✔"))));
   }
   function formular() {
     const datei = el("input", { type: "file", accept: "audio/*,.ogg,.opus,.flac,.mp3,.wav,.webm,.zip" });
@@ -264,14 +273,14 @@ export function karteBandSongs() {
         const name = erster.gruppe || erster.titel.replace(/\s*\([^()]*\)\s*$/, "") || erster.titel;
         const normal = alle.filter((x) => !x.spass), extra = alle.filter((x) => x.spass);
         return el("div", { class: "eh-band-familie" },
-          el("h4", { class: "eh-hs-gruppe", text: name }),
+          el("div", { class: "eh-band-kopf" }, el("h4", { class: "eh-hs-gruppe", text: name }), alle.length > 1 ? anSchalter(alle, `${name}, alle Fassungen`) : null),
           ...normal.map(songKarte),
           ...(extra.length ? [el("details", { class: "eh-mehr eh-band-extra" },
             el("summary", { text: `🎉 ${extra.length} Spaß-Fassung${extra.length > 1 ? "en" : ""}: ${extra.map((x) => x.titel.match(/\(([^()]+)\)\s*$/)?.[1] || x.titel).join(", ")}` }),
             ...extra.map(songKarte))] : []));
       });
       const spass = d.songs.filter((x) => x.spass).length;
-      ueberblick.textContent = d.songs.length ? `${familien.size} Songs · ${d.songs.length} Aufnahmen (davon ${spass} zum Spaß) · Platz für ${Math.max(0, 30 - d.songs.length)} weitere` : "";
+      ueberblick.textContent = d.songs.length ? `${familien.size === 1 ? "1 Song" : familien.size + " Songs"} · ${d.songs.length === 1 ? "1 Aufnahme" : d.songs.length + " Aufnahmen"}${spass ? ` (davon ${spass} zum Spaß)` : ""} · Platz für ${Math.max(0, 60 - d.songs.length)} weitere` + (d.songs.some((x) => x.aus) ? ` · ${d.songs.filter((x) => x.aus).length} ausgeschaltet` : "") : "";
       liste.replaceChildren(...(d.songs.length ? gruppen : [el("p", { class: "eh-app-stand", text: "Noch kein Band-Song." })]));
       neu.replaceChildren(el("details", { class: "eh-mehr eh-band-neu", open: !d.songs.length }, el("summary", { text: "➕ Neuen Band-Song oder Paket (ZIP) hochladen" }), formular()));
     } catch (e) { liste.replaceChildren(el("p", { text: "⚠️ " + fehlerText(e) })); }
@@ -282,7 +291,8 @@ export function karteBandSongs() {
           "Die Linie kommt aus „Meine Songs“ (auch die Kinderlieder). Tempo, Beginn von Takt 0 und die Takte, in denen die Linie einsetzt, " +
           "müssen zur Aufnahme passen – sonst laufen Noten und Musik auseinander. Ein Band-Song-Paket (ZIP mit song.json) bringt alles schon mit. " +
           "Am Fernseher wird die Aufnahme unten herum leiser gefiltert, damit das Mikrofon den Bass eures Kindes hört. Am besten OGG oder MP3 (klein). " +
-          "Freischalten: Der erste Band-Song ist frei, jeder weitere ab ⭐⭐ beim Song davor (Reihenfolge wie hier). " +
+          "Der Schalter zeigt einen Song am Fernseher oder lässt ihn weg, der Mülleimer löscht ihn samt Aufnahme. " +
+          "Freischalten: Der erste Band-Song ist frei, jeder weitere ab ⭐⭐ beim Song davor (Reihenfolge wie hier). 🌱 Leichte Songs haben ihre eigene Reihe. " +
           "🎉 Spaß-Fassungen (z. B. andere Stilrichtungen) laufen ohne Sterne und Wertung und sind frei, sobald euer Kind den " +
           "normalen Song mit derselben Linie kann (⭐⭐). In Franzis Liederbox kommen Band-Songs erst nach allen Routine-Liedern dazu, einer nach dem anderen."),
     ueberblick, liste, neu);

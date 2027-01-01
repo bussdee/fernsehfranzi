@@ -32,3 +32,13 @@
 .rr-leer { text-align: center; margin: 8vh auto; font-size: clamp(18px, 1.8vw, 28px); }
 .rr-leer .rr-leer-bild { width: clamp(70px, 7vw, 120px); height: clamp(70px, 7vw, 120px); }
 .rr-leer .leise { font-size: clamp(14px, 1.3vw, 20px); }
+
+/* 9.1.2: Meine Abzeichen */
+.retro-abzeichen-seite .overlay-inhalt { overflow-y: auto; justify-content: flex-start; gap: 2vh; scrollbar-width: none; }
+.ra-spiele, .ra-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4vh 1.2vw; width: min(1600px, 94vw); margin: 0 auto; }
+.ra-spiel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6vh 1vw; background: rgba(0, 0, 0, .28); border-radius: 16px; padding: 1.2vh 1.2vw; font-size: clamp(14px, 1.2vw, 20px); }
+.ra-spiel b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; grid-column: 1 / -1; } .ra-spiel .rr-balken { align-self: center; }
+.ra-karte { display: flex; gap: 1vw; align-items: center; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .16); border-radius: 18px; padding: 1.4vh 1.1vw; min-width: 0; }
+.ra-karte img, .ra-ohne { width: clamp(48px, 5vw, 84px); aspect-ratio: 1; flex: none; border-radius: 12px; } .ra-ohne .icon { width: 100%; height: 100%; }
+.ra-karte > div { min-width: 0; } .ra-karte b { font-size: clamp(15px, 1.35vw, 23px); } .ra-karte p { margin: .4vh 0; font-size: clamp(13px, 1.1vw, 18px); line-height: 1.25; }
+.ra-karte small { opacity: .8; font-size: clamp(12px, 1vw, 16px); }

@@ -1,6 +1,7 @@
 /* FernsehFranzi 9.0.2 - Detektivfall: ein Spieler für alle Fälle, gesteuert allein aus den Spieldaten (fabrikspiele.py).
  * Einleitung → Karte mit Orten → untersuchen, Rätsel lösen, verhören, Hinweise kombinieren → Anklage → Auflösung mit Punkten.
  * Der Stand wird nach jedem Schritt gesichert; STOP geht überall eine Ebene zurück. */
+import { andenkenKarte } from "./spielstand.js";
 import { el } from "../gemeinsam.js";
 import { knopf } from "../bausteine.js";
 import { ton, konfetti } from "./kern.js";
@@ -261,6 +262,7 @@ export function detektiv(b, fall, stand, { zurueck }) {
     const a = abrechnung(fall, l, true), e = fall.enden[wie], ok = wie !== "verloren";
     const d = await b.sichere({ art: "detektiv", id: fall.id, ergebnis: { wie, punkte: ok ? a.gesamt : 0 } });
     if (b.zu) return;
+    andenkenKarte(d.andenken);                                             /* 9.3 */
     l = structuredClone(LEER);
     const lesen = (i = 0) => (e.abschnitte[i] ? b.lesen({ marke: "Auflösung", titel: e.abschnitte[i].titel, bild: e.bild, symbol: e.symbol, text: e.abschnitte[i].text }, () => lesen(i + 1), { zurueck: () => schluss(1) }) : schluss(1));
     function schluss(start = 0) {

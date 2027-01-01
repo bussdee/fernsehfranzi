@@ -47,7 +47,7 @@ BEKANNT_MAX = 300
 ID = re.compile(r"[a-f0-9]{1,64}\Z")
 COOKIE_NAME = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
 COOKIE_WERT = re.compile(r"[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]{1,1000}\Z")
-ABGELAUFEN = "Die Anmeldung bei der Klassenkiste ist abgelaufen. Bitte meldet euch auf der Eltern-Seite unter „Schule“ neu an."
+ABGELAUFEN = "Die Anmeldung bei der Klassenkiste ist abgelaufen. Bitte meldet euch auf der Eltern-Seite unter „Online-Angebote → Klassenkiste“ neu an."
 
 
 class Abgelaufen(ValueError):

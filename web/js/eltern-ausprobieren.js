@@ -12,6 +12,8 @@ export const PROBE_APPS = [
   ["spiel-huepfen", "🦘", "huepfen", "Franzi hüpft", "spiele"], ["spiel-labyrinth", "🏰", "labyrinth", "3D-Labyrinth", "spiele"],
   ["spiel-memory", "🧠", "memory", "Memory", "spiele"], ["spiel-vier", "🟡", "vier", "Vier in einer Reihe", "spiele"],
   ["spiel-puzzle", "🧩", "puzzle", "Schiebe-Puzzle", "spiele"], ["spiel-garten", "🌻", "garten", "Franzis Garten", "spiele"],
+  ["spiel-zauberstift", "🪄", "zauberstift", "Der Zauberstift", "spiele"], ["spiel-insel", "⛵", "insel", "Franzis Inselreise", "spiele"], ["spiel-tierrettung", "🦊", "tierrettung", "Franzis Tierrettung", "spiele"],
+  ["spiel-atelier", "🧵", "atelier", "Franzis Modeatelier", "kreativ"],
   ["spiel-keks", "🍪", "keks", "Keks-Wache", "spiele"], ["spiel-franzi", "🐾", "franzi", "Franzi (Haustier)", "spiele"],
   ["spiel-lieder", "🎹", "liedbastler", "Takte bauen", "kreativ"], ["spiel-malen", "🎨", "malen", "Malen", "kreativ"],
   ["spiel-musikstudio", "🎵", "musikstudio", "Mein Musikstudio", "kreativ"], ["spiel-bassabenteuer", "🎸", "bass-abenteuer", "Bass-Abenteuer", "kreativ"], ["spiel-karaoke", "🎤", "karaoke", "Karaoke", "kreativ"],
@@ -19,8 +21,9 @@ export const PROBE_APPS = [
   ["spiel-lernen", "🎓", "lernen", "Lernort", "lernen"], ["spiel-schule", "🏫", "schule", "Schule", "lernen"],
   ["spiel-kinderwelten", "📖", "kinderwelten", "Kinderwelten", "lernen"], ["spiel-wetter", "🌤️", "wetter", "Wetter", "lernen"],
   ["spiel-news", "📰", "news", "Nachrichten für Kinder", "lernen"], ["spiel-browser", "🌐", "browser", "Internet", "lernen"],
-  ["spiel-meintag", "📋", "meintag", "Mein Tag", "alltag"], ["spiel-aufgaben", "⭐", "aufgaben", "Aufgaben", "alltag"],
+  ["spiel-meintag", "📋", "meintag", "Mein Tag", "alltag"], ["spiel-aufgaben", "⭐", "aufgaben", "Aufgaben", "alltag"], ["spiel-shop", "🛍️", "shop", "Shop", "alltag"],
   ["spiel-konto", "📊", "konto", "Mein Konto", "alltag"], ["spiel-wecker", "⏰", "wecker", "Wecker", "alltag"],
+  ["spiel-schatzkiste", "🎁", "schatzkiste", "Meine Schatzkiste", "alltag"], ["spiel-fit", "👟", "fit", "Fit mit Franzi", "alltag"],
   ["spiel-nachrichten", "📨", "nachrichten", "Nachrichten", "alltag"],
   ["spiel-hilfe", "🆘", "hilfe", "Hilfe-Knopf", "alltag"],                     /* „Handys verbinden“ braucht den Fernseher selbst */
 ];
@@ -30,13 +33,14 @@ const GRUPPEN = [["spiele", "🎮 Spiele"], ["kreativ", "🎨 Kreativ"], ["lerne
 const KURZ = {
   "spiel-huepfen": "Jump'n'Run, 8 Welten", "spiel-labyrinth": "Durch Gänge laufen", "spiel-memory": "Paare finden, auch im Dunkeln",
   "spiel-vier": "Gegen den Fernseher oder zu zweit", "spiel-puzzle": "Bild zusammenschieben", "spiel-franzi": "Füttern, spielen, Zimmer, Witze",
+  "spiel-zauberstift": "Linien malen, Rätsel lösen", "spiel-insel": "Seekarte, Inseln, Schätze", "spiel-tierrettung": "Tiere suchen und pflegen", "spiel-atelier": "Stoffe malen, Kleider nähen",
   "spiel-garten": "Pflanzen, gießen, ernten", "spiel-keks": "Helfer aufstellen, Krabbler verscheuchen",
   "spiel-lieder": "Lieder bauen und aufnehmen", "spiel-malen": "Malen und speichern", "spiel-musikstudio": "Bass, Singen, Takte, Meine Musik", "spiel-bassabenteuer": "Missionen, Songs, Kinderlieder",
   "spiel-karaoke": "Mitsingen", "spiel-gestalten": "Farben und Formen", "spiel-fotoalbum": "Eure Fotos",
   "spiel-lernen": "Tagesrunde und Lernpfad", "spiel-schule": "Stundenplan und Hefte", "spiel-kinderwelten": "Geschichten",
   "spiel-wetter": "Wetter heute", "spiel-news": "Eure Nachrichten-Quellen", "spiel-browser": "Freigegebene Seiten",
-  "spiel-meintag": "Routinen und Termine", "spiel-aufgaben": "Aufgaben mit Sternen", "spiel-konto": "Zeit, Diamanten, Sticker, Gutschein",
-  "spiel-wecker": "Wecker und Licht", "spiel-nachrichten": "Nachrichten von euch", "spiel-hilfe": "Hilfe rufen",
+  "spiel-meintag": "Routinen und Termine", "spiel-aufgaben": "Aufgaben mit Sternen", "spiel-konto": "Zeit, Diamanten, Sticker, Gutschein", "spiel-shop": "Filme, Musik, Hörbücher, Spiele",
+  "spiel-wecker": "Wecker und Licht", "spiel-schatzkiste": "Päckchen, Zeitkapsel, Jahrbuch", "spiel-fit": "Bewegung und Regenbogen-Teller", "spiel-nachrichten": "Nachrichten von euch", "spiel-hilfe": "Hilfe rufen",
 };
 
 export function karteAusprobieren() {

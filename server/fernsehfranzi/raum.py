@@ -33,7 +33,11 @@ ERGEBNIS_S = 12                     # 8.0.131: so lange steht das Ergebnis, dann
 SPIELE = {"buzzer": "Buzzer-Runde", "quiz": "Familien-Quizrennen", "malen": "Malen & Raten",
           "raumschiff": "Raumschiff-Rettung", "ton": "Ton-Treffer", "rakete": "Lautstärke-Rakete",
           "klatsch": "Klatsch-Rhythmus", "murmel": "Murmel-Labyrinth", "rennen": "RC-Wettrennen",
-          "ball": "Ball-Duell", "abwehr": "Sternen-Abwehr"}            # 8.1: aus „Zu zweit“ umgezogen
+          "ball": "Ball-Duell", "abwehr": "Sternen-Abwehr",            # 8.1: aus „Zu zweit“ umgezogen
+          "guckt": "Franzi guckt!", "floss": "Wackel-Floß"}            # 9.1.2: schütteln und stillhalten, gemeinsam neigen
+# 9.1.2: Rückmeldungen, die das Handy sofort spürbar macht (Vibration, Ton, Farbblitz - siehe SPUER in mitspielen.js)
+SIGNALE = frozenset(("start", "gut", "schlecht", "stoss", "steh", "lauf", "sieg"))
+SENSOR_STAND = {"ok", "finger", "gesperrt", "fehlt", "unsicher"}
 QUIZ_PAKETE = {"gemischt": "Gemischt", "einmaleins": "Einmaleins", "englisch": "Englisch", "eigene": "Eure Fragen"}
 
 # ---------------------------------------------------------------- Inhalte
@@ -113,6 +117,8 @@ class Raum:
         self.version = 0
         self.neigung = {}                   # 8.0.148: sid -> (x, y) je -1..1, vom Handy (Neigen oder Finger) bzw. Fernbedienung
         self.neigung_nr = 0
+        self.signale = {}                   # 9.1.2: sid -> (laufende Nummer, Art) - die letzte Rückmeldung ans Handy
+        self.signal_nr = 0
 
     def jetzt(self):
         return self.monoton()
@@ -164,7 +170,27 @@ class Raum:
 
     def oeffentlich(self, s):
         return {"id": s["id"], "name": s["name"], "symbol": s["symbol"], "farbe": s["farbe"], "punkte": s["punkte"],
-                "da": s["id"] == "tv" or self.jetzt() - s["zuletzt"] < WEG_S}
+                "da": s["id"] == "tv" or self.jetzt() - s["zuletzt"] < WEG_S, "sensor": s.get("sensor", "")}
+
+    # ---------------------------------------------------------- 9.1.2: Handy-Sensoren und Rückmeldung
+    def sensor(self, sid, stand):
+        """Was das Handy über seinen Bewegungssensor meldet - die Lobby am Fernseher zeigt, wer neigen kann."""
+        if stand not in SENSOR_STAND:
+            raise ValueError("Unbekannter Sensor-Stand.")
+        if self.spieler[sid].get("sensor") != stand:
+            self.spieler[sid]["sensor"] = stand
+            self.geaendert()
+
+    def signal(self, sid, art):
+        """Rückmeldung an ein Handy (oder „alle“). Kein neuer Spielstand; das Handy holt sie mit dem nächsten Lenkwert ab."""
+        if art not in SIGNALE:
+            return
+        self.signal_nr += 1
+        for s in self.handys() if sid == "alle" else [self.spieler[sid]] if sid in self.spieler else []:
+            self.signale[s["id"]] = (self.signal_nr, art)
+
+    def signal_fuer(self, sid):
+        return self.signale.get(sid)
 
     # ---------------------------------------------------------- 8.0.148: Neige-Steuerung
     def neigen(self, sid, x, y):
@@ -266,6 +292,8 @@ class Raum:
             self.starte(str(daten.get("spiel")), **optionen)
         elif art == "lobby":
             self.zur_lobby()
+        elif art == "signal":                          # 9.1.2: die Spieltafel lässt ein Handy vibrieren
+            self.signal(str(daten.get("sid")), daten.get("signal"))
         elif art == "spieler":                         # das Kind am Fernseher spielt mit der Fernbedienung
             self.aktion("tv", daten.get("daten") or {})
         elif art == "pause" and self.spiel:            # 8.0.278: Start-Knopf am Fernseher hält die Runden-Uhr an
@@ -1005,7 +1033,7 @@ class Murmel(Spiel):
         if sid not in self.teilnehmer:
             return {"ansicht": "warten", "titel": self.NAME, "text": "Du bist ab der nächsten Runde dabei."}
         if self.phase == "zeigen":
-            return {"ansicht": "lenken", "titel": titel, "text": "Gleich geht's los – halt dein Handy flach und tipp „Mitte setzen“.",
+            return {"ansicht": "lenken", "titel": titel, "text": "Gleich geht's los – schau auf den Fernseher!",
                     "rest": self.rest(self.ZEIGEN_S)}
         if sid in self.im_ziel:
             platz = self.im_ziel.index(sid) + 1
@@ -1092,7 +1120,7 @@ class Rennen(Spiel):
         if sid not in self.teilnehmer:
             return {"ansicht": "warten", "titel": self.NAME, "text": "Du fährst beim nächsten Rennen mit."}
         if self.phase == "zeigen":
-            text = ("Neig dein Handy dahin, wohin dein Auto fahren soll." if self.stufe == 1 else
+            text = ("Lenk dahin, wohin dein Auto fahren soll." if self.stufe == 1 else
                     "Kipp nach links/rechts zum Lenken, nach hinten zum Bremsen. Gas gibt das Auto selbst.")
             return {"ansicht": "lenken", "titel": titel, "text": "Gleich geht's los! " + text, "rest": self._rest()}
         if sid in self.im_ziel:
@@ -1197,7 +1225,7 @@ class BallDuell(Spiel):
         seite = "links" if sid == self.paar[0] else "rechts"
         if self.phase == "zeigen":
             return {"ansicht": "lenken", "titel": titel, "rest": self.rest(self.ZEIGEN_S),
-                    "text": "Du spielst %s gegen %s. Neig dein Handy nach vorn und hinten – dein Schläger fährt mit." % (seite, gegner)}
+                    "text": "Du spielst %s gegen %s. Lenk nach oben und unten – dein Schläger fährt mit." % (seite, gegner)}
         if self.phase == "spielen":
             a, b = self.paar
             return {"ansicht": "lenken", "titel": titel, "text": "%d : %d – wer zuerst %d hat, gewinnt!" % (self.stand[a], self.stand[b], self.ZIEL)}
@@ -1277,12 +1305,151 @@ class SternenAbwehr(Spiel):
         titel = "Welle %d von %d" % (self.welle, self.wellen)
         if self.phase == "zeigen":
             return {"ansicht": "lenken", "titel": titel, "rest": self.rest(self.ZEIGEN_S),
-                    "text": "Gleich kommen sie! Neig dein Handy nach links und rechts – dein Raumschiff schießt von selbst."}
+                    "text": "Gleich kommen sie! Lenk nach links und rechts – dein Raumschiff schießt von selbst."}
         if self.phase == "kampf":
             return {"ansicht": "lenken", "titel": titel, "text": "Treffer: %d – haltet sie auf! 👾" % self.treffer.get(sid, 0)}
         return {"ansicht": "lenken", "titel": titel, "steuerung": "",
                 "text": "Welle geschafft! 🎉" if self.geschafft else "Sie sind gelandet …"}
 
 
+class FranziGuckt(Murmel):
+    """9.1.2: „Franzi guckt!“ - schütteln, um zu rennen; öffnet Franzi die Augen, muss das Handy ganz still sein. Der
+    Fernseher rechnet Lauf und Blicke aus der Saat und meldet „erwischt“ und „ziel“. Ablauf und Punkte wie beim
+    Murmel-Labyrinth. Stufe 1: ein Stück zurück, Stufe 2: zurück an den Start."""
+    ID, NAME, STEUERUNG, MINDESTENS = "guckt", SPIELE["guckt"], "schuetteln", 1
+    ZU_WENIG = "Dafür braucht es mindestens ein Handy."
+    ZEIGEN_S, ROLLEN_S, STERNE = 6, 100, 0
+
+    def naechste(self):
+        self.erwischt = {}
+        super().naechste()
+
+    def tick(self):
+        alt = self.phase
+        super().tick()
+        if self.phase != alt and self.phase == "rollen":
+            self.raum.signal("alle", "start")
+        if self.raum.spiel is None and self.schluss:
+            self.schluss = "Franzi hat nicht alles gesehen!"
+
+    def tv_aktion(self, d):
+        sid = d.get("sid")
+        if d.get("art") == "erwischt":
+            if self.phase == "rollen" and sid in self.teilnehmer and sid not in self.im_ziel:
+                self.erwischt[sid] = self.erwischt.get(sid, 0) + 1
+                self.raum.signal(sid, "schlecht")
+            return
+        vorher = len(self.im_ziel)
+        super().tv_aktion(d)
+        if len(self.im_ziel) > vorher:
+            self.raum.signal(sid, "sieg")
+
+    def fuer_tv(self):
+        return dict(super().fuer_tv(), erwischt=self.erwischt)
+
+    def fuer_spieler(self, sid):
+        titel = "Runde %d von %d" % (self.runde, self.RUNDEN)
+        if sid not in self.teilnehmer:
+            return {"ansicht": "warten", "titel": self.NAME, "steuerung": "", "text": "Du bist ab der nächsten Runde dabei."}
+        aus = {"ansicht": "lenken", "titel": titel}
+        if self.phase == "zeigen":
+            return dict(aus, text="Renn los, so schnell du kannst! Öffnet Franzi die Augen: ganz still halten!", rest=self.rest(self.ZEIGEN_S))
+        if sid in self.im_ziel:
+            return dict(aus, text="Im Ziel – Platz %d! 🎉" % (self.im_ziel.index(sid) + 1), steuerung="")
+        if self.phase == "rollen":
+            n = self.erwischt.get(sid, 0)
+            return dict(aus, text="%d-mal erwischt" % n if n else "Noch nie erwischt – weiter so!", rest=self.rest(self.ROLLEN_S))
+        return dict(aus, text="Diesmal nicht im Ziel – nächste Runde klappt's!", steuerung="")
+
+
+class WackelFloss(Spiel):
+    """9.1.2: Wackel-Floß - alle steuern zusammen ein Floß: Es fährt dorthin, wohin die Handys im Mittel geneigt sind. Der
+    Fernseher rechnet die Fahrt aus der Saat und meldet Sterne und Stöße. Punkte bekommt immer das ganze Team: je Stern 1, je
+    geschaffte Fahrt 2. Stufe 2: mehr Felsen, mehr Strömung."""
+    ID, NAME, STEUERUNG, MINDESTENS = "floss", SPIELE["floss"], "neigen", 1
+    ZU_WENIG = "Dafür braucht es mindestens ein Handy."
+    FAHRTEN, ZEIGEN_S, FAHREN_S, AUSWERTEN_S, HERZEN = 3, 6, 75, 6, 3
+
+    def __init__(self, raum, stufe=1):
+        super().__init__(raum)
+        self.stufe = 2 if stufe == 2 else 1
+        self.fahrt, self.gesamt, self.fahrten_geschafft = 0, 0, 0
+        self.naechste()
+
+    def naechste(self):
+        self.fahrt += 1
+        self.saat = self.z.randrange(1, 2 ** 31)
+        self.ziel = 4 + 2 * self.fahrt                   # 6, 8, 10 Sterne
+        self.sterne, self.herzen, self.geschafft = 0, self.HERZEN, None
+        self.teilnehmer = [s["id"] for s in self.raum.alle() if self.raum.oeffentlich(s)["da"]]
+        self.tv_mit = False
+        self.wechsel("zeigen")
+
+    def dazu(self, sid):
+        if sid not in self.teilnehmer:
+            self.teilnehmer.append(sid)                  # hilft sofort mit
+
+    def _team(self):
+        return [s for s in self.teilnehmer if s != "tv" or self.tv_mit]
+
+    def _ende(self, geschafft):
+        self.geschafft = geschafft
+        if geschafft:
+            self.fahrten_geschafft += 1
+            for sid in self._team():
+                self.punkte(sid, 2)
+        self.raum.signal("alle", "sieg" if geschafft else "schlecht")
+        self.wechsel("auswerten")
+
+    def tick(self):
+        if self.phase == "zeigen" and self.vorbei(self.ZEIGEN_S):
+            self.raum.signal("alle", "start")
+            self.wechsel("fahren")
+        elif self.phase == "fahren" and self.vorbei(self.FAHREN_S):
+            self._ende(False)
+        elif self.phase == "auswerten" and self.vorbei(self.AUSWERTEN_S):
+            if self.fahrt >= self.FAHRTEN:
+                self.schluss = "Zusammen %d Sterne geholt, %d von %d Fahrten geschafft! 🛟" % (self.gesamt, self.fahrten_geschafft, self.FAHRTEN)
+                self.raum.beenden()
+            else:
+                self.naechste()
+
+    def tv_aktion(self, d):
+        """Meldungen der Spieltafel: {"art": "stern"}, {"art": "stoss"} oder {"art": "tv_mit"}."""
+        if d.get("art") == "tv_mit":
+            self.tv_mit = "tv" in self.teilnehmer
+        elif self.phase != "fahren":
+            return
+        elif d.get("art") == "stern":
+            self.sterne += 1
+            self.gesamt += 1
+            for sid in self._team():
+                self.punkte(sid, 1)
+            if self.sterne >= self.ziel:
+                self._ende(True)
+            else:
+                self.raum.signal("alle", "gut")
+        elif d.get("art") == "stoss":
+            self.herzen -= 1
+            if self.herzen <= 0:
+                self._ende(False)
+            else:
+                self.raum.signal("alle", "stoss")
+
+    def fuer_tv(self):
+        return {"phase": self.phase, "fahrt": self.fahrt, "fahrten": self.FAHRTEN, "saat": self.saat, "stufe": self.stufe, "sterne": self.sterne,
+                "ziel": self.ziel, "herzen": self.herzen, "herzen_max": self.HERZEN, "geschafft": self.geschafft, "teilnehmer": self.teilnehmer,
+                "tv_mit": self.tv_mit, "rest": self.rest({"zeigen": self.ZEIGEN_S, "fahren": self.FAHREN_S}.get(self.phase, self.AUSWERTEN_S))}
+
+    def fuer_spieler(self, sid):
+        aus = {"ansicht": "lenken", "titel": "Fahrt %d von %d" % (self.fahrt, self.FAHRTEN)}
+        if self.phase == "zeigen":
+            return dict(aus, rest=self.rest(self.ZEIGEN_S), text="Ihr steuert ein Floß zusammen! Lenkt alle in dieselbe Richtung – sprecht euch ab.")
+        if self.phase == "fahren":
+            return dict(aus, rest=self.rest(self.FAHREN_S), text="⭐ %d von %d · %s" % (self.sterne, self.ziel, "❤️" * self.herzen))
+        return dict(aus, steuerung="", text="Geschafft! Was für ein Team! 🎉" if self.geschafft else "Fast! Bei der nächsten Fahrt klappt's.")
+
+
 KLASSEN = {"buzzer": Buzzer, "quiz": Quizrennen, "malen": MalenRaten, "raumschiff": Raumschiff, "ton": TonTreffer,
-           "rakete": Rakete, "klatsch": Klatsch, "murmel": Murmel, "rennen": Rennen, "ball": BallDuell, "abwehr": SternenAbwehr}
+           "rakete": Rakete, "klatsch": Klatsch, "murmel": Murmel, "rennen": Rennen, "ball": BallDuell, "abwehr": SternenAbwehr,
+           "guckt": FranziGuckt, "floss": WackelFloss}

@@ -81,17 +81,13 @@
 .kt-tausch.aus { opacity: .55; }
 .kt-tausch.gewaehlt, .kt-bitte.gewaehlt { border-color: var(--fokus); background: color-mix(in srgb, var(--fokus) 16%, transparent); }
 /* 9.0.4: „Verdienen“ */
-.kt-verdienen { width: 100%; }
-.kt-verdienen .kt-raster { grid-template-columns: 1.1fr 1fr; }
 .kt-spalte { display: grid; gap: 1.6vw; align-content: start; }
-.kt-lohn-kopf { margin: 0 0 1.4vh; font-size: clamp(18px, 1.8vw, 30px); font-weight: 800; }
 .kt-tausch.kt-lohn { display: grid; grid-template-columns: auto 1fr auto; align-items: center; margin-top: 1vh; padding: 1vh 1vw; }
 .kt-lohn > div { display: grid; min-width: 0; }
 .kt-lohn small { white-space: normal; }
 .kt-lohn b { color: #ffe08a; text-align: right; max-width: 12em; }
 .kt-lohn .kt-lohn-bild { width: 2em; height: 2em; font-size: 1.2em; }
 .kt-lohn span.kt-lohn-bild { font-size: 1.9em; width: 1.35em; height: auto; line-height: 1.2; text-align: center; }
-.kt-lohn.geschafft { opacity: .7; } .kt-lohn.geschafft b { color: #5fd38a; }
 .kt-verlauf { display: grid; grid-template-columns: auto 1fr auto; gap: 1vw; align-items: baseline; }
 .kt-verlauf b { color: #5fd38a; } .kt-verlauf.minus b { color: #ffb38a; } .kt-verlauf small { color: #9aa6b8; }
 .kt-sticker { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
@@ -125,8 +121,10 @@
 .vb-schreiben .pf-taste.gewaehlt { border-color: var(--fokus); background: color-mix(in srgb, var(--fokus) 25%, transparent); } .vb-schreiben .pf-taste.an { background: rgba(255,255,255,.25); }
 
 /* 8.1: Handy-Spiele - elf Spiele in zwei Spalten, damit die Auswahl ohne Rollen auf den Fernseher passt */
-.hs-menue.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh .8vw; }
-.hs-menue.zwei .hs-eintrag { padding: 1.2vh 1vw; font-size: clamp(16px, 1.55vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-lobby:has(.hs-menue.drei) { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: 2.4vw; }
+.hs-menue.drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4vh .9vw; }
+.hs-menue.drei .hs-eintrag { padding: 1.9vh .9vw; font-size: clamp(15px, 1.4vw, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-sensor-tipp { margin: 1.4vh 0 0; font-size: clamp(14px, 1.3vw, 22px); }
 .konto .kt-gross { font-size: clamp(26px, 2.6vw, 44px); }
 .konto .kt-topf { grid-template-columns: minmax(0, 1fr) auto auto; }
 
@@ -169,10 +167,10 @@
 .overlay:not(.b-wurzel, .gemalt) .seite-reiter-knopf.an { background: var(--flaeche-2); border-color: var(--fokus); color: var(--fokus); }
 
 /* Zeilen und Karten: ruhig eine Fläche mit feiner Linie, gewählt gefüllt */
-.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .wecker-zeile, .gestalten-zeile, .hb-eintrag, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ba-karte, .mt-schritt):not(.gewaehlt) { background: var(--flaeche); border-color: var(--linie); }
-.overlay.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .wecker-zeile, .gestalten-zeile, .hb-eintrag, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ba-karte, .mt-schritt).gewaehlt {
+.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .wecker-zeile, .gestalten-zeile, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ba-karte, .mt-schritt):not(.gewaehlt) { background: var(--flaeche); border-color: var(--linie); }
+.overlay.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .wecker-zeile, .gestalten-zeile, .kal-form-zeile, .ml-kachel, .yt-kategorie, .yt-video, .ba-karte, .mt-schritt).gewaehlt {
   background: var(--fokus); border-color: var(--fokus); color: var(--fokus-schrift); box-shadow: none; transform: none; --leise: #55452b; --warn: #6b3a00; --akzent: var(--fokus-schrift); --gut: #12532f; }
-.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .hb-eintrag, .gestalten-zeile, .ba-karte).gewaehlt :is(.seite-titel, .seite-zeile, .seite-rechts, .ba-k-unter, small, b) { color: inherit; }
+.overlay:not(.b-wurzel, .gemalt) :is(.seite-eintrag, .gestalten-zeile, .ba-karte).gewaehlt :is(.seite-titel, .seite-zeile, .seite-rechts, .ba-k-unter, small, b) { color: inherit; }
 .overlay:not(.b-wurzel, .gemalt) .ba-karte { box-shadow: none; }
 .overlay:not(.b-wurzel, .gemalt) .ba-karte.gewaehlt .ba-k-balken { background: rgba(28, 20, 8, .22); }
 .overlay:not(.b-wurzel, .gemalt) .ba-karte.gewaehlt .ba-k-balken i { background: #1c1408; }
@@ -197,14 +195,13 @@
 .overlay .yt-raster { padding: .6vh .4vw; }
 
 /* Eine Nachricht statt Inhalt („gerade nicht erreichbar“): ruhig in der Mitte, keine rote Fehlerzeile für Kinder */
-.overlay .hb-liste:has(> .seite-leer) { justify-content: center; }
-.overlay .hb-liste .seite-leer { font-size: 1.6vw; max-width: 34vw; }
 
 /* Lange Namen im Bass-Abenteuer („Der Griffbrett-Dschungel“, „Raketen-Badewanne“) bleiben in der Karte */
 .ba-karten:not(.ba-vier, .ms-karten, .ba-songbuch) .ba-karte:not(.ba-gross-karte) { gap: 1vw; padding-left: 1.2vw; padding-right: 1vw; }
 .ba-karten:not(.ba-vier, .ms-karten, .ba-songbuch) .ba-karte:not(.ba-gross-karte) .ba-k-titel { font-size: 1.6vw; line-height: 1.15; }
 /* Wecker: Tage in den Farben der Oberfläche */
 .overlay:not(.b-wurzel) .wecker-tage span.an { background: var(--akzent); border-color: var(--akzent); color: #1c1408; }
+.overlay.overlay:not(.b-wurzel, .gemalt) .wecker-zeile.gewaehlt .wecker-schalter.an { color: #fff; }
 .overlay:not(.b-wurzel, .gemalt) .wecker-zeile.gewaehlt .wecker-schalter:not(.an) { background: rgba(28, 20, 8, .2); }
 /* Mein Konto: nichts unter 20 px bei 1920 */
 .konto :is(.kt-klein, .kt-tag-extra, .kt-tag small, .kt-zahlen small, .kt-verlauf small, .kt-tausch small) { font-size: 1.25vw; line-height: 1.3; }
@@ -228,7 +225,8 @@
 .franzi-haus .seite-liste { gap: 1vh; }
 /* Bass-Spiele: Spielfeld mittig unter Franzis Ansage */
 .ba-seite > .bs-flaeche { margin-left: auto; margin-right: auto; }
-.franzi-haus .seite-titel { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.franzi-haus .seite-rechts { max-width: 36%; text-align: right; line-height: 1.25; }
+.franzi-haus .seite-titel { white-space: normal; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
 
 /* ============================================================ 9.0: Maus und Touchpad (js/zeiger.js) */
 #zeiger-zurueck { position: fixed; left: .5rem; top: 2.6rem; z-index: 70; width: 6rem; height: 6rem; padding: 0 0 .8rem; border: .2rem solid #3a4566; border-radius: 50%;
@@ -274,7 +272,7 @@ html.zeiger :is(.seite-reiter-knopf, .seite-eintrag, .gestalten-zeile, .kal-tag,
 .ue-karten.viele { grid-auto-rows: 23rem; gap: 1.8rem; }
 .ue-karte { display: flex; flex-direction: column; min-width: 0; padding: 2rem 2.4rem; border: .4rem solid transparent; border-radius: 2.4rem; background: var(--flaeche, #141b2b); color: var(--schrift, #fff); cursor: pointer; }
 .ue-karte.jetzt { border-color: rgba(255, 211, 77, .55); }
-.ue-karte.gewaehlt { border-color: var(--fokus); background: var(--flaeche-2, #24304a); }
+.ue-karte.gewaehlt { border-color: var(--fokus); background: var(--flaeche-2, #24304a); } .b-wurzel .ue-karte.gewaehlt { background: var(--flaeche); }
 .ue-kopf { display: flex; align-items: center; gap: 1.6rem; min-width: 0; }
 .ue-bild { flex: none; width: 6.4rem; height: 6.4rem; display: grid; place-items: center; font-size: 5.2rem; line-height: 1; }
 .ue-bild > .icon { width: 100%; height: 100%; object-fit: contain; }
@@ -283,11 +281,27 @@ html.zeiger :is(.seite-reiter-knopf, .seite-eintrag, .gestalten-zeile, .kal-tag,
 .ue-haken { flex: none; color: #58b985; } .ue-haken svg { width: 4rem; height: 4rem; stroke-width: 5; display: block; }
 .ue-wert { margin-top: auto; font-size: 3.3rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .ue-karte.fertig .ue-wert { color: #8fd8ae; }
-.ue-unter { color: var(--leise, #b6c1d3); font-size: 2.4rem; line-height: 1.25; margin-top: .3rem; }
+.ue-unter { font-weight: 500; color: var(--leise, #b6c1d3); font-size: 2.4rem; line-height: 1.25; margin-top: .3rem; }
 .ue-balken { flex: none; height: 1.1rem; margin-top: 1.2rem; border-radius: .6rem; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .ue-balken span { display: block; height: 100%; background: #58b985; transform-origin: left; border-radius: inherit; }
 .kt-flaeche.ue .ue-karten { grid-auto-rows: 32rem; } .kt-flaeche.ue .ue-karten.viele { grid-auto-rows: 24rem; }
 .b-wurzel .ue-karte.gewaehlt .ue-balken { background: rgba(0, 0, 0, .2); } .b-wurzel .ue-karte.gewaehlt .ue-balken span { background: #1f7a4d; }
 .b-wurzel .ue-karte.gewaehlt :is(.ue-wert, .ue-haken) { color: inherit; }
-.b-wurzel .mt-gast .overlay-kopf h2 { font-size: 4.2rem; color: var(--schrift); }
 .kt-pfad { color: #9aa6b8; font-weight: 600; }
+/* 9.3: Andenken in „Mein Konto“ */
+.kt-andenken { display: grid; gap: 2vh; justify-items: center; align-content: start; }
+.kt-an-spiele { display: flex; flex-wrap: wrap; justify-content: center; gap: .6vw; }
+.kt-an-spiele span { position: relative; width: 6.6vh; height: 6.6vh; display: grid; place-items: center; font-size: 3.6vh; border-radius: 16px; border: 3px solid transparent; opacity: .55; }
+.kt-an-spiele span.an { opacity: 1; border-color: var(--akzent, #ffb03a); transform: scale(1.12); }
+.kt-an-spiele i { position: absolute; right: -4px; bottom: -6px; font-style: normal; font-size: 2vh; font-weight: 900; color: #fff; background: #1f7a43; border-radius: 50%; width: 2.8vh; height: 2.8vh; display: grid; place-items: center; }
+.kt-an-kopf { display: flex; gap: 1.4vw; align-items: baseline; }
+.kt-an-kopf b { font-size: clamp(24px, 3.8vh, 46px); }
+.kt-an-kopf span { font-size: clamp(16px, 2.2vh, 26px); }
+.kt-an-reihe { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; max-width: 88vw; }
+.kt-an-karte { width: 15.5vw; padding: 1.4vh .8vw; display: grid; gap: 1vh; justify-items: center; text-align: center; border-radius: 20px; border: 4px solid transparent; background: #fff6e0; color: #3a1c08; }
+.kt-an-karte.gewaehlt { border-color: #ff7a1a; transform: scale(1.05); }
+.kt-an-karte b { font-size: clamp(16px, 2.2vh, 26px); }
+.kt-an-bild { height: 17vh; display: grid; place-items: center; font-size: 9vh; }
+.kt-an-bild img { max-width: 13vw; max-height: 17vh; }
+.kt-an-karte:not(.da) .kt-an-bild img { filter: brightness(0); opacity: .28; }
+.kt-an-karte:not(.da) .kt-an-bild > :not(img) { opacity: .6; }

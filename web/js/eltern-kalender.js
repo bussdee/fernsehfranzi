@@ -18,7 +18,7 @@ export function karteKalender(d) {
     const datum = el("input", { type: "date" });
     const zeit = el("input", { type: "time" });
     const art = auswahl(ARTEN, "termin"), wieder = auswahl(WIEDER, "nie");
-    const erinnern = el("input", { type: "checkbox" });
+    const erinnern = el("input", { type: "checkbox", class: "eh-schalter" });
     erinnern.checked = true;
     art.addEventListener("change", () => { if (art.value === "geburtstag") wieder.value = "jaehrlich"; });
     const neu = knopf("📅 Eintragen", async () => {

@@ -36,9 +36,9 @@ from fernsehfranzi import kern, web  # noqa: E402
 from diamanten_hilfe import setze  # noqa: E402
 from test_v3_server import Uhr, neuer_hub  # noqa: E402
 
-DEMO_KACHELN = ["spiel-franzi", "spiel-meintag", "spiel-kalender", "spiel-malen", "spiel-memory", "spiel-vier", "spiel-puzzle",
+DEMO_KACHELN = ["spiel-franzi", "spiel-aufgaben", "spiel-meintag", "spiel-kalender", "spiel-malen", "spiel-memory", "spiel-vier", "spiel-puzzle",
                 "spiel-garten", "spiel-keks", "spiel-labyrinth", "spiel-huepfen", "spiel-konto", "spiel-gestalten",
-                "spiel-bassabenteuer", "spiel-musikstudio"]
+                "spiel-bassabenteuer", "spiel-musikstudio", "spiel-zauberstift", "spiel-insel", "spiel-tierrettung"]
 NAME = "Mia"
 DEMO = os.path.join(REPO, "werkzeuge", "demo")
 BILDER = os.path.join(REPO, "docs", "bilder", "buch")

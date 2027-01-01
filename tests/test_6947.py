@@ -27,7 +27,7 @@ class Standby(unittest.TestCase):
         self.hub.auftrag = lambda art, **k: (self.auftraege.append((art, k)), alt(art, **k))
 
     def test_ab_werk_aus(self):
-        self.assertEqual(self.hub.bildschirm(), {"schoner_min": 5, "standby_min": 0, "rand_prozent": 0})
+        self.assertEqual(self.hub.bildschirm(), {"schoner_min": 5, "standby_min": 0, "schoner_art": "bautrupp", "rand_prozent": 0})
         self.hub._standby_takt(False, 99999)
         self.assertEqual(self.befehle, [])
 
@@ -73,7 +73,7 @@ class Schoner(unittest.TestCase):
         ordner = tempfile.mkdtemp(prefix="ff-6947s-")
         self.addCleanup(shutil.rmtree, ordner, True)
         hub = neuer_hub(ordner, Uhr(TAG))
-        hub.einstellungen_aendern({"bildschirm": {"schoner_min": 2}})
+        hub.einstellungen_aendern({"bildschirm": {"schoner_min": 2, "schoner_art": "franzi"}})
         hub.einstellungen["franzi"] = {"aktiv": True}                 # 8.0.39: ohne Franzi kein Franzi-Schoner
         srv = web.baue_server(web.KioskHandler, hub, os.path.join(REPO, "web"), os.path.join(ordner, "z"), ("127.0.0.1", PORT))
         threading.Thread(target=srv.serve_forever, daemon=True).start()

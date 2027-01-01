@@ -8,11 +8,14 @@ const ART = { ordner: "💿", playlist: "📋", lied: "🎵" };
 export async function musikAktion(a, h) {
   const offen = h.overlay()?.id === "archiv-musik" ? h.overlay() : null;
   if (a.aktion === "musik_aus") {
-    if (offen) { h.zu(); return sprachBlase("Musik aus.", "ok", 2000); }
+    const lief = offen || h.musik?.aktuell();
+    if (offen) h.zu();
+    h.musik?.aus();
+    if (lief) return sprachBlase("Musik aus.", "ok", 2000);
     return sprachBlase("Hier läuft gerade keine Musik.", "nichts", 3000);
   }
   if (a.aktion === "was_laeuft") {
-    const t = offen?.laeuft?.();
+    const t = offen?.laeuft?.() || (h.musik?.laeuft() ? h.musik.aktuell() : null);
     return t ? sprachBlase(`🎵 ${t.name}${t.album ? ` – ${t.album}` : ""}`, "ok", 6000) : sprachBlase("Gerade läuft keine Musik.", "nichts", 3000);
   }
   if (!h.app) return sprachBlase("Musik gibt es hier gerade nicht.", "nichts", 3000);

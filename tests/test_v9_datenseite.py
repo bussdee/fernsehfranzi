@@ -23,8 +23,10 @@ except ImportError:
     sync_playwright = None
 
 PIN = "482913"
-KEINE_DIENSTE = {"link.amazon",       # nur ein Link zum Buch auf der Eltern-Seite (9.0.8)
-                 "www.w3.org"}                       # Namensraum für SVG, kein Abruf
+KEINE_DIENSTE = {"paypal.me", "wa.me", "github.com",    # 9.3.2: nur Links auf „Unterstützen & Weitersagen“, kein Abruf
+                 "link.amazon",       # nur ein Link zum Buch auf der Eltern-Seite (9.0.8)
+                 "www.w3.org",                        # Namensraum für SVG, kein Abruf
+                 "search.yahoo.com"}                  # 10.0: Namensraum für Bilder im RSS-Feed, kein Abruf
 
 
 class Stand(unittest.TestCase):
@@ -126,7 +128,10 @@ class Seite(unittest.TestCase):
             s.wait_for_selector(".eh-leiste")
             s.evaluate("location.hash = '#mehr/daten'")
             s.wait_for_selector("text=Was gespeichert ist")
+            s.click("text=Sicherung laden oder einspielen")          # 9.3.2: nur noch an einem Ort, von hier ein Tipp entfernt
             s.wait_for_selector("text=Sicherung herunterladen")
+            s.evaluate("location.hash = '#mehr/daten'")
+            s.wait_for_selector("text=Was gespeichert ist")
             self.assertNotIn("Alles löschen", s.inner_text("main"))
             self.assertLessEqual(s.evaluate("document.documentElement.scrollWidth"), 390)
             s.evaluate("location.hash = '#mehr/ueber'")

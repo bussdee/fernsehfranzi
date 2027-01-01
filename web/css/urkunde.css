@@ -23,4 +23,4 @@ h2 { margin: 6mm 0 0; font-size: 12mm; font-weight: 800; line-height: 1.15; colo
 .unten span:last-child { grid-column: 3; }
 .unten img { width: 40mm; height: 34mm; object-fit: contain; justify-self: center; }
 #leer { padding: 40px 20px; text-align: center; }
-@media print { nav { display: none; } body { background: none; } main { margin: 0; } }
+@media print { nav { display: none; } body { background: none; } main { margin: 0; zoom: 1 !important; } }

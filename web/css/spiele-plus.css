@@ -100,3 +100,53 @@
 
 /* ------------------------------------------------ 3D-Labyrinth: Drachenturm */
 .lab-intro.lab-turm { border-color: #ff7a59; background: linear-gradient(180deg, rgba(60,14,20,.96), rgba(20,8,14,.96)); }
+
+/* 9.3: Andenken gefunden */
+.sp-andenken { position: fixed; left: 2.4vw; bottom: 15vh; z-index: 60; font-family: "FF Text", "FF Emoji", sans-serif; display: flex; align-items: center; gap: 1.4vw; padding: 1.6vh 2vw; max-width: 46vw; pointer-events: none;
+  border-radius: 22px; background: #fff6e0; color: #3a1c08; border: 4px solid #e8a02a; box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: sp-andenken 7s ease-out forwards; }
+.sp-andenken-bild { flex: none; width: 15vh; height: 15vh; display: grid; place-items: center; font-size: 9vh; }
+.sp-andenken-bild img { width: 15vh; height: 15vh; object-fit: contain; }
+.sp-andenken div { display: grid; gap: .4vh; }
+.sp-andenken small { font-weight: 800; font-size: clamp(15px, 2.1vh, 26px); color: #a85408; }
+.sp-andenken b { font-size: clamp(22px, 3.4vh, 42px); font-weight: 900; }
+.sp-andenken div span { font-size: clamp(15px, 2.1vh, 26px); font-weight: 700; }
+@keyframes sp-andenken { 0% { opacity: 0; transform: translateY(40px); } 6% { opacity: 1; transform: none; } 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(20px); } }
+
+/* 9.3: Franzis Band-Tournee - ein festes Bild als Karte, bewegt wird nur der Bus (transform-frei, eine kurze Fahrt) */
+.to-feld { position: relative; aspect-ratio: 1280 / 620; background-size: 100% auto; background-position: top; overflow: hidden; }
+.to-karte { width: min(140vh, 92vw); margin: 0 auto; border-radius: 2.4vh; overflow: hidden; box-shadow: 0 0 0 .6vh #4a1808, 0 1.4vh 3vh rgba(0, 0, 0, .45); color: #3a1c08; }
+.to-ort { position: absolute; width: 9.6vh; height: 9.6vh; margin: -4.8vh 0 0 -4.8vh; padding: 0; border-radius: 50%; border: .5vh solid #4a1808; background: #fff3dc; display: grid; place-items: center; font: inherit; font-size: 5.8vh; line-height: 1; box-shadow: 0 .8vh 0 rgba(74, 24, 8, .3); cursor: pointer; }
+.to-ort.zu { background: #b9c0cc; }
+.to-ort.zu > span { filter: grayscale(.85); opacity: .6; }
+.to-ort.jetzt { background: #ffd65c; }
+.to-ort.da { background: #bff0c4; }
+.to-ort i { position: absolute; right: -1.6vh; top: -1.6vh; font-size: 3.8vh; font-style: normal; }
+.to-ort.stadion { width: 25vh; height: 19vh; margin: -10vh 0 0 -12.5vh; border: 0; border-radius: 3vh; background: none; box-shadow: none; }
+.to-ort.stadion img { width: 100%; height: 100%; object-fit: contain; }
+.to-ort.stadion.zu img { filter: grayscale(.7) brightness(.85); }
+.to-ort.gewaehlt { box-shadow: 0 0 0 .6vh #fff, 0 0 0 1.3vh #e8503c; z-index: 2; }
+.to-bus { position: absolute; z-index: 3; width: 9vh; margin: -11.4vh 0 0 -4.5vh; font-size: 7.6vh; line-height: 1; text-align: center; pointer-events: none; filter: drop-shadow(0 .5vh 0 rgba(74, 24, 8, .35)); }
+.to-bus.faehrt { transition: left 2.2s ease-in-out, top 2.2s ease-in-out; }
+.to-kopf { position: absolute; left: 50%; top: 1.6vh; transform: translateX(-50%); padding: .7vh 2vh; border-radius: 3vh; background: #fff6e0; border: .4vh solid #4a1808; font-family: "FF Spiel", "FF Emoji", "FF Text", sans-serif; font-size: max(16px, 2.3vh); font-weight: 800; white-space: nowrap; }
+.to-tafel { min-height: 14vh; box-sizing: border-box; padding: 1.2vh 2.4vh; display: flex; align-items: center; justify-content: space-between; gap: 2vh; background: #fff6e0; border-top: .6vh solid #4a1808; text-align: left; }
+.to-text { display: grid; gap: .4vh; flex: 1; min-width: 0; }
+.to-text b { font-size: max(20px, 3.3vh); font-weight: 900; line-height: 1.1; }
+.to-text span:not(.to-balken) { font-size: max(16px, 2.3vh); font-weight: 700; }
+.to-text small { font-size: max(15px, 2vh); font-weight: 700; color: #7a4a20; }
+.to-balken { display: block; height: 1.6vh; border-radius: 1vh; background: #e6d3ae; overflow: hidden; max-width: 60vh; }
+.to-balken[hidden] { display: none; }
+.to-balken i { display: block; height: 100%; background: #3fae5c; transform-origin: left; }
+.to-tafel > div:last-child { display: flex; align-items: center; gap: 2vh; flex: none; }
+.to-andenken { display: grid; justify-items: center; }
+.to-andenken img { width: 8.4vh; height: 8.4vh; object-fit: contain; filter: brightness(.25) opacity(.5); }
+.to-andenken.da img { filter: none; }
+.to-andenken small { font-size: max(15px, 1.9vh); font-weight: 800; }
+.to-publikum { display: grid; grid-template-columns: repeat(7, 4.6vh); gap: .3vh; font-family: "FF Spiel", "FF Emoji", sans-serif; font-size: 3.8vh; line-height: 1.12; text-align: center; }
+.to-publikum span { height: 4.4vh; border-radius: 1vh; background: rgba(74, 24, 8, .1); }
+.to-publikum span.da { background: none; }
+.to-zeile { display: flex; align-items: center; justify-content: center; gap: 1.6vw; width: fit-content; max-width: 86vw; margin: 1vh auto; padding: .9vh 2vw; border-radius: 2vh; background: #fff6e0; color: #3a1c08; border: 3px solid #e8a02a; font-size: clamp(16px, 2.4vh, 32px); font-weight: 700; }
+.to-zeile[hidden] { display: none; }
+.to-zeile b { font-size: 1.25em; white-space: nowrap; }
+.to-zeile .to-publikum { grid-template-columns: repeat(10, 4vh); font-size: 3.3vh; }
+.to-zeile .to-publikum span { height: 3.9vh; }
+.to-zeile.voll { background: #ffe08a; }

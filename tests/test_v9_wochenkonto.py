@@ -269,7 +269,7 @@ class ImBrowser(unittest.TestCase):
         tv = oeffne_tv(self, self.browser, h)
         tv.evaluate("() => { location.hash = '#spiel-konto'; }")
         tv.wait_for_selector(".ue-karte")
-        self.assertEqual(tv.locator(".ue-name").all_inner_texts()[-2:], ["Meine Sticker", "Gutschein"])
+        self.assertEqual(tv.locator(".ue-name").all_inner_texts()[-3:], ["Meine Sticker", "Andenken", "Gutschein"])
         self.assertNotIn("Wochenkonto", tv.inner_text("#overlay-wurzel"))
 
 

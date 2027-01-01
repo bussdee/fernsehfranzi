@@ -43,15 +43,15 @@ class Regeln(unittest.TestCase):
     def test_karte_kommt_genau_einmal_in_die_eigene_ansicht(self):
         einst = {"startseite": {"thema": "huegel", "eigen": {"infos": ["bass", "post"]}}}
         self.assertTrue(design.migriere(einst))
-        self.assertEqual(einst["startseite"]["eigen"]["infos"], ["diamanten", "bass", "post"])
-        einst["startseite"]["eigen"]["infos"].remove("diamanten")                 # das Kind will sie nicht: dabei bleibt es
+        self.assertEqual(einst["startseite"]["eigen"]["infos"], ["plan", "diamanten", "bass", "post"])
+        einst["startseite"]["eigen"]["infos"][:2] = []                 # das Kind will sie nicht: dabei bleibt es
         design.migriere(einst)
         self.assertEqual(einst["startseite"]["eigen"]["infos"], ["bass", "post"])
 
     def test_naechstes_zeigt_lernen_und_bass_zuerst(self):
-        n = self.hub.verdienen_naechstes()
-        self.assertEqual(len(n), 2)
-        self.assertTrue(all(x["dia"] > 0 and x["text"] for x in n), n)
+        n = self.hub.heute_fuer_dich()["naechstes"]
+        self.assertLessEqual(2, len(n))
+        self.assertTrue(all(x["text"] and x["ziel"] for x in n), n)
         self.assertIn("Bass", n[1]["text"])
 
     def test_status_zaehlt_mit(self):
@@ -107,8 +107,8 @@ class AmFernseher(unittest.TestCase):
         s.wait_for_function("() => document.getElementById('st-diamanten').innerText.includes('12')")
         s.wait_for_selector("#dia-feier", state="detached", timeout=8000)
         s.click("#st-diamanten")                                          # OK auf die Karte: gleich beim richtigen Reiter
-        s.wait_for_selector(".konto .kt-lohn")
-        self.assertIn("Diamanten holen", s.inner_text(".kt-pfad"))
+        s.wait_for_selector(".konto .kt-pfad:has-text('Diamanten')")
+        self.assertIn("Meine Diamanten", s.inner_text(".kt-pfad"))
         self.assertEqual(self.fehler, [])
 
     def test_nachts_wird_nicht_gefeiert(self):

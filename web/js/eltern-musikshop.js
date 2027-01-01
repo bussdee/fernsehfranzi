@@ -1,16 +1,16 @@
 /* FernsehFranzi 9.1.1 - Eltern-Seiten „Musik“ und „Hörbücher & Gute Nacht“: ein einziger Ort für die Auswahl (aus, im Shop, gratis), dazu Shop,
  * Preise, Wünsche und Sammlung. Rechnen und Prüfen macht der Server (musikshop.py). */
 import { hole, sende, el } from "./gemeinsam.js";
-import { speichere, karte, hilfe, knopf, zeile, zahl, schalter, segment, nachBuchstaben, zeige, fehlerText } from "./eltern-helfer.js";
+import { speichere, karte, hilfe, knopf, zeile, zahl, schalter, segment, preisFeld, nachBuchstaben, zeige, fehlerText } from "./eltern-helfer.js";
 
 const viele = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`;
 const datum = (iso) => { const [, m, t] = String(iso).slice(0, 10).split("-"); return `${+t}.${+m}.`; };
 const VIELE = 24, JE_AUFRUF = 400;
 const WORTE = {
-  musik: { an: "an", shop: "🛍️ Musik-Shop", schalter: "Musik-Shop einschalten", auswahl: "🎁 Welche Musik darf euer Kind hören?", eins: "Album", mehr: "Alben", suche: "Band oder Album suchen", symbol: "🎵", preis: "Preis je Album 💎", preisFeld: "album",
+  musik: { an: "an", shop: "🛍️ Musik-Shop", schalter: "Musik-Shop einschalten", auswahl: "🎁 Welche Musik darf euer Kind hören?", eins: "Album", mehr: "Alben", suche: "Band oder Album suchen", symbol: "🎵", preis: "Preis für alle Alben 💎", preisFeld: "album",
     leer: "Am Fernseher ist die Musik gerade leer: Der Shop ist an, aber nichts ist gratis und noch nichts gekauft. Stellt mindestens einen Ordner auf „Gratis“.", bsp: "Kinderlieder",
     erklaert: "An: Euer Kind hört, was gratis ist und was es sich mit Diamanten gekauft hat. Aus: Es hört alles, was ihr freigebt." },
-  hoerbuch: { an: "hoerbuch_an", shop: "🛍️ Hörbuch-Shop", schalter: "Hörbuch-Shop einschalten", auswahl: "🎁 Welche Hörbücher darf euer Kind hören?", eins: "Hörbuch", mehr: "Hörbücher", suche: "Reihe suchen", symbol: "🎧", preis: "Preis je Hörbuch 💎", preisFeld: "hoerbuch",
+  hoerbuch: { an: "hoerbuch_an", shop: "🛍️ Hörbuch-Shop", schalter: "Hörbuch-Shop einschalten", auswahl: "🎁 Welche Hörbücher darf euer Kind hören?", eins: "Hörbuch", mehr: "Hörbücher", suche: "Reihe suchen", symbol: "🎧", preis: "Preis für alle Hörbücher 💎", preisFeld: "hoerbuch",
     leer: "Euer Kind hat gerade kein einziges Hörbuch, auch nicht zum Einschlafen. Stellt mindestens eine Reihe auf „Gratis“.", bsp: "zwei Lieblingsreihen",
     erklaert: "An: Euer Kind hört, was gratis ist und was es sich mit Diamanten gekauft hat, auch bei „Gute Nacht“. Aus: Es hört alles, was ihr freigebt." },
 };
@@ -62,6 +62,7 @@ export function shopTeil(art, { d, ordner }) {
       : [aus < liste.length && `${liste.length - aus} frei`, aus && `${aus} aus`]).filter(Boolean).join(" · ") || "leer";
   };
   const wahl = (x) => el("div", { class: "eh-wahl", "data-pfad": x.pfad }, el("span", {}, el("b", { text: x.name }), x.alben > 1 ? el("small", { text: `${x.alben} ${W.mehr}` }) : null),
+    shopAn() && x.stufe === "shop" ? preisFeld(x.preis, v.einstellungen[W.preisFeld], x.name, (w, i) => speichere("shoppreis:" + art + x.pfad, () => sende("/api/eltern/musikshop-aktion", { art, was: "preis", pfad: x.pfad, preis: w }).then((r) => { x.preis = w; uebernehmen(r); }), { feld: i })) : null,
     segment(stufen(), wert(x), (w) => stufe([x], w)));
   /* lange Listen nach Buchstaben zugeklappt */
   function reihen(liste, wo) {
@@ -121,8 +122,8 @@ export function shopTeil(art, { d, ordner }) {
         an && s && !s.anzahl ? el("p", { class: "eh-hinweis", text: "Der Shop öffnet, sobald alles eingelesen ist. Bis dahin ist alles frei." }) : null,
         an ? zeile(W.preis, zahl(e[W.preisFeld], 0, 1000, (w, i) => setze({ [W.preisFeld]: w }, { feld: i }))) : null,
         an && art === "musik" ? zeile("Preis je Lied 💎", zahl(e.lied, 0, 1000, (w, i) => setze({ lied: w }, { feld: i }))) : null,
-        an ? hilfe(art === "musik" ? "Vor dem Kauf kann euer Kind 30 Sekunden reinhören. Schon gekaufte Lieder werden angerechnet, wenn es später das ganze Album kauft."
-          : "Vor dem Kauf kann euer Kind 30 Sekunden reinhören. Gekauft wird immer eine ganze Folge oder ein ganzes Hörbuch.") : null),
+        an ? hilfe(art === "musik" ? "Vor dem Kauf kann euer Kind 30 Sekunden reinhören. Schon gekaufte Lieder werden angerechnet, wenn es später das ganze Album kauft. Soll ein Ordner etwas anderes kosten, tragt ihr den Preis je Album unter „Auswahl“ daneben ein."
+          : "Vor dem Kauf kann euer Kind 30 Sekunden reinhören. Gekauft wird immer eine ganze Folge oder ein ganzes Hörbuch. Soll eine Reihe etwas anderes kosten, tragt ihr den Preis je Folge unter „Auswahl“ daneben ein.") : null),
       an && v.lieblinge ? karte("🎁 Umstieg", el("p", { class: "eh-hinweis", text: art === "musik" ? `${viele(v.lieblinge, "Lied", "Lieder")} aus den Lieblingsliedern und Playlisten ${v.lieblinge === 1 ? "gehört" : "gehören"} noch nicht zur Sammlung.`
         : `${viele(v.lieblinge, "Hörbuch hat", "Hörbücher hat")} euer Kind schon gehört, ${v.lieblinge === 1 ? "es gehört" : "sie gehören"} ihm aber noch nicht.` }),
       knopf(art === "musik" ? "🎁 Diese Lieder schenken" : "🎁 Diese Hörbücher schenken", () => tu({ was: "lieblinge" }), "haupt", "Geschenkt ✔")) : null,

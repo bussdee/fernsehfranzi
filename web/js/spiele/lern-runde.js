@@ -10,7 +10,7 @@ import { druckFrage, druckStand } from "./druckblatt.js";      /* 9.1: Urkunde g
 import { baue, loesungText } from "./lern-aufgaben.js";
 
 const LOB = ["Richtig!", "Stimmt genau!", "Sehr gut!", "Genau so!", "Klasse!", "Ja, richtig!"], TROST = ["Fast!", "Noch nicht ganz.", "Knapp daneben.", "Das üben wir noch."];
-const WOFUER = { karte: "Wiederholung", wied: "Üben", neu: "Neu für dich", knobel: "Knobelei", nochmal: "Noch einmal" };
+const WOFUER = { karte: "Wiederholung", wied: "Üben", neu: "Neu für dich", knobel: "Knobelei", nochmal: "Noch einmal", familie: "Extra für dich" };
 const HILFE = {
   wahl: ["← → ↑ ↓", "wählen"], zahl: ["0–9", "oder Tastenfeld"], strahl: ["← →", "Zeiger schieben"], uhr: ["↑ ↓", "Zeiger drehen"], finden: ["← → ↑ ↓", "Wort suchen"],
   ordnen: ["OK", "nächstes Teil legen"], legen: ["OK", "Buchstaben legen"], paare: ["OK", "Partner wählen"], sortieren: ["← →", "Korb wählen"], tippen: ["Tastatur", "Text abschreiben"] };

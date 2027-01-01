@@ -7,17 +7,19 @@
 import { anrede, sachlichSetzen } from "./jugend.js";
 import { hole, sende, sendeSicher, protokoll, el, pause, bild, mitBild, franzi, setzeFranzi, setzeFranziLaune, kleidungZuSachen, bereichVon, profilErwarten, profilMerken, profilGeht, tastenHilfe } from "./gemeinsam.js";
 import { oeffneElternbereich } from "./eltern.js";
-import { starte as sternenhimmel } from "./sternenhimmel.js";
+import { nachtBild } from "./nachtzimmer.js";
 import { starte as weckklang, melodie as weckmelodie } from "./weckklang.js";
 import { ton, setzeKlaenge, pauseTaste, pauseEingabe, spielPausiert } from "./spiele/kern.js";
 import { designZeigen, lichtStellen } from "./spiele/gestalten.js";
 import { nachtwacheStarten } from "./nachtwache.js";
 import { ersetzt, ueberSperre, verdecktMeldungen } from "./vorrang.js";              /* 8.0.144: Vorrang der Ebenen als Tabelle */
 import { zuhoeren, janein, sprachBlase, sprachBereit, sage, stimmeAn, verstumme } from "./sprache.js";           /* 8.0.286: Sprachsteuerung */
+import { heuteStand, heuteVeraltet } from "./heute-stand.js";
 import { studioStart } from "./studio.js";                                             /* 8.0.290: Ansicht für Große */
-import { oeffneRekorde, RETRO_FARBE } from "./retro.js";                               /* 8.1: Retro-Bereich */
+import { oeffneAbzeichen, oeffneRekorde, RETRO_FARBE } from "./retro.js";                               /* 8.1: Retro-Bereich */
 import { startseite, tagHolen, FARBEN } from "./startseite.js";                       /* v9: Aufbau, Kacheln und Fokus */
 import { waehlbar, zeichen, knopf } from "./bausteine.js";
+import { silvesterStarten } from "./silvester.js";                                     /* 9.3.2: Countdown am 31.12. */
 import { diamantenZeigen } from "./diamanten.js";                                      /* 9.0.6: Marke, Feier, Karte */
 
 /* 8.0.73: Spiele und Player werden erst beim Öffnen geladen (vorher alle ~40 Module bei jedem Chromium-Start, auch
@@ -28,8 +30,9 @@ const SPIEL_INFO = { "spiel-memory": ["🧠", "memory"], "spiel-vier": ["🟡", 
   "spiel-karaoke": ["🎤", "karaoke"], "spiel-wetter": ["🌤️", "wetter"], "spiel-schule": ["🏫", "schule"],
   "spiel-kinderwelten": ["📖", "kinderwelten"], "spiel-detektiv": ["🔎", "detektiv"], "spiel-radar": ["🗺️", "radar"], "spiel-news": ["📰", "news"], "spiel-meintag": ["📋", "meintag"], "spiel-labyrinth": ["🏰", "labyrinth"],
   "spiel-huepfen": ["🦘", "huepfen"], "spiel-hilfe": ["🆘", "hilfe"], "spiel-franzi": ["🐾", "franzi"],
-  "spiel-konto": ["📊", "konto"], "spiel-browser": ["🌐", "browser"], "spiel-aufgaben": ["⭐", "aufgaben"],
+  "spiel-konto": ["📊", "konto"], "spiel-browser": ["🌐", "browser"], "spiel-aufgaben": ["⭐", "aufgaben"], "spiel-shop": ["🛍️", "shop"],
   "spiel-lieder": ["🎹", "liedbastler"], "spiel-bassabenteuer": ["🎸", "bass-abenteuer"],
+  "spiel-zauberstift": ["🪄", "zauberstift"], "spiel-insel": ["⛵", "insel"], "spiel-tierrettung": ["🦊", "tierrettung"], "spiel-atelier": ["🧵", "atelier"], "spiel-schatzkiste": ["🎁", "schatzkiste"], "spiel-fit": ["👟", "fit"],   /* 9.2 */
   "spiel-musikstudio": ["🎵", "musikstudio"],                                                                                                 /* 8.1 */                                                             /* 8.0.129 */
 };
 /* 9.0.8: dieselbe Seite im Elternbereich zum Ansehen: nichts ist gesperrt, kein Schoner, kein Profilwechsel, kein Mikrofon */
@@ -68,10 +71,14 @@ const zustand = {
   zeile: 0, spalte: 0, zone: "reihen", fokus: null,     // Fokuszone: reihen, kopf oder spalte (startseite.js)
   profil: null, oberflaeche: "konsole",                 // v9: aus /api/status (P1), ohne Profile die gewählte Ansicht
   spaeter: new Set(),                                   // Meldungen, die „Später“ haben: nicht noch einmal zeigen, nur zählen
-  overlay: null,             // offenes Spiel oder Elternbereich: {taste(key) -> bool, schliesse()}
+                             // overlay (unten): offenes Spiel oder Elternbereich: {taste(key) -> bool, schliesse()}
   meldungNr: null, tonNr: null, retropie: false, retropieMarke: null,
   gesperrt: null, letzteEingabeGemeldet: 0,
+  lebendig: null,           // v10: schwebender Hintergrund in der Stufe „Hoch“ (lebendig.js)
+  player: null,              // v10: Franzis Player, sobald einmal Musik lief (hintergrundmusik.js)
 };
+/* v10: Jede offene Seite läuft über zustand.overlay - der Player erfährt so, wann er Pause machen muss */
+{ let offen = null; Object.defineProperty(zustand, "overlay", { get: () => offen, set(v) { offen = v; zustand.player?.ort(v?.id); } }); }
 
 /* ------------------------------------------------------------ Hinweis */
 let hinweisTimer = 0;
@@ -84,6 +91,14 @@ export function hinweis(text, ms = 3500) {
   box.classList.add("zeigen");
   clearTimeout(hinweisTimer);
   hinweisTimer = setTimeout(() => box.classList.remove("zeigen"), ms);
+}
+
+/* 9.3.2: Startbildschirm nach dem Hochfahren sanft ausblenden */
+function startbildWeg() {
+  const box = document.getElementById("startbild");
+  if (document.documentElement.dataset.startbild !== "1") { box?.remove(); return; }
+  box.classList.add("weg");
+  setTimeout(() => { box.remove(); delete document.documentElement.dataset.startbild; }, 700);
 }
 
 /* ------------------------------------------------------------ Uhr und Gruß */
@@ -136,6 +151,8 @@ async function ladeKacheln() {
   if (zustand.profil === null) await profilHolen();
   const oberflaeche = zustand.profil?.oberflaeche || gestaltung.design?.ansicht || "konsole";
   if (oberflaeche === "klar" || oberflaeche === "franzis-welt") zustand.tag = await tagHolen();
+  const planDa = apps.some((a) => a.id === "spiel-aufgaben");                            /* v10: Marke oben, in Klar auch die Reihe */
+  if (oberflaeche === "klar") zustand.tag.plan = planDa ? (await heuteStand())?.naechstes || [] : []; else if (planDa) heuteStand();
   if (oberflaeche !== zustand.oberflaeche) { zustand.oberflaeche = oberflaeche; if (!zustand.ordner || zustand.ordner === "welt") zustand.ordner = seite.grundseite(); }
   /* v9: Das stille Nachladen jede Minute baut die Seite nur neu, wenn der Server wirklich etwas anderes meldet */
   const stand = JSON.stringify([apps, zustand.retro, gestaltung, oberflaeche, zustand.tag || null]);
@@ -145,7 +162,8 @@ async function ladeKacheln() {
                oberflaeche, gestaltung.design?.eigen);                                       /* 8.0.290: Ansicht; v9: aus dem Profil */
   lichtStellen(gestaltung.design?.eigen, gestaltung.design?.abend_ab);                 /* v9: „Klar“ hell oder dunkel */
   document.documentElement.dataset.animation = gestaltung.design?.animation || "sparsam";   /* 6.8.12: aus/sparsam/hoch */
-  setzeKlaenge(gestaltung.klang);                                   /* 6.9.40: Klang je Ereignis */
+  lebendigStellen();
+  setzeKlaenge(gestaltung.klang); zustand.musikWeiter = gestaltung.klang?.weiter !== false; zustand.player?.erlauben(zustand.musikWeiter);                                   /* 6.9.40: Klang je Ereignis */
   zustand.bildschirm = gestaltung.bildschirm || { schoner_min: 5 };    /* 6.9.47: Franzi-Schoner nach X Minuten */
   /* 6.9.42: eigenes Hintergrundbild der Eltern für diese Farbe (sonst das gezeichnete Motiv aus start.css) */
   /* leicht abgedunkelt, damit Schrift und Kacheln auf jedem Foto lesbar bleiben (helle Farben etwas weniger) */
@@ -207,7 +225,7 @@ function centerSchalten() {
   const app = (id) => (zustand.alle || []).find((a) => a.id === id);
   lade("./mitteilungen.js").then((m) => {
     if (zustand.center !== platz) return;
-    zustand.center = m.mitteilungen({ hinweis, zu: centerZu, darfOeffnen: (id) => Boolean(app(id)) && app(id).frei !== false,
+    zustand.center = m.mitteilungen({ hinweis, zu: centerZu, timer: zustand.timer || [], darfOeffnen: (id) => Boolean(app(id)) && app(id).frei !== false,
       oeffneZiel: (id) => { centerZu(); if (zustand.overlay?.id === id) return; const a = app(id); if (!a) return; if (zustand.overlay) schliesseOverlay(); oeffne(a); } });
   }).catch((f) => { console.error("mitteilungen", f); if (zustand.center === platz) centerZu(); hinweis("Das hat gerade nicht geklappt."); });
 }
@@ -218,7 +236,13 @@ function kopfBauen() {
   waehlbar(document.getElementById("restzeit"), () => { const a = app("spiel-konto"); if (a) oeffne(a); }, { name: "Deine Zeit", info: "OK zeigt dein Konto" });
   const dia = document.getElementById("dia-marke");                            /* 9.0.6 */
   dia.append(el("i", { class: "als-text", text: "💎" }), el("span"));
-  waehlbar(dia, () => { const a = app("spiel-konto"); if (a && a.frei !== false) oeffneSpiel(a, "verdienen"); }, { name: "Deine Diamanten", info: "OK zeigt, wo es heute noch welche gibt" });
+  waehlbar(dia, () => { const a = app("spiel-konto"); if (a) return a.frei === false ? oeffne(a) : oeffneSpiel(a, "diamanten"); return undefined; }, { name: "Deine Diamanten", info: "OK zeigt dein Sparziel" });
+  const heute = document.getElementById("heute-marke");                       /* v10: „Heute für dich“ in jeder Ansicht */
+  heute.append(zeichen("heute"), el("span"));
+  waehlbar(heute, () => { const a = app("spiel-aufgaben"); if (a) oeffne(a); }, { name: "Heute für dich", info: "OK zeigt, was du heute alles machen kannst" });
+  const musik = document.getElementById("musik-marke");                       /* v10: was gerade im Hintergrund läuft */
+  musik.append(zeichen("musik"), el("span"));
+  waehlbar(musik, () => { const a = app("archiv-musik"); if (a) oeffne(a); }, { name: "Deine Musik", info: "OK öffnet die Musik · PAUSE hält sie an" });
   const post = document.getElementById("post-marke");
   post.append(zeichen("post"), el("span", { text: "Post" }));
   waehlbar(post, () => {
@@ -232,22 +256,29 @@ function kopfBauen() {
   profil.append(zeichen("profil"), el("span"));
   waehlbar(profil, oeffneWerSchaut, { name: "Profil", info: "OK wechselt das Profil" });
 }
-function oeffneRetroRekorde() {
+function oeffneRetroRekorde(abzeichen = false) {
   if (zustand.overlay) schliesseOverlay();
   const box = el("section", { class: "overlay spiel-seite", style: `--spielfarbe: ${RETRO_FARBE}` });
   document.getElementById("overlay-wurzel").replaceChildren(box);
-  zustand.overlay = { ...oeffneRekorde(box, zustand.retro), id: "retro-rekorde" };
+  zustand.overlay = abzeichen ? { ...oeffneAbzeichen(box), id: "retro-abzeichen" } : { ...oeffneRekorde(box, zustand.retro), id: "retro-rekorde" };
   ton("ok");
 }
 
 /* ------------------------------------------------------------ Öffnen */
 async function oeffne(app) {
   if (app.ordner) return seite.oeffneOrdner(app.ordner);                                  /* 6.0: Bereich öffnen */
+  if (app.stelle) return vonHier("", app.verweis, app.stelle);
   if (app.verweis) { const ziel = (zustand.alle || []).find((a) => a.id === app.verweis); return ziel && oeffne(ziel); }
   if (!app.frei) { hinweis(app.grund); ton("fehler"); return; }
   if (app.eingerichtet === false) { hinweis(`${app.name} ist noch nicht eingerichtet. Bitte Mama oder Papa fragen.`); ton("fehler"); return; }
   if (app.typ === "retro-system") return seite.oeffneRetroSystem(app);                   /* 8.1 */
   if (app.typ === "retro-rekorde") return oeffneRetroRekorde();
+  if (app.typ === "retro-abzeichen") return oeffneRetroRekorde(true);                     /* 9.1.2 */
+  if (app.typ === "retro-neu") {                                                          /* 9.1.2 */
+    hinweis("Ich suche neue Spiele …"); ton("ok");
+    try { const a = await sende("/api/retro/neu", {}); await ladeKacheln(); hinweis(a.meldung + (a.bilder ? " Bilder kommen gleich." : "")); } catch (f) { hinweis(f.message); ton("fehler"); }
+    return;
+  }
   if (app.typ === "retro") {
     try {
       hinweis((await sende("/api/retro/start", { system: app.spiel.system, rom: app.spiel.rom, weiter: Boolean(app.weiter) })).meldung);
@@ -257,6 +288,8 @@ async function oeffne(app) {
     } catch (e) { hinweis(e.message); ton("fehler"); }
     return;
   }
+  if (app.regal) return oeffneSpiel((zustand.alle || []).find((a) => a.id === "spiel-shop") || app, app.regal);     /* 9.2: Kachel „Shop“ in einem Bereich */
+  if (app.typ === "konsole" && zustand.retro?.shop) return seite.oeffneOrdner("retro", true);                       /* 9.2: Mit dem Spiele-Shop bleibt das RetroPie-Menü zu */
   if (app.typ === "spiel") return oeffneSpiel(app);
   if (app.id === "archiv-musik") return oeffneMusikSeite(app);                     /* 6.9.48: Musik-App statt Hörbuch-Player */
   if (app.typ === "hoerbuch") return oeffneHoerbuecher(app, { weiter: app.id === GUTE_NACHT });
@@ -304,8 +337,10 @@ async function oeffneSpiel(app, start = "") {
   if (zustand.overlay !== platzhalter) return;          /* inzwischen geschlossen oder etwas anderes geöffnet */
   box.replaceChildren();
   const steuerung = spiel.oeffne(box, { hinweis, sende, hole, schliessen: schliesseOverlay, hoere: zuhoeren, janein, start,   /* 8.0.286; 8.1: start = Ziel im Spiel */
-                                       oeffneApp: (id) => sprachAktion({ aktion: "oeffne", app: id }),   /* 8.0.287: z. B. Franzi schlägt Bass vor */
+                                       oeffneApp: (id, ziel) => (ziel === undefined ? sprachAktion({ aktion: "oeffne", app: id }) : vonHier(app.id, id, ziel)),   /* 8.0.287: z. B. Franzi schlägt Bass vor; v10: mit Ziel und Rückweg */
                                        oeffneOrdner: (id) => { schliesseOverlay(); seite.oeffneOrdner(id, true); },          /* v9: vom Lernort zu Klassenkiste, Tux Math … */
+                                       oeffneMedien: (k, rueck) => ausDemShop(k, app, rueck),                             /* 9.2 */
+                                       starteRetro: (x) => { schliesseOverlay(); oeffne({ typ: "retro", spiel: x }); },
                                        diashow: () => { schliesseOverlay(); schonerPruefen(true); } });   /* 6.0 */
   zustand.overlay = { ...steuerung, id: app.id };
   for (const t of gepuffert) { if (zustand.overlay?.id !== app.id) break; try { zustand.overlay.taste?.(t); } catch (e) { console.error(e); } }
@@ -336,9 +371,20 @@ async function oeffneMusikSeite(app, ziel = null) {
   try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
-  const { oeffneMusik } = await lade("./musik.js");                 /* 8.0.73: erst jetzt laden */
-  zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole, hoerbuecher: (zustand.alle || []).some((a) => a.id === GUTE_NACHT && a.eingerichtet !== false), guteNacht: (buch) => guteNachtOeffnen(false, buch) }, app, ziel), id: app.id };
+  const [{ oeffneMusik }, { hintergrundMusik }] = await Promise.all([lade("./musik.js"), lade("./hintergrundmusik.js")]);                 /* 8.0.73: erst jetzt laden */
+  if (!box.isConnected) return;
+  zustand.player = hintergrundMusik({ hinweis, sende, hole }, musikMarke);
+  zustand.player.erlauben(zustand.musikWeiter);
+  zustand.overlay = { ...oeffneMusik(box, { hinweis, sende, hole, musik: zustand.player, hoerbuecher: (zustand.alle || []).some((a) => a.id === GUTE_NACHT && a.eingerichtet !== false), guteNacht: (buch) => guteNachtOeffnen(false, buch),
+    shop: (wo) => { const a = (zustand.alle || []).find((x) => x.id === "spiel-shop"); if (a) { schliesseOverlay(); oeffneSpiel(a, wo); } } }, app, ziel), id: app.id };
   ton("ok");
+}
+
+function musikMarke(t, laeuft) {
+  const k = document.getElementById("musik-marke");
+  zeigeWenn(k, Boolean(t));
+  k.classList.toggle("laeuft", Boolean(laeuft));
+  k.querySelector("span").textContent = t ? t.name : "";
 }
 
 /* 3.5: YouTube-Bereich (eigener Player, nur Videos/Playlists der Eltern) */
@@ -352,15 +398,25 @@ async function oeffneYoutubeBereich(app) {
   ton("ok");
 }
 
+/* 9.2: Aus dem Shop oder „Meine Sachen“ in die Videothek oder die Musik; STOP führt genau dorthin zurück */
+function ausDemShop(k, shop, rueck = "") {
+  const id = k.art === "film" || k.art === "serie" ? "archiv-video" : "archiv-musik", ziel = (zustand.alle || []).find((a) => a.id === id);
+  const zurueck = () => { schliesseOverlay(); oeffneSpiel(shop, rueck || "meine|"); };
+  if (id === "archiv-video" && ziel) return oeffneVideothekBereich(ziel, { pfad: k.id, bereich: k.bereich, zurueck });
+  if (ziel && ziel.eingerichtet !== false) return oeffneMusikSeite(ziel, { art: "oeffnen", karte: k, zurueck });
+  if (k.art === "buch") return guteNachtOeffnen(false, k.id);
+  return hinweis("Das geht gerade nicht.");
+}
+
 /* v9: Videothek - Filme und Serien der Familie ansehen und ausleihen */
-async function oeffneVideothekBereich(app) {
+async function oeffneVideothekBereich(app, ziel = null) {
   if (zustand.overlay) schliesseOverlay();
   try { await sende("/api/start", { id: app.id }); } catch (fehler) { hinweis(fehler.message); ton("fehler"); return; }
   const box = el("section", { class: "overlay" });
   document.getElementById("overlay-wurzel").replaceChildren(box);
   const oeffneApp = (id) => { const ziel = (zustand.alle || []).find((x) => x.id === id); if (ziel) oeffne(ziel); };
   const { oeffneVideothek } = await lade("./videothek.js");
-  zustand.overlay = { ...oeffneVideothek(box, { hinweis, sende, hole, oeffneApp }), id: app.id };
+  zustand.overlay = { ...oeffneVideothek(box, { hinweis, sende, hole, oeffneApp, ziel }), id: app.id };
   ton("ok");
 }
 
@@ -450,11 +506,11 @@ function nachtFrage() {
 }
 
 /* 9.0.11: Mitten in der Nacht ist es lange laut (laerm.py) - eine verschlafene Franzi bittet darum, wieder ins Bett zu gehen.
-   Dunkel und leise, danach geht der Fernseher von selbst wieder aus. Fernseher brauchen nach dem Einschalten bis zu zehn
-   Sekunden, deshalb spricht sie erst dann und sagt es einmal noch kürzer. Eine Taste beendet es. */
-const NACHTBITTE = [["muede", 12, "*gähn* … Ich hab gerade so schön geschlafen!", "Uaaah … Ich hab gerade so schön geschlafen. Es ist mitten in der Nacht. Bitte sei leise und geh wieder ins Bett."],
-                    ["schlaf", 40, "Pssst … Licht aus, Augen zu. Schlaf schön!", "Pssst. Licht aus, Augen zu. Schlaf schön!"]];
-const NACHTBITTE_ENDE_S = 65;
+   Dunkel und leise, danach geht der Fernseher von selbst wieder aus. 9.2: Der Server schickt sie erst, wenn der Fernseher an ist.
+   Bis das Bild steht, dauert es noch ein paar Sekunden, dann spricht sie und sagt es einmal noch kürzer. Eine Taste beendet es. */
+const NACHTBITTE = [["muede", 7, "*gähn* … Ich hab gerade so schön geschlafen!", "Uaaah … Ich hab gerade so schön geschlafen. Es ist mitten in der Nacht. Bitte sei leise und geh wieder ins Bett."],
+                    ["schlaf", 35, "Pssst … Licht aus, Augen zu. Schlaf schön!", "Pssst. Licht aus, Augen zu. Schlaf schön!"]];
+const NACHTBITTE_ENDE_S = 60;
 function nachtBitte() {
   if (!ersetzt("nachtbitte", zustand.overlay?.id)) return;
   if (zustand.overlay) schliesseOverlay();
@@ -725,6 +781,23 @@ function meldungenBestaetigen() {
   sende("/api/meldungen/gesehen", { nummern }).catch(protokoll("/api/meldungen/gesehen"));
 }
 
+/* v10: Aus „Heute für dich“ geöffnet, führt STOP dorthin zurück (und nicht auf die Startseite) */
+let rueckweg = null;
+function vonHier(her, id, ziel) {
+  const a = (zustand.alle || []).find((x) => x.id === id);
+  if (!a) return hinweis("Das gibt es hier gerade nicht.");
+  if (zustand.overlay) schliesseOverlay();
+  if (a.frei === false) return oeffne(a);
+  rueckweg = her ? { von: id, zu: her } : null;
+  return ziel && SPIEL_INFO[id] ? oeffneSpiel(a, ziel) : oeffne(a);
+}
+function zuMitRueckweg() {
+  const r = rueckweg?.von === zustand.overlay?.id ? rueckweg : null;
+  rueckweg = null;
+  schliesseOverlay();
+  const a = r && (zustand.alle || []).find((x) => x.id === r.zu);
+  if (a && a.frei !== false) oeffneSpiel(a);
+}
 function schliesseOverlay() {
   if (!zustand.overlay) return;
   if (zustand.overlay.id === "spiel-meintag") zustand.meintagZu = Date.now();          /* 8.1: B4 - nicht gleich wieder öffnen */
@@ -740,6 +813,7 @@ function schliesseOverlay() {
   if (war && war !== "eltern") sende("/api/ort", { app: null }).catch(protokoll("/api/ort"));
   if (location.hash) history.replaceState(null, "", location.pathname);
   if (laedtNeu) return;
+  heuteVeraltet();
   ladeKacheln();
   if (auswahlNoetig() && war !== "wer-schaut") setTimeout(() => { if (!zustand.overlay) oeffneWerSchaut(); }, 0);   /* z. B. nach Wecker oder Elternbereich */
   kopfFranzi();                                    /* 6.9.59: z. B. nach Mein Tag gleich mit Herzaugen */
@@ -816,11 +890,12 @@ document.addEventListener("keydown", (event) => {
   /* 9.0.4: F18/F19 = die zwei Tasten am Stift des Zeichentabletts - nur „Malen“ und die Prüfseite hören darauf */
   if (taste === "F18" || taste === "F19") {
     event.preventDefault();
-    if (["spiel-malen", "spiel-gestalten"].includes(zustand.overlay?.id) && !zustand.gesperrt && !zustand.schoner) { zustand.letzteTaste = Date.now(); zustand.overlay.taste(taste); }
+    if (["spiel-malen", "spiel-gestalten", "spiel-zauberstift", "spiel-atelier", "spiel-tierrettung"].includes(zustand.overlay?.id) && !zustand.gesperrt && !zustand.schoner) { zustand.letzteTaste = Date.now(); zustand.overlay.taste(taste); }
     return;
   }
   eingabeMelden(taste);
   zustand.letzteTaste = Date.now();
+  if (zustand.timerKarte) { event.preventDefault(); if (!event.repeat) zustand.timerKarte.taste(taste); return; }                    /* 9.3 */
   if (zustand.nachtSchwarz) { event.preventDefault(); nachtSchwarzWeg(); ladeKacheln(); return; }
   if ((taste === "F9" || taste === "ContextMenu") && !zustand.schoner) { event.preventDefault(); if (!event.repeat) centerSchalten(); return; }     /* v9 P18: Tastatur Menü oder F9, Fernbedienung Info, Joypad BACK + Y */
   if (zustand.center) { event.preventDefault(); zustand.center.taste(taste); return; }                                      /* liegt auch über Karten */
@@ -834,6 +909,7 @@ document.addEventListener("keydown", (event) => {
   if (taste === "F7" || taste === "Tab" || taste.startsWith("Arrow") || taste.startsWith("Page") || taste === " " || taste === "Enter" ||
       taste === "Backspace" || /^[0-9]$/.test(taste) || /^F(9|1[0-2])$/.test(taste)) event.preventDefault();
   if (zustand.gesperrt && !ueberSperre(zustand.overlay?.id)) return;
+  if (taste.startsWith("Media") && zustand.player?.taste(taste)) { event.preventDefault(); return; }       /* v10 */
 
   if (zustand.overlay) {
     if (pauseEingabe(taste)) return;                  /* Spiel per Start-Knopf angehalten: nur weiter oder zurück */
@@ -843,7 +919,7 @@ document.addEventListener("keydown", (event) => {
     if (taste === "0" && zustand.overlay.sprechTaste?.(taste)) return;
     if (zustand.overlay.taste(taste)) return;
     if (taste === "0") { sprechTaste(); return; }
-    if (taste === "Escape" || taste === "Backspace") schliesseOverlay();
+    if (taste === "Escape" || taste === "Backspace") zuMitRueckweg();
     return;
   }
   switch (taste) {
@@ -905,7 +981,7 @@ function sprachAktion(a) {
     }
     case "sagen": sprachBlase(a.text, "ok", Math.max(5000, a.text.length * 80)); return zustand.still ? undefined : sage(a.text);   /* 9.0.6: Antwort auf eine Frage */
     case "musik": case "musik_wahl": case "musik_unbekannt": case "musik_aus": case "was_laeuft":
-      return lade("./sprachmusik.js").then((m) => m.musikAktion(a, { app: (zustand.alle || []).find((x) => x.id === "archiv-musik"), overlay: () => zustand.overlay,
+      return lade("./sprachmusik.js").then((m) => m.musikAktion(a, { app: (zustand.alle || []).find((x) => x.id === "archiv-musik"), overlay: () => zustand.overlay, musik: zustand.player,
         oeffne: oeffneMusikSeite, zu: schliesseOverlay, ton, setzeOverlay: (o) => { zustand.overlay = o; } })).catch(protokoll("sprachmusik"));
     case "hilfe": return sprachBlase(a.hilfe, "ok", 12000);
     case "hallo": return sprachBlase("Hallo! Schön, dass du da bist! 👋", "ok", 4000);
@@ -923,7 +999,7 @@ async function sprechHinweis() {
 window.addEventListener("load", () => { setTimeout(sprechHinweis, 5000); setInterval(sprechHinweis, 10 * 60 * 1000); });
 studioStart((ziele) => {                                          /* v9: OK auf eine Karte der Seitenspalte */
   if (ziele[0] === "ordner-retro") return seite.oeffneOrdner("retro");
-  if (ziele[0] === "verdienen") return document.getElementById("dia-marke").__ok();
+  if (ziele[0] === "diamanten") return document.getElementById("dia-marke").__ok();
   const a = ziele.map((id) => (zustand.alle || []).find((x) => x.id === id)).find(Boolean);
   return a ? oeffne(a) : hinweis("Das ist gerade ausgeschaltet.");
 });
@@ -1017,6 +1093,7 @@ function statusVerarbeiten(s) {
     hinweis("RetroPie ist nicht gestartet. Bitte Mama oder Papa holen.");
   }
 
+  timerZeigen(s.timer || []);
   if (s.pause_rest > 0 && !zustand.pauseLaeuft) bewegungspause(Math.min(900, s.pause_rest));   /* 4.2.1: ohne Neuladen */
 
   zustand.still = Boolean(s.still);
@@ -1025,6 +1102,7 @@ function statusVerarbeiten(s) {
   zustand.sperrzeit = s.sperrzeit || null;
   zustand.nacht = Boolean(s.nachtruhe || s.still || s.sperrzeit?.nacht);
   zustand.nachthimmel = Boolean(s.nachthimmel);
+  if (zustand.player?.aktuell() && (s.gesperrt || s.nachtruhe || s.sperrzeit?.nacht) && zustand.overlay?.id !== "archiv-musik") zustand.player.aus();      /* v10 */
   if (zustand.schoner && !zustand.schoner.nacht && !zustand.schoner.test && (zustand.nacht || zustand.sperrzeit || s.gesperrt)) schonerAus();
   if (zustand.nachthimmel && zustand.nachtSchwarz && !zustand.nachtSchwarz.stopp) himmelIn(zustand.nachtSchwarz);
   zeigeMeldungen(s.meldungen || []);
@@ -1062,6 +1140,26 @@ function statusVerarbeiten(s) {
   zeigeWenn("sperre", Boolean(s.gesperrt) && !ueberSperre(zustand.overlay?.id));
   if (s.gesperrt) setzeText("sperre-text", s.gesperrt.text);
   auszeitZeigen(s.gesperrt);
+}
+
+/* 9.3: Timer („Pizza“) - das Modul kommt erst, wenn einer läuft */
+let timerModul = null;
+function timerZeigen(liste) {
+  const gleich = JSON.stringify(liste) === JSON.stringify(zustand.timer || []);
+  if (gleich) return;
+  zustand.timer = liste;
+  zustand.center?.timer?.(liste);
+  timerModul ||= lade("./kurzzeit.js").then((m) => m.timerAnzeige({
+    offen: () => Boolean(zustand.overlay || zustand.schoner || zustand.gesperrt || zustand.nachtSchwarz), oeffnen: () => { if (!zustand.center) centerSchalten(); },
+    klingelt: (karte) => {
+      zustand.timerKarte = karte;
+      if (!karte) return;
+      centerZu();
+      if (zustand.nachtSchwarz) nachtSchwarzWeg();
+      if (zustand.schoner) schonerAus();
+      if (zustand.overlay && !spielPausiert()) pauseTaste();
+    } }));
+  timerModul.then((m) => m.setze(zustand.timer)).catch((f) => { timerModul = null; protokoll("kurzzeit")(f); });
 }
 
 /* 6.9.58: Morgen-/Abend-Routine deutlich auslösen. Läuft eine Liste von Mein Tag (und ist noch nicht geschafft), leuchtet
@@ -1174,15 +1272,36 @@ async function schonerPruefen(sofort = false) {
   }
   if (!sofort) {                                         /* 6.8.7: keine automatische Diashow mehr - 6.9.47: Franzi + Uhr */
     const min = zustand.bildschirm?.schoner_min ?? 5;
-    if (min > 0 && Date.now() - zustand.letzteTaste >= min * 60 * 1000) franziSchoner();
+    if (min > 0 && Date.now() - zustand.letzteTaste >= min * 60 * 1000) {
+      const art = zustand.bildschirm?.schoner_art || "bautrupp";                      /* v10: Wahl der Eltern */
+      if (art === "fotos") return diaSchoner();
+      if (art === "bautrupp" && franziZuSehen()) return bautruppSchoner();
+      franziSchoner();
+    }
     return;
   }
+  return diaSchoner();
+}
+/* v10: lebendiger Hintergrund nur in der Stufe „Hoch“; der Pi 3 lädt die Datei nicht einmal */
+async function lebendigStellen() {
+  const an = document.documentElement.dataset.animation === "hoch";
+  if (an === Boolean(zustand.lebendig)) return;
+  if (!an) { zustand.lebendig(); zustand.lebendig = null; return; }
+  zustand.lebendig = () => { };
+  try {
+    const { lebendig } = await lade("./lebendig.js");
+    if (document.documentElement.dataset.animation === "hoch") zustand.lebendig = lebendig(() => Boolean(zustand.overlay || zustand.schoner || !document.querySelector("#sperre")?.hidden));
+    else zustand.lebendig = null;
+  } catch (_) { /* dann bleibt das Bild ruhig */ }
+}
+async function diaSchoner() {
   let bilder = [];
   try {
     const fa = await hole("/api/fotoalbum").catch(() => null);
     if (fa?.erlaubt && fa.auswahl.length) bilder = fa.auswahl.map((id) => auswahlUrl(id));
     else bilder = (await hole("/api/zeichnungen")).zeichnungen.map((z_) => z_.url);
   } catch (_) { return; }
+  if (zustand.schoner || zustand.overlay) return;
   const box = el("div", { id: "schoner" });
   const B = Math.min(1280, innerWidth), H = Math.min(720, innerHeight);
   const leinwand = [0, 1].map(() => el("canvas", { class: "dia-bild", width: B, height: H }));
@@ -1226,11 +1345,21 @@ async function schonerPruefen(sofort = false) {
     naechstes = bilder.length > 1 ? vorbereiten() : null;          /* das nächste schon jetzt, in Ruhe */
   };
   zeigen();
-  zustand.schoner = { box, timer: setInterval(zeigen, DIA_TAKT_MS), stopp: () => { aus = true; naechstes?.then((b) => b?.close?.()); } };
+  zustand.schoner = { box, timer: setInterval(zeigen, DIA_TAKT_MS), stopp: () => {
+    aus = true; naechstes?.then((b) => b?.close?.());
+    for (const c of [...leinwand, diaMini]) if (c) c.width = c.height = 0;                 /* 9.3: Grafikspeicher sofort frei */
+  } };
 }
 
 /* 6.9.47: Bildschirmschoner tagsüber - ruhig: große Uhr, Franzi döst (später schläft sie). Alle 30 s wandert alles sanft
    an eine andere Stelle (schont den Fernseher vor Einbrennen), sonst bewegt sich nichts - kaum Last für den Pi 3. */
+async function bautruppSchoner(test = false) {
+  const box = el("div", { id: "schoner", class: "bautrupp" });
+  document.body.append(box);
+  const s = zustand.schoner = { box, timer: 0, test };
+  try { const { bautrupp } = await lade("./bautrupp.js"); if (zustand.schoner === s) s.stopp = bautrupp(box); }
+  catch (_) { if (zustand.schoner === s) { schonerAus(); franziSchoner(test); } }
+}
 function franziSchoner(test = false) {
   const box = el("div", { id: "schoner", class: "franzi-schoner" });
   const wandern = el("div", { class: "fs-wandern" });
@@ -1261,9 +1390,7 @@ function schonerAus() {
 
 /* 6.1: Nachthimmel als „Schoner“ in der Nacht - sehr dunkel, eine Taste beendet ihn */
 function himmelIn(box) {
-  const canvas = el("canvas", { class: "nacht-himmel" });
-  box.append(canvas);
-  box.stopp = sternenhimmel(canvas);
+  box.stopp = nachtBild(box);
   return box.stopp;
 }
 function nachthimmelSchoner() {
@@ -1326,7 +1453,7 @@ function hashPruefen() {
   const gn = location.hash.match(/^#gute-nacht(-auto)?$/);
   if (gn) { history.replaceState(null, "", location.pathname); guteNachtOeffnen(Boolean(gn[1])); }
   if (location.hash === "#bildrand") { history.replaceState(null, "", location.pathname); bildrandPruefen(); }   /* 8.0.200 */
-  if (location.hash === "#schoner") { history.replaceState(null, "", location.pathname); setTimeout(() => franziSchoner(true), 800); }   /* 8.0.42: Test-Seite */
+  if (location.hash === "#schoner") { history.replaceState(null, "", location.pathname); setTimeout(() => ((zustand.bildschirm?.schoner_art || "bautrupp") === "bautrupp" && franziZuSehen() ? bautruppSchoner(true) : franziSchoner(true)), 800); }   /* 8.0.42: Test-Seite */
   if (location.hash === "#nachtbitte") { history.replaceState(null, "", location.pathname); nachtBitte(); }   /* 9.0.11 */
   if (location.hash === "#nacht") { history.replaceState(null, "", location.pathname); nachtFrage(); }
   const sonne = location.hash.match(/^#sonne-(\d+)(?:-(huegel|ostsee|wald))?$/);
@@ -1438,7 +1565,7 @@ function spruchFaellig(f, gesicht) {
    Nur, wenn nichts anderes läuft (kein Spiel, kein Video, keine Sperre, Seite sichtbar). Ab Werk aus. */
 let musikSpieler = null, musikKlang = "";
 function musikPruefen() {
-  const m = zustand.musik || {};
+  const m = zustand.player?.aktuell() ? {} : zustand.musik || {};                      /* v10: nie zwei Musiken zugleich */
   const ov = zustand.overlay;
   const ort = document.hidden || zustand.schoner || !document.getElementById("sperre")?.hidden || !document.getElementById("wartung")?.hidden ? null
     : !ov ? "start" : null;                                        /* 6.9.50: im Zimmer spielt die Musikbox */
@@ -1473,11 +1600,14 @@ async function start() {
   }).observe(document.getElementById("overlay-wurzel"), { childList: true });
   const uhrTakt = () => { uhrStellen(); lichtStellen(zustand.gestaltung?.design?.eigen, zustand.gestaltung?.design?.abend_ab); setTimeout(uhrTakt, 60050 - (Date.now() % 60000)); };   /* v9: einmal je Minute, genau beim Wechsel */
   uhrTakt();
+  if (!ANSICHT) silvesterStarten(() => ({ offen: Boolean(zustand.overlay), schoner: zustand.schoner && !zustand.schoner.test, gesperrt: !document.getElementById("sperre").hidden,
+    auszeit: Boolean(zustand.gesperrt?.auszeit), schwarz: Boolean(zustand.nachtSchwarz || zustand.schoner?.nacht || zustand.still), wartung: !document.getElementById("wartung").hidden }));
   setInterval(musikPruefen, 2000);                                  /* 6.9.40: billig, nur ein Vergleich */
   if (!ANSICHT) nachtwacheStarten();                                              /* 8.0.123: Lärm, während Franzi schläft (fragt alle 5 min) */
   document.addEventListener("visibilitychange", musikPruefen);
   gruessen("");
   while (!(await ladeKacheln())) await pause(2000);
+  startbildWeg();
   if (auswahlNoetig() && !location.hash) oeffneWerSchaut();
   window.FernsehFranzi.startMs = Math.round(performance.now());   /* 8.0.73: Zeit bis zu den ersten Kacheln (Leistung messen) */
   setTimeout(vorladen, 10000);

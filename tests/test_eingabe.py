@@ -352,10 +352,13 @@ class CecZustand(unittest.TestCase):
         a, befehle, gemeldet = self.ausgabe(["on"])
         a._an_und_lernen()
         self.assertEqual(befehle, ["pow 0", "on 0", "as"])
-        self.assertEqual(gemeldet, [], "war schon an - nichts gelernt")
+        self.assertEqual(gemeldet, [("/api/geraet/fernseher", {"an": True})], "war schon an - nichts gelernt, nur Bescheid gesagt")
         a, _, gemeldet = self.ausgabe(["standby", "on"])
         a._an_und_lernen()
-        self.assertEqual(gemeldet, [("/api/geraet/cec-test", {"aus": True, "an": True})])
+        self.assertEqual(gemeldet, [("/api/geraet/cec-test", {"aus": True, "an": True}), ("/api/geraet/fernseher", {"an": True})])
+        a, befehle, gemeldet = self.ausgabe(["standby", "standby", "standby", "on"])
+        a._an_und_lernen()
+        self.assertEqual((befehle.count("on 0"), gemeldet[-1]), (3, ("/api/geraet/fernseher", {"an": True})), "9.2: erst melden, wenn er wirklich an ist")
 
 
 if __name__ == "__main__":

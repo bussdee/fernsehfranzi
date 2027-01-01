@@ -22,7 +22,10 @@ from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
 from . import profile as profile_mod, rechte  # noqa: E402  (v9: Personen-Profile, Rechte)
-from . import belohnungen as belohnungen_mod, kk_waechter as kk_waechter_mod, sparziel as sparziel_mod, sprachantwort as sprachantwort_mod, sprachmusik as sprachmusik_mod, musikshop as musikshop_mod  # noqa: E402  (9.0.6)
+from . import zeittausch as zeittausch_mod
+from . import fit as fit_mod, jahrbuch as jahrbuch_mod, schatzkiste as schatzkiste_mod, tournee as tournee_mod  # noqa: E402  (9.3)
+from . import kurzzeit as kurzzeit_mod  # noqa: E402  (9.3)
+from . import abenteuer as abenteuer_mod, belohnungen as belohnungen_mod, kk_waechter as kk_waechter_mod, sparziel as sparziel_mod, sprachantwort as sprachantwort_mod, sprachmusik as sprachmusik_mod, musikshop as musikshop_mod, retroshop as retroshop_mod, laden as laden_mod  # noqa: E402  (9.0.6)
 from . import lernstand as lernstand_mod  # noqa: E402  (8.0.54)
 from . import huepfen_level as huepfen_mod  # noqa: E402  (8.0.104)
 from . import huepfen_sets as hsets_mod  # noqa: E402  (8.0.125)
@@ -90,11 +93,16 @@ SPIELZIMMER = [
     {"id": "spiel-puzzle", "name": "Schiebe-Puzzle", "zeit": "gaming"},          # 8.0.221: Denkspiel mit eigenen Bildern
     {"id": "spiel-garten", "name": "Franzis Garten", "zeit": "gaming"},     # 8.0.235: Gartenspiel in echter Zeit
     {"id": "spiel-keks", "name": "Keks-Wache", "zeit": "gaming"},           # 8.0.236: Tower Defense für Kinder
+    {"id": "spiel-zauberstift", "name": "Der Zauberstift", "zeit": "gaming"},           # 9.2: Linien malen, Rätsel lösen (Stift)
+    {"id": "spiel-insel", "name": "Franzis Inselreise", "zeit": "gaming"},              # 9.2: Seekarte, Inseln, Schätze (Joystick)
+    {"id": "spiel-tierrettung", "name": "Franzis Tierrettung", "zeit": "gaming"},       # 9.2: Tiere suchen und pflegen (Joystick, Stift)
+    {"id": "spiel-atelier", "name": "Franzis Modeatelier", "zeit": "frei", "bereich": "kreativ"},   # 9.2: Stoffe malen, Kleider nähen (Stift)
     {"id": "spiel-malen", "name": "Malen", "zeit": "frei"},
     {"id": "spiel-lernen", "name": "Lernort", "zeit": "frei", "lernen": True},  # v9: Tagesrunde, Lernpfad, Abzeichen (bis 8.x „Lernspiele“)
     {"id": "spiel-wecker", "name": "Wecker", "zeit": "frei", "sperr_erlaubt": "alle"},         # 3.5: selbst einstellen
     {"id": "spiel-nachrichten", "name": "Nachrichten", "zeit": "frei", "sperr_erlaubt": "alle"},   # 3.5: alte und neue
     {"id": "spiel-konto", "name": "Mein Konto", "zeit": "frei", "sperr_erlaubt": "alle"},          # 8.0.32; 8.1: mit Sticker-Album und Gutschein
+    {"id": "spiel-shop", "name": "Shop", "zeit": "frei", "sperr_erlaubt": "alle"},                 # 9.2: Filme, Serien, Musik, Hörbücher und Spiele an einem Ort
     {"id": "spiel-gestalten", "name": "Gestalten", "zeit": "frei", "sperr_erlaubt": "alle"},       # 4.0: Startseite selbst gestalten
     {"id": "spiel-handys", "name": "Mit Handys spielen", "zeit": "gaming"},     # 4.3: Spielraum (nur wenn die Eltern es erlauben)
     {"id": "spiel-fotoalbum", "name": "Fotoalbum", "zeit": "frei"},             # 4.4: Bilder auswählen, Bildschirmschoner
@@ -103,7 +111,7 @@ SPIELZIMMER = [
     {"id": "spiel-wetter", "name": "Wetter", "zeit": "frei", "sperr_erlaubt": "alle"},
     {"id": "spiel-schule", "name": "Schule", "zeit": "frei", "sperr_erlaubt": "alle", "lernen": True, "bereich": "netzwerk"},
     {"id": "spiel-kinderwelten", "name": "Geschichten & Rätsel", "zeit": "frei", "lernen": True, "bereich": "netzwerk"},
-    {"id": "spiel-detektiv", "name": "Detektiv & Abenteuer", "zeit": "frei", "bereich": "spiele"},   # 9.0.2: Spiele der Familienfabrik (fabrikspiele.py)
+    {"id": "spiel-detektiv", "name": "Detektiv & Abenteuer", "zeit": "frei", "bereich": "netzwerk"},   # 9.0.2: Spiele der Familienfabrik (fabrikspiele.py)
     {"id": "spiel-radar", "name": "Ausflugs-Radar", "zeit": "frei", "bereich": "netzwerk"},   # 8.0.209: Familienradar (Netzwerk)
     {"id": "spiel-news", "name": "Kinder-News", "zeit": "frei"},
     {"id": "spiel-stimme", "name": "Stimm-Spiele", "zeit": "gaming", "nur_franzi": True},   # 8.1: nur noch in Franzis Zimmer (zählt wie eine Kachel)
@@ -112,12 +120,14 @@ SPIELZIMMER = [
     {"id": "spiel-hilfe", "name": "Ich brauche Hilfe", "zeit": "frei", "sperr_erlaubt": "alle"},   # 6.8.5: Telegram an die Eltern
     {"id": "spiel-meintag", "name": "Mein Tag", "zeit": "frei", "sperr_erlaubt": "alle"},   # 6.2: Routinen abhaken
     {"id": "spiel-franzi", "name": "Franzi", "zeit": "frei"},
+    {"id": "spiel-schatzkiste", "name": "Meine Schatzkiste", "zeit": "frei", "bereich": "tag"},      # 9.3: Überraschungspost, Zeitkapsel, Jahrbuch
+    {"id": "spiel-fit", "name": "Fit mit Franzi", "zeit": "frei", "bereich": "tag"},                 # 9.3: Bewegungskurse und Regenbogen-Teller
     {"id": "spiel-browser", "name": "Internet", "zeit": "internet", "bereich": "internet"},   # 8.0.184: eigener Bereich
     {"id": "spiel-lieder", "name": "Takte bauen", "zeit": "frei", "bereich": "musik"},                # 8.0.129: eigene Lieder aus Klängen
     {"id": "spiel-bassabenteuer", "name": "Bass-Abenteuer", "zeit": "frei", "lernen": True, "bereich": "musik"},   # 8.0.171: Bass lernen mit Missionen
     {"id": "spiel-musikstudio", "name": "Mein Musikstudio", "zeit": "frei", "bereich": "musik"},   # 8.1: ein Ort für Bass, Singen, Takte und eigene Musik
     {"id": "spiel-kalender", "name": "Kalender", "zeit": "frei", "sperr_erlaubt": "alle"},       # 8.0.289: Termine, Geburtstage, Vorfreude
-    {"id": "spiel-aufgaben", "name": "Franzis Aufgaben", "zeit": "frei", "sperr_erlaubt": "alle"},   # 8.0.65: Tagesaufgaben & Truhe   # 8.0.47: Browser nur mit erlaubten Seiten                         # 6.9: Franzi als Haustier + Sterne-Shop
+    {"id": "spiel-aufgaben", "name": "Heute für dich", "zeit": "frei", "sperr_erlaubt": "alle"},   # 8.0.65: Tagesaufgaben & Truhe   # 8.0.47: Browser nur mit erlaubten Seiten                         # 6.9: Franzi als Haustier + Sterne-Shop
     # 6.9.41: Archiv-Ordner der Eltern (nur freigegebene Filme/Musik; Kachel erst mit Ordner und Freigabe)
     {"id": "archiv-video", "name": "Videothek", "zeit": "zaehlt", "typ": "video", "symbol": "film"},
     {"id": "archiv-musik", "name": "Musik", "zeit": "frei", "typ": "hoerbuch", "symbol": "musik"},
@@ -141,7 +151,7 @@ EINSTELLUNGEN_FELDER = {"name": str, "untertitel": str, "geburtstage": list, "ze
                         "whitelist": dict, "eltern_lan": dict, "ton": dict, "desktop": dict, "bass": list,
                         "familie": dict, "wecker": dict,
                         "youtube": dict, "inhalte": dict, "sticker_eigen": list, "meintag_blick": dict,
-                        "startseite": dict, "fernbedienung": dict, "tablett": dict, "drucken": dict, "bonus_wahl": str, "belohnungen": dict, "telegram": dict, "handyspiele": dict, "speicher": dict, "fotoalbum": dict,
+                        "startseite": dict, "fernbedienung": dict, "tablett": dict, "drucken": dict, "bonus_wahl": str, "belohnungen": dict, "zeittausch": dict, "telegram": dict, "handyspiele": dict, "speicher": dict, "fotoalbum": dict,
                         "spielzimmer": dict, "design": dict, "wetter": dict, "schule": dict, "kinderwelten": dict, "radar": dict,
                         "news": dict, "klaenge": dict, "meintag": dict, "hilfe": dict, "fragen": dict, "browser": dict, "motivation": dict, "lernen": dict, "franzi": dict, "archiv": dict, "serien_ordner": dict, "videothek": dict, "musikshop": dict, "bildschirm": dict, "kachel_reihenfolge": dict, "playlisten": list, "metadaten": dict, "update": dict,
                         "erst_dann": dict, "eltern_ansicht": dict, "chromium": dict, "einrichtung": dict, "sprache": dict, "kalender": dict}
@@ -157,7 +167,22 @@ def uhr_ist_sicher():
 
 C64_HINWEIS = "SHOW_MSG C64: A = Feuer   Y = Leertaste   Start = F1   LB = anderer Joystick"
 
+
 class Hub:
+    STARTBILD_BIS_S = 180                     # so lange nach dem Einschalten gehört der erste Aufruf der Startseite noch zum Hochfahren
+    _startbild_war = False
+
+    def startbild_zeigen(self, uptime="/proc/uptime"):
+        """9.3.2: Startbildschirm auf der Startseite nur einmal, direkt nach dem Hochfahren des Geräts"""
+        if self._startbild_war:
+            return False
+        self._startbild_war = True
+        try:
+            with open(uptime) as f:
+                return float(f.read().split()[0]) < self.STARTBILD_BIS_S
+        except (OSError, ValueError, IndexError):
+            return False
+
     def __init__(self, ordner, system, version="unbekannt", uhr=datetime.now,
                  monoton=time.monotonic, uhr_sicher=uhr_ist_sicher):
         self.ordner, self.system, self.version = ordner, system, version
@@ -232,6 +257,15 @@ class Hub:
         self.druckstelle = drucken_mod.Druckstelle(self)       # 9.0.4: Drucken mit Freigabe der Eltern
         self.musikshop = musikshop_mod.Musikshop(self)          # 9.1
         self.hoerbuchshop = musikshop_mod.Hoerbuchshop(self)    # 9.1.1
+        self.retroshop = retroshop_mod.Retroshop(self)          # 9.2
+        self.abenteuer = abenteuer_mod.Abenteuer(self)          # 9.2: die vier großen Franzi-Spiele
+        self.tournee = tournee_mod.Tournee(self)                # 9.3: Franzis Band-Tournee
+        self.schatzkiste = schatzkiste_mod.Schatzkiste(self)    # 9.3: Überraschungspost, Zeitkapsel
+        self.fit = fit_mod.Fit(self)                            # 9.3: Bewegungskurse, Regenbogen-Teller
+        self.jahrbuch = jahrbuch_mod.Jahrbuch(self)             # 9.3
+        self.kurzzeit = kurzzeit_mod.Kurzzeit(self)             # 9.3: Timer für zwischendurch
+        self.zeittausch = zeittausch_mod.Zeittausch(self)       # 9.3: Diamanten gegen Zeit
+        self.laden = laden_mod.Laden(self)                      # 9.2: der gemeinsame Shop
         self.sprachmusik = sprachmusik_mod.Sprachmusik(self)    # 9.0.6: „Spiel <Künstler>“
         self.kk_waechter = kk_waechter_mod.Waechter(self)       # 9.0.6: am Fernseher nur das Konto des Kindes
         self.klassenkiste = klassenkiste_mod.Klassenkiste(self)  # 9.0.2: Eltern-Konto (gehört der Familie, nicht der Person)
@@ -262,6 +296,7 @@ class Hub:
         if self.uhr_sicher():
             self.ferien_auffrischen()             # 4.6: neue Schuljahre kommen mit dem Update
         self.profile.nach_start()                 # v9: beschädigte Daten eines Profils - strenger Ersatz statt Absturz
+        self.abenteuer.umzug()                    # v10: doppelter Obstkorb
 
     def _person_laden(self, neu=False):
         """v9: Einstellungen umstellen und alle Stände des aktiven Profils laden (Start und Profilwechsel).
@@ -957,7 +992,7 @@ class Hub:
         art = "janein" if art == "janein" else "befehl"
         kacheln = self.kacheln() if art == "befehl" else ()
         musik = art == "befehl" and any(k["id"] == sprachmusik_mod.APP for k in kacheln)
-        extra = [s for saetze, _ in sprachantwort_mod.FRAGEN for s in saetze] + (self.sprachmusik.saetze() if musik else []) if art == "befehl" else []
+        extra = kurzzeit_mod.saetze() + [s for saetze, _ in sprachantwort_mod.FRAGEN for s in saetze] + (self.sprachmusik.saetze() if musik else []) if art == "befehl" else []
         erg = self._hoerer().erkenne(pcm, hoeren_mod.grammatik(art, kacheln, extra))
         erg["aktion"] = self._sprache_deuten(erg["text"], art, kacheln, musik)
         if musik and erg["aktion"]["aktion"] in ("nichts", "musik_unbekannt"):
@@ -971,6 +1006,9 @@ class Hub:
 
     def _sprache_deuten(self, text, art, kacheln, musik):
         if art == "befehl":
+            kurz = kurzzeit_mod.deuten(text)                                       # 9.3: „Timer zehn Minuten“
+            if kurz:
+                return {"aktion": "sagen", "text": self.kurzzeit.sprechen(kurz)}
             frage = next((a for saetze, a in sprachantwort_mod.FRAGEN if text in saetze), None)
             if frage:
                 return {"aktion": "sagen", "text": sprachantwort_mod.antwort(self, frage)}
@@ -1005,6 +1043,10 @@ class Hub:
 
     def band_song_aendern(self, sid, angaben):
         return band_songs_mod.aendern(self.ordner, str(sid or ""), angaben if isinstance(angaben, dict) else {}, self._linien_ids())
+
+    def band_songs_schalten(self, d):
+        with self.lock:
+            return {"anzahl": band_songs_mod.schalten(self.ordner, d.get("ids"), d.get("an"))}
 
     def band_song_loeschen(self, sid):
         return band_songs_mod.loeschen(self.ordner, str(sid or ""))
@@ -1352,6 +1394,7 @@ class Hub:
                                                       if e["id"] in archiv_mod.APP_ART else {})) for e in SPIELZIMMER]
 
     # ------------------------------------------------------------ 6.9.47: Bildschirmschoner und Standby
+    SCHONER_ARTEN = ("bautrupp", "franzi", "fotos")      # v10
     SCHONER_WAHL = (0, 2, 5, 10, 15, 30)            # Minuten ohne Eingabe; 0 = aus
     STANDBY_WAHL = (0, 15, 30, 60, 90, 120)          # 0 = aus (ab Werk)
     STANDBY_WARNUNG_S = 60
@@ -1361,6 +1404,7 @@ class Hub:
         rand = b.get("rand_prozent", 0)
         return {"schoner_min": b.get("schoner_min", 5) if b.get("schoner_min", 5) in self.SCHONER_WAHL else 5,
                 "standby_min": b.get("standby_min", 0) if b.get("standby_min", 0) in self.STANDBY_WAHL else 0,
+                "schoner_art": b.get("schoner_art") if b.get("schoner_art") in self.SCHONER_ARTEN else self.SCHONER_ARTEN[0],
                 "rand_prozent": rand if rand in self.RAND_WAHL else 0}                     # 8.0.200: Bildrand-Ausgleich
 
     RAND_WAHL = (0, 1, 2, 3, 4, 5, 6, 7, 8)          # 8.0.200: % je Rand, um die der Kiosk alles verkleinert (Overscan des TV)
@@ -1795,8 +1839,8 @@ class Hub:
 
     FORTSCHRITT_MAX = 120
 
-    def hoerbuch_stand(self, app_id, ordner, titel, sekunde, spielt=False, dunkel=False, dauer=0, fertig=False):
-        return self.medienarchiv.hoerbuch_stand(app_id, ordner, titel, sekunde, spielt, dunkel, dauer, fertig)
+    def hoerbuch_stand(self, app_id, ordner, titel, sekunde, spielt=False, dunkel=False, dauer=0, fertig=False, was=""):
+        return self.medienarchiv.hoerbuch_stand(app_id, ordner, titel, sekunde, spielt, dunkel, dauer, fertig, was)
 
     FAVORITEN_MAX = 300
 
@@ -2404,6 +2448,9 @@ class Hub:
     def franzi_sichtbar(self):
         return self.franzi_welt.franzi_sichtbar()
 
+    def nachtzimmer(self):
+        return self.franzi_welt.nachtzimmer()
+
     def franzi_laune(self):
         return self.franzi_welt.franzi_laune()
 
@@ -2526,6 +2573,22 @@ class Hub:
             log.error("%s: %s", grund, fehler)
             return 0
 
+    def retro_abzeichen_neu(self, neue, anzahl):
+        """9.3: Abzeichen aus Retro-Spielen bringen Diamanten (bis 5 am Tag), Andenken und eine kurze Meldung. Läuft im Abruf-Faden."""
+        heute, n = self.uhr().date().isoformat(), 0
+        with self.lock:
+            for a in neue:
+                nr = next((i for i in range(1, 6) if not self.diamanten.finde("retro-abzeichen:%s:%d" % (heute, i))), None)
+                if nr is None:
+                    break
+                n += self.belohnen("retro_abzeichen", "🏅 %s (%s)" % (a["titel"][:40], a["spiel"][:30]), "retro", "retro-abzeichen:%s:%d" % (heute, nr))
+        if neue:
+            self.postfaecher.zustellen("🏅 Neues Abzeichen in %s: „%s“!%s" % (neue[0]["spiel"], neue[0]["titel"], " Dafür gibt es %s." % belohnungen_mod.text(n) if n else "") if len(neue) == 1
+                                       else "🏅 %d neue Abzeichen aus deinen Retro-Spielen!%s" % (len(neue), " Dafür gibt es %s." % belohnungen_mod.text(n) if n else ""), "belohnung", wie="kurz")
+        if anzahl:
+            self.familie.erfolg("abzeichen", anzahl)
+            self.abenteuer.aus_erfolg("abzeichen", leise=True)
+
     def diamanten_status(self, jetzt):
         """Kurz für die Startseite: Stand, heute verdient, das Sparziel. None = dieses Profil sammelt keine Diamanten."""
         k = self.diamanten
@@ -2589,11 +2652,11 @@ class Hub:
     def _diamanten_klaeren(self):
         """Offene Reservierungen des Shops und des Tauschs: Ist die Ware da, wird abgebucht, sonst sind die Diamanten wieder frei.
         Reservierungen anderer Quellen (Ausleihe, P5) klärt deren Modul."""
-        offen = [r for r in self.diamanten.reserviert if r["quelle"] in ("shop", "tausch", self.musikshop.QUELLE, self.hoerbuchshop.QUELLE)]
+        offen = [r for r in self.diamanten.reserviert if r["quelle"] in ("shop", "tausch", self.musikshop.QUELLE, self.hoerbuchshop.QUELLE, retroshop_mod.QUELLE)]
         veraltet = (self.meintag_zustand.get("sterne", 0), self.meintag_zustand.get("verdient", 0)) != (self.diamanten.stand, self.diamanten.verdient)
         if not offen and not (veraltet and self.meintag_zustand.get("protokoll")):      # der Spiegel für 8.x blieb zurück
             return
-        da = set((self.franzi_zustand or {}).get("kaeufe") or []) | set(self.konto.zustand.get("kaeufe") or []) | self.musikshop.schluessel() | self.hoerbuchshop.schluessel()
+        da = set((self.franzi_zustand or {}).get("kaeufe") or []) | set(self.konto.zustand.get("kaeufe") or []) | self.musikshop.schluessel() | self.hoerbuchshop.schluessel() | self.retroshop.schluessel()
         jetzt = self.uhr()
         try:
             for r in offen:
@@ -3097,23 +3160,12 @@ class Hub:
                                          if not k.startswith("lesen:") and isinstance(v, list) and len(v) > 1)} for t, w in tage],
                 "zeitbitte": self.zeitbitte_stand(),
                 "diamanten": self._konto_diamanten(mt, jetzt), "sticker": self._konto_sticker(),       # 8.1: Reiter in „Mein Konto“
-                "motivation": self._konto_motivation(jetzt), "verdienen": self._konto_verdienen(jetzt)}
+                "andenken": {k: v for k, v in self.abenteuer.sammlung().items() if k != "spiele"},       # 9.3
+                "motivation": self._konto_motivation(jetzt)}
 
-    def verdienen_naechstes(self):
-        """9.0.6: für die Karte „Meine Diamanten“ auf der Startseite."""
-        try:
-            return verdienen_mod.naechstes(self, self.uhr())
-        except Exception:  # noqa: BLE001
-            log.exception("Startseite: nächste Diamanten")
-            return []
-
-    def _konto_verdienen(self, jetzt):
-        """9.0.4: Reiter „Verdienen“. Ein Fehler darin nimmt dem Kind nicht das ganze Konto."""
-        try:
-            return verdienen_mod.uebersicht(self, jetzt)
-        except Exception:  # noqa: BLE001
-            log.exception("Mein Konto: Übersicht „Verdienen“")
-            return []
+    def heute_fuer_dich(self):
+        """v10: Seite „Heute für dich“ - was heute geht, nach Bereichen, und alles, was es gibt."""
+        return verdienen_mod.heute(self, self.uhr())
 
     KONTO_VERLAUF = 8
 
@@ -3354,7 +3406,7 @@ class Hub:
                 # 9.0.4: Tasten am Stift (eingabe.py braucht sie in fremden Programmen) und ob ein Tablett steckt
                 "tablett": {"da": bool(self.tablett_geraet), "tasten": tablett_mod.wirksam(self.einstellungen.get("tablett"))["tasten"],
                             "aufloesung": (self.einstellungen.get("chromium") or {}).get("aufloesung", "720p")},
-                "pause_rest": self.familie.pause_rest(jetzt),
+                "pause_rest": self.familie.pause_rest(jetzt), "timer": self.kurzzeit.stand()["liste"],         # 9.3
                 "still": self.still(), "nachtruhe": self.nachtruhe, "nachthimmel": self.nachthimmel and self.nachtruhe,
                 "sperrzeit": self._sperrzeit_jetzt(jetzt),
                 "wecker": {k: v for k, v in self.wecker_laeuft.items() if k != "vorher"} if self.wecker_laeuft else None,
@@ -3402,7 +3454,8 @@ class Hub:
                        "spiel-radar": self.radar.einstellungen()["aktiv"], "spiel-news": self.news.aktiv(),
                        "spiel-meintag": self.meintag_bereit() or self.mein_plan.erlaubt(), "spiel-hilfe": self.hilfe_bereit(),
                        "spiel-franzi": self.franzi()["aktiv"], "spiel-browser": self.browser_bereit(),   # 8.0.47
-                       "spiel-aufgaben": self.motivation_einst()["aktiv"],   # 8.0.65
+                       "spiel-aufgaben": not self.profile.sachlich(),        # v10: immer da, auch ohne Aufgaben des Tages
+                       "spiel-shop": self.laden.offen(),                     # 9.2
                        "archiv-video": self.archiv_bereit("video"), "archiv-musik": self.archiv_bereit("musik")}   # 6.9.41
             for kachel in katalog_mod.kacheln(self.katalog) + [
                     dict(e, typ=e.get("typ", "spiel"), eingerichtet=True) for e in self.spielzimmer()
@@ -3417,12 +3470,10 @@ class Hub:
                 ok, grund, art = self._start_app(app, jetzt, sicher)
                 if self.gesperrt:
                     ok, grund, art = False, self.gesperrt.get("text") or "Der Fernseher ist gerade gesperrt.", "eltern"
-                if kachel["id"] == "spiel-aufgaben":                     # 8.0.65: „1 von 3“ auf der Kachel
-                    a_ = self.motivation.fuer_tv(self.motivation_einst(), jetzt)["aufgaben"]
-                    if a_:
-                        kachel = dict(kachel, zusatz="%d von %d geschafft" % (sum(1 for x in a_ if x["erledigt"]), len(a_)))
-                    if self.meintag_bereit():                            # 9.1: steht als Karte in „Mein Tag“, dort keine eigene Kachel
-                        kachel = dict(kachel, in_mein_tag=True)
+                if kachel["id"] == "spiel-schatzkiste":                # 9.3
+                    n_ = self.schatzkiste.wartet()
+                    if n_:
+                        kachel = dict(kachel, zusatz="Etwas wartet auf dich!" if n_ == 1 else "%d Überraschungen warten" % n_)
                 elif kachel["id"] in ("spiel-meintag", "spiel-konto"):   # 9.1: Die Kachel sagt, wie es steht
                     stand = self._kachel_stand(kachel["id"], jetzt)
                     if stand:
@@ -3460,7 +3511,7 @@ class Hub:
                 return ""
             d, s = self.diamanten_status(jetzt), self._konto_sticker()
             return " · ".join(x for x in ("%d Diamanten" % d["stand"] if d and d["stand"] != 1 else "1 Diamant" if d else "",
-                                          "%d von %d Stickern" % (s["gesammelt"], s["gesamt"]) if s["gesamt"] else "") if x)
+                                          "%d/%d Sticker" % (s["gesammelt"], s["gesamt"]) if s["gesamt"] else "") if x)
         except Exception:  # noqa: BLE001 - eine Zeile Text darf nie die Startseite kosten
             log.exception("Kachel %s: Stand", app_id)
             return ""
@@ -3487,6 +3538,8 @@ class Hub:
         if typ in ("web", "desktop", "konsole", "hoerbuch", "video") and not start:
             return False, "%s ist noch nicht eingerichtet. Bitte Mama oder Papa fragen." % app["name"]
         if typ == "konsole":
+            if self.retroshop.an():                             # 9.2: Im RetroPie-Menü stünden alle Spiele, auch die aus dem Shop
+                return False, "Deine Spiele findest du unter „Retro-Spiele“. Neue gibt es im Shop."
             if not self.system.retropie("start"):
                 return False, "RetroPie startet gerade nicht. Bitte Mama oder Papa holen."
         elif typ == "web":
@@ -3989,7 +4042,7 @@ class Hub:
         return None
 
     def _band_karaoke_da(self):
-        return any(s.get("text") for s in band_songs_mod.lade(self.ordner)) or bool(liederbuch_mod.lade(self.person_ordner))
+        return any(s.get("text") and not s.get("aus") for s in band_songs_mod.lade(self.ordner)) or bool(liederbuch_mod.lade(self.person_ordner))
 
     def band_karaoke(self):
         """8.0.291: Band-Songs mit Liedtext als Karaoke-Lieder (Zeitmarken aus Tempo, Takt 0 und den Einsätzen)."""
@@ -4070,7 +4123,7 @@ class Hub:
         musik = self._meine_musik_liste()
         return {"teile": teile, "anzahl": len(musik), "neu": musik[0]["titel"] if musik else "",
                 "songbuch": bool(self.bass_songs() or any(self.familie.einstellungen()["bass_bibliotheken"].values())),
-                "dichten": any(s.get("text") for s in band_songs_mod.lade(self.ordner)),   # Melodien fürs Liederbuch
+                "dichten": any(s.get("text") and not s.get("aus") for s in band_songs_mod.lade(self.ordner)),   # Melodien fürs Liederbuch
                 "bitten": len(musikstudio_mod.bitten(self.person_ordner)), **self.tonstudio.startseite()}      # v9
 
     def _meine_musik_liste(self):
@@ -4206,7 +4259,7 @@ class Hub:
     # ------------------------------------------------------------ 4.3: Spielraum (Handy-Spiele)
     def handyspiele(self):
         hs = self.einstellungen.get("handyspiele") or {}
-        return {"aktiv": bool(hs.get("aktiv")), "port": int(hs.get("port", HANDYSPIELE_PORT))}
+        return {"aktiv": bool(hs.get("aktiv")), "port": int(hs.get("port", HANDYSPIELE_PORT)), "bewegung": hs.get("bewegung") is not False}
 
     def heimnetz_tls(self):
         """8.0.141: Eltern-Seite und Spielraum über HTTPS (Schalter bei der Eltern-Seite; Standard aus)."""
@@ -4309,8 +4362,13 @@ class Hub:
         self.profile.takt(self.monoton() - self.letzte_eingabe)      # v9: nach Leerlauf gilt das strengste Profil
         if self.konto.zustand.get("datum") not in (None, jetzt.date().isoformat()):
             self.woche_fortschreiben()             # neuer Tag: gestern in die Wochenübersicht
+            try:
+                self.jahrbuch.sichern((jetzt.date() - timedelta(days=1)).year)               # 9.3
+            except Exception:  # noqa: BLE001 - ein Fehler im Jahrbuch darf den Takt nicht anhalten
+                log.exception("Jahrbuch sichern")
             self.ferien_auffrischen()
         laeuft, _ = self.system.retropie_zustand()
+        self.kurzzeit.takt(laeuft or self.aktuell == "internet" or (self.app(self.aktuell) or {}).get("typ") in ("desktop", "web"))
         with self.lock:
             if self._retropie_vorher and not laeuft and self.aktuell == "games":
                 self.aktuell = None
@@ -4425,7 +4483,7 @@ class Hub:
     STAT_BEREICHE = {"film": "filme", "video": "filme", "spiel": "spiele", "lernen": "lernen", "buch": "lernen",
                      "musik": "musik", "malen": "kreativ", "web": "internet", "mond": "gutenacht"}
     STAT_SPIELZIMMER = {"spiel-malen": "kreativ", "spiel-gestalten": "kreativ", "spiel-karaoke": "musik", "spiel-musikstudio": "musik", "spiel-stimme": "lernen",
-                        "spiel-franzi": "franzi", "spiel-aufgaben": "franzi", "spiel-meintag": "franzi", "spiel-nachrichten": "familie",
+                        "spiel-franzi": "franzi", "spiel-schatzkiste": "franzi", "spiel-fit": "franzi", "spiel-aufgaben": "franzi", "spiel-meintag": "franzi", "spiel-nachrichten": "familie",
                         "spiel-handys": "spiele", "spiel-fotoalbum": "familie", "spiel-lieder": "kreativ", "spiel-browser": "internet", "archiv-video": "filme",
                         "archiv-musik": "musik"}
 
@@ -4881,7 +4939,7 @@ class Hub:
             "franzi": franzi_mod.einstellungen(einst.get("franzi")),               # 6.9
             "franzi_besitz": list((self.franzi_zustand or {}).get("besitz") or []),  # 6.9.11: was Franzi schon hat
             "franzi_katalog": [{"id": k[0], "art": k[1], "name": k[2], "symbol": k[3], "preis": k[4], "start": k[5],
-                                "level": franzi_mod.NUR_LEVEL.get(k[0]), "tage": franzi_mod.MIN_TAGE.get(k[0]),
+                                "level": franzi_mod.NUR_LEVEL.get(k[0]), "spiel": franzi_mod.NUR_SPIEL.get(k[0]), "tage": franzi_mod.MIN_TAGE.get(k[0]),
                                 "info": franzi_mod.ding_info(k[0])}                                  # 8.0.44
                                for k in franzi_mod.KATALOG],
             "fragen": [{k: v for k, v in f.items() if k != "mono"} for f in self.fragen_liste()],      # 6.8.6                              # 6.3: Hilfe für den Ranzen-Check
@@ -4912,6 +4970,8 @@ class Hub:
             "lernen_heute_min": self.familie.zustand["lern_s"] // 60
             if self.familie.zustand["lern_datum"] == jetzt.date().isoformat() else 0,
             "lernstand": self.familie.lernstand(),
+            "zeittausch": dict(self.zeittausch.e(), heute=self.zeittausch.heute(self.uhr())),                  # 9.3
+            "shop_regale": self.laden.regale_da(),                                                     # 9.3.1
             "belohnungen": belohnungen_mod.fuer_eltern(self.einstellungen.get("belohnungen")),                 # 9.0.6
             "zeichnungen_gesehen": self.familie.zustand["zeichnungen_gesehen"],
             "meldungen": [self.postfaecher.von().wie_8x(e) for e in reversed([e for e in self.postfaecher.von().eintraege if e["bleibt"]][-10:])],
@@ -4958,6 +5018,8 @@ class Hub:
             neu.pop("bonus_wahl", None)                                                             # bis 9.0.5
             if "belohnungen" in aenderungen:                                                        # 9.0.6
                 neu["belohnungen"] = belohnungen_mod.pruefe(neu["belohnungen"])
+            if "zeittausch" in aenderungen:                                                         # 9.3
+                neu["zeittausch"] = zeittausch_mod.pruefe(neu["zeittausch"])
             klaenge_mod.pruefe_einstellungen(neu.get("klaenge") or {}, hoerbuch.pruefe_freigabe)    # 6.9.40: Ordner je Art, Ereignisse
             archiv_mod.pruefe(neu.get("archiv") or {}, hoerbuch.pruefe_freigabe)                    # 6.9.41: Archiv-Ordner
             archiv_mod.pruefe_serien_ordner(neu.get("serien_ordner") or {}, hoerbuch.pruefe_freigabe)      # 9.0.9
@@ -5410,12 +5472,12 @@ EINFACHE_EINSTELLUNGEN = {
     "eltern_ansicht": ({"erweitert": _ja_nein, "sitzung_min": _eins_von(lambda: Hub.SITZUNG_WAHL)},     # 8.0.33; 8.0.190
                        "Elternbereich: erweiterte Einstellungen an/aus; Abmelden nach 15, 30, 60, 120 oder 240 Minuten."),
     "bildschirm": ({"schoner_min": _eins_von(lambda: Hub.SCHONER_WAHL), "standby_min": _eins_von(lambda: Hub.STANDBY_WAHL),
-                    "rand_prozent": _eins_von(lambda: Hub.RAND_WAHL)},                                    # 8.0.200
+                    "schoner_art": _eins_von(lambda: Hub.SCHONER_ARTEN), "rand_prozent": _eins_von(lambda: Hub.RAND_WAHL)},                                    # 8.0.200
                    "Bildschirmschoner/Standby: bitte eine der angebotenen Zeiten wählen; Bildrand 0–8 %."),  # 6.9.47
     "speicher": ({"limit_mb": _ganz(10, 5000)}, "Speicherplatz: 10 bis 5000 MB."),
     "fotoalbum": ({"erlaubt": _ja_nein, "bildschirmschoner": _ja_nein, "auswahl": lambda w: isinstance(w, list),
                    "ordner": lambda w: w is None or isinstance(w, str)}, "Fotoalbum: unbekannte oder ungültige Felder."),
-    "handyspiele": ({"aktiv": _ja_nein, "port": _ganz(1025, 65535)}, "Handy-Spiele: aktiv (ja/nein) und port (1025-65535)."),
+    "handyspiele": ({"aktiv": _ja_nein, "port": _ganz(1025, 65535), "bewegung": _ja_nein}, "Handy-Spiele: aktiv, bewegung (ja/nein) und port (1025-65535)."),
     "eltern_lan": ({"aktiv": _ja_nein, "port": _ganz(1025, 65535), "tls": _ja_nein},                     # 8.0.141: tls
                    "eltern_lan: aktiv und tls (true/false), port (1025-65535)."),
 }
@@ -5481,8 +5543,10 @@ def _pruefe_inhalte(inhalte):
         _text(w.get("frage"), "Witz %d" % nr)
         _text(w.get("pointe"), "Witz %d (Pointe)" % nr)
     for nr, q in enumerate(quiz, 1):
-        if not isinstance(q, dict) or set(q) - {"frage", "richtig", "falsch"}:
+        if not isinstance(q, dict) or set(q) - {"frage", "richtig", "falsch", "fach"}:
             raise ValueError("Quizfrage %d: unbekannte Felder." % nr)
+        if q.get("fach", "wissen") not in ("mathe", "deutsch", "sachkunde", "englisch", "wissen", "aus"):      # 9.3.2: aus = nur im Quiz mit Handys
+            raise ValueError("Quizfrage %d: Dieses Fach gibt es nicht." % nr)
         _text(q.get("frage"), "Quizfrage %d" % nr)
         _text(q.get("richtig"), "Quizfrage %d (richtig)" % nr, 60)
         falsch = q.get("falsch")

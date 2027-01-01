@@ -24,7 +24,7 @@ import { el, protokoll, persoenlich } from "../gemeinsam.js";
 import { sagtZeile, kartenMenue } from "./musik-karten.js";
 import { kopf, menue, ton, konfetti } from "./kern.js";
 import { stimmUhr } from "./stimme.js";
-import { zupfe, ctx as tonKiste } from "./bass-klang.js";
+import { zupfe, trommel, ctx as tonKiste } from "./bass-klang.js";
 import { SAITEN, leereSaite, stimmGlaetter } from "./bass-erkennung.js";
 import { BASS_LEVEL, levelBuende, levelToene, griffText, mitLevel, flitzer, FLITZER, SPIELE, saitenEcho, ballons, bassSteine, entenAmpel, bassZauberin, huepfFrosch, huehnerHof } from "./bass-spiele.js";   /* 8.0.189; 8.0.193–8.0.198 */
 import { ARCADE, sternenFaenger, maeuseFlucht, raketenBadewanne } from "./bass-arcade.js";   /* 8.0.259–8.0.261 */
@@ -32,8 +32,10 @@ import { notenBahn, notenAusMuster, tonUhr } from "./noten-bahn.js";            
 import { bassHoeren, mikroFehlerText } from "./bass-audio.js";
 import { gemalt } from "./spielgrafik.js";                                  /* v9: Bass-Spiele im gemalten Stil */
 import { kopfhoererFragen, kopfhoererBestaetigt, kopfhoererBitte } from "./kopfhoerer.js";   /* 8.0.313 */
-import { sollZeiten, auswerten, STUFE_TEXT, mitzaehler, neigung } from "./bass-rhythmus.js";
+import { sollZeiten, auswerten, STUFE_TEXT, mitzaehler, neigung, abgleichWert } from "./bass-rhythmus.js";
+import { tonZiel, versatz, versatzMerken, AUSGABE } from "./bass-versatz.js";   /* 9.3 */
 import { einsatzHoerer } from "./mikro.js";
+import { konzertZeile, tourSeite, tourKurz } from "./tournee.js";                /* 9.3 */
 import { songbuch } from "./songbuch.js";                                   /* 8.1: früher Song-Archiv der Musik-Akademie */
 
 const HILFE_MENUE = "Pfeile wählen · OK · STOP zurück";
@@ -75,11 +77,14 @@ export default {
       const anzahl = buende === true ? 4 : Math.max(4, Math.min(12, Number(buende) || 0));
       const brett = el("div", { class: "ba-saiten" + (buende ? " ba-buende" : ""), style: buende ? `--n:${anzahl + 1}` : null }, ...saiten);
       if (buende) brett.append(punkt, ...Array.from({ length: anzahl }, (_, i) => el("i", { class: "ba-bundnr", style: `--b:${i + 1}`, text: String(i + 1) })));
+      let pegelJetzt = null, leuchtet = null, griffJetzt = "";                   /* 9.3: nur ändern, was sich ändert (Pi 3) */
       return {
         knoten: el("div", { class: "ba-anzeige" }, brett, mitPegel ? balken : null),
-        pegel(laut) { balken.firstChild.style.width = `${Math.round(Math.max(0, Math.min(1, laut)) * 100)}%`; },
-        leuchte(name) { saiten.forEach((k) => k.classList.toggle("an", k.dataset.saite === name)); },
+        pegel(laut) { const w = Math.round(Math.max(0, Math.min(1, laut)) * 25) / 25; if (w !== pegelJetzt) balken.firstChild.style.transform = `scaleX(${pegelJetzt = w})`; },
+        leuchte(name) { if (name === leuchtet) return; leuchtet = name; saiten.forEach((k) => k.classList.toggle("an", k.dataset.saite === name)); },
         griff(saite, bund) {
+          if (griffJetzt === `${saite}${bund}`) return;
+          griffJetzt = `${saite}${bund}`;
           const k = saiten.find((x) => x.dataset.saite === saite);
           punkt.hidden = !k || !bund;
           if (!k || !bund) return;
@@ -187,6 +192,14 @@ export default {
         }
       }, (text) => { uhr.leer(text); info.textContent = "Mit ← → spiele ich dir die Saiten vor."; });
       if (g) uhr.leer("Zupf eine Saite …");
+    }
+
+    /* ---------------------------------------------------- 10.0: Jam-Keller - frei mit einer Band spielen (bass-jam.js) */
+    async function jammen(stil = "") {
+      const vorher = modus, { jam } = await import("./bass-jam.js");
+      if (modus !== vorher) return;
+      stopp();
+      modus = jam({ seite, hilfe, punkte, hoeren, menue: kartenMenue, aufraeumen: (f) => { const v = aufraeumen; aufraeumen = () => { f(); v?.(); }; }, setze: (m) => { modus = m; }, jetzt: () => modus, hauptmenue, neu: jammen, api, stil });
     }
 
     /* ---------------------------------------------------- 8.0.187: Bass stimmen (nach Zielsaite) */
@@ -322,6 +335,8 @@ export default {
     /** 8.0.199: Franzi spielt den Song vor - Klick, Noten-Bahn, Fingerpunkt und Bass-Ton (eine Oktave höher, damit der
         Fernseher ihn spielen kann). Braucht kein Mikro. `hinweis`: z. B. warum es statt Mitspielen nur Anhören gibt. */
     function songAnhoeren(m, tempo = m.tempo, hinweis = "") {
+      let vers = 0;                                                /* 9.3: so viel später ist der Ton zu hören (Takt-Abgleich) */
+      tonZiel(api).then((z) => { vers = (versatz(z) || 0) / 1000; });
       const gross = el("div", { class: "ba-gross ba-gross-klein", text: "🎧" });
       const rueck = el("p", { class: "ba-text", text: hinweis || "Hör gut zu – und schau, wo die Finger hinkommen." });
       const saiten = saitenAnzeige({ mitPegel: false, buende: buendeFuer(m) });
@@ -359,7 +374,7 @@ export default {
         if (g) zupfe(g.hz * 2, Math.min(1.4, (bis - i) * schritt * 0.95), 0.25, los + i * schritt, bus);
       }
       const uhr = tonUhr(ac);
-      bahn.starte(() => (uhr() - los) / schritt);
+      bahn.starte(() => (uhr() - vers - los) / schritt, schritt * 1000);
       const zeigeGriff = (i) => {
         if (!m.toene) return;
         const j = m.toene.findIndex((t, k) => k >= i && t !== "-");             /* 8.0.203: Griff des Schritts */
@@ -861,24 +876,6 @@ export default {
       osz.start(wann); osz.stop(wann + 0.05);
     }
 
-    /** 8.0.264: Bühnen-Schlagzeug - nur Rauschen über 1,5 kHz (keine Bass-Trommel: das Mikro soll nur den Bass hören) */
-    let rauschen = null;
-    function trommel(ac, wann, art) {
-      if (!rauschen || rauschen.sampleRate !== ac.sampleRate) {
-        rauschen = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-        const d = rauschen.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      const q = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-      const [hz, laut, lang] = { hihat: [7000, 0.08, 0.05], snare: [1800, 0.22, 0.16], becken: [5000, 0.1, 0.6] }[art];
-      q.buffer = rauschen; f.type = "highpass"; f.frequency.value = hz;
-      g.gain.setValueAtTime(0.0001, wann);
-      g.gain.exponentialRampToValueAtTime(laut, wann + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, wann + lang);
-      q.connect(f).connect(g).connect(ac.destination);
-      q.start(wann, Math.random() * 0.3); q.stop(wann + lang + 0.02);
-    }
-
     /** 8.0.281: Aufnahme eines Band-Songs abspielen - unten herum gefiltert (Bass und Kick der Aufnahme raus), damit das
         Mikrofon den Bass des Kindes hört. Gibt { beginn (ac-Zeit von Sekunde 0 der Aufnahme), stopp() } oder null. */
     async function bandStarten(ac, url) {
@@ -902,6 +899,7 @@ export default {
         await new Promise((ok) => { if (audio.currentTime > 0) ok(); else audio.addEventListener("timeupdate", ok, { once: true }); });
         return {
           beginn: ac.currentTime - audio.currentTime,              /* ac-Zeit, zu der Sekunde 0 der Aufnahme lief */
+          dauer: Number.isFinite(audio.duration) ? audio.duration : 0,
           stopp() {
             laut.gain.setTargetAtTime(0, ac.currentTime, 0.4);
             setTimeout(() => { audio.pause(); audio.removeAttribute("src"); audio.load(); }, 1500);
@@ -940,7 +938,7 @@ export default {
     const bandVorher = (nr) => {                            /* wessen ⭐⭐ öffnet diese Karte? */
       const b = bandReihe[nr];
       if (b?.stufe) return bandReihe.find((x) => x.song === b.song && x.stufe === b.stufe - 1) || null;
-      for (let i = nr - 1; i >= 0; i--) if (!bandReihe[i].stufe) return bandReihe[i];
+      for (let i = nr - 1; i >= 0; i--) if (!bandReihe[i].stufe && Boolean(bandReihe[i].leicht) === Boolean(b?.leicht)) return bandReihe[i];   /* 9.3: leichte Songs haben ihre eigene Reihe */
       return null;
     };
     const bandFrei = (best, nr) => { const v = nr > 0 ? bandVorher(nr) : null; return !v || bandSterne(best, v.id) >= BAND_FREI_STERNE; };
@@ -1012,7 +1010,7 @@ export default {
         const erster = (normal[0] || alle[0]).b;
         const titel = titelVon(erster);
         const stufen = normal.filter((x) => x.b.stufe_name).length;
-        reihen.push({ gruppe: "🤘 Mit echter Band", symbol: "🤘", titel, f,
+        reihen.push({ gruppe: erster.leicht ? "🌱 Leichte Songs – nur leere Saiten" : "🤘 Mit echter Band", symbol: erster.leicht ? "🌱" : "🤘", titel, f,
           unter: [stufen ? `${stufen} Stufen` : "", spass.length ? `${spass.length} Spaß-Fassung${spass.length > 1 ? "en" : ""}` : "", `${Math.round(erster.tempo)}/min`].filter(Boolean).join(" · "),
           knoepfe: [...normal, ...spass].map(bandKnopf) });
       }
@@ -1120,10 +1118,57 @@ export default {
       modus = kartenMenue(spalte, [...STUFEN_BUEHNE.map((x) => ({ symbol: x.symbol, titel: x.titel,
         unter: x.unter + (best[`${m.linie}@${x.id}`] ? " · " + sterneText(best[`${m.linie}@${x.id}`]) : ""),
         aktion: () => rhythmusUeben(buehneSong(m, x.id), m.tempo) })),
-        ...(m.aufnahme ? [] : [{ symbol: "🐢", titel: "Langsam üben", unter: `Leicht mit ${langsam} statt ${m.tempo} pro Minute`, aktion: () => rhythmusUeben(buehneSong(m, "leicht"), langsam) }])],
+        ...(m.aufnahme ? [] : [{ symbol: "🐢", titel: "Langsam üben", unter: `Leicht mit ${langsam} statt ${m.tempo} pro Minute`, aktion: () => rhythmusUeben(buehneSong(m, "leicht"), langsam) }]),
+        { symbol: "🎯", titel: "Takt-Abgleich", unter: "Noten und Musik genau übereinander legen (gut bei Funk-Kopfhörern)", aktion: () => abgleich(() => buehneStufe(m), () => buehneStufe(m)) }],
       gewaehlt);
       modus.unter = true;
       modus.zurueck = () => buehne(m.nr || 0);
+    }
+    /** 9.3: Takt-Abgleich - zupfen, wenn der Klick zu hören ist (kein Bild, sonst misst man das Auge mit). `danach` = womit es weitergeht. */
+    let abgleichGefragt = false;
+    function abgleich(danach, zurueck = () => hauptmenue()) {
+      stopp();
+      abgleichGefragt = true;
+      hilfe.textContent = HILFE_MENUE;
+      seite("froh", "Dein Kopfhörer braucht einen kleinen Moment, bis der Ton da ist. Lass uns das kurz ausmessen!",
+        el("p", { class: "ba-gross ba-gross-klein", text: "🎧" }),
+        el("p", { class: "ba-text", text: "Mach die Augen zu, hör auf den Klick und zupf jedes Mal genau mit. Welche Saite, ist egal. Dauert nur 12 Sekunden." }));
+      freiesMenue(inhalt.querySelector(".ba-seite"), [{ text: "🎯 Los geht's", aktion: messen }, { text: "Später", aktion: danach }]);
+      modus.zurueck = zurueck;
+      async function messen() {
+        const gross = el("div", { class: "ba-gross", text: "👂" }), wie = el("p", { class: "ba-text", text: "Erst vier Klicks nur hören …" });
+        seite("froh", "Zupf genau mit dem Klick!", gross, wie);
+        hilfe.textContent = "Im Takt zupfen · STOP zurück";
+        const ich = modus = { unter: true, taste: () => false, zurueck }, gezupft = [];
+        let hoerer = null;
+        const g = await hoeren((e) => { if (e.art === "anschlag" && !hoerer) gezupft.push(e.t); });
+        if (!g || modus !== ich) return;
+        const ac = g.ac, schlag = 60 / 85, start = ac.currentTime + 0.6;
+        hoerer = await einsatzHoerer(ac, g.quelle, { aufEinsatz: (e) => gezupft.push(e.t), hochpass_hz: 30, tiefpass_hz: 400, faktor: 3, kurz_faktor: 2,
+          mindest: stand?.mikro ? Math.max(0.003, Math.min(0.08, stand.mikro.anschlag * 0.6)) : 0.01, totzeit_ms: 180 });
+        if (modus !== ich) { hoerer?.stopp(); return; }
+        const vorher = aufraeumen, warten = [];
+        aufraeumen = () => { warten.forEach(clearTimeout); hoerer?.stopp(); vorher?.(); };
+        const wann = (t, f) => warten.push(setTimeout(() => { if (modus === ich) f(); }, (t - ac.currentTime) * 1000));
+        for (let i = 0; i < 14; i++) klick(ac, start + i * schlag, i % 4 === 0);
+        wann(start + 3.5 * schlag, () => { gross.textContent = "🎸"; wie.textContent = "Jetzt du – mit jedem Klick!"; });
+        wann(start + 14.4 * schlag, async () => {
+          stopp();
+          const lat = ((ac.outputLatency || 0) + (ac.baseLatency || 0)) * 1000, ziel = await tonZiel(api);
+          const ms = abgleichWert(Array.from({ length: 10 }, (_, i) => (start + (i + 4) * schlag) * 1000 + lat), gezupft);
+          if (modus !== ich) return;
+          if (ms === null) {
+            seite("froh", "Das war noch nicht gleichmäßig genug. Versuch es gleich noch einmal!", el("p", { class: "ba-text", text: gezupft.length < 5 ? "Zupf kräftig, damit ich dich höre." : "Hör erst vier Klicks zu, dann zupf mit jedem Klick einmal." }));
+          } else {
+            versatzMerken(ziel, ms); letzterVersatz[ziel] = 0; ton("sieg");
+            seite("jubel", "Perfekt! Ab jetzt laufen die Noten genau zur Musik.", el("p", { class: "ba-text", text: `${AUSGABE[ziel] || "Der Ton"} kommt ${(ms / 1000).toLocaleString("de-DE", { maximumFractionDigits: 2 })} Sekunden später an. Das rechne ich ein.` }));
+          }
+          hilfe.textContent = HILFE_MENUE;
+          freiesMenue(inhalt.querySelector(".ba-seite"), ms === null ? [{ text: "🔁 Nochmal", aktion: messen }, { text: "Später", aktion: danach }]
+            : [{ text: "🎸 Weiter", aktion: danach }, { text: "🔁 Nochmal messen", aktion: messen }]);
+          modus.zurueck = zurueck;
+        });
+      }
     }
     /** 8.0.281: Band-Song - die Linie liegt an den Einsätzen (Takte) über der ganzen Aufnahme, dazwischen Pause („🤫“).
         Takt 0 beginnt bei b.start Sekunden; die Bühne spielt die Aufnahme statt Klick und Schlagzeug. */
@@ -1138,7 +1183,7 @@ export default {
           muster[j] = m.muster[i]; toene[j] = m.toene[i]; schritte[j] = m.schritte?.[i] || null;
         }
       }
-      return { ...m, muster: muster.join(""), toene, schritte, aufnahme: { url: b.url, start: b.start, erster: Math.min(...b.einsaetze) * proTakt } };
+      return { ...m, muster: muster.join(""), toene, schritte, aufnahme: { url: b.url, start: b.start, erster: Math.min(...b.einsaetze) * proTakt, stellen: b.einsaetze.map((e) => e * proTakt), lang: m.muster.length } };
     }
     /** Song für eine Stufe: Leicht zeigt die Töne, zählt aber nur den Takt; Mittel macht aus jedem Griff die leere Saite. */
     function buehneSong(m, stufe) {
@@ -1151,24 +1196,33 @@ export default {
       }
       return b;
     }
+    /** 9.3: lange Songs - statt Hunderter Kästchen je Stelle ein Balken: So viel hast du getroffen. */
+    function stellenLeiste(m, e) {
+      return el("div", { class: "ba-stellen", "data-fertig": "1" }, ...m.aufnahme.stellen.map((ab, i) => {
+        const teil = e.schlaege.slice(ab, ab + m.aufnahme.lang).filter((x) => x.spielen), gut = teil.filter((x) => x.stufe === "sehr-gut" || x.stufe === "gut").length;
+        return el("div", { class: "ba-stelle" }, el("b", { text: String(i + 1) }), el("i", {}, el("span", { style: `transform:scaleY(${teil.length ? gut / teil.length : 0})` })), el("small", { text: `${gut}/${teil.length}` }));
+      }));
+    }
     /** 8.0.285: Spaß-Fassung - kein Stern, kein Bestwert, keine Freischaltung; nur Applaus. */
-    function spassErgebnis(m, tempo, leiste) {
+    function spassErgebnis(m, tempo, e, leiste) {
       buehneMelden(m);
+      const konzert = konzertZeile(api, m, e);
       [...leiste.children].forEach((k) => k.classList.remove("jetzt"));
       konfetti(box); ton("sieg");
       seite("jubel", "Was für eine Show! Die Band rockt mit dir! 🤘",
         el("p", { class: "witz", text: `🎉 ${m.titel}` }),
-        el("p", { class: "ba-text", text: "Zum Spaß gespielt – hier gibt es keine Sterne, nur Applaus! 👏" }));
+        el("p", { class: "ba-text", text: "Zum Spaß gespielt – hier gibt es keine Sterne, nur Applaus! 👏" }), konzert.zeile);
       hilfe.textContent = "🎸 Zupfen oder OK · Pfeile wählen · STOP zurück";
       freiesMenue(inhalt.querySelector(".ba-seite"), [
         { text: "🔁 Nochmal", aktion: () => rhythmusUeben(m, tempo) },
         { text: "🎤 Anderer Song", aktion: () => buehne(m.nr || 0) },
+        { text: "🚌 Zur Tournee", aktion: () => tournee(konzert.stand) },
       ]);
     }
     function buehneErgebnis(m, tempo, e, leiste) {
-      if (m.spass) { spassErgebnis(m, tempo, leiste); return; }
+      if (m.spass) { spassErgebnis(m, tempo, e, leiste); return; }
       const zeichen = { "sehr-gut": "🟢", gut: "🟡", fast: "🟠", nochmal: "⚪", verpasst: "⚪", ton: "🔵", gezupft: "✋" };
-      [...leiste.children].forEach((k, i) => { k.classList.remove("jetzt"); if (e.schlaege[i]?.stufe) k.textContent = zeichen[e.schlaege[i].stufe]; });
+      if (!leiste.dataset.fertig) [...leiste.children].forEach((k, i) => { k.classList.remove("jetzt"); if (e.schlaege[i]?.stufe) k.textContent = zeichen[e.schlaege[i].stufe]; });
       const anzahl = Math.max(1, e.schlaege.filter((x) => x.spielen).length);
       const anteil = e.treffer / anzahl;
       const sterne = tempo < m.tempo ? Math.min(1, anteil >= 0.4 ? 1 : 0) : anteil >= 0.9 ? 3 : anteil >= 0.7 ? 2 : anteil >= 0.4 ? 1 : 0;
@@ -1180,6 +1234,7 @@ export default {
       const spassVorher = bandNr >= 0 ? bandSongsAlle.filter((b) => b.spass && familie(b) === familie(bandReihe[bandNr]) && !spassFrei(best, b)) : [];
       if (neu) { best[key] = sterne; try { localStorage.setItem(persoenlich(BUEHNE_SCHLUESSEL), JSON.stringify(best)); } catch (_) { /* voll */ } }
       buehneMelden(m, sterne);
+      const konzert = konzertZeile(api, m, e);                                     /* 9.3: Jeder Song ist ein Konzert der Tournee */
       if (sterne >= 2) { konfetti(box); ton("sieg"); }
       const aufgegangen = warZu && bandFrei(best, bandNr + 1);                   /* 8.0.284 */
       const neuFrei = zuVorher.filter((i) => bandFrei(best, i)).map((i) => bandReihe[i]);   /* 8.1: Stufe und Song */
@@ -1188,22 +1243,36 @@ export default {
       seite(sterne ? "jubel" : "froh", sterne === 3 ? "Wahnsinn! Die Leute jubeln! 👏👏👏" : sterne === 2 ? "Super Auftritt! 👏" : sterne ? "Gut gemacht – das Publikum klatscht! 👏" : "Fast! Probier es gleich noch einmal.",
         el("p", { class: "witz", text: `${m.titel} · ${stufe.symbol} ${stufe.titel}` + (tempo < m.tempo ? " · 🐢 langsam" : "") }),
         el("p", { class: "ba-sterne", text: sterneText(sterne) }),
-        leiste,
+        leiste, konzert.zeile,
         el("p", { class: "ba-text", text: `${e.treffer} von ${anzahl} getroffen` + (neu && sterne ? " · 🏆 Neuer Bestwert!" : "") +
           (tempo < m.tempo ? " · Langsam gibt höchstens einen Stern." : "") }),
         ...(neuFrei.length ? neuFrei.map((b) => el("p", { class: "ba-text ba-frei", text: b.stufe ? `🔓 Neue Stufe frei: „${bandName(b)}“!` : `🔓 Neuer Band-Song frei: „${b.titel}“!` }))
           : aufgegangen ? [el("p", { class: "ba-text ba-frei", text: `🔓 Neuer Band-Song frei: „${naechster.titel}“!` })] : []),
         ...spassNeu.map((b) => el("p", { class: "ba-text ba-frei", text: `🎉 Zum Spaß frei: „${b.titel}“!` })),
-        el("p", { class: "leise", text: "🟢 Sehr gut · 🟡 Gut · 🟠 Fast · ⚪ Verpasst" + (m.nurTakt ? "" : " · 🔵 anderer Ton") + " · ✋ in der Pause gezupft" }));
+        leiste.dataset.fertig ? null : el("p", { class: "leise", text: "🟢 Sehr gut · 🟡 Gut · 🟠 Fast · ⚪ Verpasst" + (m.nurTakt ? "" : " · 🔵 anderer Ton") + " · ✋ in der Pause gezupft" }));
       hilfe.textContent = "🎸 Zupfen oder OK · Pfeile wählen · STOP zurück";
       freiesMenue(inhalt.querySelector(".ba-seite"), [
         { text: "🔁 Nochmal", aktion: () => rhythmusUeben(m, tempo) },
         { text: "🎚️ Andere Stufe", aktion: () => buehneStufe(m.original || m, STUFEN_BUEHNE.indexOf(stufe)) },
         { text: "🎤 Anderer Song", aktion: () => buehne(m.nr || 0) },
+        { text: "🚌 Zur Tournee", aktion: () => tournee(konzert.stand) },
       ]);
     }
+    /** 9.3: Franzis Band-Tournee - die Landkarte; OK führt zur Setlist */
+    async function tournee(fertig = null) {
+      stopp();
+      punkte.textContent = "";
+      const ich = modus = { unter: true, taste: () => false };
+      const seite_ = await tourSeite(api, { stand: await fertig, spielen: () => buehne() });
+      if (modus !== ich) return;
+      if (!seite_) { seite("froh", "Hm, der Tourbus springt gerade nicht an.", el("p", { class: "leise", text: "Versuch es gleich noch einmal." })); hilfe.textContent = "STOP zurück"; return; }
+      inhalt.replaceChildren(seite_.knoten);
+      hilfe.textContent = "←→ Orte ansehen · OK Konzert geben · STOP zurück";
+      modus = { unter: true, taste: seite_.taste };
+      seite_.zeige();
+    }
 
-    let letzterVersatz = 40;                                                       /* 9.1: wie viel später das Zupfen ankommt (letzte Runde) */
+    const letzterVersatz = {};                                                     /* 9.1: wie viel später das Zupfen ankommt (letzte Runde); 9.3: je Tonausgabe */
     async function rhythmusUeben(m, tempo) {
       /* 8.0.313: mit Band aus dem Fernseher erst Kopfhörer - sonst hört das Mikro die Band (Pfeifen, falsche Töne) */
       if (m.aufnahme && await kopfhoererFragen(api)) {
@@ -1218,7 +1287,12 @@ export default {
         modus.zurueck = () => buehne(m.original?.nr || 0);
         return;
       }
-      const leiste = musterLeiste(m.muster, m.toene, m.teilung || 1);
+      const davor = modus, ziel = await tonZiel(api), gemessen = versatz(ziel);     /* 9.3: Funk-Kopfhörer spielen später - einmal ausmessen */
+      if (modus !== davor) return;
+      if (ziel === "kopfhoerer" && gemessen === null && !abgleichGefragt) { abgleich(() => rhythmusUeben(m, tempo)); return; }
+      const vers = (gemessen || 0) / 1000, weit = m.buehne === "leicht" ? 1.5 : 1;   /* „Leicht“ verzeiht mehr */
+      const lang = Boolean(m.aufnahme) && m.muster.length > 64;
+      let leiste = lang ? null : musterLeiste(m.muster, m.toene, m.teilung || 1);
       const gross = el("div", { class: "ba-gross", text: "🎧" });
       const rueck = el("p", { class: "ba-text", text: "Hör gut zu …" });
       const saiten = saitenAnzeige({ buende: buendeFuer(m) });
@@ -1266,6 +1340,7 @@ export default {
       const vorher = aufraeumen;
       aufraeumen = () => { fertig = true; bahn.stopp(); timer.forEach(clearTimeout); hoerer?.stopp(); vorher?.(); };
       const schlag = 60 / tempo, schritt = schlag / tl, n = m.muster.length;
+      let bandEnde = 0;
       let start = ac.currentTime + 0.8, los = start + tk * schlag;  /* nach einem Takt Vorzählen */
       if (m.aufnahme) {                                            /* 8.0.281: echte Band - Takt 0 der Aufnahme ist der erste Schritt */
         rueck.textContent = "Die Band stimmt sich ein …";
@@ -1273,12 +1348,13 @@ export default {
         if (modus !== ich || !band) { band?.stopp(); if (modus === ich) seite("froh", "Die Aufnahme lädt gerade nicht.", el("p", { class: "leise", text: "Frag Mama oder Papa." })); return; }
         const vorher_ = aufraeumen;
         aufraeumen = () => { band.stopp(); vorher_?.(); };
+        bandEnde = band.dauer ? band.beginn + band.dauer : 0;
         los = band.beginn + m.aufnahme.start;
         start = los + Math.max(0, m.aufnahme.erster - 4 * tl) * schritt;   /* vorzählen im Takt vor dem ersten Einsatz */
       }
       const uhr = tonUhr(ac);
-      bahn.starte(() => (uhr() - los) / schritt);
-      zaehler = mitzaehler(sollZeiten(los * 1000 + ((ac.outputLatency || 0) + (ac.baseLatency || 0)) * 1000, tempo * tl, m.muster), letzterVersatz);
+      bahn.starte(() => (uhr() - vers - los) / schritt, schritt * 1000);
+      zaehler = mitzaehler(sollZeiten((los + vers + (ac.outputLatency || 0) + (ac.baseLatency || 0)) * 1000, tempo * tl, m.muster), letzterVersatz[ziel] ?? 40, weit);
       if (m.aufnahme) inhalt.querySelector(".ba-seite")?.classList.add("ba-buehne");
       else if (m.buehne || m.band) {                                    /* 8.0.264: Band - nach dem Vorzählen Schlagzeug statt Klick; 9.1: auch in Missionen */
         for (let i = 0; i < tk; i++) klick(ac, start + i * schlag, i === 0);
@@ -1291,23 +1367,35 @@ export default {
         if (m.buehne) inhalt.querySelector(".ba-seite")?.classList.add("ba-buehne");
       } else for (let i = 0; i < tk + Math.ceil(n / tl); i++) if (!(m.leise || []).includes(Math.floor(i / tk) - 1)) klick(ac, start + i * schlag, i % tk === 0);   /* 9.1: leise = Takte ohne Klick */
       const spaeter = (wann, f) => timer.push(setTimeout(() => { if (modus === ich && !fertig) f(); }, Math.max(0, (wann - ac.currentTime) * 1000)));
-      for (let i = 0; i < tk; i++) spaeter(start + i * schlag, () => { gross.textContent = String(i + 1); });
+      for (let i = 0; i < tk; i++) spaeter(start + vers + i * schlag, () => { gross.textContent = String(i + 1); });
       requestAnimationFrame(() => zeigeGriff(0));
-      spaeter((m.aufnahme ? start + tk * schlag : los) - 0.05, () => {   /* 8.0.281: bei der Band erst zum ersten Einsatz */
+      spaeter(vers + (m.aufnahme ? start + tk * schlag : los) - 0.05, () => {   /* 8.0.281: bei der Band erst zum ersten Einsatz */
         blase.textContent = m.toene ? "Jetzt du – spiel die Linie!" : m.ziel === "*" ? "Jetzt du!" : `Jetzt du – ${m.ziel}-Saite!`;
         gross.textContent = "🎸";
         rueck.textContent = "Zupf, wenn der Knopf aufleuchtet.";
       });
-      for (let i = 0; i < n; i++) spaeter(los + i * schritt, () => {
-        [...leiste.children].forEach((k, j) => k.classList.toggle("jetzt", j === i));
-        if (m.toene) { gross.textContent = m.toene[i] === "-" ? "🤫" : m.toene[i]; zeigeGriff(i); }
-      });
-      spaeter(los + n * schritt + 0.5, () => {
+      /* 9.3: ein Zeitgeber, der sich weiterreicht (vorher einer je Schritt, bei langen Songs über 700), und nur ändern, was sich ändert */
+      const pause = (i) => {                                       /* lange Pause: wie viele Takte noch? */
+        const j = m.muster.indexOf("x", i), noch = j < 0 ? 0 : Math.ceil((j - i) / (tk * tl));
+        return noch > 1 ? `🤫 noch ${noch} Takte` : "🤫";
+      };
+      let zuletzt = "";
+      const weiter = (i) => {
+        if (leiste) { leiste.children[i - 1]?.classList.remove("jetzt"); leiste.children[i]?.classList.add("jetzt"); }
+        if (m.toene) {
+          const text = m.toene[i] === "-" ? pause(i) : m.toene[i];
+          if (text !== zuletzt) gross.textContent = zuletzt = text;
+          zeigeGriff(i);
+        }
+        if (i + 1 < n) spaeter(los + vers + (i + 1) * schritt, () => weiter(i + 1));
+      };
+      spaeter(los + vers, () => weiter(0));
+      spaeter(los + vers + n * schritt + 0.5, () => {
         fertig = true;
         const lat = ((ac.outputLatency || 0) + (ac.baseLatency || 0)) * 1000;     /* der Klick kommt so viel später aus dem Fernseher */
-        const soll = sollZeiten(los * 1000 + lat, tempo * tl, m.muster);
-        const e = auswerten(soll, anschlaege);
-        if (anschlaege.length > 2) letzterVersatz = e.versatz;
+        const soll = sollZeiten((los + vers) * 1000 + lat, tempo * tl, m.muster);
+        const e = auswerten(soll, anschlaege, weit);
+        if (anschlaege.length > 2) letzterVersatz[ziel] = e.versatz;
         if ((m.ziel !== "*" || m.toene) && !m.nurTakt) {                         /* richtiger Ton? (Saite oder Ton der Linie); 8.0.264: Bühne „Leicht“ nur Takt */
           e.schlaege.forEach((x, i) => {
             const soll_ = tonAuf(m, i);
@@ -1318,9 +1406,22 @@ export default {
           });
           e.treffer = Math.max(0, e.schlaege.filter((x) => x.stufe === "sehr-gut" || x.stufe === "gut").length - e.zuViel);
         }
-        aufraeumen?.(); aufraeumen = null;
-        if (m.buehne) buehneErgebnis(m, tempo, e, leiste);                       /* 8.0.264 */
-        else rhythmusErgebnis(m, tempo, e, leiste);
+        if (lang) leiste = stellenLeiste(m, e);
+        const zeigen = () => {
+          aufraeumen?.(); aufraeumen = null;
+          if (m.buehne) buehneErgebnis(m, tempo, e, leiste);                     /* 8.0.264 */
+          else rhythmusErgebnis(m, tempo, e, leiste);
+        };
+        /* 9.3: Die Band spielt den Song zu Ende - vorher brach er nach der letzten Stelle ab und wirkte wie ein Absturz */
+        const rest = bandEnde - ac.currentTime;
+        if (rest < 3) { zeigen(); return; }
+        blase.textContent = "Geschafft! Die Band spielt noch das Finale. Spiel frei mit oder genieß es!";
+        gross.textContent = "🎉";
+        rueck.textContent = "OK: gleich zum Applaus";
+        hilfe.textContent = "OK Applaus · STOP zurück";
+        const schluss = setTimeout(() => { if (modus === ich) zeigen(); }, rest * 1000);
+        timer.push(schluss);
+        ich.taste = (t) => { if (t !== "Enter" && t !== " ") return false; clearTimeout(schluss); zeigen(); return true; };
       });
     }
 
@@ -1420,7 +1521,7 @@ export default {
       punkte.textContent = "";
       /* 8.0.314: Tagesziel (5 Minuten, wie die Tagesaufgabe „Bass üben“) und Serie gleich oben - klein, nicht drängelnd */
       const heute = el("div", { class: "ba-heute", hidden: true });
-      const spalte = el("div", { class: "ba-seite ba-start" }, sagtZeile("froh", "Hallo! Lass uns zusammen Bass spielen. Was machen wir heute?"), heute);
+      const spalte = el("div", { class: "ba-seite ba-start" }, sagtZeile("froh", "Hallo! Was spielen wir heute auf dem Bass?"), heute);
       inhalt.replaceChildren(spalte);
       api.hole("/api/bass").then((d) => {
         const tb = d.tagebuch || {}, min = (tb.tage || []).slice(-1)[0]?.minuten || 0, serie = tb.serie || 0;
@@ -1435,14 +1536,16 @@ export default {
       const karten = [
         { symbol: "▶️", id: "weiter", titel: "Weiterlernen", unter: "…", gross: true, zustand: "jetzt", aktion: weiterlernen },
         { symbol: "🗺️", id: "missionen", titel: "Meine Missionen", unter: "", aktion: regionen },
+        { symbol: "🎷", id: "jam", tuer: true, titel: "Jam-Keller", unter: "Frei mit der Band spielen", aktion: () => jammen() },               /* 10.0 */
         { symbol: "🎸", titel: "Freies Spielen", unter: "Spielen und hören, was ich höre", aktion: freiesSpielen },
         { symbol: "🎚️", id: "stimmen", tuer: true, titel: "Bass stimmen", unter: "Saite für Saite", aktion: () => bassStimmen() },          /* 8.0.187 */
         { symbol: "🎯", id: "tages", titel: "Mission des Tages", unter: "…", aktion: tagesMission },                /* 9.0.6 */
         { symbol: "🎮", titel: "Bass-Spiele", unter: "Mit dem Bass steuern", aktion: () => bassSpiele() },          /* 8.0.189 */
         { symbol: "🏅", id: "erfolge", titel: "Meine Erfolge", unter: "", aktion: erfolge },
         { symbol: "🎤", id: "mikro", titel: "Mikro einstellen", unter: "", aktion: mikroEinstellen },
-        { symbol: "🎼", titel: "Meine Songs", unter: "Anhören und mitspielen", aktion: () => eigeneLinien() },        /* 8.0.192; 8.0.199: umbenannt */
+        { symbol: "💿", titel: "Meine Songs", unter: "Anhören und mitspielen", aktion: () => eigeneLinien() },        /* 8.0.192; 8.0.199: umbenannt */
         { symbol: "🤘", id: "buehne", tuer: true, titel: "Bass-Bühne", unter: "Mit der Band spielen", aktion: () => buehne() },                   /* 8.0.264; 8.0.309: 🤘 (🎤 = Mikro) */
+        { symbol: "🚌", id: "tournee", titel: "Band-Tournee", unter: "Vom Kinderzimmer ins Stadion", aktion: () => tournee() },                 /* 9.3 */
         { symbol: "📖", id: "songbuch", tuer: true, titel: "Songbuch", unter: "Tabs, Akkorde und Videos", aktion: () => songbuchZeigen() },          /* 8.1 */
       ].filter((k) => !(api.imStudio && k.tuer));
       const ich = modus = kartenMenue(spalte, karten), setze = (id, was) => { const i = karten.findIndex((k) => k.id === id); if (i >= 0) ich.setze(i, was); };
@@ -1456,6 +1559,7 @@ export default {
         const best = buehneBest(), sterne = Object.entries(best).filter(([k]) => k.startsWith("band-")).reduce((n, [, v]) => n + (v || 0), 0);
         if (songs.length) setze("buehne", { unter: `${familien.size} Songs mit echter Band` + (sterne ? ` · ⭐ ${sterne}` : "") });
       }).catch(() => {});
+      tourKurz(api).then((t) => { if (modus === ich && t) setze("tournee", t); });
       ladeStand().then((st) => {
         if (modus !== ich || !st) return;
         const n = st.missionen.length, g = st.missionen.filter((m) => m.geschafft).length;
@@ -1481,7 +1585,9 @@ export default {
     }
 
     /* v9: Türen aus dem Übungsraum führen direkt hinein, STOP führt dorthin zurück */
-    const direkt = { songbuch: () => songbuchZeigen(true), stimmen: () => bassStimmen(), buehne: () => buehne() }[api.start];
+    const direkt = { songbuch: () => songbuchZeigen(true), stimmen: () => bassStimmen(), buehne: () => buehne(),
+                     /* v10: Ziele aus „Heute für dich“ */
+                     tages: tagesMission, weiter: weiterlernen, missionen: regionen, spiele: () => bassSpiele(), songs: () => eigeneLinien(), frei: freiesSpielen, jam: () => jammen(), tournee: () => tournee() }[api.start];
     if (direkt) direkt(); else hauptmenue();
     return {
       taste(t) {

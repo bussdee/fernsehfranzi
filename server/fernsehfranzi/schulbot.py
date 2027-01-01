@@ -100,7 +100,7 @@ class Schulbot:
         if not self.darf(c):
             raise ValueError("Die Klassenkiste ist für diesen Chat ausgeschaltet (Eltern-Seite → Telegram → Kontakte).")
         if not self.an():
-            raise ValueError("Die Klassenkiste ist nicht verbunden. Meldet euch auf der Eltern-Seite unter „Schule“ mit eurem Eltern-Konto an.")
+            raise ValueError("Die Klassenkiste ist nicht verbunden. Meldet euch auf der Eltern-Seite unter „Online-Angebote → Klassenkiste“ mit eurem Eltern-Konto an.")
 
     def _los(self, c, tun, mid=None):
         """Im Hintergrund arbeiten: Die Klassenkiste darf langsam sein, /sperren kommt trotzdem sofort durch. Fehler sieht der Chat."""

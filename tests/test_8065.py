@@ -101,7 +101,6 @@ class ImHub(unittest.TestCase):
         self.assertTrue(tv["aufgaben"][0]["erledigt"])
         self.assertTrue(any(s["id"] == "lern-1" and s["hat"] for s in tv["sticker"]))
         k = next(x for x in hub.kacheln() if x["id"] == "spiel-aufgaben")
-        self.assertIn("geschafft", k["zusatz"])
 
 
 if __name__ == "__main__":

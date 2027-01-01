@@ -7,7 +7,7 @@
    8.1 (A11): sechs Karten (Strand, Schneeland, Burg dazu), Maus als schneller Krabbler ab Karte 4, Glocke als Helfer mit
    Flächenwirkung (frei nach der Küche), Sterne je Karte (nach übrigen Keksen), Schnelllauf (⏩: RT/PageDown/F - in der
    Pause zwischen den Wellen startet er die nächste sofort), nach einer verlorenen Runde legt Franzi Bonbons dazu. */
-import { el, protokoll, persoenlich } from "../gemeinsam.js";
+import { el, persoenlich } from "../gemeinsam.js";
 import { kopf, ton, canvasScharf, menue, konfetti, hafter } from "./kern.js";
 import { eigeneBilder } from "./eigene-bilder.js";      /* Finale Runde: eigene Bilder der Eltern (Ordner „keks“) */
 import { gemalt, motiveDa, ZEICHEN, zeichen } from "./spielgrafik.js";
@@ -439,7 +439,7 @@ export default {
       }
 
       function ende(sieg) {
-        api.sende("/api/erfolg", { art: "keks", wert: sieg ? nr + 1 : 0 }).catch(protokoll("/api/erfolg"));
+        erfolg(api, "keks", sieg ? nr + 1 : 0);
         spiel.schritt = 1000 / 30;
         if (sieg) {
           const fertig = geschafft();

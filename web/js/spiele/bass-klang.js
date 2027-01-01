@@ -25,3 +25,21 @@ export function zupfe(hz, dauer = 1.6, laut = 0.25, wann = null, ausgang = null)
   osz.start(t);
   osz.stop(t + dauer + 0.05);
 }
+
+/** 8.0.264: Bühnen-Schlagzeug - nur Rauschen über 1,5 kHz (keine Bass-Trommel: das Mikro soll nur den Bass hören) */
+let rauschen = null;
+export function trommel(ac, wann, art, ausgang = null, staerke = 1) {
+  if (!rauschen || rauschen.sampleRate !== ac.sampleRate) {
+    rauschen = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = rauschen.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const q = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  const [hz, laut, lang] = { hihat: [7000, 0.08, 0.05], snare: [1800, 0.22, 0.16], becken: [5000, 0.1, 0.6] }[art];
+  q.buffer = rauschen; f.type = "highpass"; f.frequency.value = hz;
+  g.gain.setValueAtTime(0.0001, wann);
+  g.gain.exponentialRampToValueAtTime(laut * staerke, wann + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, wann + lang);
+  q.connect(f).connect(g).connect(ausgang || ac.destination);
+  q.start(wann, Math.random() * 0.3); q.stop(wann + lang + 0.02);
+}

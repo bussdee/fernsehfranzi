@@ -14,3 +14,8 @@ if (u?.station) {
   document.title = `Urkunde ${u.name || ""} – ${u.station}`;
 } else $("leer").hidden = false;
 $("drucken").addEventListener("click", () => print());
+
+/* 9.3.2: Vorschau passt auf jeden Bildschirm; gedruckt wird immer in voller Größe (urkunde.css) */
+const einpassen = () => { document.getElementById("blatt").style.zoom = Math.min(1, (document.documentElement.clientWidth - 16) / 1123); };
+einpassen();
+addEventListener("resize", einpassen);

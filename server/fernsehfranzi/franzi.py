@@ -30,7 +30,23 @@ DING_WIRKUNG = {"moebel-aquarium": {"ruhe": 3}, "moebel-pflanze": {"ruhe": 1.5},
                 "moebel-verstaerker": {"glueck": 1.5, "ruhe": -3}, "spielzeug-trommel": {"glueck": 1.5, "ruhe": -2.5},
                 "moebel-girlande": {"glueck": 1}, "spielzeug-ballon": {"glueck": 1}, "spielzeug-kreisel": {"glueck": 0.5, "ruhe": -0.5},
                 "moebel-obstkorb": {"hunger": 1}, "moebel-napf": {"hunger": 0.5}, "moebel-badeente": {"sauber": 0.5},
-                "spielzeug-sandkasten": {"sauber": -1.5, "glueck": 1}, "spielzeug-planschbecken": {"sauber": 1, "glueck": 1}}
+                "spielzeug-sandkasten": {"sauber": -1.5, "glueck": 1}, "spielzeug-planschbecken": {"sauber": 1, "glueck": 1},
+                # 9.2
+                "moebel-zahnputzbecher": {"sauber": 0.5}, "moebel-keksdose": {"hunger": 1}, "moebel-popcorn": {"hunger": 0.5, "glueck": 0.5}, "moebel-wecker": {"energie": 0.5, "ruhe": -0.5},
+                "spielzeug-spielautomat": {"glueck": 2, "ruhe": -2}, "moebel-kristall": {"ruhe": 2}, "moebel-papagei": {"glueck": 1.5, "ruhe": -1}, "spielzeug-fuchs": {"glueck": 1, "ruhe": 1},
+                "moebel-poster": {"glueck": 1}, "moebel-tierbild": {"glueck": 1}, "moebel-tierkorb": {"ruhe": 1}, "moebel-modepokal": {"glueck": 1}, "moebel-zauberpokal": {"glueck": 1},
+                "moebel-schatztruhe": {"glueck": 1.5}, "moebel-leuchtturm": {"ruhe": 1},
+                # 9.3
+                "moebel-eule": {"ruhe": 1}, "moebel-kartenhaus": {"glueck": 1}, "moebel-viererspiel": {"glueck": 1}, "moebel-drachenei": {"glueck": 1.5},
+                "moebel-zauberwuerfel": {"ruhe": 0.5}, "spielzeug-roboter": {"glueck": 1.5}, "moebel-sonnenblume": {"glueck": 1, "ruhe": 0.5},
+                "moebel-schubkarre": {"hunger": 1}, "moebel-lebkuchenhaus": {"hunger": 0.5, "glueck": 1}, "moebel-bonbonmaschine": {"glueck": 1.5},
+                "moebel-ritter": {"ruhe": 1}, "spielzeug-drache": {"glueck": 1.5}, "moebel-sternenglas": {"ruhe": 1.5}, "moebel-regenbogen": {"glueck": 1.5},
+                "moebel-lupe": {"glueck": 0.5}, "moebel-detektivkoffer": {"glueck": 1}, "moebel-goldmikro": {"glueck": 1.5},
+                "moebel-megafon": {"glueck": 1, "ruhe": -0.5}, "moebel-medaillen": {"glueck": 1}, "moebel-pinselglas": {"glueck": 0.5}, "moebel-konsole": {"glueck": 1},
+                "moebel-pixelpokal": {"glueck": 1}, "moebel-pixelherz": {"glueck": 1.5}, "moebel-tourkoffer": {"glueck": 1}, "moebel-bandposter": {"glueck": 1.5},
+                "moebel-goldplatte": {"glueck": 1.5}, "moebel-tourbus": {"glueck": 2}, "moebel-zeitkapsel": {"ruhe": 1}, "moebel-schneekugel": {"ruhe": 1.5}, "moebel-geschenkturm": {"glueck": 2},
+                "spielzeug-huepfball": {"glueck": 1.5}, "moebel-trampolin": {"glueck": 1.5}, "moebel-fitpokal": {"glueck": 1.5}, "moebel-regenbogenkorb": {"hunger": 1.5},
+                "moebel-zauberhut": {"glueck": 2}, "moebel-werkzeugkasten": {"glueck": 1}, "moebel-siegerboot": {"glueck": 1.5}, "spielzeug-panda": {"glueck": 1.5, "ruhe": 1}}
 WIRKUNG_MAX = 6                                          # je Wert und Stunde höchstens so viel durch Gegenstände
 ZU_VOLL = 14                                             # mehr Dinge in einem Raum: das Durcheinander nervt (Ruhe sinkt)
 NACHT = (21, 7)                                         # nachts sinkt fast nichts (und die Energie steigt)
@@ -142,6 +158,82 @@ KATALOG = [
     ("moebel-rose", "moebel", "Rose im Topf", "🌹", 4, False),
     ("spielzeug-geschenk", "spielzeug", "Geschenkbox", "🎁", 5, False),
     ("moebel-napf", "moebel", "Wassernapf", "🥣", 3, False),
+    # 9.2: zu jedem Teil von Franzis Welt, das noch kein eigenes Ding hatte
+    ("moebel-arztkoffer", "moebel", "Arztkoffer", "🩺", 7, False),
+    ("moebel-zahnputzbecher", "moebel", "Zahnputzbecher", "🪥", 4, False),
+    ("moebel-schreibtisch", "moebel", "Schreibtisch", "✏️", 11, False),
+    ("moebel-staffelei", "moebel", "Staffelei", "🎨", 9, False),
+    ("spielzeug-giesskanne", "spielzeug", "Gießkanne", "🚿", 5, False),
+    ("moebel-keksdose", "moebel", "Keksdose", "🍪", 6, False),
+    ("moebel-wecker", "moebel", "Großer Wecker", "⏰", 5, False),
+    ("moebel-wetterhaus", "moebel", "Wetterhäuschen", "🌦️", 8, False),
+    ("moebel-briefkasten", "moebel", "Briefkasten", "📮", 7, False),
+    ("spielzeug-spielautomat", "spielzeug", "Spielautomat", "🕹️", 18, False),
+    ("moebel-popcorn", "moebel", "Popcornmaschine", "🍿", 12, False),
+    ("moebel-naehmaschine", "moebel", "Nähmaschine", "🧵", 12, False),
+    ("spielzeug-zaubertafel", "spielzeug", "Zaubertafel", "🪄", 12, False),
+    ("moebel-globus", "moebel", "Globus", "🌍", 12, False),
+    ("moebel-tierkorb", "moebel", "Tierkörbchen", "🧺", 12, False),
+    # 9.2: Mitbringsel aus den großen Spielen (abenteuer.py) - nicht zu kaufen, siehe NUR_SPIEL
+    ("moebel-poster", "moebel", "Mein Poster", "🖼️", 0, False),
+    ("moebel-kleiderstange", "moebel", "Kleiderstange", "👗", 0, False),
+    ("moebel-modepokal", "moebel", "Mode-Pokal", "🏆", 0, False),
+    ("moebel-zauberpokal", "moebel", "Zauberstift-Pokal", "🏆", 0, False),
+    ("moebel-kristall", "moebel", "Leuchtkristall", "💎", 0, False),
+    ("moebel-buddelschiff", "moebel", "Flaschenschiff", "⛵", 0, False),
+    ("moebel-leuchtturm", "moebel", "Kleiner Leuchtturm", "🗼", 0, False),
+    ("moebel-papagei", "moebel", "Papagei Pepe", "🦜", 0, False),
+    ("moebel-schatztruhe", "moebel", "Schatztruhe", "🧰", 0, False),
+    ("spielzeug-fuchs", "spielzeug", "Plüschfuchs", "🦊", 0, False),
+    ("moebel-tierbild", "moebel", "Bild der Waldtiere", "🖼️", 0, False),
+    # 9.3: Andenken aus allen übrigen Spielen
+    ("moebel-eule", "moebel", "Weise Eule", "🦉", 0, False),
+    ("moebel-kartenhaus", "moebel", "Kartenhaus", "🃏", 0, False),
+    ("moebel-viererspiel", "moebel", "Vier-gewinnt-Spiel", "🔴", 0, False),
+    ("moebel-drachenei", "moebel", "Drachenei", "🥚", 0, False),
+    ("moebel-zauberwuerfel", "moebel", "Zauberwürfel", "🧊", 0, False),
+    ("spielzeug-roboter", "spielzeug", "Roboter Robbi", "🤖", 0, False),
+    ("moebel-sonnenblume", "moebel", "Sonnenblume Susi", "🌻", 0, False),
+    ("moebel-schubkarre", "moebel", "Volle Schubkarre", "🥕", 0, False),
+    ("moebel-lebkuchenhaus", "moebel", "Lebkuchenhaus", "🏠", 0, False),
+    ("moebel-bonbonmaschine", "moebel", "Bonbon-Automat", "🍬", 0, False),
+    ("moebel-ritter", "moebel", "Ritter Rudi", "🛡️", 0, False),
+    ("spielzeug-drache", "spielzeug", "Drache Dodo", "🐉", 0, False),
+    ("moebel-sternenglas", "moebel", "Glas voller Sterne", "⭐", 0, False),
+    ("moebel-regenbogen", "moebel", "Regenbogen", "🌈", 0, False),
+    ("moebel-lupe", "moebel", "Große Lupe", "🔍", 0, False),
+    ("moebel-detektivkoffer", "moebel", "Detektivkoffer", "💼", 0, False),
+    ("moebel-goldmikro", "moebel", "Goldenes Mikrofon", "🎤", 0, False),
+    ("moebel-megafon", "moebel", "Megafon", "📣", 0, False),
+    ("moebel-medaillen", "moebel", "Medaillenwand", "🥇", 0, False),
+    ("moebel-pinselglas", "moebel", "Pinselglas", "🖌️", 0, False),
+    ("moebel-konsole", "moebel", "Alte Spielkonsole", "🎮", 0, False),
+    ("moebel-pixelpokal", "moebel", "Pixel-Pokal", "🏆", 0, False),
+    ("moebel-pixelherz", "moebel", "Pixel-Herz", "❤️", 0, False),
+    ("moebel-tourkoffer", "moebel", "Tour-Koffer", "🧳", 0, False),
+    ("moebel-bandposter", "moebel", "Band-Poster", "🖼️", 0, False),
+    ("moebel-goldplatte", "moebel", "Goldene Schallplatte", "💿", 0, False),
+    ("moebel-tourbus", "moebel", "Tourbus", "🚌", 0, False),
+    ("moebel-kuschelkorb", "moebel", "Kuschelkorb", "🧺", 0, False),
+    ("spielzeug-einhorn", "spielzeug", "Einhorn Emmi", "🦄", 0, False),
+    ("moebel-zauberbuch", "moebel", "Zauberbuch", "📖", 0, False),
+    ("moebel-wolkenlampe", "moebel", "Wolkenlampe", "☁️", 0, False),
+    ("moebel-schneiderpuppe", "moebel", "Schneiderpuppe", "👗", 0, False),
+    ("moebel-modekrone", "moebel", "Krone der Mode", "👑", 0, False),
+    ("moebel-schatzvitrine", "moebel", "Schatzvitrine", "🗄️", 0, False),
+    ("moebel-wal", "moebel", "Wal Walter", "🐋", 0, False),
+    ("moebel-zeitkapsel", "moebel", "Zeitkapsel", "⏳", 0, False),
+    ("moebel-schneekugel", "moebel", "Schneekugel", "🔮", 0, False),
+    ("moebel-geschenkturm", "moebel", "Geschenkturm", "🎁", 0, False),
+    ("spielzeug-huepfball", "spielzeug", "Hüpfball", "🟠", 0, False),
+    ("moebel-trampolin", "moebel", "Trampolin", "🤸", 0, False),
+    ("moebel-fitpokal", "moebel", "Fit-Pokal", "🏆", 0, False),
+    ("moebel-regenbogenkorb", "moebel", "Regenbogenkorb", "🍎", 0, False),      # v10: hieß wie der Obstkorb aus dem Shop
+    # 10.0
+    ("moebel-zauberhut", "moebel", "Zauberhut", "🎩", 0, False),
+    ("moebel-werkzeugkasten", "moebel", "Werkzeugkasten", "🧰", 0, False),
+    ("moebel-siegerboot", "moebel", "Siegerboot", "⛵", 0, False),
+    ("spielzeug-panda", "spielzeug", "Panda Pao", "🐼", 0, False),
 ]
 KATALOG_IDS = {k[0] for k in KATALOG}
 # 6.9.37: Franzis Level schalten nur bei Level 2-4 Gegenstände frei, danach je Level einen neuen Raum.
@@ -153,6 +245,25 @@ LEVEL_BELOHNUNG = [(2, "raum-hell"), (3, "raum-probe"), (4, "raum-garten"), (5, 
 # auch wenn an einem Tag viele Sterne kommen
 MIN_TAGE = {"raum-hell": 4, "raum-probe": 10, "raum-garten": 15, "raum-kueche": 20, "raum-spiel": 25, "raum-bad": 30}
 NUR_LEVEL = {item: lv for lv, item in LEVEL_BELOHNUNG}
+# 9.2: gibt es nur in einem der großen Spiele
+NACHT_RAEUME = ("raum-zimmer", "raum-hell", "raum-spiel")          # v10: davon gibt es Nachtbilder (werkzeuge/nachtzimmer.py)
+NUR_SPIEL = {"moebel-poster": "Modeatelier", "moebel-kleiderstange": "Modeatelier", "moebel-modepokal": "Modeatelier", "moebel-zauberpokal": "Der Zauberstift",
+             "moebel-kristall": "Der Zauberstift", "moebel-buddelschiff": "Inselreise", "moebel-leuchtturm": "Inselreise", "moebel-papagei": "Inselreise",
+             "moebel-schatztruhe": "Inselreise", "spielzeug-fuchs": "Tierrettung", "moebel-tierbild": "Tierrettung",
+             "moebel-eule": "Memory", "moebel-kartenhaus": "Memory", "moebel-viererspiel": "Vier in einer Reihe", "moebel-drachenei": "Vier in einer Reihe",
+             "moebel-zauberwuerfel": "Schiebe-Puzzle", "spielzeug-roboter": "Schiebe-Puzzle", "moebel-sonnenblume": "Franzis Garten",
+             "moebel-schubkarre": "Franzis Garten", "moebel-lebkuchenhaus": "Keks-Wache", "moebel-bonbonmaschine": "Keks-Wache", "moebel-ritter": "3D-Labyrinth",
+             "spielzeug-drache": "3D-Labyrinth", "moebel-sternenglas": "Franzi hüpft", "moebel-regenbogen": "Franzi hüpft", "moebel-lupe": "Detektiv & Abenteuer",
+             "moebel-detektivkoffer": "Detektiv & Abenteuer", "moebel-goldmikro": "Karaoke", "moebel-megafon": "Stimm-Spiele",
+             "moebel-medaillen": "Mit Handys spielen", "moebel-pinselglas": "Malen", "moebel-konsole": "Retro-Spiele", "moebel-pixelpokal": "Retro-Spiele",
+             "moebel-pixelherz": "Retro-Spiele", "moebel-tourkoffer": "Band-Tournee", "moebel-bandposter": "Band-Tournee", "moebel-goldplatte": "Band-Tournee",
+             "moebel-tourbus": "Band-Tournee",
+             "moebel-kuschelkorb": "Tierrettung", "spielzeug-einhorn": "Tierrettung", "moebel-zauberbuch": "Der Zauberstift", "moebel-wolkenlampe": "Der Zauberstift",
+             "moebel-schneiderpuppe": "Modeatelier", "moebel-modekrone": "Modeatelier", "moebel-schatzvitrine": "Inselreise", "moebel-wal": "Inselreise",
+             "moebel-zeitkapsel": "Meine Schatzkiste", "moebel-schneekugel": "Meine Schatzkiste", "moebel-geschenkturm": "Meine Schatzkiste",
+             "spielzeug-huepfball": "Fit mit Franzi", "moebel-trampolin": "Fit mit Franzi", "moebel-fitpokal": "Fit mit Franzi", "moebel-regenbogenkorb": "Fit mit Franzi",
+             "moebel-zauberhut": "Der Zauberstift", "moebel-werkzeugkasten": "Der Zauberstift", "moebel-siegerboot": "Inselreise", "spielzeug-panda": "Tierrettung"}
+NICHT_KAUFBAR = set(NUR_LEVEL) | set(NUR_SPIEL)
 KLEIDUNG_IDS = {k[0] for k in KATALOG if k[1] == "kleidung"}
 # 6.9.12: an welcher Stelle ein Kleidungsstück sitzt - ein neues ersetzt das alte an derselben Stelle
 KLEIDUNG_TEIL = {"kleid-krone": "hut", "kleid-zauberhut": "hut", "kleid-muetze": "hut", "kleid-brille": "brille",
@@ -179,7 +290,7 @@ SPIEL_DURCH = {"spiel-stimme": ("moebel-mikrofon",), "spiel-bassabenteuer": ("sp
 SPIEL_NAMEN = {"spiel-bassabenteuer": "Bass spielen", "spiel-lieder": "Musik machen im Musikstudio"}   # 8.1: Spiele ohne eigenes Ding im Katalog
 ALTE_SPIELE = {"spiel-bass": "spiel-bassabenteuer"}       # 8.1: Musik-Akademie entfernt - Zähler und Rekorde ziehen um
 # 6.9.60: Gegenstände im aktuellen Raum verstärken die Pflege (Obstkorb beim Füttern, Kuscheltiere beim Streicheln …)
-DING_BONUS = {"fuettern": (("moebel-obstkorb", "moebel-esstisch", "spielzeug-kuchen", "moebel-napf"), "hunger", 8),
+DING_BONUS = {"fuettern": (("moebel-obstkorb", "moebel-regenbogenkorb", "moebel-esstisch", "spielzeug-kuchen", "moebel-napf"), "hunger", 8),
               "streicheln": (("spielzeug-teddy", "spielzeug-hase", "moebel-kissen"), "glueck", 6),
               "schlafen": (("moebel-bett", "moebel-kissen", "moebel-nachttisch"), "energie", 8),
               "waschen": (("moebel-badeente",), "sauber", 8),
@@ -287,7 +398,7 @@ def woche_angebot(einst, z, jetzt):
     if not einst.get("woche_angebot"):
         return None
     besitz = set((z or {}).get("besitz") or [])
-    frei = [k[0] for k in KATALOG if k[4] and k[0] not in besitz and k[0] not in NUR_LEVEL and k[0] not in einst.get("aus", [])
+    frei = [k[0] for k in KATALOG if k[4] and k[0] not in besitz and k[0] not in NICHT_KAUFBAR and k[0] not in einst.get("aus", [])
             and k[1] != "spiel" and not raum_fehlt(z or {"besitz": []}, k[0])]
     if not frei:
         return None
@@ -1269,7 +1380,7 @@ def wunsch_waehlen(einst, z, jetzt):
         except (KeyError, TypeError, ValueError):
             pass
     moeglich = sorted((grundpreis(einst, k[0]), i, k) for i, k in enumerate(KATALOG)
-                      if k[1] in ("spielzeug", "moebel", "kleidung") and k[0] not in z["besitz"] and k[0] not in NUR_LEVEL
+                      if k[1] in ("spielzeug", "moebel", "kleidung") and k[0] not in z["besitz"] and k[0] not in NICHT_KAUFBAR
                       and k[0] not in einst.get("aus", []) and not raum_fehlt(z, k[0]) and k[0] != alt.get("item"))
     if not moeglich:
         z["wunsch"] = {"tag": tag}
@@ -1723,6 +1834,8 @@ def kaufen(einst, zustand, sterne, jetzt, item):
         raise ValueError("Das hast du schon.")
     if item in NUR_LEVEL:
         raise ValueError("Das gibt es nicht zu kaufen – Franzi bekommt es mit Level %d." % NUR_LEVEL[item])
+    if item in NUR_SPIEL:
+        raise ValueError("Das gibt es nicht zu kaufen – Franzi findet es im Spiel „%s“." % NUR_SPIEL[item])
     if item in einst.get("aus", []):
         raise ValueError("Das gibt es gerade nicht im Shop.")
     fehlt = raum_fehlt(z, item)
@@ -1894,7 +2007,7 @@ def truhen_geschenk(einst, zustand, jetzt):
     if wunsch and wunsch in KATALOG_IDS and wunsch not in z["besitz"]:
         return wunsch
     moeglich = sorted((grundpreis(einst, k[0]), i, k[0]) for i, k in enumerate(KATALOG)
-                      if k[1] in ("spielzeug", "moebel", "kleidung") and k[0] not in z["besitz"] and k[0] not in NUR_LEVEL
+                      if k[1] in ("spielzeug", "moebel", "kleidung") and k[0] not in z["besitz"] and k[0] not in NICHT_KAUFBAR
                       and k[0] not in einst.get("aus", []) and not raum_fehlt(z, k[0]))
     return moeglich[0][2] if moeglich else None
 
@@ -2025,7 +2138,7 @@ def fuer_tv(einst, z, jetzt, sterne, satz=None, wetter=None, warm=False, sammelt
         "besitz": z["besitz"], "rekorde": z.get("rekorde", {}),
         "tagebuch": list(reversed(z["tagebuch"][-20:])),
         "katalog": [{"id": k[0], "art": k[1], "name": k[2], "symbol": k[3], "preis": max(1, grundpreis(einst, k[0]) // 2) if k[0] == wa else grundpreis(einst, k[0]),
-                     "hat": k[0] in z["besitz"], "level": NUR_LEVEL.get(k[0]), "tage": MIN_TAGE.get(k[0]),
+                     "hat": k[0] in z["besitz"], "level": NUR_LEVEL.get(k[0]), "spiel": NUR_SPIEL.get(k[0]), "tage": MIN_TAGE.get(k[0]),
                      "nur_in": list(NUR_IN.get(k[0], ())), "raum_fehlt": raum_fehlt(z, k[0]),
                      "angebot": k[0] == wa or None, "statt": grundpreis(einst, k[0]) if k[0] == wa else None,
                      "info": ding_info(k[0])}                                                          # 8.0.44

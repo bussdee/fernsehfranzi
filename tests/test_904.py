@@ -131,7 +131,7 @@ def verdienst_einrichten(hub):
 
 class Verdienen(MitHub):
     def eintraege(self):
-        return {e["id"]: e for e in self.hub.mein_konto()["verdienen"]}
+        return {e["id"]: e for e in verdienen.alles(self.hub, self.hub.uhr())}
 
     def test_alle_wege_mit_dem_echten_lohn(self):
         verdienst_einrichten(self.hub)
@@ -165,7 +165,7 @@ class Verdienen(MitHub):
     def test_erwachsene_ohne_diamanten(self):
         verdienst_einrichten(self.hub)
         self.hub.diamanten.erlaubt = lambda: False
-        liste = self.hub.mein_konto()["verdienen"]
+        liste = verdienen.alles(self.hub, self.hub.uhr())
         self.assertTrue(liste)
         self.assertFalse([e for e in liste if e["dia"]])
 
@@ -294,14 +294,12 @@ class AmFernseher(FernseherBasis):
         self.hub.familie.offene_meldungen = lambda: []           # das Lob läge sonst über dem Konto
         s.reload()
         s.wait_for_selector(".kachel")
-        self.oeffne("spiel-konto", ".ue-karte")
-        s.locator(".ue-karte", has_text="Diamanten holen").click()
-        s.wait_for_selector(".kt-lohn")
-        self.assertEqual(s.locator(".kt-lohn[data-id=liste-1]").get_attribute("class").split()[2], "geschafft")
+        self.oeffne("spiel-aufgaben", ".hf-zeile")
+        self.assertEqual(s.locator(".hf-zeile[data-id=liste-1]").get_attribute("class").split()[1], "geschafft")
         if os.environ.get("FF_FOTO"):
             s.screenshot(path=os.path.join(os.environ["FF_FOTO"], "verdienen.png"))
-        self.assertEqual(s.locator(".kt-lohn.gewaehlt").count(), 1)
-        s.locator(".kt-lohn[data-id=aufgabe-1]").click()
+        self.assertEqual(s.locator(".hf-zeile.gewaehlt").count(), 1)
+        s.locator(".hf-zeile[data-id=aufgabe-1]").click()
         s.wait_for_function("FernsehFranzi.zustand.overlay?.id === 'spiel-meintag'")
 
 

@@ -33,6 +33,7 @@ NEBENDATEI = re.compile(r".*\.(srm|sav|state\d*|auto|cfg|txt|xml|png|jpe?g|gif|n
                         r"fla|mpk|sra|ldci|bin\.bak|sh~|ini|log|json)\Z", re.I)
 SYSTEM_ID = re.compile(r"[a-z0-9_+-]{1,32}\Z")
 SPIEL_ID = re.compile(r"[a-z0-9_+-]{1,32}/[^\x00]{1,400}\Z")
+SHOP_PREIS = 40                                       # 9.2: Vorgabe im Spiele-Shop, in Diamanten
 
 # Kurze, kindgerechte Namen und Farben je System (sonst der Name aus es_systems.cfg)
 SYSTEME = {
@@ -73,6 +74,24 @@ def name_aus_datei(datei):
     name = os.path.splitext(os.path.basename(datei))[0]
     name = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", name).replace("_", " ").strip()
     return name or os.path.basename(datei)
+
+
+def scummvm_name(ordner):
+    """„Zak McKracken [CD-…v1.2-1988]“ -> „Zak McKracken“ (gleich wie in system/retro-vorher)."""
+    return re.sub(r"\s*\[[^\]]*\]|\s*\([^)]*\)", "", ordner).strip() or ordner
+
+
+def _scummvm_ordner(basis):
+    """Spielordner ohne Startdatei: [„<Ordner>/<Name>.svm“]. system/retro-vorher legt die Datei kurz vor dem Start an."""
+    aus = []
+    for ordner in sorted(os.listdir(basis)):
+        pfad = os.path.join(basis, ordner)
+        if ordner.startswith(".") or ordner.lower() in ("media", "images", "downloaded_images") or not os.path.isdir(pfad):
+            continue
+        dateien = [d.lower() for d in os.listdir(pfad) if not d.startswith(".")]
+        if dateien and not any(d.endswith((".svm", ".sh")) for d in dateien):
+            aus.append("%s/%s.svm" % (ordner, scummvm_name(ordner)))
+    return aus
 
 
 def _text(knoten, feld, laenge=80):
@@ -118,6 +137,11 @@ class Katalog:
             systeme = []
         for s in systeme:
             teile.append(("r", s, self._mtime(os.path.join(roms, s))))
+            if s == "scummvm":                           # 9.1.2: ein Ordner, der gerade erst kopiert wird, erscheint danach von selbst
+                try:
+                    teile += [("sv", o, self._mtime(os.path.join(roms, s, o))) for o in sorted(os.listdir(os.path.join(roms, s)))]
+                except OSError:
+                    pass
         for w in self._wurzeln(gamelists):
             teile.append(("g", w, self._mtime(w)))
             try:
@@ -246,6 +270,9 @@ def lese_katalog(roms, gamelists, es_dateien=ES_SYSTEME):
                     continue
                 rel = os.path.relpath(os.path.join(wurzel, datei), basis)
                 spiele.setdefault(system + "/" + rel, _neues_spiel(system, rel))
+        if system == "scummvm":                          # 9.1.2: kopierte Spielordner ohne Startdatei
+            for rel in _scummvm_ordner(basis):
+                spiele.setdefault(system + "/" + rel, dict(_neues_spiel(system, rel), name=rel.rsplit("/", 1)[1][:-4]))
     # 3) Systeme mit mindestens einem Spiel
     for e in spiele.values():
         s = systeme.get(e["system"])
@@ -289,7 +316,16 @@ def einstellungen(einst):
             "spiele_aus": [x for x in r.get("spiele_aus") or [] if isinstance(x, str)],
             "lieblinge": [x for x in r.get("lieblinge") or [] if isinstance(x, str)],
             "rekorde": r.get("rekorde", True) is not False,
-            "franzi": r.get("franzi", True) is not False}
+            "franzi": r.get("franzi", True) is not False, "shop": _shop(r.get("shop"))}
+
+
+def _shop(roh):
+    """9.2: Spiele-Shop (retroshop.py) - ab Werk aus."""
+    s = roh if isinstance(roh, dict) else {}
+    preis = s.get("preis", SHOP_PREIS)
+    return {"an": s.get("an") is True, "preis": preis if isinstance(preis, int) and not isinstance(preis, bool) else SHOP_PREIS,
+            "preise": {k: v for k, v in (s.get("preise") if isinstance(s.get("preise"), dict) else {}).items() if isinstance(v, int) and not isinstance(v, bool)},
+            "gratis": [x for x in s.get("gratis") or [] if isinstance(x, str)]}
 
 
 def pruefe(neu):
@@ -306,14 +342,28 @@ def pruefe(neu):
         if not isinstance(neu.get(feld, True), bool):
             raise ValueError("„%s“ muss an oder aus sein." % feld)
         aus[feld] = neu.get(feld, True)
+    s = neu.get("shop", {})
+    if not isinstance(s, dict) or set(s) - {"an", "preis", "preise", "gratis"} or not isinstance(s.get("an", False), bool):
+        raise ValueError("Spiele-Shop: ungültige Angaben.")
+    preis, gratis = s.get("preis", SHOP_PREIS), s.get("gratis", [])
+    if isinstance(preis, bool) or not isinstance(preis, int) or not 0 <= preis <= 1000:
+        raise ValueError("Spiele-Shop: Der Preis muss zwischen 0 und 1000 liegen.")
+    preise = s.get("preise", {})                                             # 9.3.2: {Spiel oder Konsole: Diamanten}, sonst gilt „preis“
+    if not isinstance(preise, dict) or len(preise) > 3000 or not all(isinstance(k, str) and (SPIEL_ID.fullmatch(k) or SYSTEM_ID.fullmatch(k)) for k in preise):
+        raise ValueError("Spiele-Shop: ungültige Preise.")
+    if any(isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 1000 for v in preise.values()):
+        raise ValueError("Spiele-Shop: Der Preis muss zwischen 0 und 1000 liegen.")
+    if not isinstance(gratis, list) or len(gratis) > 3000 or not all(isinstance(x, str) and SPIEL_ID.fullmatch(x) for x in gratis):
+        raise ValueError("Spiele-Shop: ungültige Auswahl.")
+    aus["shop"] = {"an": s.get("an", False), "preis": preis, "preise": dict(preise), "gratis": list(dict.fromkeys(gratis))}
     return aus
 
 
-def sichtbar(katalog, einst):
-    """Katalog ohne die Systeme und Spiele, die die Eltern ausgeblendet haben."""
+def sichtbar(katalog, einst, nur=None):
+    """Katalog ohne die Systeme und Spiele, die die Eltern ausgeblendet haben. nur (9.2, Spiele-Shop): bloß diese Kennungen."""
     e = einstellungen(einst)
     sys_aus, spiele_aus = set(e["systeme_aus"]), set(e["spiele_aus"])
-    spiele = {k: v for k, v in katalog["spiele"].items() if v["system"] not in sys_aus and k not in spiele_aus}
+    spiele = {k: v for k, v in katalog["spiele"].items() if v["system"] not in sys_aus and k not in spiele_aus and (nur is None or k in nur)}
     systeme = {}
     for v in spiele.values():
         s = systeme.setdefault(v["system"], dict(katalog["systeme"][v["system"]], anzahl=0))

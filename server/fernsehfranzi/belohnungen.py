@@ -1,6 +1,7 @@
 """FernsehFranzi 9.0.6 - Belohnungen: Alles bringt Diamanten, wie viele stellen die Eltern ein.
 
-Bildschirmzeit gibt es nicht mehr als Belohnung. Zeit schenken nur die Eltern selbst (Elternbereich, Telegram, Gutscheine).
+Bildschirmzeit gibt es nicht als Belohnung. Zeit schenken die Eltern (Elternbereich, Telegram, Gutscheine); erlauben sie es, tauscht das Kind
+seit 9.3 Diamanten im Shop gegen Zeit (zeittausch.py).
 
 Einstellung der Person „belohnungen“: {id: Anzahl}, 0 = keine Diamanten dafür. Fehlt etwas, gilt die Vorgabe aus TABELLE.
 Eigene Felder behalten: Schatztruhe und Serie (motivation), Lernzeit (familie.lernbonus), Ämter (meintag.aufgaben[].sterne) und
@@ -18,15 +19,16 @@ TABELLE = (
     ("lesen", "📖", "Lesepass: Tagesziel erreicht", 1, "Jeden Tag"),
     ("zaehne", "🦷", "Zahnputz-Spiel gründlich geschafft (1× am Tag)", 1, "Jeden Tag"),
     ("bewegung", "🤸", "Bewegungspause mitgemacht (bis 3× am Tag)", 1, "Jeden Tag"),
-    ("tagesrunde", "🎓", "Tagesrunde im Lernort gut geschafft", 1, "Lernen"),
+    ("tagesrunde", "📚", "Tagesrunde im Lernort gut geschafft", 1, "Lernen"),
     ("sitzt", "🎯", "Eine Lern-Station sitzt", 1, "Lernen"),
     ("gekonnt", "🏅", "Eine Lern-Station ist gekonnt", 1, "Lernen"),
     ("bass_tag", "🎸", "5 Minuten Bass geübt (1× am Tag)", 2, "Bass"),
     ("bass_mission", "🌟", "Eine Bass-Mission zum ersten Mal geschafft", 1, "Bass"),
     ("bass_quest", "🎯", "Bass-Mission des Tages geschafft", 1, "Bass"),
-    ("ueben", "🎼", "Übungsplan im Musikstudio geschafft", 1, "Bass"),
+    ("ueben", "📝", "Übungsplan im Musikstudio geschafft", 1, "Bass"),
     ("duo", "🤝", "Am selben Tag gelernt und Bass geübt", 1, "Bass"),
     ("stolz", "🤩", "Franzi ist stolz (die Laune stellt ihr selbst ein)", 3, "Extra"),
+    ("retro_abzeichen", "🏅", "Ein Abzeichen in einem Retro-Spiel geschafft (bis 5× am Tag)", 1, "Extra"),
     ("versteck", "🙈", "Franzi im Labyrinth gefunden (1× am Tag)", 0, "Extra"),
 )
 VORGABE = {k: n for k, _, _, n, _ in TABELLE}
